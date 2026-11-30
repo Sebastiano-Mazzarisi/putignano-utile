@@ -120,6 +120,9 @@
       border-radius: 999px;
     }
 
+    .btn-pdf { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); font-size: 0.82rem; font-weight: 900; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 34px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .btn-pdf:disabled { opacity: 0.6; }
+
     .font-toggle {
       appearance: none;
       border: 2px solid #ffffff;
@@ -420,11 +423,11 @@
       .link-list { grid-template-columns: 1fr 1fr; }
     }
 
-    .servizio { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; }
+    .servizio { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; }
     .servizio-nome { text-decoration: none; color: var(--text); font-size: 1rem; font-weight: 800; }
     .servizio-nome span { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .servizio-tel { flex: 0 0 auto; text-decoration: none; background: var(--primary-dark); color: #ffffff; font-weight: 900; font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; white-space: nowrap; }
-    .servizio-allerta { flex-wrap: wrap; }
+    .servizio-allerta { align-items: stretch; }
     .servizio-allerta .servizio-nome { flex: 1 1 100%; }
     .allerta-segno { flex: 1 1 100%; display: flex; gap: 8px; font-size: 0.85rem; font-weight: 900; line-height: 1.25; }
     .allerta-segno > div { flex: 1; background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; }
@@ -648,6 +651,7 @@
   <h1>Putignano Utile</h1>
   <div class="header-bar">
     <div id="last-update">Aggiornamento in corso...</div>
+    <button type="button" id="btn-pdf" class="btn-pdf">📄 PDF</button>
     <div class="font-scelta" role="group" aria-label="Dimensione del testo">
       <button type="button" class="font-toggle" data-dim="grande">A+ Testo grande</button>
       <button type="button" class="font-toggle" data-dim="medio">A* Testo medio</button>
@@ -729,7 +733,8 @@
         <a class="servizio-tel" href="tel:803500">📞 803 500</a>
       </div>
       <div class="servizio">
-        <a class="servizio-nome" href="https://www.fseonline.it/" target="_blank" rel="noopener">🚆 Treni e bus (FSE)<span>Orari e partenze</span></a>
+        <a class="servizio-nome" href="https://www.fseonline.it/" target="_blank" rel="noopener">🚆 Treni e bus (FSE)<span>Orari e partenze · numero verde</span></a>
+        <a class="servizio-tel" href="tel:800079090">📞 800 07 9090</a>
       </div>
       <div class="servizio servizio-allerta" id="servizio-allerta">
         <a class="servizio-nome" href="https://protezionecivile.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
@@ -884,6 +889,8 @@
     { nome: "Sera", ore: [19, 20, 21, 22, 23], rif: 20 }
   ];
 
+  let meteoDati = null;
+
   async function caricaMeteo() {
     const url = "https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122"
       + "&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m"
@@ -892,6 +899,7 @@
       + "&timezone=Europe%2FRome&forecast_days=5";
     try {
       const data = await (await fetch(url)).json();
+      meteoDati = data;
       const cur = data.current, d = data.daily, h = data.hourly;
       const oggi = new Date();
       // Tempo prevalente di oggi (ore 7-20), non il fenomeno peggiore di tutta la giornata
@@ -1151,7 +1159,7 @@
         html += `<details class="altre"><summary>Prossimi turni</summary>` + dopo.map(x => `
           <div class="farm-row">
             <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
-            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞</a>` : ""}
+            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞 ${formattaTel(x.telefono)}</a>` : ""}
           </div>`).join("") + `</details>`;
       }
 
@@ -1167,7 +1175,7 @@
         fa.elenco.map(x => `
           <div class="farm-row">
             <div><strong>${x.nome}</strong><br><small>${x.indirizzo} · ${x.apertura}</small></div>
-            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞</a>` : ""}
+            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞 ${formattaTel(x.telefono)}</a>` : ""}
           </div>`).join("") + `</details>`;
     }
     box.innerHTML = html;
@@ -1312,6 +1320,180 @@
   });
 
   // Avvio
+  // --- PDF: riepilogo di tutti i dati su un foglio A4 verticale ---
+  function caricaScript(url) {
+    return new Promise((ok, ko) => {
+      if (document.querySelector(`script[src="${url}"]`)) return ok();
+      const sc = document.createElement("script");
+      sc.src = url; sc.onload = ok; sc.onerror = () => ko(new Error("libreria non caricata"));
+      document.head.appendChild(sc);
+    });
+  }
+
+  function costruisciFoglioPDF() {
+    const ora = new Date();
+    const oggiIso = isoLocale(ora);
+    const dati = datiGlobali || {};
+    const esc = (t) => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const titoloData = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+    // Farmacia
+    const lista = ((dati.farmacie || {}).turni_comune || []).slice().sort((a, b) => a.data.localeCompare(b.data));
+    const blocchi = blocchiTurni(lista.filter(t => t.data >= oggiIso));
+    let farm = "<p>Calendario non disponibile</p>";
+    if (blocchi.length) {
+      const b = blocchi[0];
+      const giorni = b.giorni.map(g => { const d = dataDa(g); return (g === oggiIso ? "oggi " : "") + nomeData(d, false) + " " + MESI[d.getMonth()]; }).join(" e ");
+      const o = orarioFarmacie(dataDa(b.giorni[0]));
+      const rep = farmaciaReperibile(lista, ora);
+      farm = `<div class="p-grande">Farmacia ${esc(b.farmacia)}</div>
+        <div>${esc(giorni.charAt(0).toUpperCase() + giorni.slice(1))} · ${o[0]} / ${o[1]}</div>
+        <div>${esc(b.indirizzo)} · <b>${formattaTel(b.telefono)}</b></div>
+        ${rep && !b.giorni.includes(oggiIso) ? `<div class="p-nota">Notte e pausa: reperibile Farmacia ${esc(rep.farmacia)} (${formattaTel(rep.telefono)}), con ricetta urgente</div>` : ""}
+        <div class="p-nota">Guardia medica: Via Cappuccini 7 · <b>080 584 0815</b></div>`;
+    }
+
+    // Meteo
+    let meteo = "<p>Meteo non disponibile</p>";
+    if (meteoDati) {
+      const d = meteoDati.daily, h = meteoDati.hourly;
+      const conteggio = {};
+      for (let o = 7; o <= 20; o++) { const c = h.weather_code[o]; conteggio[c] = (conteggio[c] || 0) + 1; }
+      const prev = Number(Object.keys(conteggio).sort((x, y) => conteggio[y] - conteggio[x] || y - x)[0]);
+      const [ic, de] = meteoDi(prev);
+      const fasce = FASCE.map(f => `<td>${f.nome}<br>${meteoDi(h.weather_code[f.rif])[0]} <b>${Math.round(h.temperature_2m[f.rif])}°</b></td>`).join("");
+      const giorni = [1, 2, 3, 4].map(i => { const dt = new Date(d.time[i] + "T12:00:00");
+        return `<td>${dt.toLocaleDateString("it-IT", { weekday: "short" })}<br>${meteoDi(d.weather_code[i])[0]} ${Math.round(d.temperature_2m_min[i])}°/${Math.round(d.temperature_2m_max[i])}°</td>`; }).join("");
+      meteo = `<div class="p-grande">${ic} ${de} · <span style="color:#dc2626">max ${Math.round(d.temperature_2m_max[0])}°</span> <span style="color:#2563eb">min ${Math.round(d.temperature_2m_min[0])}°</span></div>
+        <table class="p-tab"><tr>${fasce}</tr></table>
+        <table class="p-tab"><tr>${giorni}</tr></table>
+        <div class="p-nota">Vento ${nomeVento(meteoDati.current.wind_direction_10m)} ${Math.round(meteoDati.current.wind_speed_10m)} km/h · alba ${d.sunrise[0].slice(11, 16)} · tramonto ${d.sunset[0].slice(11, 16)}</div>`;
+    }
+
+    // Rifiuti
+    const dom = new Date(ora); dom.setDate(ora.getDate() + 1);
+    const r1 = ritiroDel(dom), dopodom = new Date(ora); dopodom.setDate(ora.getDate() + 2);
+    const r2 = ritiroDel(dopodom);
+    const settimana = [1, 2, 3, 4, 5, 6].map(g => `${GIORNI[g].slice(0, 3)}: ${RITIRO[g].titolo.replace(" (indifferenziato)", "")}`).join(" · ");
+    const rifiuti = `<div class="p-grande">Stasera: ${r1.voci.length ? r1.voci.join(" + ") : "niente da esporre"}</div>
+      <div>Domani sera: ${r2.voci.length ? r2.voci.join(" + ") : "niente da esporre"}</div>
+      <div class="p-nota">${settimana} · vetro 1° e 3° mercoledì</div>`;
+
+    // Carburanti
+    const prezzi = (tipo) => {
+      const r = [];
+      (dati.carburanti || []).forEach(imp => imp.prezzi.forEach(pz => {
+        if (pz.carburante.toLowerCase().includes(tipo) && pz.self) r.push({ p: pz.prezzo, n: imp.bandiera, i: imp.indirizzo });
+      }));
+      return r.sort((a, b) => a.p - b.p).slice(0, 3)
+        .map(x => `<tr><td><b>€ ${x.p.toFixed(3).replace(".", ",")}</b></td><td>${esc(x.n)}</td><td class="p-piccolo">${esc(x.i.replace(/\s*70017\s*$/, ""))}</td></tr>`).join("");
+    };
+    const carb = `<div class="p-sotto">Benzina (self)</div><table class="p-lista">${prezzi("benzina")}</table>
+      <div class="p-sotto">Gasolio (self)</div><table class="p-lista">${prezzi("gasolio")}</table>`;
+
+    // Palestra: corsi di oggi (o del prossimo giorno con corsi)
+    const corsi = ((dati.joyfit || {}).corsi) || {};
+    let gJf = ora.getDay(), etJf = "oggi";
+    const minOra = ora.getHours() * 60 + ora.getMinutes();
+    const restanti = (corsi[JF_GIORNI[gJf]] || []).filter(c => { const [hh, mm] = c.ora.split(":").map(Number); return hh * 60 + mm + 60 > minOra; });
+    let lJf = restanti;
+    if (!lJf.length) {
+      for (let k = 1; k <= 7; k++) { const g = (ora.getDay() + k) % 7; if ((corsi[JF_GIORNI[g]] || []).length) { gJf = g; etJf = k === 1 ? "domani" : JF_GIORNI[g].toLowerCase(); lJf = corsi[JF_GIORNI[g]]; break; } }
+    }
+    const palestra = `<div class="p-sotto">Corsi ${etJf}</div>
+      <div class="p-colonne">${lJf.slice(0, 12).map(c => `<div><b>${c.ora}</b> ${esc(c.attivita)} <span class="p-piccolo">${esc(c.istruttore)}</span></div>`).join("") || "<div>Nessun corso</div>"}</div>
+      <div class="p-nota">Via Leopardi 56 · <b>080 491 2223</b> · 366 400 6050</div>`;
+
+    // Allerta e servizi
+    const al = ((dati.allerta || {}).giorni) || {};
+    const aO = al[oggiIso], aD = al[isoLocale(dom)];
+    const allerta = (aO || aD) ? [aO && `${ALLERTA[aO.livello][0]} ${ALLERTA[aO.livello][1]} oggi`, aD && `${ALLERTA[aD.livello][0]} ${ALLERTA[aD.livello][1]} domani`].filter(Boolean).join(" · ") : "non disponibile";
+    const servizi = `<div class="p-grande">Allerta meteo: ${allerta}</div>
+      <table class="p-lista">
+        <tr><td>Comune di Putignano</td><td><b>080 405 6111</b></td></tr>
+        <tr><td>Guasti acqua (AQP)</td><td><b>800 735 735</b></td></tr>
+        <tr><td>Guasti luce (e-distribuzione)</td><td><b>803 500</b></td></tr>
+        <tr><td>Treni e bus (FSE)</td><td><b>800 07 9090</b></td></tr>
+      </table>`;
+
+    // Notizie (solo titoli)
+    const notizie = (dati.notizie || []).slice(0, 5).map(n => `<li>${esc(n.titolo)}</li>`).join("") || "<li>Nessuna notizia</li>";
+
+    const foglio = document.createElement("div");
+    foglio.id = "foglio-pdf";
+    foglio.innerHTML = `
+      <style>
+        #foglio-pdf { position: fixed; left: -10000px; top: 0; width: 794px; height: 1123px; background: #ffffff; color: #0f172a;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.4; box-sizing: border-box; padding: 32px 36px; overflow: hidden; }
+        #foglio-pdf * { box-sizing: border-box; }
+        #foglio-pdf .p-testa { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 12px; }
+        #foglio-pdf .p-testa img { width: 62px; height: 62px; border-radius: 12px; }
+        #foglio-pdf .p-testa h1 { font-size: 30px; margin: 0; color: #1e3a8a; }
+        #foglio-pdf .p-testa div div { font-size: 14.5px; color: #334155; font-weight: 600; }
+        #foglio-pdf .p-emerg { display: flex; flex-wrap: wrap; gap: 6px 14px; background: #fef2f2; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+        #foglio-pdf .p-emerg b { color: #b91c1c; }
+        #foglio-pdf .p-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        #foglio-pdf .p-box { border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; }
+        #foglio-pdf .p-box h2 { font-size: 17px; margin: 0 0 8px; color: #1e3a8a; }
+        #foglio-pdf .p-grande { font-size: 15.5px; font-weight: 800; margin-bottom: 3px; }
+        #foglio-pdf .p-sotto { font-weight: 800; margin-top: 4px; }
+        #foglio-pdf .p-nota { font-size: 12.5px; color: #334155; margin-top: 4px; }
+        #foglio-pdf .p-piccolo { font-size: 12px; color: #475569; }
+        #foglio-pdf .p-tab { width: 100%; border-collapse: collapse; margin-top: 4px; text-align: center; }
+        #foglio-pdf .p-tab td { border: 1px solid #e2e8f0; padding: 4px 2px; font-size: 12.5px; }
+        #foglio-pdf .p-lista { width: 100%; border-collapse: collapse; }
+        #foglio-pdf .p-lista td { padding: 2px 4px 2px 0; vertical-align: top; }
+        #foglio-pdf .p-colonne { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin-top: 3px; font-size: 13px; }
+        #foglio-pdf ul { margin: 0; padding-left: 18px; }
+        #foglio-pdf li { margin-bottom: 4px; }
+        #foglio-pdf .p-piede { position: absolute; left: 34px; right: 34px; bottom: 20px; text-align: center; font-size: 11px; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+      </style>
+      <div class="p-testa">
+        <img src="icon-192.png" alt="">
+        <div><h1>Putignano Utile</h1>
+          <div>${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))} · dati aggiornati al ${esc(dati.ultimo_aggiornamento || "—")}</div></div>
+      </div>
+      <div class="p-emerg">
+        <span>🚨 Numero unico <b>112</b></span><span>Ambulanza <b>118</b></span><span>Vigili del fuoco <b>115</b></span>
+        <span>Polizia Locale <b>080 405 6211</b></span><span>Ospedale <b>080 405 0111</b></span><span>Guardia medica <b>080 584 0815</b></span>
+      </div>
+      <div class="p-griglia">
+        <div class="p-box"><h2>💊 Farmacia di turno</h2>${farm}</div>
+        <div class="p-box"><h2>🌤️ Meteo di oggi</h2>${meteo}</div>
+        <div class="p-box"><h2>♻️ Raccolta rifiuti</h2>${rifiuti}</div>
+        <div class="p-box"><h2>⛽ Carburanti meno cari</h2>${carb}</div>
+        <div class="p-box"><h2>🔗 Servizi utili</h2>${servizi}</div>
+        <div class="p-box"><h2>🏋️ Palestra Joy Fit</h2>${palestra}</div>
+      </div>
+      <div class="p-box" style="margin-top:14px"><h2>📰 Ultime notizie</h2><ul>${notizie}</ul></div>
+      <div class="p-piede">sebastiano-mazzarisi.github.io/putignano-utile</div>`;
+    document.body.appendChild(foglio);
+    return foglio;
+  }
+
+  async function creaPDF() {
+    const btn = document.getElementById("btn-pdf");
+    btn.disabled = true; btn.textContent = "⏳ Creo il PDF...";
+    let foglio = null;
+    try {
+      await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+      await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      foglio = costruisciFoglioPDF();
+      await new Promise(r => setTimeout(r, 300));
+      const tela = await html2canvas(foglio, { scale: 2.5, backgroundColor: "#ffffff", useCORS: true, width: 794, height: 1123 });
+      const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      doc.addImage(tela.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+      const d = new Date();
+      doc.save(`Putignano-Utile-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.pdf`);
+    } catch (e) {
+      alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.");
+    } finally {
+      if (foglio) foglio.remove();
+      btn.disabled = false; btn.textContent = "📄 PDF";
+    }
+  }
+  document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+
   renderDifferenziata();
   caricaMeteo();
   caricaDatiJson();
