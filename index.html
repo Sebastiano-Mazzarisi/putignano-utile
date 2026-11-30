@@ -1783,7 +1783,9 @@
   function chiudiCondivisione() { document.getElementById("share-overlay").classList.add("nascosto"); }
   async function condividiLink() {
     try {
-      await navigator.share({ title: "Putignano Utile", text: "Putignano Utile: farmacia di turno, meteo, carburanti, rifiuti e notizie di Putignano", url: PAGINA_URL });
+      // solo il link, senza testo: così WhatsApp (e le altre app) mostrano l'anteprima con il logo.
+      // Con un testo insieme al link, sull'iPhone WhatsApp invia il messaggio senza anteprima.
+      await navigator.share({ url: PAGINA_URL });
     } catch (e) {
       if (e && e.name !== "AbortError") copiaLink();
     }
