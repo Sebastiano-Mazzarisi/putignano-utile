@@ -452,6 +452,55 @@
       margin: 0 auto 10px;
     }
 
+    /* Farmacia di turno: riquadro principale */
+    .ft-box { background: #e9f7ee; border-radius: 16px; padding: 16px 12px; }
+    .ft-etichetta { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #b45309; text-transform: uppercase; }
+    .ft-titolo { font-size: 1.45rem; font-weight: 900; line-height: 1.15; margin-top: 2px; color: var(--text); }
+    .ft-farmacia { display: flex; gap: 14px; align-items: center; margin: 16px 0; }
+    .ft-croce { flex: 0 0 64px; height: 64px; border-radius: 14px; background: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .ft-croce svg { width: 44px; height: 44px; }
+    .ft-nome { font-size: 1.4rem; font-weight: 900; line-height: 1.1; }
+    .ft-ind { font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-top: 3px; }
+    .ft-tel { display: inline-block; font-size: 1.7rem; font-weight: 900; color: #15803d; text-decoration: none; margin-top: 4px; letter-spacing: 0.3px; }
+    .ft-giorni { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .ft-giorno { background: #ffffff; border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .ft-giorno small { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .ft-giorno strong { display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.3; margin-top: 4px; }
+    .ft-guardia { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ft-guardia b { font-size: 1.02rem; }
+    .ft-guardia .g-orari { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+    .ft-guardia .g-tel { text-align: right; font-size: 0.85rem; font-weight: 700; }
+    .ft-guardia .g-tel a { display: block; font-size: 1.15rem; font-weight: 900; color: var(--text); text-decoration: none; }
+    .ft-chiama { display: block; text-align: center; background: #15803d; color: #ffffff; text-decoration: none; font-size: 1.15rem; font-weight: 900; padding: 14px; border-radius: 12px; margin-top: 12px; }
+    .ft-fonti { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 10px; }
+
+    /* Meteo: riquadro */
+    .mt-box { background: #eef2f7; border-radius: 16px; padding: 16px 10px; }
+    .mt-oggi { display: flex; align-items: center; gap: 16px; margin: 14px 0; }
+    .mt-grande { font-size: 4.2rem; line-height: 1; }
+    .mt-descr { font-size: 1.35rem; font-weight: 900; }
+    .mt-mm { display: flex; gap: 18px; margin-top: 4px; }
+    .mt-mm small { display: block; font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .mt-mm b { font-size: 2.6rem; font-weight: 900; line-height: 1; }
+    .mt-mm b.max { color: #dc2626; }
+    .mt-mm b.min { color: #2563eb; font-size: 1.8rem; }
+    .mt-ora { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+    .mt-fasce { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .mt-fascia { background: #ffffff; border-radius: 12px; padding: 10px 1px; text-align: center; }
+    .mt-fascia small { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); letter-spacing: -0.3px; }
+    .mt-fascia .mt-ico { font-size: 1.6rem; margin: 4px 0; }
+    .mt-fascia strong { display: block; font-size: 1.35rem; font-weight: 900; }
+    .mt-fascia span { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .mt-info { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+    .mt-info div { background: #ffffff; border-radius: 12px; padding: 8px 10px; }
+    .mt-info small { display: block; font-size: 0.75rem; font-weight: 800; color: var(--muted); }
+    .mt-info b { font-size: 1.1rem; font-weight: 900; }
+    .mt-banner { color: #ffffff; font-size: 1.1rem; font-weight: 900; padding: 13px; border-radius: 12px; text-align: center; margin: 12px 0; }
+    .mt-banner.no { background: #15803d; }
+    .mt-banner.si { background: #b45309; }
+    .mt-box .meteo-days { border-top: none; padding-top: 0; }
+    .mt-box .meteo-day { background: #ffffff; }
+
     /* Farmacie */
     .farm-day {
       font-size: 0.95rem;
@@ -531,7 +580,7 @@
     details.sez .freccia { font-size: 2rem; font-weight: 700; color: var(--primary-dark); transition: transform 0.2s; }
     details.sez[open] .freccia { transform: rotate(90deg); }
     details.sez[open] > summary { border-bottom: 2px solid var(--border); }
-    details.sez .sez-corpo { padding: 16px 18px 18px; }
+    details.sez .sez-corpo { padding: 12px 10px 14px; }
     #sez-emergenze > summary { background: var(--danger-soft); border-radius: var(--radius); }
     #sez-emergenze[open] > summary { border-radius: var(--radius) var(--radius) 0 0; }
 
@@ -577,7 +626,7 @@
       <a class="call-btn btn-danger" href="tel:115">Vigili del Fuoco<span class="num">115</span></a>
       <a class="call-btn btn-primary" href="tel:0804056211">Polizia Locale<span class="num">080 4056211</span></a>
       <a class="call-btn btn-primary" href="tel:0804050111">Ospedale Putignano<span class="num">080 4050111</span></a>
-      <a class="call-btn btn-success" href="tel:0804911124">Guardia Medica<span class="num">080 4911124</span></a>
+      <a class="call-btn btn-success" href="tel:0805840815">Guardia Medica<span class="num">080 5840815</span></a>
     </div>
   </div>
   </details>
@@ -760,52 +809,102 @@
     `;
   }
 
-  // --- 2. METEO LIVE OPEN-METEO ---
-  const WMO_DESC = {
-    0: "☀️ Sereno", 1: "🌤️ Poco nuvoloso", 2: "⛅ Nuvoloso",
-    3: "☁️ Coperto", 45: "🌫️ Nebbia", 48: "🌫️ Nebbia",
-    51: "🌦️ Pioggia leggera", 53: "🌦️ Pioviggine", 55: "🌧️ Pioggia",
-    61: "🌧️ Pioggia debole", 63: "🌧️ Pioggia", 65: "🌧️ Pioggia forte",
-    80: "🌦️ Rovesci", 81: "🌧️ Rovesci", 82: "⛈️ Rovesci forti",
-    95: "⛈️ Temporale", 96: "⛈️ Temporale", 99: "⛈️ Temporale forte"
+  // --- 2. METEO (Open-Meteo) ---
+  const WMO = {
+    0: ["☀️", "Sereno"], 1: ["🌤️", "Poco nuvoloso"], 2: ["⛅", "Parzialmente nuvoloso"], 3: ["☁️", "Nuvoloso"],
+    45: ["🌫️", "Nebbia"], 48: ["🌫️", "Nebbia"],
+    51: ["🌦️", "Pioviggine"], 53: ["🌦️", "Pioviggine"], 55: ["🌧️", "Pioviggine intensa"],
+    56: ["🌧️", "Pioviggine gelata"], 57: ["🌧️", "Pioviggine gelata"],
+    61: ["🌦️", "Pioggia debole"], 63: ["🌧️", "Pioggia"], 65: ["🌧️", "Pioggia forte"],
+    66: ["🌧️", "Pioggia gelata"], 67: ["🌧️", "Pioggia gelata"],
+    71: ["🌨️", "Neve debole"], 73: ["🌨️", "Neve"], 75: ["❄️", "Neve forte"], 77: ["🌨️", "Nevischio"],
+    80: ["🌦️", "Rovesci"], 81: ["🌧️", "Rovesci"], 82: ["⛈️", "Rovesci forti"],
+    85: ["🌨️", "Rovesci di neve"], 86: ["❄️", "Rovesci di neve"],
+    95: ["⛈️", "Temporale"], 96: ["⛈️", "Temporale con grandine"], 99: ["⛈️", "Temporale con grandine"]
   };
+  const meteoDi = (c) => WMO[c] || ["🌤️", "Variabile"];
+
+  function nomeVento(gradi) {
+    const nomi = ["tramontana", "grecale", "levante", "scirocco", "ostro", "libeccio", "ponente", "maestrale"];
+    return nomi[Math.round(((gradi % 360) + 360) % 360 / 45) % 8];
+  }
+
+  const FASCE = [
+    { nome: "Mattina", ore: [7, 8, 9, 10, 11], rif: 9 },
+    { nome: "Pranzo", ore: [12, 13, 14], rif: 13 },
+    { nome: "Pomeriggio", ore: [15, 16, 17, 18], rif: 16 },
+    { nome: "Sera", ore: [19, 20, 21, 22, 23], rif: 20 }
+  ];
 
   async function caricaMeteo() {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=5";
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122"
+      + "&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m"
+      + "&hourly=temperature_2m,weather_code,precipitation_probability"
+      + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max"
+      + "&timezone=Europe%2FRome&forecast_days=5";
     try {
-      const res = await fetch(url);
-      const data = await res.json();
-      const cur = data.current;
-      const daily = data.daily;
+      const data = await (await fetch(url)).json();
+      const cur = data.current, d = data.daily, h = data.hourly;
+      const oggi = new Date();
+      const [icona, descr] = meteoDi(d.weather_code[0]);
 
-      let daysHtml = "";
+      const fasce = FASCE.map(f => {
+        const idx = f.ore.map(o => o).filter(o => o < 24);
+        const prob = Math.max(0, ...idx.map(o => h.precipitation_probability[o] ?? 0));
+        return `
+          <div class="mt-fascia">
+            <small>${f.nome}</small>
+            <div class="mt-ico">${meteoDi(h.weather_code[f.rif])[0]}</div>
+            <strong>${Math.round(h.temperature_2m[f.rif])}°</strong>
+            <span>💧 ${prob}%</span>
+          </div>`;
+      }).join("");
+
+      let prossimi = "";
       for (let i = 1; i <= 4; i++) {
-        const dt = new Date(daily.time[i]);
-        const nomeGiorno = dt.toLocaleDateString("it-IT", { weekday: "short" });
-        const icona = (WMO_DESC[daily.weather_code[i]] || "🌤️").split(" ")[0];
-        daysHtml += `
-          <div class="meteo-day">
-            <div>${nomeGiorno}</div>
-            <div style="font-size:1.3rem; margin:3px 0;">${icona}</div>
-            <div>${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°</div>
-          </div>
-        `;
+        const dt = new Date(d.time[i] + "T12:00:00");
+        prossimi += `<div class="meteo-day"><div>${dt.toLocaleDateString("it-IT", { weekday: "short" })}</div>
+          <div style="font-size:1.3rem; margin:3px 0;">${meteoDi(d.weather_code[i])[0]}</div>
+          <div>${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</div></div>`;
       }
 
-      anteprima("meteo", `${Math.round(cur.temperature_2m)}°C · ${WMO_DESC[cur.weather_code] || "Variabile"}`);
+      const pioggia = d.precipitation_probability_max[0] ?? 0;
+      const ombrello = pioggia >= 40
+        ? `<div class="mt-banner si">☂️ Porta l'ombrello (pioggia fino al ${pioggia}%)</div>`
+        : `<div class="mt-banner no">👍 Niente ombrello oggi</div>`;
+      const ora = (t) => t.slice(11, 16);
+      const titoloGiorno = oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+
+      anteprima("meteo", `${Math.round(cur.temperature_2m)}° adesso · ${descr} · max ${Math.round(d.temperature_2m_max[0])}° min ${Math.round(d.temperature_2m_min[0])}°`);
 
       document.getElementById("meteo-content").innerHTML = `
-        <div class="meteo-now">
-          <div>
-            <div class="meteo-desc">${WMO_DESC[cur.weather_code] || "Variabile"}</div>
-            <div class="meteo-sub">Vento: ${Math.round(cur.wind_speed_10m)} km/h • Umidità: ${cur.relative_humidity_2m}%</div>
+        <div class="mt-box">
+          <div class="ft-etichetta">Meteo a Putignano</div>
+          <div class="ft-titolo">${titoloGiorno.charAt(0).toUpperCase() + titoloGiorno.slice(1)}</div>
+          <div class="mt-oggi">
+            <div class="mt-grande">${icona}</div>
+            <div>
+              <div class="mt-descr">${descr}</div>
+              <div class="mt-mm">
+                <div><small>Massima</small><b class="max">${Math.round(d.temperature_2m_max[0])}°</b></div>
+                <div><small>Minima</small><b class="min">${Math.round(d.temperature_2m_min[0])}°</b></div>
+              </div>
+              <div class="mt-ora">Adesso ${Math.round(cur.temperature_2m)}°</div>
+            </div>
           </div>
-          <div class="meteo-temp">${Math.round(cur.temperature_2m)}°C</div>
-        </div>
-        <div class="meteo-days">${daysHtml}</div>
-      `;
+          <div class="mt-fasce">${fasce}</div>
+          <div class="mt-info">
+            <div><small>Vento · ${nomeVento(cur.wind_direction_10m)}</small><b>${Math.round(cur.wind_speed_10m)} km/h</b></div>
+            <div><small>Alba</small><b>${ora(d.sunrise[0])}</b></div>
+            <div><small>Tramonto</small><b>${ora(d.sunset[0])}</b></div>
+          </div>
+          ${ombrello}
+          <div class="meteo-days">${prossimi}</div>
+          <div class="ft-fonti">Previsioni: Open-Meteo.com</div>
+        </div>`;
     } catch (e) {
       document.getElementById("meteo-content").innerHTML = "<p class='note'>Meteo non disponibile al momento.</p>";
+      anteprima("meteo", "Meteo non disponibile al momento");
     }
   }
 
@@ -876,56 +975,134 @@
     return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Farmacia " + f.nome + ", " + f.indirizzo + ", Putignano");
   }
 
-  function schedaTurno(f) {
-    return `
-      <div class="farm-item">
-        <div>
-          <strong>${f.nome}</strong>
-          <small>${f.indirizzo}</small>
-          <small class="turno">Turno: ${f.turno}</small>
-          <small>Orario: ${f.apertura}</small>
-        </div>
-        <div class="farm-actions">
-          ${f.telefono ? `<a class="mini-btn" href="tel:${f.telefono}">📞 Chiama</a>` : ""}
-          <a class="mini-btn alt" href="${linkMappa(f)}" target="_blank" rel="noopener">📍 Mappa</a>
-        </div>
-      </div>`;
+  function anteprima(id, testo) {
+    const el = document.getElementById("prev-" + id);
+    if (el && testo) el.textContent = testo;
+  }
+
+  // --- Farmacia di turno ---
+  const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+
+  function formattaTel(t) {
+    const n = (t || "").replace(/\D/g, "");
+    return n.length === 10 ? `${n.slice(0,3)} ${n.slice(3,6)} ${n.slice(6)}` : t;
+  }
+
+  function hm(txt) { const [h, m] = txt.split(":").map(Number); return h * 60 + (m || 0); }
+  function hmTesto(min) { if (min >= 1440) return "24:00"; return Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"); }
+
+  // Trasforma il testo del turno in intervalli [inizio, fine] in minuti del giorno
+  function intervalli(turno) {
+    const t = (turno || "").toLowerCase();
+    const out = [];
+    const fino = t.match(/(\d{1,2}:\d{2})\s*fino a domani/);
+    if (fino) out.push([hm(fino[1]), 1440]);
+    for (const m of t.matchAll(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g)) out.push([hm(m[1]), hm(m[2]) || 1440]);
+    return out;
+  }
+
+  // Orario del turno in parole semplici
+  function orarioLeggibile(turno) {
+    const iv = intervalli(turno);
+    if (!iv.length) return turno || "";
+    return iv.map(([a, b]) => {
+      if (a === 0 && b >= 1440) return "Tutto il giorno";
+      if (b >= 1440) return `Dalle ${hmTesto(a)} a tutta la notte`;
+      if (a === 0) return `Fino alle ${hmTesto(b)}`;
+      return `${hmTesto(a)} – ${hmTesto(b)}`;
+    }).join("<br>");
+  }
+
+  function fineTurno(f) { return Math.max(0, ...intervalli(f.turno).map(i => i[1])); }
+
+  // Sceglie la farmacia di turno da mostrare: quella in servizio adesso (che resta di turno più a lungo),
+  // altrimenti la prossima di oggi, altrimenti la prima di domani.
+  function scegliFarmacia(turni, oggi) {
+    const lista = turni[isoLocale(oggi)] || [];
+    const ora = oggi.getHours() * 60 + oggi.getMinutes();
+    const adesso = lista.filter(f => intervalli(f.turno).some(([a, b]) => ora >= a && ora < b));
+    if (adesso.length) return adesso.sort((x, y) => fineTurno(y) - fineTurno(x))[0];
+    const dopo = lista.filter(f => intervalli(f.turno).some(([a]) => a > ora));
+    if (dopo.length) return dopo.sort((x, y) => Math.min(...intervalli(x.turno).map(i => i[0])) - Math.min(...intervalli(y.turno).map(i => i[0])))[0];
+    const dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
+    return (turni[isoLocale(dom)] || [])[0] || null;
+  }
+
+  function nomeGiorno(d, oggi) {
+    const g = GIORNI[d.getDay()];
+    const base = g.charAt(0).toUpperCase() + g.slice(1) + " " + d.getDate();
+    if (isoLocale(d) === isoLocale(oggi)) return "Oggi · " + base;
+    const dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
+    if (isoLocale(d) === isoLocale(dom)) return "Domani · " + base;
+    return base;
+  }
+
+  function orariGuardiaMedica(d) {
+    const g = d.getDay();
+    if (g === 0) return "Domenica 8:00–13:00 · 15:30–22:30";
+    if (g === 6) return "Sabato 10:00–13:00 · 15:30–22:30";
+    return "Stanotte 20:00–22:30 in ambulatorio, poi al telefono fino alle 8:00";
   }
 
   function renderFarmacie() {
     const box = document.getElementById("farm-content");
     const fa = (datiGlobali && datiGlobali.farmacie) || { turni: {}, elenco: [] };
+    const turni = fa.turni || {};
     const oggi = new Date();
-    const domani = new Date(oggi); domani.setDate(oggi.getDate() + 1);
-    const tOggi = fa.turni[isoLocale(oggi)];
-    const tDomani = fa.turni[isoLocale(domani)];
+    const f = scegliFarmacia(turni, oggi);
     let html = "";
 
-    if (tOggi && tOggi.length) {
-      html += `<div class="farm-day">Oggi, ${oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>`;
-      html += tOggi.map(schedaTurno).join("");
+    if (f) {
+      // Giorni (da oggi in avanti) in cui questa stessa farmacia è di turno
+      const giorni = Object.keys(turni).sort()
+        .filter(d => d >= isoLocale(oggi) && turni[d].some(x => x.nome === f.nome))
+        .slice(0, 3)
+        .map(d => ({ data: new Date(d + "T12:00:00"), turno: turni[d].find(x => x.nome === f.nome).turno }));
+      const titolo = giorni.map((g, i) => {
+        const n = GIORNI[g.data.getDay()] + " " + g.data.getDate();
+        return i === 0 ? n.charAt(0).toUpperCase() + n.slice(1) : n;
+      }).join(" e ");
+
+      html += `
+        <div class="ft-box">
+          <div class="ft-etichetta">Farmacia di turno · ${MESI[oggi.getMonth()]}</div>
+          <div class="ft-titolo">${titolo}</div>
+          <div class="ft-farmacia">
+            <div class="ft-croce"><svg viewBox="0 0 24 24"><path fill="#16a34a" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></div>
+            <div>
+              <div class="ft-nome">Farmacia ${f.nome}</div>
+              <div class="ft-ind">${f.indirizzo}</div>
+              ${f.telefono ? `<a class="ft-tel" href="tel:${f.telefono}">${formattaTel(f.telefono)}</a>` : ""}
+            </div>
+          </div>
+          <div class="ft-giorni">
+            ${giorni.map(g => `<div class="ft-giorno"><small>${nomeGiorno(g.data, oggi)}</small><strong>${orarioLeggibile(g.turno)}</strong></div>`).join("")}
+          </div>
+          <div class="ft-guardia">
+            <div>
+              <b>Continuità assistenziale</b><br><small>(ex Guardia medica)</small>
+              <div class="g-orari">${orariGuardiaMedica(oggi)}</div>
+            </div>
+            <div class="g-tel">Via Cappuccini, 7<a href="tel:0805840815">080 584 0815</a></div>
+          </div>
+          ${f.telefono ? `<a class="ft-chiama" href="tel:${f.telefono}">📞 Prima di andare, telefona</a>` : ""}
+          <div class="ft-fonti">Fonti: farmaciediturno.org · ASL Bari · verificato ${datiGlobali && datiGlobali.farmacie_aggiornate ? "il " + datiGlobali.farmacie_aggiornate : ""}</div>
+        </div>`;
+      anteprima("farmacia", `${nomeGiorno(oggi, oggi).split(" · ")[0]}: Farmacia ${f.nome} · ${formattaTel(f.telefono)}`);
     } else {
-      html += `<p class="note">Turno di oggi non disponibile al momento: chiama una delle farmacie qui sotto.</p>`;
+      html += `<p class="note">Turno non disponibile al momento: chiama una delle farmacie qui sotto.</p>`;
+      anteprima("farmacia", "Turno non disponibile: vedi elenco farmacie");
     }
-    if (tDomani && tDomani.length) {
-      html += `<div class="farm-day">Domani, ${domani.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>`;
-      html += tDomani.map(schedaTurno).join("");
-    }
+
     if (fa.elenco && fa.elenco.length) {
-      html += `<details class="altre"${tOggi && tOggi.length ? "" : " open"}><summary>Tutte le farmacie di Putignano (${fa.elenco.length})</summary>` +
-        fa.elenco.map(f => `
+      html += `<details class="altre"${f ? "" : " open"}><summary>Tutte le farmacie di Putignano (${fa.elenco.length})</summary>` +
+        fa.elenco.map(x => `
           <div class="farm-row">
-            <div><strong>${f.nome}</strong><br><small>${f.indirizzo} · ${f.apertura}</small></div>
-            ${f.telefono ? `<a class="mini-btn alt" href="tel:${f.telefono}">📞</a>` : ""}
+            <div><strong>${x.nome}</strong><br><small>${x.indirizzo} · ${x.apertura}</small></div>
+            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞</a>` : ""}
           </div>`).join("") + `</details>`;
     }
-    html += `<p class="note">Turni verificati il ${datiGlobali && datiGlobali.farmacie_aggiornate ? datiGlobali.farmacie_aggiornate : "—"}. In caso di dubbio telefona prima di andare.</p>`;
     box.innerHTML = html;
-  }
-
-  function anteprima(id, testo) {
-    const el = document.getElementById("prev-" + id);
-    if (el && testo) el.textContent = testo;
   }
 
   async function caricaDatiJson() {
@@ -947,10 +1124,6 @@
   }
 
   function aggiornaAnteprime() {
-    const fa = (datiGlobali && datiGlobali.farmacie) || { turni: {} };
-    const tOggi = fa.turni[isoLocale(new Date())] || [];
-    anteprima("farmacia", tOggi.length ? "Oggi: " + tOggi.map(f => f.nome).join(", ") : "Turno di oggi non disponibile");
-
     let migliore = null;
     ((datiGlobali && datiGlobali.carburanti) || []).forEach(imp => imp.prezzi.forEach(p => {
       if (p.carburante.toLowerCase().includes("benzina") && (!migliore || p.prezzo < migliore.prezzo)) migliore = { prezzo: p.prezzo, bandiera: imp.bandiera };
