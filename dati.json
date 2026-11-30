@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 20:44",
-  "carburanti_aggiornati": "30/11/2026 20:44",
-  "notizie_aggiornate": "30/11/2026 20:44",
+  "ultimo_aggiornamento": "30/11/2026 20:47",
+  "carburanti_aggiornati": "30/11/2026 20:47",
+  "notizie_aggiornate": "30/11/2026 20:47",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/11/2026 20:44",
+  "farmacie_aggiornate": "30/11/2026 20:47",
   "farmacie": {
     "turni": {
       "2026-11-30": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/11/2026 20:44",
+  "joyfit_aggiornata": "30/11/2026 20:47",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,7 +1459,9 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore farmacie (https://www.farmaciediturno.org/comune.asp?cod=72036): <urlopen error _ssl.c:983: The handshake operation timed out> (mantenuti i dati precedenti)"
+  ],
   "allerta": {
     "bollettino": "20261130_1409",
     "giorni": {

@@ -527,13 +527,13 @@
     .mt-mm b.min { color: #2563eb; font-size: 1.8rem; }
     .mt-ora { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
     .mt-fasce { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .mt-fascia { background: #ffffff; border-radius: 12px; padding: 10px 1px; text-align: center; }
+    .mt-fascia { background: #ffffff; border: 1px solid #d3dbe6; border-radius: 12px; padding: 10px 1px; text-align: center; }
     .mt-fascia small { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); letter-spacing: -0.3px; }
     .mt-fascia .mt-ico { font-size: 1.6rem; margin: 4px 0; }
     .mt-fascia strong { display: block; font-size: 1.35rem; font-weight: 900; }
     .mt-fascia span { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
     .mt-info { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 8px; }
-    .mt-info div { background: #ffffff; border-radius: 12px; padding: 8px 10px; }
+    .mt-info div { background: #ffffff; border: 1px solid #d3dbe6; border-radius: 12px; padding: 8px 10px; }
     .mt-info small { display: block; font-size: 0.75rem; font-weight: 800; color: var(--muted); }
     .mt-info b { font-size: 1.1rem; font-weight: 900; }
     .mt-banner { color: #ffffff; font-size: 1.1rem; font-weight: 900; padding: 13px; border-radius: 12px; text-align: center; margin: 12px 0; }
@@ -967,14 +967,6 @@
           </div>`;
       }).join("");
 
-      let prossimi = "";
-      for (let i = 1; i <= 4; i++) {
-        const dt = new Date(d.time[i] + "T12:00:00");
-        prossimi += `<div class="meteo-day"><div>${dt.toLocaleDateString("it-IT", { weekday: "short" })}</div>
-          <div style="font-size:1.3rem; margin:3px 0;">${meteoDi(d.weather_code[i])[0]}</div>
-          <div>${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</div></div>`;
-      }
-
       const ora = (t) => t.slice(11, 16);
       const titoloGiorno = oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
 
@@ -1001,7 +993,6 @@
             <div><small>Alba</small><b>${ora(d.sunrise[0])}</b></div>
             <div><small>Tramonto</small><b>${ora(d.sunset[0])}</b></div>
           </div>
-          <div class="meteo-days">${prossimi}</div>
         </div>`;
     } catch (e) {
       document.getElementById("meteo-content").innerHTML = "<p class='note'>Meteo non disponibile al momento.</p>";
