@@ -1,0 +1,384 @@
+{
+  "ultimo_aggiornamento": "30/11/2026 12:05",
+  "carburanti": [
+    {
+      "id": "27534",
+      "bandiera": "Agip Eni",
+      "nome": "9081 Putignano",
+      "indirizzo": "VIA DEI TRULLI SS 172 KM 20,75 SNC  70017",
+      "lat": "40.85332067719737",
+      "lon": "17.118021547794342",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.11,
+          "self": false,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.9,
+          "self": true,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.39,
+          "self": false,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.18,
+          "self": true,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Blue Diesel",
+          "prezzo": 2.49,
+          "self": false,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Blue Diesel",
+          "prezzo": 2.28,
+          "self": true,
+          "aggiornamento": "28/11/2026 07:41:08"
+        }
+      ]
+    },
+    {
+      "id": "15095",
+      "bandiera": "Api-Ip",
+      "nome": "Ip via gioia 42560",
+      "indirizzo": "STRADA COMUNALE DUE LAMIE N.C.  70017",
+      "lat": "40.847561106111655",
+      "lon": "17.10199400782585",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.129,
+          "self": false,
+          "aggiornamento": "28/11/2026 13:23:15"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "28/11/2026 13:23:15"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.399,
+          "self": false,
+          "aggiornamento": "28/11/2026 13:23:15"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "28/11/2026 13:23:15"
+        }
+      ]
+    },
+    {
+      "id": "14752",
+      "bandiera": "Api-Ip",
+      "nome": "Stazione di servizio IP",
+      "indirizzo": "SP 237 PER CASTELLANA GROTTE 55 70017",
+      "lat": "40.86625901749058",
+      "lon": "17.14351996779442",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.129,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.399,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Metano",
+          "prezzo": 2.195,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "GPL",
+          "prezzo": 0.849,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        }
+      ]
+    },
+    {
+      "id": "52352",
+      "bandiera": "Dill s",
+      "nome": "DI 22",
+      "indirizzo": "Via Micollis s.c. 70017",
+      "lat": "40.85559675292382",
+      "lon": "17.107553755663606",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.899,
+          "self": true,
+          "aggiornamento": "26/11/2026 12:10:25"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.159,
+          "self": true,
+          "aggiornamento": "26/11/2026 12:10:25"
+        }
+      ]
+    },
+    {
+      "id": "46616",
+      "bandiera": "Q8",
+      "nome": "KATIA 172",
+      "indirizzo": "172 PER ALBEROBELLO KM23+800 NC 70017",
+      "lat": "40.83948533965927",
+      "lon": "17.150363624095917",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.169,
+          "self": false,
+          "aggiornamento": "20/11/2026 11:45:07"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.959,
+          "self": true,
+          "aggiornamento": "20/11/2026 11:45:07"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.409,
+          "self": false,
+          "aggiornamento": "20/11/2026 11:45:07"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "20/11/2026 11:45:07"
+        }
+      ]
+    },
+    {
+      "id": "30119",
+      "bandiera": "Q8",
+      "nome": "PUTIGNANO - VIA TURI",
+      "indirizzo": "VIA TURI  70017",
+      "lat": "40.85445519873524",
+      "lon": "17.114623306745898",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.899,
+          "self": true,
+          "aggiornamento": "26/11/2026 01:42:28"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.179,
+          "self": true,
+          "aggiornamento": "26/11/2026 01:42:28"
+        }
+      ]
+    },
+    {
+      "id": "12685",
+      "bandiera": "Q8",
+      "nome": "Q8",
+      "indirizzo": "VIA CASTELLANA GROTTE Snc 70017",
+      "lat": "40.852526441059595",
+      "lon": "17.127260443164047",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.139,
+          "self": false,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.409,
+          "self": false,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "HiQ Perform+",
+          "prezzo": 2.474,
+          "self": false,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "HiQ Perform+",
+          "prezzo": 2.294,
+          "self": true,
+          "aggiornamento": "26/11/2026 08:14:16"
+        }
+      ]
+    },
+    {
+      "id": "15096",
+      "bandiera": "Q8",
+      "nome": "Q8 pv 8353",
+      "indirizzo": "via ss 377 per noci",
+      "lat": "40.84404481921009",
+      "lon": "17.112714797258377",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.139,
+          "self": false,
+          "aggiornamento": "25/11/2026 10:09:33"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "25/11/2026 10:09:33"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.409,
+          "self": false,
+          "aggiornamento": "25/11/2026 10:09:33"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "25/11/2026 10:09:33"
+        }
+      ]
+    },
+    {
+      "id": "57219",
+      "bandiera": "Wow",
+      "nome": "DI 64",
+      "indirizzo": "S.S. 172 KM. 17+015 s.c. 70017",
+      "lat": "40.8708806",
+      "lon": "17.08291389",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.879,
+          "self": true,
+          "aggiornamento": "27/11/2026 18:46:07"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.139,
+          "self": true,
+          "aggiornamento": "26/11/2026 12:10:21"
+        }
+      ]
+    }
+  ],
+  "notizie": [
+    {
+      "titolo": "\"Il peso del quasi\": Giorgio Vinella racconta il sogno di un pilota a un passo dalla Formula 1",
+      "link": "https://www.informatissimo.net/lettori/19375-il-peso-del-quasi-giorgio-vinella-racconta-il-sogno-di-un-pilota-a-un-passo-dalla-formula-1.html",
+      "data": "Mon, 30 Nov 2026 11:08:48 +0100",
+      "estratto": "Un memoir che ripercorre la carriera di un pilota pugliese, dai kart al test in Formula 1 con la Minardi, dove sfiorò il grande salto. Una storia di talento, sacrifici e di quel...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Noci, \"Pettole nelle Gnostre e Cioccolato in Sagra\": weekend di dolcezza e tradizione",
+      "link": "https://www.informatissimo.net/appuntamenti/19373-noci-pettole-nelle-gnostre-e-cioccolato-in-sagra-weekend-di-dolcezza-e-tradizione.html",
+      "data": "Sat, 28 Nov 2026 11:16:33 +0100",
+      "estratto": "La manifestazione pre-natalizia più attesa della Puglia torna a Noci per un weekend all'insegna dei sapori tipici. Tra gnostre, pettole e cioccolato, l'edizione 2026 promette di...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Conversano - Gli Impressionisti conquistano il Castello: 90 capolavori da Monet a Renoir",
+      "link": "https://www.informatissimo.net/appuntamenti/19372-conversano-gli-impressionisti-conquistano-il-castello-90-capolavori-da-monet-a-renoir.html",
+      "data": "Sat, 28 Nov 2026 11:01:30 +0100",
+      "estratto": "Il Castello di Conversano si prepara ad accogliere una rassegna di respiro internazionale che celebra il centenario di Monet e rafforza il ruolo della città come polo culturale,...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Alberobello - Il Presepe di Luce accende il Natale: sesta edizione all'ex Hotel dei Trulli",
+      "link": "https://www.informatissimo.net/appuntamenti/19371-alberobello-il-presepe-di-luce-accende-il-natale-sesta-edizione-all-ex-hotel-dei-trulli.html",
+      "data": "Sat, 28 Nov 2026 10:11:38 +0100",
+      "estratto": "L'edizione 2026-2027 del Presepe di Luce si sposta nell'ex Hotel dei Trulli, un complesso di diciannove trulli in via di riqualificazione grazie ai fondi del PNRR. L'iniziativa...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Putignano - Conad: riaperto il supermercato dopo l'ammodernamento",
+      "link": "https://www.informatissimo.net/lettori/19370-conad-adriatico-riaperto-il-supermercato-di-putignano-dopo-l-ammodernamento.html",
+      "data": "Fri, 27 Nov 2026 17:57:12 +0100",
+      "estratto": "L'intervento di ammodernamento del punto vendita di via Turi rientra nel programma di aggiornamento della rete commerciale della cooperativa, con un focus sulle produzioni local...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Bari, maxi sequestro di articoli sportivi contraffatti: erano diretti a Caserta",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19369-bari-maxi-sequestro-di-articoli-sportivi-contraffatti-erano-diretti-a-caserta.html",
+      "data": "Fri, 27 Nov 2026 16:11:49 +0100",
+      "estratto": "L’operazione congiunta di Finanza e Dogane rafforza il contrasto alla contraffazione e tutela il mercato: il carico, proveniente dalla Grecia, era pronto per la distribuzione. L...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Frode agricola nel Foggiano: sequestro da 4,5 milioni e 582 indagati",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19368-frode-agricola-nel-foggiano-sequestro-da-4-5-milioni-e-582-indagati.html",
+      "data": "Fri, 27 Nov 2026 16:07:18 +0100",
+      "estratto": "L'inchiesta della Guardia di Finanza di Foggia fa luce su un presunto sistema di frodi previdenziali e fiscali che avrebbe coinvolto centinaia di persone e due aziende agricole...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Premio Nazionale Innovazione 2024: 69 progetti finalisti a Bari il 3 e 4 dicembre",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19367-premio-nazionale-innovazione-2024-69-progetti-finalisti-a-bari-il-3-e-4-dicembre.html",
+      "data": "Fri, 27 Nov 2026 16:02:08 +0100",
+      "estratto": "La Puglia si prepara ad accogliere la più importante competizione italiana dedicata alle start-up innovative: un'occasione per mettere in rete università, imprese e investitori...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Incidente tra Toritto e Quasano: la Procura dispone accertamenti su auto e trattore",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19366-incidente-tra-toritto-e-quasano-la-procura-dispone-accertamenti-su-auto-e-trattore.html",
+      "data": "Thu, 26 Nov 2026 16:26:27 +0100",
+      "estratto": "La consulenza tecnica servirà a chiarire la dinamica dello scontro e le eventuali responsabilità. I familiari della vittima, assistiti dallo Studio 3A Valore, chiedono riservate...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Marinaio cade in mare dalla nave cisterna: salvato dalla Capitaneria di Brindisi",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19365-marinaio-cade-in-mare-dalla-nave-cisterna-salvato-dalla-capitaneria-di-brindisi.html",
+      "data": "Thu, 26 Nov 2026 16:21:29 +0100",
+      "estratto": "L'intervento congiunto di Capitaneria di porto, Vigili del fuoco e motovedette SAR ha permesso di trarre in salvo il giovane nonostante le condizioni meteomarine difficili, con...",
+      "fonte": "Informatissimo"
+    }
+  ],
+  "errori": []
+}

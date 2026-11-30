@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.bak
+*.tmp
+
+# Log locale della pubblicazione
+Pubblica-log.txt

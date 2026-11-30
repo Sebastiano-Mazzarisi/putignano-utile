@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Putignano Utile — Servizi a portata di clic</title>
+
+  <!-- PWA & Android -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- iOS Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Putignano">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <style>
+    :root {
+      --bg: #edf1f7;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #334155;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --border: #cbd5e1;
+      --radius: 16px;
+    }
+
+    html {
+      font-size: 18px;
+    }
+
+    html.large-text {
+      font-size: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: calc(18px + env(safe-area-inset-top)) 16px 22px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      margin-top: 4px;
+      color: #f1f5f9;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    #last-update {
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .font-toggle {
+      appearance: none;
+      border: 2px solid #ffffff;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 44px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .font-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .font-toggle.active {
+      background: #facc15;
+      border-color: #facc15;
+      color: #0f172a;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 800px) {
+      .container { grid-template-columns: 1fr 1fr; }
+      .full-width { grid-column: 1 / -1; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    /* Emergenze */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+    }
+
+    .call-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 14px 10px;
+      min-height: 82px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: center;
+      transition: transform 0.1s;
+    }
+
+    .call-btn:active { transform: scale(0.97); }
+
+    .call-btn span.num {
+      font-size: 1.28rem;
+      font-weight: 900;
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 2px solid #f87171;
+    }
+
+    .btn-primary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 2px solid #93c5fd;
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: #14532d;
+      border: 2px solid #86efac;
+    }
+
+    /* Meteo */
+    .meteo-now {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .meteo-temp {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .meteo-desc {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .meteo-sub {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .meteo-days {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-size: 0.86rem;
+      border-top: 2px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .meteo-day {
+      background: var(--bg);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Differenziata */
+    .diff-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border-left: 7px solid var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .diff-box:last-of-type { margin-bottom: 0; }
+
+    .diff-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .diff-box strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    /* Carburanti */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      border: 2px solid var(--border);
+      background: var(--bg);
+      padding: 10px 18px;
+      min-height: 46px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--primary-dark);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+
+    .fuel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fuel-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      gap: 12px;
+    }
+
+    .fuel-info strong {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+
+    .fuel-info small {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .fuel-price {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .fuel-price .val {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #14532d;
+      display: block;
+    }
+
+    .fuel-price .tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* Notizie */
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .news-item {
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .news-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .news-item a {
+      color: var(--primary-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 800;
+      font-size: 1.02rem;
+      display: block;
+    }
+
+    .news-item p {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-top: 5px;
+    }
+
+    /* Link rapidi */
+    .link-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .link-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    .quick-link {
+      display: block;
+      text-decoration: none;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      border: 2px solid var(--border);
+    }
+
+    .quick-link:hover,
+    .quick-link:active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .quick-link span {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .note {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    footer {
+      max-width: 980px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Putignano Utile</h1>
+  <p>Tutto quello che serve, semplice e a portata di clic</p>
+  <div class="header-bar">
+    <div id="last-update">Aggiornamento in corso...</div>
+    <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false">A+ Testo grande</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- EMERGENZE -->
+  <section class="card full-width">
+    <h2>🚨 Emergenze (tocca per chiamare)</h2>
+    <div class="btn-grid">
+      <a class="call-btn btn-danger" href="tel:112">Numero Unico<span class="num">112</span></a>
+      <a class="call-btn btn-danger" href="tel:118">Ambulanza 118<span class="num">118</span></a>
+      <a class="call-btn btn-danger" href="tel:115">Vigili del Fuoco<span class="num">115</span></a>
+      <a class="call-btn btn-primary" href="tel:0804056211">Polizia Locale<span class="num">080 4056211</span></a>
+      <a class="call-btn btn-primary" href="tel:0804050111">Ospedale Putignano<span class="num">080 4050111</span></a>
+      <a class="call-btn btn-success" href="tel:0804911124">Guardia Medica<span class="num">080 4911124</span></a>
+    </div>
+  </section>
+
+  <!-- METEO LIVE -->
+  <section class="card">
+    <h2>🌤️ Meteo Putignano</h2>
+    <div id="meteo-content">Caricamento meteo...</div>
+  </section>
+
+  <!-- RACCOLTA DIFFERENZIATA -->
+  <section class="card">
+    <h2>♻️ Cosa butto stasera?</h2>
+    <div id="diff-content"></div>
+  </section>
+
+  <!-- CARBURANTI -->
+  <section class="card full-width">
+    <h2>⛽ Carburanti meno cari</h2>
+    <div class="filter-bar" id="fuel-filters">
+      <button type="button" class="filter-btn active" data-fuel="Benzina">Benzina</button>
+      <button type="button" class="filter-btn" data-fuel="Gasolio">Gasolio</button>
+      <button type="button" class="filter-btn" data-fuel="GPL">GPL</button>
+      <button type="button" class="filter-btn" data-fuel="Metano">Metano</button>
+    </div>
+    <div class="fuel-list" id="fuel-list">Caricamento prezzi...</div>
+  </section>
+
+  <!-- NOTIZIE -->
+  <section class="card">
+    <h2>📰 Ultime Notizie</h2>
+    <div class="news-list" id="news-list">Caricamento notizie...</div>
+  </section>
+
+  <!-- SERVIZI E LINK RAPIDI -->
+  <section class="card">
+    <h2>🔗 Servizi Utili</h2>
+    <div class="link-list">
+      <a class="quick-link" href="https://www.farmaciediturno.org/comune.asp?cod=072036" target="_blank" rel="noopener">
+        💊 Farmacia di Turno
+        <span>Aperta oggi e domani</span>
+      </a>
+      <a class="quick-link" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">
+        🏛️ Comune di Putignano
+        <span>Avvisi e uffici</span>
+      </a>
+      <a class="quick-link" href="https://www.aqp.it/scopri-acquedotto/lavori-in-corso" target="_blank" rel="noopener">
+        💧 Guasti Acqua (AQP)
+        <span>Lavori e interruzioni</span>
+      </a>
+      <a class="quick-link" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">
+        ⚡ Guasti Luce
+        <span>Mappa interruzioni</span>
+      </a>
+      <a class="quick-link" href="https://www.fseonline.it/" target="_blank" rel="noopener">
+        🚆 Treni e Bus (FSE)
+        <span>Orari e partenze</span>
+      </a>
+      <a class="quick-link" href="https://protezionecivile.puglia.it/" target="_blank" rel="noopener">
+        ⚠️ Allerte Meteo
+        <span>Protezione Civile Puglia</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Su iPhone: tocca Condividi → "Aggiungi alla schermata Home". Su Android: menu ⋮ → "Installa app".
+</footer>
+
+<script>
+  // --- 0. PULSANTE A+ TESTO GRANDE (salvato nel browser) ---
+  const btnFont = document.getElementById("font-toggle");
+  function applicaTestoGrande(attivo) {
+    document.documentElement.classList.toggle("large-text", attivo);
+    btnFont.classList.toggle("active", attivo);
+    btnFont.setAttribute("aria-pressed", attivo ? "true" : "false");
+    btnFont.textContent = attivo ? "A- Testo normale" : "A+ Testo grande";
+    try { localStorage.setItem("putignano_large_text", attivo ? "1" : "0"); } catch (e) {}
+  }
+
+  try {
+    if (localStorage.getItem("putignano_large_text") === "1") {
+      applicaTestoGrande(true);
+    }
+  } catch (e) {}
+
+  btnFont.addEventListener("click", () => {
+    const attivo = !document.documentElement.classList.contains("large-text");
+    applicaTestoGrande(attivo);
+  });
+
+  // Service Worker per installazione PWA
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+
+  // --- 1. CALENDARIO DIFFERENZIATA (0=Dom, 1=Lun, 2=Mar, 3=Mer, 4=Gio, 5=Ven, 6=Sab) ---
+  const CALENDARIO_DIFF = {
+    0: { titolo: "Organico", colore: "#92400e" },
+    1: { titolo: "Plastica e Metalli", colore: "#ca8a04" },
+    2: { titolo: "Organico", colore: "#92400e" },
+    3: { titolo: "Carta e Cartone", colore: "#1d4ed8" },
+    4: { titolo: "Indifferenziata (Secco)", colore: "#334155" },
+    5: { titolo: "Organico + Vetro", colore: "#15803d" },
+    6: { titolo: "Nessun ritiro (domenica)", colore: "#64748b" }
+  };
+
+  function renderDifferenziata() {
+    const giorni = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+    const oggi = new Date().getDay();
+    const domani = (oggi + 1) % 7;
+
+    const dOggi = CALENDARIO_DIFF[oggi];
+    const dDomani = CALENDARIO_DIFF[domani];
+
+    document.getElementById("diff-content").innerHTML = `
+      <div class="diff-box" style="border-left-color: ${dOggi.colore}">
+        <small>Stasera (${giorni[oggi]}):</small>
+        <strong>${dOggi.titolo}</strong>
+      </div>
+      <div class="diff-box" style="border-left-color: ${dDomani.colore}">
+        <small>Domani sera (${giorni[domani]}):</small>
+        <strong>${dDomani.titolo}</strong>
+      </div>
+    `;
+  }
+
+  // --- 2. METEO LIVE OPEN-METEO ---
+  const WMO_DESC = {
+    0: "☀️ Sereno", 1: "🌤️ Poco nuvoloso", 2: "⛅ Nuvoloso",
+    3: "☁️ Coperto", 45: "🌫️ Nebbia", 48: "🌫️ Nebbia",
+    51: "🌦️ Pioggia leggera", 53: "🌦️ Pioviggine", 55: "🌧️ Pioggia",
+    61: "🌧️ Pioggia debole", 63: "🌧️ Pioggia", 65: "🌧️ Pioggia forte",
+    80: "🌦️ Rovesci", 81: "🌧️ Rovesci", 82: "⛈️ Rovesci forti",
+    95: "⛈️ Temporale", 96: "⛈️ Temporale", 99: "⛈️ Temporale forte"
+  };
+
+  async function caricaMeteo() {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=5";
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      const cur = data.current;
+      const daily = data.daily;
+
+      let daysHtml = "";
+      for (let i = 1; i <= 4; i++) {
+        const dt = new Date(daily.time[i]);
+        const nomeGiorno = dt.toLocaleDateString("it-IT", { weekday: "short" });
+        const icona = (WMO_DESC[daily.weather_code[i]] || "🌤️").split(" ")[0];
+        daysHtml += `
+          <div class="meteo-day">
+            <div>${nomeGiorno}</div>
+            <div style="font-size:1.3rem; margin:3px 0;">${icona}</div>
+            <div>${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°</div>
+          </div>
+        `;
+      }
+
+      document.getElementById("meteo-content").innerHTML = `
+        <div class="meteo-now">
+          <div>
+            <div class="meteo-desc">${WMO_DESC[cur.weather_code] || "Variabile"}</div>
+            <div class="meteo-sub">Vento: ${Math.round(cur.wind_speed_10m)} km/h • Umidità: ${cur.relative_humidity_2m}%</div>
+          </div>
+          <div class="meteo-temp">${Math.round(cur.temperature_2m)}°C</div>
+        </div>
+        <div class="meteo-days">${daysHtml}</div>
+      `;
+    } catch (e) {
+      document.getElementById("meteo-content").innerHTML = "<p class='note'>Meteo non disponibile al momento.</p>";
+    }
+  }
+
+  // --- 3. CARICAMENTO DATI.JSON (Carburanti + Notizie) ---
+  let datiGlobali = null;
+  let carburanteAttivo = "Benzina";
+
+  function renderCarburanti() {
+    const container = document.getElementById("fuel-list");
+    if (!datiGlobali || !datiGlobali.carburanti) return;
+
+    const righe = [];
+    datiGlobali.carburanti.forEach(imp => {
+      imp.prezzi.forEach(p => {
+        if (p.carburante.toLowerCase().includes(carburanteAttivo.toLowerCase())) {
+          righe.push({
+            bandiera: imp.bandiera,
+            indirizzo: imp.indirizzo || imp.nome,
+            prezzo: p.prezzo,
+            self: p.self,
+            aggiornamento: p.aggiornamento
+          });
+        }
+      });
+    });
+
+    righe.sort((a, b) => a.prezzo - b.prezzo);
+
+    if (righe.length === 0) {
+      container.innerHTML = `<p class="note">Nessun prezzo disponibile per ${carburanteAttivo}.</p>`;
+      return;
+    }
+
+    container.innerHTML = righe.slice(0, 8).map(r => `
+      <div class="fuel-item">
+        <div class="fuel-info">
+          <strong>${r.bandiera}</strong>
+          <small>${r.indirizzo}</small>
+        </div>
+        <div class="fuel-price">
+          <span class="val">€ ${r.prezzo.toFixed(3).replace(".", ",")}</span>
+          <span class="tag">${r.self ? "Self" : "Servito"} • ${r.aggiornamento.split(" ")[0]}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderNotizie() {
+    const container = document.getElementById("news-list");
+    if (!datiGlobali || !datiGlobali.notizie || datiGlobali.notizie.length === 0) {
+      container.innerHTML = "<p class='note'>Nessuna notizia disponibile.</p>";
+      return;
+    }
+
+    container.innerHTML = datiGlobali.notizie.slice(0, 6).map(n => `
+      <div class="news-item">
+        <a href="${n.link}" target="_blank" rel="noopener">${n.titolo}</a>
+        <p>${n.estratto}</p>
+      </div>
+    `).join("");
+  }
+
+  async function caricaDatiJson() {
+    try {
+      const res = await fetch("dati.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      datiGlobali = await res.json();
+      document.getElementById("last-update").textContent = "Aggiornato al " + (datiGlobali.ultimo_aggiornamento || "oggi");
+      renderCarburanti();
+      renderNotizie();
+    } catch (e) {
+      document.getElementById("last-update").textContent = "Dati non disponibili, riprova più tardi";
+      document.getElementById("fuel-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
+      document.getElementById("news-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
+    }
+  }
+
+  // Eventi filtri carburante
+  document.getElementById("fuel-filters").addEventListener("click", (e) => {
+    if (e.target.classList.contains("filter-btn")) {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      carburanteAttivo = e.target.dataset.fuel;
+      renderCarburanti();
+    }
+  });
+
+  // Avvio
+  renderDifferenziata();
+  caricaMeteo();
+  caricaDatiJson();
+</script>
+
+</body>
+</html>

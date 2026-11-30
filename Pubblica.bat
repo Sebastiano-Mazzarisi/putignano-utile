@@ -1,0 +1,42 @@
+@echo off
+rem Pubblica.bat - Putignano Utile
+rem Aggiorna dati.json, sistema il workflow GitHub, rimuove file superflui e pubblica su GitHub.
+rem Riutilizzabile: si puo' rilanciare ogni volta che si modificano i file.
+chcp 65001 >nul
+set PYTHONIOENCODING=utf-8
+cd /d "%~dp0"
+set LOG=%~dp0Pubblica-log.txt
+echo ===== Pubblicazione %date% %time% ===== > "%LOG%"
+
+echo [1] Aggiornamento dati >> "%LOG%"
+python aggiorna_dati.py >> "%LOG%" 2>&1
+if errorlevel 1 py aggiorna_dati.py >> "%LOG%" 2>&1
+
+echo [2] Workflow GitHub >> "%LOG%"
+if exist "aggiorna-workflow.yml" (
+  if not exist ".github\workflows" mkdir ".github\workflows"
+  move /Y "aggiorna-workflow.yml" ".github\workflows\aggiorna.yml" >> "%LOG%" 2>&1
+)
+if exist ".github\workflows\aggiorna.yml" (echo workflow presente >> "%LOG%") else (echo WORKFLOW MANCANTE >> "%LOG%")
+
+echo [3] Pulizia file superflui >> "%LOG%"
+if exist "VerificaFonti.py" del /Q "VerificaFonti.py" >> "%LOG%" 2>&1
+if exist "avvia.bat" del /Q "avvia.bat" >> "%LOG%" 2>&1
+if exist "__pycache__" rmdir /S /Q "__pycache__" >> "%LOG%" 2>&1
+
+echo [4] Git >> "%LOG%"
+if not exist ".git" git init >> "%LOG%" 2>&1
+git config user.name >nul 2>&1 || git config user.name "Sebastiano Mazzarisi"
+git config user.email >nul 2>&1 || git config user.email "s.mazzarisi@mazzarisi.it"
+git config core.autocrlf true
+git branch -M main >> "%LOG%" 2>&1
+git remote get-url origin >nul 2>&1 && git remote set-url origin https://github.com/Sebastiano-Mazzarisi/putignano-utile.git || git remote add origin https://github.com/Sebastiano-Mazzarisi/putignano-utile.git
+git add -A >> "%LOG%" 2>&1
+git commit -m "Pubblicazione Putignano Utile" >> "%LOG%" 2>&1
+git ls-remote --exit-code --heads origin main >nul 2>&1 && git pull --rebase -X theirs origin main >> "%LOG%" 2>&1
+git push -u origin main >> "%LOG%" 2>&1
+if errorlevel 1 (echo PUSH FALLITO >> "%LOG%") else (echo PUSH OK >> "%LOG%")
+echo. >> "%LOG%"
+echo [5] File nel repository: >> "%LOG%"
+git ls-files >> "%LOG%" 2>&1
+echo ===== FINE ===== >> "%LOG%"
