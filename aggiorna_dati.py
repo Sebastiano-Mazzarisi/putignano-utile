@@ -1,7 +1,7 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 30/11/2026 13:30
-# Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, le farmacie di turno (oggi e domani), gli orari dei corsi della palestra Joy Fit e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
-# File di input: Feed CSV MIMIT (anagrafica + prezzi), pagine turni di farmaciediturno.org, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
+# Data e ora ultima modifica: 30/11/2026 14:40
+# Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, il calendario ufficiale dei turni delle farmacie (Comune), l'elenco delle farmacie, le allerte meteo della Protezione Civile, gli orari dei corsi della palestra Joy Fit e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
+# File di input: Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
 # File di output: dati.json (nella stessa cartella dello script)
 # Parametri: Nessuno
 
@@ -12,7 +12,7 @@ import os
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import date, datetime, timedelta
 try:
     from zoneinfo import ZoneInfo
     FUSO = ZoneInfo("Europe/Rome")
@@ -30,6 +30,13 @@ URL_RSS_INFORMATISSIMO = "https://www.informatissimo.net/?format=feed&type=rss"
 # PDF "Palestra-orari.pdf" su Google Drive (condiviso con link): aggiornandolo, l'app si adegua da sola
 ID_PDF_JOYFIT = "1cMo9K_T5XCfuj03HlKh6zLja2zMgn3Bq"
 URL_PDF_JOYFIT = f"https://drive.google.com/uc?export=download&id={ID_PDF_JOYFIT}"
+# Pagina del Comune con i link "Turnazione Farmacie - anno AAAA" (PDF ufficiale dei turni)
+URL_PAGINA_TURNI_COMUNE = "https://www.halleyweb.com/putignano/zf/index.php/servizi-aggiuntivi/index/index/idtesto/20154"
+URL_BASE_HALLEY = "https://www.halleyweb.com"
+# Bollettini di criticità/allerta della Protezione Civile (dati aperti su GitHub)
+URL_DPC_ALBERO = "https://api.github.com/repos/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/git/trees/master"
+URL_DPC_RAW = "https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/master/files/"
+COMUNE_ALLERTA = "Putignano"
 URL_FARMACIE_OGGI = "https://www.farmaciediturno.org/comune.asp?cod=72036"
 URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1"
 
@@ -325,6 +332,140 @@ def carica_joyfit():
     return risultato
 
 
+MESI_TURNI = ["GENNAIO", "FEBBRAIO", "MARZO", "APRILE", "MAGGIO", "GIUGNO", "LUGLIO",
+              "AGOSTO", "SETTEMBRE", "OTTOBRE", "NOVEMBRE", "DICEMBRE"]
+RE_DATA_TURNO = re.compile(r"^(lun|mar|mer|gio|ven|sab|dom)\s+(\d{1,2})(?:\s*-\s*(?:lun|mar|mer|gio|ven|sab|dom)\s+(\d{1,2}))?$", re.I)
+
+
+def leggi_turni_comune(pdf_bytes):
+    """Legge il PDF ufficiale del Comune "TURNI DI SERVIZIO FARMACIE - ANNO AAAA".
+    Restituisce (anno, [{data: AAAA-MM-GG, farmacia, indirizzo, telefono}])."""
+    from pypdf import PdfReader
+    pagina = PdfReader(io.BytesIO(pdf_bytes)).pages[0]
+    pezzi = []
+    testo = pagina.extract_text(visitor_text=lambda t, cm, tm, fd, fs:
+                                pezzi.append((tm[4], tm[5], re.sub(r"\s+", " ", t).strip())) if t.strip() else None)
+    m = re.search(r"ANNO\s+(\d{4})", testo)
+    if not m:
+        raise ValueError("anno non trovato nel PDF dei turni")
+    anno = int(m.group(1))
+
+    date_pezzi = [(x, y, t) for x, y, t in pezzi if RE_DATA_TURNO.match(t)]
+    if len(date_pezzi) < 20:
+        raise ValueError("date dei turni non trovate nel PDF")
+    # Colonne dei mesi: si raggruppano le x delle date (stacchi > 50 punti)
+    xs = sorted(x for x, _, _ in date_pezzi)
+    gruppi = [[xs[0]]]
+    for x in xs[1:]:
+        if x - gruppi[-1][-1] > 50:
+            gruppi.append([x])
+        else:
+            gruppi[-1].append(x)
+    centri = [sum(g) / len(g) for g in gruppi]
+    if len(centri) != 12:
+        raise ValueError(f"trovate {len(centri)} colonne invece di 12 mesi")
+
+    nomi = [(x, y, t) for x, y, t in pezzi if re.fullmatch(r"[A-ZÀ-Ü' ]{4,}", t) and t not in MESI_TURNI
+            and not t.startswith(("CITTÀ", "TURNI", "FARMACIA", "NOTE"))]
+    turni = []
+    for x, y, t in date_pezzi:
+        mese = min(range(12), key=lambda i: abs(centri[i] - x)) + 1
+        # nome della farmacia: subito sotto la data (stessa riga o fino a 25 punti), nella stessa colonna
+        vicini = [(abs(yy - y) + abs(xx - x) / 10, xx, yy, tt) for xx, yy, tt in nomi if 0 <= yy - y <= 25 and abs(xx - x) < 90]
+        if not vicini:
+            continue
+        _, xn, yn, nome = min(vicini)
+        # indirizzo e telefono: le due righe successive sotto il nome, nella stessa colonna
+        sotto = sorted(((yy, tt) for xx, yy, tt in pezzi if 0 < yy - yn <= 35 and abs(xx - xn) < 90 and not RE_DATA_TURNO.match(tt)
+                        and tt not in [n for _, _, n in nomi]), key=lambda v: v[0])
+        indirizzo = next((tt for _, tt in sotto if not re.fullmatch(r"[\d ]+", tt)), "")
+        telefono = next((re.sub(r"\D", "", tt) for _, tt in sotto if re.fullmatch(r"[\d ]{9,}", tt)), "")
+        md = RE_DATA_TURNO.match(t)
+        giorni = [int(md.group(2))] + ([int(md.group(3))] if md.group(3) else [])
+        for g in giorni:
+            try:
+                d = date(anno, mese, g)
+            except ValueError:
+                continue
+            turni.append({"data": d.isoformat(), "farmacia": nome.strip().title(), "indirizzo": indirizzo, "telefono": telefono})
+    turni.sort(key=lambda v: v["data"])
+    return anno, turni
+
+
+def livello_allerta(testo):
+    t = (testo or "").upper()
+    if "ROSSA" in t or "ELEVATA" in t:
+        return "rossa"
+    if "ARANCIONE" in t or "MODERATA" in t:
+        return "arancione"
+    if "GIALLA" in t or "ORDINARIA" in t:
+        return "gialla"
+    return "verde"
+
+
+def scarica_bytes(url, timeout=60):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def carica_turni_comune(elenco):
+    """Scarica dal sito del Comune i PDF ufficiali dei turni (anno corrente e successivo, se pubblicato)."""
+    print("Scarico calendario ufficiale turni farmacie dal sito del Comune...")
+    pagina = scarica_bytes(URL_PAGINA_TURNI_COMUNE).decode("utf-8", errors="replace")
+    link = {int(a): u for u, a in re.findall(
+        r"href=['\"]([^'\"]*idtesto/\d+)['\"][^>]*>\s*Turnazione Farmacie\s*-\s*anno\s*(\d{4})", pagina, re.I)}
+    anno_oggi = datetime.now(FUSO).year
+    turni = []
+    for anno in (anno_oggi, anno_oggi + 1):
+        if anno not in link:
+            continue
+        url = link[anno] if link[anno].startswith("http") else URL_BASE_HALLEY + link[anno]
+        dati = scarica_bytes(url)
+        if not dati.startswith(b"%PDF"):
+            raise ValueError(f"il calendario {anno} non è un PDF")
+        anno_pdf, lista = leggi_turni_comune(dati)
+        print(f"  Calendario {anno_pdf}: {len(lista)} giorni di turno")
+        turni += lista
+    if not turni:
+        raise ValueError("nessun calendario dei turni trovato sul sito del Comune")
+    # Indirizzo e telefono più precisi dall'elenco delle farmacie, se disponibile
+    for t in turni:
+        f = next((e for e in elenco if e["nome"].lower().startswith(t["farmacia"].lower())), None)
+        if f:
+            t["indirizzo"] = f["indirizzo"] or t["indirizzo"]
+            t["telefono"] = f["telefono"] or t["telefono"]
+    return turni
+
+
+def carica_allerta():
+    """Livello di allerta per Putignano oggi e domani dall'ultimo bollettino della Protezione Civile."""
+    print("Scarico bollettino allerte Protezione Civile...")
+    albero = json.loads(scarica_bytes(URL_DPC_ALBERO))
+    sha_files = next(x["sha"] for x in albero["tree"] if x["path"] == "files")
+    files = json.loads(scarica_bytes(URL_DPC_ALBERO.rsplit("/", 1)[0] + "/" + sha_files))
+    nomi = sorted(x["path"] for x in files["tree"] if re.fullmatch(r"\d{8}_\d{4}\.json", x["path"]))
+    if not nomi:
+        raise ValueError("nessun bollettino trovato")
+    ultimo = nomi[-1][:-5]  # es. 20261129_1405
+    giorno_emissione = datetime.strptime(ultimo[:8], "%Y%m%d").date()
+    risultato = {"bollettino": ultimo, "giorni": {}}
+    for chiave, scarto in (("today", 0), ("tomorrow", 1)):
+        geo = json.loads(scarica_bytes(f"{URL_DPC_RAW}geojson/{ultimo}_{chiave}.json", timeout=90))
+        zona = next((f["properties"] for f in geo["features"] if COMUNE_ALLERTA in (f["properties"].get("Comuni") or [])), None)
+        if not zona:
+            raise ValueError(f"{COMUNE_ALLERTA} non trovato nel bollettino")
+        rischi = {k.replace("Per rischio ", ""): v for k, v in zona.items() if k.startswith("Per rischio")}
+        risultato["giorni"][(giorno_emissione + timedelta(days=scarto)).isoformat()] = {
+            "zona": zona.get("Nome zona", ""),
+            "livello": livello_allerta(zona.get("Rappresentata nella mappa", "")),
+            "testo": zona.get("Rappresentata nella mappa", ""),
+            "rischi": {k: livello_allerta(v) for k, v in rischi.items()},
+        }
+    print("  " + ", ".join(f"{d}: {v['livello']}" for d, v in risultato["giorni"].items()))
+    return risultato
+
+
 def carica_precedente():
     """Legge il dati.json esistente, per conservare i dati validi se una fonte non risponde."""
     try:
@@ -365,10 +506,28 @@ def main():
         risultato["errori"].append(msg)
 
     farmacie, errori_farm = carica_farmacie(risultato["farmacie"])
+    farmacie["turni_comune"] = (precedente.get("farmacie") or {}).get("turni_comune", [])
+    try:
+        farmacie["turni_comune"] = carica_turni_comune(farmacie.get("elenco") or [])
+    except Exception as e:
+        errori_farm.append(f"Errore calendario turni del Comune: {e} (mantenuto il calendario precedente)")
+        print(errori_farm[-1])
     risultato["farmacie"] = farmacie
     risultato["errori"].extend(errori_farm)
-    if len(errori_farm) < 2:
+    if len(errori_farm) < 3:
         risultato["farmacie_aggiornate"] = adesso
+
+    risultato["allerta"] = precedente.get("allerta", {"bollettino": "", "giorni": {}})
+    try:
+        nuova = carica_allerta()
+        oggi_iso = datetime.now(FUSO).strftime("%Y-%m-%d")
+        giorni = {d: v for d, v in risultato["allerta"].get("giorni", {}).items() if d >= oggi_iso}
+        giorni.update(nuova["giorni"])
+        risultato["allerta"] = {"bollettino": nuova["bollettino"], "giorni": dict(sorted(giorni.items()))}
+    except Exception as e:
+        msg = f"Errore allerte Protezione Civile: {e} (mantenuti i dati precedenti)"
+        print(msg)
+        risultato["errori"].append(msg)
 
     try:
         risultato["joyfit"] = carica_joyfit()

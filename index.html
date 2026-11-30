@@ -57,6 +57,12 @@
       font-size: 18px;
     }
 
+    html.small-text { font-size: 15px; }
+    .font-scelta { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .font-scelta { flex-wrap: nowrap; }
+    .font-scelta .font-toggle { font-size: 0.7rem; padding: 6px 8px; min-height: 36px; white-space: nowrap; letter-spacing: -0.2px; }
+    html.large-text .font-scelta .font-toggle { font-size: 0.6rem; padding: 6px 6px; }
+
     html.large-text {
       font-size: 22px;
     }
@@ -414,6 +420,17 @@
       .link-list { grid-template-columns: 1fr 1fr; }
     }
 
+    .servizio { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; }
+    .servizio-nome { text-decoration: none; color: var(--text); font-size: 1rem; font-weight: 800; }
+    .servizio-nome span { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .servizio-tel { flex: 0 0 auto; text-decoration: none; background: var(--primary-dark); color: #ffffff; font-weight: 900; font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; white-space: nowrap; }
+    .servizio-allerta { flex-wrap: wrap; }
+    .servizio-allerta .servizio-nome { flex: 1 1 100%; }
+    .allerta-segno { flex: 1 1 100%; display: flex; gap: 8px; font-size: 0.85rem; font-weight: 900; line-height: 1.25; }
+    .allerta-segno > div { flex: 1; background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; }
+    .allerta-segno .pallino { display: block; font-size: 1.6rem; }
+    .allerta-segno small { display: block; font-weight: 700; color: var(--muted); }
+
     .quick-link {
       display: block;
       text-decoration: none;
@@ -465,13 +482,15 @@
     .ft-giorni { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
     .ft-giorno { background: #ffffff; border-radius: 12px; padding: 12px 8px; text-align: center; }
     .ft-giorno small { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
-    .ft-giorno strong { display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.3; margin-top: 4px; }
+    .ft-giorno strong { display: block; font-size: 1.1rem; font-weight: 900; line-height: 1.3; margin-top: 4px; white-space: nowrap; }
     .ft-guardia { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .ft-guardia b { font-size: 1.02rem; }
     .ft-guardia .g-orari { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
     .ft-guardia .g-tel { text-align: right; font-size: 0.85rem; font-weight: 700; }
     .ft-guardia .g-tel a { display: block; font-size: 1.15rem; font-weight: 900; color: var(--text); text-decoration: none; }
     .ft-chiama { display: block; text-align: center; background: #15803d; color: #ffffff; text-decoration: none; font-size: 1.15rem; font-weight: 900; padding: 14px; border-radius: 12px; margin-top: 12px; }
+    .ft-feriale { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: 0.9rem; font-weight: 600; line-height: 1.5; }
+    .ft-feriale .mini-btn { margin-top: 6px; }
     .ft-fonti { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 10px; }
 
     /* Meteo: riquadro */
@@ -629,7 +648,11 @@
   <h1>Putignano Utile</h1>
   <div class="header-bar">
     <div id="last-update">Aggiornamento in corso...</div>
-    <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false">A+ Testo grande</button>
+    <div class="font-scelta" role="group" aria-label="Dimensione del testo">
+      <button type="button" class="font-toggle" data-dim="grande">A+ Testo grande</button>
+      <button type="button" class="font-toggle" data-dim="medio">A* Testo medio</button>
+      <button type="button" class="font-toggle" data-dim="piccolo">A- Testo piccolo</button>
+    </div>
   </div>
 </header>
 
@@ -693,26 +716,25 @@
     <summary><span class="ico">🔗</span><span class="sez-testo"><span class="sez-nome">Servizi utili</span><span class="sez-prev" id="prev-servizi">Comune, guasti acqua e luce, treni, allerte</span></span><span class="freccia" aria-hidden="true">›</span></summary>
     <div class="sez-corpo">
     <div class="link-list">
-      <a class="quick-link" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">
-        🏛️ Comune di Putignano
-        <span>Avvisi e uffici</span>
-      </a>
-      <a class="quick-link" href="https://www.aqp.it/scopri-acquedotto/lavori-in-corso" target="_blank" rel="noopener">
-        💧 Guasti Acqua (AQP)
-        <span>Lavori e interruzioni</span>
-      </a>
-      <a class="quick-link" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">
-        ⚡ Guasti Luce
-        <span>Mappa interruzioni</span>
-      </a>
-      <a class="quick-link" href="https://www.fseonline.it/" target="_blank" rel="noopener">
-        🚆 Treni e Bus (FSE)
-        <span>Orari e partenze</span>
-      </a>
-      <a class="quick-link" href="https://protezionecivile.puglia.it/" target="_blank" rel="noopener">
-        ⚠️ Allerte Meteo
-        <span>Protezione Civile Puglia</span>
-      </a>
+      <div class="servizio">
+        <a class="servizio-nome" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">🏛️ Comune di Putignano<span>Avvisi e uffici · Via Roma, 8</span></a>
+        <a class="servizio-tel" href="tel:0804056111">📞 080 405 6111</a>
+      </div>
+      <div class="servizio">
+        <a class="servizio-nome" href="https://www.aqp.it/scopri-acquedotto/lavori-in-corso" target="_blank" rel="noopener">💧 Guasti acqua (AQP)<span>Pronto intervento, 24 ore su 24</span></a>
+        <a class="servizio-tel" href="tel:800735735">📞 800 735 735</a>
+      </div>
+      <div class="servizio">
+        <a class="servizio-nome" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">⚡ Guasti luce (e-distribuzione)<span>Pronto intervento, 24 ore su 24</span></a>
+        <a class="servizio-tel" href="tel:803500">📞 803 500</a>
+      </div>
+      <div class="servizio">
+        <a class="servizio-nome" href="https://www.fseonline.it/" target="_blank" rel="noopener">🚆 Treni e bus (FSE)<span>Orari e partenze</span></a>
+      </div>
+      <div class="servizio servizio-allerta" id="servizio-allerta">
+        <a class="servizio-nome" href="https://protezionecivile.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
+        <div id="allerta-segno" class="allerta-segno">…</div>
+      </div>
     </div>
   </div>
   </details>
@@ -740,26 +762,25 @@
 </footer>
 
 <script>
-  // --- 0. PULSANTE A+ TESTO GRANDE (salvato nel browser) ---
-  const btnFont = document.getElementById("font-toggle");
-  function applicaTestoGrande(attivo) {
-    document.documentElement.classList.toggle("large-text", attivo);
-    btnFont.classList.toggle("active", attivo);
-    btnFont.setAttribute("aria-pressed", attivo ? "true" : "false");
-    btnFont.textContent = attivo ? "A- Testo normale" : "A+ Testo grande";
-    try { localStorage.setItem("putignano_large_text", attivo ? "1" : "0"); } catch (e) {}
+  // --- 0. DIMENSIONE DEL TESTO: grande / medio / piccolo (ricordata nel browser) ---
+  const pulsantiFont = document.querySelectorAll(".font-scelta .font-toggle");
+  function applicaDimensione(dim) {
+    document.documentElement.classList.toggle("large-text", dim === "grande");
+    document.documentElement.classList.toggle("small-text", dim === "piccolo");
+    pulsantiFont.forEach(b => {
+      const attivo = b.dataset.dim === dim;
+      b.classList.toggle("active", attivo);
+      b.setAttribute("aria-pressed", attivo ? "true" : "false");
+    });
+    try { localStorage.setItem("putignano_dim_testo", dim); } catch (e) {}
   }
-
+  let dimSalvata = "medio";
   try {
-    if (localStorage.getItem("putignano_large_text") === "1") {
-      applicaTestoGrande(true);
-    }
+    dimSalvata = localStorage.getItem("putignano_dim_testo") ||
+      (localStorage.getItem("putignano_large_text") === "1" ? "grande" : "medio");
   } catch (e) {}
-
-  btnFont.addEventListener("click", () => {
-    const attivo = !document.documentElement.classList.contains("large-text");
-    applicaTestoGrande(attivo);
-  });
+  applicaDimensione(dimSalvata);
+  pulsantiFont.forEach(b => b.addEventListener("click", () => applicaDimensione(b.dataset.dim)));
 
   // Service Worker per installazione PWA
   if ("serviceWorker" in navigator) {
@@ -873,7 +894,11 @@
       const data = await (await fetch(url)).json();
       const cur = data.current, d = data.daily, h = data.hourly;
       const oggi = new Date();
-      const [icona, descr] = meteoDi(d.weather_code[0]);
+      // Tempo prevalente di oggi (ore 7-20), non il fenomeno peggiore di tutta la giornata
+      const conteggio = {};
+      for (let o = 7; o <= 20; o++) { const c = h.weather_code[o]; conteggio[c] = (conteggio[c] || 0) + 1; }
+      const codicePrevalente = Number(Object.keys(conteggio).sort((x, y) => conteggio[y] - conteggio[x] || y - x)[0]);
+      const [icona, descr] = meteoDi(isNaN(codicePrevalente) ? d.weather_code[0] : codicePrevalente);
 
       const fasce = FASCE.map(f => {
         const idx = f.ore.map(o => o).filter(o => o < 24);
@@ -895,10 +920,6 @@
           <div>${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</div></div>`;
       }
 
-      const pioggia = d.precipitation_probability_max[0] ?? 0;
-      const ombrello = pioggia >= 40
-        ? `<div class="mt-banner si">☂️ Porta l'ombrello (pioggia fino al ${pioggia}%)</div>`
-        : `<div class="mt-banner no">👍 Niente ombrello oggi</div>`;
       const ora = (t) => t.slice(11, 16);
       const titoloGiorno = oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
 
@@ -925,9 +946,7 @@
             <div><small>Alba</small><b>${ora(d.sunrise[0])}</b></div>
             <div><small>Tramonto</small><b>${ora(d.sunset[0])}</b></div>
           </div>
-          ${ombrello}
           <div class="meteo-days">${prossimi}</div>
-          <div class="ft-fonti">Previsioni: Open-Meteo.com</div>
         </div>`;
     } catch (e) {
       document.getElementById("meteo-content").innerHTML = "<p class='note'>Meteo non disponibile al momento.</p>";
@@ -1015,114 +1034,136 @@
     return n.length === 10 ? `${n.slice(0,3)} ${n.slice(3,6)} ${n.slice(6)}` : t;
   }
 
-  function hm(txt) { const [h, m] = txt.split(":").map(Number); return h * 60 + (m || 0); }
-  function hmTesto(min) { if (min >= 1440) return "24:00"; return Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"); }
-
-  // Trasforma il testo del turno in intervalli [inizio, fine] in minuti del giorno
-  function intervalli(turno) {
-    const t = (turno || "").toLowerCase();
-    const out = [];
-    const fino = t.match(/(\d{1,2}:\d{2})\s*fino a domani/);
-    if (fino) out.push([hm(fino[1]), 1440]);
-    for (const m of t.matchAll(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g)) out.push([hm(m[1]), hm(m[2]) || 1440]);
-    return out;
+  // Orario di apertura delle farmacie urbane (calendario del Comune): invernale 1/10-30/4, estivo 1/5-30/9
+  function orarioFarmacie(d) {
+    const m = d.getMonth() + 1;
+    return (m >= 5 && m <= 9) ? ["8:30–13:00", "17:00–20:30"] : ["8:30–13:00", "16:30–20:00"];
   }
 
-  // Orario del turno in parole semplici
-  function orarioLeggibile(turno) {
-    const iv = intervalli(turno);
-    if (!iv.length) return turno || "";
-    return iv.map(([a, b]) => {
-      if (a === 0 && b >= 1440) return "Tutto il giorno";
-      if (b >= 1440) return `Dalle ${hmTesto(a)} a tutta la notte`;
-      if (a === 0) return `Fino alle ${hmTesto(b)}`;
-      return `${hmTesto(a)} – ${hmTesto(b)}`;
-    }).join("<br>");
+  function dataDa(iso) { return new Date(iso + "T12:00:00"); }
+
+  // Raggruppa i giorni consecutivi con la stessa farmacia (es. sabato + domenica)
+  function blocchiTurni(lista) {
+    const blocchi = [];
+    for (const t of lista) {
+      const ultimo = blocchi[blocchi.length - 1];
+      const prec = ultimo && ultimo.giorni[ultimo.giorni.length - 1];
+      if (ultimo && ultimo.farmacia === t.farmacia && (dataDa(t.data) - dataDa(prec)) === 86400000) ultimo.giorni.push(t.data);
+      else blocchi.push({ farmacia: t.farmacia, indirizzo: t.indirizzo, telefono: t.telefono, giorni: [t.data] });
+    }
+    return blocchi;
   }
 
-  function fineTurno(f) { return Math.max(0, ...intervalli(f.turno).map(i => i[1])); }
-
-  // Sceglie la farmacia di turno da mostrare: quella in servizio adesso (che resta di turno più a lungo),
-  // altrimenti la prossima di oggi, altrimenti la prima di domani.
-  function scegliFarmacia(turni, oggi) {
-    const lista = turni[isoLocale(oggi)] || [];
-    const ora = oggi.getHours() * 60 + oggi.getMinutes();
-    const adesso = lista.filter(f => intervalli(f.turno).some(([a, b]) => ora >= a && ora < b));
-    if (adesso.length) return adesso.sort((x, y) => fineTurno(y) - fineTurno(x))[0];
-    const dopo = lista.filter(f => intervalli(f.turno).some(([a]) => a > ora));
-    if (dopo.length) return dopo.sort((x, y) => Math.min(...intervalli(x.turno).map(i => i[0])) - Math.min(...intervalli(y.turno).map(i => i[0])))[0];
-    const dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
-    return (turni[isoLocale(dom)] || [])[0] || null;
+  // Farmacia reperibile a battenti chiusi: dal lunedì pomeriggio della settimana prima del suo turno
+  // del sabato e domenica fino alle 8:30 del lunedì successivo (regola del calendario del Comune)
+  function farmaciaReperibile(lista, adesso) {
+    for (const t of lista) {
+      const d = dataDa(t.data);
+      if (d.getDay() !== 6) continue;
+      const inizio = new Date(d); inizio.setDate(d.getDate() - 5); inizio.setHours(13, 0, 0, 0);
+      const fine = new Date(d); fine.setDate(d.getDate() + 2); fine.setHours(8, 30, 0, 0);
+      if (adesso >= inizio && adesso < fine) return t;
+    }
+    return null;
   }
 
-  function nomeGiorno(d, oggi) {
+  function nomeData(d, conArticolo) {
     const g = GIORNI[d.getDay()];
-    const base = g.charAt(0).toUpperCase() + g.slice(1) + " " + d.getDate();
-    if (isoLocale(d) === isoLocale(oggi)) return "Oggi · " + base;
-    const dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
-    if (isoLocale(d) === isoLocale(dom)) return "Domani · " + base;
-    return base;
+    return (conArticolo ? g.charAt(0).toUpperCase() + g.slice(1) : g) + " " + d.getDate();
   }
 
-  function orariGuardiaMedica(d) {
-    const g = d.getDay();
-    if (g === 0) return "Domenica 8:00–13:00 · 15:30–22:30";
-    if (g === 6) return "Sabato 10:00–13:00 · 15:30–22:30";
+  function etichettaGiorno(d, oggi) {
+    const dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
+    if (isoLocale(d) === isoLocale(oggi)) return "Oggi · " + nomeData(d, true);
+    if (isoLocale(d) === isoLocale(dom)) return "Domani · " + nomeData(d, true);
+    return nomeData(d, true) + (d.getMonth() !== oggi.getMonth() ? " " + MESI[d.getMonth()] : "");
+  }
+
+  // Festivi infrasettimanali: i giorni di turno del calendario che non cadono di sabato
+  function eFestivo(d, lista) {
+    if (d.getDay() === 0) return true;
+    return d.getDay() !== 6 && lista.some(t => t.data === isoLocale(d));
+  }
+
+  function orariGuardiaMedica(d, lista) {
+    const dom = new Date(d); dom.setDate(d.getDate() + 1);
+    if (eFestivo(d, lista)) return (d.getDay() === 0 ? "Domenica" : "Oggi festivo") + " 8:00–13:00 · 15:30–22:30";
+    if (d.getDay() === 6 || eFestivo(dom, lista)) return (d.getDay() === 6 ? "Sabato" : "Oggi prefestivo") + " 10:00–13:00 · 15:30–22:30";
     return "Stanotte 20:00–22:30 in ambulatorio, poi al telefono fino alle 8:00";
   }
 
   function renderFarmacie() {
     const box = document.getElementById("farm-content");
-    const fa = (datiGlobali && datiGlobali.farmacie) || { turni: {}, elenco: [] };
-    const turni = fa.turni || {};
-    const oggi = new Date();
-    const f = scegliFarmacia(turni, oggi);
+    const fa = (datiGlobali && datiGlobali.farmacie) || {};
+    const lista = (fa.turni_comune || []).slice().sort((x, y) => x.data.localeCompare(y.data));
+    const adesso = new Date();
+    const oggiIso = isoLocale(adesso);
+    const blocchi = blocchiTurni(lista.filter(t => t.data >= oggiIso));
     let html = "";
 
-    if (f) {
-      // Giorni (da oggi in avanti) in cui questa stessa farmacia è di turno
-      const giorni = Object.keys(turni).sort()
-        .filter(d => d >= isoLocale(oggi) && turni[d].some(x => x.nome === f.nome))
-        .slice(0, 3)
-        .map(d => ({ data: new Date(d + "T12:00:00"), turno: turni[d].find(x => x.nome === f.nome).turno }));
-      const titolo = giorni.map((g, i) => {
-        const n = GIORNI[g.data.getDay()] + " " + g.data.getDate();
-        return i === 0 ? n.charAt(0).toUpperCase() + n.slice(1) : n;
+    if (blocchi.length) {
+      const b = blocchi[0];
+      const date = b.giorni.map(dataDa);
+      const oggiDiTurno = b.giorni.includes(oggiIso);
+      const titolo = date.map((d, i) => {
+        if (isoLocale(d) === oggiIso) return (i === 0 ? "Oggi " : "oggi ") + nomeData(d, false);
+        const t = nomeData(d, false);
+        return i === 0 ? t.charAt(0).toUpperCase() + t.slice(1) : t;
       }).join(" e ");
+
+      const reper = farmaciaReperibile(lista, adesso);
+      const orarioOggi = orarioFarmacie(adesso);
+      const feriale = oggiDiTurno ? "" : `
+          <div class="ft-feriale">
+            <b>Oggi</b> tutte le farmacie sono aperte ${orarioOggi[0]} · ${orarioOggi[1]}.
+            ${reper ? `Nella pausa e di notte è reperibile la <b>Farmacia ${reper.farmacia}</b>, solo con ricetta urgente.
+              ${reper.telefono ? `<a class="mini-btn" href="tel:${reper.telefono}">📞 ${formattaTel(reper.telefono)}</a>` : ""}` : ""}
+          </div>`;
 
       html += `
         <div class="ft-box">
-          <div class="ft-etichetta">Farmacia di turno · ${MESI[oggi.getMonth()]}</div>
+          <div class="ft-etichetta">Farmacia di turno · ${MESI[date[0].getMonth()]}</div>
           <div class="ft-titolo">${titolo}</div>
           <div class="ft-farmacia">
             <div class="ft-croce"><svg viewBox="0 0 24 24"><path fill="#16a34a" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></div>
             <div>
-              <div class="ft-nome">Farmacia ${f.nome}</div>
-              <div class="ft-ind">${f.indirizzo}</div>
-              ${f.telefono ? `<a class="ft-tel" href="tel:${f.telefono}">${formattaTel(f.telefono)}</a>` : ""}
+              <div class="ft-nome">Farmacia ${b.farmacia}</div>
+              <div class="ft-ind">${b.indirizzo}</div>
+              ${b.telefono ? `<a class="ft-tel" href="tel:${b.telefono}">${formattaTel(b.telefono)}</a>` : ""}
             </div>
           </div>
           <div class="ft-giorni">
-            ${giorni.map(g => `<div class="ft-giorno"><small>${nomeGiorno(g.data, oggi)}</small><strong>${orarioLeggibile(g.turno)}</strong></div>`).join("")}
+            ${date.map(d => { const o = orarioFarmacie(d); return `<div class="ft-giorno"><small>${etichettaGiorno(d, adesso)}</small><strong>${o[0]}<br>${o[1]}</strong></div>`; }).join("")}
           </div>
+          ${feriale}
           <div class="ft-guardia">
             <div>
-              <b>Continuità assistenziale</b><br><small>(ex Guardia medica)</small>
-              <div class="g-orari">${orariGuardiaMedica(oggi)}</div>
+              <b>Guardia medica</b>
+              <div class="g-orari">${orariGuardiaMedica(adesso, lista)}</div>
             </div>
             <div class="g-tel">Via Cappuccini, 7<a href="tel:0805840815">080 584 0815</a></div>
           </div>
-          ${f.telefono ? `<a class="ft-chiama" href="tel:${f.telefono}">📞 Prima di andare, telefona</a>` : ""}
-          <div class="ft-fonti">Fonti: farmaciediturno.org · ASL Bari · verificato ${datiGlobali && datiGlobali.farmacie_aggiornate ? "il " + datiGlobali.farmacie_aggiornate : ""}</div>
+          ${b.telefono ? `<a class="ft-chiama" href="tel:${b.telefono}">📞 Prima di andare, telefona</a>` : ""}
         </div>`;
-      anteprima("farmacia", `${nomeGiorno(oggi, oggi).split(" · ")[0]}: Farmacia ${f.nome} · ${formattaTel(f.telefono)}`);
+
+      const dopo = blocchi.slice(1, 5);
+      if (dopo.length) {
+        html += `<details class="altre"><summary>Prossimi turni</summary>` + dopo.map(x => `
+          <div class="farm-row">
+            <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
+            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞</a>` : ""}
+          </div>`).join("") + `</details>`;
+      }
+
+      const corto = date.map((d, i) => (isoLocale(d) === oggiIso ? "oggi" : GIORNI[d.getDay()].slice(0, 3) + " " + d.getDate())).join(" e ");
+      anteprima("farmacia", `${corto.charAt(0).toUpperCase() + corto.slice(1)}: Farmacia ${b.farmacia} · ${formattaTel(b.telefono)}`);
     } else {
-      html += `<p class="note">Turno non disponibile al momento: chiama una delle farmacie qui sotto.</p>`;
-      anteprima("farmacia", "Turno non disponibile: vedi elenco farmacie");
+      html += `<p class="note">Calendario dei turni non disponibile al momento: chiama una delle farmacie qui sotto.</p>`;
+      anteprima("farmacia", "Calendario turni non disponibile");
     }
 
     if (fa.elenco && fa.elenco.length) {
-      html += `<details class="altre"${f ? "" : " open"}><summary>Tutte le farmacie di Putignano (${fa.elenco.length})</summary>` +
+      html += `<details class="altre"><summary>Tutte le farmacie di Putignano (${fa.elenco.length})</summary>` +
         fa.elenco.map(x => `
           <div class="farm-row">
             <div><strong>${x.nome}</strong><br><small>${x.indirizzo} · ${x.apertura}</small></div>
@@ -1218,6 +1259,7 @@
       datiGlobali = await res.json();
       document.getElementById("last-update").textContent = "Aggiornato al " + (datiGlobali.ultimo_aggiornamento || "oggi");
       renderFarmacie();
+      renderAllerta();
       renderJoyFit();
       renderCarburanti();
       renderNotizie();
@@ -1228,6 +1270,24 @@
       document.getElementById("news-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       renderFarmacie();
     }
+  }
+
+  // Allerta meteo Protezione Civile (Putignano)
+  const ALLERTA = {
+    verde: ["🟢", "Nessuna allerta"], gialla: ["🟡", "Allerta gialla"],
+    arancione: ["🟠", "Allerta arancione"], rossa: ["🔴", "Allerta rossa"]
+  };
+  function renderAllerta() {
+    const el = document.getElementById("allerta-segno");
+    const al = (datiGlobali && datiGlobali.allerta && datiGlobali.allerta.giorni) || {};
+    const oggi = new Date(), dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
+    const aO = al[isoLocale(oggi)], aD = al[isoLocale(dom)];
+    if (!aO && !aD) { el.innerHTML = "<small>Non disponibile</small>"; return; }
+    const blocco = (a, quando) => a ? `<div><span class="pallino">${ALLERTA[a.livello][0]}</span>${ALLERTA[a.livello][1]}<small>${quando}</small></div>` : "";
+    el.innerHTML = blocco(aO, "oggi") + blocco(aD, "domani");
+    const peggiore = [aO, aD].filter(Boolean).find(a => a.livello !== "verde");
+    if (peggiore) anteprima("servizi", `${ALLERTA[peggiore.livello][0]} ${ALLERTA[peggiore.livello][1]} ${peggiore === aO ? "oggi" : "domani"} · Comune, guasti, treni`);
+    else anteprima("servizi", "🟢 Nessuna allerta meteo · Comune, guasti acqua e luce, treni");
   }
 
   function aggiornaAnteprime() {

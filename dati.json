@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 13:16",
-  "carburanti_aggiornati": "30/11/2026 13:14",
-  "notizie_aggiornate": "30/11/2026 13:16",
+  "ultimo_aggiornamento": "30/11/2026 14:12",
+  "carburanti_aggiornati": "30/11/2026 14:12",
+  "notizie_aggiornate": "30/11/2026 14:12",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/11/2026 13:16",
+  "farmacie_aggiornate": "30/11/2026 14:12",
   "farmacie": {
     "turni": {
       "2026-11-30": [
@@ -453,9 +453,683 @@
         "telefono": "0804059665",
         "apertura": "8:30-13:00 e 16:30-20:00"
       }
+    ],
+    "turni_comune": [
+      {
+        "data": "2026-01-01",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-01-03",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-01-04",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-01-06",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-01-10",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-01-11",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-01-17",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-01-18",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-01-24",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-01-25",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-01-31",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-02-01",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-02-07",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-02-08",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-02-14",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-02-15",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-02-21",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-02-22",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-02-28",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-03-01",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-03-07",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-03-08",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-03-14",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-03-15",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-03-21",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-03-22",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-03-28",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-03-29",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-04-04",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-04-05",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-04-06",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-04-11",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-04-12",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-04-18",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-04-19",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-04-25",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-04-26",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-05-01",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-05-02",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-05-03",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-05-09",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-05-10",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-05-16",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-05-17",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-05-23",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-05-24",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-05-30",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-05-31",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-06-02",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-06-06",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-06-07",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-06-13",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-06-14",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-06-20",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-06-21",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-06-27",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-06-28",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-07-04",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-07-05",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-07-11",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-07-12",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-07-18",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-07-19",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-07-25",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-07-26",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-08-01",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-08-02",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-08-03",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-08-08",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-08-09",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-08-15",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-08-16",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-08-22",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-08-23",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-08-29",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-08-30",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-09-05",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-09-06",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-09-12",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-09-13",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-09-19",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-09-20",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-09-26",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-09-27",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-10-03",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-10-04",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-10-10",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-10-11",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-10-17",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-10-18",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-10-24",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-10-25",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-10-31",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-11-01",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-11-07",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-11-08",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-11-14",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-11-15",
+        "farmacia": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390"
+      },
+      {
+        "data": "2026-11-21",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-11-22",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-11-28",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-11-29",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-12-05",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-12-06",
+        "farmacia": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656"
+      },
+      {
+        "data": "2026-12-08",
+        "farmacia": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246"
+      },
+      {
+        "data": "2026-12-12",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-12-13",
+        "farmacia": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697"
+      },
+      {
+        "data": "2026-12-19",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-12-20",
+        "farmacia": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151"
+      },
+      {
+        "data": "2026-12-25",
+        "farmacia": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660"
+      },
+      {
+        "data": "2026-12-26",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      },
+      {
+        "data": "2026-12-27",
+        "farmacia": "Comunale",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513"
+      }
     ]
   },
-  "joyfit_aggiornata": "30/11/2026 13:16",
+  "joyfit_aggiornata": "30/11/2026 14:12",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -785,7 +1459,30 @@
       ]
     }
   },
-  "errori": [
-    "Errore carburanti MIMIT: <urlopen error timed out> (mantenuti i dati precedenti)"
-  ]
+  "errori": [],
+  "allerta": {
+    "bollettino": "20261129_1405",
+    "giorni": {
+      "2026-11-29": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
+      },
+      "2026-11-30": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
+      }
+    }
+  }
 }
