@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 14:34",
-  "carburanti_aggiornati": "30/11/2026 14:34",
-  "notizie_aggiornate": "30/11/2026 14:34",
+  "ultimo_aggiornamento": "30/11/2026 14:51",
+  "carburanti_aggiornati": "30/11/2026 14:51",
+  "notizie_aggiornate": "30/11/2026 14:51",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/11/2026 14:34",
+  "farmacie_aggiornate": "30/11/2026 14:51",
   "farmacie": {
     "turni": {
       "2026-11-30": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/11/2026 14:34",
+  "joyfit_aggiornata": "30/11/2026 14:51",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1461,9 +1461,9 @@
   },
   "errori": [],
   "allerta": {
-    "bollettino": "20261129_1405",
+    "bollettino": "20261130_1409",
     "giorni": {
-      "2026-11-29": {
+      "2026-11-30": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1473,7 +1473,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-11-30": {
+      "2026-12-01": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",

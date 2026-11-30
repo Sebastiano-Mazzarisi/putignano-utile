@@ -1394,14 +1394,12 @@
     // Palestra: corsi di oggi (o del prossimo giorno con corsi)
     const corsi = ((dati.joyfit || {}).corsi) || {};
     let gJf = ora.getDay(), etJf = "oggi";
-    const minOra = ora.getHours() * 60 + ora.getMinutes();
-    const restanti = (corsi[JF_GIORNI[gJf]] || []).filter(c => { const [hh, mm] = c.ora.split(":").map(Number); return hh * 60 + mm + 60 > minOra; });
-    let lJf = restanti;
+    let lJf = corsi[JF_GIORNI[gJf]] || [];
     if (!lJf.length) {
       for (let k = 1; k <= 7; k++) { const g = (ora.getDay() + k) % 7; if ((corsi[JF_GIORNI[g]] || []).length) { gJf = g; etJf = k === 1 ? "domani" : JF_GIORNI[g].toLowerCase(); lJf = corsi[JF_GIORNI[g]]; break; } }
     }
-    const palestra = `<div class="p-sotto">Corsi ${etJf}</div>
-      <div class="p-colonne">${lJf.slice(0, 12).map(c => `<div><b>${c.ora}</b> ${esc(c.attivita)} <span class="p-piccolo">${esc(c.istruttore)}</span></div>`).join("") || "<div>Nessun corso</div>"}</div>
+    const palestra = `<div class="p-sotto">Corsi di ${etJf === "oggi" ? "oggi" : etJf} (${lJf.length})</div>
+      <div class="p-colonne">${lJf.map(c => `<div><b>${c.ora}</b> ${esc(c.attivita)} <span class="p-piccolo">${esc(c.istruttore)}</span></div>`).join("") || "<div>Nessun corso</div>"}</div>
       <div class="p-nota">Via Leopardi 56 · <b>080 491 2223</b> · 366 400 6050</div>`;
 
     // Allerta e servizi
@@ -1424,17 +1422,18 @@
     foglio.innerHTML = `
       <style>
         #foglio-pdf { position: fixed; left: -10000px; top: 0; width: 794px; height: 1123px; background: #ffffff; color: #0f172a;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.4; box-sizing: border-box; padding: 32px 36px; overflow: hidden; }
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.38; box-sizing: border-box; padding: 24px 34px 14px; overflow: hidden; display: flex; flex-direction: column; }
         #foglio-pdf * { box-sizing: border-box; }
-        #foglio-pdf .p-testa { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 12px; }
+        #foglio-pdf .p-testa { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 10px; }
         #foglio-pdf .p-testa img { width: 62px; height: 62px; border-radius: 12px; }
         #foglio-pdf .p-testa h1 { font-size: 30px; margin: 0; color: #1e3a8a; }
         #foglio-pdf .p-testa div div { font-size: 14.5px; color: #334155; font-weight: 600; }
-        #foglio-pdf .p-emerg { display: flex; flex-wrap: wrap; gap: 6px 14px; background: #fef2f2; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+        #foglio-pdf .p-emerg-box { margin-bottom: 10px; }
+        #foglio-pdf .p-emerg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
         #foglio-pdf .p-emerg b { color: #b91c1c; }
-        #foglio-pdf .p-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        #foglio-pdf .p-box { border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; }
-        #foglio-pdf .p-box h2 { font-size: 17px; margin: 0 0 8px; color: #1e3a8a; }
+        #foglio-pdf .p-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        #foglio-pdf .p-box { border: 2px solid #cbd5e1; border-radius: 12px; padding: 9px 13px; }
+        #foglio-pdf .p-box h2 { font-size: 17px; margin: 0 0 5px; color: #1e3a8a; }
         #foglio-pdf .p-grande { font-size: 15.5px; font-weight: 800; margin-bottom: 3px; }
         #foglio-pdf .p-sotto { font-weight: 800; margin-top: 4px; }
         #foglio-pdf .p-nota { font-size: 12.5px; color: #334155; margin-top: 4px; }
@@ -1443,29 +1442,30 @@
         #foglio-pdf .p-tab td { border: 1px solid #e2e8f0; padding: 4px 2px; font-size: 12.5px; }
         #foglio-pdf .p-lista { width: 100%; border-collapse: collapse; }
         #foglio-pdf .p-lista td { padding: 2px 4px 2px 0; vertical-align: top; }
-        #foglio-pdf .p-colonne { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin-top: 3px; font-size: 13px; }
+        #foglio-pdf .p-colonne { column-count: 2; column-gap: 12px; margin-top: 3px; font-size: 13px; }
+        #foglio-pdf .p-colonne > div { break-inside: avoid; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #foglio-pdf ul { margin: 0; padding-left: 18px; }
         #foglio-pdf li { margin-bottom: 4px; }
-        #foglio-pdf .p-piede { position: absolute; left: 34px; right: 34px; bottom: 20px; text-align: center; font-size: 11px; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+        #foglio-pdf .p-piede { margin-top: auto; text-align: center; font-size: 11px; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 6px; }
       </style>
       <div class="p-testa">
         <img src="icon-192.png" alt="">
         <div><h1>Putignano Utile</h1>
           <div>${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))} · dati aggiornati al ${esc(dati.ultimo_aggiornamento || "—")}</div></div>
       </div>
-      <div class="p-emerg">
-        <span>🚨 Numero unico <b>112</b></span><span>Ambulanza <b>118</b></span><span>Vigili del fuoco <b>115</b></span>
+      <div class="p-box p-emerg-box"><h2>🚨 Emergenze</h2><div class="p-emerg">
+        <span>Numero unico <b>112</b></span><span>Ambulanza <b>118</b></span><span>Vigili del fuoco <b>115</b></span>
         <span>Polizia Locale <b>080 405 6211</b></span><span>Ospedale <b>080 405 0111</b></span><span>Guardia medica <b>080 584 0815</b></span>
-      </div>
+      </div></div>
       <div class="p-griglia">
         <div class="p-box"><h2>💊 Farmacia di turno</h2>${farm}</div>
         <div class="p-box"><h2>🌤️ Meteo di oggi</h2>${meteo}</div>
-        <div class="p-box"><h2>♻️ Raccolta rifiuti</h2>${rifiuti}</div>
+        <div class="p-box"><h2>🏋️ Palestra Joy Fit</h2>${palestra}</div>
         <div class="p-box"><h2>⛽ Carburanti meno cari</h2>${carb}</div>
         <div class="p-box"><h2>🔗 Servizi utili</h2>${servizi}</div>
-        <div class="p-box"><h2>🏋️ Palestra Joy Fit</h2>${palestra}</div>
+        <div class="p-box"><h2>♻️ Raccolta rifiuti</h2>${rifiuti}</div>
       </div>
-      <div class="p-box" style="margin-top:14px"><h2>📰 Ultime notizie</h2><ul>${notizie}</ul></div>
+      <div class="p-box" style="margin-top:10px"><h2>📰 Ultime notizie</h2><ul>${notizie}</ul></div>
       <div class="p-piede">sebastiano-mazzarisi.github.io/putignano-utile</div>`;
     document.body.appendChild(foglio);
     return foglio;
