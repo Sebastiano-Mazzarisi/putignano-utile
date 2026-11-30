@@ -501,6 +501,26 @@
     .mt-box .meteo-days { border-top: none; padding-top: 0; }
     .mt-box .meteo-day { background: #ffffff; }
 
+    /* Palestra Joy Fit */
+    .jf-box { background: #fff7e6; border-radius: 16px; padding: 16px 12px; }
+    .jf-giorni { display: flex; gap: 4px; overflow-x: auto; margin: 12px 0; padding-bottom: 2px; }
+    .jf-chip { flex: 1 0 auto; border: 2px solid #f59e0b; background: #ffffff; color: #92400e; font-weight: 800; font-size: 0.82rem; padding: 7px 6px; border-radius: 999px; cursor: pointer; }
+    .jf-chip.attivo { background: #f59e0b; color: #ffffff; }
+    .jf-corso { display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border: 2px solid transparent; }
+    .jf-corso .jf-ora { font-size: 1.25rem; font-weight: 900; min-width: 64px; }
+    .jf-corso .jf-att { font-size: 1.05rem; font-weight: 800; }
+    .jf-corso .jf-det { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .jf-corso.passato { opacity: 0.45; }
+    .jf-corso.adesso { border-color: #16a34a; }
+    .jf-corso.prossimo { border-color: #f59e0b; }
+    .jf-badge { margin-left: auto; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #f59e0b; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+    .jf-corso.adesso .jf-badge { background: #16a34a; }
+    .jf-info { background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
+    .jf-info b { font-weight: 900; }
+    .jf-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .jf-azioni a { text-align: center; text-decoration: none; font-weight: 900; padding: 12px 6px; border-radius: 12px; background: #b45309; color: #ffffff; }
+    .jf-azioni a.alt { background: #ffffff; color: #92400e; border: 2px solid #b45309; }
+
     /* Farmacie */
     .farm-day {
       font-size: 0.95rem;
@@ -607,7 +627,6 @@
 <header>
   <img class="logo" src="icon-192.png" alt="Logo Putignano Utile" width="76" height="76">
   <h1>Putignano Utile</h1>
-  <p>Tutto quello che serve, semplice e a portata di clic</p>
   <div class="header-bar">
     <div id="last-update">Aggiornamento in corso...</div>
     <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false">A+ Testo grande</button>
@@ -696,6 +715,14 @@
       </a>
     </div>
   </div>
+  </details>
+
+  <!-- PALESTRA JOY FIT -->
+  <details class="card full-width sez" id="sez-joyfit">
+    <summary><span class="ico">🏋️</span><span class="sez-testo"><span class="sez-nome">Palestra Joy Fit</span><span class="sez-prev" id="prev-joyfit">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
+      <div id="joyfit-content">Caricamento orari...</div>
+    </div>
   </details>
 
   <!-- NOTIZIE (in fondo) -->
@@ -1105,6 +1132,85 @@
     box.innerHTML = html;
   }
 
+  // --- Palestra Joy Fit ---
+  const JF_GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+  const JF_SALA_FITNESS = { 1: "07:00 – 21:00", 2: "07:00 – 21:00", 3: "07:00 – 21:00", 4: "07:00 – 21:00", 5: "07:00 – 21:00", 6: "09:00 – 12:00 · 15:00 – 18:00", 0: null };
+  const JF_DURATA = 60; // minuti indicativi di una lezione, per dire "in corso"
+  let jfGiornoScelto = null;
+
+  function renderJoyFit() {
+    const box = document.getElementById("joyfit-content");
+    const jf = (datiGlobali && datiGlobali.joyfit) || { corsi: {} };
+    const corsi = jf.corsi || {};
+    if (!Object.keys(corsi).length) {
+      box.innerHTML = "<p class='note'>Orari non disponibili al momento.</p>";
+      anteprima("joyfit", "Orari non disponibili");
+      return;
+    }
+    const oggi = new Date();
+    const gOggi = oggi.getDay();
+    const ora = oggi.getHours() * 60 + oggi.getMinutes();
+    const min = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    if (jfGiornoScelto === null) jfGiornoScelto = gOggi;
+
+    // Anteprima: corso in corso o prossimo di oggi, altrimenti primo del prossimo giorno con corsi
+    const lOggi = corsi[JF_GIORNI[gOggi]] || [];
+    const inCorso = lOggi.find(c => ora >= min(c.ora) && ora < min(c.ora) + JF_DURATA);
+    const prossimo = lOggi.find(c => min(c.ora) > ora);
+    if (inCorso) anteprima("joyfit", `Adesso: ${inCorso.attivita} (${inCorso.istruttore})` + (prossimo ? ` · poi ${prossimo.ora} ${prossimo.attivita}` : ""));
+    else if (prossimo) anteprima("joyfit", `Oggi ${lOggi.length} corsi · prossimo ${prossimo.ora} ${prossimo.attivita} (${prossimo.istruttore})`);
+    else {
+      for (let k = 1; k <= 7; k++) {
+        const g = (gOggi + k) % 7, l = corsi[JF_GIORNI[g]] || [];
+        if (l.length) { anteprima("joyfit", `${lOggi.length ? "Corsi di oggi finiti" : "Oggi nessun corso"} · ${k === 1 ? "domani" : JF_GIORNI[g].toLowerCase()} ${l[0].ora} ${l[0].attivita}`); break; }
+      }
+    }
+
+    const g = jfGiornoScelto;
+    const lista = corsi[JF_GIORNI[g]] || [];
+    const eOggi = g === gOggi;
+    let prossimoSegnato = false;
+    const righe = lista.map(c => {
+      let cls = "", badge = "";
+      if (eOggi) {
+        const inizio = min(c.ora);
+        if (ora >= inizio && ora < inizio + JF_DURATA) { cls = "adesso"; badge = "In corso"; }
+        else if (ora >= inizio + JF_DURATA) cls = "passato";
+        else if (!prossimoSegnato) { cls = "prossimo"; badge = "Prossimo"; prossimoSegnato = true; }
+      }
+      return `<div class="jf-corso ${cls}">
+          <div class="jf-ora">${c.ora}</div>
+          <div><div class="jf-att">${c.attivita}</div><div class="jf-det">${c.istruttore}${c.sala ? " · sala " + c.sala : ""}</div></div>
+          ${badge ? `<span class="jf-badge">${badge}</span>` : ""}
+        </div>`;
+    }).join("") || `<p class="note">Nessun corso ${g === 0 ? "la domenica" : "in questo giorno"}.</p>`;
+
+    const chips = [1, 2, 3, 4, 5, 6].map(d =>
+      `<button type="button" class="jf-chip${d === g ? " attivo" : ""}" data-g="${d}">${d === gOggi ? "Oggi" : JF_GIORNI[d].slice(0, 3)}</button>`).join("");
+    const sala = JF_SALA_FITNESS[g];
+
+    box.innerHTML = `
+      <div class="jf-box">
+        <div class="ft-etichetta">Palestra Joy Fit · ${eOggi ? "attività di oggi" : "attività"}</div>
+        <div class="ft-titolo">${eOggi ? oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, x => x.toUpperCase()) : JF_GIORNI[g]}</div>
+        <div class="jf-giorni">${chips}</div>
+        ${righe}
+        <div class="jf-info"><b>Sala fitness</b> (su appuntamento): ${sala ? sala : "chiusa"}<br>
+          Anche: personal training, Pilates Reformer, rieducazione funzionale, lezioni private di Krav Maga e Calisthenics.</div>
+        <div class="jf-azioni">
+          <a href="tel:0804912223">📞 080 491 2223</a>
+          <a href="tel:3664006050">📱 366 400 6050</a>
+          <a class="alt" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Palestra Joy Fit, Via Giacomo Leopardi 56, Putignano")}" target="_blank" rel="noopener">📍 Via Leopardi, 56</a>
+          <a class="alt" href="https://www.facebook.com/Joy.Fit.Putignano" target="_blank" rel="noopener">👍 Facebook</a>
+        </div>
+        <div class="ft-fonti">Orari del ${jf.data_pdf || "—"} · segreteria lun-mar-gio-ven 8–12 / 16–20, mer 16–20, sab 9–12</div>
+      </div>`;
+    box.querySelectorAll(".jf-chip").forEach(b => b.addEventListener("click", () => {
+      jfGiornoScelto = Number(b.dataset.g);
+      renderJoyFit();
+    }));
+  }
+
   async function caricaDatiJson() {
     try {
       const res = await fetch("dati.json?t=" + Date.now());
@@ -1112,6 +1218,7 @@
       datiGlobali = await res.json();
       document.getElementById("last-update").textContent = "Aggiornato al " + (datiGlobali.ultimo_aggiornamento || "oggi");
       renderFarmacie();
+      renderJoyFit();
       renderCarburanti();
       renderNotizie();
       aggiornaAnteprime();

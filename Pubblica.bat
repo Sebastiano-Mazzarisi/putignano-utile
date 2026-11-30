@@ -9,6 +9,7 @@ set LOG=%~dp0Pubblica-log.txt
 echo ===== Pubblicazione %date% %time% ===== > "%LOG%"
 
 echo [1] Aggiornamento dati >> "%LOG%"
+python -c "import pypdf" >nul 2>&1 || python -m pip install --quiet pypdf >> "%LOG%" 2>&1
 python aggiorna_dati.py >> "%LOG%" 2>&1
 if errorlevel 1 py aggiorna_dati.py >> "%LOG%" 2>&1
 

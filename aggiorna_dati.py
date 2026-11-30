@@ -1,11 +1,12 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 30/11/2026 12:45
-# Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, le farmacie di turno (oggi e domani) e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
-# File di input: Feed CSV MIMIT (anagrafica + prezzi), pagine turni di farmaciediturno.org e RSS Informatissimo (via HTTPS)
+# Data e ora ultima modifica: 30/11/2026 13:30
+# Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, le farmacie di turno (oggi e domani), gli orari dei corsi della palestra Joy Fit e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
+# File di input: Feed CSV MIMIT (anagrafica + prezzi), pagine turni di farmaciediturno.org, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
 # File di output: dati.json (nella stessa cartella dello script)
 # Parametri: Nessuno
 
 import csv
+import io
 import json
 import os
 import re
@@ -26,6 +27,9 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 URL_MIMIT_ANAGRAFICA = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv"
 URL_MIMIT_PREZZI = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
 URL_RSS_INFORMATISSIMO = "https://www.informatissimo.net/?format=feed&type=rss"
+# PDF "Palestra-orari.pdf" su Google Drive (condiviso con link): aggiornandolo, l'app si adegua da sola
+ID_PDF_JOYFIT = "1cMo9K_T5XCfuj03HlKh6zLja2zMgn3Bq"
+URL_PDF_JOYFIT = f"https://drive.google.com/uc?export=download&id={ID_PDF_JOYFIT}"
 URL_FARMACIE_OGGI = "https://www.farmaciediturno.org/comune.asp?cod=72036"
 URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1"
 
@@ -224,6 +228,103 @@ def carica_farmacie(precedente):
     return {"turni": dict(sorted(turni.items())), "elenco": elenco}, errori
 
 
+GIORNI_JF = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"]
+
+
+def leggi_orari_joyfit(pdf_bytes):
+    """Legge il PDF degli orari Joy Fit e restituisce {data_pdf, corsi: {giorno: [ {ora, attivita, istruttore, sala} ]}}."""
+    from pypdf import PdfReader
+    pagina = PdfReader(io.BytesIO(pdf_bytes)).pages[0]
+    pezzi = []
+
+    def raccogli(testo, cm, tm, fd, fs):
+        if testo and testo.strip("\n"):
+            pezzi.append((tm[4], tm[5], testo.replace("\n", "")))
+
+    testo_intero = pagina.extract_text(visitor_text=raccogli)
+
+    # Raggruppa i frammenti per riga (stessa y)
+    righe = {}
+    for x, y, t in pezzi:
+        chiave = round(y)
+        righe.setdefault(chiave, []).append((x, t))
+
+    # Righe di intestazione: contengono almeno due nomi di giorno (anche spezzati in più frammenti)
+    def testo_con_posizioni(frammenti):
+        testo, pos = "", []
+        for x, t in sorted(frammenti):
+            testo += t
+            pos += [x] * len(t)
+        return testo, pos
+
+    intestazioni = []
+    for y, frammenti in righe.items():
+        testo, pos = testo_con_posizioni(frammenti)
+        trovati = [(pos[m.start()], m.group(0)) for m in re.finditer("|".join(GIORNI_JF), testo)]
+        if len(trovati) >= 2 and not re.search(r"\d{1,2}:\d{2}", testo):
+            intestazioni.append((y, trovati))
+    intestazioni.sort(reverse=True)  # dall'alto verso il basso
+    if not intestazioni:
+        raise ValueError("intestazioni dei giorni non trovate nel PDF")
+
+    corsi = {g: [] for g in GIORNI_JF}
+    for i, (y_int, giorni) in enumerate(intestazioni):
+        y_limite = intestazioni[i + 1][0] if i + 1 < len(intestazioni) else -1
+        centri = [x for x, _ in giorni]
+        confini = [(centri[k] + centri[k + 1]) / 2 for k in range(len(centri) - 1)]
+        # righe della tabella: sotto l'intestazione, finché non c'è uno stacco verticale (fine tabella)
+        y_tabella = []
+        y_prec = y_int
+        for y in sorted((y for y in righe if y_limite < y < y_int), reverse=True):
+            if y_prec - y > 30:
+                break
+            y_tabella.append(y)
+            y_prec = y
+        for y in y_tabella:
+            colonne = {}
+            for x, t in sorted(righe[y]):
+                col = sum(1 for c in confini if x > c)
+                colonne[col] = colonne.get(col, "") + t
+            for col, riga in colonne.items():
+                riga = re.sub(r"\s+", " ", riga).strip()
+                m = re.match(r"^(\d{1,2}):\s*(\d{2})\s*(.*)$", riga)
+                if not m:
+                    continue
+                resto = m.group(3)
+                if not re.match(r"[A-Za-zÀ-ÿ]", resto):
+                    continue  # non è un corso (es. orari della segreteria)
+                sala = re.search(r"\[\s*(\d+)\s*\]?", resto)
+                istr = re.search(r"\(\s*([^)\[]+?)\s*(?:\)|\[|$)", resto)
+                att = re.split(r"[\(\[]", resto)[0].strip()
+                corsi[giorni[col][1]].append({
+                    "ora": f"{int(m.group(1)):02d}:{m.group(2)}",
+                    "attivita": att,
+                    "istruttore": istr.group(1).strip() if istr else "",
+                    "sala": sala.group(1) if sala else "",
+                })
+    for g in corsi:
+        corsi[g].sort(key=lambda c: c["ora"])
+    if not any(corsi.values()):
+        raise ValueError("nessun corso trovato nel PDF")
+    data = re.search(r"\((\d{2}/\d{2}/\d{4})\)", testo_intero.replace(" ", ""))
+    return {"data_pdf": data.group(1) if data else "", "corsi": {g: v for g, v in corsi.items() if v}}
+
+
+def carica_joyfit():
+    print("Scarico orari palestra Joy Fit da Google Drive...")
+    req = urllib.request.Request(URL_PDF_JOYFIT, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        dati_pdf = resp.read()
+    if not dati_pdf.startswith(b"%PDF"):
+        raise ValueError("il file scaricato non è un PDF (il file su Drive è ancora condiviso con link?)")
+    try:
+        risultato = leggi_orari_joyfit(dati_pdf)
+    except ImportError:
+        raise ValueError("manca la libreria pypdf: eseguire 'python -m pip install pypdf'")
+    print(f"  Orari del {risultato['data_pdf']}: " + ", ".join(f"{g} {len(v)}" for g, v in risultato["corsi"].items()))
+    return risultato
+
+
 def carica_precedente():
     """Legge il dati.json esistente, per conservare i dati validi se una fonte non risponde."""
     try:
@@ -244,6 +345,8 @@ def main():
         "notizie": precedente.get("notizie", []),
         "farmacie_aggiornate": precedente.get("farmacie_aggiornate", ""),
         "farmacie": precedente.get("farmacie", {"turni": {}, "elenco": []}),
+        "joyfit_aggiornata": precedente.get("joyfit_aggiornata", ""),
+        "joyfit": precedente.get("joyfit", {"data_pdf": "", "corsi": {}}),
         "errori": [],
     }
 
@@ -266,6 +369,14 @@ def main():
     risultato["errori"].extend(errori_farm)
     if len(errori_farm) < 2:
         risultato["farmacie_aggiornate"] = adesso
+
+    try:
+        risultato["joyfit"] = carica_joyfit()
+        risultato["joyfit_aggiornata"] = adesso
+    except Exception as e:
+        msg = f"Errore orari Joy Fit: {e} (mantenuti gli orari precedenti)"
+        print(msg)
+        risultato["errori"].append(msg)
 
     try:
         notizie = carica_notizie_informatissimo()

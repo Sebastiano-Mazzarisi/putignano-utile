@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 12:47",
-  "carburanti_aggiornati": "30/11/2026 12:47",
-  "notizie_aggiornate": "30/11/2026 12:47",
+  "ultimo_aggiornamento": "30/11/2026 13:14",
+  "carburanti_aggiornati": "30/11/2026 13:14",
+  "notizie_aggiornate": "30/11/2026 13:14",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/11/2026 12:47",
+  "farmacie_aggiornate": "30/11/2026 13:14",
   "farmacie": {
     "turni": {
       "2026-11-30": [
@@ -392,13 +392,6 @@
           "telefono": "0804911656",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "8:30 fino a domani"
-        },
-        {
-          "nome": "Serio",
-          "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
-          "telefono": "0804911660",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
         }
       ],
       "2026-12-01": [
@@ -413,6 +406,12 @@
     },
     "elenco": [
       {
+        "nome": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -422,12 +421,6 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Dalessandro",
-        "indirizzo": "Via Giacomo Matteotti, 16",
-        "telefono": "0804911656",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -461,6 +454,336 @@
         "apertura": "8:30-13:00 e 16:30-20:00"
       }
     ]
+  },
+  "joyfit_aggiornata": "30/11/2026 13:14",
+  "joyfit": {
+    "data_pdf": "05/11/2026",
+    "corsi": {
+      "Lunedì": [
+        {
+          "ora": "09:15",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "13:00",
+          "attivita": "Reformer",
+          "istruttore": "Elena",
+          "sala": "2"
+        },
+        {
+          "ora": "13:30",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        },
+        {
+          "ora": "14:30",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        },
+        {
+          "ora": "17:15",
+          "attivita": "Pilates",
+          "istruttore": "Antonella",
+          "sala": "2"
+        },
+        {
+          "ora": "18:15",
+          "attivita": "Pilates",
+          "istruttore": "Antonella",
+          "sala": "2"
+        },
+        {
+          "ora": "18:20",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "19:15",
+          "attivita": "Pilates",
+          "istruttore": "Antonella",
+          "sala": "1"
+        },
+        {
+          "ora": "19:30",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "20:15",
+          "attivita": "Krav",
+          "istruttore": "Saverio",
+          "sala": "2"
+        }
+      ],
+      "Martedì": [
+        {
+          "ora": "07:00",
+          "attivita": "Pilates",
+          "istruttore": "Maria",
+          "sala": "1"
+        },
+        {
+          "ora": "08:20",
+          "attivita": "Reformer",
+          "istruttore": "Maria",
+          "sala": "2"
+        },
+        {
+          "ora": "09:00",
+          "attivita": "Post Pilates",
+          "istruttore": "Roberta",
+          "sala": "1"
+        },
+        {
+          "ora": "10:00",
+          "attivita": "POW PIL",
+          "istruttore": "Roberta",
+          "sala": "1"
+        },
+        {
+          "ora": "12:00",
+          "attivita": "Reformer",
+          "istruttore": "Roberta",
+          "sala": "2"
+        },
+        {
+          "ora": "16:30",
+          "attivita": "Giocomotricità",
+          "istruttore": "Rosita",
+          "sala": "1"
+        },
+        {
+          "ora": "18:00",
+          "attivita": "Total Body",
+          "istruttore": "Sabrina",
+          "sala": "1"
+        },
+        {
+          "ora": "18:30",
+          "attivita": "Slow Fit",
+          "istruttore": "Mimmo",
+          "sala": "2"
+        },
+        {
+          "ora": "19:00",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        },
+        {
+          "ora": "19:30",
+          "attivita": "Slow Fit",
+          "istruttore": "Mimmo",
+          "sala": "2"
+        },
+        {
+          "ora": "20:00",
+          "attivita": "Calisthenics",
+          "istruttore": "Matteo",
+          "sala": "1"
+        }
+      ],
+      "Mercoledì": [
+        {
+          "ora": "16:00",
+          "attivita": "Reformer",
+          "istruttore": "Elena",
+          "sala": "2"
+        },
+        {
+          "ora": "17:00",
+          "attivita": "Reformer",
+          "istruttore": "Elena",
+          "sala": "2"
+        },
+        {
+          "ora": "18:00",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "18:15",
+          "attivita": "D.S.K.",
+          "istruttore": "Saverio",
+          "sala": "2"
+        },
+        {
+          "ora": "19:00",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "19:15",
+          "attivita": "Reformer",
+          "istruttore": "Elena",
+          "sala": "2"
+        },
+        {
+          "ora": "20:00",
+          "attivita": "Krav",
+          "istruttore": "Saverio",
+          "sala": "1"
+        },
+        {
+          "ora": "20:15",
+          "attivita": "Reformer",
+          "istruttore": "Elena",
+          "sala": "2"
+        }
+      ],
+      "Giovedì": [
+        {
+          "ora": "09:00",
+          "attivita": "POST PIL",
+          "istruttore": "Roberta",
+          "sala": "2"
+        },
+        {
+          "ora": "09:15",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "10:00",
+          "attivita": "POW PIL",
+          "istruttore": "Roberta",
+          "sala": "2"
+        },
+        {
+          "ora": "11:15",
+          "attivita": "Reformer",
+          "istruttore": "Roberta",
+          "sala": "2"
+        },
+        {
+          "ora": "13:00",
+          "attivita": "Reformer",
+          "istruttore": "Elena",
+          "sala": "2"
+        },
+        {
+          "ora": "13:30",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        },
+        {
+          "ora": "14:30",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        },
+        {
+          "ora": "17:15",
+          "attivita": "Pilates",
+          "istruttore": "Antonella",
+          "sala": "2"
+        },
+        {
+          "ora": "18:00",
+          "attivita": "Total Body",
+          "istruttore": "Sabrina",
+          "sala": "1"
+        },
+        {
+          "ora": "18:15",
+          "attivita": "Pilates",
+          "istruttore": "Antonella",
+          "sala": "2"
+        },
+        {
+          "ora": "19:00",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        },
+        {
+          "ora": "19:15",
+          "attivita": "Pilates",
+          "istruttore": "Antonella",
+          "sala": "2"
+        },
+        {
+          "ora": "20:00",
+          "attivita": "Calisthenics",
+          "istruttore": "Matteo",
+          "sala": "1"
+        }
+      ],
+      "Venerdì": [
+        {
+          "ora": "07:00",
+          "attivita": "Pilates",
+          "istruttore": "Maria",
+          "sala": "1"
+        },
+        {
+          "ora": "08:20",
+          "attivita": "Reformer",
+          "istruttore": "Maria",
+          "sala": "2"
+        },
+        {
+          "ora": "16:30",
+          "attivita": "Giocomotricità",
+          "istruttore": "Rosita",
+          "sala": "1"
+        },
+        {
+          "ora": "18:15",
+          "attivita": "D.S.K.",
+          "istruttore": "Saverio",
+          "sala": "1"
+        },
+        {
+          "ora": "18:30",
+          "attivita": "Slow Fit",
+          "istruttore": "Mimmo",
+          "sala": "2"
+        },
+        {
+          "ora": "19:30",
+          "attivita": "Slow Fit",
+          "istruttore": "Mimmo",
+          "sala": "2"
+        },
+        {
+          "ora": "19:30",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "20:30",
+          "attivita": "Calisthenics",
+          "istruttore": "Matteo",
+          "sala": "1"
+        }
+      ],
+      "Sabato": [
+        {
+          "ora": "09:00",
+          "attivita": "Body Sculpt",
+          "istruttore": "Titti",
+          "sala": "1"
+        },
+        {
+          "ora": "11:00",
+          "attivita": "Funzionale",
+          "istruttore": "Checco",
+          "sala": "1"
+        }
+      ]
+    }
   },
   "errori": []
 }
