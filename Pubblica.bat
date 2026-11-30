@@ -42,4 +42,7 @@ if errorlevel 1 (echo PUSH FALLITO >> "%LOG%") else (echo PUSH OK >> "%LOG%")
 echo. >> "%LOG%"
 echo [5] File nel repository: >> "%LOG%"
 git ls-files >> "%LOG%" 2>&1
+echo. >> "%LOG%"
+echo [6] Lancio automatico ogni mattina >> "%LOG%"
+schtasks /Query /TN "Putignano Utile - Pubblica" >nul 2>&1 && (echo attivita' pianificata gia' presente >> "%LOG%") || powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"

@@ -18,6 +18,9 @@ Su GitHub il workflow **Aggiorna Dati Putignano** (`.github/workflows/aggiorna.y
 
 Per forzare un aggiornamento subito: repository → scheda **Actions** → **Aggiorna Dati Putignano** → **Run workflow**.
 
+### In automatico dal PC, ogni mattina
+L'attività pianificata di Windows "Putignano Utile - Pubblica" lancia `Pubblica.bat` ogni giorno alle 8:20 (se il PC è spento, appena viene acceso). Così i prezzi dei carburanti, che i server di GitHub non riescono a scaricare, si aggiornano ogni giorno. L'attività viene creata da `Pubblica.bat` stesso tramite `Pianifica-Pubblica.ps1`, la prima volta che si lancia. Per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Pubblica" → Elimina.
+
 ### Dal PC con pubblicazione (consigliato)
 Doppio clic su `Pubblica.bat`: aggiorna `dati.json` (prezzi compresi), salva le modifiche e le pubblica su GitHub. Il resoconto finisce in `Pubblica-log.txt`.
 
