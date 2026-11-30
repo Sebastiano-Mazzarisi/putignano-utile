@@ -123,6 +123,30 @@
     .btn-pdf { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); font-size: 0.82rem; font-weight: 900; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 34px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .btn-pdf:disabled { opacity: 0.6; }
 
+    .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+    .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .btn-tondo:active, .btn-pdf:active, .btn-condividi:active { transform: scale(0.96); }
+    .btn-condividi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .cond-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 2000; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box; }
+    .cond-overlay.nascosto { display: none !important; }
+    .share-panel { background: #ffffff; color: #0f172a; border-radius: 14px; width: 100%; max-width: 480px; padding: 16px; box-sizing: border-box; position: relative; max-height: 90vh; overflow: auto; font-size: 0.95rem; box-shadow: 0 6px 24px rgba(0,0,0,0.2); }
+    .share-panel h3 { margin: 0 0 12px; font-size: 1.05rem; text-align: center; }
+    .share-close { position: absolute; top: 4px; right: 8px; border: none; background: none; font-size: 28px; line-height: 1; padding: 6px; cursor: pointer; color: #6b6b70; }
+    .share-action { display: block; width: 100%; padding: 12px; margin-bottom: 8px; border: none; border-radius: 10px; background: var(--primary-dark); color: #ffffff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .share-action.secondario { background: #e6eef8; color: var(--primary-dark); }
+    .share-action.nascosto { display: none; }
+    .share-msg { text-align: center; color: #15803d; font-weight: 700; min-height: 1.2em; margin: 2px 0 6px; }
+    .share-msg:empty { min-height: 0; margin: 0; }
+    .share-help { line-height: 1.45; background: #f2f2f7; border-radius: 10px; padding: 10px; }
+    .share-help:empty { display: none; }
+    .share-all { margin-top: 10px; color: #52525b; line-height: 1.45; }
+    .share-all summary { cursor: pointer; font-weight: 700; }
+    .share-all p { margin: 8px 0; }
+    .cond-overlay.qr-overlay { background: #ffffff; padding: 0; align-items: center; justify-content: center; }
+    .qr-grande { display: flex; align-items: center; justify-content: center; }
+    .qr-grande svg { width: min(82vw, 72vh, 620px); height: min(82vw, 72vh, 620px); display: block; }
+    .qr-esci { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); border: none; border-radius: 999px; padding: 9px 22px; font-size: 1rem; font-weight: 700; background: var(--primary-dark); color: #ffffff; cursor: pointer; }
+
     .font-toggle {
       appearance: none;
       border: 2px solid #ffffff;
@@ -689,12 +713,16 @@
   <div id="avviso-copia" class="avviso-copia" aria-live="polite"></div>
   <h1>Putignano Utile</h1>
   <div class="header-bar">
-    <div id="last-update"><span id="data-agg">Aggiornamento in corso...</span> <span id="contatore-utenti" title="Utenti collegati adesso / dispositivi che hanno usato l'app"></span></div>
-    <button type="button" id="btn-pdf" class="btn-pdf">📄 PDF</button>
-    <div class="font-scelta" role="group" aria-label="Dimensione del testo">
-      <button type="button" class="font-toggle" data-dim="grande">A+ Testo grande</button>
-      <button type="button" class="font-toggle" data-dim="medio">A* Testo medio</button>
-      <button type="button" class="font-toggle" data-dim="piccolo">A- Testo piccolo</button>
+    <div class="riga-testata">
+      <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Utenti collegati adesso / dispositivi che hanno usato l'app"></span></div>
+      <button type="button" id="btn-font" class="btn-tondo" title="Dimensione del testo: tocca per cambiarla" aria-label="Dimensione del testo">A*</button>
+    </div>
+    <div class="riga-testata">
+      <button type="button" id="btn-pdf" class="btn-pdf">PDF</button>
+      <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
+      <button type="button" id="btn-condividi" class="btn-condividi" title="Condividi / Salva sulla Home" aria-label="Condividi o salva sulla Home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -809,30 +837,65 @@
 
 </main>
 
+<div class="cond-overlay qr-overlay nascosto" id="qr-overlay" role="dialog" aria-modal="true" aria-label="QR code">
+  <button type="button" class="qr-esci" id="qr-esci">Esci</button>
+  <div class="qr-grande"><svg viewBox="-2 -2 37 37" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path d="M0,0h1v1h-1zM1,0h1v1h-1zM2,0h1v1h-1zM3,0h1v1h-1zM4,0h1v1h-1zM5,0h1v1h-1zM6,0h1v1h-1zM8,0h1v1h-1zM10,0h1v1h-1zM11,0h1v1h-1zM12,0h1v1h-1zM13,0h1v1h-1zM16,0h1v1h-1zM17,0h1v1h-1zM19,0h1v1h-1zM20,0h1v1h-1zM22,0h1v1h-1zM23,0h1v1h-1zM26,0h1v1h-1zM27,0h1v1h-1zM28,0h1v1h-1zM29,0h1v1h-1zM30,0h1v1h-1zM31,0h1v1h-1zM32,0h1v1h-1zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h1v1h-1zM9,1h1v1h-1zM10,1h1v1h-1zM11,1h1v1h-1zM13,1h1v1h-1zM17,1h1v1h-1zM18,1h1v1h-1zM21,1h1v1h-1zM22,1h1v1h-1zM23,1h1v1h-1zM24,1h1v1h-1zM26,1h1v1h-1zM32,1h1v1h-1zM0,2h1v1h-1zM2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM6,2h1v1h-1zM9,2h1v1h-1zM15,2h1v1h-1zM19,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM26,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM32,2h1v1h-1zM0,3h1v1h-1zM2,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM6,3h1v1h-1zM8,3h1v1h-1zM9,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM29,3h1v1h-1zM30,3h1v1h-1zM32,3h1v1h-1zM0,4h1v1h-1zM2,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM6,4h1v1h-1zM9,4h1v1h-1zM12,4h1v1h-1zM14,4h1v1h-1zM19,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM28,4h1v1h-1zM29,4h1v1h-1zM30,4h1v1h-1zM32,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM9,5h1v1h-1zM10,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM14,5h1v1h-1zM17,5h1v1h-1zM19,5h1v1h-1zM20,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM32,5h1v1h-1zM0,6h1v1h-1zM1,6h1v1h-1zM2,6h1v1h-1zM3,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM29,6h1v1h-1zM30,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM17,7h1v1h-1zM20,7h1v1h-1zM24,7h1v1h-1zM0,8h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM9,8h1v1h-1zM11,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM21,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM29,8h1v1h-1zM31,8h1v1h-1zM32,8h1v1h-1zM0,9h1v1h-1zM3,9h1v1h-1zM9,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM23,9h1v1h-1zM26,9h1v1h-1zM27,9h1v1h-1zM29,9h1v1h-1zM30,9h1v1h-1zM31,9h1v1h-1zM32,9h1v1h-1zM4,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM29,10h1v1h-1zM31,10h1v1h-1zM32,10h1v1h-1zM1,11h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM8,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM14,11h1v1h-1zM16,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM29,11h1v1h-1zM31,11h1v1h-1zM1,12h1v1h-1zM3,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM11,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM19,12h1v1h-1zM22,12h1v1h-1zM24,12h1v1h-1zM25,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM32,12h1v1h-1zM0,13h1v1h-1zM1,13h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM10,13h1v1h-1zM11,13h1v1h-1zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM31,13h1v1h-1zM0,14h1v1h-1zM1,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM19,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM1,15h1v1h-1zM3,15h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM8,15h1v1h-1zM10,15h1v1h-1zM13,15h1v1h-1zM16,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM15,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM28,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM0,17h1v1h-1zM2,17h1v1h-1zM4,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM14,17h1v1h-1zM15,17h1v1h-1zM17,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM26,17h1v1h-1zM28,17h1v1h-1zM29,17h1v1h-1zM31,17h1v1h-1zM32,17h1v1h-1zM0,18h1v1h-1zM1,18h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM9,18h1v1h-1zM11,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM20,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM1,19h1v1h-1zM2,19h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM8,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM12,19h1v1h-1zM15,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM32,19h1v1h-1zM0,20h1v1h-1zM1,20h1v1h-1zM2,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM9,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM20,20h1v1h-1zM21,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM0,21h1v1h-1zM3,21h1v1h-1zM4,21h1v1h-1zM7,21h1v1h-1zM8,21h1v1h-1zM11,21h1v1h-1zM15,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM23,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM30,21h1v1h-1zM32,21h1v1h-1zM3,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM14,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM23,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM29,22h1v1h-1zM30,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM1,23h1v1h-1zM4,23h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM14,23h1v1h-1zM16,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM24,23h1v1h-1zM26,23h1v1h-1zM32,23h1v1h-1zM0,24h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM9,24h1v1h-1zM11,24h1v1h-1zM13,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM31,24h1v1h-1zM8,25h1v1h-1zM11,25h1v1h-1zM15,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM23,25h1v1h-1zM24,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM31,25h1v1h-1zM0,26h1v1h-1zM1,26h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM14,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM0,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM15,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM23,27h1v1h-1zM24,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM30,27h1v1h-1zM31,27h1v1h-1zM0,28h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM9,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM17,28h1v1h-1zM19,28h1v1h-1zM21,28h1v1h-1zM23,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM0,29h1v1h-1zM2,29h1v1h-1zM3,29h1v1h-1zM4,29h1v1h-1zM6,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM13,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM22,29h1v1h-1zM23,29h1v1h-1zM27,29h1v1h-1zM29,29h1v1h-1zM30,29h1v1h-1zM32,29h1v1h-1zM0,30h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM9,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM13,30h1v1h-1zM17,30h1v1h-1zM18,30h1v1h-1zM20,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM0,31h1v1h-1zM6,31h1v1h-1zM10,31h1v1h-1zM11,31h1v1h-1zM12,31h1v1h-1zM13,31h1v1h-1zM14,31h1v1h-1zM15,31h1v1h-1zM16,31h1v1h-1zM17,31h1v1h-1zM24,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM27,31h1v1h-1zM28,31h1v1h-1zM32,31h1v1h-1zM0,32h1v1h-1zM1,32h1v1h-1zM2,32h1v1h-1zM3,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM8,32h1v1h-1zM9,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM13,32h1v1h-1zM14,32h1v1h-1zM15,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM18,32h1v1h-1zM21,32h1v1h-1zM23,32h1v1h-1zM28,32h1v1h-1zM30,32h1v1h-1z" fill="#000"/></svg></div>
+</div>
+
+<div class="cond-overlay nascosto" id="share-overlay">
+  <div class="share-panel" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <button type="button" class="share-close" id="share-close" aria-label="Chiudi">&times;</button>
+    <h3 id="share-title">Condividi o salva sulla Home</h3>
+    <button type="button" class="share-action" id="share-link">Condividi il link</button>
+    <button type="button" class="share-action secondario" id="share-copy">Copia il link</button>
+    <button type="button" class="share-action secondario" id="share-install">Aggiungi alla schermata Home</button>
+    <div class="share-msg" id="share-msg" aria-live="polite"></div>
+    <div class="share-help" id="share-help"></div>
+    <details class="share-all"><summary>Istruzioni per tutti i dispositivi</summary><div id="share-all"></div></details>
+  </div>
+</div>
+
 <footer>
   Su iPhone: tocca Condividi → "Aggiungi alla schermata Home". Su Android: menu ⋮ → "Installa app".
 </footer>
 
 <script>
-  // --- 0. DIMENSIONE DEL TESTO: grande / medio / piccolo (ricordata nel browser) ---
-  const pulsantiFont = document.querySelectorAll(".font-scelta .font-toggle");
+  // --- 0. DIMENSIONE DEL TESTO: un solo bottone che gira A+ → A* → A- → A* → A+ ... (ricordata nel browser) ---
+  const ETICHETTA_DIM = { grande: "A+", medio: "A*", piccolo: "A-" };
+  const NOME_DIM = { grande: "grande", medio: "medio", piccolo: "piccolo" };
+  const btnFont = document.getElementById("btn-font");
+  let dimAttuale = "medio", dimVerso = 1;   // verso: +1 = verso il piccolo, -1 = verso il grande
   function applicaDimensione(dim) {
+    dimAttuale = dim;
     document.documentElement.classList.toggle("large-text", dim === "grande");
     document.documentElement.classList.toggle("small-text", dim === "piccolo");
-    pulsantiFont.forEach(b => {
-      const attivo = b.dataset.dim === dim;
-      b.classList.toggle("active", attivo);
-      b.setAttribute("aria-pressed", attivo ? "true" : "false");
-    });
-    try { localStorage.setItem("putignano_dim_testo", dim); } catch (e) {}
+    btnFont.textContent = ETICHETTA_DIM[dim];
+    btnFont.setAttribute("aria-label", "Testo " + NOME_DIM[dim] + ": tocca per cambiarlo");
+    try { localStorage.setItem("putignano_dim_testo", dim); localStorage.setItem("putignano_dim_verso", String(dimVerso)); } catch (e) {}
   }
-  let dimSalvata = "medio";
   try {
-    dimSalvata = localStorage.getItem("putignano_dim_testo") ||
+    const salvata = localStorage.getItem("putignano_dim_testo") ||
       (localStorage.getItem("putignano_large_text") === "1" ? "grande" : "medio");
+    if (ETICHETTA_DIM[salvata]) dimAttuale = salvata;
+    dimVerso = localStorage.getItem("putignano_dim_verso") === "-1" ? -1 : 1;
   } catch (e) {}
-  applicaDimensione(dimSalvata);
-  pulsantiFont.forEach(b => b.addEventListener("click", () => applicaDimensione(b.dataset.dim)));
+  applicaDimensione(dimAttuale);
+  btnFont.addEventListener("click", () => {
+    const ordine = ["grande", "medio", "piccolo"];
+    let i = ordine.indexOf(dimAttuale);
+    if (i + dimVerso < 0 || i + dimVerso > 2) dimVerso = -dimVerso;   // in fondo si torna indietro
+    applicaDimensione(ordine[i + dimVerso]);
+  });
+
+  // --- Data del giorno in testata: GG/MM/AAAA (si aggiorna da sola dopo la mezzanotte) ---
+  function mostraDataOggi() {
+    const d = new Date();
+    document.getElementById("data-agg").textContent =
+      String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+  }
+  mostraDataOggi();
+  setInterval(mostraDataOggi, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") mostraDataOggi(); });
 
   // Service Worker per installazione PWA
   if ("serviceWorker" in navigator) {
@@ -1361,7 +1424,6 @@
       const res = await fetch("dati.json?t=" + Date.now());
       if (!res.ok) throw new Error("HTTP " + res.status);
       datiGlobali = await res.json();
-      document.getElementById("data-agg").textContent = "Aggiornato al " + ((datiGlobali.ultimo_aggiornamento || "").split(" ")[0] || "oggi");
       renderFarmacie();
       renderAllerta();
       renderJoyFit();
@@ -1369,7 +1431,6 @@
       renderNotizie();
       aggiornaAnteprime();
     } catch (e) {
-      document.getElementById("data-agg").textContent = "Dati non disponibili, riprova più tardi";
       document.getElementById("fuel-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       document.getElementById("news-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       renderFarmacie();
@@ -1593,7 +1654,7 @@
 
   async function creaPDF() {
     const btn = document.getElementById("btn-pdf");
-    btn.disabled = true; btn.textContent = "⏳ Creo il PDF...";
+    btn.disabled = true; btn.textContent = "Creo il PDF...";
     let foglio = null;
 
     try {
@@ -1620,10 +1681,145 @@
       alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.");
     } finally {
       if (foglio) foglio.remove();
-      btn.disabled = false; btn.textContent = "📄 PDF";
+      btn.disabled = false; btn.textContent = "PDF";
     }
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+
+  // --- QRCode a tutto schermo e Condividi (stesso funzionamento di IMT Menu) ---
+  const PAGINA_URL = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  let qrWakeLock = null, qrVideo = null;
+  const QR_VIDEO = 'data:video/mp4;base64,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';
+  function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  // tiene acceso lo schermo finché il QR code è visibile
+  async function qrTieniAcceso() {
+    const ov = document.getElementById("qr-overlay");
+    if (ov.classList.contains("nascosto") || document.visibilityState !== "visible") return;
+    let ok = false;
+    try {
+      if (navigator.wakeLock && !qrWakeLock) {
+        qrWakeLock = await navigator.wakeLock.request("screen");
+        qrWakeLock.addEventListener("release", () => { qrWakeLock = null; });
+      }
+      ok = !!qrWakeLock;
+    } catch (e) {}
+    // riserva: video muto e invisibile in ripetizione (browser senza Wake Lock e app sulla Home dell'iPhone)
+    if (!ok || qrIos()) qrAvviaVideo();
+  }
+  function qrAvviaVideo() {
+    try {
+      if (!qrVideo) {
+        qrVideo = document.createElement("video");
+        qrVideo.setAttribute("playsinline", ""); qrVideo.setAttribute("muted", ""); qrVideo.setAttribute("aria-hidden", "true");
+        qrVideo.muted = true; qrVideo.loop = true; qrVideo.src = QR_VIDEO;
+        qrVideo.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;";
+        document.body.appendChild(qrVideo);
+      }
+      const p = qrVideo.play(); if (p) p.catch(() => {});
+    } catch (e) {}
+  }
+  function qrLasciaSpegnere() {
+    if (qrWakeLock) { qrWakeLock.release().catch(() => {}); qrWakeLock = null; }
+    if (qrVideo) qrVideo.pause();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") qrTieniAcceso(); });
+  async function apriQr() {
+    const ov = document.getElementById("qr-overlay");
+    ov.classList.remove("nascosto");
+    document.body.style.overflow = "hidden";
+    if (qrIos() || !navigator.wakeLock) qrAvviaVideo();   // subito, dentro il tocco
+    try {
+      if (ov.requestFullscreen) await ov.requestFullscreen({ navigationUI: "hide" });
+      else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen();
+    } catch (e) {}
+    qrTieniAcceso();
+  }
+  function chiudiQr() {
+    const ov = document.getElementById("qr-overlay");
+    if (ov.classList.contains("nascosto")) return;
+    ov.classList.add("nascosto");
+    document.body.style.overflow = "";
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+    } catch (e) {}
+    qrLasciaSpegnere();
+  }
+  // uscendo dallo schermo intero con il tasto del telefono o con Esc si chiude anche il QR
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) chiudiQr(); });
+  document.getElementById("btn-qr").addEventListener("click", apriQr);
+  document.getElementById("qr-esci").addEventListener("click", chiudiQr);
+
+  const ISTRUZIONI_HOME = {
+    ios: "<b>iPhone / iPad</b>: apri la pagina in <b>Safari</b>, tocca il pulsante <b>Condividi</b> (il quadrato con la freccia in su) e scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>. Se non vedi la voce, scorri l'elenco verso il basso.",
+    android: "<b>Android</b>: in <b>Chrome</b> tocca il menu <b>⋮</b> in alto a destra e scegli <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>), poi conferma. In <b>Samsung Internet</b>: menu <b>≡</b> → <b>Aggiungi pagina a</b> → <b>Schermata Home</b>.",
+    mac: "<b>Mac</b>: in <b>Safari</b> menu <b>File</b> → <b>Aggiungi al Dock</b>. In <b>Chrome</b> menu <b>⋮</b> → <b>Trasmetti, salva e condividi</b> → <b>Installa pagina come app</b>.",
+    pc: "<b>PC Windows</b>: in <b>Edge</b> menu <b>…</b> → <b>App</b> → <b>Installa questo sito come app</b>. In <b>Chrome</b> menu <b>⋮</b> → <b>Trasmetti, salva e condividi</b> → <b>Installa pagina come app</b> (oppure <b>Crea scorciatoia</b>). L'app si può poi aggiungere alla barra delle applicazioni o al menu Start."
+  };
+  let promptInstallazione = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstallazione = e; });
+  window.addEventListener("appinstalled", () => { promptInstallazione = null; mostraMsgCondivisione("App installata"); });
+  function piattaforma() {
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+    if (/Android/.test(ua)) return "android";
+    if (/Macintosh|Mac OS X/.test(ua)) return "mac";
+    return "pc";
+  }
+  function isApp() { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
+  function mostraMsgCondivisione(testo) {
+    const el = document.getElementById("share-msg");
+    el.textContent = testo;
+    clearTimeout(mostraMsgCondivisione.t);
+    mostraMsgCondivisione.t = setTimeout(() => { el.textContent = ""; }, 4000);
+  }
+  function apriCondivisione() {
+    document.getElementById("share-link").classList.toggle("nascosto", !navigator.share);
+    document.getElementById("share-msg").textContent = "";
+    document.getElementById("share-help").innerHTML = "";
+    document.getElementById("share-all").innerHTML = ["ios", "android", "mac", "pc"].map(p => "<p>" + ISTRUZIONI_HOME[p] + "</p>").join("");
+    document.getElementById("share-overlay").classList.remove("nascosto");
+  }
+  function chiudiCondivisione() { document.getElementById("share-overlay").classList.add("nascosto"); }
+  async function condividiLink() {
+    try {
+      await navigator.share({ title: "Putignano Utile", text: "Putignano Utile: farmacia di turno, meteo, carburanti, rifiuti e notizie di Putignano", url: PAGINA_URL });
+    } catch (e) {
+      if (e && e.name !== "AbortError") copiaLink();
+    }
+  }
+  async function copiaLink() {
+    try {
+      await navigator.clipboard.writeText(PAGINA_URL);
+      mostraMsgCondivisione("Link copiato");
+    } catch (e) {
+      const campo = document.createElement("textarea");
+      campo.value = PAGINA_URL; campo.setAttribute("readonly", ""); campo.style.position = "fixed"; campo.style.opacity = "0";
+      document.body.appendChild(campo); campo.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      campo.remove();
+      mostraMsgCondivisione(ok ? "Link copiato" : "Copia non riuscita: " + PAGINA_URL);
+    }
+  }
+  async function aggiungiHome() {
+    if (isApp()) { document.getElementById("share-help").textContent = "Putignano Utile è già aperta come app."; return; }
+    if (promptInstallazione) {
+      const p = promptInstallazione;
+      promptInstallazione = null;
+      p.prompt();
+      try { const scelta = await p.userChoice; if (scelta.outcome === "accepted") mostraMsgCondivisione("App installata"); } catch (e) {}
+      return;
+    }
+    document.getElementById("share-help").innerHTML = ISTRUZIONI_HOME[piattaforma()];
+  }
+  document.getElementById("btn-condividi").addEventListener("click", apriCondivisione);
+  document.getElementById("share-close").addEventListener("click", chiudiCondivisione);
+  document.getElementById("share-overlay").addEventListener("click", e => { if (e.target.id === "share-overlay") chiudiCondivisione(); });
+  document.getElementById("share-link").addEventListener("click", condividiLink);
+  document.getElementById("share-copy").addEventListener("click", copiaLink);
+  document.getElementById("share-install").addEventListener("click", aggiungiHome);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { chiudiQr(); chiudiCondivisione(); } });
 
   // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Salva / Condividi
   function mostraPDF(immagine, doc, nome, zone) {
