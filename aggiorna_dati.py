@@ -1,5 +1,5 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 30/11/2026 14:40
+# Data e ora ultima modifica: 30/11/2026 15:35
 # Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, il calendario ufficiale dei turni delle farmacie (Comune), l'elenco delle farmacie, le allerte meteo della Protezione Civile, gli orari dei corsi della palestra Joy Fit e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
 # File di input: Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
 # File di output: dati.json (nella stessa cartella dello script)
@@ -10,6 +10,7 @@ import io
 import json
 import os
 import re
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
@@ -41,14 +42,23 @@ URL_FARMACIE_OGGI = "https://www.farmaciediturno.org/comune.asp?cod=72036"
 URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1"
 
 
-def scarica_testo(url, timeout=30):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
+def scarica_testo(url, timeout=90, tentativi=2):
+    """Scarica un testo; se il sito è lento o non risponde riprova una seconda volta."""
+    for n in range(1, tentativi + 1):
         try:
-            return raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return raw.decode("latin-1", errors="replace")
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+            break
+        except Exception as e:
+            if n == tentativi:
+                raise
+            print(f"  Nessuna risposta ({e}), nuovo tentativo...")
+            time.sleep(5)
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("latin-1", errors="replace")
 
 
 def pulisci_html(testo):
