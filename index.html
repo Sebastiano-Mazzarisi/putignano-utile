@@ -133,6 +133,7 @@
     .share-panel h3 { margin: 0 0 12px; font-size: 1.05rem; text-align: center; }
     .share-close { position: absolute; top: 4px; right: 8px; border: none; background: none; font-size: 28px; line-height: 1; padding: 6px; cursor: pointer; color: #6b6b70; }
     .share-action { display: block; width: 100%; padding: 12px; margin-bottom: 8px; border: none; border-radius: 10px; background: var(--primary-dark); color: #ffffff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .share-action.whatsapp { background: #25d366; color: #ffffff; }
     .share-action.secondario { background: #e6eef8; color: var(--primary-dark); }
     .share-action.nascosto { display: none; }
     .share-msg { text-align: center; color: #15803d; font-weight: 700; min-height: 1.2em; margin: 2px 0 6px; }
@@ -846,7 +847,8 @@
   <div class="share-panel" role="dialog" aria-modal="true" aria-labelledby="share-title">
     <button type="button" class="share-close" id="share-close" aria-label="Chiudi">&times;</button>
     <h3 id="share-title">Condividi o salva sulla Home</h3>
-    <button type="button" class="share-action" id="share-link">Condividi il link</button>
+    <button type="button" class="share-action whatsapp" id="share-wa">Invia su WhatsApp</button>
+    <button type="button" class="share-action secondario" id="share-link">Condividi il link (altre app)</button>
     <button type="button" class="share-action secondario" id="share-copy">Copia il link</button>
     <button type="button" class="share-action secondario" id="share-install">Aggiungi alla schermata Home</button>
     <div class="share-msg" id="share-msg" aria-live="polite"></div>
@@ -1820,6 +1822,11 @@
   document.getElementById("share-close").addEventListener("click", chiudiCondivisione);
   document.getElementById("share-overlay").addEventListener("click", e => { if (e.target.id === "share-overlay") chiudiCondivisione(); });
   document.getElementById("share-link").addEventListener("click", condividiLink);
+  // WhatsApp aperto direttamente (non dal pannello Condividi dell'iPhone): il link arriva nella chat
+  // come se fosse scritto a mano, e WhatsApp crea l'anteprima con il logo prima dell'invio.
+  document.getElementById("share-wa").addEventListener("click", () => {
+    window.location.href = "https://wa.me/?text=" + encodeURIComponent(PAGINA_URL);
+  });
   document.getElementById("share-copy").addEventListener("click", copiaLink);
   document.getElementById("share-install").addEventListener("click", aggiungiHome);
   document.addEventListener("keydown", e => { if (e.key === "Escape") { chiudiQr(); chiudiCondivisione(); } });
