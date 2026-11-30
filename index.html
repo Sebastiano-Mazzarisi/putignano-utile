@@ -650,7 +650,7 @@
   <img class="logo" src="icon-192.png" alt="Logo Putignano Utile" width="76" height="76">
   <h1>Putignano Utile</h1>
   <div class="header-bar">
-    <div id="last-update">Aggiornamento in corso...</div>
+    <div id="last-update"><span id="data-agg">Aggiornamento in corso...</span> <span id="contatore-utenti" title="Utenti collegati adesso / dispositivi che hanno usato l'app"></span></div>
     <button type="button" id="btn-pdf" class="btn-pdf">📄 PDF</button>
     <div class="font-scelta" role="group" aria-label="Dimensione del testo">
       <button type="button" class="font-toggle" data-dim="grande">A+ Testo grande</button>
@@ -693,12 +693,12 @@
   </div>
   </details>
 
-  <!-- RACCOLTA DIFFERENZIATA -->
-  <details class="card full-width sez" id="sez-rifiuti">
-    <summary><span class="ico">♻️</span><span class="sez-testo"><span class="sez-nome">Cosa butto stasera?</span><span class="sez-prev" id="prev-rifiuti"></span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- PALESTRA JOY FIT -->
+  <details class="card full-width sez" id="sez-joyfit">
+    <summary><span class="ico">🏋️</span><span class="sez-testo"><span class="sez-nome">Palestra Joy Fit</span><span class="sez-prev" id="prev-joyfit">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
     <div class="sez-corpo">
-    <div id="diff-content"></div>
-  </div>
+      <div id="joyfit-content">Caricamento orari...</div>
+    </div>
   </details>
 
   <!-- CARBURANTI -->
@@ -744,12 +744,12 @@
   </div>
   </details>
 
-  <!-- PALESTRA JOY FIT -->
-  <details class="card full-width sez" id="sez-joyfit">
-    <summary><span class="ico">🏋️</span><span class="sez-testo"><span class="sez-nome">Palestra Joy Fit</span><span class="sez-prev" id="prev-joyfit">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- RACCOLTA DIFFERENZIATA -->
+  <details class="card full-width sez" id="sez-rifiuti">
+    <summary><span class="ico">♻️</span><span class="sez-testo"><span class="sez-nome">Cosa butto stasera?</span><span class="sez-prev" id="prev-rifiuti"></span></span><span class="freccia" aria-hidden="true">›</span></summary>
     <div class="sez-corpo">
-      <div id="joyfit-content">Caricamento orari...</div>
-    </div>
+    <div id="diff-content"></div>
+  </div>
   </details>
 
   <!-- NOTIZIE (in fondo) -->
@@ -1265,7 +1265,7 @@
       const res = await fetch("dati.json?t=" + Date.now());
       if (!res.ok) throw new Error("HTTP " + res.status);
       datiGlobali = await res.json();
-      document.getElementById("last-update").textContent = "Aggiornato al " + (datiGlobali.ultimo_aggiornamento || "oggi");
+      document.getElementById("data-agg").textContent = "Aggiornato al " + ((datiGlobali.ultimo_aggiornamento || "").split(" ")[0] || "oggi");
       renderFarmacie();
       renderAllerta();
       renderJoyFit();
@@ -1273,7 +1273,7 @@
       renderNotizie();
       aggiornaAnteprime();
     } catch (e) {
-      document.getElementById("last-update").textContent = "Dati non disponibili, riprova più tardi";
+      document.getElementById("data-agg").textContent = "Dati non disponibili, riprova più tardi";
       document.getElementById("fuel-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       document.getElementById("news-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       renderFarmacie();
@@ -1496,6 +1496,80 @@
     }
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+
+  // --- CONTATORE UTENTI "(n/tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
+  // Ogni dispositivo riceve un codice anonimo salvato nel browser.
+  // utenti/<codice> = primo accesso; totale = dispositivi registrati; online/<codice> = ultimo segnale.
+  const CONTATORE_URL = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile";
+  const CONTATORE_INTERVALLO = 10000;   // segnale ogni 10 secondi, solo con la pagina visibile
+  const CONTATORE_ATTIVO_MS = 30000;    // "collegato adesso" = segnale negli ultimi 30 secondi
+  const CONTATORE_PULIZIA_MS = 600000;  // segnali più vecchi di 10 minuti vengono cancellati
+  let contatoreId = null, contatoreRegistrato = false, contatoreInCorso = false;
+
+  function contatoreCodice() {
+    try {
+      let id = localStorage.getItem("putignano-utile-id");
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+          : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+        localStorage.setItem("putignano-utile-id", id);
+      }
+      contatoreRegistrato = localStorage.getItem("putignano-utile-registrato") === id;
+      return id;
+    } catch (e) { return null; }
+  }
+
+  async function contatoreFb(percorso, metodo, dati) {
+    const opzioni = { method: metodo || "GET", cache: "no-store" };
+    if (dati !== undefined) opzioni.body = JSON.stringify(dati);
+    const r = await fetch(CONTATORE_URL + (percorso ? "/" + percorso : "") + ".json", opzioni);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+
+  async function contatoreCiclo() {
+    if (contatoreInCorso || document.visibilityState === "hidden") return;
+    contatoreInCorso = true;
+    try {
+      if (!contatoreRegistrato) {
+        const esiste = await contatoreFb("utenti/" + contatoreId);
+        if (esiste === null) {
+          // registrazione e incremento del totale in un'unica operazione
+          await contatoreFb("", "PATCH", { ["utenti/" + contatoreId]: { ".sv": "timestamp" }, "totale": { ".sv": { "increment": 1 } } });
+        }
+        contatoreRegistrato = true;
+        try { localStorage.setItem("putignano-utile-registrato", contatoreId); } catch (e) {}
+      }
+      const adesso = await contatoreFb("online/" + contatoreId, "PUT", { ".sv": "timestamp" });
+      const [online, totale] = await Promise.all([contatoreFb("online"), contatoreFb("totale")]);
+      let n = 0; const vecchi = {};
+      for (const [codice, t] of Object.entries(online || {})) {
+        if (typeof t !== "number") continue;
+        if (t >= adesso - CONTATORE_ATTIVO_MS) n++;
+        else if (t < adesso - CONTATORE_PULIZIA_MS) vecchi[codice] = null;
+      }
+      if (Object.keys(vecchi).length) contatoreFb("online", "PATCH", vecchi).catch(() => {});
+      n = Math.max(n, 1);
+      document.getElementById("contatore-utenti").textContent = `(${n}/${Math.max(Number(totale) || 0, n)})`;
+    } catch (e) {
+      document.getElementById("contatore-utenti").textContent = "";
+    } finally {
+      contatoreInCorso = false;
+    }
+  }
+
+  function contatoreAvvia() {
+    if (!window.fetch) return;
+    contatoreId = contatoreCodice();
+    if (!contatoreId) return;
+    contatoreCiclo();
+    setInterval(contatoreCiclo, CONTATORE_INTERVALLO);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") contatoreCiclo();
+      else fetch(CONTATORE_URL + "/online/" + contatoreId + ".json", { method: "DELETE", keepalive: true }).catch(() => {});
+    });
+  }
+  contatoreAvvia();
 
   renderDifferenziata();
   caricaMeteo();

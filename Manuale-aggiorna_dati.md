@@ -62,3 +62,11 @@ Se una fonte non risponde (o restituisce un elenco vuoto), lo script non si bloc
 - **Orari Joy Fit non aggiornati**: controllare in `errori`. Se dice che il file non è un PDF, su Google Drive il file "Palestra-orari.pdf" non è più condiviso con "Chiunque abbia il link". Se il PDF cambia impaginazione (non più tabelle con i giorni come intestazione), va adattata la funzione `leggi_orari_joyfit`. Se il file viene sostituito con uno nuovo (ID diverso), aggiornare `ID_PDF_JOYFIT`.
 - **`notizie` vuoto**: il feed di Informatissimo può essere momentaneamente giù.
 - **Su GitHub il workflow fallisce con "Permission denied" sul push**: repository → Settings → Actions → General → Workflow permissions → **Read and write permissions** → Save.
+
+## Contatore utenti "(n/tot)" nella pagina
+Non dipende da questo script: è nella pagina `index.html` e usa lo stesso sistema di IMT, cioè il Firebase Realtime Database "IMT Menu", nel ramo separato `putignano-utile`.
+- Al primo utilizzo ogni dispositivo riceve un codice anonimo salvato nel browser.
+- Ogni 10 secondi, solo con la pagina visibile, il dispositivo manda un segnale.
+- `n` = dispositivi con un segnale negli ultimi 30 secondi; `tot` = dispositivi diversi che hanno aperto l'app almeno una volta.
+- Cancellando i dati del browser o usando la navigazione privata, il dispositivo viene contato di nuovo.
+- Per azzerare il conteggio: nella console Firebase di "IMT Menu" cancellare il ramo `putignano-utile`. Le regole del database permettono a questo ramo solo `totale`, `utenti` e `online`, con gli stessi controlli di IMT.
