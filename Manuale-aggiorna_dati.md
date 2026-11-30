@@ -70,6 +70,6 @@ Se una fonte non risponde (o restituisce un elenco vuoto), lo script non si bloc
 Non dipende da questo script: è nella pagina `index.html` e usa lo stesso sistema di IMT, cioè il Firebase Realtime Database "IMT Menu", nel ramo separato `putignano-utile`.
 - Al primo utilizzo ogni dispositivo riceve un codice anonimo salvato nel browser.
 - Ogni 10 secondi, solo con la pagina visibile, il dispositivo manda un segnale.
-- `n` = dispositivi con un segnale negli ultimi 30 secondi; `tot` = dispositivi diversi che hanno aperto l'app almeno una volta.
+- `n` = dispositivi con un segnale negli ultimi 45 secondi; `tot` = dispositivi diversi che hanno aperto l'app almeno una volta.
 - Cancellando i dati del browser o usando la navigazione privata, il dispositivo viene contato di nuovo.
 - Per azzerare il conteggio: nella console Firebase di "IMT Menu" cancellare il ramo `putignano-utile`. Le regole del database permettono a questo ramo solo `totale`, `utenti` e `online`, con gli stessi controlli di IMT.

@@ -1593,7 +1593,7 @@
   // utenti/<codice> = primo accesso; totale = dispositivi registrati; online/<codice> = ultimo segnale.
   const CONTATORE_URL = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile";
   const CONTATORE_INTERVALLO = 10000;   // segnale ogni 10 secondi, solo con la pagina visibile
-  const CONTATORE_ATTIVO_MS = 30000;    // "collegato adesso" = segnale negli ultimi 30 secondi
+  const CONTATORE_ATTIVO_MS = 45000;    // "collegato adesso" = segnale negli ultimi 45 secondi (margine per i telefoni a risparmio energetico)
   const CONTATORE_PULIZIA_MS = 600000;  // segnali più vecchi di 10 minuti vengono cancellati
   let contatoreId = null, contatoreRegistrato = false, contatoreInCorso = false;
 
@@ -1613,14 +1613,20 @@
   async function contatoreFb(percorso, metodo, dati) {
     const opzioni = { method: metodo || "GET", cache: "no-store" };
     if (dati !== undefined) opzioni.body = JSON.stringify(dati);
+    // tempo massimo 8 secondi: una richiesta rimasta appesa non deve bloccare il contatore
+    const ctrl = window.AbortController ? new AbortController() : null;
+    if (ctrl) { opzioni.signal = ctrl.signal; setTimeout(() => ctrl.abort(), 8000); }
     const r = await fetch(CONTATORE_URL + (percorso ? "/" + percorso : "") + ".json", opzioni);
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }
 
+  let contatoreInizioCiclo = 0;
   async function contatoreCiclo() {
-    if (contatoreInCorso || document.visibilityState === "hidden") return;
-    contatoreInCorso = true;
+    if (document.visibilityState === "hidden") return;
+    // un ciclo che dura da più di 20 secondi è considerato bloccato e si riparte
+    if (contatoreInCorso && Date.now() - contatoreInizioCiclo < 20000) return;
+    contatoreInCorso = true; contatoreInizioCiclo = Date.now();
     try {
       if (!contatoreRegistrato) {
         const esiste = await contatoreFb("utenti/" + contatoreId);
@@ -1659,8 +1665,25 @@
       if (document.visibilityState === "visible") contatoreCiclo();
       else fetch(CONTATORE_URL + "/online/" + contatoreId + ".json", { method: "DELETE", keepalive: true }).catch(() => {});
     });
+    // iPhone: tornando all'app la pagina può essere ripresa senza "visibilitychange"
+    window.addEventListener("pageshow", () => contatoreCiclo());
+    window.addEventListener("focus", () => contatoreCiclo());
+    window.addEventListener("online", () => contatoreCiclo());
   }
   contatoreAvvia();
+
+  // L'app rimasta aperta in background a lungo (es. salvata sulla schermata Home) si ricarica da sola
+  // quando torna in primo piano, così ha sempre dati e versione più recenti
+  const CARICATA_ALLE = Date.now();
+  let nascostaDa = 0;
+  function ricaricaSeVecchia() {
+    if (document.visibilityState === "hidden") { nascostaDa = nascostaDa || Date.now(); return; }
+    const lunga = (nascostaDa && Date.now() - nascostaDa > 3600000) || Date.now() - CARICATA_ALLE > 6 * 3600000;
+    nascostaDa = 0;
+    if (lunga && !document.getElementById("vista-pdf")) location.reload();
+  }
+  document.addEventListener("visibilitychange", ricaricaSeVecchia);
+  window.addEventListener("pageshow", (e) => { if (e.persisted) ricaricaSeVecchia(); });
 
   renderDifferenziata();
   caricaMeteo();
