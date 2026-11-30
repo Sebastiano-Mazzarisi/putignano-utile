@@ -31,9 +31,11 @@ git config user.email >nul 2>&1 || git config user.email "s.mazzarisi@mazzarisi.
 git config core.autocrlf true
 git branch -M main >> "%LOG%" 2>&1
 git remote get-url origin >nul 2>&1 && git remote set-url origin https://github.com/Sebastiano-Mazzarisi/putignano-utile.git || git remote add origin https://github.com/Sebastiano-Mazzarisi/putignano-utile.git
+rem La cartella del PC e' la copia principale: ci si allinea alla versione online
+rem (che il bot aggiorna ogni giorno) senza fondere i file, poi si pubblicano i file locali.
+git fetch origin main >> "%LOG%" 2>&1 && git reset --mixed origin/main >> "%LOG%" 2>&1
 git add -A >> "%LOG%" 2>&1
-git commit -m "Pubblicazione Putignano Utile" >> "%LOG%" 2>&1
-git ls-remote --exit-code --heads origin main >nul 2>&1 && git pull --rebase -X theirs origin main >> "%LOG%" 2>&1
+git commit -m "Pubblicazione Putignano Utile %date%" >> "%LOG%" 2>&1
 git push -u origin main >> "%LOG%" 2>&1
 if errorlevel 1 (echo PUSH FALLITO >> "%LOG%") else (echo PUSH OK >> "%LOG%")
 echo. >> "%LOG%"

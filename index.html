@@ -512,6 +512,29 @@
     .week .d { font-weight: 800; color: var(--muted); }
     .week .oggi { color: var(--primary-dark); font-weight: 900; }
 
+    /* Elenco a voci apribili */
+    details.sez { padding: 0; min-width: 0; overflow: hidden; }
+    details.sez > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      min-height: 72px;
+    }
+    details.sez > summary::-webkit-details-marker { display: none; }
+    details.sez .ico { font-size: 1.7rem; line-height: 1; }
+    details.sez .sez-testo { flex: 1; min-width: 0; }
+    details.sez .sez-nome { display: block; font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    details.sez .sez-prev { display: block; font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    details.sez .freccia { font-size: 2rem; font-weight: 700; color: var(--primary-dark); transition: transform 0.2s; }
+    details.sez[open] .freccia { transform: rotate(90deg); }
+    details.sez[open] > summary { border-bottom: 2px solid var(--border); }
+    details.sez .sez-corpo { padding: 16px 18px 18px; }
+    #sez-emergenze > summary { background: var(--danger-soft); border-radius: var(--radius); }
+    #sez-emergenze[open] > summary { border-radius: var(--radius) var(--radius) 0 0; }
+
     .note {
       font-size: 0.86rem;
       font-weight: 600;
@@ -545,8 +568,9 @@
 <main class="container">
 
   <!-- EMERGENZE -->
-  <section class="card full-width">
-    <h2>🚨 Emergenze (tocca per chiamare)</h2>
+  <details class="card full-width sez" id="sez-emergenze">
+    <summary><span class="ico">🚨</span><span class="sez-testo"><span class="sez-nome">Emergenze</span><span class="sez-prev" id="prev-emergenze">112 · 118 · 115 · Polizia Locale · Ospedale</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div class="btn-grid">
       <a class="call-btn btn-danger" href="tel:112">Numero Unico<span class="num">112</span></a>
       <a class="call-btn btn-danger" href="tel:118">Ambulanza 118<span class="num">118</span></a>
@@ -555,29 +579,37 @@
       <a class="call-btn btn-primary" href="tel:0804050111">Ospedale Putignano<span class="num">080 4050111</span></a>
       <a class="call-btn btn-success" href="tel:0804911124">Guardia Medica<span class="num">080 4911124</span></a>
     </div>
-  </section>
+  </div>
+  </details>
 
   <!-- FARMACIA DI TURNO -->
-  <section class="card full-width">
-    <h2>💊 Farmacia di turno</h2>
+  <details class="card full-width sez" id="sez-farmacia">
+    <summary><span class="ico">💊</span><span class="sez-testo"><span class="sez-nome">Farmacia di turno</span><span class="sez-prev" id="prev-farmacia">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div id="farm-content">Caricamento turni...</div>
-  </section>
+  </div>
+  </details>
 
   <!-- METEO LIVE -->
-  <section class="card">
-    <h2>🌤️ Meteo Putignano</h2>
+  <details class="card full-width sez" id="sez-meteo">
+    <summary><span class="ico">🌤️</span><span class="sez-testo"><span class="sez-nome">Meteo</span><span class="sez-prev" id="prev-meteo">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div id="meteo-content">Caricamento meteo...</div>
-  </section>
+  </div>
+  </details>
 
   <!-- RACCOLTA DIFFERENZIATA -->
-  <section class="card">
-    <h2>♻️ Cosa butto stasera?</h2>
+  <details class="card full-width sez" id="sez-rifiuti">
+    <summary><span class="ico">♻️</span><span class="sez-testo"><span class="sez-nome">Cosa butto stasera?</span><span class="sez-prev" id="prev-rifiuti"></span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div id="diff-content"></div>
-  </section>
+  </div>
+  </details>
 
   <!-- CARBURANTI -->
-  <section class="card full-width">
-    <h2>⛽ Carburanti meno cari</h2>
+  <details class="card full-width sez" id="sez-carburanti">
+    <summary><span class="ico">⛽</span><span class="sez-testo"><span class="sez-nome">Carburanti meno cari</span><span class="sez-prev" id="prev-carburanti">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div class="filter-bar" id="fuel-filters">
       <button type="button" class="filter-btn active" data-fuel="Benzina">Benzina</button>
       <button type="button" class="filter-btn" data-fuel="Gasolio">Gasolio</button>
@@ -585,11 +617,13 @@
       <button type="button" class="filter-btn" data-fuel="Metano">Metano</button>
     </div>
     <div class="fuel-list" id="fuel-list">Caricamento prezzi...</div>
-  </section>
+  </div>
+  </details>
 
   <!-- SERVIZI E LINK RAPIDI -->
-  <section class="card full-width">
-    <h2>🔗 Servizi Utili</h2>
+  <details class="card full-width sez" id="sez-servizi">
+    <summary><span class="ico">🔗</span><span class="sez-testo"><span class="sez-nome">Servizi utili</span><span class="sez-prev" id="prev-servizi">Comune, guasti acqua e luce, treni, allerte</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div class="link-list">
       <a class="quick-link" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">
         🏛️ Comune di Putignano
@@ -612,13 +646,16 @@
         <span>Protezione Civile Puglia</span>
       </a>
     </div>
-  </section>
+  </div>
+  </details>
 
   <!-- NOTIZIE (in fondo) -->
-  <section class="card full-width">
-    <h2>📰 Ultime Notizie</h2>
+  <details class="card full-width sez" id="sez-notizie">
+    <summary><span class="ico">📰</span><span class="sez-testo"><span class="sez-nome">Ultime notizie</span><span class="sez-prev" id="prev-notizie">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
     <div class="news-list" id="news-list">Caricamento notizie...</div>
-  </section>
+  </div>
+  </details>
 
 </main>
 
@@ -711,6 +748,9 @@
       settimana += `<span class="d${cls}">${GIORNI[g][0].toUpperCase() + GIORNI[g].slice(1)}</span><span class="${cls.trim()}">${t}</span>`;
     }
 
+    const rs = ritiroDel(domani);
+    anteprima("rifiuti", "Stasera: " + (rs.voci.length ? rs.voci.join(" + ") : "niente da esporre"));
+
     document.getElementById("diff-content").innerHTML = `
       ${boxSera("Stasera", oggi)}
       ${boxSera("Domani sera", domani)}
@@ -751,6 +791,8 @@
           </div>
         `;
       }
+
+      anteprima("meteo", `${Math.round(cur.temperature_2m)}°C · ${WMO_DESC[cur.weather_code] || "Variabile"}`);
 
       document.getElementById("meteo-content").innerHTML = `
         <div class="meteo-now">
@@ -881,6 +923,11 @@
     box.innerHTML = html;
   }
 
+  function anteprima(id, testo) {
+    const el = document.getElementById("prev-" + id);
+    if (el && testo) el.textContent = testo;
+  }
+
   async function caricaDatiJson() {
     try {
       const res = await fetch("dati.json?t=" + Date.now());
@@ -890,12 +937,28 @@
       renderFarmacie();
       renderCarburanti();
       renderNotizie();
+      aggiornaAnteprime();
     } catch (e) {
       document.getElementById("last-update").textContent = "Dati non disponibili, riprova più tardi";
       document.getElementById("fuel-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       document.getElementById("news-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       renderFarmacie();
     }
+  }
+
+  function aggiornaAnteprime() {
+    const fa = (datiGlobali && datiGlobali.farmacie) || { turni: {} };
+    const tOggi = fa.turni[isoLocale(new Date())] || [];
+    anteprima("farmacia", tOggi.length ? "Oggi: " + tOggi.map(f => f.nome).join(", ") : "Turno di oggi non disponibile");
+
+    let migliore = null;
+    ((datiGlobali && datiGlobali.carburanti) || []).forEach(imp => imp.prezzi.forEach(p => {
+      if (p.carburante.toLowerCase().includes("benzina") && (!migliore || p.prezzo < migliore.prezzo)) migliore = { prezzo: p.prezzo, bandiera: imp.bandiera };
+    }));
+    if (migliore) anteprima("carburanti", `Benzina da € ${migliore.prezzo.toFixed(3).replace(".", ",")} (${migliore.bandiera})`);
+
+    const n = (datiGlobali && datiGlobali.notizie) || [];
+    if (n.length) anteprima("notizie", n[0].titolo);
   }
 
   // Eventi filtri carburante
