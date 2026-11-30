@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Putignano Utile — Servizi a portata di clic</title>
+  <meta name="description" content="Farmacia di turno, raccolta rifiuti, meteo, carburanti, numeri utili e notizie di Putignano. Tutto in un'unica pagina.">
+
+  <!-- Anteprima link (WhatsApp, Facebook, Telegram...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Putignano Utile">
+  <meta property="og:title" content="Putignano Utile">
+  <meta property="og:description" content="Farmacia di turno, raccolta rifiuti, meteo, carburanti e numeri utili di Putignano.">
+  <meta property="og:url" content="https://sebastiano-mazzarisi.github.io/putignano-utile/">
+  <meta property="og:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image.jpg">
+  <meta property="og:image:secure_url" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo Putignano Utile">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image.jpg">
+  <link rel="canonical" href="https://sebastiano-mazzarisi.github.io/putignano-utile/">
 
   <!-- PWA & Android -->
   <link rel="manifest" href="manifest.json">
@@ -14,8 +32,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Putignano">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
   <style>
     :root {
@@ -422,6 +441,77 @@
       margin-top: 3px;
     }
 
+    /* Logo */
+    .logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    /* Farmacie */
+    .farm-day {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 4px 0 8px;
+    }
+
+    .farm-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--success-soft);
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .farm-item strong { display: block; font-size: 1.08rem; font-weight: 800; }
+    .farm-item small { display: block; font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .farm-item .turno { color: #14532d; font-weight: 800; }
+
+    .farm-actions { display: flex; flex-direction: column; gap: 6px; }
+
+    .mini-btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .mini-btn.alt { background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); }
+
+    details.altre { margin-top: 6px; }
+    details.altre summary { cursor: pointer; font-weight: 800; color: var(--primary-dark); padding: 6px 0; }
+    .farm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .farm-row:last-child { border-bottom: none; }
+
+    /* Settimana raccolta */
+    .week {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border);
+    }
+
+    .week .d { font-weight: 800; color: var(--muted); }
+    .week .oggi { color: var(--primary-dark); font-weight: 900; }
+
     .note {
       font-size: 0.86rem;
       font-weight: 600;
@@ -443,6 +533,7 @@
 <body>
 
 <header>
+  <img class="logo" src="icon-192.png" alt="Logo Putignano Utile" width="76" height="76">
   <h1>Putignano Utile</h1>
   <p>Tutto quello che serve, semplice e a portata di clic</p>
   <div class="header-bar">
@@ -464,6 +555,12 @@
       <a class="call-btn btn-primary" href="tel:0804050111">Ospedale Putignano<span class="num">080 4050111</span></a>
       <a class="call-btn btn-success" href="tel:0804911124">Guardia Medica<span class="num">080 4911124</span></a>
     </div>
+  </section>
+
+  <!-- FARMACIA DI TURNO -->
+  <section class="card full-width">
+    <h2>💊 Farmacia di turno</h2>
+    <div id="farm-content">Caricamento turni...</div>
   </section>
 
   <!-- METEO LIVE -->
@@ -490,20 +587,10 @@
     <div class="fuel-list" id="fuel-list">Caricamento prezzi...</div>
   </section>
 
-  <!-- NOTIZIE -->
-  <section class="card">
-    <h2>📰 Ultime Notizie</h2>
-    <div class="news-list" id="news-list">Caricamento notizie...</div>
-  </section>
-
   <!-- SERVIZI E LINK RAPIDI -->
-  <section class="card">
+  <section class="card full-width">
     <h2>🔗 Servizi Utili</h2>
     <div class="link-list">
-      <a class="quick-link" href="https://www.farmaciediturno.org/comune.asp?cod=072036" target="_blank" rel="noopener">
-        💊 Farmacia di Turno
-        <span>Aperta oggi e domani</span>
-      </a>
       <a class="quick-link" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">
         🏛️ Comune di Putignano
         <span>Avvisi e uffici</span>
@@ -525,6 +612,12 @@
         <span>Protezione Civile Puglia</span>
       </a>
     </div>
+  </section>
+
+  <!-- NOTIZIE (in fondo) -->
+  <section class="card full-width">
+    <h2>📰 Ultime Notizie</h2>
+    <div class="news-list" id="news-list">Caricamento notizie...</div>
   </section>
 
 </main>
@@ -562,34 +655,68 @@
     });
   }
 
-  // --- 1. CALENDARIO DIFFERENZIATA (0=Dom, 1=Lun, 2=Mar, 3=Mer, 4=Gio, 5=Ven, 6=Sab) ---
-  const CALENDARIO_DIFF = {
-    0: { titolo: "Organico", colore: "#92400e" },
-    1: { titolo: "Plastica e Metalli", colore: "#ca8a04" },
-    2: { titolo: "Organico", colore: "#92400e" },
-    3: { titolo: "Carta e Cartone", colore: "#1d4ed8" },
-    4: { titolo: "Indifferenziata (Secco)", colore: "#334155" },
-    5: { titolo: "Organico + Vetro", colore: "#15803d" },
-    6: { titolo: "Nessun ritiro (domenica)", colore: "#64748b" }
+  // --- 1. RACCOLTA RIFIUTI (centro urbano, calendario in vigore dal 5 maggio 2025) ---
+  // Ritiro porta a porta la mattina del giorno indicato: il mastello si espone la sera prima.
+  // 0=Dom, 1=Lun, 2=Mar, 3=Mer, 4=Gio, 5=Ven, 6=Sab
+  const RITIRO = {
+    0: null,
+    1: { titolo: "Organico", colore: "#92400e" },
+    2: { titolo: "Carta e cartoncino", colore: "#1d4ed8" },
+    3: { titolo: "Organico", colore: "#92400e" },
+    4: { titolo: "Plastica e metalli", colore: "#ca8a04" },
+    5: { titolo: "Organico", colore: "#92400e" },
+    6: { titolo: "Secco residuo (indifferenziato)", colore: "#334155" }
   };
+  const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+
+  // Vetro: 1° e 3° mercoledì del mese, nel mastello multimateriale, senza buste
+  function eGiornoVetro(d) {
+    const n = Math.ceil(d.getDate() / 7);
+    return d.getDay() === 3 && (n === 1 || n === 3);
+  }
+
+  function ritiroDel(d) {
+    const r = RITIRO[d.getDay()];
+    const voci = [];
+    if (r) voci.push(r.titolo);
+    if (eGiornoVetro(d)) voci.push("Vetro");
+    return { voci, colore: r ? r.colore : "#64748b" };
+  }
+
+  function boxSera(etichetta, sera) {
+    const giornoRitiro = new Date(sera); giornoRitiro.setDate(sera.getDate() + 1);
+    const r = ritiroDel(giornoRitiro);
+    const testo = r.voci.length ? r.voci.join(" + ") : "Niente da esporre";
+    const dettaglio = r.voci.length
+      ? `Ritiro ${GIORNI[giornoRitiro.getDay()]} mattina`
+      : `Nessun ritiro ${GIORNI[giornoRitiro.getDay()]}`;
+    return `
+      <div class="diff-box" style="border-left-color: ${r.colore}">
+        <small>${etichetta} (${GIORNI[sera.getDay()]}) esponi:</small>
+        <strong>${testo}</strong>
+        <small>${dettaglio}</small>
+      </div>`;
+  }
 
   function renderDifferenziata() {
-    const giorni = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
-    const oggi = new Date().getDay();
-    const domani = (oggi + 1) % 7;
+    const oggi = new Date();
+    const domani = new Date(oggi); domani.setDate(oggi.getDate() + 1);
 
-    const dOggi = CALENDARIO_DIFF[oggi];
-    const dDomani = CALENDARIO_DIFF[domani];
+    let settimana = "";
+    for (const g of [1, 2, 3, 4, 5, 6, 0]) {
+      const r = RITIRO[g];
+      let t = r ? r.titolo : "nessun ritiro";
+      if (g === 3) t += " · Vetro il 1° e 3° mercoledì";
+      const cls = g === oggi.getDay() ? " oggi" : "";
+      settimana += `<span class="d${cls}">${GIORNI[g][0].toUpperCase() + GIORNI[g].slice(1)}</span><span class="${cls.trim()}">${t}</span>`;
+    }
 
     document.getElementById("diff-content").innerHTML = `
-      <div class="diff-box" style="border-left-color: ${dOggi.colore}">
-        <small>Stasera (${giorni[oggi]}):</small>
-        <strong>${dOggi.titolo}</strong>
-      </div>
-      <div class="diff-box" style="border-left-color: ${dDomani.colore}">
-        <small>Domani sera (${giorni[domani]}):</small>
-        <strong>${dDomani.titolo}</strong>
-      </div>
+      ${boxSera("Stasera", oggi)}
+      ${boxSera("Domani sera", domani)}
+      <div class="week">${settimana}</div>
+      <p class="note">Calendario del centro urbano. Agro: segui il calendario consegnato con il kit (zona A/B).
+      Centro Comunale di Raccolta, via Martiri delle Foibe: tutti i giorni. Info Navita: <a href="tel:800098563">800 098563</a>.</p>
     `;
   }
 
@@ -699,18 +826,75 @@
     `).join("");
   }
 
+  function isoLocale(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function linkMappa(f) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Farmacia " + f.nome + ", " + f.indirizzo + ", Putignano");
+  }
+
+  function schedaTurno(f) {
+    return `
+      <div class="farm-item">
+        <div>
+          <strong>${f.nome}</strong>
+          <small>${f.indirizzo}</small>
+          <small class="turno">Turno: ${f.turno}</small>
+          <small>Orario: ${f.apertura}</small>
+        </div>
+        <div class="farm-actions">
+          ${f.telefono ? `<a class="mini-btn" href="tel:${f.telefono}">📞 Chiama</a>` : ""}
+          <a class="mini-btn alt" href="${linkMappa(f)}" target="_blank" rel="noopener">📍 Mappa</a>
+        </div>
+      </div>`;
+  }
+
+  function renderFarmacie() {
+    const box = document.getElementById("farm-content");
+    const fa = (datiGlobali && datiGlobali.farmacie) || { turni: {}, elenco: [] };
+    const oggi = new Date();
+    const domani = new Date(oggi); domani.setDate(oggi.getDate() + 1);
+    const tOggi = fa.turni[isoLocale(oggi)];
+    const tDomani = fa.turni[isoLocale(domani)];
+    let html = "";
+
+    if (tOggi && tOggi.length) {
+      html += `<div class="farm-day">Oggi, ${oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>`;
+      html += tOggi.map(schedaTurno).join("");
+    } else {
+      html += `<p class="note">Turno di oggi non disponibile al momento: chiama una delle farmacie qui sotto.</p>`;
+    }
+    if (tDomani && tDomani.length) {
+      html += `<div class="farm-day">Domani, ${domani.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>`;
+      html += tDomani.map(schedaTurno).join("");
+    }
+    if (fa.elenco && fa.elenco.length) {
+      html += `<details class="altre"${tOggi && tOggi.length ? "" : " open"}><summary>Tutte le farmacie di Putignano (${fa.elenco.length})</summary>` +
+        fa.elenco.map(f => `
+          <div class="farm-row">
+            <div><strong>${f.nome}</strong><br><small>${f.indirizzo} · ${f.apertura}</small></div>
+            ${f.telefono ? `<a class="mini-btn alt" href="tel:${f.telefono}">📞</a>` : ""}
+          </div>`).join("") + `</details>`;
+    }
+    html += `<p class="note">Turni verificati il ${datiGlobali && datiGlobali.farmacie_aggiornate ? datiGlobali.farmacie_aggiornate : "—"}. In caso di dubbio telefona prima di andare.</p>`;
+    box.innerHTML = html;
+  }
+
   async function caricaDatiJson() {
     try {
       const res = await fetch("dati.json?t=" + Date.now());
       if (!res.ok) throw new Error("HTTP " + res.status);
       datiGlobali = await res.json();
       document.getElementById("last-update").textContent = "Aggiornato al " + (datiGlobali.ultimo_aggiornamento || "oggi");
+      renderFarmacie();
       renderCarburanti();
       renderNotizie();
     } catch (e) {
       document.getElementById("last-update").textContent = "Dati non disponibili, riprova più tardi";
       document.getElementById("fuel-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
       document.getElementById("news-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
+      renderFarmacie();
     }
   }
 

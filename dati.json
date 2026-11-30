@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 12:10",
-  "carburanti_aggiornati": "30/11/2026 12:10",
-  "notizie_aggiornate": "30/11/2026 12:10",
+  "ultimo_aggiornamento": "30/11/2026 12:29",
+  "carburanti_aggiornati": "30/11/2026 12:29",
+  "notizie_aggiornate": "30/11/2026 12:29",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,85 @@
       "fonte": "Informatissimo"
     }
   ],
-  "errori": [
-    "Errore carburanti MIMIT: <urlopen error timed out>"
-  ]
+  "farmacie_aggiornate": "30/11/2026 12:29",
+  "farmacie": {
+    "turni": {
+      "2026-11-30": [
+        {
+          "nome": "Dalessandro",
+          "indirizzo": "Via Giacomo Matteotti, 16",
+          "telefono": "0804911656",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "8:30 fino a domani"
+        },
+        {
+          "nome": "Serio",
+          "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+          "telefono": "0804911660",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-13:00 16:30-20:00"
+        }
+      ],
+      "2026-12-01": [
+        {
+          "nome": "Dalessandro",
+          "indirizzo": "Via Giacomo Matteotti, 16",
+          "telefono": "0804911656",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-24:00"
+        }
+      ]
+    },
+    "elenco": [
+      {
+        "nome": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Serio",
+        "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
+        "telefono": "0804911660",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Murat",
+        "indirizzo": "Via Gioacchino Murat, 99",
+        "telefono": "0804059246",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Losacco",
+        "indirizzo": "Via Turi, Km. 19,229",
+        "telefono": "0804059665",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      }
+    ]
+  },
+  "errori": []
 }

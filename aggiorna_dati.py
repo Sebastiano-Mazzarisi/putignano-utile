@@ -1,7 +1,7 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 30/11/2026 12:20
-# Descrizione: Scarica i prezzi carburanti MIMIT filtrati per Putignano e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
-# File di input: Feed CSV MIMIT (anagrafica + prezzi) e RSS Informatissimo (via HTTPS)
+# Data e ora ultima modifica: 30/11/2026 12:45
+# Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, le farmacie di turno (oggi e domani) e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
+# File di input: Feed CSV MIMIT (anagrafica + prezzi), pagine turni di farmaciediturno.org e RSS Informatissimo (via HTTPS)
 # File di output: dati.json (nella stessa cartella dello script)
 # Parametri: Nessuno
 
@@ -26,6 +26,8 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 URL_MIMIT_ANAGRAFICA = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv"
 URL_MIMIT_PREZZI = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
 URL_RSS_INFORMATISSIMO = "https://www.informatissimo.net/?format=feed&type=rss"
+URL_FARMACIE_OGGI = "https://www.farmaciediturno.org/comune.asp?cod=72036"
+URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1"
 
 
 def scarica_testo(url, timeout=30):
@@ -156,6 +158,72 @@ def carica_notizie_informatissimo(limite=10):
     return notizie
 
 
+def _testo_pulito(html):
+    import html as _html
+    t = re.sub(r"<br\s*/?>", " ", html or "", flags=re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"\s+", " ", _html.unescape(t)).strip()
+
+
+def _leggi_pagina_farmacie(url):
+    """Restituisce (data_iso, elenco_farmacie) leggendo una pagina comune.asp di farmaciediturno.org."""
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read()
+    html_txt = raw.decode("windows-1252", errors="replace")
+
+    m = re.search(r"apertura di (?:oggi|domani) (\d{2})/(\d{2})/(\d{4})", html_txt)
+    if not m:
+        raise ValueError("data dei turni non trovata nella pagina")
+    data_iso = f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+
+    farmacie = []
+    blocchi = re.split(r"<div[^>]*class=[\"']farmacia-box[\"'][^>]*>", html_txt)[1:]
+    for b in blocchi:
+        nome = re.search(r"class=[\"']pharmacyname[\"'][^>]*>(.*?)</span>", b, re.S)
+        via = re.search(r"itemprop=[\"']streetAddress[\"'][^>]*>(.*?)</span>", b, re.S)
+        tel = re.search(r"href=[\"']tel:([^\"']+)", b)
+        orario = re.search(r"class=[\"']orario[\"'][^>]*>(.*?)</a>", b, re.S)
+        if not nome:
+            continue
+        testo_orario = _testo_pulito(orario.group(1)) if orario else ""
+        apertura, turno = testo_orario, ""
+        mt = re.search(r"Turno\*?:\s*(.*)$", testo_orario)
+        if mt:
+            turno = mt.group(1).strip()
+            apertura = testo_orario[:mt.start()].strip()
+        apertura = re.sub(r"^Apertura:\s*", "", apertura)
+        farmacie.append({
+            "nome": re.sub(r"\b(Di|De|Del|Della)\b", lambda x: x.group(1).lower(), _testo_pulito(nome.group(1)).title()),
+            "indirizzo": _testo_pulito(via.group(1)) if via else "",
+            "telefono": tel.group(1).strip() if tel else "",
+            "apertura": apertura,
+            "turno": turno,
+        })
+    if not farmacie:
+        raise ValueError("nessuna farmacia trovata nella pagina")
+    return data_iso, farmacie
+
+
+def carica_farmacie(precedente):
+    """Turni di oggi e domani. Conserva i giorni futuri già salvati se una pagina non risponde."""
+    oggi_iso = datetime.now(FUSO).strftime("%Y-%m-%d")
+    turni = {d: v for d, v in (precedente.get("turni") or {}).items() if d >= oggi_iso}
+    elenco = precedente.get("elenco") or []
+    errori = []
+    for url in (URL_FARMACIE_OGGI, URL_FARMACIE_DOMANI):
+        try:
+            print(f"Scarico turni farmacie: {url}")
+            data_iso, farmacie = _leggi_pagina_farmacie(url)
+            turni[data_iso] = [f for f in farmacie if f["turno"]]
+            elenco = [{k: f[k] for k in ("nome", "indirizzo", "telefono", "apertura")} for f in farmacie]
+            print(f"  {data_iso}: {len(turni[data_iso])} di turno su {len(farmacie)} farmacie")
+        except Exception as e:
+            errori.append(f"Errore farmacie ({url}): {e} (mantenuti i dati precedenti)")
+            print(errori[-1])
+    return {"turni": dict(sorted(turni.items())), "elenco": elenco}, errori
+
+
 def carica_precedente():
     """Legge il dati.json esistente, per conservare i dati validi se una fonte non risponde."""
     try:
@@ -174,6 +242,8 @@ def main():
         "notizie_aggiornate": precedente.get("notizie_aggiornate", ""),
         "carburanti": precedente.get("carburanti", []),
         "notizie": precedente.get("notizie", []),
+        "farmacie_aggiornate": precedente.get("farmacie_aggiornate", ""),
+        "farmacie": precedente.get("farmacie", {"turni": {}, "elenco": []}),
         "errori": [],
     }
 
@@ -190,6 +260,12 @@ def main():
         msg = f"Errore carburanti MIMIT: {e} (mantenuti i dati precedenti)"
         print(msg)
         risultato["errori"].append(msg)
+
+    farmacie, errori_farm = carica_farmacie(risultato["farmacie"])
+    risultato["farmacie"] = farmacie
+    risultato["errori"].extend(errori_farm)
+    if len(errori_farm) < 2:
+        risultato["farmacie_aggiornate"] = adesso
 
     try:
         notizie = carica_notizie_informatissimo()

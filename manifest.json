@@ -1,13 +1,13 @@
 {
   "name": "Putignano Utile",
   "short_name": "Putignano",
-  "description": "Servizi essenziali per chi vive a Putignano: meteo, differenziata, carburanti, notizie.",
+  "description": "Farmacia di turno, raccolta rifiuti, meteo, carburanti e numeri utili di Putignano.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#edf1f7",
+  "background_color": "#ffffff",
   "theme_color": "#1e3a8a",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
