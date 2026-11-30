@@ -543,6 +543,24 @@
     .mt-box .meteo-day { background: #ffffff; }
 
     /* Palestra Joy Fit */
+    /* Carnevale */
+    #sez-carnevale { background: #fdf4ff; border-color: #f0c6f7; }
+    .cv-box { background: #faeafd; border-radius: 16px; padding: 16px 12px; }
+    .cv-tema { font-size: 0.95rem; font-weight: 700; color: #86198f; margin-top: 2px; }
+    .cv-evento { display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-top: 8px; border: 2px solid transparent; }
+    .cv-data { min-width: 58px; text-align: center; line-height: 1.05; }
+    .cv-data .cv-gg { font-size: 1.45rem; font-weight: 900; }
+    .cv-data .cv-mese { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #86198f; }
+    .cv-tit { font-size: 1.02rem; font-weight: 800; }
+    .cv-det { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .cv-evento.sfilata .cv-tit::before { content: "🎭 "; }
+    .cv-evento.passato { background: #eeeeee; color: #8a8a8a; }
+    .cv-evento.passato .cv-mese, .cv-evento.passato .cv-det { color: #9a9a9a; }
+    .cv-evento.prossimo { border-color: #c026d3; }
+    .cv-badge { margin-left: auto; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #c026d3; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+    .cv-evento.oggi .cv-badge { background: #16a34a; }
+    .cv-nota { background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
+    .cv-nota a { color: #86198f; font-weight: 900; }
     #sez-joyfit { background: #f3fbf5; border-color: #c6ebd0; }
     .jf-box { background: #e9f7ee; border-radius: 16px; padding: 16px 12px; }
     .jf-giorni { display: flex; gap: 4px; overflow-x: auto; margin: 12px 0; padding-bottom: 2px; }
@@ -712,6 +730,14 @@
     <div class="sez-corpo">
     <div id="meteo-content">Caricamento meteo...</div>
   </div>
+  </details>
+
+  <!-- CARNEVALE (eventi da eventi-carnevale.json) -->
+  <details class="card full-width sez" id="sez-carnevale">
+    <summary><span class="ico">🎭</span><span class="sez-testo"><span class="sez-nome" id="nome-carnevale">Carnevale di Putignano</span><span class="sez-prev" id="prev-carnevale">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
+      <div id="carnevale-content">Caricamento eventi...</div>
+    </div>
   </details>
 
   <!-- PALESTRA JOY FIT -->
@@ -1281,6 +1307,64 @@
     }));
   }
 
+  // --- Carnevale: eventi dal file eventi-carnevale.json ---
+  // Chiuso: il prossimo evento. Aperto: tutti gli eventi, quelli passati in grigio.
+  const cvEsc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const CV_MESI = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+  const CV_GIORNI = ["dom","lun","mar","mer","gio","ven","sab"];
+  async function caricaCarnevale() {
+    const box = document.getElementById("carnevale-content");
+    try {
+      const res = await fetch("eventi-carnevale.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const cv = await res.json();
+      const eventi = (cv.eventi || []).slice().sort((a, b) => a.data.localeCompare(b.data));
+      const oggiIso = isoLocale(new Date());
+      const idxProssimo = eventi.findIndex(e => e.data >= oggiIso);
+      if (cv.titolo) document.getElementById("nome-carnevale").textContent = cv.titolo;
+
+      const giorniA = (iso) => {
+        const [y, m, d] = iso.split("-").map(Number);
+        const t = new Date(); t.setHours(0, 0, 0, 0);
+        return Math.round((new Date(y, m - 1, d) - t) / 86400000);
+      };
+      const quando = (n) => n === 0 ? "oggi" : n === 1 ? "domani" : `tra ${n} giorni`;
+      const dataBreve = (iso) => { const [y, m, d] = iso.split("-").map(Number); const dt = new Date(y, m - 1, d); return `${CV_GIORNI[dt.getDay()]} ${d} ${CV_MESI[m - 1]}`; };
+
+      if (idxProssimo >= 0) {
+        const p = eventi[idxProssimo];
+        anteprima("carnevale", `${p.titolo} · ${dataBreve(p.data)}${p.ora ? " (" + p.ora + ")" : ""} · ${quando(giorniA(p.data))}`);
+      } else {
+        anteprima("carnevale", "Carnevale concluso · alla prossima edizione!");
+      }
+
+      const righe = eventi.map((e, i) => {
+        const [y, m, d] = e.data.split("-").map(Number);
+        const passato = e.data < oggiIso;
+        const cls = ["cv-evento", e.sfilata ? "sfilata" : "", passato ? "passato" : "", i === idxProssimo ? "prossimo" : "", e.data === oggiIso ? "oggi" : ""].join(" ");
+        const badge = i === idxProssimo ? `<span class="cv-badge">${quando(giorniA(e.data))}</span>` : "";
+        const det = [CV_GIORNI[new Date(y, m - 1, d).getDay()], e.ora, e.dettaglio].filter(Boolean).join(" · ");
+        return `<div class="${cls}">
+          <div class="cv-data"><div class="cv-gg">${d}</div><div class="cv-mese">${CV_MESI[m - 1]}</div></div>
+          <div><div class="cv-tit">${cvEsc(e.titolo)}</div><div class="cv-det">${cvEsc(det)}</div></div>${badge}
+        </div>`;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="cv-box">
+          <div class="ft-etichetta">${cvEsc(cv.edizione || "Carnevale")}</div>
+          <div class="ft-titolo">${cvEsc(cv.titolo || "Carnevale di Putignano")}</div>
+          ${cv.tema ? `<div class="cv-tema">Tema: «${cvEsc(cv.tema)}»</div>` : ""}
+          ${righe}
+          <div class="cv-nota">${cv.nota ? cvEsc(cv.nota) + "<br>" : ""}<a href="${cv.link || "https://www.carnevalediputignano.it/"}" target="_blank" rel="noopener">Sito ufficiale del Carnevale ›</a></div>
+          <div class="ft-fonti">Fonte: ${cvEsc(cv.fonte || "Fondazione Carnevale di Putignano")} · aggiornato al ${cvEsc(cv.aggiornato || "—")}</div>
+        </div>`;
+    } catch (e) {
+      anteprima("carnevale", "Eventi non disponibili");
+      box.innerHTML = "<p class='note'>Impossibile leggere gli eventi del Carnevale.</p>";
+    }
+  }
+
   async function caricaDatiJson() {
     try {
       const res = await fetch("dati.json?t=" + Date.now());
@@ -1688,6 +1772,7 @@
   renderDifferenziata();
   caricaMeteo();
   caricaDatiJson();
+  caricaCarnevale();
 </script>
 
 </body>

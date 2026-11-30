@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 16:07",
-  "carburanti_aggiornati": "30/11/2026 16:07",
-  "notizie_aggiornate": "30/11/2026 16:07",
+  "ultimo_aggiornamento": "30/11/2026 20:33",
+  "carburanti_aggiornati": "30/11/2026 20:33",
+  "notizie_aggiornate": "30/11/2026 20:33",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Furti aggravati a Bari e hinterland: custodia cautelare per due uomini",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19377-furti-aggravati-a-bari-e-hinterland-custodia-cautelare-per-due-uomini.html",
+      "data": "Mon, 30 Nov 2026 15:36:31 +0100",
+      "estratto": "L'operazione dei carabinieri di Bari Carrassi ha portato all'esecuzione di un'ordinanza del Gip su richiesta della Procura. Le indagini, basate anche su immagini di videosorvegl...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Fasanomusica, omaggio a David Bowie con Paolo Fresu e John De Leo",
+      "link": "https://www.informatissimo.net/appuntamenti/19376-fasanomusica-omaggio-a-david-bowie-con-paolo-fresu-e-john-de-leo.html",
+      "data": "Mon, 30 Nov 2026 15:32:48 +0100",
+      "estratto": "La rassegna pugliese prosegue il suo percorso tra generi e linguaggi, confermando l'attenzione per la sperimentazione e il dialogo tra tradizione e nuove sonorità. L'appuntament...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "\"Il peso del quasi\": Giorgio Vinella racconta il sogno di un pilota a un passo dalla Formula 1",
       "link": "https://www.informatissimo.net/lettori/19375-il-peso-del-quasi-giorgio-vinella-racconta-il-sogno-di-un-pilota-a-un-passo-dalla-formula-1.html",
       "data": "Mon, 30 Nov 2026 11:08:48 +0100",
@@ -366,23 +380,9 @@
       "data": "Fri, 27 Nov 2026 16:02:08 +0100",
       "estratto": "La Puglia si prepara ad accogliere la più importante competizione italiana dedicata alle start-up innovative: un'occasione per mettere in rete università, imprese e investitori...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Incidente tra Toritto e Quasano: la Procura dispone accertamenti su auto e trattore",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19366-incidente-tra-toritto-e-quasano-la-procura-dispone-accertamenti-su-auto-e-trattore.html",
-      "data": "Thu, 26 Nov 2026 16:26:27 +0100",
-      "estratto": "La consulenza tecnica servirà a chiarire la dinamica dello scontro e le eventuali responsabilità. I familiari della vittima, assistiti dallo Studio 3A Valore, chiedono riservate...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Marinaio cade in mare dalla nave cisterna: salvato dalla Capitaneria di Brindisi",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19365-marinaio-cade-in-mare-dalla-nave-cisterna-salvato-dalla-capitaneria-di-brindisi.html",
-      "data": "Thu, 26 Nov 2026 16:21:29 +0100",
-      "estratto": "L'intervento congiunto di Capitaneria di porto, Vigili del fuoco e motovedette SAR ha permesso di trarre in salvo il giovane nonostante le condizioni meteomarine difficili, con...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/11/2026 16:07",
+  "farmacie_aggiornate": "30/11/2026 20:33",
   "farmacie": {
     "turni": {
       "2026-11-30": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/11/2026 16:07",
+  "joyfit_aggiornata": "30/11/2026 20:33",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

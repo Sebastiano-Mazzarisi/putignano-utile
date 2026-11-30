@@ -45,4 +45,6 @@ git ls-files >> "%LOG%" 2>&1
 echo. >> "%LOG%"
 echo [6] Lancio automatico ogni mattina >> "%LOG%"
 schtasks /Query /TN "Putignano Utile - Pubblica" >nul 2>&1 && (echo attivita' pianificata gia' presente >> "%LOG%") || powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1
+echo [7] Campanello visitatori (avvio automatico + avvio) >> "%LOG%"
+python Campanello.py --installa >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"

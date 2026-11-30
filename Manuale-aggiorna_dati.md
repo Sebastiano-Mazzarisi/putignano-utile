@@ -73,3 +73,10 @@ Non dipende da questo script: è nella pagina `index.html` e usa lo stesso siste
 - `n` = dispositivi con un segnale negli ultimi 45 secondi; `tot` = dispositivi diversi che hanno aperto l'app almeno una volta.
 - Cancellando i dati del browser o usando la navigazione privata, il dispositivo viene contato di nuovo.
 - Per azzerare il conteggio: nella console Firebase di "IMT Menu" cancellare il ramo `putignano-utile`. Le regole del database permettono a questo ramo solo `totale`, `utenti` e `online`, con gli stessi controlli di IMT.
+
+## Eventi del Carnevale (eventi-carnevale.json)
+Il gruppo **🎭 Carnevale** dell'app legge il file `eventi-carnevale.json`, non `dati.json`.
+- Da chiuso mostra il **prossimo evento**, con il conto alla rovescia.
+- Da aperto mostra **tutti gli eventi**: quelli passati in grigio, il prossimo evidenziato.
+- Per aggiungere o cambiare un evento basta modificare il file, una riga per evento, con data `AAAA-MM-GG`, `ora` (facoltativa), `titolo`, `dettaglio` e `"sfilata": true` per le sfilate dei carri. Poi va lanciato Pubblica.bat.
+- Quando il Carnevale è finito il gruppo mostra "Carnevale concluso". Per una nuova edizione basta sostituire gli eventi nel file.
