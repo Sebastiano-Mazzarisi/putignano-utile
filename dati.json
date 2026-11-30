@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 13:14",
+  "ultimo_aggiornamento": "30/11/2026 13:16",
   "carburanti_aggiornati": "30/11/2026 13:14",
-  "notizie_aggiornate": "30/11/2026 13:14",
+  "notizie_aggiornate": "30/11/2026 13:16",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/11/2026 13:14",
+  "farmacie_aggiornate": "30/11/2026 13:16",
   "farmacie": {
     "turni": {
       "2026-11-30": [
@@ -455,7 +455,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/11/2026 13:14",
+  "joyfit_aggiornata": "30/11/2026 13:16",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -785,5 +785,7 @@
       ]
     }
   },
-  "errori": []
+  "errori": [
+    "Errore carburanti MIMIT: <urlopen error timed out> (mantenuti i dati precedenti)"
+  ]
 }
