@@ -1,6 +1,315 @@
 {
-  "ultimo_aggiornamento": "30/11/2026 12:07",
-  "carburanti": [],
+  "ultimo_aggiornamento": "30/11/2026 12:10",
+  "carburanti_aggiornati": "30/11/2026 12:10",
+  "notizie_aggiornate": "30/11/2026 12:10",
+  "carburanti": [
+    {
+      "id": "27534",
+      "bandiera": "Agip Eni",
+      "nome": "9081 Putignano",
+      "indirizzo": "VIA DEI TRULLI SS 172 KM 20,75 SNC  70017",
+      "lat": "40.85332067719737",
+      "lon": "17.118021547794342",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.11,
+          "self": false,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.9,
+          "self": true,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.39,
+          "self": false,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.18,
+          "self": true,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Blue Diesel",
+          "prezzo": 2.49,
+          "self": false,
+          "aggiornamento": "28/11/2026 07:41:08"
+        },
+        {
+          "carburante": "Blue Diesel",
+          "prezzo": 2.28,
+          "self": true,
+          "aggiornamento": "28/11/2026 07:41:08"
+        }
+      ]
+    },
+    {
+      "id": "15095",
+      "bandiera": "Api-Ip",
+      "nome": "Ip via gioia 42560",
+      "indirizzo": "STRADA COMUNALE DUE LAMIE N.C.  70017",
+      "lat": "40.847561106111655",
+      "lon": "17.10199400782585",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.129,
+          "self": false,
+          "aggiornamento": "28/11/2026 13:23:15"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "28/11/2026 13:23:15"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.399,
+          "self": false,
+          "aggiornamento": "28/11/2026 13:23:15"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "28/11/2026 13:23:15"
+        }
+      ]
+    },
+    {
+      "id": "14752",
+      "bandiera": "Api-Ip",
+      "nome": "Stazione di servizio IP",
+      "indirizzo": "SP 237 PER CASTELLANA GROTTE 55 70017",
+      "lat": "40.86625901749058",
+      "lon": "17.14351996779442",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.129,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.399,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "Metano",
+          "prezzo": 2.195,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        },
+        {
+          "carburante": "GPL",
+          "prezzo": 0.849,
+          "self": false,
+          "aggiornamento": "27/11/2026 18:47:28"
+        }
+      ]
+    },
+    {
+      "id": "52352",
+      "bandiera": "Dill s",
+      "nome": "DI 22",
+      "indirizzo": "Via Micollis s.c. 70017",
+      "lat": "40.85559675292382",
+      "lon": "17.107553755663606",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.899,
+          "self": true,
+          "aggiornamento": "26/11/2026 12:10:25"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.159,
+          "self": true,
+          "aggiornamento": "26/11/2026 12:10:25"
+        }
+      ]
+    },
+    {
+      "id": "46616",
+      "bandiera": "Q8",
+      "nome": "KATIA 172",
+      "indirizzo": "172 PER ALBEROBELLO KM23+800 NC 70017",
+      "lat": "40.83948533965927",
+      "lon": "17.150363624095917",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.169,
+          "self": false,
+          "aggiornamento": "20/11/2026 11:45:07"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.959,
+          "self": true,
+          "aggiornamento": "20/11/2026 11:45:07"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.409,
+          "self": false,
+          "aggiornamento": "20/11/2026 11:45:07"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "20/11/2026 11:45:07"
+        }
+      ]
+    },
+    {
+      "id": "30119",
+      "bandiera": "Q8",
+      "nome": "PUTIGNANO - VIA TURI",
+      "indirizzo": "VIA TURI  70017",
+      "lat": "40.85445519873524",
+      "lon": "17.114623306745898",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.899,
+          "self": true,
+          "aggiornamento": "26/11/2026 01:42:28"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.179,
+          "self": true,
+          "aggiornamento": "26/11/2026 01:42:28"
+        }
+      ]
+    },
+    {
+      "id": "12685",
+      "bandiera": "Q8",
+      "nome": "Q8",
+      "indirizzo": "VIA CASTELLANA GROTTE Snc 70017",
+      "lat": "40.852526441059595",
+      "lon": "17.127260443164047",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.139,
+          "self": false,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.409,
+          "self": false,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "HiQ Perform+",
+          "prezzo": 2.474,
+          "self": false,
+          "aggiornamento": "26/11/2026 08:14:16"
+        },
+        {
+          "carburante": "HiQ Perform+",
+          "prezzo": 2.294,
+          "self": true,
+          "aggiornamento": "26/11/2026 08:14:16"
+        }
+      ]
+    },
+    {
+      "id": "15096",
+      "bandiera": "Q8",
+      "nome": "Q8 pv 8353",
+      "indirizzo": "via ss 377 per noci",
+      "lat": "40.84404481921009",
+      "lon": "17.112714797258377",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 2.139,
+          "self": false,
+          "aggiornamento": "25/11/2026 10:09:33"
+        },
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.929,
+          "self": true,
+          "aggiornamento": "25/11/2026 10:09:33"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.409,
+          "self": false,
+          "aggiornamento": "25/11/2026 10:09:33"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.199,
+          "self": true,
+          "aggiornamento": "25/11/2026 10:09:33"
+        }
+      ]
+    },
+    {
+      "id": "57219",
+      "bandiera": "Wow",
+      "nome": "DI 64",
+      "indirizzo": "S.S. 172 KM. 17+015 s.c. 70017",
+      "lat": "40.8708806",
+      "lon": "17.08291389",
+      "prezzi": [
+        {
+          "carburante": "Benzina",
+          "prezzo": 1.879,
+          "self": true,
+          "aggiornamento": "27/11/2026 18:46:07"
+        },
+        {
+          "carburante": "Gasolio",
+          "prezzo": 2.139,
+          "self": true,
+          "aggiornamento": "26/11/2026 12:10:21"
+        }
+      ]
+    }
+  ],
   "notizie": [
     {
       "titolo": "\"Il peso del quasi\": Giorgio Vinella racconta il sogno di un pilota a un passo dalla Formula 1",

@@ -28,7 +28,7 @@ URL_MIMIT_PREZZI = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
 URL_RSS_INFORMATISSIMO = "https://www.informatissimo.net/?format=feed&type=rss"
 
 
-def scarica_testo(url, timeout=60):
+def scarica_testo(url, timeout=30):
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read()
@@ -156,25 +156,50 @@ def carica_notizie_informatissimo(limite=10):
     return notizie
 
 
+def carica_precedente():
+    """Legge il dati.json esistente, per conservare i dati validi se una fonte non risponde."""
+    try:
+        with open(OUTPUT_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
 def main():
+    precedente = carica_precedente()
+    adesso = datetime.now(FUSO).strftime("%d/%m/%Y %H:%M")
     risultato = {
-        "ultimo_aggiornamento": datetime.now(FUSO).strftime("%d/%m/%Y %H:%M"),
-        "carburanti": [],
-        "notizie": [],
+        "ultimo_aggiornamento": adesso,
+        "carburanti_aggiornati": precedente.get("carburanti_aggiornati", ""),
+        "notizie_aggiornate": precedente.get("notizie_aggiornate", ""),
+        "carburanti": precedente.get("carburanti", []),
+        "notizie": precedente.get("notizie", []),
         "errori": [],
     }
 
+    # Ogni fonte sostituisce i dati precedenti SOLO se restituisce qualcosa di valido:
+    # un errore o un elenco vuoto non cancellano mai gli ultimi dati buoni.
     try:
-        risultato["carburanti"] = carica_carburanti_putignano()
+        carburanti = carica_carburanti_putignano()
+        if carburanti:
+            risultato["carburanti"] = carburanti
+            risultato["carburanti_aggiornati"] = adesso
+        else:
+            risultato["errori"].append("Carburanti MIMIT: nessun prezzo trovato, mantenuti i dati precedenti")
     except Exception as e:
-        msg = f"Errore carburanti MIMIT: {e}"
+        msg = f"Errore carburanti MIMIT: {e} (mantenuti i dati precedenti)"
         print(msg)
         risultato["errori"].append(msg)
 
     try:
-        risultato["notizie"] = carica_notizie_informatissimo()
+        notizie = carica_notizie_informatissimo()
+        if notizie:
+            risultato["notizie"] = notizie
+            risultato["notizie_aggiornate"] = adesso
+        else:
+            risultato["errori"].append("Notizie: feed vuoto, mantenute le notizie precedenti")
     except Exception as e:
-        msg = f"Errore RSS Informatissimo: {e}"
+        msg = f"Errore RSS Informatissimo: {e} (mantenute le notizie precedenti)"
         print(msg)
         risultato["errori"].append(msg)
 
