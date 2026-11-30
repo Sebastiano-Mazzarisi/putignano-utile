@@ -1415,7 +1415,7 @@
       </table>`;
 
     // Notizie (solo titoli)
-    const notizie = (dati.notizie || []).slice(0, 5).map(n => `<li>${esc(n.titolo)}</li>`).join("") || "<li>Nessuna notizia</li>";
+    const notizie = (dati.notizie || []).slice(0, 6).map(n => `<li>${esc(n.titolo)}</li>`).join("") || "<li>Nessuna notizia</li>";
 
     const foglio = document.createElement("div");
     foglio.id = "foglio-pdf";
@@ -1446,12 +1446,15 @@
         #foglio-pdf .p-colonne > div { break-inside: avoid; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #foglio-pdf ul { margin: 0; padding-left: 18px; }
         #foglio-pdf li { margin-bottom: 4px; }
-        #foglio-pdf .p-piede { margin-top: auto; text-align: center; font-size: 11px; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+        #foglio-pdf .p-qr { margin-left: auto; text-align: center; font-size: 10.5px; font-weight: 700; color: #1e3a8a; line-height: 1.2; }
+        #foglio-pdf .p-qr img { width: 92px; height: 92px; border-radius: 0; display: block; margin: 0 auto 2px; }
       </style>
       <div class="p-testa">
         <img src="icon-192.png" alt="">
         <div><h1>Putignano Utile</h1>
-          <div>${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))} · dati aggiornati al ${esc(dati.ultimo_aggiornamento || "—")}</div></div>
+          <div>${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))}</div>
+          <div>Dati aggiornati al ${esc(dati.ultimo_aggiornamento || "—")}</div></div>
+        <div class="p-qr"><img src="qr-sito.png" alt="">Inquadra e apri l'app</div>
       </div>
       <div class="p-box p-emerg-box"><h2>🚨 Emergenze</h2><div class="p-emerg">
         <span>Numero unico <b>112</b></span><span>Ambulanza <b>118</b></span><span>Vigili del fuoco <b>115</b></span>
@@ -1466,7 +1469,7 @@
         <div class="p-box"><h2>♻️ Raccolta rifiuti</h2>${rifiuti}</div>
       </div>
       <div class="p-box" style="margin-top:10px"><h2>📰 Ultime notizie</h2><ul>${notizie}</ul></div>
-      <div class="p-piede">sebastiano-mazzarisi.github.io/putignano-utile</div>`;
+`;
     document.body.appendChild(foglio);
     return foglio;
   }
