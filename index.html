@@ -461,6 +461,25 @@
       margin-top: 3px;
     }
 
+    .logo { cursor: pointer; }
+    .avviso-copia { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: #15803d; color: #ffffff; font-weight: 800; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 1000; }
+    .avviso-copia.visibile { opacity: 1; }
+
+    /* Visualizzazione del PDF */
+    #vista-pdf { position: fixed; inset: 0; z-index: 900; background: #475569; display: flex; flex-direction: column; }
+    .vp-barra { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; background: var(--primary-dark); }
+    .vp-barra button { appearance: none; border: none; border-radius: 999px; font-weight: 900; font-size: 0.9rem; padding: 10px 14px; cursor: pointer; background: #ffffff; color: var(--primary-dark); white-space: nowrap; }
+    .vp-barra .vp-esci { background: #facc15; color: #0f172a; }
+    .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
+    .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
+    .vp-foglio { position: relative; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
+    .vp-foglio img { display: block; width: 100%; height: auto; }
+    .vp-foglio img { cursor: zoom-in; }
+    #vista-pdf.zoom .vp-foglio { width: 200%; max-width: none; }
+    #vista-pdf.zoom .vp-foglio img { cursor: zoom-out; }
+    .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
+    .vp-zona { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; }
+
     /* Logo */
     .logo {
       width: 76px;
@@ -647,7 +666,8 @@
 <body>
 
 <header>
-  <img class="logo" src="icon-192.png" alt="Logo Putignano Utile" width="76" height="76">
+  <img class="logo" id="logo-app" src="icon-192.png" alt="Logo Putignano Utile" width="76" height="76" title="Tocca per copiare l'indirizzo dell'app" role="button" tabindex="0">
+  <div id="avviso-copia" class="avviso-copia" aria-live="polite"></div>
   <h1>Putignano Utile</h1>
   <div class="header-bar">
     <div id="last-update"><span id="data-agg">Aggiornamento in corso...</span> <span id="contatore-utenti" title="Utenti collegati adesso / dispositivi che hanno usato l'app"></span></div>
@@ -1320,6 +1340,27 @@
   });
 
   // Avvio
+  // --- Tocco sul logo: copia l'indirizzo dell'app negli appunti ---
+  const URL_APP = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  async function copiaIndirizzo() {
+    let ok = false;
+    try { await navigator.clipboard.writeText(URL_APP); ok = true; } catch (e) {
+      try {
+        const t = document.createElement("textarea"); t.value = URL_APP; t.setAttribute("readonly", "");
+        t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+        ok = document.execCommand("copy"); t.remove();
+      } catch (e2) {}
+    }
+    const av = document.getElementById("avviso-copia");
+    av.textContent = ok ? "✅ Indirizzo dell'app copiato" : URL_APP;
+    av.classList.add("visibile");
+    clearTimeout(copiaIndirizzo.timer);
+    copiaIndirizzo.timer = setTimeout(() => av.classList.remove("visibile"), ok ? 2000 : 5000);
+  }
+  const logoApp = document.getElementById("logo-app");
+  logoApp.addEventListener("click", copiaIndirizzo);
+  logoApp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copiaIndirizzo(); } });
+
   // --- PDF: riepilogo di tutti i dati su un foglio A4 verticale ---
   function caricaScript(url) {
     return new Promise((ok, ko) => {
@@ -1450,11 +1491,11 @@
         #foglio-pdf .p-qr img { width: 92px; height: 92px; border-radius: 0; display: block; margin: 0 auto 2px; }
       </style>
       <div class="p-testa">
-        <img src="icon-192.png" alt="">
+        <img id="pdf-logo" src="icon-192.png" alt="">
         <div><h1>Putignano Utile</h1>
           <div>${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))}</div>
           <div>Dati aggiornati al ${esc(dati.ultimo_aggiornamento || "—")}</div></div>
-        <div class="p-qr"><img src="qr-sito.png" alt="">Inquadra e apri l'app</div>
+        <div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="">Inquadra o tocca e apri l'app</div>
       </div>
       <div class="p-box p-emerg-box"><h2>🚨 Emergenze</h2><div class="p-emerg">
         <span>Numero unico <b>112</b></span><span>Ambulanza <b>118</b></span><span>Vigili del fuoco <b>115</b></span>
@@ -1478,6 +1519,7 @@
     const btn = document.getElementById("btn-pdf");
     btn.disabled = true; btn.textContent = "⏳ Creo il PDF...";
     let foglio = null;
+
     try {
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -1486,8 +1528,18 @@
       const tela = await html2canvas(foglio, { scale: 2.5, backgroundColor: "#ffffff", useCORS: true, width: 794, height: 1123 });
       const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       doc.addImage(tela.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+      // Logo e QR code: nel file PDF diventano collegamenti all'app; nella visualizzazione copiano l'indirizzo
+      const base = foglio.getBoundingClientRect(), mm = 210 / 794;
+      const zone = [];
+      for (const id of ["pdf-logo", "pdf-qr"]) {
+        const r = document.getElementById(id).getBoundingClientRect();
+        doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP });
+        zone.push({ x: (r.left - base.left) / 794, y: (r.top - base.top) / 1123, w: r.width / 794, h: r.height / 1123 });
+      }
       const d = new Date();
-      doc.save(`Putignano-Utile-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.pdf`);
+      const nome = `Putignano-Utile-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.pdf`;
+      doc.setProperties({ title: nome.replace(".pdf", "") });
+      mostraPDF(tela.toDataURL("image/jpeg", 0.92), doc, nome, zone);
     } catch (e) {
       alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.");
     } finally {
@@ -1496,6 +1548,44 @@
     }
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+
+  // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Salva / Condividi
+  function mostraPDF(immagine, doc, nome, zone) {
+    const blob = doc.output("blob");
+    const file = (window.File ? new File([blob], nome, { type: "application/pdf" }) : null);
+    const puoCondividere = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    const ov = document.createElement("div");
+    ov.id = "vista-pdf";
+    ov.innerHTML = `
+      <div class="vp-barra">
+        <button type="button" class="vp-esci">✕ Esci</button>
+        <span class="vp-titolo">PDF</span>
+        <button type="button" class="vp-salva">⬇ Salva PDF</button>
+        ${puoCondividere ? '<button type="button" class="vp-condividi">📤 Condividi</button>' : ""}
+      </div>
+      <div class="vp-pagina"><div class="vp-foglio">
+        <img src="${immagine}" alt="Riepilogo Putignano Utile in PDF">
+        ${zone.map(z => `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
+      </div><div class="vp-suggerimento">Tocca il foglio per ingrandire · tocca logo o QR per copiare l'indirizzo</div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector(".vp-foglio img").addEventListener("click", () => ov.classList.toggle("zoom"));
+    document.body.style.overflow = "hidden";
+    const chiudi = () => {
+      ov.remove(); document.body.style.overflow = "";
+      document.removeEventListener("keydown", tasto); window.removeEventListener("popstate", indietro);
+    };
+    const tasto = (e) => { if (e.key === "Escape") { history.state && history.state.vistaPdf ? history.back() : chiudi(); } };
+    const indietro = () => chiudi();
+    // il tasto "indietro" del telefono chiude la visualizzazione invece di uscire dall'app
+    history.pushState({ vistaPdf: true }, "");
+    window.addEventListener("popstate", indietro);
+    document.addEventListener("keydown", tasto);
+    ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
+    ov.querySelector(".vp-salva").addEventListener("click", () => doc.save(nome));
+    const cond = ov.querySelector(".vp-condividi");
+    if (cond) cond.addEventListener("click", () => navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {}));
+    ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
+  }
 
   // --- CONTATORE UTENTI "(n/tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
   // Ogni dispositivo riceve un codice anonimo salvato nel browser.
