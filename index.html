@@ -588,6 +588,7 @@
     .sm-nome { font-size: 1.06rem; font-weight: 900; }
     .sm-ind { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
     .sm-oggi { font-size: 0.95rem; font-weight: 800; margin-top: 3px; }
+    .sm-var { font-size: 0.82rem; font-weight: 700; color: #92400e; background: #fff7e6; border-radius: 8px; padding: 4px 8px; margin-top: 4px; }
     .sm-stato { font-size: 0.72rem; font-weight: 900; color: #ffffff; padding: 4px 8px; border-radius: 999px; white-space: nowrap; background: #16a34a; }
     .sm-voce.chiuso .sm-stato { background: #9ca3af; }
     .sm-voce.ignoto .sm-stato { background: #cbd5e1; color: #334155; }
@@ -1491,10 +1492,16 @@
   const SM_GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
   let datiSupermercati = null;
   function minuti(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+  // fasce di un giorno preciso: prima le eventuali variazioni per quella data (festivi), poi l'orario settimanale
+  function fasceDel(sm, data) {
+    const iso = isoLocale(data);
+    if (sm.eccezioni && Object.prototype.hasOwnProperty.call(sm.eccezioni, iso)) return sm.eccezioni[iso] || [];
+    return (sm.orari && sm.orari[data.getDay()]) || [];
+  }
   function statoSupermercato(sm, ora) {
     if (!sm.orari) return { stato: "ignoto" };
     const g = ora.getDay(), adesso = ora.getHours() * 60 + ora.getMinutes();
-    const fasce = sm.orari[g] || [];
+    const fasce = fasceDel(sm, ora);
     for (const f of fasce) {
       const [a, b] = f.split("-");
       if (adesso >= minuti(a) && adesso < minuti(b)) return { stato: "aperto", fino: b };
@@ -1502,7 +1509,8 @@
     // prossima apertura (oggi o nei giorni seguenti)
     for (let k = 0; k < 7; k++) {
       const gg = (g + k) % 7;
-      for (const f of (sm.orari[gg] || [])) {
+      const dk = new Date(ora); dk.setDate(ora.getDate() + k);
+      for (const f of fasceDel(sm, dk)) {
         const a = f.split("-")[0];
         if (k > 0 || minuti(a) > adesso) return { stato: "chiuso", riapre: (k === 0 ? "oggi" : k === 1 ? "domani" : SM_GIORNI[gg].toLowerCase()) + " alle " + a };
       }
@@ -1524,11 +1532,15 @@
     const noti = lista.filter(x => x.st.stato !== "ignoto").length;
     const aperti = lista.filter(x => x.st.stato === "aperto");
     anteprima("supermercati", aperti.length
-      ? `Aperti adesso: ${aperti.length} su ${noti} · ${aperti.slice(0, 3).map(x => x.sm.nome).join(", ")}${aperti.length > 3 ? "…" : ""}`
+      ? `Aperti adesso: ${aperti.length} su ${noti} · ${[...new Set(aperti.map(x => x.sm.nome))].slice(0, 4).join(", ")}${new Set(aperti.map(x => x.sm.nome)).size > 4 ? "…" : ""}`
       : `Adesso tutti chiusi · ${noti} supermercati con orari`);
     const fasceTesto = (f) => f === null || f === undefined ? "orari non disponibili" : f.length ? f.join(" e ") : "chiuso";
     box.innerHTML = lista.map(({ sm, st }) => {
-      const oggi = sm.orari ? fasceTesto(sm.orari[g]) : "orari non disponibili";
+      const oggi = sm.orari ? fasceTesto(fasceDel(sm, ora)) : "orari non disponibili";
+      // variazioni dei prossimi 14 giorni (es. festivi)
+      const variaz = Object.entries(sm.eccezioni || {}).filter(([d]) => d >= isoLocale(ora) && d <= isoLocale(new Date(ora.getTime() + 14 * 86400000)))
+        .map(([d, f]) => { const [y, m, gg] = d.split("-").map(Number); return `${SM_GIORNI[new Date(y, m - 1, gg).getDay()].toLowerCase()} ${gg}/${String(m).padStart(2, "0")}: ${fasceTesto(f)}`; });
+      const avvisi = (variaz.length ? `<div class="sm-var">⚠️ Orario speciale ${e(variaz.join(" · "))}</div>` : "") + (sm.nota ? `<div class="sm-var">ℹ️ ${e(sm.nota)}</div>` : "");
       const badge = st.stato === "aperto" ? `Aperto fino alle ${st.fino}` : st.stato === "chiuso" ? "Chiuso" : "Orari n.d.";
       const riapre = st.stato === "chiuso" && st.riapre ? ` · riapre ${st.riapre}` : "";
       const settimana = sm.orari ? `<details class="sm-settimana"><summary>Orari della settimana</summary><table>` +
@@ -1538,8 +1550,9 @@
       return `<div class="sm-voce ${st.stato === "aperto" ? "" : st.stato}">
         <div class="sm-testo">
           <div class="sm-riga"><span class="sm-nome">${e(sm.nome)}</span><span class="sm-stato">${badge}</span></div>
-          <div class="sm-ind">${e(sm.indirizzo)}</div>
+          <div class="sm-ind">${sm.tipo ? e(sm.tipo) + " · " : ""}${e(sm.indirizzo)}</div>
           <div class="sm-oggi">Oggi: ${e(oggi)}${e(riapre)}</div>
+          ${avvisi}
           ${settimana}
           <div class="sm-azioni">${sm.telefono ? `<a href="tel:${sm.telefono.replace(/[^0-9+]/g, "")}">📞 ${e(sm.telefono)}</a>` : ""}<a href="${mappa}" target="_blank" rel="noopener">📍 Mappa</a></div>
         </div>
