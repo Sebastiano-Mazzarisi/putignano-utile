@@ -80,3 +80,9 @@ Il gruppo **🎭 Carnevale** dell'app legge il file `eventi-carnevale.json`, non
 - Da aperto mostra **tutti gli eventi**: quelli passati in grigio, il prossimo evidenziato.
 - Per aggiungere o cambiare un evento basta modificare il file, una riga per evento, con data `AAAA-MM-GG`, `ora` (facoltativa), `titolo`, `dettaglio` e `"sfilata": true` per le sfilate dei carri. Poi va lanciato Pubblica.bat.
 - Quando il Carnevale è finito il gruppo mostra "Carnevale concluso". Per una nuova edizione basta sostituire gli eventi nel file.
+
+## Ambulanze private (ambulanze.json)
+Il gruppo **🚑 Ambulanze private** legge il file `ambulanze.json`, ricavato dal documento Word "Ambulanze Private Putignano e Dintorni".
+- Nel titolo il numero tra parentesi, per esempio "Ambulanze private (21)", si calcola da solo contando le associazioni nel file.
+- Ogni associazione ha `zona`, `nome`, `indirizzo` (una riga per elemento), `telefoni` (uno o più) e `"principale": true` per i comuni principali, che appaiono per primi su fondo azzurrino.
+- Per aggiungere, togliere o correggere un'associazione basta modificare il file e lanciare Pubblica.bat.

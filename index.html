@@ -579,6 +579,19 @@
     .mt-box .meteo-day { background: #ffffff; }
 
     /* Palestra Joy Fit */
+    /* Ambulanze private */
+    #sez-ambulanze { background: #f2faf9; border-color: #c6e6e1; }
+    .amb-nota { background: #e6f4f1; color: #134e4a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .amb-nota a { color: #0f766e; font-weight: 900; }
+    .amb-gruppo { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #0f766e; text-transform: uppercase; margin: 14px 2px 6px; }
+    .amb-voce { background: #ffffff; border: 1px solid #d3e6e3; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .amb-voce.principale { background: #f0f6fc; border-color: #c9dcf0; }
+    .amb-zona { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; color: #64748b; text-transform: uppercase; }
+    .amb-nome { font-size: 1.08rem; font-weight: 900; margin-top: 1px; }
+    .amb-ind { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .amb-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
+    .amb-azioni a.mappa { background: #ffffff; color: #0f766e; border: 2px solid #0f766e; padding: 6px 10px; }
     /* Carnevale */
     #sez-carnevale { background: #fdf4ff; border-color: #f0c6f7; }
     .cv-box { background: #faeafd; border-radius: 16px; padding: 16px 12px; }
@@ -785,6 +798,14 @@
     <div class="sez-corpo">
     <div id="farm-content">Caricamento turni...</div>
   </div>
+  </details>
+
+  <!-- AMBULANZE PRIVATE (dati da ambulanze.json) -->
+  <details class="card full-width sez" id="sez-ambulanze">
+    <summary><span class="ico">🚑</span><span class="sez-testo"><span class="sez-nome" id="nome-ambulanze">Ambulanze private</span><span class="sez-prev" id="prev-ambulanze">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
+      <div id="ambulanze-content">Caricamento...</div>
+    </div>
   </details>
 
   <!-- METEO LIVE -->
@@ -1403,6 +1424,40 @@
       jfGiornoScelto = Number(b.dataset.g);
       renderJoyFit();
     }));
+  }
+
+  // --- Ambulanze private: elenco dal file ambulanze.json (il numero nel titolo si calcola da solo) ---
+  async function caricaAmbulanze() {
+    const box = document.getElementById("ambulanze-content");
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    try {
+      const res = await fetch("ambulanze.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const am = await res.json();
+      const lista = am.associazioni || [];
+      document.getElementById("nome-ambulanze").textContent = `${am.titolo || "Ambulanze private"} (${lista.length})`;
+      const put = lista.find(a => /putignano/i.test(a.zona));
+      anteprima("ambulanze", put ? `${put.nome} ${put.telefoni[0]} · e altre ${lista.length - 1} nei dintorni` : `${lista.length} associazioni nei dintorni`);
+      const voce = (a) => {
+        const strada = /^(via|piazza|corso|strada|contrada|viale|largo)\b/i.test(a.indirizzo[0] || "");
+        const tel = a.telefoni.map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">📞 ${e(t)}</a>`).join("");
+        const mappa = strada ? `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + a.indirizzo.join(", "))}" target="_blank" rel="noopener">📍 Mappa</a>` : "";
+        return `<div class="amb-voce${a.principale ? " principale" : ""}">
+          <div class="amb-zona">${e(a.zona)}</div>
+          <div class="amb-nome">${e(a.nome)}</div>
+          <div class="amb-ind">${a.indirizzo.map(e).join("<br>")}</div>
+          <div class="amb-azioni">${tel}${mappa}</div>
+        </div>`;
+      };
+      const princ = lista.filter(a => a.principale), altre = lista.filter(a => !a.principale);
+      box.innerHTML = `<div class="amb-nota">ℹ️ ${e(am.nota || "")} <a href="tel:118">Chiama 118</a></div>` +
+        (princ.length ? `<div class="amb-gruppo">Comuni principali</div>` + princ.map(voce).join("") : "") +
+        (altre.length ? `<div class="amb-gruppo">Altri comuni e servizi H24</div>` + altre.map(voce).join("") : "") +
+        `<div class="ft-fonti">Fonte: ${e(am.fonte || "")} · aggiornato al ${e(am.aggiornato || "—")}</div>`;
+    } catch (err) {
+      anteprima("ambulanze", "Elenco non disponibile");
+      box.innerHTML = "<p class='note'>Impossibile leggere l'elenco delle ambulanze.</p>";
+    }
   }
 
   // --- Carnevale: eventi dal file eventi-carnevale.json ---
@@ -2208,6 +2263,7 @@
   caricaMeteo();
   caricaDatiJson();
   caricaCarnevale();
+  caricaAmbulanze();
 </script>
 
 </body>
