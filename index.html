@@ -1690,6 +1690,11 @@
 
   // --- QRCode a tutto schermo e Condividi (stesso funzionamento di IMT Menu) ---
   const PAGINA_URL = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  // Link usato per condividere: WhatsApp ricorda a lungo l'anteprima di ogni indirizzo esatto e per
+  // l'indirizzo "nudo" ne ha in memoria una vecchia senza logo. Un indirizzo leggermente diverso (stessa
+  // pagina) lo obbliga a rileggere la pagina e a mostrare il logo. Se in futuro l'anteprima sparisse
+  // di nuovo, basta cambiare il numero finale (c=2, c=3...).
+  const LINK_CONDIVISO = PAGINA_URL + "?c=1";
   let qrWakeLock = null, qrVideo = null;
   const QR_VIDEO = 'data:video/mp4;base64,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';
   function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
@@ -1788,23 +1793,23 @@
       // il link passa come semplice TESTO (non come "url"): così WhatsApp lo tratta come un link
       // scritto a mano e costruisce da sé l'anteprima con il logo. Passato come "url", invece,
       // l'iPhone consegna a WhatsApp un link "nudo" senza anteprima.
-      await navigator.share({ text: PAGINA_URL });
+      await navigator.share({ text: LINK_CONDIVISO });
     } catch (e) {
       if (e && e.name !== "AbortError") copiaLink();
     }
   }
   async function copiaLink() {
     try {
-      await navigator.clipboard.writeText(PAGINA_URL);
+      await navigator.clipboard.writeText(LINK_CONDIVISO);
       mostraMsgCondivisione("Link copiato");
     } catch (e) {
       const campo = document.createElement("textarea");
-      campo.value = PAGINA_URL; campo.setAttribute("readonly", ""); campo.style.position = "fixed"; campo.style.opacity = "0";
+      campo.value = LINK_CONDIVISO; campo.setAttribute("readonly", ""); campo.style.position = "fixed"; campo.style.opacity = "0";
       document.body.appendChild(campo); campo.select();
       let ok = false;
       try { ok = document.execCommand("copy"); } catch (e2) {}
       campo.remove();
-      mostraMsgCondivisione(ok ? "Link copiato" : "Copia non riuscita: " + PAGINA_URL);
+      mostraMsgCondivisione(ok ? "Link copiato" : "Copia non riuscita: " + LINK_CONDIVISO);
     }
   }
   async function aggiungiHome() {
@@ -1825,7 +1830,7 @@
   // WhatsApp aperto direttamente (non dal pannello Condividi dell'iPhone): il link arriva nella chat
   // come se fosse scritto a mano, e WhatsApp crea l'anteprima con il logo prima dell'invio.
   document.getElementById("share-wa").addEventListener("click", () => {
-    window.location.href = "https://wa.me/?text=" + encodeURIComponent(PAGINA_URL);
+    window.location.href = "https://wa.me/?text=" + encodeURIComponent(LINK_CONDIVISO);
   });
   document.getElementById("share-copy").addEventListener("click", copiaLink);
   document.getElementById("share-install").addEventListener("click", aggiungiHome);

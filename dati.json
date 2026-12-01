@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "01/12/2026 08:20",
-  "carburanti_aggiornati": "01/12/2026 08:20",
-  "notizie_aggiornate": "01/12/2026 08:20",
+  "ultimo_aggiornamento": "01/12/2026 11:51",
+  "carburanti_aggiornati": "01/12/2026 11:51",
+  "notizie_aggiornate": "01/12/2026 11:51",
   "carburanti": [
     {
       "id": "27534",
@@ -141,13 +141,13 @@
           "carburante": "Benzina",
           "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "26/11/2026 12:10:25"
+          "aggiornamento": "29/11/2026 21:45:05"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "26/11/2026 12:10:25"
+          "aggiornamento": "29/11/2026 21:45:05"
         }
       ]
     },
@@ -305,7 +305,7 @@
           "carburante": "Gasolio",
           "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "26/11/2026 12:10:21"
+          "aggiornamento": "29/11/2026 21:49:57"
         }
       ]
     }
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "01/12/2026 08:20",
+  "farmacie_aggiornate": "01/12/2026 11:51",
   "farmacie": {
     "turni": {
       "2026-12-01": [
@@ -406,12 +406,6 @@
     },
     "elenco": [
       {
-        "nome": "Dalessandro",
-        "indirizzo": "Via Giacomo Matteotti, 16",
-        "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -421,6 +415,12 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "01/12/2026 08:20",
+  "joyfit_aggiornata": "01/12/2026 11:51",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
