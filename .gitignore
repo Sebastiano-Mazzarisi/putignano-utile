@@ -17,3 +17,12 @@ Putignano Utile.png
 # Campanello visitatori: gira solo sul PC
 Campanello.py
 Manuale-Campanello.md
+
+# File di lavoro che non servono al sito (immagini grandi, documenti sorgente, cartelle di appoggio):
+# restano solo sul PC. Online serve solo Volantino.pdf + Volantino-anteprima.jpg.
+Volantino.png
+Volantino-*.png
+Volantino-O.pdf
+Volantino-V.pdf
+*.docx
+Claude outputs/

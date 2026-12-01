@@ -7,8 +7,10 @@ set PYTHONIOENCODING=utf-8
 cd /d "%~dp0"
 set LOG=%~dp0Pubblica-log.txt
 echo ===== Pubblicazione %date% %time% ===== > "%LOG%"
+echo Putignano Utile - pubblicazione in corso, attendere...
 
 echo [1] Aggiornamento dati >> "%LOG%"
+echo  1/4 Aggiornamento dati (farmacie, carburanti, meteo, notizie)...
 python -c "import pypdf" >nul 2>&1 || python -m pip install --quiet pypdf >> "%LOG%" 2>&1
 python aggiorna_dati.py >> "%LOG%" 2>&1
 if errorlevel 1 py aggiorna_dati.py >> "%LOG%" 2>&1
@@ -26,6 +28,7 @@ if exist "avvia.bat" del /Q "avvia.bat" >> "%LOG%" 2>&1
 if exist "__pycache__" rmdir /S /Q "__pycache__" >> "%LOG%" 2>&1
 
 echo [4] Git >> "%LOG%"
+echo  2/4 Preparazione dei file per GitHub...
 if not exist ".git" git init >> "%LOG%" 2>&1
 git config user.name >nul 2>&1 || git config user.name "Sebastiano Mazzarisi"
 git config user.email >nul 2>&1 || git config user.email "s.mazzarisi@mazzarisi.it"
@@ -35,8 +38,11 @@ git remote get-url origin >nul 2>&1 && git remote set-url origin https://github.
 rem La cartella del PC e' la copia principale: ci si allinea alla versione online
 rem (che il bot aggiorna ogni giorno) senza fondere i file, poi si pubblicano i file locali.
 git fetch origin main >> "%LOG%" 2>&1 && git reset --mixed origin/main >> "%LOG%" 2>&1
+rem si tolgono dal sito i file elencati in .gitignore (restano sul PC), poi si aggiunge il resto
+git rm -r -q --cached . >nul 2>&1
 git add -A >> "%LOG%" 2>&1
 git commit -m "Pubblicazione Putignano Utile %date%" >> "%LOG%" 2>&1
+echo  3/4 Invio a GitHub (con file grandi o rete lenta può richiedere qualche minuto)...
 git push -u origin main >> "%LOG%" 2>&1
 if errorlevel 1 (echo PUSH FALLITO >> "%LOG%") else (echo PUSH OK >> "%LOG%")
 echo. >> "%LOG%"
@@ -44,7 +50,10 @@ echo [5] File nel repository: >> "%LOG%"
 git ls-files >> "%LOG%" 2>&1
 echo. >> "%LOG%"
 echo [6] Lancio automatico ogni mattina >> "%LOG%"
+echo  4/4 Controlli finali...
 schtasks /Query /TN "Putignano Utile - Pubblica" >nul 2>&1 && (echo attivita' pianificata gia' presente >> "%LOG%") || powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1
 echo [7] Campanello visitatori (avvio automatico + avvio) >> "%LOG%"
 python Campanello.py --installa >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"
+findstr /C:"PUSH OK" "%LOG%" >nul && (echo Pubblicazione completata. Il sito si aggiorna entro 1-2 minuti.) || (echo ATTENZIONE: invio a GitHub non riuscito, vedi Pubblica-log.txt)
+timeout /t 5 >nul 2>&1
