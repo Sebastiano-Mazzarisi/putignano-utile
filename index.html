@@ -668,6 +668,19 @@
 
     /* Elenco a voci apribili */
     details.sez { padding: 0; min-width: 0; overflow: hidden; }
+
+    /* Cerca */
+    .cerca-riga { display: flex; align-items: center; gap: 10px; }
+    .cerca-etichetta { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .cerca-box { position: relative; flex: 1; min-width: 0; }
+    .cerca-campo { width: 100%; box-sizing: border-box; font-size: 1.05rem; font-weight: 600; padding: 11px 46px 11px 14px; border: 2px solid #e7dba6; border-radius: 999px; background: #fffbea; color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
+    .cerca-campo:focus { border-color: #d4b84a; box-shadow: 0 0 0 3px rgba(212,184,74,0.25); }
+    .cerca-campo::-webkit-search-cancel-button, .cerca-campo::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+    .cerca-pulisci { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; border: 2px solid #9a8a45; background: #ffffff; color: #6b5d1f; font-size: 1.1rem; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .cerca-box.piena .cerca-pulisci { display: flex; }
+    .cerca-nessuno { text-align: center; font-weight: 700; color: var(--muted); padding: 6px; }
+    mark.evid { background: #fde047; color: inherit; border-radius: 3px; padding: 0 1px; }
+    details.sez.cerca-nascosto { display: none; }
     details.sez > summary {
       list-style: none;
       display: flex;
@@ -729,6 +742,16 @@
 </header>
 
 <main class="container">
+
+  <!-- CERCA (filtra i riquadri) -->
+  <div class="cerca-riga" role="search">
+    <label for="cerca-campo" class="cerca-etichetta">Cerca</label>
+    <div class="cerca-box">
+      <input type="search" id="cerca-campo" class="cerca-campo" placeholder="Scrivi una parola…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella la ricerca" title="Cancella">×</button>
+    </div>
+  </div>
+  <div id="cerca-nessuno" class="cerca-nessuno" hidden>Nessun riquadro contiene questa parola.</div>
 
   <!-- EMERGENZE -->
   <details class="card full-width sez" id="sez-emergenze">
@@ -1687,6 +1710,102 @@
     }
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+
+  // --- CERCA: mostra solo i riquadri che contengono la parola ---
+  // Parola nella barra (riquadro chiuso): evidenziata, il riquadro resta chiuso.
+  // Parola dentro il riquadro: il riquadro viene aperto ed evidenziato.
+  // Svuotando il campo tutto torna com'era prima della ricerca.
+  (function () {
+    const campo = document.getElementById("cerca-campo");
+    const box = campo.parentElement;
+    const nessuno = document.getElementById("cerca-nessuno");
+    const sezioni = () => Array.from(document.querySelectorAll("main details.sez"));
+    let statoPrima = null;      // riquadri aperti prima della ricerca
+    let inCorso = false, attesa = null, osserva = null;
+
+    // confronto senza maiuscole e senza accenti (perche = perché)
+    const base = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    function togliEvidenze(radice) {
+      radice.querySelectorAll("mark.evid").forEach(m => {
+        const p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+      });
+    }
+    // evidenzia tutte le occorrenze dentro un elemento; restituisce quante ne ha trovate
+    function evidenzia(radice, q) {
+      let n = 0;
+      const walker = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT, {
+        acceptNode: (nd) => (nd.parentElement && /^(SCRIPT|STYLE|MARK)$/.test(nd.parentElement.tagName)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const nodi = []; while (walker.nextNode()) nodi.push(walker.currentNode);
+      nodi.forEach(nd => {
+        const testo = nd.nodeValue;
+        // testo "normalizzato" con la mappa delle posizioni originali
+        let norm = "", mappa = [];
+        for (let i = 0; i < testo.length; i++) { const c = base(testo[i]); for (let k = 0; k < c.length; k++) { norm += c[k]; mappa.push(i); } }
+        let da = 0, pos, pezzi = [], ultimo = 0;
+        while (q && (pos = norm.indexOf(q, da)) !== -1) {
+          const ini = mappa[pos], fin = mappa[pos + q.length - 1] + 1;
+          if (ini >= ultimo) { pezzi.push([ini, fin]); ultimo = fin; }
+          da = pos + q.length;
+        }
+        if (!pezzi.length) return;
+        n += pezzi.length;
+        const fr = document.createDocumentFragment(); let cur = 0;
+        pezzi.forEach(([i, f]) => {
+          if (i > cur) fr.appendChild(document.createTextNode(testo.slice(cur, i)));
+          const m = document.createElement("mark"); m.className = "evid"; m.textContent = testo.slice(i, f); fr.appendChild(m);
+          cur = f;
+        });
+        if (cur < testo.length) fr.appendChild(document.createTextNode(testo.slice(cur)));
+        nd.parentNode.replaceChild(fr, nd);
+      });
+      return n;
+    }
+
+    function cerca() {
+      inCorso = true;
+      const q = base(campo.value.trim());
+      box.classList.toggle("piena", campo.value.length > 0);
+      const tutte = sezioni();
+      tutte.forEach(d => togliEvidenze(d));
+      if (!q) {
+        tutte.forEach(d => d.classList.remove("cerca-nascosto"));
+        if (statoPrima) { tutte.forEach(d => { d.open = statoPrima.has(d.id); }); statoPrima = null; }
+        nessuno.hidden = true;
+        if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
+        inCorso = false; return;
+      }
+      if (!statoPrima) statoPrima = new Set(tutte.filter(d => d.open).map(d => d.id));
+      let visibili = 0;
+      tutte.forEach(d => {
+        const barra = d.querySelector(":scope > summary");
+        const corpo = d.querySelector(":scope > .sez-corpo") || d;
+        const nBarra = evidenzia(barra, q);
+        const nCorpo = corpo !== d ? evidenzia(corpo, q) : 0;
+        const trovato = nBarra + nCorpo > 0;
+        d.classList.toggle("cerca-nascosto", !trovato);
+        if (trovato) visibili++;
+        d.open = nCorpo > 0;
+        // apre anche gli eventuali elenchi interni che contengono la parola
+        if (nCorpo > 0) corpo.querySelectorAll("details").forEach(x => { if (x.querySelector("mark.evid")) x.open = true; });
+      });
+      nessuno.hidden = visibili > 0;
+      if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
+      inCorso = false;
+    }
+
+    campo.addEventListener("input", () => { clearTimeout(attesa); attesa = setTimeout(cerca, 150); });
+    campo.addEventListener("keydown", e => { if (e.key === "Escape") { campo.value = ""; cerca(); } });
+    document.getElementById("cerca-pulisci").addEventListener("click", () => { campo.value = ""; cerca(); campo.focus(); });
+
+    // i riquadri si riempiono dopo il caricamento dei dati: se c'è una ricerca attiva la si ripete
+    osserva = new MutationObserver(() => {
+      if (inCorso || !campo.value.trim()) return;
+      clearTimeout(attesa); attesa = setTimeout(cerca, 200);
+    });
+    osserva.observe(document.querySelector("main"), { childList: true, subtree: true });
+  })();
 
   // --- QRCode a tutto schermo e Condividi (stesso funzionamento di IMT Menu) ---
   const PAGINA_URL = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
