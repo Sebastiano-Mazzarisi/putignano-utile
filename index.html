@@ -229,7 +229,7 @@
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      padding: 14px 10px;
+      padding: 10px 8px;
       min-height: 82px;
       border-radius: 12px;
       font-weight: 700;
@@ -727,7 +727,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      min-height: 98px;
+      min-height: 68px;
       cursor: pointer;
       transition: transform 0.1s, border-color 0.15s, background 0.15s;
     }
@@ -757,7 +757,15 @@
     #sez-farmacia,
     #sez-ambulanze { background: var(--danger-soft); border: 2px solid #fca5a5; }
     #sez-carnevale,
-    #sez-supermercati { background: #f3fbf5; border: 1px solid #0f172a; }
+    #sez-supermercati,
+    #sez-joyfit { background: #f3fbf5; border: 1px solid #0f172a; }
+    #sez-impostazioni { background: #ffffff; border: 1px solid #0f172a; }
+    .imp-guida { text-align: left; }
+    .imp-guida h3 { font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px; }
+    .imp-guida p { font-size: 0.98rem; color: var(--text); margin-bottom: 12px; }
+    .imp-voce { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    .imp-voce strong { display: block; font-size: 1.02rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+    .imp-voce span { display: block; font-size: 0.94rem; color: var(--text); line-height: 1.45; }
     #sez-emergenze > summary { background: transparent; border-radius: var(--radius); }
 
     /* Videata di dettaglio della sezione aperta */
@@ -796,17 +804,24 @@
       justify-content: center;
       white-space: nowrap;
     }
+    #vs-home {
+      font-size: 1.55rem;
+      line-height: 1;
+      padding: 6px 14px;
+      min-height: 44px;
+    }
     .vs-btn:active:not(:disabled) { transform: scale(0.96); }
     .vs-btn:disabled { opacity: 0.4; cursor: default; }
     .vs-titolo {
       flex: 1;
       text-align: center;
-      font-size: 1.15rem;
+      font-size: 1.725rem;
       font-weight: 900;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
     }
     .vs-nav { display: flex; align-items: center; gap: 6px; }
     .vs-corpo {
@@ -825,53 +840,6 @@
       border: 2px solid var(--border);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     }
-
-    /* Cerca */
-    body.cerca-attiva > header,
-    body.cerca-attiva > footer { display: none; }
-    body.cerca-attiva .container { margin-top: 0; padding-top: 0; }
-    .cerca-riga { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: 100%; }
-    body.cerca-attiva .cerca-riga {
-      position: sticky;
-      top: 0;
-      z-index: 500;
-      background: var(--bg);
-      padding: calc(10px + env(safe-area-inset-top)) 4px 10px;
-      margin: 0 -4px;
-      border-bottom: 1px solid var(--border);
-    }
-    .cerca-freccia { appearance: none; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d4b84a; background: #fffbea; color: var(--text); font-size: 1.25rem; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .cerca-freccia:active:not(:disabled) { transform: scale(0.95); background: #fef08a; }
-    .cerca-freccia:disabled { opacity: 0.4; cursor: default; }
-    .cerca-box { position: relative; flex: 1; min-width: 0; }
-    .cerca-campo { width: 100%; box-sizing: border-box; font-size: 1.05rem; font-weight: 600; padding: 11px 86px 11px 14px; border: 2px solid #e7dba6; border-radius: 999px; background: #fffbea; color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
-    .cerca-campo:focus { border-color: #d4b84a; box-shadow: 0 0 0 3px rgba(212,184,74,0.25); }
-    .cerca-campo::-webkit-search-cancel-button, .cerca-campo::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-    .cerca-conteggio {
-      position: absolute;
-      right: 42px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: #fef08a;
-      color: #713f12;
-      border: 1.5px solid #d4b84a;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 900;
-      line-height: 1;
-      padding: 4px 8px;
-      min-width: 24px;
-      text-align: center;
-      pointer-events: none;
-      display: none;
-    }
-    .cerca-box.piena .cerca-conteggio { display: inline-block; }
-    .cerca-pulisci { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; border: 2px solid #9a8a45; background: #ffffff; color: #6b5d1f; font-size: 1.1rem; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; display: none; align-items: center; justify-content: center; }
-    .cerca-box.piena .cerca-pulisci { display: flex; }
-    .cerca-nessuno { text-align: center; font-weight: 700; color: var(--muted); padding: 6px; }
-    mark.evid { background: #fde047; color: inherit; border-radius: 3px; padding: 0 1px; }
-    mark.evid.corrente { background: #f97316; color: #ffffff; outline: 2px solid #c2410c; }
-    details.sez.cerca-nascosto { display: none; }
 
 
     .note {
@@ -895,7 +863,6 @@
 <body>
 
 <header>
-  <img class="logo" id="logo-app" src="icon-192.png" alt="Logo Putignano Utile" width="76" height="76" title="Tocca per copiare l'indirizzo dell'app" role="button" tabindex="0">
   <div id="avviso-copia" class="avviso-copia" aria-live="polite"></div>
   <h1>Putignano Utile</h1>
   <div class="header-bar">
@@ -914,18 +881,6 @@
 </header>
 
 <main class="container">
-
-  <!-- CERCA (filtra i riquadri) -->
-  <div class="cerca-riga" role="search">
-    <button type="button" id="cerca-su" class="cerca-freccia" aria-label="Parola precedente" title="Parola precedente (su)" disabled>↑</button>
-    <div class="cerca-box">
-      <input type="search" id="cerca-campo" class="cerca-campo" aria-label="Cerca nel testo" placeholder="Scrivi una parola…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      <span id="cerca-conteggio" class="cerca-conteggio" aria-live="polite"></span>
-      <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella la ricerca" title="Cancella">×</button>
-    </div>
-    <button type="button" id="cerca-giu" class="cerca-freccia" aria-label="Parola successiva" title="Parola successiva (giù)" disabled>↓</button>
-  </div>
-  <div id="cerca-nessuno" class="cerca-nessuno" hidden>Nessun riquadro contiene questa parola.</div>
 
   <div class="sez-griglia" id="sez-griglia">
   <!-- EMERGENZE -->
@@ -1049,11 +1004,34 @@
     <div class="news-list" id="news-list">Caricamento notizie...</div>
   </div>
   </details>
+
+  <!-- IMPOSTAZIONI -->
+  <details class="card sez" id="sez-impostazioni">
+    <summary><span class="ico">⚙️</span><span class="sez-testo"><span class="sez-nome">Impostazioni</span></span></summary>
+    <div class="sez-corpo">
+      <div class="imp-guida">
+        <h3>Come salvare o memorizzare il link nella Home</h3>
+        <p>Puoi aggiungere l'indirizzo di <strong>Putignano Utile</strong> direttamente sulla schermata Home del telefono o del computer per aprirla con un solo tocco, come un'app, senza cercarla ogni volta nel browser.</p>
+        <div class="imp-voce">
+          <strong>📱 iPhone e iPad (Safari)</strong>
+          <span>Apri la pagina in <strong>Safari</strong>, tocca il pulsante <strong>Condividi</strong> (il quadrato con la freccia verso l'alto), scorri l'elenco fino a <strong>"Aggiungi alla schermata Home"</strong> e conferma toccando <strong>Aggiungi</strong> in alto a destra.</span>
+        </div>
+        <div class="imp-voce">
+          <strong>🤖 Android (Chrome / Samsung Internet)</strong>
+          <span>In <strong>Chrome</strong> tocca il menu con i tre puntini <strong>⋮</strong> in alto a destra e seleziona <strong>"Aggiungi a schermata Home"</strong> oppure <strong>"Installa app"</strong>, quindi conferma. In <strong>Samsung Internet</strong> apri il menu <strong>≡</strong> → <strong>"Aggiungi pagina a"</strong> → <strong>"Schermata Home"</strong>.</span>
+        </div>
+        <div class="imp-voce">
+          <strong>💻 Computer Windows e Mac</strong>
+          <span>Su <strong>Windows</strong> (Edge o Chrome) apri il menu in alto a destra (<strong>…</strong> o <strong>⋮</strong>) → <strong>App</strong> (o <strong>Trasmetti, salva e condividi</strong>) → <strong>"Installa questo sito come app"</strong> (oppure <strong>"Crea scorciatoia"</strong>). Su <strong>Mac</strong> in Safari usa <strong>File</strong> → <strong>"Aggiungi al Dock"</strong>.</span>
+        </div>
+      </div>
+    </div>
+  </details>
   </div>
 
 <div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
   <div class="vs-barra">
-    <button type="button" class="vs-btn" id="vs-home" title="Torna alla prima videata">🏠 Home</button>
+    <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
     <span class="vs-titolo" id="vs-titolo"></span>
     <div class="vs-nav">
       <button type="button" class="vs-btn" id="vs-prec" aria-label="Sezione precedente" title="Sezione precedente">‹</button>
@@ -1849,9 +1827,6 @@
     clearTimeout(copiaIndirizzo.timer);
     copiaIndirizzo.timer = setTimeout(() => av.classList.remove("visibile"), ok ? 2000 : 5000);
   }
-  const logoApp = document.getElementById("logo-app");
-  logoApp.addEventListener("click", copiaIndirizzo);
-  logoApp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copiaIndirizzo(); } });
 
   // --- PDF: riepilogo di tutti i dati su un foglio A4 verticale ---
   function caricaScript(url) {
@@ -2084,169 +2059,6 @@
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
   document.getElementById("btn-pdf").addEventListener("click", mostraVolantino);
-
-  // --- CERCA: mostra solo i riquadri che contengono la parola ---
-  // Parola nella barra (riquadro chiuso): evidenziata, il riquadro resta chiuso.
-  // Parola dentro il riquadro: il riquadro viene aperto ed evidenziato.
-  // Le frecce ↑ (a sinistra) e ↓ (a destra) scorrono tra tutte le parole trovate.
-  // Svuotando il campo tutto torna com'era prima della ricerca.
-  (function () {
-    const campo = document.getElementById("cerca-campo");
-    const box = campo.parentElement;
-    const conteggioEl = document.getElementById("cerca-conteggio");
-    const btnSu = document.getElementById("cerca-su");
-    const btnGiu = document.getElementById("cerca-giu");
-    const nessuno = document.getElementById("cerca-nessuno");
-    const sezioni = () => Array.from(document.querySelectorAll("main details.sez"));
-    let statoPrima = null;      // riquadri aperti prima della ricerca
-    let scrollYPrima = 0;       // posizione di scorrimento prima della ricerca
-    let inCorso = false, attesa = null, osserva = null;
-    let trovati = [], indiceCorrente = -1;
-
-    // confronto senza maiuscole e senza accenti (perche = perché)
-    const base = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-    function aggiornaConteggio() {
-      conteggioEl.textContent = String(trovati.length);
-      conteggioEl.title = trovati.length === 1 ? "1 occorrenza" : trovati.length + " occorrenze";
-    }
-
-    function aggiornaFrecce() {
-      const disabilita = trovati.length === 0;
-      btnSu.disabled = disabilita;
-      btnGiu.disabled = disabilita;
-    }
-
-    function vaiAlRisultato(nuovoIndice, scorri) {
-      trovati.forEach(m => m.classList.remove("corrente"));
-      if (!trovati.length) {
-        indiceCorrente = -1;
-        aggiornaFrecce();
-        return;
-      }
-      indiceCorrente = (nuovoIndice + trovati.length) % trovati.length;
-      const el = trovati[indiceCorrente];
-      el.classList.add("corrente");
-      // apre eventuali <details> genitori nel caso fossero stati richiusi manualmente
-      let p = el.parentElement;
-      while (p) {
-        if (p.tagName === "DETAILS") p.open = true;
-        p = p.parentElement;
-      }
-      if (scorri) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      aggiornaFrecce();
-    }
-
-    function togliEvidenze(radice) {
-      radice.querySelectorAll("mark.evid").forEach(m => {
-        const p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
-      });
-    }
-    // evidenzia tutte le occorrenze dentro un elemento; restituisce quante ne ha trovate
-    function evidenzia(radice, q) {
-      let n = 0;
-      const walker = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT, {
-        acceptNode: (nd) => (nd.parentElement && /^(SCRIPT|STYLE|MARK)$/.test(nd.parentElement.tagName)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
-      });
-      const nodi = []; while (walker.nextNode()) nodi.push(walker.currentNode);
-      nodi.forEach(nd => {
-        const testo = nd.nodeValue;
-        // testo "normalizzato" con la mappa delle posizioni originali
-        let norm = "", mappa = [];
-        for (let i = 0; i < testo.length; i++) { const c = base(testo[i]); for (let k = 0; k < c.length; k++) { norm += c[k]; mappa.push(i); } }
-        let da = 0, pos, pezzi = [], ultimo = 0;
-        while (q && (pos = norm.indexOf(q, da)) !== -1) {
-          const ini = mappa[pos], fin = mappa[pos + q.length - 1] + 1;
-          if (ini >= ultimo) { pezzi.push([ini, fin]); ultimo = fin; }
-          da = pos + q.length;
-        }
-        if (!pezzi.length) return;
-        n += pezzi.length;
-        const fr = document.createDocumentFragment(); let cur = 0;
-        pezzi.forEach(([i, f]) => {
-          if (i > cur) fr.appendChild(document.createTextNode(testo.slice(cur, i)));
-          const m = document.createElement("mark"); m.className = "evid"; m.textContent = testo.slice(i, f); fr.appendChild(m);
-          cur = f;
-        });
-        if (cur < testo.length) fr.appendChild(document.createTextNode(testo.slice(cur)));
-        nd.parentNode.replaceChild(fr, nd);
-      });
-      return n;
-    }
-
-    function cerca(mantieniIndice) {
-      inCorso = true;
-      const haTesto = campo.value.length > 0;
-      const rawQ = campo.value.trim();
-      const q = rawQ.length >= 2 ? base(rawQ) : "";
-      box.classList.toggle("piena", haTesto);
-      document.body.classList.toggle("cerca-attiva", q.length >= 2);
-      const tutte = sezioni();
-      tutte.forEach(d => togliEvidenze(d));
-      if (!q) {
-        tutte.forEach(d => d.classList.remove("cerca-nascosto"));
-        const yRipristino = scrollYPrima;
-        if (statoPrima) { tutte.forEach(d => { d.open = statoPrima.has(d.id); }); statoPrima = null; }
-        nessuno.hidden = true;
-        trovati = [];
-        indiceCorrente = -1;
-        aggiornaConteggio();
-        aggiornaFrecce();
-        requestAnimationFrame(() => window.scrollTo({ top: yRipristino, behavior: "instant" }));
-        if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
-        inCorso = false; return;
-      }
-      if (!statoPrima) {
-        scrollYPrima = window.scrollY || window.pageYOffset || 0;
-        statoPrima = new Set(tutte.filter(d => d.open).map(d => d.id));
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-      let visibili = 0;
-      tutte.forEach(d => {
-        const barra = d.querySelector(":scope > summary");
-        const corpo = d.querySelector(":scope > .sez-corpo") || d;
-        const nBarra = evidenzia(barra, q);
-        const nCorpo = corpo !== d ? evidenzia(corpo, q) : 0;
-        const trovato = nBarra + nCorpo > 0;
-        d.classList.toggle("cerca-nascosto", !trovato);
-        if (trovato) visibili++;
-        d.open = nCorpo > 0;
-        // apre anche gli eventuali elenchi interni che contengono la parola
-        if (nCorpo > 0) corpo.querySelectorAll("details").forEach(x => { if (x.querySelector("mark.evid")) x.open = true; });
-      });
-      nessuno.hidden = visibili > 0;
-      trovati = Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto) mark.evid"));
-      aggiornaConteggio();
-      if (trovati.length) {
-        const idx = (mantieniIndice && indiceCorrente >= 0 && indiceCorrente < trovati.length) ? indiceCorrente : 0;
-        vaiAlRisultato(idx, false);
-      } else {
-        indiceCorrente = -1;
-        aggiornaFrecce();
-      }
-      if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
-      inCorso = false;
-    }
-
-    btnSu.addEventListener("click", () => { if (trovati.length) vaiAlRisultato(indiceCorrente - 1, true); });
-    btnGiu.addEventListener("click", () => { if (trovati.length) vaiAlRisultato(indiceCorrente + 1, true); });
-    campo.addEventListener("input", () => { clearTimeout(attesa); attesa = setTimeout(() => cerca(false), 150); });
-    campo.addEventListener("keydown", e => {
-      if (e.key === "Escape") { campo.value = ""; cerca(false); }
-      else if (e.key === "Enter" && trovati.length) {
-        e.preventDefault();
-        vaiAlRisultato(e.shiftKey ? indiceCorrente - 1 : indiceCorrente + 1, true);
-      }
-    });
-    document.getElementById("cerca-pulisci").addEventListener("click", () => { campo.value = ""; cerca(false); campo.focus(); });
-
-    // i riquadri si riempiono dopo il caricamento dei dati: se c'è una ricerca attiva la si ripete
-    osserva = new MutationObserver(() => {
-      if (inCorso || !campo.value.trim()) return;
-      clearTimeout(attesa); attesa = setTimeout(() => cerca(true), 200);
-    });
-    osserva.observe(document.querySelector("main"), { childList: true, subtree: true });
-  })();
 
   // --- QRCode a tutto schermo e Condividi (stesso funzionamento di IMT Menu) ---
   const PAGINA_URL = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
@@ -2652,9 +2464,8 @@
         parentOriginale = null;
       }
       sezAttiva = det;
-      const ico = (det.querySelector(".ico") || {}).textContent || "";
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
-      titoloEl.textContent = (ico ? ico + " " : "") + nome;
+      titoloEl.textContent = nome;
       const corpo = det.querySelector(".sez-corpo");
       corpoEl.innerHTML = "";
       if (corpo) {
@@ -2696,6 +2507,7 @@
     });
 
     btnHome.addEventListener("click", chiudiSezione);
+    titoloEl.addEventListener("click", chiudiSezione);
     btnPrec.addEventListener("click", () => {
       const lista = sezioni();
       const idx = lista.indexOf(sezAttiva);
