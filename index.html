@@ -504,7 +504,7 @@
     /* Visualizzazione del PDF */
     #vista-pdf { position: fixed; inset: 0; z-index: 900; background: #475569; display: flex; flex-direction: column; }
     .vp-barra { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; background: var(--primary-dark); }
-    .vp-barra button { appearance: none; border: none; border-radius: 999px; font-weight: 900; font-size: 0.9rem; padding: 10px 14px; cursor: pointer; background: #ffffff; color: var(--primary-dark); white-space: nowrap; }
+    .vp-barra button, .vp-barra a { appearance: none; border: none; border-radius: 999px; font-weight: 900; font-size: 0.9rem; padding: 10px 14px; cursor: pointer; background: #ffffff; color: var(--primary-dark); white-space: nowrap; }
     .vp-barra .vp-esci { background: #facc15; color: #0f172a; }
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
@@ -1896,7 +1896,51 @@
       btn.disabled = false; btn.textContent = "PDF";
     }
   }
-  document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+  // PDF: si mostra il volantino già pronto (Volantino.pdf), senza crearne uno nuovo ogni volta.
+  // Per cambiarlo basta sostituire Volantino.pdf e la sua anteprima Volantino-anteprima.jpg (stessa grafica).
+  const VOLANTINO_PDF = "Volantino.pdf", VOLANTINO_IMG = "Volantino-anteprima.jpg";
+  function mostraVolantino() {
+    let file = null;
+    const ov = document.createElement("div");
+    ov.id = "vista-pdf";
+    ov.innerHTML = `
+      <div class="vp-barra">
+        <button type="button" class="vp-esci">✕ Esci</button>
+        <span class="vp-titolo">PDF</span>
+        <a class="vp-salva" href="${VOLANTINO_PDF}" download="Putignano-Utile.pdf" style="text-decoration:none; display:inline-block">⬇ Salva PDF</a>
+        <button type="button" class="vp-condividi" hidden>📤 Condividi</button>
+      </div>
+      <div class="vp-pagina"><div class="vp-foglio">
+        <img src="${VOLANTINO_IMG}" alt="Volantino di Putignano Utile">
+        <button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:17%;top:7%;width:30%;height:22%"></button>
+        <button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:59%;top:7%;width:25%;height:22%"></button>
+      </div><div class="vp-suggerimento">Tocca il foglio per ingrandire · tocca logo o QR per copiare l'indirizzo</div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector(".vp-foglio img").addEventListener("click", () => ov.classList.toggle("zoom"));
+    document.body.style.overflow = "hidden";
+    // il file viene preparato subito, così "Condividi" (telefoni) parte al primo tocco
+    if (window.File && navigator.canShare) {
+      fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : null).then(b => {
+        if (!b) return;
+        const f = new File([b], "Putignano-Utile.pdf", { type: "application/pdf" });
+        if (navigator.canShare({ files: [f] })) { file = f; ov.querySelector(".vp-condividi").hidden = false; }
+      }).catch(() => {});
+    }
+    const chiudi = () => {
+      ov.remove(); document.body.style.overflow = "";
+      document.removeEventListener("keydown", tasto); window.removeEventListener("popstate", indietro);
+    };
+    const tasto = (e) => { if (e.key === "Escape") { history.state && history.state.vistaPdf ? history.back() : chiudi(); } };
+    const indietro = () => chiudi();
+    // il tasto "indietro" del telefono chiude la visualizzazione invece di uscire dall'app
+    history.pushState({ vistaPdf: true }, "");
+    window.addEventListener("popstate", indietro);
+    document.addEventListener("keydown", tasto);
+    ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
+    ov.querySelector(".vp-condividi").addEventListener("click", () => { if (file) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {}); });
+    ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
+  }
+  document.getElementById("btn-pdf").addEventListener("click", mostraVolantino);
 
   // --- CERCA: mostra solo i riquadri che contengono la parola ---
   // Parola nella barra (riquadro chiuso): evidenziata, il riquadro resta chiuso.
