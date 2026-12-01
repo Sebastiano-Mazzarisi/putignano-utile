@@ -58,8 +58,7 @@
     }
 
     html.small-text { font-size: 15px; }
-    .font-scelta { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .font-scelta { flex-wrap: nowrap; }
+    .font-scelta { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; }
     .font-scelta .font-toggle { font-size: 0.7rem; padding: 6px 8px; min-height: 36px; white-space: nowrap; letter-spacing: -0.2px; }
     html.large-text .font-scelta .font-toggle { font-size: 0.6rem; padding: 6px 6px; }
 
@@ -509,8 +508,7 @@
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
     .vp-foglio { position: relative; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
-    .vp-foglio img { display: block; width: 100%; height: auto; }
-    .vp-foglio img { cursor: zoom-in; }
+    .vp-foglio img { display: block; width: 100%; height: auto; cursor: zoom-in; }
     #vista-pdf.zoom .vp-foglio { width: 200%; max-width: none; }
     #vista-pdf.zoom .vp-foglio img { cursor: zoom-out; }
     .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
@@ -578,7 +576,6 @@
     .mt-box .meteo-days { border-top: none; padding-top: 0; }
     .mt-box .meteo-day { background: #ffffff; }
 
-    /* Palestra Joy Fit */
     /* Supermercati */
     #sez-supermercati { background: #f7f8fc; border-color: #d6dcef; }
     .sm-voce { display: block; background: #ffffff; border: 1px solid #dde3f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
@@ -599,6 +596,7 @@
     .sm-settimana tr.oggi td { font-weight: 900; }
     .sm-azioni { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .sm-azioni a { font-size: 0.85rem; font-weight: 800; text-decoration: none; color: var(--primary-dark); border: 2px solid var(--primary-dark); border-radius: 10px; padding: 4px 9px; }
+
     /* Ambulanze private */
     #sez-ambulanze { background: #f2faf9; border-color: #c6e6e1; }
     .amb-nota { background: #e6f4f1; color: #134e4a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
@@ -612,6 +610,7 @@
     .amb-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
     .amb-azioni a.mappa { background: #ffffff; color: #0f766e; border: 2px solid #0f766e; padding: 6px 10px; }
+
     /* Carnevale */
     #sez-carnevale { background: #fdf4ff; border-color: #f0c6f7; }
     .cv-box { background: #faeafd; border-radius: 16px; padding: 16px 12px; }
@@ -630,6 +629,8 @@
     .cv-evento.oggi .cv-badge { background: #16a34a; }
     .cv-nota { background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
     .cv-nota a { color: #86198f; font-weight: 900; }
+
+    /* Palestra Joy Fit */
     #sez-joyfit { background: #f3fbf5; border-color: #c6ebd0; }
     .jf-box { background: #e9f7ee; border-radius: 16px; padding: 16px 12px; }
     .jf-giorni { display: flex; gap: 4px; overflow-x: auto; margin: 12px 0; padding-bottom: 2px; }
@@ -714,8 +715,10 @@
     details.sez { padding: 0; min-width: 0; overflow: hidden; }
 
     /* Cerca */
-    .cerca-riga { display: flex; align-items: center; gap: 10px; }
-    .cerca-etichetta { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .cerca-riga { display: flex; align-items: center; gap: 8px; }
+    .cerca-freccia { appearance: none; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d4b84a; background: #fffbea; color: var(--text); font-size: 1.25rem; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .cerca-freccia:active:not(:disabled) { transform: scale(0.95); background: #fef08a; }
+    .cerca-freccia:disabled { opacity: 0.4; cursor: default; }
     .cerca-box { position: relative; flex: 1; min-width: 0; }
     .cerca-campo { width: 100%; box-sizing: border-box; font-size: 1.05rem; font-weight: 600; padding: 11px 46px 11px 14px; border: 2px solid #e7dba6; border-radius: 999px; background: #fffbea; color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
     .cerca-campo:focus { border-color: #d4b84a; box-shadow: 0 0 0 3px rgba(212,184,74,0.25); }
@@ -724,6 +727,7 @@
     .cerca-box.piena .cerca-pulisci { display: flex; }
     .cerca-nessuno { text-align: center; font-weight: 700; color: var(--muted); padding: 6px; }
     mark.evid { background: #fde047; color: inherit; border-radius: 3px; padding: 0 1px; }
+    mark.evid.corrente { background: #f97316; color: #ffffff; outline: 2px solid #c2410c; }
     details.sez.cerca-nascosto { display: none; }
     details.sez > summary {
       list-style: none;
@@ -789,11 +793,12 @@
 
   <!-- CERCA (filtra i riquadri) -->
   <div class="cerca-riga" role="search">
-    <label for="cerca-campo" class="cerca-etichetta">Cerca</label>
+    <button type="button" id="cerca-su" class="cerca-freccia" aria-label="Parola precedente" title="Parola precedente (su)" disabled>↑</button>
     <div class="cerca-box">
-      <input type="search" id="cerca-campo" class="cerca-campo" placeholder="Scrivi una parola…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <input type="search" id="cerca-campo" class="cerca-campo" aria-label="Cerca nel testo" placeholder="Scrivi una parola…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella la ricerca" title="Cancella">×</button>
     </div>
+    <button type="button" id="cerca-giu" class="cerca-freccia" aria-label="Parola successiva" title="Parola successiva (giù)" disabled>↓</button>
   </div>
   <div id="cerca-nessuno" class="cerca-nessuno" hidden>Nessun riquadro contiene questa parola.</div>
 
@@ -1166,14 +1171,14 @@
 
     const righe = [];
     datiGlobali.carburanti.forEach(imp => {
-      imp.prezzi.forEach(p => {
-        if (p.carburante.toLowerCase().includes(carburanteAttivo.toLowerCase())) {
+      (imp.prezzi || []).forEach(p => {
+        if ((p.carburante || "").toLowerCase().includes(carburanteAttivo.toLowerCase())) {
           righe.push({
             bandiera: imp.bandiera,
             indirizzo: imp.indirizzo || imp.nome,
             prezzo: p.prezzo,
             self: p.self,
-            aggiornamento: p.aggiornamento
+            aggiornamento: p.aggiornamento || ""
           });
         }
       });
@@ -1467,13 +1472,13 @@
       const put = lista.find(a => /putignano/i.test(a.zona));
       anteprima("ambulanze", put ? `${put.nome} ${put.telefoni[0]} · e altre ${lista.length - 1} nei dintorni` : `${lista.length} associazioni nei dintorni`);
       const voce = (a) => {
-        const strada = /^(via|piazza|corso|strada|contrada|viale|largo)\b/i.test(a.indirizzo[0] || "");
-        const tel = a.telefoni.map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">📞 ${e(t)}</a>`).join("");
+        const strada = /^(via|piazza|corso|strada|contrada|viale|largo)/i.test((a.indirizzo || [])[0] || "");
+        const tel = (a.telefoni || []).map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">📞 ${e(t)}</a>`).join("");
         const mappa = strada ? `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + a.indirizzo.join(", "))}" target="_blank" rel="noopener">📍 Mappa</a>` : "";
         return `<div class="amb-voce${a.principale ? " principale" : ""}">
           <div class="amb-zona">${e(a.zona)}</div>
           <div class="amb-nome">${e(a.nome)}</div>
-          <div class="amb-ind">${a.indirizzo.map(e).join("<br>")}</div>
+          <div class="amb-ind">${(a.indirizzo || []).map(e).join("<br>")}</div>
           <div class="amb-azioni">${tel}${mappa}</div>
         </div>`;
       };
@@ -1526,7 +1531,7 @@
     const peso = { aperto: 0, chiuso: 1, ignoto: 2 };
     lista.sort((x, y) => peso[x.st.stato] - peso[y.st.stato]);
     // si ridisegna solo se qualcosa è cambiato (così non si chiudono gli orari aperti dall'utente)
-    const firma = g + "|" + lista.map(x => x.sm.nome + x.sm.indirizzo + x.st.stato + (x.st.fino || "") + (x.st.riapre || "")).join("|");
+    const firma = g + "|" + lista.map(x => x.sm.nome + (x.sm.indirizzo || "") + x.st.stato + (x.st.fino || "") + (x.st.riapre || "")).join("|");
     if (firma === renderSupermercati.firma) return;
     renderSupermercati.firma = firma;
     const noti = lista.filter(x => x.st.stato !== "ignoto").length;
@@ -1546,7 +1551,7 @@
       const settimana = sm.orari ? `<details class="sm-settimana"><summary>Orari della settimana</summary><table>` +
         [1, 2, 3, 4, 5, 6, 0].map(d => `<tr class="${d === g ? "oggi" : ""}"><td>${SM_GIORNI[d]}</td><td>${e(fasceTesto(sm.orari[d]))}</td></tr>`).join("") +
         `</table></details>` : "";
-      const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sm.nome + ", " + sm.indirizzo + ", Putignano")}`;
+      const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sm.nome + ", " + (sm.indirizzo || "") + ", Putignano")}`;
       return `<div class="sm-voce ${st.stato === "aperto" ? "" : st.stato}">
         <div class="sm-testo">
           <div class="sm-riga"><span class="sm-nome">${e(sm.nome)}</span><span class="sm-stato">${badge}</span></div>
@@ -1669,8 +1674,8 @@
 
   function aggiornaAnteprime() {
     let migliore = null;
-    ((datiGlobali && datiGlobali.carburanti) || []).forEach(imp => imp.prezzi.forEach(p => {
-      if (p.carburante.toLowerCase().includes("benzina") && (!migliore || p.prezzo < migliore.prezzo)) migliore = { prezzo: p.prezzo, bandiera: imp.bandiera };
+    ((datiGlobali && datiGlobali.carburanti) || []).forEach(imp => (imp.prezzi || []).forEach(p => {
+      if ((p.carburante || "").toLowerCase().includes("benzina") && (!migliore || p.prezzo < migliore.prezzo)) migliore = { prezzo: p.prezzo, bandiera: imp.bandiera };
     }));
     if (migliore) anteprima("carburanti", `Benzina da € ${migliore.prezzo.toFixed(3).replace(".", ",")} (${migliore.bandiera})`);
 
@@ -1688,7 +1693,6 @@
     }
   });
 
-  // Avvio
   // --- Tocco sul logo: copia l'indirizzo dell'app negli appunti ---
   const URL_APP = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
   async function copiaIndirizzo() {
@@ -1772,8 +1776,8 @@
     // Carburanti
     const prezzi = (tipo) => {
       const r = [];
-      (dati.carburanti || []).forEach(imp => imp.prezzi.forEach(pz => {
-        if (pz.carburante.toLowerCase().includes(tipo) && pz.self) r.push({ p: pz.prezzo, n: imp.bandiera, i: imp.indirizzo });
+      (dati.carburanti || []).forEach(imp => (imp.prezzi || []).forEach(pz => {
+        if ((pz.carburante || "").toLowerCase().includes(tipo) && pz.self) r.push({ p: pz.prezzo, n: imp.bandiera, i: imp.indirizzo || "" });
       }));
       return r.sort((a, b) => a.p - b.p).slice(0, 3)
         .map(x => `<tr><td><b>€ ${x.p.toFixed(3).replace(".", ",")}</b></td><td>${esc(x.n)}</td><td class="p-piccolo">${esc(x.i.replace(/\s*70017\s*$/, ""))}</td></tr>`).join("");
@@ -1945,17 +1949,47 @@
   // --- CERCA: mostra solo i riquadri che contengono la parola ---
   // Parola nella barra (riquadro chiuso): evidenziata, il riquadro resta chiuso.
   // Parola dentro il riquadro: il riquadro viene aperto ed evidenziato.
+  // Le frecce ↑ (a sinistra) e ↓ (a destra) scorrono tra tutte le parole trovate.
   // Svuotando il campo tutto torna com'era prima della ricerca.
   (function () {
     const campo = document.getElementById("cerca-campo");
     const box = campo.parentElement;
+    const btnSu = document.getElementById("cerca-su");
+    const btnGiu = document.getElementById("cerca-giu");
     const nessuno = document.getElementById("cerca-nessuno");
     const sezioni = () => Array.from(document.querySelectorAll("main details.sez"));
     let statoPrima = null;      // riquadri aperti prima della ricerca
     let inCorso = false, attesa = null, osserva = null;
+    let trovati = [], indiceCorrente = -1;
 
     // confronto senza maiuscole e senza accenti (perche = perché)
     const base = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    function aggiornaFrecce() {
+      const disabilita = trovati.length === 0;
+      btnSu.disabled = disabilita;
+      btnGiu.disabled = disabilita;
+    }
+
+    function vaiAlRisultato(nuovoIndice, scorri) {
+      trovati.forEach(m => m.classList.remove("corrente"));
+      if (!trovati.length) {
+        indiceCorrente = -1;
+        aggiornaFrecce();
+        return;
+      }
+      indiceCorrente = (nuovoIndice + trovati.length) % trovati.length;
+      const el = trovati[indiceCorrente];
+      el.classList.add("corrente");
+      // apre eventuali <details> genitori nel caso fossero stati richiusi manualmente
+      let p = el.parentElement;
+      while (p) {
+        if (p.tagName === "DETAILS") p.open = true;
+        p = p.parentElement;
+      }
+      if (scorri) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      aggiornaFrecce();
+    }
 
     function togliEvidenze(radice) {
       radice.querySelectorAll("mark.evid").forEach(m => {
@@ -1994,7 +2028,7 @@
       return n;
     }
 
-    function cerca() {
+    function cerca(mantieniIndice) {
       inCorso = true;
       const q = base(campo.value.trim());
       box.classList.toggle("piena", campo.value.length > 0);
@@ -2004,6 +2038,9 @@
         tutte.forEach(d => d.classList.remove("cerca-nascosto"));
         if (statoPrima) { tutte.forEach(d => { d.open = statoPrima.has(d.id); }); statoPrima = null; }
         nessuno.hidden = true;
+        trovati = [];
+        indiceCorrente = -1;
+        aggiornaFrecce();
         if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
         inCorso = false; return;
       }
@@ -2022,18 +2059,34 @@
         if (nCorpo > 0) corpo.querySelectorAll("details").forEach(x => { if (x.querySelector("mark.evid")) x.open = true; });
       });
       nessuno.hidden = visibili > 0;
+      trovati = Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto) mark.evid"));
+      if (trovati.length) {
+        const idx = (mantieniIndice && indiceCorrente >= 0 && indiceCorrente < trovati.length) ? indiceCorrente : 0;
+        vaiAlRisultato(idx, false);
+      } else {
+        indiceCorrente = -1;
+        aggiornaFrecce();
+      }
       if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
       inCorso = false;
     }
 
-    campo.addEventListener("input", () => { clearTimeout(attesa); attesa = setTimeout(cerca, 150); });
-    campo.addEventListener("keydown", e => { if (e.key === "Escape") { campo.value = ""; cerca(); } });
-    document.getElementById("cerca-pulisci").addEventListener("click", () => { campo.value = ""; cerca(); campo.focus(); });
+    btnSu.addEventListener("click", () => { if (trovati.length) vaiAlRisultato(indiceCorrente - 1, true); });
+    btnGiu.addEventListener("click", () => { if (trovati.length) vaiAlRisultato(indiceCorrente + 1, true); });
+    campo.addEventListener("input", () => { clearTimeout(attesa); attesa = setTimeout(() => cerca(false), 150); });
+    campo.addEventListener("keydown", e => {
+      if (e.key === "Escape") { campo.value = ""; cerca(false); }
+      else if (e.key === "Enter" && trovati.length) {
+        e.preventDefault();
+        vaiAlRisultato(e.shiftKey ? indiceCorrente - 1 : indiceCorrente + 1, true);
+      }
+    });
+    document.getElementById("cerca-pulisci").addEventListener("click", () => { campo.value = ""; cerca(false); campo.focus(); });
 
     // i riquadri si riempiono dopo il caricamento dei dati: se c'è una ricerca attiva la si ripete
     osserva = new MutationObserver(() => {
       if (inCorso || !campo.value.trim()) return;
-      clearTimeout(attesa); attesa = setTimeout(cerca, 200);
+      clearTimeout(attesa); attesa = setTimeout(() => cerca(true), 200);
     });
     osserva.observe(document.querySelector("main"), { childList: true, subtree: true });
   })();
@@ -2046,7 +2099,7 @@
   // di nuovo, basta cambiare il numero finale (c=2, c=3...).
   const LINK_CONDIVISO = PAGINA_URL + "?c=1";
   let qrWakeLock = null, qrVideo = null;
-  const QR_VIDEO = 'data:video/mp4;base64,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';
+  const QR_VIDEO = 'data:video/mp4;base64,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';
   function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
   // tiene acceso lo schermo finché il QR code è visibile
   async function qrTieniAcceso() {
@@ -2180,7 +2233,9 @@
   // WhatsApp aperto direttamente (non dal pannello Condividi dell'iPhone): il link arriva nella chat
   // come se fosse scritto a mano, e WhatsApp crea l'anteprima con il logo prima dell'invio.
   document.getElementById("share-wa").addEventListener("click", () => {
-    window.location.href = "https://wa.me/?text=" + encodeURIComponent(LINK_CONDIVISO);
+    const p = piattaforma();
+    const baseWa = (p === "pc" || p === "mac") ? "https://web.whatsapp.com/send?text=" : "https://wa.me/?text=";
+    window.location.href = baseWa + encodeURIComponent(LINK_CONDIVISO);
   });
   document.getElementById("share-copy").addEventListener("click", copiaLink);
   document.getElementById("share-install").addEventListener("click", aggiungiHome);
@@ -2268,10 +2323,15 @@
     if (dati !== undefined) opzioni.body = JSON.stringify(dati);
     // tempo massimo 8 secondi: una richiesta rimasta appesa non deve bloccare il contatore
     const ctrl = window.AbortController ? new AbortController() : null;
-    if (ctrl) { opzioni.signal = ctrl.signal; setTimeout(() => ctrl.abort(), 8000); }
-    const r = await fetch(CONTATORE_URL + (percorso ? "/" + percorso : "") + ".json" + (query ? "?" + query : ""), opzioni);
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
+    let timer = null;
+    if (ctrl) { opzioni.signal = ctrl.signal; timer = setTimeout(() => ctrl.abort(), 8000); }
+    try {
+      const r = await fetch(CONTATORE_URL + (percorso ? "/" + percorso : "") + ".json" + (query ? "?" + query : ""), opzioni);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   let contatoreInizioCiclo = 0;
@@ -2329,7 +2389,7 @@
         document.getElementById("contatore-utenti").textContent = `(${n}-${g}-${tot})`;
       }
     } catch (e) {
-      document.getElementById("contatore-utenti").textContent = "";
+      // mantiene l'ultimo valore mostrato se il server non risponde temporaneamente
     } finally {
       contatoreInCorso = false;
     }
