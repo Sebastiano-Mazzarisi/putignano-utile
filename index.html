@@ -728,7 +728,7 @@
   <h1>Putignano Utile</h1>
   <div class="header-bar">
     <div class="riga-testata">
-      <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Utenti collegati adesso / dispositivi che hanno usato l'app"></span></div>
+      <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Collegati adesso - visitatori di oggi - dispositivi che hanno usato l'app"></span></div>
       <button type="button" id="btn-font" class="btn-tondo" title="Dimensione del testo: tocca per cambiarla" aria-label="Dimensione del testo">A*</button>
     </div>
     <div class="riga-testata">
@@ -1993,9 +1993,11 @@
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
 
-  // --- CONTATORE UTENTI "(n/tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
+  // --- CONTATORE UTENTI "(n-g-tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
+  // n = collegati adesso, g = dispositivi diversi entrati oggi, tot = dispositivi entrati almeno una volta.
   // Ogni dispositivo riceve un codice anonimo salvato nel browser.
-  // utenti/<codice> = primo accesso; totale = dispositivi registrati; online/<codice> = ultimo segnale.
+  // utenti/<codice> = primo accesso; totale = dispositivi registrati; online/<codice> = ultimo segnale;
+  // giorni/<AAAA-MM-GG>/<codice> = primo accesso di quel giorno (ora italiana).
   const CONTATORE_URL = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile";
   const CONTATORE_INTERVALLO = 10000;   // segnale ogni 10 secondi, solo con la pagina visibile
   const CONTATORE_ATTIVO_MS = 45000;    // "collegato adesso" = segnale negli ultimi 45 secondi (margine per i telefoni a risparmio energetico)
@@ -2015,13 +2017,19 @@
     } catch (e) { return null; }
   }
 
-  async function contatoreFb(percorso, metodo, dati) {
+  // data di oggi in ora italiana, nel formato AAAA-MM-GG
+  function contatoreOggi() {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { return isoLocale(new Date()); }
+  }
+
+  async function contatoreFb(percorso, metodo, dati, query) {
     const opzioni = { method: metodo || "GET", cache: "no-store" };
     if (dati !== undefined) opzioni.body = JSON.stringify(dati);
     // tempo massimo 8 secondi: una richiesta rimasta appesa non deve bloccare il contatore
     const ctrl = window.AbortController ? new AbortController() : null;
     if (ctrl) { opzioni.signal = ctrl.signal; setTimeout(() => ctrl.abort(), 8000); }
-    const r = await fetch(CONTATORE_URL + (percorso ? "/" + percorso : "") + ".json", opzioni);
+    const r = await fetch(CONTATORE_URL + (percorso ? "/" + percorso : "") + ".json" + (query ? "?" + query : ""), opzioni);
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }
@@ -2043,7 +2051,20 @@
         try { localStorage.setItem("putignano-utile-registrato", contatoreId); } catch (e) {}
       }
       const adesso = await contatoreFb("online/" + contatoreId, "PUT", { ".sv": "timestamp" });
-      const [online, totale] = await Promise.all([contatoreFb("online"), contatoreFb("totale")]);
+      // visitatore di oggi: registrato una sola volta al giorno per dispositivo
+      const oggi = contatoreOggi();
+      let giornoOk = true;
+      try {
+        if (localStorage.getItem("putignano-utile-giorno") !== oggi) {
+          const gia = await contatoreFb("giorni/" + oggi + "/" + contatoreId);
+          if (gia === null) await contatoreFb("giorni/" + oggi + "/" + contatoreId, "PUT", { ".sv": "timestamp" });
+          localStorage.setItem("putignano-utile-giorno", oggi);
+        }
+      } catch (e) { giornoOk = false; }
+      const [online, totale, giorno] = await Promise.all([
+        contatoreFb("online"), contatoreFb("totale"),
+        giornoOk ? contatoreFb("giorni/" + oggi, "GET", undefined, "shallow=true").catch(() => undefined) : Promise.resolve(undefined)
+      ]);
       let n = 0; const vecchi = {};
       for (const [codice, t] of Object.entries(online || {})) {
         if (typeof t !== "number") continue;
@@ -2052,7 +2073,13 @@
       }
       if (Object.keys(vecchi).length) contatoreFb("online", "PATCH", vecchi).catch(() => {});
       n = Math.max(n, 1);
-      document.getElementById("contatore-utenti").textContent = `(${n}/${Math.max(Number(totale) || 0, n)})`;
+      const tot = Math.max(Number(totale) || 0, n);
+      if (giorno === undefined) {
+        document.getElementById("contatore-utenti").textContent = `(${n}-${tot})`;   // giornaliero non disponibile
+      } else {
+        const g = Math.min(Math.max(Object.keys(giorno || {}).length, n), tot);
+        document.getElementById("contatore-utenti").textContent = `(${n}-${g}-${tot})`;
+      }
     } catch (e) {
       document.getElementById("contatore-utenti").textContent = "";
     } finally {
