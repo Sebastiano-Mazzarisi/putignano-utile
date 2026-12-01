@@ -760,12 +760,12 @@
     #sez-supermercati,
     #sez-joyfit { background: #f3fbf5; border: 1px solid #0f172a; }
     #sez-impostazioni { background: #ffffff; border: 1px solid #0f172a; }
-    .imp-guida { text-align: left; }
-    .imp-guida h3 { font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px; }
-    .imp-guida p { font-size: 0.98rem; color: var(--text); margin-bottom: 12px; }
-    .imp-voce { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-    .imp-voce strong { display: block; font-size: 1.02rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
-    .imp-voce span { display: block; font-size: 0.94rem; color: var(--text); line-height: 1.45; }
+    .imp-guida { text-align: left; max-width: 780px; margin: 0 auto; }
+    .imp-guida h3 { font-size: 1.3rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px; line-height: 1.3; }
+    .imp-guida p { font-size: 1.08rem; color: var(--text); margin-bottom: 14px; line-height: 1.55; }
+    .imp-voce { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid var(--primary-dark); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .imp-voce strong { display: block; font-size: 1.12rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; line-height: 1.35; }
+    .imp-voce span { display: block; font-size: 1.05rem; color: #0f172a; line-height: 1.55; }
     #sez-emergenze > summary { background: transparent; border-radius: var(--radius); }
 
     /* Videata di dettaglio della sezione aperta */
@@ -1010,19 +1010,23 @@
     <summary><span class="ico">⚙️</span><span class="sez-testo"><span class="sez-nome">Impostazioni</span></span></summary>
     <div class="sez-corpo">
       <div class="imp-guida">
-        <h3>Come salvare o memorizzare il link nella Home</h3>
-        <p>Puoi aggiungere l'indirizzo di <strong>Putignano Utile</strong> direttamente sulla schermata Home del telefono o del computer per aprirla con un solo tocco, come un'app, senza cercarla ogni volta nel browser.</p>
+        <h3>Come mettere l'app nella Home</h3>
+        <p>Per riaprirla subito senza cercarla ogni volta nel browser:</p>
         <div class="imp-voce">
-          <strong>📱 iPhone e iPad (Safari)</strong>
-          <span>Apri la pagina in <strong>Safari</strong>, tocca il pulsante <strong>Condividi</strong> (il quadrato con la freccia verso l'alto), scorri l'elenco fino a <strong>"Aggiungi alla schermata Home"</strong> e conferma toccando <strong>Aggiungi</strong> in alto a destra.</span>
+          <strong>Windows (Edge o Chrome)</strong>
+          <span>Apri il menu in alto a destra (tre puntini), scegli <strong>Installa</strong> o <strong>Crea scorciatoia</strong> e conferma.</span>
         </div>
         <div class="imp-voce">
-          <strong>🤖 Android (Chrome / Samsung Internet)</strong>
-          <span>In <strong>Chrome</strong> tocca il menu con i tre puntini <strong>⋮</strong> in alto a destra e seleziona <strong>"Aggiungi a schermata Home"</strong> oppure <strong>"Installa app"</strong>, quindi conferma. In <strong>Samsung Internet</strong> apri il menu <strong>≡</strong> → <strong>"Aggiungi pagina a"</strong> → <strong>"Schermata Home"</strong>.</span>
+          <strong>iPhone e iPad</strong>
+          <span>In Safari tocca <strong>Condividi</strong> (quadrato con freccia in su), poi <strong>Aggiungi alla schermata Home</strong> e infine <strong>Aggiungi</strong>.</span>
         </div>
         <div class="imp-voce">
-          <strong>💻 Computer Windows e Mac</strong>
-          <span>Su <strong>Windows</strong> (Edge o Chrome) apri il menu in alto a destra (<strong>…</strong> o <strong>⋮</strong>) → <strong>App</strong> (o <strong>Trasmetti, salva e condividi</strong>) → <strong>"Installa questo sito come app"</strong> (oppure <strong>"Crea scorciatoia"</strong>). Su <strong>Mac</strong> in Safari usa <strong>File</strong> → <strong>"Aggiungi al Dock"</strong>.</span>
+          <strong>Android</strong>
+          <span>Tocca il menu in alto a destra (tre puntini) e scegli <strong>Aggiungi a schermata Home</strong> oppure <strong>Installa app</strong>.</span>
+        </div>
+        <div class="imp-voce">
+          <strong>Mac</strong>
+          <span>In Safari clicca <strong>File</strong> → <strong>Aggiungi al Dock</strong>. In Chrome apri il menu in alto a destra e scegli <strong>Installa</strong>.</span>
         </div>
       </div>
     </div>
@@ -1069,10 +1073,6 @@
     <div id="disp-contenuto">Caricamento...</div>
   </div>
 </div>
-
-<footer>
-  Su iPhone: tocca Condividi → "Aggiungi alla schermata Home". Su Android: menu ⋮ → "Installa app".
-</footer>
 
 <script>
   // --- 0. DIMENSIONE DEL TESTO: un solo bottone che gira A+ → A* → A- → A* → A+ ... (ricordata nel browser) ---
