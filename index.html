@@ -1992,6 +1992,7 @@
     const nessuno = document.getElementById("cerca-nessuno");
     const sezioni = () => Array.from(document.querySelectorAll("main details.sez"));
     let statoPrima = null;      // riquadri aperti prima della ricerca
+    let scrollYPrima = 0;       // posizione di scorrimento prima della ricerca
     let inCorso = false, attesa = null, osserva = null;
     let trovati = [], indiceCorrente = -1;
 
@@ -2077,16 +2078,19 @@
       tutte.forEach(d => togliEvidenze(d));
       if (!q) {
         tutte.forEach(d => d.classList.remove("cerca-nascosto"));
+        const yRipristino = scrollYPrima;
         if (statoPrima) { tutte.forEach(d => { d.open = statoPrima.has(d.id); }); statoPrima = null; }
         nessuno.hidden = true;
         trovati = [];
         indiceCorrente = -1;
         aggiornaConteggio();
         aggiornaFrecce();
+        requestAnimationFrame(() => window.scrollTo({ top: yRipristino, behavior: "instant" }));
         if (osserva) osserva.takeRecords();   // le modifiche fatte dalla ricerca stessa non contano
         inCorso = false; return;
       }
       if (!statoPrima) {
+        scrollYPrima = window.scrollY || window.pageYOffset || 0;
         statoPrima = new Set(tutte.filter(d => d.open).map(d => d.id));
         window.scrollTo({ top: 0, behavior: "instant" });
       }
