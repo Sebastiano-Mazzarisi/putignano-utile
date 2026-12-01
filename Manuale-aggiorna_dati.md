@@ -86,3 +86,10 @@ Il gruppo **🚑 Ambulanze private** legge il file `ambulanze.json`, ricavato da
 - Nel titolo il numero tra parentesi, per esempio "Ambulanze private (21)", si calcola da solo contando le associazioni nel file.
 - Ogni associazione ha `zona`, `nome`, `indirizzo` (una riga per elemento), `telefoni` (uno o più) e `"principale": true` per i comuni principali, che appaiono per primi su fondo azzurrino.
 - Per aggiungere, togliere o correggere un'associazione basta modificare il file e lanciare Pubblica.bat.
+
+## Apertura supermercati (supermercati.json)
+Il gruppo **🛒 Apertura supermercati**, dopo Joy Fit, legge il file `supermercati.json`.
+- Da chiuso mostra quanti supermercati sono **aperti adesso**, con i primi nomi. Lo stato si ricalcola da solo ogni minuto.
+- Da aperto elenca i supermercati, prima quelli aperti, con l'orario di oggi, gli orari della settimana, il telefono e la mappa.
+- `orari` è un elenco di 7 giorni, **dalla domenica al sabato**. Ogni giorno è un elenco di fasce `"08:00-13:30"`; un elenco vuoto `[]` vuol dire chiuso; `"orari": null` vuol dire orari non conosciuti.
+- Per correggere un orario o aggiungere un supermercato basta modificare il file e lanciare Pubblica.bat.

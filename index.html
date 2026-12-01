@@ -579,6 +579,25 @@
     .mt-box .meteo-day { background: #ffffff; }
 
     /* Palestra Joy Fit */
+    /* Supermercati */
+    #sez-supermercati { background: #f7f8fc; border-color: #d6dcef; }
+    .sm-voce { display: block; background: #ffffff; border: 1px solid #dde3f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .sm-voce.chiuso { background: #f1f1f1; color: #6b7280; }
+    .sm-testo { min-width: 0; }
+    .sm-riga { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sm-nome { font-size: 1.06rem; font-weight: 900; }
+    .sm-ind { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .sm-oggi { font-size: 0.95rem; font-weight: 800; margin-top: 3px; }
+    .sm-stato { font-size: 0.72rem; font-weight: 900; color: #ffffff; padding: 4px 8px; border-radius: 999px; white-space: nowrap; background: #16a34a; }
+    .sm-voce.chiuso .sm-stato { background: #9ca3af; }
+    .sm-voce.ignoto .sm-stato { background: #cbd5e1; color: #334155; }
+    .sm-settimana { margin-top: 6px; font-size: 0.82rem; }
+    .sm-settimana summary { cursor: pointer; font-weight: 800; color: var(--primary-dark); }
+    .sm-settimana table { border-collapse: collapse; margin-top: 4px; }
+    .sm-settimana td { padding: 2px 10px 2px 0; }
+    .sm-settimana tr.oggi td { font-weight: 900; }
+    .sm-azioni { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .sm-azioni a { font-size: 0.85rem; font-weight: 800; text-decoration: none; color: var(--primary-dark); border: 2px solid var(--primary-dark); border-radius: 10px; padding: 4px 9px; }
     /* Ambulanze private */
     #sez-ambulanze { background: #f2faf9; border-color: #c6e6e1; }
     .amb-nota { background: #e6f4f1; color: #134e4a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
@@ -829,6 +848,14 @@
     <summary><span class="ico">🏋️</span><span class="sez-testo"><span class="sez-nome">Palestra Joy Fit</span><span class="sez-prev" id="prev-joyfit">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
     <div class="sez-corpo">
       <div id="joyfit-content">Caricamento orari...</div>
+    </div>
+  </details>
+
+  <!-- APERTURA SUPERMERCATI (dati da supermercati.json) -->
+  <details class="card full-width sez" id="sez-supermercati">
+    <summary><span class="ico">🛒</span><span class="sez-testo"><span class="sez-nome">Apertura supermercati</span><span class="sez-prev" id="prev-supermercati">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+    <div class="sez-corpo">
+      <div id="supermercati-content">Caricamento...</div>
     </div>
   </details>
 
@@ -1457,6 +1484,79 @@
     } catch (err) {
       anteprima("ambulanze", "Elenco non disponibile");
       box.innerHTML = "<p class='note'>Impossibile leggere l'elenco delle ambulanze.</p>";
+    }
+  }
+
+  // --- Apertura supermercati: orari dal file supermercati.json, "aperto adesso" calcolato in tempo reale ---
+  const SM_GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+  let datiSupermercati = null;
+  function minuti(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+  function statoSupermercato(sm, ora) {
+    if (!sm.orari) return { stato: "ignoto" };
+    const g = ora.getDay(), adesso = ora.getHours() * 60 + ora.getMinutes();
+    const fasce = sm.orari[g] || [];
+    for (const f of fasce) {
+      const [a, b] = f.split("-");
+      if (adesso >= minuti(a) && adesso < minuti(b)) return { stato: "aperto", fino: b };
+    }
+    // prossima apertura (oggi o nei giorni seguenti)
+    for (let k = 0; k < 7; k++) {
+      const gg = (g + k) % 7;
+      for (const f of (sm.orari[gg] || [])) {
+        const a = f.split("-")[0];
+        if (k > 0 || minuti(a) > adesso) return { stato: "chiuso", riapre: (k === 0 ? "oggi" : k === 1 ? "domani" : SM_GIORNI[gg].toLowerCase()) + " alle " + a };
+      }
+    }
+    return { stato: "chiuso" };
+  }
+  function renderSupermercati() {
+    const box = document.getElementById("supermercati-content");
+    if (!datiSupermercati) return;
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const ora = new Date(), g = ora.getDay();
+    const lista = (datiSupermercati.supermercati || []).map(sm => ({ sm, st: statoSupermercato(sm, ora) }));
+    const peso = { aperto: 0, chiuso: 1, ignoto: 2 };
+    lista.sort((x, y) => peso[x.st.stato] - peso[y.st.stato]);
+    // si ridisegna solo se qualcosa è cambiato (così non si chiudono gli orari aperti dall'utente)
+    const firma = g + "|" + lista.map(x => x.sm.nome + x.sm.indirizzo + x.st.stato + (x.st.fino || "") + (x.st.riapre || "")).join("|");
+    if (firma === renderSupermercati.firma) return;
+    renderSupermercati.firma = firma;
+    const noti = lista.filter(x => x.st.stato !== "ignoto").length;
+    const aperti = lista.filter(x => x.st.stato === "aperto");
+    anteprima("supermercati", aperti.length
+      ? `Aperti adesso: ${aperti.length} su ${noti} · ${aperti.slice(0, 3).map(x => x.sm.nome).join(", ")}${aperti.length > 3 ? "…" : ""}`
+      : `Adesso tutti chiusi · ${noti} supermercati con orari`);
+    const fasceTesto = (f) => f === null || f === undefined ? "orari non disponibili" : f.length ? f.join(" e ") : "chiuso";
+    box.innerHTML = lista.map(({ sm, st }) => {
+      const oggi = sm.orari ? fasceTesto(sm.orari[g]) : "orari non disponibili";
+      const badge = st.stato === "aperto" ? `Aperto fino alle ${st.fino}` : st.stato === "chiuso" ? "Chiuso" : "Orari n.d.";
+      const riapre = st.stato === "chiuso" && st.riapre ? ` · riapre ${st.riapre}` : "";
+      const settimana = sm.orari ? `<details class="sm-settimana"><summary>Orari della settimana</summary><table>` +
+        [1, 2, 3, 4, 5, 6, 0].map(d => `<tr class="${d === g ? "oggi" : ""}"><td>${SM_GIORNI[d]}</td><td>${e(fasceTesto(sm.orari[d]))}</td></tr>`).join("") +
+        `</table></details>` : "";
+      const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sm.nome + ", " + sm.indirizzo + ", Putignano")}`;
+      return `<div class="sm-voce ${st.stato === "aperto" ? "" : st.stato}">
+        <div class="sm-testo">
+          <div class="sm-riga"><span class="sm-nome">${e(sm.nome)}</span><span class="sm-stato">${badge}</span></div>
+          <div class="sm-ind">${e(sm.indirizzo)}</div>
+          <div class="sm-oggi">Oggi: ${e(oggi)}${e(riapre)}</div>
+          ${settimana}
+          <div class="sm-azioni">${sm.telefono ? `<a href="tel:${sm.telefono.replace(/[^0-9+]/g, "")}">📞 ${e(sm.telefono)}</a>` : ""}<a href="${mappa}" target="_blank" rel="noopener">📍 Mappa</a></div>
+        </div>
+      </div>`;
+    }).join("") + `<p class="note" style="margin:6px 0 0">${e(datiSupermercati.nota || "")}</p>
+      <div class="ft-fonti">Fonte: ${e(datiSupermercati.fonte || "")} · aggiornato al ${e(datiSupermercati.aggiornato || "—")}</div>`;
+  }
+  async function caricaSupermercati() {
+    try {
+      const res = await fetch("supermercati.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      datiSupermercati = await res.json();
+      renderSupermercati();
+      setInterval(renderSupermercati, 60000);   // "aperto/chiuso" si aggiorna ogni minuto
+    } catch (err) {
+      anteprima("supermercati", "Orari non disponibili");
+      document.getElementById("supermercati-content").innerHTML = "<p class='note'>Impossibile leggere gli orari dei supermercati.</p>";
     }
   }
 
@@ -2264,6 +2364,7 @@
   caricaDatiJson();
   caricaCarnevale();
   caricaAmbulanze();
+  caricaSupermercati();
 </script>
 
 </body>
