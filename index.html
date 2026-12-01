@@ -130,6 +130,17 @@
     .cond-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 2000; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box; }
     .cond-overlay.nascosto { display: none !important; }
     .share-panel { background: #ffffff; color: #0f172a; border-radius: 14px; width: 100%; max-width: 480px; padding: 16px; box-sizing: border-box; position: relative; max-height: 90vh; overflow: auto; font-size: 0.95rem; box-shadow: 0 6px 24px rgba(0,0,0,0.2); }
+    .disp-panel { max-width: 640px; align-self: center; }
+    .disp-riepilogo { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
+    .disp-riepilogo span { background: #e6eef8; color: var(--primary-dark); font-weight: 800; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; }
+    .disp-tabella { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .disp-tabella th { position: sticky; top: 0; background: var(--primary-dark); color: #ffffff; text-align: left; padding: 7px 8px; font-weight: 800; }
+    .disp-tabella td { padding: 6px 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    .disp-tabella tr:nth-child(even) td { background: #f8fafc; }
+    .disp-tabella tr.mio td { background: #fffbea; font-weight: 800; }
+    .disp-tabella td.cod { font-family: Consolas, monospace; font-size: 0.82rem; }
+    #last-update.cliccabile { cursor: pointer; }
+    #last-update.cliccabile:hover { background: rgba(255,255,255,0.32); }
     .share-panel h3 { margin: 0 0 12px; font-size: 1.05rem; text-align: center; }
     .share-close { position: absolute; top: 4px; right: 8px; border: none; background: none; font-size: 28px; line-height: 1; padding: 6px; cursor: pointer; color: #6b6b70; }
     .share-action { display: block; width: 100%; padding: 12px; margin-bottom: 8px; border: none; border-radius: 10px; background: var(--primary-dark); color: #ffffff; font-size: 1rem; font-weight: 700; cursor: pointer; }
@@ -877,6 +888,14 @@
     <div class="share-msg" id="share-msg" aria-live="polite"></div>
     <div class="share-help" id="share-help"></div>
     <details class="share-all"><summary>Istruzioni per tutti i dispositivi</summary><div id="share-all"></div></details>
+  </div>
+</div>
+
+<div class="cond-overlay nascosto" id="disp-overlay">
+  <div class="share-panel disp-panel" role="dialog" aria-modal="true" aria-labelledby="disp-titolo">
+    <button type="button" class="share-close" id="disp-chiudi" aria-label="Chiudi">&times;</button>
+    <h3 id="disp-titolo">Dispositivi che hanno usato l'app</h3>
+    <div id="disp-contenuto">Caricamento...</div>
   </div>
 </div>
 
@@ -2017,6 +2036,15 @@
     } catch (e) { return null; }
   }
 
+  function tipoDispositivo() {
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iOS";
+    if (/Android/i.test(ua)) return "Android";
+    if (/Windows/i.test(ua)) return "Windows";
+    if (/Macintosh|Mac OS X/.test(ua)) return "Mac";
+    return "Altro";
+  }
+
   // data di oggi in ora italiana, nel formato AAAA-MM-GG
   function contatoreOggi() {
     try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -2051,6 +2079,14 @@
         try { localStorage.setItem("putignano-utile-registrato", contatoreId); } catch (e) {}
       }
       const adesso = await contatoreFb("online/" + contatoreId, "PUT", { ".sv": "timestamp" });
+      // tipo di dispositivo (iOS, Android, Windows, Mac, Altro): scritto una volta, o quando cambia
+      try {
+        const tipo = tipoDispositivo();
+        if (localStorage.getItem("putignano-utile-disp") !== tipo) {
+          await contatoreFb("dispositivi/" + contatoreId, "PUT", tipo);
+          localStorage.setItem("putignano-utile-disp", tipo);
+        }
+      } catch (e) {}
       // visitatore di oggi: registrato una sola volta al giorno per dispositivo
       const oggi = contatoreOggi();
       let giornoOk = true;
@@ -2103,6 +2139,57 @@
     window.addEventListener("online", () => contatoreCiclo());
   }
   contatoreAvvia();
+
+  // --- SOLO SUL PC DI NINO: tocco su data/contatori = tabella dei dispositivi ---
+  // Il PC viene riconosciuto da un segno salvato nel browser ("putignano-utile-gestore").
+  // Per attivarlo su un altro browser basta aprire una volta l'app con ?gestore=nino in fondo all'indirizzo.
+  (function () {
+    try {
+      const par = new URLSearchParams(location.search);
+      if (par.get("gestore") === "nino") {
+        localStorage.setItem("putignano-utile-gestore", "si");
+        par.delete("gestore");
+        history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + location.hash);
+      }
+      if (localStorage.getItem("putignano-utile-gestore") !== "si") return;
+    } catch (e) { return; }
+    const zona = document.getElementById("last-update");
+    zona.classList.add("cliccabile");
+    zona.title = "Tocca per vedere i dispositivi";
+    const ov = document.getElementById("disp-overlay");
+    const box = document.getElementById("disp-contenuto");
+    const fmt = (t, op) => new Intl.DateTimeFormat("it-IT", Object.assign({ timeZone: "Europe/Rome" }, op)).format(new Date(t));
+    async function apri() {
+      ov.classList.remove("nascosto");
+      box.textContent = "Caricamento...";
+      try {
+        const [utenti, disp] = await Promise.all([contatoreFb("utenti"), contatoreFb("dispositivi")]);
+        const righe = Object.entries(utenti || {}).filter(([, t]) => typeof t === "number")
+          .map(([id, t]) => ({ id, t, d: (disp || {})[id] || "—" }))
+          .sort((a, b) => b.t - a.t);
+        const conta = {};
+        righe.forEach(r => { conta[r.d] = (conta[r.d] || 0) + 1; });
+        const ordine = ["iOS", "Android", "Windows", "Mac", "Altro", "—"];
+        const riepilogo = ordine.filter(k => conta[k]).map(k => `<span>${k === "—" ? "Non ancora noto" : k}: ${conta[k]}</span>`).join("");
+        box.innerHTML = `<div class="disp-riepilogo"><span>Totale: ${righe.length}</span>${riepilogo}</div>
+          <div style="overflow:auto; max-height:65vh">
+          <table class="disp-tabella"><thead><tr><th>Codice</th><th>Data</th><th>Ora</th><th>Dispositivo</th></tr></thead><tbody>` +
+          righe.map(r => `<tr class="${r.id === contatoreId ? "mio" : ""}" title="${r.id}${r.id === contatoreId ? " (questo PC)" : ""}">
+            <td class="cod">${r.id.slice(0, 8)}</td>
+            <td>${fmt(r.t, { day: "2-digit", month: "2-digit", year: "numeric" })}</td>
+            <td>${fmt(r.t, { hour: "2-digit", minute: "2-digit" })}</td>
+            <td>${r.d}</td></tr>`).join("") +
+          `</tbody></table></div>
+          <p class="note" style="margin:8px 0 0">Data e ora del primo accesso, dal più recente. "—" = dispositivo non ancora tornato dopo questo aggiornamento. In giallo questo PC.</p>`;
+      } catch (e) {
+        box.textContent = "Dati non disponibili al momento.";
+      }
+    }
+    zona.addEventListener("click", apri);
+    document.getElementById("disp-chiudi").addEventListener("click", () => ov.classList.add("nascosto"));
+    ov.addEventListener("click", e => { if (e.target === ov) ov.classList.add("nascosto"); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") ov.classList.add("nascosto"); });
+  })();
 
   // L'app rimasta aperta in background a lungo (es. salvata sulla schermata Home) si ricarica da sola
   // quando torna in primo piano, così ha sempre dati e versione più recenti
