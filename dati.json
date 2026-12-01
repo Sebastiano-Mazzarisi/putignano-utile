@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "01/12/2026 07:06",
-  "carburanti_aggiornati": "30/11/2026 21:29",
-  "notizie_aggiornate": "01/12/2026 07:06",
+  "ultimo_aggiornamento": "01/12/2026 08:20",
+  "carburanti_aggiornati": "01/12/2026 08:20",
+  "notizie_aggiornate": "01/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "01/12/2026 07:06",
+  "farmacie_aggiornate": "01/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-01": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "01/12/2026 07:06",
+  "joyfit_aggiornata": "01/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,11 +1459,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore carburanti MIMIT: <urlopen error timed out> (mantenuti i dati precedenti)",
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261130_1409",
     "giorni": {
