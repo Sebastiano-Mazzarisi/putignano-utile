@@ -711,8 +711,120 @@
     .week .d { font-weight: 800; color: var(--muted); }
     .week .oggi { color: var(--primary-dark); font-weight: 900; }
 
-    /* Elenco a voci apribili */
-    details.sez { padding: 0; min-width: 0; overflow: hidden; }
+    /* Elenco a voci a coppie (2 colonne) con solo icona e nome sintetico */
+    .sez-griglia {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    details.sez {
+      padding: 0;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 98px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    details.sez:active { transform: scale(0.98); }
+    details.sez.cerca-nascosto { display: none; }
+    details.sez > summary {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 10px;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    details.sez > summary::-webkit-details-marker { display: none; }
+    details.sez .ico { font-size: 1.9rem; line-height: 1; }
+    details.sez .sez-testo { flex: initial; min-width: 0; }
+    details.sez .sez-nome { display: block; font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    details.sez .sez-prev,
+    details.sez .freccia,
+    details.sez > .sez-corpo { display: none !important; }
+    details.sez { background: #f3fbf5; border: 1px solid #0f172a; }
+    #sez-emergenze,
+    #sez-farmacia,
+    #sez-ambulanze { background: var(--danger-soft); border: 2px solid #fca5a5; }
+    #sez-carnevale,
+    #sez-supermercati { background: #f3fbf5; border: 1px solid #0f172a; }
+    #sez-emergenze > summary { background: transparent; border-radius: var(--radius); }
+
+    /* Videata di dettaglio della sezione aperta */
+    #vista-sezione {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    #vista-sezione.nascosto { display: none !important; }
+    .vs-barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    .vs-btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-weight: 900;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      min-height: 38px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .vs-btn:active:not(:disabled) { transform: scale(0.96); }
+    .vs-btn:disabled { opacity: 0.4; cursor: default; }
+    .vs-titolo {
+      flex: 1;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vs-nav { display: flex; align-items: center; gap: 6px; }
+    .vs-corpo {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .vs-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
 
     /* Cerca */
     body.cerca-attiva > header,
@@ -760,26 +872,7 @@
     mark.evid { background: #fde047; color: inherit; border-radius: 3px; padding: 0 1px; }
     mark.evid.corrente { background: #f97316; color: #ffffff; outline: 2px solid #c2410c; }
     details.sez.cerca-nascosto { display: none; }
-    details.sez > summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 18px;
-      cursor: pointer;
-      min-height: 72px;
-    }
-    details.sez > summary::-webkit-details-marker { display: none; }
-    details.sez .ico { font-size: 1.7rem; line-height: 1; }
-    details.sez .sez-testo { flex: 1; min-width: 0; }
-    details.sez .sez-nome { display: block; font-size: 1.15rem; font-weight: 800; color: var(--text); }
-    details.sez .sez-prev { display: block; font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    details.sez .freccia { font-size: 2rem; font-weight: 700; color: var(--primary-dark); transition: transform 0.2s; }
-    details.sez[open] .freccia { transform: rotate(90deg); }
-    details.sez[open] > summary { border-bottom: 2px solid var(--border); }
-    details.sez .sez-corpo { padding: 12px 10px 14px; }
-    #sez-emergenze > summary { background: var(--danger-soft); border-radius: var(--radius); }
-    #sez-emergenze[open] > summary { border-radius: var(--radius) var(--radius) 0 0; }
+
 
     .note {
       font-size: 0.86rem;
@@ -834,9 +927,10 @@
   </div>
   <div id="cerca-nessuno" class="cerca-nessuno" hidden>Nessun riquadro contiene questa parola.</div>
 
+  <div class="sez-griglia" id="sez-griglia">
   <!-- EMERGENZE -->
-  <details class="card full-width sez" id="sez-emergenze">
-    <summary><span class="ico">🚨</span><span class="sez-testo"><span class="sez-nome">Emergenze</span><span class="sez-prev" id="prev-emergenze">112 · 118 · 115 · Polizia Locale · Ospedale</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <details class="card sez" id="sez-emergenze">
+    <summary><span class="ico">🚨</span><span class="sez-testo"><span class="sez-nome">Emergenze</span></span></summary>
     <div class="sez-corpo">
     <div class="btn-grid">
       <a class="call-btn btn-danger" href="tel:112">Numero Unico<span class="num">112</span></a>
@@ -849,57 +943,57 @@
   </div>
   </details>
 
-  <!-- FARMACIA DI TURNO -->
-  <details class="card full-width sez" id="sez-farmacia">
-    <summary><span class="ico">💊</span><span class="sez-testo"><span class="sez-nome">Farmacia di turno</span><span class="sez-prev" id="prev-farmacia">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- FARMACIE -->
+  <details class="card sez" id="sez-farmacia">
+    <summary><span class="ico">💊</span><span class="sez-testo"><span class="sez-nome">Farmacie</span></span></summary>
     <div class="sez-corpo">
     <div id="farm-content">Caricamento turni...</div>
   </div>
   </details>
 
-  <!-- AMBULANZE PRIVATE (dati da ambulanze.json) -->
-  <details class="card full-width sez" id="sez-ambulanze">
-    <summary><span class="ico">🚑</span><span class="sez-testo"><span class="sez-nome" id="nome-ambulanze">Ambulanze private</span><span class="sez-prev" id="prev-ambulanze">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- AMBULANZE -->
+  <details class="card sez" id="sez-ambulanze">
+    <summary><span class="ico">🚑</span><span class="sez-testo"><span class="sez-nome" id="nome-ambulanze">Ambulanze</span></span></summary>
     <div class="sez-corpo">
       <div id="ambulanze-content">Caricamento...</div>
     </div>
   </details>
 
-  <!-- METEO LIVE -->
-  <details class="card full-width sez" id="sez-meteo">
-    <summary><span class="ico">🌤️</span><span class="sez-testo"><span class="sez-nome">Meteo</span><span class="sez-prev" id="prev-meteo">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- METEO -->
+  <details class="card sez" id="sez-meteo">
+    <summary><span class="ico">🌤️</span><span class="sez-testo"><span class="sez-nome">Meteo</span></span></summary>
     <div class="sez-corpo">
     <div id="meteo-content">Caricamento meteo...</div>
   </div>
   </details>
 
-  <!-- CARNEVALE (eventi da eventi-carnevale.json) -->
-  <details class="card full-width sez" id="sez-carnevale">
-    <summary><span class="ico">🎭</span><span class="sez-testo"><span class="sez-nome" id="nome-carnevale">Carnevale di Putignano</span><span class="sez-prev" id="prev-carnevale">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- CARNEVALE -->
+  <details class="card sez" id="sez-carnevale">
+    <summary><span class="ico">🎭</span><span class="sez-testo"><span class="sez-nome" id="nome-carnevale">Carnevale</span></span></summary>
     <div class="sez-corpo">
       <div id="carnevale-content">Caricamento eventi...</div>
     </div>
   </details>
 
-  <!-- PALESTRA JOY FIT -->
-  <details class="card full-width sez" id="sez-joyfit">
-    <summary><span class="ico">🏋️</span><span class="sez-testo"><span class="sez-nome">Palestra Joy Fit</span><span class="sez-prev" id="prev-joyfit">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- PALESTRA -->
+  <details class="card sez" id="sez-joyfit">
+    <summary><span class="ico">🏋️</span><span class="sez-testo"><span class="sez-nome">Palestra</span></span></summary>
     <div class="sez-corpo">
       <div id="joyfit-content">Caricamento orari...</div>
     </div>
   </details>
 
-  <!-- APERTURA SUPERMERCATI (dati da supermercati.json) -->
-  <details class="card full-width sez" id="sez-supermercati">
-    <summary><span class="ico">🛒</span><span class="sez-testo"><span class="sez-nome">Apertura supermercati</span><span class="sez-prev" id="prev-supermercati">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- SUPERMERCATI -->
+  <details class="card sez" id="sez-supermercati">
+    <summary><span class="ico">🛒</span><span class="sez-testo"><span class="sez-nome">Supermercati</span></span></summary>
     <div class="sez-corpo">
       <div id="supermercati-content">Caricamento...</div>
     </div>
   </details>
 
   <!-- CARBURANTI -->
-  <details class="card full-width sez" id="sez-carburanti">
-    <summary><span class="ico">⛽</span><span class="sez-testo"><span class="sez-nome">Carburanti meno cari</span><span class="sez-prev" id="prev-carburanti">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <details class="card sez" id="sez-carburanti">
+    <summary><span class="ico">⛽</span><span class="sez-testo"><span class="sez-nome">Carburanti</span></span></summary>
     <div class="sez-corpo">
     <div class="filter-bar" id="fuel-filters">
       <button type="button" class="filter-btn active" data-fuel="Benzina">Benzina</button>
@@ -911,9 +1005,9 @@
   </div>
   </details>
 
-  <!-- SERVIZI E LINK RAPIDI -->
-  <details class="card full-width sez" id="sez-servizi">
-    <summary><span class="ico">🔗</span><span class="sez-testo"><span class="sez-nome">Servizi utili</span><span class="sez-prev" id="prev-servizi">Comune, guasti acqua e luce, treni, allerte</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- SERVIZI -->
+  <details class="card sez" id="sez-servizi">
+    <summary><span class="ico">🔗</span><span class="sez-testo"><span class="sez-nome">Servizi</span></span></summary>
     <div class="sez-corpo">
     <div class="link-list">
       <div class="servizio">
@@ -940,21 +1034,34 @@
   </div>
   </details>
 
-  <!-- RACCOLTA DIFFERENZIATA -->
-  <details class="card full-width sez" id="sez-rifiuti">
-    <summary><span class="ico">♻️</span><span class="sez-testo"><span class="sez-nome">Cosa butto stasera?</span><span class="sez-prev" id="prev-rifiuti"></span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- CHE BUTTO? -->
+  <details class="card sez" id="sez-rifiuti">
+    <summary><span class="ico">♻️</span><span class="sez-testo"><span class="sez-nome">Che butto?</span></span></summary>
     <div class="sez-corpo">
     <div id="diff-content"></div>
   </div>
   </details>
 
-  <!-- NOTIZIE (in fondo) -->
-  <details class="card full-width sez" id="sez-notizie">
-    <summary><span class="ico">📰</span><span class="sez-testo"><span class="sez-nome">Ultime notizie</span><span class="sez-prev" id="prev-notizie">Caricamento...</span></span><span class="freccia" aria-hidden="true">›</span></summary>
+  <!-- NOTIZIE -->
+  <details class="card sez" id="sez-notizie">
+    <summary><span class="ico">📰</span><span class="sez-testo"><span class="sez-nome">Notizie</span></span></summary>
     <div class="sez-corpo">
     <div class="news-list" id="news-list">Caricamento notizie...</div>
   </div>
   </details>
+  </div>
+
+<div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
+  <div class="vs-barra">
+    <button type="button" class="vs-btn" id="vs-home" title="Torna alla prima videata">🏠 Home</button>
+    <span class="vs-titolo" id="vs-titolo"></span>
+    <div class="vs-nav">
+      <button type="button" class="vs-btn" id="vs-prec" aria-label="Sezione precedente" title="Sezione precedente">‹</button>
+      <button type="button" class="vs-btn" id="vs-succ" aria-label="Sezione successiva" title="Sezione successiva">›</button>
+    </div>
+  </div>
+  <div class="vs-corpo" id="vs-corpo"></div>
+</div>
 
 </main>
 
@@ -1500,7 +1607,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const am = await res.json();
       const lista = am.associazioni || [];
-      document.getElementById("nome-ambulanze").textContent = `${am.titolo || "Ambulanze private"} (${lista.length})`;
+      document.getElementById("nome-ambulanze").textContent = "Ambulanze";
       const put = lista.find(a => /putignano/i.test(a.zona));
       anteprima("ambulanze", put ? `${put.nome} ${put.telefoni[0]} · e altre ${lista.length - 1} nei dintorni` : `${lista.length} associazioni nei dintorni`);
       const voce = (a) => {
@@ -1624,7 +1731,7 @@
       const eventi = (cv.eventi || []).slice().sort((a, b) => a.data.localeCompare(b.data));
       const oggiIso = isoLocale(new Date());
       const idxProssimo = eventi.findIndex(e => e.data >= oggiIso);
-      if (cv.titolo) document.getElementById("nome-carnevale").textContent = cv.titolo;
+      document.getElementById("nome-carnevale").textContent = "Carnevale";
 
       const giorniA = (iso) => {
         const [y, m, d] = iso.split("-").map(Number);
@@ -2525,6 +2632,103 @@
   }
   document.addEventListener("visibilitychange", ricaricaSeVecchia);
   window.addEventListener("pageshow", (e) => { if (e.persisted) ricaricaSeVecchia(); });
+
+  // --- Videata singola sezione (Home + ‹ / › + swipe orizzontale) ---
+  (function () {
+    const ov = document.getElementById("vista-sezione");
+    const titoloEl = document.getElementById("vs-titolo");
+    const corpoEl = document.getElementById("vs-corpo");
+    const btnHome = document.getElementById("vs-home");
+    const btnPrec = document.getElementById("vs-prec");
+    const btnSucc = document.getElementById("vs-succ");
+    const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto)"));
+    let sezAttiva = null, spostatoCorpo = null, parentOriginale = null;
+
+    function apriSezione(det) {
+      if (!det) return;
+      if (spostatoCorpo && parentOriginale) {
+        parentOriginale.appendChild(spostatoCorpo);
+        spostatoCorpo = null;
+        parentOriginale = null;
+      }
+      sezAttiva = det;
+      const ico = (det.querySelector(".ico") || {}).textContent || "";
+      const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
+      titoloEl.textContent = (ico ? ico + " " : "") + nome;
+      const corpo = det.querySelector(".sez-corpo");
+      corpoEl.innerHTML = "";
+      if (corpo) {
+        const box = document.createElement("div");
+        box.className = "vs-card";
+        parentOriginale = det;
+        spostatoCorpo = corpo;
+        box.appendChild(corpo);
+        corpoEl.appendChild(box);
+      }
+      const lista = sezioni();
+      const idx = lista.indexOf(det);
+      btnPrec.disabled = idx <= 0;
+      btnSucc.disabled = idx < 0 || idx >= lista.length - 1;
+      ov.classList.remove("nascosto");
+      corpoEl.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    }
+
+    function chiudiSezione() {
+      if (ov.classList.contains("nascosto")) return;
+      if (spostatoCorpo && parentOriginale) {
+        parentOriginale.appendChild(spostatoCorpo);
+        spostatoCorpo = null;
+        parentOriginale = null;
+      }
+      if (sezAttiva) sezAttiva.open = false;
+      sezAttiva = null;
+      ov.classList.add("nascosto");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll("main details.sez > summary").forEach(sum => {
+      sum.addEventListener("click", (e) => {
+        e.preventDefault();
+        const det = sum.parentElement;
+        apriSezione(det);
+      });
+    });
+
+    btnHome.addEventListener("click", chiudiSezione);
+    btnPrec.addEventListener("click", () => {
+      const lista = sezioni();
+      const idx = lista.indexOf(sezAttiva);
+      if (idx > 0) apriSezione(lista[idx - 1]);
+    });
+    btnSucc.addEventListener("click", () => {
+      const lista = sezioni();
+      const idx = lista.indexOf(sezAttiva);
+      if (idx >= 0 && idx < lista.length - 1) apriSezione(lista[idx + 1]);
+    });
+
+    let startX = 0, startY = 0;
+    ov.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    ov.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        const lista = sezioni();
+        const idx = lista.indexOf(sezAttiva);
+        if (dx < 0 && idx >= 0 && idx < lista.length - 1) apriSezione(lista[idx + 1]);
+        else if (dx > 0 && idx > 0) apriSezione(lista[idx - 1]);
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !ov.classList.contains("nascosto")) chiudiSezione();
+    });
+  })();
 
   renderDifferenziata();
   caricaMeteo();
