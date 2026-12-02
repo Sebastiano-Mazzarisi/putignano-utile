@@ -2546,10 +2546,25 @@
     }, { passive: true });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !ov.classList.contains("nascosto")) chiudiSezione();
-    });
-  })();
+          const tag = document.activeElement && document.activeElement.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable)) return;
+          if (document.getElementById("vista-pdf") || !document.getElementById("qr-overlay").classList.contains("nascosto") || !document.getElementById("share-overlay").classList.contains("nascosto") || !document.getElementById("disp-overlay").classList.contains("nascosto")) return;
 
+          if (!ov.classList.contains("nascosto")) {
+            if (e.key === "Escape") { chiudiSezione(); return; }
+            if (e.key === "ArrowLeft" && !btnPrec.disabled) { e.preventDefault(); btnPrec.click(); }
+            else if (e.key === "ArrowRight" && !btnSucc.disabled) { e.preventDefault(); btnSucc.click(); }
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            const voci = Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto) > summary"));
+            if (!voci.length) return;
+            e.preventDefault();
+            const i = voci.indexOf(document.activeElement);
+            const dir = e.key === "ArrowRight" ? 1 : -1;
+            const prossimo = i < 0 ? (dir === 1 ? 0 : voci.length - 1) : (i + dir + voci.length) % voci.length;
+            voci[prossimo].focus();
+          }
+        });
+      })();
   renderDifferenziata();
   caricaMeteo();
   caricaDatiJson();
