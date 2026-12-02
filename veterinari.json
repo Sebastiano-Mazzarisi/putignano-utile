@@ -1,0 +1,33 @@
+{
+  "aggiornato": "02/12/2026",
+  "veterinari": [
+    {
+      "citta": "Putignano",
+      "nome": "Centro Veterinario 2000 della dott.ssa Valeria Bove",
+      "indirizzo": "Via Richard Wagner, 2",
+      "cap": "70017 Putignano (BA)",
+      "telefono": "328 137 2129"
+    },
+    {
+      "citta": "Putignano",
+      "nome": "Ambulatorio Veterinario San Francesco Dr Angelo Carucci",
+      "indirizzo": "Via Valentino Dalessandro, 22",
+      "cap": "70017 Putignano (BA)",
+      "telefono": "333 978 5032"
+    },
+    {
+      "citta": "Putignano",
+      "nome": "Ambulatorio medico veterinario dott. Giacomo Ciro Mastrangelo",
+      "indirizzo": "Via Giambattista Carafa Balì, 30",
+      "cap": "70017 Putignano (BA)",
+      "telefono": "360 511 916"
+    },
+    {
+      "citta": "Putignano",
+      "nome": "Mongelli Dr. Francesca Nichess",
+      "indirizzo": "Viale della Repubblica, 15/A",
+      "cap": "70017 Putignano (BA)",
+      "telefono": "080 493 1811"
+    }
+  ]
+}

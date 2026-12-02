@@ -611,6 +611,17 @@
     .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
     .amb-azioni a.mappa { background: #ffffff; color: #0f766e; border: 2px solid #0f766e; padding: 6px 10px; }
 
+    /* Veterinari */
+    #sez-veterinari { background: #f8f5ff; border-color: #ddd1f5; }
+    .vet-nota { background: #eee8fb; color: #4c3276; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .vet-voce { background: #ffffff; border: 1px solid #dfd6ee; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
+    .vet-citta { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; color: #72519d; text-transform: uppercase; }
+    .vet-nome { font-size: 1.05rem; font-weight: 900; margin-top: 2px; line-height: 1.2; }
+    .vet-ind { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .vet-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .vet-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #72519d; color: #ffffff; }
+    .vet-azioni a.mappa { background: #ffffff; color: #72519d; border: 2px solid #72519d; padding: 6px 10px; }
+
     /* Carnevale */
     #sez-carnevale { background: #fdf4ff; border-color: #f0c6f7; }
     .cv-box { background: #faeafd; border-radius: 16px; padding: 16px 12px; }
@@ -911,6 +922,14 @@
     <summary><span class="ico">🚑</span><span class="sez-testo"><span class="sez-nome" id="nome-ambulanze">Ambulanze</span></span></summary>
     <div class="sez-corpo">
       <div id="ambulanze-content">Caricamento...</div>
+    </div>
+  </details>
+
+  <!-- VETERINARI -->
+  <details class="card sez" id="sez-veterinari">
+    <summary><span class="ico">🐱</span><span class="sez-testo"><span class="sez-nome">Veterinari</span></span></summary>
+    <div class="sez-corpo">
+      <div id="veterinari-content">Caricamento veterinari...</div>
     </div>
   </details>
 
@@ -1612,6 +1631,38 @@
     } catch (err) {
       anteprima("ambulanze", "Elenco non disponibile");
       box.innerHTML = "<p class='note'>Impossibile leggere l'elenco delle ambulanze.</p>";
+    }
+  }
+
+  // --- Veterinari di Putignano: elenco compatto dal file veterinari.json ---
+  async function caricaVeterinari() {
+    const box = document.getElementById("veterinari-content");
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    try {
+      const res = await fetch("veterinari.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const dati = await res.json();
+      const lista = dati.veterinari || [];
+      const voce = (v) => {
+        const numero = String(v.telefono || "");
+        const tel = numero.replace(/[^0-9+]/g, "");
+        const indirizzo = [v.indirizzo, v.cap].filter(Boolean).join(", ");
+        const query = [v.nome, indirizzo].filter(Boolean).join(", ");
+        return `<div class="vet-voce">
+          <div class="vet-citta">${e(v.citta || "Putignano")}</div>
+          <div class="vet-nome">${e(v.nome)}</div>
+          <div class="vet-ind">${e(v.indirizzo)}<br>${e(v.cap)}</div>
+          <div class="vet-azioni">
+            <a href="tel:${tel}">📞 ${e(numero)}</a>
+            <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
+          </div>
+        </div>`;
+      };
+      box.innerHTML = `<div class="vet-nota">🐾 Veterinari che operano a Putignano. Prima di recarti, è consigliabile telefonare.</div>` +
+        lista.map(voce).join("") +
+        `<div class="ft-fonti">Elenco aggiornato al ${e(dati.aggiornato || "—")}</div>`;
+    } catch (err) {
+      box.innerHTML = "<p class='note'>Impossibile leggere l'elenco dei veterinari.</p>";
     }
   }
 
@@ -2570,6 +2621,7 @@
   caricaDatiJson();
   caricaCarnevale();
   caricaAmbulanze();
+  caricaVeterinari();
   caricaSupermercati();
 </script>
 
