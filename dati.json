@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "01/12/2026 16:03",
+  "ultimo_aggiornamento": "02/12/2026 05:24",
   "carburanti_aggiornati": "01/12/2026 16:03",
-  "notizie_aggiornate": "01/12/2026 16:03",
+  "notizie_aggiornate": "02/12/2026 05:24",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Carnevali storici, Putignano conquista il primato nazionale ma perde oltre 7mila euro",
+      "link": "https://www.informatissimo.net/attualita/19381-carnevali-storici-putignano-conquista-il-primato-nazionale-ma-perde-oltre-7mila-euro.html",
+      "data": "Wed, 02 Dec 2026 03:35:54 +0100",
+      "estratto": "Con 97 punti Putignano supera Viareggio e Oristano, ma il contributo ministeriale scende da 32.330 a 24.806 euro. A Massafra e Sammichele di Bari, rispettivamente al 22° e al 25...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Furti aggravati a Bari e hinterland: custodia cautelare per due uomini",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19377-furti-aggravati-a-bari-e-hinterland-custodia-cautelare-per-due-uomini.html",
       "data": "Mon, 30 Nov 2026 15:36:31 +0100",
@@ -373,19 +380,12 @@
       "data": "Fri, 27 Nov 2026 16:07:18 +0100",
       "estratto": "L'inchiesta della Guardia di Finanza di Foggia fa luce su un presunto sistema di frodi previdenziali e fiscali che avrebbe coinvolto centinaia di persone e due aziende agricole...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Premio Nazionale Innovazione 2024: 69 progetti finalisti a Bari il 3 e 4 dicembre",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19367-premio-nazionale-innovazione-2024-69-progetti-finalisti-a-bari-il-3-e-4-dicembre.html",
-      "data": "Fri, 27 Nov 2026 16:02:08 +0100",
-      "estratto": "La Puglia si prepara ad accogliere la più importante competizione italiana dedicata alle start-up innovative: un'occasione per mettere in rete università, imprese e investitori...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "01/12/2026 16:03",
+  "farmacie_aggiornate": "02/12/2026 05:24",
   "farmacie": {
     "turni": {
-      "2026-12-01": [
+      "2026-12-02": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -394,7 +394,7 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-02": [
+      "2026-12-03": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "01/12/2026 16:03",
+  "joyfit_aggiornata": "02/12/2026 05:24",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,7 +1459,9 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore carburanti MIMIT: <urlopen error timed out> (mantenuti i dati precedenti)"
+  ],
   "allerta": {
     "bollettino": "20261201_1415",
     "giorni": {
