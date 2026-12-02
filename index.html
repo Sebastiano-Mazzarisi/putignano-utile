@@ -505,6 +505,8 @@
     .vp-barra { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; background: var(--primary-dark); }
     .vp-barra button, .vp-barra a { appearance: none; border: none; border-radius: 999px; font-weight: 900; font-size: 0.9rem; padding: 10px 14px; cursor: pointer; background: #ffffff; color: var(--primary-dark); white-space: nowrap; }
     .vp-barra .vp-esci { background: #facc15; color: #0f172a; }
+    .vp-barra.vp-azioni { display: grid; grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; gap: clamp(8px, 3vw, 22px); }
+    .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { width: 100%; text-align: center; }
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
     .vp-foglio { position: relative; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
@@ -822,6 +824,7 @@
       padding: 6px 14px;
       min-height: 44px;
     }
+    #vs-home.testo { font-size: 0.92rem; line-height: normal; padding: 8px 16px; }
     .vs-btn:active:not(:disabled) { transform: scale(0.96); }
     .vs-btn:disabled { opacity: 0.4; cursor: default; }
     .vs-titolo {
@@ -845,12 +848,37 @@
       width: 100%;
       margin: 0 auto;
     }
+    .vs-corpo.vs-pdf { max-width: none; padding: 0; overflow: hidden; }
+    .vs-pdf-frame { display: block; width: 100%; height: 100%; border: 0; background: #ffffff; }
     .vs-card {
       background: var(--card);
       border-radius: var(--radius);
       padding: 18px;
       border: 2px solid var(--border);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Tutti i numeri telefonici hanno lo stesso aspetto in ogni servizio. */
+    a[href^="tel:"] {
+      background: #ffffff !important;
+      color: var(--primary-dark) !important;
+      border: 2px solid var(--primary-dark) !important;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      padding: 8px 12px;
+    }
+    a[href^="tel:"]::before {
+      content: "\260e";
+      color: #dc2626;
+      margin-right: 0.4em;
+      font-family: Arial, sans-serif;
+      font-weight: 900;
+    }
+
+    @media (max-width: 430px) {
+      .vp-barra.vp-azioni { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { font-size: 0.82rem; padding: 10px 6px; }
     }
 
 
@@ -987,19 +1015,19 @@
     <div class="link-list">
       <div class="servizio">
         <a class="servizio-nome" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">🏛️ Comune di Putignano<span>Avvisi e uffici · Via Roma, 8</span></a>
-        <a class="servizio-tel" href="tel:0804056111">📞 080 405 6111</a>
+        <a class="servizio-tel" href="tel:0804056111">080 405 6111</a>
       </div>
       <div class="servizio">
         <a class="servizio-nome" href="https://www.aqp.it/scopri-acquedotto/lavori-in-corso" target="_blank" rel="noopener">💧 Guasti acqua (AQP)<span>Pronto intervento, 24 ore su 24</span></a>
-        <a class="servizio-tel" href="tel:800735735">📞 800 735 735</a>
+        <a class="servizio-tel" href="tel:800735735">800 735 735</a>
       </div>
       <div class="servizio">
         <a class="servizio-nome" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">⚡ Guasti luce (e-distribuzione)<span>Pronto intervento, 24 ore su 24</span></a>
-        <a class="servizio-tel" href="tel:803500">📞 803 500</a>
+        <a class="servizio-tel" href="tel:803500">803 500</a>
       </div>
       <div class="servizio">
         <a class="servizio-nome" href="https://www.fseonline.it/" target="_blank" rel="noopener">🚆 Treni e bus (FSE)<span>Orari e partenze · numero verde</span></a>
-        <a class="servizio-tel" href="tel:800079090">📞 800 07 9090</a>
+        <a class="servizio-tel" href="tel:800079090">800 07 9090</a>
       </div>
       <div class="servizio servizio-allerta" id="servizio-allerta">
         <a class="servizio-nome" href="https://protezionecivile.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
@@ -1471,7 +1499,7 @@
           <div class="ft-feriale">
             <b>Oggi</b> tutte le farmacie sono aperte ${orarioOggi[0]} · ${orarioOggi[1]}.
             ${reper ? `Nella pausa e di notte è reperibile la <b>Farmacia ${reper.farmacia}</b>, solo con ricetta urgente.
-              ${reper.telefono ? `<a class="mini-btn" href="tel:${reper.telefono}">📞 ${formattaTel(reper.telefono)}</a>` : ""}` : ""}
+              ${reper.telefono ? `<a class="mini-btn" href="tel:${reper.telefono}">${formattaTel(reper.telefono)}</a>` : ""}` : ""}
           </div>`;
 
       html += `
@@ -1497,7 +1525,7 @@
             </div>
             <div class="g-tel">Via Cappuccini, 7<a href="tel:0805840815">080 584 0815</a></div>
           </div>
-          ${b.telefono ? `<a class="ft-chiama" href="tel:${b.telefono}">📞 Prima di andare, telefona</a>` : ""}
+          ${b.telefono ? `<a class="ft-chiama" href="tel:${b.telefono}">Prima di andare, telefona</a>` : ""}
         </div>`;
 
       const dopo = blocchi.slice(1, 5);
@@ -1505,7 +1533,7 @@
         html += `<details class="altre"><summary>Prossimi turni</summary>` + dopo.map(x => `
           <div class="farm-row">
             <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
-            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞 ${formattaTel(x.telefono)}</a>` : ""}
+            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
           </div>`).join("") + `</details>`;
       }
 
@@ -1521,7 +1549,7 @@
         fa.elenco.map(x => `
           <div class="farm-row">
             <div><strong>${x.nome}</strong><br><small>${x.indirizzo} · ${x.apertura}</small></div>
-            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">📞 ${formattaTel(x.telefono)}</a>` : ""}
+            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
           </div>`).join("") + `</details>`;
     }
     box.innerHTML = html;
@@ -1593,8 +1621,8 @@
         <div class="jf-info"><b>Sala fitness</b> (su appuntamento): ${sala ? sala : "chiusa"}<br>
           Anche: personal training, Pilates Reformer, rieducazione funzionale, lezioni private di Krav Maga e Calisthenics.</div>
         <div class="jf-azioni">
-          <a href="tel:0804912223">📞 080 491 2223</a>
-          <a href="tel:3664006050">📱 366 400 6050</a>
+          <a href="tel:0804912223">080 491 2223</a>
+          <a href="tel:3664006050">366 400 6050</a>
           <a class="alt" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Palestra Joy Fit, Via Giacomo Leopardi 56, Putignano")}" target="_blank" rel="noopener">📍 Via Leopardi, 56</a>
           <a class="alt" href="https://www.facebook.com/Joy.Fit.Putignano" target="_blank" rel="noopener">👍 Facebook</a>
         </div>
@@ -1620,7 +1648,7 @@
       anteprima("ambulanze", put ? `${put.nome} ${put.telefoni[0]} · e altre ${lista.length - 1} nei dintorni` : `${lista.length} associazioni nei dintorni`);
       const voce = (a) => {
         const strada = /^(via|piazza|corso|strada|contrada|viale|largo)/i.test((a.indirizzo || [])[0] || "");
-        const tel = (a.telefoni || []).map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">📞 ${e(t)}</a>`).join("");
+        const tel = (a.telefoni || []).map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">${e(t)}</a>`).join("");
         const mappa = strada ? `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + a.indirizzo.join(", "))}" target="_blank" rel="noopener">📍 Mappa</a>` : "";
         return `<div class="amb-voce${a.principale ? " principale" : ""}">
           <div class="amb-zona">${e(a.zona)}</div>
@@ -1659,7 +1687,7 @@
           <div class="vet-nome">${e(v.nome)}</div>
           <div class="vet-ind">${e(v.indirizzo)}<br>${e(v.cap)}</div>
           <div class="vet-azioni">
-            <a href="tel:${tel}">📞 ${e(numero)}</a>
+            <a href="tel:${tel}">${e(numero)}</a>
             <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
           </div>
         </div>`;
@@ -1738,7 +1766,7 @@
           <div class="sm-oggi">Oggi: ${e(oggi)}${e(riapre)}</div>
           ${avvisi}
           ${settimana}
-          <div class="sm-azioni">${sm.telefono ? `<a href="tel:${sm.telefono.replace(/[^0-9+]/g, "")}">📞 ${e(sm.telefono)}</a>` : ""}<a href="${mappa}" target="_blank" rel="noopener">📍 Mappa</a></div>
+          <div class="sm-azioni">${sm.telefono ? `<a href="tel:${sm.telefono.replace(/[^0-9+]/g, "")}">${e(sm.telefono)}</a>` : ""}<a href="${mappa}" target="_blank" rel="noopener">📍 Mappa</a></div>
         </div>
       </div>`;
     }).join("") + `<p class="note" style="margin:6px 0 0">${e(datiSupermercati.nota || "")}</p>
@@ -2150,11 +2178,10 @@
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
     ov.innerHTML = `
-      <div class="vp-barra">
-        <button type="button" class="vp-esci">✕ Esci</button>
-        <span class="vp-titolo"></span>
-        <a class="vp-salva" href="${VOLANTINO_PDF}" download="Putignano-Utile.pdf" style="text-decoration:none; display:inline-block">⬇ Salva PDF</a>
-        <button type="button" class="vp-condividi" hidden>📤 Condividi</button>
+      <div class="vp-barra vp-azioni">
+        <button type="button" class="vp-esci">Esci</button>
+        <a class="vp-salva" href="${VOLANTINO_PDF}" download="Putignano-Utile.pdf" style="text-decoration:none; display:inline-block">Salva</a>
+        <button type="button" class="vp-condividi">Condividi</button>
       </div>
       <div class="vp-pagina"><div class="vp-foglio">
         <img src="${VOLANTINO_IMG}" alt="Volantino di Putignano Utile">
@@ -2168,7 +2195,7 @@
       fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : null).then(b => {
         if (!b) return;
         const f = new File([b], "Putignano-Utile.pdf", { type: "application/pdf" });
-        if (navigator.canShare({ files: [f] })) { file = f; ov.querySelector(".vp-condividi").hidden = false; }
+        if (navigator.canShare({ files: [f] })) file = f;
       }).catch(() => {});
     }
     const chiudi = () => {
@@ -2182,7 +2209,11 @@
     window.addEventListener("popstate", indietro);
     document.addEventListener("keydown", tasto);
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
-    ov.querySelector(".vp-condividi").addEventListener("click", () => { if (file) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {}); });
+    ov.querySelector(".vp-condividi").addEventListener("click", () => {
+      if (file) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {});
+      else if (navigator.share) navigator.share({ title: "Putignano Utile", url: PAGINA_URL }).catch(() => {});
+      else copiaIndirizzo();
+    });
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
@@ -2345,11 +2376,10 @@
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
     ov.innerHTML = `
-      <div class="vp-barra">
-        <button type="button" class="vp-esci">✕ Esci</button>
-        <span class="vp-titolo"></span>
-        <button type="button" class="vp-salva">⬇ Salva PDF</button>
-        ${puoCondividere ? '<button type="button" class="vp-condividi">📤 Condividi</button>' : ""}
+      <div class="vp-barra vp-azioni">
+        <button type="button" class="vp-esci">Esci</button>
+        <button type="button" class="vp-salva">Salva</button>
+        <button type="button" class="vp-condividi">Condividi</button>
       </div>
       <div class="vp-pagina"><div class="vp-foglio">
         <img src="${immagine}" alt="Riepilogo Putignano Utile in PDF">
@@ -2369,37 +2399,12 @@
     document.addEventListener("keydown", tasto);
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
     ov.querySelector(".vp-salva").addEventListener("click", () => doc.save(nome));
-    const cond = ov.querySelector(".vp-condividi");
-    if (cond) cond.addEventListener("click", () => navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {}));
+    ov.querySelector(".vp-condividi").addEventListener("click", () => {
+      if (puoCondividere) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {});
+      else if (navigator.share) navigator.share({ title: "Putignano Utile", url: PAGINA_URL }).catch(() => {});
+      else copiaIndirizzo();
+    });
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
-  }
-
-  // Menu delle rosticcerie: si apre sopra la Home e la X riporta subito alla prima videata.
-  function mostraMenuRosticcerie() {
-    if (document.getElementById("vista-pdf")) return;
-    const ov = document.createElement("div");
-    ov.id = "vista-pdf";
-    ov.innerHTML =
-      '<div class="vp-barra">' +
-        '<button type="button" class="vp-esci" aria-label="Chiudi menu rosticcerie">✕ Esci</button>' +
-        '<span class="vp-titolo">Menu rosticcerie</span>' +
-      '</div>' +
-      '<div class="vp-pagina" style="padding:0">' +
-        '<iframe title="Menu delle rosticcerie" src="https://menurosticcerie.github.io/menu.pdf?d=' + Date.now() + '#view=FitH" style="display:block;width:100%;height:100%;min-height:78vh;border:0;background:#fff"></iframe>' +
-      '</div>';
-    document.body.appendChild(ov);
-    document.body.style.overflow = "hidden";
-    const chiudi = () => {
-      ov.remove(); document.body.style.overflow = "";
-      document.removeEventListener("keydown", tasto);
-      window.removeEventListener("popstate", indietro);
-    };
-    const tasto = (e) => { if (e.key === "Escape") history.state && history.state.menuRosticcerie ? history.back() : chiudi(); };
-    const indietro = () => chiudi();
-    history.pushState({ menuRosticcerie: true }, "");
-    window.addEventListener("popstate", indietro);
-    document.addEventListener("keydown", tasto);
-    ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.menuRosticcerie ? history.back() : chiudi());
   }
 
   // --- CONTATORE UTENTI "(n-g-tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
@@ -2612,11 +2617,6 @@
 
     function apriSezione(det) {
       if (!det) return;
-      if (det.id === "sez-rosticcerie") {
-        chiudiSezione();
-        mostraMenuRosticcerie();
-        return;
-      }
       if (spostatoCorpo && parentOriginale) {
         parentOriginale.appendChild(spostatoCorpo);
         spostatoCorpo = null;
@@ -2625,9 +2625,21 @@
       sezAttiva = det;
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
       titoloEl.textContent = nome;
-      const corpo = det.querySelector(".sez-corpo");
       corpoEl.innerHTML = "";
-      if (corpo) {
+      const rosticcerie = det.id === "sez-rosticcerie";
+      btnHome.textContent = rosticcerie ? "Esci" : "🏠";
+      btnHome.classList.toggle("testo", rosticcerie);
+      btnHome.setAttribute("aria-label", rosticcerie ? "Esci" : "Home");
+      corpoEl.classList.toggle("vs-pdf", rosticcerie);
+      if (rosticcerie) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "vs-pdf-frame";
+        iframe.title = "Menu.pdf delle rosticcerie";
+        iframe.src = "https://menurosticcerie.github.io/menu.pdf?d=" + Date.now() + "#view=FitH";
+        corpoEl.appendChild(iframe);
+      } else {
+        const corpo = det.querySelector(".sez-corpo");
+        if (!corpo) return;
         const box = document.createElement("div");
         box.className = "vs-card";
         parentOriginale = det;
@@ -2661,7 +2673,6 @@
       sum.addEventListener("click", (e) => {
         e.preventDefault();
         const det = sum.parentElement;
-        if (det.id === "sez-rosticcerie") { mostraMenuRosticcerie(); return; }
         // riquadri-collegamento (es. Rosticcerie): aprono direttamente il documento indicato.
         // Il numero in fondo all'indirizzo evita che il telefono mostri il menu del giorno prima.
         if (det.dataset.apri) { window.open(det.dataset.apri + "?d=" + Date.now(), "_blank", "noopener"); return; }

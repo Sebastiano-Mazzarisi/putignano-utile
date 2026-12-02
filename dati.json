@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "02/12/2026 05:24",
-  "carburanti_aggiornati": "01/12/2026 16:03",
-  "notizie_aggiornate": "02/12/2026 05:24",
+  "ultimo_aggiornamento": "02/12/2026 21:05",
+  "carburanti_aggiornati": "02/12/2026 21:05",
+  "notizie_aggiornate": "02/12/2026 21:05",
   "carburanti": [
     {
       "id": "27534",
@@ -15,37 +15,37 @@
           "carburante": "Benzina",
           "prezzo": 2.11,
           "self": false,
-          "aggiornamento": "28/11/2026 07:41:08"
+          "aggiornamento": "01/12/2026 07:16:03"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.9,
           "self": true,
-          "aggiornamento": "28/11/2026 07:41:08"
+          "aggiornamento": "30/11/2026 18:04:10"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.39,
           "self": false,
-          "aggiornamento": "28/11/2026 07:41:08"
+          "aggiornamento": "01/12/2026 07:16:03"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.18,
           "self": true,
-          "aggiornamento": "28/11/2026 07:41:08"
+          "aggiornamento": "30/11/2026 18:04:10"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.49,
           "self": false,
-          "aggiornamento": "28/11/2026 07:41:08"
+          "aggiornamento": "01/12/2026 07:16:03"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.28,
           "self": true,
-          "aggiornamento": "28/11/2026 07:41:08"
+          "aggiornamento": "30/11/2026 18:04:10"
         }
       ]
     },
@@ -93,39 +93,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.129,
+          "prezzo": 2.119,
           "self": false,
-          "aggiornamento": "27/11/2026 18:47:28"
+          "aggiornamento": "30/11/2026 18:38:59"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.929,
+          "prezzo": 1.919,
           "self": true,
-          "aggiornamento": "27/11/2026 18:47:28"
+          "aggiornamento": "30/11/2026 18:38:59"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.399,
           "self": false,
-          "aggiornamento": "27/11/2026 18:47:28"
+          "aggiornamento": "30/11/2026 18:38:59"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "27/11/2026 18:47:28"
+          "aggiornamento": "30/11/2026 18:38:59"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "27/11/2026 18:47:28"
+          "aggiornamento": "30/11/2026 18:38:59"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "27/11/2026 18:47:28"
+          "aggiornamento": "30/11/2026 18:38:59"
         }
       ]
     },
@@ -163,25 +163,25 @@
           "carburante": "Benzina",
           "prezzo": 2.169,
           "self": false,
-          "aggiornamento": "20/11/2026 11:45:07"
+          "aggiornamento": "30/11/2026 09:16:06"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.959,
           "self": true,
-          "aggiornamento": "20/11/2026 11:45:07"
+          "aggiornamento": "30/11/2026 09:16:06"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.409,
           "self": false,
-          "aggiornamento": "20/11/2026 11:45:07"
+          "aggiornamento": "30/11/2026 09:16:06"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "20/11/2026 11:45:07"
+          "aggiornamento": "30/11/2026 09:16:06"
         }
       ]
     },
@@ -195,15 +195,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.899,
+          "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "26/11/2026 01:42:28"
+          "aggiornamento": "01/12/2026 01:45:11"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.179,
+          "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "26/11/2026 01:42:28"
+          "aggiornamento": "01/12/2026 01:45:11"
         }
       ]
     },
@@ -263,27 +263,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.139,
+          "prezzo": 2.129,
           "self": false,
-          "aggiornamento": "25/11/2026 10:09:33"
+          "aggiornamento": "30/11/2026 10:10:57"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.929,
+          "prezzo": 1.919,
           "self": true,
-          "aggiornamento": "25/11/2026 10:09:33"
+          "aggiornamento": "30/11/2026 10:10:57"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.409,
           "self": false,
-          "aggiornamento": "25/11/2026 10:09:33"
+          "aggiornamento": "30/11/2026 10:10:57"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "25/11/2026 10:09:33"
+          "aggiornamento": "30/11/2026 10:10:57"
         }
       ]
     },
@@ -299,7 +299,7 @@
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "27/11/2026 18:46:07"
+          "aggiornamento": "30/11/2026 21:45:57"
         },
         {
           "carburante": "Gasolio",
@@ -311,6 +311,34 @@
     }
   ],
   "notizie": [
+    {
+      "titolo": "Putignano - Bari, bici rubata sul treno: la sinergia tra capotreno e Polfer ferma il ladro",
+      "link": "https://www.informatissimo.net/cronaca/19386-putignano-bari-bici-rubata-sul-treno-la-sinergia-tra-capotreno-e-polfer-ferma-il-ladro.html",
+      "data": "Wed, 02 Dec 2026 19:41:33 +0100",
+      "estratto": "Un episodio che dimostra come la prontezza e la collaborazione tra personale ferroviario e forze dell'ordine possano fare la differenza. Un uomo con una bicicletta rubata è stat...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Bari, esposti i resti dell'auto di Falcone: Decaro, tenere insieme legalità e solidarietà",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19384-bari-esposti-i-resti-dell-auto-di-falcone-decaro-tenere-insieme-legalit-e-solidariet.html",
+      "data": "Wed, 02 Dec 2026 15:36:32 +0100",
+      "estratto": "L'iniziativa 'Dal sangue versato al sangue donato' unisce memoria e impegno civile, promuovendo la donazione del sangue tra le nuove generazioni. Un messaggio che la Regione Pug...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Bari, maxi carico di olio nascosto nel tir: sequestrato al porto",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19383-bari-maxi-carico-di-olio-nascosto-nel-tir-sequestrato-al-porto.html",
+      "data": "Wed, 02 Dec 2026 15:31:36 +0100",
+      "estratto": "L'operazione congiunta di Finanza, Dogane e Ispettorato agroalimentare mira a contrastare le frodi nel commercio dell'olio. I controlli sulle spedizioni dalla Grecia hanno porta...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Frode nei centri migranti della Bat: domiciliari ai vertici di una cooperativa",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19382-frode-nei-centri-migranti-della-bat-domiciliari-ai-vertici-di-una-cooperativa.html",
+      "data": "Wed, 02 Dec 2026 13:41:36 +0100",
+      "estratto": "L'inchiesta della Procura di Trani fa luce su una presunta gestione illecita dei centri di accoglienza, con gravi carenze igienico-sanitarie e frodi ai danni dello Stato. Seques...",
+      "fonte": "Informatissimo"
+    },
     {
       "titolo": "Carnevali storici, Putignano conquista il primato nazionale ma perde oltre 7mila euro",
       "link": "https://www.informatissimo.net/attualita/19381-carnevali-storici-putignano-conquista-il-primato-nazionale-ma-perde-oltre-7mila-euro.html",
@@ -352,37 +380,9 @@
       "data": "Sat, 28 Nov 2026 11:01:30 +0100",
       "estratto": "Il Castello di Conversano si prepara ad accogliere una rassegna di respiro internazionale che celebra il centenario di Monet e rafforza il ruolo della città come polo culturale,...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Alberobello - Il Presepe di Luce accende il Natale: sesta edizione all'ex Hotel dei Trulli",
-      "link": "https://www.informatissimo.net/appuntamenti/19371-alberobello-il-presepe-di-luce-accende-il-natale-sesta-edizione-all-ex-hotel-dei-trulli.html",
-      "data": "Sat, 28 Nov 2026 10:11:38 +0100",
-      "estratto": "L'edizione 2026-2027 del Presepe di Luce si sposta nell'ex Hotel dei Trulli, un complesso di diciannove trulli in via di riqualificazione grazie ai fondi del PNRR. L'iniziativa...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Putignano - Conad: riaperto il supermercato dopo l'ammodernamento",
-      "link": "https://www.informatissimo.net/lettori/19370-conad-adriatico-riaperto-il-supermercato-di-putignano-dopo-l-ammodernamento.html",
-      "data": "Fri, 27 Nov 2026 17:57:12 +0100",
-      "estratto": "L'intervento di ammodernamento del punto vendita di via Turi rientra nel programma di aggiornamento della rete commerciale della cooperativa, con un focus sulle produzioni local...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Bari, maxi sequestro di articoli sportivi contraffatti: erano diretti a Caserta",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19369-bari-maxi-sequestro-di-articoli-sportivi-contraffatti-erano-diretti-a-caserta.html",
-      "data": "Fri, 27 Nov 2026 16:11:49 +0100",
-      "estratto": "L’operazione congiunta di Finanza e Dogane rafforza il contrasto alla contraffazione e tutela il mercato: il carico, proveniente dalla Grecia, era pronto per la distribuzione. L...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Frode agricola nel Foggiano: sequestro da 4,5 milioni e 582 indagati",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19368-frode-agricola-nel-foggiano-sequestro-da-4-5-milioni-e-582-indagati.html",
-      "data": "Fri, 27 Nov 2026 16:07:18 +0100",
-      "estratto": "L'inchiesta della Guardia di Finanza di Foggia fa luce su un presunto sistema di frodi previdenziali e fiscali che avrebbe coinvolto centinaia di persone e due aziende agricole...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "02/12/2026 05:24",
+  "farmacie_aggiornate": "02/12/2026 21:05",
   "farmacie": {
     "turni": {
       "2026-12-02": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "02/12/2026 05:24",
+  "joyfit_aggiornata": "02/12/2026 21:05",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,13 +1459,11 @@
       ]
     }
   },
-  "errori": [
-    "Errore carburanti MIMIT: <urlopen error timed out> (mantenuti i dati precedenti)"
-  ],
+  "errori": [],
   "allerta": {
-    "bollettino": "20261201_1415",
+    "bollettino": "20261202_1409",
     "giorni": {
-      "2026-12-01": {
+      "2026-12-02": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1475,7 +1473,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-02": {
+      "2026-12-03": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
