@@ -510,9 +510,7 @@
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
     .vp-foglio { position: relative; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
-    .vp-foglio img { display: block; width: 100%; height: auto; cursor: zoom-in; }
-    #vista-pdf.zoom .vp-foglio { width: 200%; max-width: none; }
-    #vista-pdf.zoom .vp-foglio img { cursor: zoom-out; }
+    .vp-foglio img { display: block; width: 100%; height: auto; cursor: default; }
     .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
     .vp-zona { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; }
 
@@ -601,7 +599,9 @@
 
     /* Ambulanze private */
     #sez-ambulanze { background: #f2faf9; border-color: #c6e6e1; }
-    .amb-nota { background: #e6f4f1; color: #134e4a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .amb-nota { background: #e6f4f1; color: #134e4a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .amb-nota span { flex: 1 1 230px; min-width: 0; }
+    .amb-nota a { flex: 0 0 auto; display: inline-flex; align-items: center; white-space: nowrap; }
     .amb-nota a { color: #0f766e; font-weight: 900; }
     .amb-gruppo { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #0f766e; text-transform: uppercase; margin: 14px 2px 6px; }
     .amb-voce { background: #ffffff; border: 1px solid #d3e6e3; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
@@ -848,8 +848,11 @@
       width: 100%;
       margin: 0 auto;
     }
-    .vs-corpo.vs-pdf { max-width: none; padding: 0; overflow: hidden; }
-    .vs-pdf-frame { display: block; width: 100%; height: 100%; border: 0; background: #ffffff; }
+    .vs-corpo.vs-pdf { max-width: none; padding: 10px; overflow: auto; background: #475569; }
+    .vs-pdf-pages { width: 100%; max-width: 900px; margin: 0 auto; }
+    .vs-pdf-pages canvas { display: block; width: 100%; height: auto; margin: 0 auto 12px; background: #ffffff; box-shadow: 0 3px 14px rgba(0,0,0,.35); }
+    .vs-pdf-stato { color: #ffffff; text-align: center; font-weight: 800; padding: 24px 12px; }
+    .vs-pdf-stato a { display: inline-block; margin-top: 12px; background: #ffffff; color: var(--primary-dark); border-radius: 999px; padding: 10px 16px; text-decoration: none; }
     .vs-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -1305,6 +1308,17 @@
 
       const ora = (t) => t.slice(11, 16);
       const titoloGiorno = oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      const giorniSuccessivi = d.time.slice(1, 5).map((iso, i) => {
+        const dt = new Date(iso + "T12:00:00");
+        const data = dt.toLocaleDateString("it-IT", { day: "numeric", month: "short" }).replace(".", "");
+        const indice = i + 1;
+        return `<div class="meteo-day">
+          <div>${data}</div>
+          <div class="mt-ico">${meteoDi(d.weather_code[indice])[0]}</div>
+          <div><b style="color:#dc2626">${Math.round(d.temperature_2m_max[indice])}°</b> · <b style="color:#2563eb">${Math.round(d.temperature_2m_min[indice])}°</b></div>
+          <small>💧 ${d.precipitation_probability_max[indice] ?? 0}%</small>
+        </div>`;
+      }).join("");
 
       anteprima("meteo", `${Math.round(cur.temperature_2m)}° adesso · ${descr} · max ${Math.round(d.temperature_2m_max[0])}° min ${Math.round(d.temperature_2m_min[0])}°`);
 
@@ -1329,6 +1343,7 @@
             <div><small>Alba</small><b>${ora(d.sunrise[0])}</b></div>
             <div><small>Tramonto</small><b>${ora(d.sunset[0])}</b></div>
           </div>
+          <div class="meteo-days" style="margin-top:10px">${giorniSuccessivi}</div>
         </div>`;
     } catch (e) {
       document.getElementById("meteo-content").innerHTML = "<p class='note'>Meteo non disponibile al momento.</p>";
@@ -1658,7 +1673,7 @@
         </div>`;
       };
       const princ = lista.filter(a => a.principale), altre = lista.filter(a => !a.principale);
-      box.innerHTML = `<div class="amb-nota">ℹ️ ${e(am.nota || "")} <a href="tel:118">Chiama 118</a></div>` +
+      box.innerHTML = `<div class="amb-nota"><span>ℹ️ ${e(am.nota || "")}</span><a href="tel:118">Chiama 118</a></div>` +
         (princ.length ? `<div class="amb-gruppo">Comuni principali</div>` + princ.map(voce).join("") : "") +
         (altre.length ? `<div class="amb-gruppo">Altri comuni e servizi H24</div>` + altre.map(voce).join("") : "") +
         `<div class="ft-fonti">Fonte: ${e(am.fonte || "")} · aggiornato al ${e(am.aggiornato || "—")}</div>`;
@@ -1834,7 +1849,7 @@
           <div class="ft-titolo">${cvEsc(cv.titolo || "Carnevale di Putignano")}</div>
           ${cv.tema ? `<div class="cv-tema">Tema: «${cvEsc(cv.tema)}»</div>` : ""}
           ${righe}
-          <div class="cv-nota">${cv.nota ? cvEsc(cv.nota) + "<br>" : ""}<a href="${cv.link || "https://www.carnevalediputignano.it/"}" target="_blank" rel="noopener">Sito ufficiale del Carnevale ›</a></div>
+          <div class="cv-nota">${cv.nota ? cvEsc(cv.nota) + "<br>" : ""}<a href="${cv.link || "https://www.carnevalediputignano.it/"}" target="_blank" rel="noopener">Sito ufficiale del Carnevale</a></div>
           <div class="ft-fonti">Fonte: ${cvEsc(cv.fonte || "Fondazione Carnevale di Putignano")} · aggiornato al ${cvEsc(cv.aggiornato || "—")}</div>
         </div>`;
     } catch (e) {
@@ -2615,6 +2630,37 @@
     const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto)"));
     let sezAttiva = null, spostatoCorpo = null, parentOriginale = null;
 
+    async function renderMenuRosticcerie(contenitore, det) {
+      contenitore.innerHTML = '<div class="vs-pdf-stato">Caricamento di tutte le pagine del menu…</div>';
+      try {
+        await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const url = "https://menurosticcerie.github.io/menu.pdf?d=" + Date.now();
+        const pdf = await window.pdfjsLib.getDocument(url).promise;
+        if (sezAttiva !== det) return;
+        contenitore.innerHTML = "";
+        for (let numero = 1; numero <= pdf.numPages; numero++) {
+          if (sezAttiva !== det) return;
+          const pagina = await pdf.getPage(numero);
+          const base = pagina.getViewport({ scale: 1 });
+          const larghezza = Math.min(900, Math.max(300, corpoEl.clientWidth - 20));
+          const scalaSchermo = larghezza / base.width;
+          const qualita = Math.min(window.devicePixelRatio || 1, 1.5);
+          const viewport = pagina.getViewport({ scale: scalaSchermo * qualita });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          canvas.style.width = Math.round(viewport.width / qualita) + "px";
+          canvas.setAttribute("aria-label", "Pagina " + numero + " di " + pdf.numPages);
+          contenitore.appendChild(canvas);
+          await pagina.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        }
+      } catch (errore) {
+        if (sezAttiva !== det) return;
+        contenitore.innerHTML = '<div class="vs-pdf-stato">Non è stato possibile visualizzare il menu.<br><a href="https://menurosticcerie.github.io/menu.pdf" target="_blank" rel="noopener">Apri Menu.pdf</a></div>';
+      }
+    }
+
     function apriSezione(det) {
       if (!det) return;
       if (spostatoCorpo && parentOriginale) {
@@ -2632,11 +2678,10 @@
       btnHome.setAttribute("aria-label", rosticcerie ? "Esci" : "Home");
       corpoEl.classList.toggle("vs-pdf", rosticcerie);
       if (rosticcerie) {
-        const iframe = document.createElement("iframe");
-        iframe.className = "vs-pdf-frame";
-        iframe.title = "Menu.pdf delle rosticcerie";
-        iframe.src = "https://menurosticcerie.github.io/menu.pdf?d=" + Date.now() + "#view=FitH";
-        corpoEl.appendChild(iframe);
+        const pagine = document.createElement("div");
+        pagine.className = "vs-pdf-pages";
+        corpoEl.appendChild(pagine);
+        renderMenuRosticcerie(pagine, det);
       } else {
         const corpo = det.querySelector(".sez-corpo");
         if (!corpo) return;
@@ -2714,12 +2759,25 @@
     document.addEventListener("keydown", (e) => {
           const tag = document.activeElement && document.activeElement.tagName;
           if (tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable)) return;
-          if (document.getElementById("vista-pdf") || !document.getElementById("qr-overlay").classList.contains("nascosto") || !document.getElementById("share-overlay").classList.contains("nascosto") || !document.getElementById("disp-overlay").classList.contains("nascosto")) return;
+          const vistaPdf = document.getElementById("vista-pdf");
+          if (vistaPdf && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+            const pagina = vistaPdf.querySelector(".vp-pagina");
+            if (pagina) {
+              e.preventDefault();
+              pagina.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * Math.max(240, pagina.clientHeight * 0.8), behavior: "smooth" });
+            }
+            return;
+          }
+          if (vistaPdf || !document.getElementById("qr-overlay").classList.contains("nascosto") || !document.getElementById("share-overlay").classList.contains("nascosto") || !document.getElementById("disp-overlay").classList.contains("nascosto")) return;
 
           if (!ov.classList.contains("nascosto")) {
             if (e.key === "Escape") { chiudiSezione(); return; }
             if (e.key === "ArrowLeft" && !btnPrec.disabled) { e.preventDefault(); btnPrec.click(); }
             else if (e.key === "ArrowRight" && !btnSucc.disabled) { e.preventDefault(); btnSucc.click(); }
+            else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              corpoEl.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * Math.max(240, corpoEl.clientHeight * 0.8), behavior: "smooth" });
+            }
           } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             const voci = Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto) > summary"));
             if (!voci.length) return;
