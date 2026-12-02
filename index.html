@@ -1017,17 +1017,22 @@
   </div>
   </details>
 
+  <!-- ROSTICCERIE -->
+  <details class="card sez" id="sez-rosticcerie">
+    <summary><span class="ico">🍗</span><span class="sez-testo"><span class="sez-nome">Rosticcerie</span></span></summary>
+    <div class="sez-corpo">
+      <div class="servizio">
+        <a class="servizio-nome" href="https://menurosticcerie.github.io/menu.pdf" target="_blank" rel="noopener">🍗 Menu del giorno<span>Rosticcerie e gastronomia di Putignano</span></a>
+      </div>
+    </div>
+  </details>
+
   <!-- NOTIZIE -->
   <details class="card sez" id="sez-notizie">
     <summary><span class="ico">📰</span><span class="sez-testo"><span class="sez-nome">Notizie</span></span></summary>
     <div class="sez-corpo">
     <div class="news-list" id="news-list">Caricamento notizie...</div>
   </div>
-  </details>
-
-  <!-- ROSTICCERIE (apre il PDF con i menu del giorno) -->
-  <details class="card sez" id="sez-rosticcerie" data-apri="https://menurosticcerie.github.io/menu.pdf">
-    <summary><span class="ico">🍕</span><span class="sez-testo"><span class="sez-nome">Rosticcerie</span></span></summary>
   </details>
 
   <!-- IMPOSTAZIONI -->
@@ -2576,7 +2581,7 @@
     const btnHome = document.getElementById("vs-home");
     const btnPrec = document.getElementById("vs-prec");
     const btnSucc = document.getElementById("vs-succ");
-    const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto):not([data-apri])"));
+    const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto)"));
     let sezAttiva = null, spostatoCorpo = null, parentOriginale = null;
 
     function apriSezione(det) {
