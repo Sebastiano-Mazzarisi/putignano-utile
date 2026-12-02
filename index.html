@@ -2089,19 +2089,19 @@
       '<style>' +
       '#foglio-pdf { position:fixed;left:-10000px;top:0;width:794px;height:1123px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:28px 42px 25px;overflow:hidden; }' +
       '#foglio-pdf * { box-sizing:border-box; }' +
-      '#foglio-pdf .p-testa { height:170px;border:2px solid #cbd5e1;border-radius:19px;box-shadow:0 3px 8px rgba(15,23,42,.15);display:flex;align-items:center;padding:16px 22px;gap:18px;margin-bottom:18px; }' +
+      '#foglio-pdf .p-testa { height:170px;border:1.5px solid #475569;border-radius:19px;box-shadow:0 3px 8px rgba(15,23,42,.15);display:flex;align-items:center;padding:16px 22px;gap:18px;margin-bottom:22px; }' +
       '#foglio-pdf .p-logo { width:170px;height:130px;object-fit:contain;object-position:left center; }' +
       '#foglio-pdf .p-titoli { flex:1;border-left:1px solid #cbd5e1;padding-left:20px; }' +
       '#foglio-pdf .p-titoli h1 { margin:0;color:#17335e;font-size:28px;letter-spacing:.4px; }' +
       '#foglio-pdf .p-titoli div { font-size:17px;line-height:1.3;margin-top:4px;color:#27364f; }' +
       '#foglio-pdf .p-qr { width:150px;text-align:center;font-weight:800;font-size:15px;line-height:1.15;color:#0f172a; }' +
       '#foglio-pdf .p-qr img { width:112px;height:112px;display:block;margin:0 auto 4px; }' +
-      '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:10px 14px; }' +
-      '#foglio-pdf .p-card { min-height:70px;border:1.5px solid #b9c3cd;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:12px;padding:9px 13px;background:#fff; }' +
+      '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:15px 18px; }' +
+      '#foglio-pdf .p-card { min-height:96px;border:1.5px solid #475569;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff; }' +
       '#foglio-pdf .p-icona { flex:0 0 47px;width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:#fff; }' +
       '#foglio-pdf .p-nome { font-size:19px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:13.5px;line-height:1.18;margin-top:3px; }' +
       '#foglio-pdf .p-rosso, #foglio-pdf .p-rosa { border:2px solid #d65b5b; }' +
-      '#foglio-pdf .p-piede { margin-top:16px;border-radius:11px;background:#dbeaf4;text-align:center;padding:9px;color:#17335e;font-size:16px;font-weight:800; }' +
+      '#foglio-pdf .p-piede { margin-top:20px;border-radius:11px;background:#dbeaf4;text-align:center;padding:11px;color:#17335e;font-size:16px;font-weight:800; }' +
       '</style>' +
       '<div class="p-testa"><img id="pdf-logo" class="p-logo" src="icon-192.png" alt="Putignano Utile">' +
       '<div class="p-titoli"><h1>PUTIGNANO UTILE</h1><div>Servizi a portata di clic</div><div>Il tuo comune in un’app</div></div>' +
@@ -2160,9 +2160,8 @@
         <img src="${VOLANTINO_IMG}" alt="Volantino di Putignano Utile">
         <button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:17%;top:7%;width:30%;height:22%"></button>
         <button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:59%;top:7%;width:25%;height:22%"></button>
-      </div><div class="vp-suggerimento">Tocca il foglio per ingrandire · tocca logo o QR per copiare l'indirizzo</div></div>`;
+      </div><div class="vp-suggerimento">Tocca logo o QR per copiare l'indirizzo</div></div>`;
     document.body.appendChild(ov);
-    ov.querySelector(".vp-foglio img").addEventListener("click", () => ov.classList.toggle("zoom"));
     document.body.style.overflow = "hidden";
     // il file viene preparato subito, così "Condividi" (telefoni) parte al primo tocco
     if (window.File && navigator.canShare) {
@@ -2355,9 +2354,8 @@
       <div class="vp-pagina"><div class="vp-foglio">
         <img src="${immagine}" alt="Riepilogo Putignano Utile in PDF">
         ${zone.map(z => `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
-      </div><div class="vp-suggerimento">Tocca il foglio per ingrandire · tocca logo o QR per copiare l'indirizzo</div></div>`;
+      </div><div class="vp-suggerimento">Tocca logo o QR per copiare l'indirizzo</div></div>`;
     document.body.appendChild(ov);
-    ov.querySelector(".vp-foglio img").addEventListener("click", () => ov.classList.toggle("zoom"));
     document.body.style.overflow = "hidden";
     const chiudi = () => {
       ov.remove(); document.body.style.overflow = "";
@@ -2374,6 +2372,34 @@
     const cond = ov.querySelector(".vp-condividi");
     if (cond) cond.addEventListener("click", () => navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {}));
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
+  }
+
+  // Menu delle rosticcerie: si apre sopra la Home e la X riporta subito alla prima videata.
+  function mostraMenuRosticcerie() {
+    if (document.getElementById("vista-pdf")) return;
+    const ov = document.createElement("div");
+    ov.id = "vista-pdf";
+    ov.innerHTML =
+      '<div class="vp-barra">' +
+        '<button type="button" class="vp-esci" aria-label="Chiudi menu rosticcerie">✕ Esci</button>' +
+        '<span class="vp-titolo">Menu rosticcerie</span>' +
+      '</div>' +
+      '<div class="vp-pagina" style="padding:0">' +
+        '<iframe title="Menu delle rosticcerie" src="https://menurosticcerie.github.io/menu.pdf?d=' + Date.now() + '#view=FitH" style="display:block;width:100%;height:100%;min-height:78vh;border:0;background:#fff"></iframe>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    const chiudi = () => {
+      ov.remove(); document.body.style.overflow = "";
+      document.removeEventListener("keydown", tasto);
+      window.removeEventListener("popstate", indietro);
+    };
+    const tasto = (e) => { if (e.key === "Escape") history.state && history.state.menuRosticcerie ? history.back() : chiudi(); };
+    const indietro = () => chiudi();
+    history.pushState({ menuRosticcerie: true }, "");
+    window.addEventListener("popstate", indietro);
+    document.addEventListener("keydown", tasto);
+    ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.menuRosticcerie ? history.back() : chiudi());
   }
 
   // --- CONTATORE UTENTI "(n-g-tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
@@ -2586,6 +2612,11 @@
 
     function apriSezione(det) {
       if (!det) return;
+      if (det.id === "sez-rosticcerie") {
+        chiudiSezione();
+        mostraMenuRosticcerie();
+        return;
+      }
       if (spostatoCorpo && parentOriginale) {
         parentOriginale.appendChild(spostatoCorpo);
         spostatoCorpo = null;
@@ -2630,6 +2661,7 @@
       sum.addEventListener("click", (e) => {
         e.preventDefault();
         const det = sum.parentElement;
+        if (det.id === "sez-rosticcerie") { mostraMenuRosticcerie(); return; }
         // riquadri-collegamento (es. Rosticcerie): aprono direttamente il documento indicato.
         // Il numero in fondo all'indirizzo evita che il telefono mostri il menu del giorno prima.
         if (det.dataset.apri) { window.open(det.dataset.apri + "?d=" + Date.now(), "_blank", "noopener"); return; }
