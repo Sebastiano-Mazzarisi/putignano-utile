@@ -1005,6 +1005,11 @@
   </div>
   </details>
 
+  <!-- ROSTICCERIE (apre il PDF con i menu del giorno) -->
+  <details class="card sez" id="sez-rosticcerie" data-apri="https://menurosticcerie.github.io/menu.pdf">
+    <summary><span class="ico">🍕</span><span class="sez-testo"><span class="sez-nome">Rosticcerie</span></span></summary>
+  </details>
+
   <!-- IMPOSTAZIONI -->
   <details class="card sez" id="sez-impostazioni">
     <summary><span class="ico">⚙️</span><span class="sez-testo"><span class="sez-nome">Impostazioni</span></span></summary>
@@ -2453,7 +2458,7 @@
     const btnHome = document.getElementById("vs-home");
     const btnPrec = document.getElementById("vs-prec");
     const btnSucc = document.getElementById("vs-succ");
-    const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto)"));
+    const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto):not([data-apri])"));
     let sezAttiva = null, spostatoCorpo = null, parentOriginale = null;
 
     function apriSezione(det) {
@@ -2502,6 +2507,9 @@
       sum.addEventListener("click", (e) => {
         e.preventDefault();
         const det = sum.parentElement;
+        // riquadri-collegamento (es. Rosticcerie): aprono direttamente il documento indicato.
+        // Il numero in fondo all'indirizzo evita che il telefono mostri il menu del giorno prima.
+        if (det.dataset.apri) { window.open(det.dataset.apri + "?d=" + Date.now(), "_blank", "noopener"); return; }
         apriSezione(det);
       });
     });
