@@ -964,6 +964,25 @@
       font-weight: 600;
       color: var(--muted);
     }
+
+    /* Ombra su tutto cio' che si puo' toccare (vale anche per i pulsanti futuri).
+       Esclusi: zone trasparenti sul PDF, pulsanti disattivati, elementi dentro il volantino. */
+    :is(button, details.sez, a[href^="tel:"], .mini-btn, .call-btn, .ft-chiama, .filter-btn,
+        .servizio-nome, [class*="-azioni"] a, .jf-chip):not(.vp-zona):not(:disabled):not(#foglio-pdf *) {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22), 0 1px 2px rgba(15, 23, 42, 0.12);
+      transition: box-shadow 0.12s, transform 0.12s;
+    }
+    :is(button, a[href^="tel:"], .mini-btn, .call-btn, .ft-chiama, .filter-btn,
+        .servizio-nome, [class*="-azioni"] a, .jf-chip):not(.vp-zona):not(:disabled):active {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+      transform: translateY(1px);
+    }
+    @media (hover: hover) {
+      :is(button, details.sez, a[href^="tel:"], .mini-btn, .call-btn, .ft-chiama, .filter-btn,
+          .servizio-nome, [class*="-azioni"] a, .jf-chip):not(.vp-zona):not(:disabled):hover {
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.26), 0 1px 3px rgba(15, 23, 42, 0.14);
+      }
+    }
   </style>
 </head>
 <body>
