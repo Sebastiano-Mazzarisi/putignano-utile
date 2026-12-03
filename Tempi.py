@@ -131,13 +131,14 @@ MODELLO_HTML = r"""<!DOCTYPE html>
 <div id="tabelle"></div>
 <div class="nota">Tempi: tempo totale, in minuti:secondi (ore:minuti:secondi oltre l'ora).
 Sessioni: quante sessioni (un utente che entra ed esce) hanno toccato quella videata; nelle tabelle per dispositivo e provenienza, quante sessioni di quel tipo.
+Mi piace: quanti dispositivi hanno il cuore rosso su quel servizio (un cuore per dispositivo; se l'utente lo toglie, il numero scende).
 I dati si leggono dal vivo dal database all'apertura e ogni minuto. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale.</div>
 <script>
 const CFG = __CONFIG__;
 const mmss = s => { s = Math.round(s); if (s <= 0) return "0:00"; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const ordineSalvato = {};
+const ordineSalvato = { mipiace: { col: 1, su: false } };   // Mi piace: all'apertura dal più amato
 
 function tabella(id, titolo, prima, righe, totTempo, totSess) {
   const corpo = righe.map((r, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(r.nome)}</td>` +
@@ -146,6 +147,25 @@ function tabella(id, titolo, prima, righe, totTempo, totSess) {
     `<th data-tipo="t">${prima}<span class="freccia"></span></th><th class="n" data-tipo="n">Tempi<span class="freccia"></span></th>` +
     `<th class="n" data-tipo="n">Sessioni<span class="freccia"></span></th></tr></thead><tbody>${corpo}</tbody>` +
     `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td></tr></tfoot></table></div>`;
+}
+
+// Mi piace: un rigo per servizio, una colonna con il numero di cuori attivi (dispositivi che hanno cliccato il cuore)
+function tabellaCuori(colonne, mipiace, nomi) {
+  if (!mipiace && !nomi) mipiace = {};
+  const escluso = c => CFG.esclusi.some(e => (c || "").toLowerCase().startsWith(e.toLowerCase()));
+  const perNome = {};
+  Object.entries(mipiace || {}).forEach(([k, codici]) => {
+    const nome = (nomi || {})[k] || k;
+    perNome[nome] = (perNome[nome] || 0) + Object.entries(codici || {}).filter(([c, v]) => v && !escluso(c)).length;
+  });
+  const servizi = colonne.filter(c => c !== "Inizio" && c !== "Impostazioni");
+  Object.keys(perNome).forEach(n => { if (!servizi.includes(n)) servizi.push(n); });
+  const totale = servizi.reduce((a, n) => a + (perNome[n] || 0), 0);
+  const corpo = servizi.map((n, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(n)}</td>` +
+    `<td class="n" data-v="${perNome[n] || 0}">${perNome[n] ? "❤️ " + perNome[n] : "0"}</td></tr>`).join("");
+  return `<div class="blocco"><h2>Mi piace</h2><table data-id="mipiace"><thead><tr>` +
+    `<th data-tipo="t">Servizio<span class="freccia"></span></th><th class="n" data-tipo="n">Cuori<span class="freccia"></span></th>` +
+    `</tr></thead><tbody>${corpo}</tbody><tfoot><tr><td>Totale</td><td class="n">${totale}</td></tr></tfoot></table></div>`;
 }
 
 function tabellaDispositivi(utenti, disp) {
@@ -167,7 +187,7 @@ function tabellaDispositivi(utenti, disp) {
     `</tbody></table></div><div class="piccola">Data e ora del primo accesso, dal più recente. "—" = dispositivo non ancora tornato dopo l'aggiornamento che registra il tipo. In giallo questo dispositivo.</div></div>`;
 }
 
-function mostra(sessioni, colonne, fonte, utenti, dispReg) {
+function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const escluso = c => CFG.esclusi.some(e => (c || "").toLowerCase().startsWith(e.toLowerCase()));
   const validi = sessioni.filter(s => !escluso(s.codice));
   const esclusi = sessioni.length - validi.length;
@@ -196,7 +216,8 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg) {
     `<div class="colonna">` + tabella("videate", "Per videata", "Videata", videate, totTempo, n) +
     tabellaDispositivi(utenti, dispReg) + `</div>` +
     tabella("dispositivi", "Per tipo di dispositivo", "Dispositivo", disp, totTempo, n) +
-    tabella("provenienze", "Per provenienza", "Provenienza", prov, totTempo, n);
+    tabella("provenienze", "Per provenienza", "Provenienza", prov, totTempo, n) +
+    (fonte === "copia" ? "" : tabellaCuori(colonne, mipiace, nomiCuori));
   document.querySelectorAll("#tabelle table[data-id]").forEach(attivaOrdinamento);
   const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const st = document.getElementById("stato");
@@ -229,10 +250,11 @@ function attivaOrdinamento(t) {
 async function carica() {
   try {
     const leggi = p => fetch(`${CFG.url}/${p}.json`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const [tempi, colonne, utenti, disp] = await Promise.all([leggi("tempi"), leggi("tempi_colonne"),
-      leggi("utenti").catch(() => null), leggi("dispositivi").catch(() => null)]);
+    const [tempi, colonne, utenti, disp, mipiace, nomiCuori] = await Promise.all([leggi("tempi"), leggi("tempi_colonne"),
+      leggi("utenti").catch(() => null), leggi("dispositivi").catch(() => null),
+      leggi("mipiace").catch(() => null), leggi("mipiace_nomi").catch(() => null)]);
     const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object").sort((a, b) => (a.t || 0) - (b.t || 0));
-    mostra(sessioni, Array.isArray(colonne) && colonne.length ? colonne : CFG.colonne, "vivo", utenti || {}, disp);
+    mostra(sessioni, Array.isArray(colonne) && colonne.length ? colonne : CFG.colonne, "vivo", utenti || {}, disp, mipiace, nomiCuori);
   } catch (e) {
     mostra(CFG.copia, CFG.colonne, "copia");
   }

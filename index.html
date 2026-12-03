@@ -910,6 +910,14 @@
     #vs-home.testo { font-size: 0.92rem; line-height: normal; padding: 8px 16px; }
     .vs-sinistra { display: flex; align-items: center; gap: 6px; }
     #vs-pdf { min-height: 44px; padding: 6px 14px; font-size: 0.92rem; }
+    /* Cuore "Mi piace" del servizio: vuoto (bianco) se non cliccato, rosso se cliccato */
+    #vs-cuore { min-height: 44px; min-width: 44px; padding: 6px 10px; }
+    #vs-cuore[hidden] { display: none; }
+    #vs-cuore svg { width: 24px; height: 24px; display: block; }
+    #vs-cuore svg path { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; transition: fill .15s, stroke .15s; }
+    #vs-cuore.attivo svg path { fill: #e11d48; stroke: #e11d48; }
+    #vs-cuore.batte svg { animation: cuore-batte .35s ease-out; }
+    @keyframes cuore-batte { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
     .vs-btn:active:not(:disabled) { transform: scale(0.96); }
     .vs-btn:disabled { opacity: 0.4; cursor: default; }
     .vs-titolo {
@@ -1234,6 +1242,7 @@
     <div class="vs-sinistra">
       <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
       <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina">PDF</button>
+      <button type="button" class="vs-btn" id="vs-cuore" aria-pressed="false" aria-label="Mi piace" title="Mi piace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.5 2.6.9-1.4 2.4-2.6 4.5-2.6 3.6 0 5.7 3.8 4.2 7.2C18.8 16.4 12 21 12 21z"/></svg></button>
     </div>
     <span class="vs-titolo" id="vs-titolo"></span>
     <div class="vs-nav">
@@ -2892,6 +2901,57 @@
   }
   contatoreAvvia();
 
+  // --- MI PIACE DEI SERVIZI (Firebase, ramo putignano-utile/mipiace) ---
+  // Nella videata di ogni servizio c'è un cuore: vuoto (bianco) se il dispositivo non ha mai messo "Mi piace",
+  // rosso dopo il clic. Un secondo clic toglie il "Mi piace". La scelta è ricordata sul dispositivo
+  // (localStorage "putignano-utile-mipiace") e salvata nel database:
+  // mipiace/<servizio>/<codice dispositivo> = data e ora del clic; mipiace_nomi/<servizio> = nome mostrato del servizio.
+  // Se il clic avviene senza connessione, la scelta viene inviata di nuovo alla successiva apertura del sito.
+  (function () {
+    const btn = document.getElementById("vs-cuore");
+    if (!btn || !window.fetch) return;
+    const CHIAVE = "putignano-utile-mipiace";
+    const codice = contatoreId || contatoreCodice();
+    let scelte = {};   // { "farmacie": data del clic (numero) oppure 0 = tolto }
+    try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || "{}") || {}; } catch (e) { scelte = {}; }
+    const memorizza = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {} };
+    const chiaveServizio = det => (det.id || "").replace(/^sez-/, "").replace(/[.$#\[\]\/]/g, "-") || "servizio";
+    const nomeServizio = det => ((det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
+    let attuale = null;   // servizio mostrato adesso
+
+    function disegna() {
+      const si = !!(attuale && scelte[chiaveServizio(attuale)]);
+      btn.classList.toggle("attivo", si);
+      btn.setAttribute("aria-pressed", si ? "true" : "false");
+      btn.title = si ? "Ti piace (clic per togliere)" : "Mi piace";
+    }
+    function invia(chiave, nome) {
+      if (!codice) return;
+      const v = scelte[chiave] || null;   // null = cancella il "Mi piace" dal database
+      const dati = { ["mipiace/" + chiave + "/" + codice]: v };
+      if (nome) dati["mipiace_nomi/" + chiave] = nome;
+      contatoreFb("", "PATCH", dati).catch(() => {});
+    }
+    // Impostazioni non è un servizio: lì il cuore non compare
+    window.cuoreVideata = function (det) { attuale = det; btn.hidden = !det || det.id === "sez-impostazioni"; disegna(); };
+    btn.addEventListener("click", () => {
+      if (!attuale) return;
+      const chiave = chiaveServizio(attuale);
+      scelte[chiave] = scelte[chiave] ? 0 : Date.now();
+      memorizza();
+      disegna();
+      if (scelte[chiave]) { btn.classList.remove("batte"); void btn.offsetWidth; btn.classList.add("batte"); }
+      invia(chiave, nomeServizio(attuale));
+    });
+    // all'apertura del sito ripete al database tutte le scelte del dispositivo (recupera quelle fatte offline)
+    setTimeout(() => {
+      if (!codice || !Object.keys(scelte).length) return;
+      const dati = {};
+      Object.keys(scelte).forEach(k => { dati["mipiace/" + k + "/" + codice] = scelte[k] || null; });
+      contatoreFb("", "PATCH", dati).catch(() => {});
+    }, 4000);
+  })();
+
   // --- TEMPI DI PERMANENZA PER VIDEATA (Firebase, ramo putignano-utile/tempi) ---
   // Un cronometro per ogni videata: "Inizio" (videata principale, compresi PDF, QRCode, Condividi...)
   // e uno per ogni servizio. Conta solo il tempo in cui la pagina è davvero visibile sullo schermo.
@@ -3167,6 +3227,7 @@
       }
       sezAttiva = det;
       if (window.tempiVideata) window.tempiVideata(det);
+      if (window.cuoreVideata) window.cuoreVideata(det);
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
       titoloEl.textContent = nome;
       adattaTitoloSezione();
