@@ -2400,7 +2400,6 @@
   }
   // Il PDF è creato al momento dell'apertura: l'anteprima e il file scaricato coincidono.
   function mostraVolantino() {
-    let file = null;
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
     ov.innerHTML = `
@@ -2416,14 +2415,6 @@
       </div><div class="vp-suggerimento">Tocca logo o QR per copiare l'indirizzo</div></div>`;
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
-    // il file viene preparato subito, così "Condividi" (telefoni) parte al primo tocco
-    if (window.File && navigator.canShare) {
-      fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : null).then(b => {
-        if (!b) return;
-        const f = new File([b], "Putignano-Utile.pdf", { type: "application/pdf" });
-        if (navigator.canShare({ files: [f] })) file = f;
-      }).catch(() => {});
-    }
     const chiudi = () => {
       ov.remove(); document.body.style.overflow = "";
       document.removeEventListener("keydown", tasto); window.removeEventListener("popstate", indietro);
@@ -2439,8 +2430,8 @@
       fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : Promise.reject()).then(stampaPdf).catch(() => window.open(VOLANTINO_PDF, "_blank"));
     });
     ov.querySelector(".vp-condividi").addEventListener("click", () => {
-      if (file) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {});
-      else if (navigator.share) navigator.share({ title: "Putignano Utile", url: PAGINA_URL }).catch(() => {});
+      // si condivide il collegamento all'app (WhatsApp mostra logo e anteprima), non il PDF
+      if (navigator.share) condividiLink();
       else copiaIndirizzo();
     });
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
@@ -2619,8 +2610,6 @@
   // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Stampa / Condividi
   function mostraPDF(immagine, doc, nome, zone) {
     const blob = doc.output("blob");
-    const file = (window.File ? new File([blob], nome, { type: "application/pdf" }) : null);
-    const puoCondividere = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
     ov.innerHTML = `
@@ -2648,8 +2637,8 @@
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
     ov.querySelector(".vp-salva").addEventListener("click", () => stampaPdf(blob));
     ov.querySelector(".vp-condividi").addEventListener("click", () => {
-      if (puoCondividere) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {});
-      else if (navigator.share) navigator.share({ title: "Putignano Utile", url: PAGINA_URL }).catch(() => {});
+      // si condivide il collegamento all'app (WhatsApp mostra logo e anteprima), non il PDF
+      if (navigator.share) condividiLink();
       else copiaIndirizzo();
     });
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
