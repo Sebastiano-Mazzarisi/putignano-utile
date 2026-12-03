@@ -643,9 +643,9 @@
     .dec-gruppo { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #475569; text-transform: uppercase; margin: 14px 2px 6px; }
     .dec-gruppo.recenti { color: #7c2d12; }
     .dec-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
-    .dec-voce { display: flex; gap: 12px; align-items: flex-start; }
-    .dec-testo { flex: 1; min-width: 0; }
-    .dec-foto { flex: 0 0 auto; width: 91px; height: 115px; object-fit: cover; border-radius: 10px; border: 1px solid #d8dee6; background: #f1f5f9; cursor: zoom-in; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22); }
+    .dec-voce { display: flow-root; } /* il testo gira intorno alla foto */
+    .dec-testo { display: block; }
+    .dec-foto { float: left; margin: 2px 12px 6px 0; width: 110px; height: 139px; object-fit: cover; border-radius: 10px; border: 1px solid #d8dee6; background: #f1f5f9; cursor: zoom-in; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22); }
     /* Foto ingrandita: si apre toccando la foto, si chiude toccando ovunque */
     #foto-grande { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; }
     #foto-grande img { width: min(88vw, 520px); height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; border: 3px solid #ffffff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); background: #ffffff; }
@@ -2444,7 +2444,19 @@
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
       foglio = costruisciVolantinoAutomatico();
       await new Promise(r => setTimeout(r, 300));
-      const tela = await html2canvas(foglio, { scale: 2.5, backgroundColor: "#ffffff", useCORS: true, width: 794, height: 1123 });
+      // iPhone/iPad: Safari ha limiti stretti di memoria per le immagini (canvas).
+      // Si fotografa solo il foglio (il resto della pagina, foto comprese, viene ignorato)
+      // e su iOS con una risoluzione un po' più bassa.
+      const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
+      const tela = await html2canvas(foglio, {
+        scale: ios ? 2 : 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false,
+        width: 794, height: 1123, windowWidth: 794, windowHeight: 1123,
+        x: 0, y: 0, scrollX: 0, scrollY: 0,
+        ignoreElements: (el) => document.body.contains(el) && el !== document.body && !el.contains(foglio) && !foglio.contains(el),
+        onclone: (copia) => { const f = copia.getElementById("foglio-pdf"); if (f) { f.style.left = "0px"; f.style.top = "0px"; f.style.position = "absolute"; } }
+      });
+      if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
       const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       doc.addImage(tela.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
       // Logo e QR code: nel file PDF diventano collegamenti all'app; nella visualizzazione copiano l'indirizzo
@@ -2460,7 +2472,7 @@
       doc.setProperties({ title: nome.replace(".pdf", "") });
       mostraPDF(tela.toDataURL("image/jpeg", 0.92), doc, nome, zone);
     } catch (e) {
-      alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.");
+      alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
     } finally {
       if (foglio) foglio.remove();
       btn.disabled = false; btn.textContent = "PDF";
