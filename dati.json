@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "02/12/2026 21:48",
-  "carburanti_aggiornati": "02/12/2026 21:48",
-  "notizie_aggiornate": "02/12/2026 21:48",
+  "ultimo_aggiornamento": "03/12/2026 08:20",
+  "carburanti_aggiornati": "03/12/2026 08:20",
+  "notizie_aggiornate": "03/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Putignano - Eduscopio 2026, scegliere il liceo. Il Majorana-Laterza è l’unico nel Barese con quattro podi",
+      "link": "https://www.informatissimo.net/attualita/19387-putignano-eduscopio-2026-scegliere-il-liceo-il-majorana-laterza-e-l-unico-nel-barese-con-quattro-podi.html",
+      "data": "Thu, 03 Dec 2026 07:37:51 +0100",
+      "estratto": "Per Eduscopio 2026 entro 30 chilometri da Putignano il liceo putignanese è nelle prime posizioni in tutti e quattro gli indirizzi di studio. Il risultato si conferma nel confron...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Putignano - Bari, bici rubata sul treno: la sinergia tra capotreno e Polfer ferma il ladro",
       "link": "https://www.informatissimo.net/cronaca/19386-putignano-bari-bici-rubata-sul-treno-la-sinergia-tra-capotreno-e-polfer-ferma-il-ladro.html",
       "data": "Wed, 02 Dec 2026 19:41:33 +0100",
@@ -373,19 +380,12 @@
       "data": "Sat, 28 Nov 2026 11:16:33 +0100",
       "estratto": "La manifestazione pre-natalizia più attesa della Puglia torna a Noci per un weekend all'insegna dei sapori tipici. Tra gnostre, pettole e cioccolato, l'edizione 2026 promette di...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Conversano - Gli Impressionisti conquistano il Castello: 90 capolavori da Monet a Renoir",
-      "link": "https://www.informatissimo.net/appuntamenti/19372-conversano-gli-impressionisti-conquistano-il-castello-90-capolavori-da-monet-a-renoir.html",
-      "data": "Sat, 28 Nov 2026 11:01:30 +0100",
-      "estratto": "Il Castello di Conversano si prepara ad accogliere una rassegna di respiro internazionale che celebra il centenario di Monet e rafforza il ruolo della città come polo culturale,...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "02/12/2026 21:48",
+  "farmacie_aggiornate": "03/12/2026 08:20",
   "farmacie": {
     "turni": {
-      "2026-12-02": [
+      "2026-12-03": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -394,7 +394,7 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-03": [
+      "2026-12-04": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "02/12/2026 21:48",
+  "joyfit_aggiornata": "03/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
