@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "03/12/2026 08:20",
-  "carburanti_aggiornati": "03/12/2026 08:20",
-  "notizie_aggiornate": "03/12/2026 08:20",
+  "ultimo_aggiornamento": "03/12/2026 10:00",
+  "carburanti_aggiornati": "03/12/2026 10:00",
+  "notizie_aggiornate": "03/12/2026 10:00",
   "carburanti": [
     {
       "id": "27534",
@@ -59,27 +59,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.129,
+          "prezzo": 2.109,
           "self": false,
-          "aggiornamento": "28/11/2026 13:23:15"
+          "aggiornamento": "01/12/2026 11:43:52"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.929,
+          "prezzo": 1.909,
           "self": true,
-          "aggiornamento": "28/11/2026 13:23:15"
+          "aggiornamento": "01/12/2026 11:43:52"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.399,
           "self": false,
-          "aggiornamento": "28/11/2026 13:23:15"
+          "aggiornamento": "01/12/2026 11:43:52"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "28/11/2026 13:23:15"
+          "aggiornamento": "01/12/2026 11:43:52"
         }
       ]
     },
@@ -93,39 +93,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.119,
+          "prezzo": 2.099,
           "self": false,
-          "aggiornamento": "30/11/2026 18:38:59"
+          "aggiornamento": "01/12/2026 18:25:55"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.919,
+          "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "30/11/2026 18:38:59"
+          "aggiornamento": "01/12/2026 18:25:55"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.399,
+          "prezzo": 2.398,
           "self": false,
-          "aggiornamento": "30/11/2026 18:38:59"
+          "aggiornamento": "01/12/2026 18:25:55"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.199,
+          "prezzo": 2.198,
           "self": true,
-          "aggiornamento": "30/11/2026 18:38:59"
+          "aggiornamento": "01/12/2026 18:25:55"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "30/11/2026 18:38:59"
+          "aggiornamento": "01/12/2026 18:25:55"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "30/11/2026 18:38:59"
+          "aggiornamento": "01/12/2026 18:25:55"
         }
       ]
     },
@@ -139,15 +139,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.899,
+          "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "29/11/2026 21:45:05"
+          "aggiornamento": "01/12/2026 13:22:07"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.155,
           "self": true,
-          "aggiornamento": "29/11/2026 21:45:05"
+          "aggiornamento": "01/12/2026 13:22:07"
         }
       ]
     },
@@ -217,39 +217,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.139,
+          "prezzo": 2.129,
           "self": false,
-          "aggiornamento": "26/11/2026 08:14:16"
+          "aggiornamento": "01/12/2026 08:04:58"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.929,
+          "prezzo": 1.919,
           "self": true,
-          "aggiornamento": "26/11/2026 08:14:16"
+          "aggiornamento": "01/12/2026 08:04:58"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.409,
           "self": false,
-          "aggiornamento": "26/11/2026 08:14:16"
+          "aggiornamento": "01/12/2026 08:04:58"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "26/11/2026 08:14:16"
+          "aggiornamento": "01/12/2026 08:04:58"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "26/11/2026 08:14:16"
+          "aggiornamento": "01/12/2026 08:04:58"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "26/11/2026 08:14:16"
+          "aggiornamento": "01/12/2026 08:04:58"
         }
       ]
     },
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "03/12/2026 08:20",
+  "farmacie_aggiornate": "03/12/2026 10:00",
   "farmacie": {
     "turni": {
       "2026-12-03": [
@@ -406,12 +406,6 @@
     },
     "elenco": [
       {
-        "nome": "Dalessandro",
-        "indirizzo": "Via Giacomo Matteotti, 16",
-        "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -421,6 +415,12 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "03/12/2026 08:20",
+  "joyfit_aggiornata": "03/12/2026 10:00",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,7 +1459,9 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
+  ],
   "allerta": {
     "bollettino": "20261202_1409",
     "giorni": {
