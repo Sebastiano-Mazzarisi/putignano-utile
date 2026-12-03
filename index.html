@@ -541,7 +541,7 @@
     .ft-box { background: #e9f7ee; border-radius: 16px; padding: 16px 12px; }
     .ft-etichetta { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #b45309; text-transform: uppercase; }
     .ft-titolo { font-size: 1.45rem; font-weight: 900; line-height: 1.15; margin-top: 2px; color: var(--text); }
-    .ft-farmacia { display: flex; gap: 14px; align-items: center; margin: 16px 0; }
+    .ft-farmacia { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 16px 0; }
     .ft-croce { flex: 0 0 64px; height: 64px; border-radius: 14px; background: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     .ft-croce svg { width: 44px; height: 44px; }
     .ft-nome { font-size: 1.4rem; font-weight: 900; line-height: 1.1; }
@@ -657,7 +657,7 @@
     .ag-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
     .ag-nome { font-size: 1.05rem; font-weight: 900; }
     .ag-ind { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.35; }
-    .ag-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ag-azioni { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
     .ag-azioni a { text-decoration: none; font-weight: 900; font-size: 0.9rem; padding: 7px 11px; border-radius: 10px; background: #334155; color: #ffffff; }
     .ag-azioni a small { font-weight: 700; opacity: 0.85; margin-right: 4px; }
     .ag-azioni a.mappa { background: #ffffff; color: #334155; border: 2px solid #334155; padding: 5px 9px; }
@@ -933,6 +933,7 @@
       font-weight: 900;
       padding: 8px 12px;
     }
+    :is(p, li, .note, .ft-feriale, .dec-nota, .vet-nota, .amb-nota) a[href^="tel:"] { display: inline-block; margin: 4px 0; line-height: 1.25; }
     a[href^="tel:"]::before {
       content: "\260e";
       color: #dc2626;
@@ -1598,7 +1599,7 @@
           <div class="ft-feriale">
             <b>Oggi</b> tutte le farmacie sono aperte ${orarioOggi[0]} · ${orarioOggi[1]}.
             ${reper ? `Nella pausa e di notte è reperibile la <b>Farmacia ${reper.farmacia}</b>, solo con ricetta urgente.
-              ${reper.telefono ? `<a class="mini-btn" href="tel:${reper.telefono}">${formattaTel(reper.telefono)}</a>` : ""}` : ""}
+              ${reper.telefono && reper.telefono !== b.telefono ? `<a class="mini-btn" href="tel:${reper.telefono}">${formattaTel(reper.telefono)}</a>` : ""}` : ""}
           </div>`;
 
       html += `
@@ -1606,7 +1607,6 @@
           <div class="ft-etichetta">Farmacia di turno · ${MESI[date[0].getMonth()]}</div>
           <div class="ft-titolo">${titolo}</div>
           <div class="ft-farmacia">
-            <div class="ft-croce"><svg viewBox="0 0 24 24"><path fill="#16a34a" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></div>
             <div>
               <div class="ft-nome">Farmacia ${b.farmacia}</div>
               <div class="ft-ind">${b.indirizzo}</div>
