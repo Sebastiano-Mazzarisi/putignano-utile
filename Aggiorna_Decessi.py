@@ -21,7 +21,7 @@ try:
     from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 except ImportError as e:  # messaggio chiaro invece di un errore tecnico
     sys.exit(f"Manca una libreria ({e.name}). Installa con:\n"
-             "  python -m pip install requests beautifulsoup4 feedparser pytesseract pillow playwright")
+             "  python -m pip install requests beautifulsoup4 feedparser pytesseract pillow playwright opencv-python")
 
 try: sys.stdout.reconfigure(errors="replace")  # niente crash per lettere accentate nel log
 except Exception: pass
@@ -55,6 +55,13 @@ RE_DECESSO = re.compile(r"lasciat|mancare|mancat|addormentat|spent[oa]|tornat[oa
 S = requests.Session(); S.headers.update(HEADERS)
 SCARTATI = set()   # link scartati in questo giro: tolti anche dalle voci salvate prima
 AVVISI = []   # problemi non bloccanti da mostrare in rosso nella pagina di controllo
+FOTO_DIR = BASE / "foto-decessi"   # foto ritagliate, pubblicate con il sito (piccole, ~300 px)
+try:
+    import cv2, numpy as np     # facoltativo: senza OpenCV le foto non vengono ritagliate
+    _haar = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml" if hasattr(cv2, "data") else None
+    CASC = cv2.CascadeClassifier(str(_haar)) if _haar and _haar.exists() else None
+except ImportError:
+    cv2 = None; CASC = None
 
 
 def get(url):
@@ -203,6 +210,83 @@ def nome_testo(t):
     return ""
 
 
+# --- Foto del defunto -----------------------------------------------------------------------
+def _immagine(url):
+    dati = np.frombuffer(get(url).content, np.uint8)
+    return cv2.imdecode(dati, cv2.IMREAD_COLOR)
+
+
+def _segnaposto(img):
+    """La sagoma grigia di Funer24 (nessuna foto caricata): pochissimi colori diversi."""
+    g = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (96, 96), interpolation=cv2.INTER_AREA)
+    livelli = np.bincount((g // 4).ravel(), minlength=64)
+    sfumature = int((livelli > g.size * 0.004).sum())      # toni di grigio davvero presenti (le foto ne hanno tanti, anche in b/n)
+    return sfumature < 18
+
+
+def _ha_volto(reg):
+    if CASC is None: return False
+    g = cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY)
+    k = 400 / max(g.shape)
+    if k > 1: g = cv2.resize(g, None, fx=k, fy=k)
+    return len(CASC.detectMultiScale(g, 1.1, 4, minSize=(40, 40))) > 0
+
+
+def foto_nel_manifesto(img):
+    """Il riquadro della foto nel manifesto: rettangolo pieno, nella parte alta, su sfondo bianco.
+    Se ce ne sono piu' d'uno (es. foto + immagine sacra) vince quello con un volto."""
+    H, W = img.shape[:2]
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY); hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    mask = ((g < 235) | (hsv[..., 1] > 35)).astype(np.uint8) * 255
+    k = max(3, W // 150)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((k * 3, k * 3), np.uint8))   # via testo e linee sottili
+    cand = []
+    for c in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c); area = w * h
+        if not 0.015 * W * H <= area <= 0.35 * W * H: continue
+        if y + h / 2 > 0.55 * H or not 0.55 <= w / h <= 1.4: continue
+        pieno = cv2.contourArea(cv2.convexHull(c)) / area          # rettangolo ~1, ovale ~0.78, croci e fiori meno
+        reg = img[y:y + h, x:x + w]
+        if pieno < 0.85 or cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY).std() < 25: continue
+        cand.append((_ha_volto(reg), pieno, area, reg))
+    if not cand: return None
+    cand.sort(key=lambda t: (t[0], t[1], t[2]), reverse=True)
+    return cand[0][3]
+
+
+def foto(nome, giorno, profilo="", manifesto=""):
+    """Salva in foto-decessi/ un ritratto del defunto e ne restituisce il percorso ("" se non c'e')."""
+    if cv2 is None: return ""
+    FOTO_DIR.mkdir(exist_ok=True)
+    f = FOTO_DIR / (hashlib.sha1(f"{nome}|{giorno}".lower().encode()).hexdigest()[:16] + ".jpg")
+    if f.exists(): return f"foto-decessi/{f.name}"
+    scelta = None
+    for url, tipo in ((profilo, "profilo"), (manifesto, "manifesto")):
+        if not url: continue
+        try:
+            img = _immagine(url)
+            if img is None: continue
+            scelta = (None if _segnaposto(img) else img) if tipo == "profilo" else foto_nel_manifesto(img)
+        except Exception as e: print("  foto non leggibile:", e)
+        if scelta is not None: break
+    if scelta is None: return ""
+    k = 300 / max(scelta.shape[:2])
+    if k < 1: scelta = cv2.resize(scelta, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(f), scelta, [cv2.IMWRITE_JPEG_QUALITY, 82])
+    return f"foto-decessi/{f.name}"
+
+
+def pulisci_foto(voci):
+    """Toglie le foto di chi non e' piu' nell'elenco (fuori dai 30 giorni o scartato)."""
+    if not FOTO_DIR.is_dir(): return
+    usate = {Path(x.get("foto", "")).name for x in voci if x.get("foto")}
+    for f in FOTO_DIR.glob("*.jpg"):
+        if f.name not in usate:
+            try: f.unlink()
+            except OSError: pass
+
+
 def item(nome, giorno, anni, fam, agenzia, link, manifesto=""):
     dettagli = ([f"Età: {anni} anni"] if anni else []) + ([f"Familiari: {fam}"] if fam else [])
     return {"nome": pulisci(nome), "titolo": pulisci(nome), "eta": anni, "familiari": fam,
@@ -275,7 +359,10 @@ def funer24(oggi, soglia):
         ot = ""
         try: ot = ocr(man)["testo"] if man else ""
         except Exception as e: print("  OCR", n, e)
-        out.append(item(n, ds, anni or eta(ot), familiari(ot), agenzia, u, man)); print("  +", ds.strftime("%d/%m"), n, "-", agenzia)
+        x = item(n, ds, anni or eta(ot), familiari(ot), agenzia, u, man)
+        prof = next((i.get("src", "") for i in p.select('img[src*="media/necrologi/"]') if i.get("src")), "")
+        x["foto"] = foto(n, ds.isoformat(), prof, man)
+        out.append(x); print("  +", ds.strftime("%d/%m"), n, "-", agenzia, "(con foto)" if x["foto"] else "")
     print("  trovati:", len(out)); return out
 
 
@@ -427,7 +514,9 @@ def fb_posts(posts, oggi, soglia):
         if not n: print("  ? manifesto senza nome leggibile:", link); continue
         d = data_morte(ot, min(dp, oggi), dp)     # il decesso non puo' essere successivo al post che lo annuncia
         if soglia <= d <= oggi:
-            out.append(item(n, d, eta(ot), familiari(ot), ag, link, man)); print("  +", d.strftime("%d/%m"), n, "-", ag)
+            x = item(n, d, eta(ot), familiari(ot), ag, link, man)
+            x["foto"] = foto(n, d.isoformat(), "", man)
+            out.append(x); print("  +", d.strftime("%d/%m"), n, "-", ag, "(con foto)" if x["foto"] else "")
     print("[Facebook] trovati:", len(out)); return out
 
 
@@ -490,7 +579,7 @@ def unisci(voci):
     for x in sorted((v for v in voci if v.get("nome") and v.get("data_iso")), key=punteggio, reverse=True):
         doppio = next((y for y in scelte if stessa_persona(x, y)), None)
         if not doppio: scelte.append(x); continue
-        for campo in ("eta", "familiari", "manifesto"):                # completa la voce scelta con i dati dell'altra fonte
+        for campo in ("eta", "familiari", "manifesto", "foto"):                # completa la voce scelta con i dati dell'altra fonte
             if not doppio.get(campo) and x.get(campo): doppio[campo] = x[campo]
         altre = doppio.setdefault("altre_fonti", [])
         if x.get("link") and x["link"] != doppio.get("link") and x["link"] not in altre: altre.append(x["link"])
@@ -509,7 +598,7 @@ def applica_correzioni(voci):
     for x in voci:
         if any(corrisponde(x, k) for k in c.get("escludi", [])): continue
         for k, v in c.get("correggi", {}).items():
-            if corrisponde(x, k): x.update({kk: vv for kk, vv in v.items() if kk in ("nome", "eta", "familiari", "data_iso")})
+            if corrisponde(x, k): x.update({kk: vv for kk, vv in v.items() if kk in ("nome", "eta", "familiari", "data_iso", "foto")})
         if "data_iso" in x: x["data_it"] = date.fromisoformat(x["data_iso"]).strftime("%d/%m/%Y")
         x["titolo"] = x["nome"]
         x["dettaglio"] = item(x["nome"], date.fromisoformat(x["data_iso"]), x.get("eta"), x.get("familiari", ""), "", "")["dettaglio"]
@@ -531,7 +620,7 @@ def salva(voci, oggi, soglia, errori):
         altre = "".join(f' · <a href="{e(u, quote=True)}" target="_blank" rel="noopener">altra fonte</a>' for u in x.get("altre_fonti", []))
         avv = "".join(f'<span class="avv">{a}</span>' for a in avvisi) or '<span class="ok">completo</span>'
         rows.append(f'<article class="{"warn" if avvisi else ""}">{img}<div class="dati"><div class="data">{x["data_it"]} · {e(x.get("agenzia",""))} {avv}</div>'
-                    f'<h2>{e(x["nome"])} <small>{anni}</small></h2>'
+                    f'<h2>{f'<img class="ritratto" src="{e(x["foto"], quote=True)}" alt="">' if x.get("foto") else ""}{e(x["nome"])} <small>{anni}</small></h2>'
                     f'<p>{e(x.get("familiari") or "—")}</p><a href="{e(x.get("link",""), quote=True)}" target="_blank" rel="noopener">Apri fonte</a>{altre}</div></article>')
     per_fonte = {}
     for x in voci: per_fonte[x.get("agenzia", "?")] = per_fonte.get(x.get("agenzia", "?"), 0) + 1
@@ -542,7 +631,7 @@ def salva(voci, oggi, soglia, errori):
     persone = "1 persona" if len(voci) == 1 else f"{len(voci)} persone"
     css = ("body{font-family:system-ui;max-width:1000px;margin:auto;padding:24px;background:#f3f6fa;color:#172033}"
            "article{display:flex;gap:16px;background:#fff;border:1px solid #dce2ea;border-radius:12px;padding:16px;margin:14px 0}"
-           "article.warn{border-left:6px solid #e0a100}img{width:180px;flex:none;align-self:flex-start;border-radius:6px;border:1px solid #ccc}"
+           "article.warn{border-left:6px solid #e0a100}img.ritratto{width:56px;height:56px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:10px;flex:none}img{width:180px;flex:none;align-self:flex-start;border-radius:6px;border:1px solid #ccc}"
            ".noimg{width:180px;flex:none;min-height:120px;display:flex;align-items:center;justify-content:center;background:#eee;color:#888;border-radius:6px}"
            ".dati{flex:1}h2{margin:6px 0}small,.data{color:#586174}p{line-height:1.5}a{color:#174ea6;font-weight:700}"
            ".avv{background:#fff1c2;color:#7a5600;border-radius:9px;padding:1px 8px;margin-left:6px;font-size:.85em}"
@@ -577,7 +666,11 @@ def main():
         try: new.extend(fun())
         except Exception as e: print("[ERRORE]", label, e); errors.append({"fonte": label, "messaggio": str(e)})
     old = [x for x in old if x.get("link") not in SCARTATI]
-    final = applica_correzioni(unisci(new + old)); salva(final, oggi, soglia, errors + AVVISI)
+    if cv2 is None: AVVISI.append({"fonte": "Foto", "messaggio": "OpenCV non installato: foto non ritagliate (python -m pip install opencv-python)"})
+    final = applica_correzioni(unisci(new + old))
+    for x in final:                                   # foto sparita dalla cartella: si toglie il riferimento
+        if x.get("foto") and not (BASE / x["foto"]).exists(): x["foto"] = ""
+    salva(final, oggi, soglia, errors + AVVISI); pulisci_foto(final)
     print("Salvate", len(final), "voci in decessi.json, decessi.js e Decessi.html")
 
 

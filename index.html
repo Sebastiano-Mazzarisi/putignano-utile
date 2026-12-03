@@ -579,7 +579,7 @@
     .mt-fascia strong { display: block; font-size: 1.35rem; font-weight: 900; }
     .mt-fascia span { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
     .mt-info { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 8px; }
-    .mt-info div { background: #ffffff; border: 1px solid #d3dbe6; border-radius: 12px; padding: 8px 10px; }
+    .mt-info div { background: #ffffff; border: 1px solid #d3dbe6; border-radius: 12px; padding: 8px 10px; text-align: center; }
     .mt-info small { display: block; font-size: 0.75rem; font-weight: 800; color: var(--muted); }
     .mt-info b { font-size: 1.1rem; font-weight: 900; }
     .mt-banner { color: #ffffff; font-size: 1.1rem; font-weight: 900; padding: 13px; border-radius: 12px; text-align: center; margin: 12px 0; }
@@ -643,6 +643,9 @@
     .dec-gruppo { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #475569; text-transform: uppercase; margin: 14px 2px 6px; }
     .dec-gruppo.recenti { color: #7c2d12; }
     .dec-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
+    .dec-voce { display: flex; gap: 12px; align-items: flex-start; }
+    .dec-testo { flex: 1; min-width: 0; }
+    .dec-foto { flex: 0 0 auto; width: 76px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid #d8dee6; background: #f1f5f9; }
     .dec-voce.recente { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .dec-nome { font-size: 1.12rem; font-weight: 900; line-height: 1.2; }
@@ -965,6 +968,14 @@
       color: var(--muted);
     }
 
+    .firma-home { grid-column: 1 / -1; text-align: center; font-size: 0.95rem; font-style: italic; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
+
+    /* Mai due numeri di telefono affiancati: ogni contenitore con piu' numeri li mette uno per riga
+       (vale per ogni sezione, anche quelle future). */
+    :has(> a[href^="tel:"] ~ a[href^="tel:"]) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
+    :is(.btn-grid, .jf-azioni):has(> a[href^="tel:"] ~ a[href^="tel:"]) { align-items: stretch !important; }
+    .link-list { grid-template-columns: 1fr !important; }
+
     /* Ombra su tutto cio' che si puo' toccare (vale anche per i pulsanti futuri).
        Esclusi: zone trasparenti sul PDF, pulsanti disattivati, elementi dentro il volantino. */
     :is(button, details.sez, a[href^="tel:"], .mini-btn, .call-btn, .ft-chiama, .filter-btn,
@@ -1122,7 +1133,7 @@
         <a class="servizio-tel" href="tel:800079090">800 07 9090</a>
       </div>
       <div class="servizio servizio-allerta" id="servizio-allerta">
-        <a class="servizio-nome" href="https://protezionecivile.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
+        <a class="servizio-nome" href="https://protezionecivile.regione.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
         <div id="allerta-segno" class="allerta-segno">…</div>
       </div>
     </div>
@@ -1195,6 +1206,7 @@
     </div>
   </details>
   </div>
+  <div class="firma-home">by Mazzarisi</div>
 
 <div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
   <div class="vs-barra">
@@ -1907,13 +1919,14 @@
           d.manifesto && !/fbcdn\.net/.test(d.manifesto) ? `<a class="alt" href="${e(d.manifesto)}" target="_blank" rel="noopener">Manifesto</a>` : "",
           t1 ? `<a class="alt" href="tel:${tel(t1.numero)}">Agenzia</a>` : ""
         ].join("");
-        return `<div class="dec-voce${recente ? " recente" : ""}">
+        const foto = d.foto ? `<img class="dec-foto" src="${e(d.foto)}" alt="Foto di ${e(d.nome)}" loading="lazy" onerror="this.remove()">` : "";
+        return `<div class="dec-voce${recente ? " recente" : ""}">${foto}<div class="dec-testo">
           <div class="dec-riga"><div class="dec-nome">${e(d.nome)}</div>${recente ? `<span class="dec-badge">${quando}</span>` : ""}</div>
           <div class="dec-info">${e(info)}</div>
           ${d.familiari ? `<div class="dec-fam">${e(d.familiari)}</div>` : ""}
           <div class="dec-ag">🕯️ ${e(a ? a.nome : d.agenzia)}</div>
           <div class="dec-azioni">${azioni}</div>
-        </div>`;
+        </div></div>`;
       };
       const recenti = lista.filter(d => { const gg = Math.round((oggi - giornoDa(d.data_iso)) / 86400000); return gg >= 0 && gg < DECESSI_RECENTI_GIORNI; });
       const altri = lista.filter(d => !recenti.includes(d));
@@ -2367,6 +2380,7 @@
       '#foglio-pdf .p-titoli { flex:1;border-left:1px solid #cbd5e1;padding-left:20px; }' +
       '#foglio-pdf .p-titoli h1 { margin:0;color:#17335e;font-size:28px;letter-spacing:.4px; }' +
       '#foglio-pdf .p-titoli div { font-size:17px;line-height:1.3;margin-top:4px;color:#27364f; }' +
+      '#foglio-pdf .p-titoli .p-firma { font-size:14px;font-style:italic;font-weight:700;color:#475569;margin-top:6px; }' +
       '#foglio-pdf .p-qr { width:150px;text-align:center;font-weight:800;font-size:15px;line-height:1.15;color:#0f172a; }' +
       '#foglio-pdf .p-qr img { width:112px;height:112px;display:block;margin:0 auto 4px; }' +
       '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:' + gapRighe + 'px 18px; }' +
@@ -2377,7 +2391,7 @@
       '#foglio-pdf .p-piede { margin-top:20px;border-radius:11px;background:#dbeaf4;text-align:center;padding:11px;color:#17335e;font-size:16px;font-weight:800; }' +
       '</style>' +
       '<div class="p-testa"><img id="pdf-logo" class="p-logo" src="icon-192.png" alt="Putignano Utile">' +
-      '<div class="p-titoli"><h1>PUTIGNANO UTILE</h1><div>Servizi a portata di clic</div><div>Il tuo comune in un’app</div></div>' +
+      '<div class="p-titoli"><h1>PUTIGNANO UTILE</h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
       '<div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code">Inquadra o tocca<br>e apri l’app</div></div>' +
       '<div class="p-griglia">' + schede + '</div>' +
       '<div class="p-piede">Web app gratuita · Aggiungila alla schermata Home del tuo smartphone</div>';

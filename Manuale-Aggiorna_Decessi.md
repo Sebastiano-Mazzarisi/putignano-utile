@@ -60,6 +60,15 @@ Opzioni:
 
 **Conviene lanciarlo ogni giorno.** Facebook mostra solo i post più recenti (pochi senza accesso), ma le voci trovate restano salvate finché sono nei 30 giorni: lanciandolo tutti i giorni il periodo è coperto per intero.
 
+## Foto dei defunti (cartella `foto-decessi`)
+Quando è possibile, lo script salva un piccolo ritratto (circa 300 pixel, 10-15 KB) in `foto-decessi/`; il sito lo mostra accanto al nome.
+1. **Foto del profilo Funer24**: usata se è una foto vera; la sagoma grigia che Funer24 mette quando la foto manca viene riconosciuta e scartata (anche le vecchie foto in bianco e nero sono riconosciute come foto vere).
+2. **Ritaglio dal manifesto**: altrimenti cerca nel manifesto il riquadro della foto, cioè un rettangolo pieno nella parte alta, su sfondo bianco. Ovali, croci, fiori e loghi vengono scartati; se ci sono più riquadri (es. foto e immagine sacra) vince quello in cui viene riconosciuto un volto.
+3. Se non trova una foto sicura, **non mette nulla** (meglio nessuna foto che una sbagliata). I manifesti Denovellis, per esempio, di solito non hanno foto.
+
+Le foto di chi esce dai 30 giorni vengono cancellate da sole. Una foto sbagliata si toglie con le correzioni: `"correggi": {"Nome Cognome": {"foto": ""}}`.
+Serve la libreria OpenCV: `python -m pip install opencv-python` (senza, lo script funziona lo stesso ma senza foto, e la pagina di controllo lo segnala).
+
 ## Correzioni manuali (`decessi-correzioni.json`)
 L'OCR può sbagliare una lettera, o un manifesto può essere preso per errore. Per correggere una volta per tutte, senza toccare lo script, si crea il file `decessi-correzioni.json` accanto allo script:
 ```json
@@ -71,7 +80,7 @@ L'OCR può sbagliare una lettera, o un manifesto può essere preso per errore. P
   }
 }
 ```
-La voce si indica con il **nome** (come compare in Decessi.html) oppure con il **link** della fonte. Campi correggibili: `nome`, `eta`, `familiari`, `data_iso`. Le correzioni vengono riapplicate a ogni giro.
+La voce si indica con il **nome** (come compare in Decessi.html) oppure con il **link** della fonte. Campi correggibili: `nome`, `eta`, `familiari`, `data_iso`, `foto`. Le correzioni vengono riapplicate a ogni giro.
 
 ## Come lavora
 - **Doppioni**: la stessa persona trovata da più fonti compare una volta sola (anche con nome leggermente diverso, es. "Maria Campanella" e "Maria Campanella In Lerario"). Si tiene la versione più completa e, se all'altra fonte c'è un dato in più (età, familiari, manifesto), lo si aggiunge. Il link della seconda fonte compare come "altra fonte".
@@ -83,9 +92,9 @@ La voce si indica con il **nome** (come compare in Decessi.html) oppure con il *
 1. Python 3.9 o superiore.
 2. Librerie:
    ```
-   python -m pip install requests beautifulsoup4 feedparser pytesseract pillow playwright
+   python -m pip install requests beautifulsoup4 feedparser pytesseract pillow playwright opencv-python
    ```
-   (se ne manca una, lo script lo dice e indica il comando).
+   (se ne manca una, lo script lo dice e indica il comando; `opencv-python` serve solo per le foto).
 3. **Tesseract OCR** con la lingua italiana, installato in `C:\Program Files\Tesseract-OCR` (installer "UB Mannheim", spuntare *Italian*). Se è altrove, impostare la variabile `TESSERACT_CMD` con il percorso di `tesseract.exe`. Senza Tesseract lo script gira lo stesso, ma non legge i manifesti (si perdono La Flora e l'Agenzia Giuseppe, oltre a età e familiari).
 4. Per Facebook serve Chrome o Edge installato.
 
@@ -121,7 +130,7 @@ Si modifica a mano. Ogni agenzia ha `nome`, `indirizzo`, `cap`, `telefoni` (etic
 ## Aggiornamento automatico (3 volte al giorno)
 L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` alle **07:40, 13:10 e 19:40** (se il PC è spento, appena viene acceso). Il file:
 1. esegue `Aggiorna_Decessi.py`;
-2. pubblica su GitHub **solo** `decessi.json` (le altre modifiche in corso nella cartella non vengono pubblicate); se l'invio viene rifiutato riprova fino a 3 volte.
+2. pubblica su GitHub **solo** `decessi.json` e la cartella `foto-decessi` (le altre modifiche in corso nella cartella non vengono pubblicate); se l'invio viene rifiutato riprova fino a 3 volte.
 
 Il resoconto dell'ultimo giro è in `Pubblica-Decessi-log.txt` (resta sul PC).
 
