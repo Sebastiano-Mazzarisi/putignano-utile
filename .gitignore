@@ -34,3 +34,7 @@ Backup/
 Decessi.html
 decessi-correzioni.json
 Pubblica-Decessi-log.txt
+
+# Tempi di permanenza: file creato da Tempi.py, resta solo sul PC
+Tempi.csv
+Tempi.html

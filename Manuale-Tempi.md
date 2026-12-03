@@ -23,8 +23,10 @@ Database Firebase `imt-menu`, ramo `putignano-utile`:
 - `tempi_colonne`: l'elenco delle videate nell'ordine del sito;
 - `sessioni`: numero totale delle visite.
 
-## Creare Tempi.csv
-Doppio clic su `Tempi.py`, oppure dal prompt:
+## Creare Tempi.csv e Tempi.html
+Il modo più semplice: **doppio clic su `Tempi.bat`**. Scarica i dati, crea `Tempi.csv` e `Tempi.html` e apre la tabella nel browser.
+
+In alternativa, dal prompt:
 
 ```
 cd C:\Dropbox\Prog\Servizi
@@ -40,11 +42,19 @@ Crea (o riscrive) `Tempi.csv` nella stessa cartella, una riga per sessione, dall
 - **Codice**: codice univoco che Putignano Utile assegna al dispositivo;
 - **Dispositivo**: Windows, iOS (iPhone), iPad, Android, Mac, Altro.
 
-Opzioni:
+## Tempi.html
+Tabella con una riga per sessione e le stesse colonne del CSV, più la colonna **Totale** (tempo complessivo della sessione).
+- Clic su un'intestazione: ordina per quella colonna; un secondo clic inverte l'ordine (▲ crescente, ▼ decrescente). All'apertura le sessioni più recenti sono in alto.
+- I tempi sono mostrati come minuti:secondi (ore:minuti:secondi oltre l'ora); cella vuota = 0. L'ordinamento usa i secondi.
+- In fondo: totali e media per sessione di ogni videata. In alto: numero di sessioni, dispositivi diversi, tempo totale e sessioni per tipo di dispositivo.
+- Il codice è abbreviato ai primi 8 caratteri: passa il mouse sopra per vederlo intero.
+
+Opzioni di Tempi.py:
+- `--solo-html`: rifà `Tempi.html` dal `Tempi.csv` già presente, senza scaricare;
 - `--out percorso\file.csv`: crea il file in un'altra posizione;
 - `--sep ,`: usa la virgola come separatore (predefinito `;`, adatto a Excel in italiano).
 
 Se un servizio viene aggiunto al sito, la sua colonna compare da sola. Le videate che si trovano nei dati vecchi ma non più nel sito vanno in fondo.
 
 ## Requisiti
-Python 3, nessuna libreria aggiuntiva. Serve la connessione a Internet.
+Python 3, nessuna libreria aggiuntiva. Serve la connessione a Internet. `Tempi.csv` e `Tempi.html` restano solo sul PC (sono esclusi dalla pubblicazione).
