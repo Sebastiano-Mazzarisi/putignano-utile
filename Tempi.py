@@ -1,10 +1,11 @@
 """Tempi.py - Putignano Utile
 Scarica dal database (Firebase) i tempi di permanenza registrati dal sito
 e li scrive in Tempi.csv, una riga per ogni sessione di un dispositivo.
-Poi legge Tempi.csv e crea Tempi.html: una tabella ordinabile cliccando
-sull'intestazione di qualsiasi colonna.
+Poi crea Tempi.html: tre tabelle (videate, tipi di dispositivo, provenienze) con Tempi e Sessioni,
+ordinabili cliccando sulle intestazioni. Tempi.html legge i dati dal vivo dal database ogni volta
+che si apre e ogni minuto: basta crearla una volta e riaprirla quando serve.
 
-Colonne: Data;Ora;Inizio;Emergenze;Farmacie;...;Notizie;Impostazioni;Codice;Dispositivo
+Colonne: Data;Ora;Inizio;Emergenze;Farmacie;...;Notizie;Impostazioni;Codice;Dispositivo;Provenienza
 I tempi sono in secondi.
 
 Uso:  python Tempi.py            (crea/aggiorna Tempi.csv e Tempi.html nella cartella dello script)
@@ -29,128 +30,170 @@ COLONNE_DEFAULT = ["Inizio", "Emergenze", "Farmacie", "Ambulanze", "Veterinari",
                    "Decessi", "Notizie", "Impostazioni"]
 
 
+# codici dei dispositivi da non considerare nella tabella (basta l'inizio del codice):
+# restano comunque in Tempi.csv
+CODICI_ESCLUSI = ["e4c0e612"]
+
+# tipi di dispositivo, nell'ordine della seconda tabella di Tempi.html
+TIPI_DISPOSITIVO = ["Windows", "iOS", "Android", "Mac", "iPad", "Altro"]
+
+# provenienze, nell'ordine della terza tabella di Tempi.html ("Non rilevata" = sessioni registrate
+# prima che il sito annotasse la provenienza)
+PROVENIENZE = ["Facebook", "QR Code", "WhatsApp", "Condivisione", "PDF", "Instagram", "Motori di ricerca",
+               "Altro sito", "App (Home)", "Diretto", "Non rilevata"]
+
+
 def leggi(percorso):
     with urllib.request.urlopen(f"{BASE_URL}/{percorso}.json", timeout=30) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
-def _mmss(sec):
-    sec = int(sec)
-    if sec <= 0:
-        return ""
-    h, r = divmod(sec, 3600)
-    m, s = divmod(r, 60)
-    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
-
-
 def crea_html(csv_path, html_path, sep=";"):
-    """Legge Tempi.csv e scrive Tempi.html con la tabella ordinabile."""
+    """Scrive Tempi.html. La pagina legge i dati DAL VIVO dal database ogni volta che si apre
+    (e ogni minuto mentre resta aperta): è sempre aggiornata, anche senza rilanciare Tempi.py.
+    Dentro c'è anche una copia dei dati di Tempi.csv, usata solo se il database non risponde."""
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         righe = list(csv.reader(f, delimiter=sep))
-    if not righe:
-        return 0
-    testa, dati = righe[0], [r for r in righe[1:] if r]
-    i_cod, i_disp = testa.index("Codice"), testa.index("Dispositivo")
-    videate = testa[2:i_cod]
+    copia, colonne = [], list(COLONNE_DEFAULT)
+    if righe:
+        testa = righe[0]
+        i_cod = testa.index("Codice")
+        colonne = testa[2:i_cod]
+        for r in righe[1:]:
+            if not r:
+                continue
+            rec = dict(zip(testa, r))
+            copia.append({"data": rec.get("Data", ""), "ora": rec.get("Ora", ""), "codice": rec.get("Codice", ""),
+                          "dispositivo": rec.get("Dispositivo", ""), "provenienza": rec.get("Provenienza", ""),
+                          "durate": {c: int(float(rec.get(c) or 0)) for c in colonne}})
+    config = {"url": BASE_URL, "esclusi": CODICI_ESCLUSI, "dispositivi": TIPI_DISPOSITIVO,
+              "provenienze": PROVENIENZE, "colonne": colonne, "copia": copia,
+              "copia_del": datetime.now().strftime("%d/%m/%Y %H:%M")}
+    pagina = MODELLO_HTML.replace("__CONFIG__", json.dumps(config, ensure_ascii=False).replace("</", "<\\/"))
+    Path(html_path).write_text(pagina, encoding="utf-8")
+    return len(copia)
 
-    def num(x):
-        try:
-            return int(float(x or 0))
-        except ValueError:
-            return 0
 
-    totali = [0] * len(videate)
-    dispositivi, codici = {}, set()
-    corpo = []
-    for r in dati:
-        secondi = [num(v) for v in r[2:i_cod]]
-        tot = sum(secondi)
-        for k, v in enumerate(secondi):
-            totali[k] += v
-        dispositivi[r[i_disp]] = dispositivi.get(r[i_disp], 0) + 1
-        codici.add(r[i_cod])
-        g, m, a = (r[0].split("/") + ["", "", ""])[:3]
-        chiave_data = f"{a}{m}{g}{r[1].replace(':', '')}"
-        celle = [f'<td data-v="{chiave_data}">{html.escape(r[0])}</td>',
-                 f'<td data-v="{chiave_data}">{html.escape(r[1])}</td>']
-        celle += [f'<td class="n" data-v="{v}">{_mmss(v)}</td>' for v in secondi]
-        celle.append(f'<td class="n tot" data-v="{tot}">{_mmss(tot)}</td>')
-        celle.append(f'<td class="cod" data-v="{html.escape(r[i_cod])}" title="{html.escape(r[i_cod])}">{html.escape(r[i_cod][:8])}</td>')
-        celle.append(f'<td data-v="{html.escape(r[i_disp])}">{html.escape(r[i_disp])}</td>')
-        corpo.append("<tr>" + "".join(celle) + "</tr>")
-
-    n = len(dati)
-    tot_gen = sum(totali)
-    intest = ["Data", "Ora"] + videate + ["Totale", "Codice", "Dispositivo"]
-    tipi = ["t", "t"] + ["n"] * (len(videate) + 1) + ["t", "t"]
-    th = "".join(f'<th data-tipo="{t}" title="Clicca per ordinare">{html.escape(c)}<span class="freccia"></span></th>'
-                 for c, t in zip(intest, tipi))
-    piede = ('<tr><td colspan="2">Totale</td>' + "".join(f'<td class="n">{_mmss(v)}</td>' for v in totali)
-             + f'<td class="n tot">{_mmss(tot_gen)}</td><td colspan="2"></td></tr>'
-             + '<tr><td colspan="2">Media per sessione</td>'
-             + "".join(f'<td class="n">{_mmss(round(v / n)) if n else ""}</td>' for v in totali)
-             + f'<td class="n tot">{_mmss(round(tot_gen / n)) if n else ""}</td><td colspan="2"></td></tr>')
-    riepilogo = " · ".join(f"{k}: {v}" for k, v in sorted(dispositivi.items(), key=lambda x: -x[1]))
-    adesso = datetime.now().strftime("%d/%m/%Y %H:%M")
-
-    pagina = f"""<!DOCTYPE html>
+MODELLO_HTML = r"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Putignano Utile - Tempi di permanenza</title>
 <style>
- body {{ font-family: "Segoe UI", Arial, sans-serif; margin: 18px; color: #0f172a; background: #f8fafc; }}
- h1 {{ font-size: 1.4rem; margin: 0 0 4px; color: #1e3a8a; }}
- .info {{ color: #475569; margin-bottom: 12px; font-size: .92rem; }}
- .info b {{ color: #0f172a; }}
- .contenitore {{ overflow: auto; max-height: calc(100vh - 130px); border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }}
- table {{ border-collapse: collapse; font-size: .85rem; white-space: nowrap; }}
- th, td {{ padding: 5px 9px; border-bottom: 1px solid #e2e8f0; }}
- th {{ position: sticky; top: 0; background: #1e3a8a; color: #fff; cursor: pointer; user-select: none; z-index: 1; }}
- th:hover {{ background: #2563eb; }}
- th .freccia {{ display: inline-block; width: 1em; margin-left: 3px; }}
- tbody tr:nth-child(even) {{ background: #f1f5f9; }}
- tbody tr:hover {{ background: #fef9c3; }}
- td.n {{ text-align: right; font-variant-numeric: tabular-nums; }}
- td.tot {{ font-weight: 700; background: #eef2ff; }}
- td.cod {{ font-family: Consolas, monospace; color: #475569; }}
- tfoot td {{ position: sticky; bottom: 0; background: #e2e8f0; font-weight: 700; }}
- tfoot tr:first-child td {{ bottom: 29px; }}
- .nota {{ color: #64748b; font-size: .8rem; margin-top: 8px; }}
+ body { font-family: "Segoe UI", Arial, sans-serif; margin: 18px; color: #0f172a; background: #f8fafc; }
+ h1 { font-size: 1.4rem; margin: 0 0 4px; color: #1e3a8a; }
+ h2 { font-size: 1.1rem; margin: 22px 0 8px; color: #1e3a8a; }
+ .info { color: #475569; margin-bottom: 6px; font-size: .92rem; }
+ .info b { color: #0f172a; }
+ .stato { font-size: .85rem; color: #047857; margin-bottom: 12px; }
+ .stato.errore { color: #b91c1c; }
+ button { font: inherit; font-size: .85rem; font-weight: 700; padding: 4px 12px; border-radius: 8px; border: 1px solid #1e3a8a; background: #fff; color: #1e3a8a; cursor: pointer; margin-left: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+ table { border-collapse: collapse; font-size: .95rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; min-width: 360px; }
+ th, td { padding: 6px 14px; border-bottom: 1px solid #e2e8f0; }
+ th { background: #1e3a8a; color: #fff; cursor: pointer; user-select: none; text-align: left; }
+ th.n { text-align: right; }
+ th:hover { background: #2563eb; }
+ th .freccia { display: inline-block; width: 1em; margin-left: 3px; }
+ tbody tr:nth-child(even) { background: #f1f5f9; }
+ tbody tr:hover { background: #fef9c3; }
+ td.n { text-align: right; font-variant-numeric: tabular-nums; }
+ tfoot td { background: #e2e8f0; font-weight: 800; border-top: 2px solid #1e3a8a; }
+ .nota { color: #64748b; font-size: .8rem; margin-top: 14px; max-width: 640px; }
 </style></head><body>
 <h1>Putignano Utile – Tempi di permanenza</h1>
-<div class="info">Sessioni: <b>{n}</b> · Dispositivi diversi: <b>{len(codici)}</b> · Tempo totale: <b>{_mmss(tot_gen) or "0:00"}</b> · {html.escape(riepilogo)} · aggiornato il {adesso}</div>
-<div class="contenitore"><table id="t">
-<thead><tr>{th}</tr></thead>
-<tbody>{"".join(corpo)}</tbody>
-<tfoot>{piede}</tfoot>
-</table></div>
-<div class="nota">Tempi in minuti:secondi (ore:minuti:secondi oltre l'ora); cella vuota = 0. Clicca su un'intestazione per ordinare, clicca di nuovo per invertire. Passa sul codice per vederlo intero.</div>
+<div class="info" id="info"></div>
+<div class="stato" id="stato">Caricamento dei dati...</div>
+<div id="tabelle"></div>
+<div class="nota">Tempi: tempo totale, in minuti:secondi (ore:minuti:secondi oltre l'ora).
+Sessioni: quante sessioni (un utente che entra ed esce) hanno toccato quella videata; nelle tabelle per dispositivo e provenienza, quante sessioni di quel tipo.
+I dati si leggono dal vivo dal database all'apertura e ogni minuto. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale.</div>
 <script>
-(function () {{
-  const t = document.getElementById("t"), corpo = t.tBodies[0], th = t.tHead.rows[0].cells;
-  let col = 0, su = false;
-  function ordina(c) {{
-    su = (c === col) ? !su : (th[c].dataset.tipo === "t");
-    col = c;
+const CFG = __CONFIG__;
+const mmss = s => { s = Math.round(s); if (s <= 0) return "0:00"; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ordineSalvato = {};
+
+function tabella(id, titolo, prima, righe, totTempo, totSess) {
+  const corpo = righe.map((r, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(r.nome)}</td>` +
+    `<td class="n" data-v="${r.tempo}">${mmss(r.tempo)}</td><td class="n" data-v="${r.sess}">${r.sess}</td></tr>`).join("");
+  return (titolo ? `<h2>${titolo}</h2>` : "") + `<table data-id="${id}"><thead><tr>` +
+    `<th data-tipo="t">${prima}<span class="freccia"></span></th><th class="n" data-tipo="n">Tempi<span class="freccia"></span></th>` +
+    `<th class="n" data-tipo="n">Sessioni<span class="freccia"></span></th></tr></thead><tbody>${corpo}</tbody>` +
+    `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td></tr></tfoot></table>`;
+}
+
+function mostra(sessioni, colonne, fonte) {
+  const escluso = c => CFG.esclusi.some(e => (c || "").toLowerCase().startsWith(e.toLowerCase()));
+  const validi = sessioni.filter(s => !escluso(s.codice));
+  const esclusi = sessioni.length - validi.length;
+  const extra = new Set();
+  validi.forEach(s => Object.keys(s.durate || {}).forEach(k => { if (!colonne.includes(k)) extra.add(k); }));
+  colonne = colonne.concat([...extra]);
+  const totale = s => Object.values(s.durate || {}).reduce((a, b) => a + (+b || 0), 0);
+  const totTempo = validi.reduce((a, s) => a + totale(s), 0), n = validi.length;
+
+  const videate = colonne.map(c => ({ nome: c,
+    tempo: validi.reduce((a, s) => a + (+(s.durate || {})[c] || 0), 0),
+    sess: validi.filter(s => (+(s.durate || {})[c] || 0) > 0).length }));
+  const gruppi = (campo, elenco, vuoto) => {
+    const val = s => s[campo] || vuoto;
+    const nomi = elenco.concat([...new Set(validi.map(val))].filter(x => !elenco.includes(x)).sort());
+    return nomi.map(nome => { const g = validi.filter(s => val(s) === nome);
+      return { nome, tempo: g.reduce((a, s) => a + totale(s), 0), sess: g.length }; });
+  };
+  const disp = gruppi("dispositivo", CFG.dispositivi, "Altro");
+  const prov = gruppi("provenienza", CFG.provenienze, "Non rilevata");
+
+  const codici = new Set(validi.map(s => s.codice));
+  document.getElementById("info").innerHTML = `Sessioni: <b>${n}</b> · Dispositivi diversi: <b>${codici.size}</b> · Tempo totale: <b>${mmss(totTempo)}</b>` +
+    (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))})` : "");
+  document.getElementById("tabelle").innerHTML =
+    tabella("videate", "", "Videata", videate, totTempo, n) +
+    tabella("dispositivi", "Per tipo di dispositivo", "Dispositivo", disp, totTempo, n) +
+    tabella("provenienze", "Per provenienza", "Provenienza", prov, totTempo, n);
+  document.querySelectorAll("#tabelle table").forEach(attivaOrdinamento);
+  const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const st = document.getElementById("stato");
+  st.className = "stato" + (fonte === "copia" ? " errore" : "");
+  st.innerHTML = (fonte === "copia"
+    ? `Database non raggiungibile: mostro la copia di Tempi.csv del ${esc(CFG.copia_del)}.`
+    : `Dati dal vivo, aggiornati alle ${ora} (si aggiornano da soli ogni minuto).`) +
+    `<button type="button" onclick="carica()">Aggiorna adesso</button>`;
+}
+
+function attivaOrdinamento(t) {
+  const id = t.dataset.id, corpo = t.tBodies[0], th = t.tHead.rows[0].cells;
+  function ordina(c, inverti) {
+    const st = ordineSalvato[id] || { col: -1, su: true };
+    st.su = inverti ? ((c === st.col) ? !st.su : th[c].dataset.tipo === "t") : st.su;
+    st.col = c; ordineSalvato[id] = st;
     const num = th[c].dataset.tipo === "n";
     const righe = Array.from(corpo.rows);
-    righe.sort((a, b) => {{
-      let x = a.cells[c].dataset.v, y = b.cells[c].dataset.v;
-      if (num) {{ x = +x; y = +y; }}
-      const r = num ? x - y : x.localeCompare(y, "it");
-      return su ? r : -r;
-    }});
+    righe.sort((a, b) => { const x = a.cells[c].dataset.v, y = b.cells[c].dataset.v;
+      const r = num ? (+x) - (+y) : x.localeCompare(y, "it"); return st.su ? r : -r; });
     righe.forEach(r => corpo.appendChild(r));
-    Array.from(th).forEach((h, i) => h.querySelector(".freccia").textContent = i === c ? (su ? "▲" : "▼") : "");
-  }}
-  Array.from(th).forEach((h, i) => h.addEventListener("click", () => ordina(i)));
-  col = 0; su = true; ordina(0);   // all'apertura: sessioni più recenti in alto
-}})();
+    Array.from(th).forEach((h, i) => h.querySelector(".freccia").textContent = i === c ? (st.su ? "▲" : "▼") : "");
+  }
+  Array.from(th).forEach((h, i) => h.addEventListener("click", () => ordina(i, true)));
+  // dopo un aggiornamento automatico resta l'ordinamento scelto
+  if (ordineSalvato[id] && ordineSalvato[id].col >= 0) ordina(ordineSalvato[id].col, false);
+}
+
+async function carica() {
+  try {
+    const leggi = p => fetch(`${CFG.url}/${p}.json`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const [tempi, colonne] = await Promise.all([leggi("tempi"), leggi("tempi_colonne")]);
+    const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object").sort((a, b) => (a.t || 0) - (b.t || 0));
+    mostra(sessioni, Array.isArray(colonne) && colonne.length ? colonne : CFG.colonne, "vivo");
+  } catch (e) {
+    mostra(CFG.copia, CFG.colonne, "copia");
+  }
+}
+carica();
+setInterval(carica, 60000);
 </script>
 </body></html>
 """
-    Path(html_path).write_text(pagina, encoding="utf-8")
-    return n
 
 
 def main():
@@ -187,14 +230,14 @@ def main():
     sessioni = sorted((s for s in tempi.values() if isinstance(s, dict)), key=lambda s: s.get("t", 0))
     with open(a.out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=a.sep)
-        w.writerow(["Data", "Ora"] + colonne + ["Codice", "Dispositivo"])
+        w.writerow(["Data", "Ora"] + colonne + ["Codice", "Dispositivo", "Provenienza"])
         for s in sessioni:
             d = s.get("durate") or {}
             w.writerow([s.get("data", ""), s.get("ora", "")] + [int(d.get(c, 0) or 0) for c in colonne]
-                       + [s.get("codice", ""), s.get("dispositivo", "")])
+                       + [s.get("codice", ""), s.get("dispositivo", ""), s.get("provenienza", "")])
     print(f"Sessioni scritte: {len(sessioni)}  ->  {a.out}")
     crea_html(a.out, html_path, a.sep)
-    print(f"Tabella creata  ->  {html_path}")
+    print(f"Tabelle create  ->  {html_path}  (la pagina legge i dati dal vivo a ogni apertura)")
 
 
 if __name__ == "__main__":

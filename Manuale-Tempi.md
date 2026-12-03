@@ -35,22 +35,42 @@ python Tempi.py
 
 Crea (o riscrive) `Tempi.csv` nella stessa cartella, una riga per sessione, dalla più vecchia alla più recente:
 
-`Data;Ora;Inizio;Emergenze;Farmacie;...;Notizie;Impostazioni;Codice;Dispositivo`
+`Data;Ora;Inizio;Emergenze;Farmacie;...;Notizie;Impostazioni;Codice;Dispositivo;Provenienza`
 
 - **Data, Ora**: inizio della sessione (ora italiana);
 - **colonne delle videate**: secondi passati su ciascuna;
 - **Codice**: codice univoco che Putignano Utile assegna al dispositivo;
-- **Dispositivo**: Windows, iOS (iPhone), iPad, Android, Mac, Altro.
+- **Dispositivo**: Windows, iOS (iPhone), iPad, Android, Mac, Altro;
+- **Provenienza**: da dove è arrivato l'utente (vuota per le sessioni più vecchie).
 
 ## Tempi.html
-Tabella con una riga per sessione e le stesse colonne del CSV, più la colonna **Totale** (tempo complessivo della sessione).
-- Clic su un'intestazione: ordina per quella colonna; un secondo clic inverte l'ordine (▲ crescente, ▼ decrescente). All'apertura le sessioni più recenti sono in alto.
-- I tempi sono mostrati come minuti:secondi (ore:minuti:secondi oltre l'ora); cella vuota = 0. L'ordinamento usa i secondi.
-- In fondo: totali e media per sessione di ogni videata. In alto: numero di sessioni, dispositivi diversi, tempo totale e sessioni per tipo di dispositivo.
-- Il codice è abbreviato ai primi 8 caratteri: passa il mouse sopra per vederlo intero.
+**Legge i dati dal vivo dal database** ogni volta che la apri e poi ogni minuto finché resta aperta (c'è anche il pulsante "Aggiorna adesso"). Non serve rigenerarla: basta riaprirla. Se il database non risponde, mostra la copia dei dati presa dall'ultimo `Tempi.csv` e lo segnala in rosso.
+
+Tre tabelle, tutte con le colonne **Tempi** e **Sessioni** e la riga **Totale** in fondo:
+1. **Videate** (Inizio, Emergenze, …, Impostazioni): Tempi = tempo totale passato su quella videata; Sessioni = quante sessioni (un utente che entra ed esce) l'hanno toccata almeno una volta. Nel Totale: numero di sessioni.
+2. **Per tipo di dispositivo** (Windows, iOS, Android, Mac, iPad, Altro): tempo totale e numero di sessioni fatte con quel tipo di dispositivo.
+3. **Per provenienza**: da dove è arrivato l'utente (vedi sotto).
+
+In alto: numero di sessioni, dispositivi diversi, tempo totale. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale. L'ordinamento scelto resta anche dopo l'aggiornamento automatico.
+
+### Provenienza
+Il sito la rileva all'apertura:
+- **QR Code**: il QR code stampato (contiene `?provenienza=QRCode`);
+- **PDF**: logo o QR toccati dentro il PDF riepilogativo;
+- **WhatsApp**: link inviato con il pulsante WhatsApp di Condividi;
+- **Condivisione**: link inviato con il pulsante Condividi del telefono o copiato;
+- **Facebook**, **Instagram**: link aperto da quei siti/app;
+- **Motori di ricerca** (Google, Bing…), **Altro sito**;
+- **App (Home)**: app aperta dall'icona sulla schermata Home;
+- **Diretto**: indirizzo scritto a mano, preferiti, o nessuna informazione;
+- **Non rilevata**: sessioni registrate prima che il sito annotasse la provenienza.
+
+Solo la prima sessione eredita la provenienza del link; se l'utente rientra dopo più di 30 minuti, la nuova sessione vale "App (Home)" o "Diretto". Il sito annota anche la prima provenienza di ogni dispositivo (voce `provenienze` del database). Per aggiungere un canale basta usare un link con `?provenienza=NomeCanale` (ad esempio in un volantino o in un post).
+
+**Dispositivi esclusi**: le sessioni dei codici elencati in `CODICI_ESCLUSI`, all'inizio di `Tempi.py`, non entrano nella tabella (oggi `e4c0e612`). Basta l'inizio del codice. Restano comunque in `Tempi.csv`. Per escluderne altri aggiungili all'elenco, ad esempio `CODICI_ESCLUSI = ["e4c0e612", "86da3c4c"]`.
 
 Opzioni di Tempi.py:
-- `--solo-html`: rifà `Tempi.html` dal `Tempi.csv` già presente, senza scaricare;
+- `--solo-html`: rifà `Tempi.html` (con la copia di riserva presa dal `Tempi.csv` già presente), senza scaricare;
 - `--out percorso\file.csv`: crea il file in un'altra posizione;
 - `--sep ,`: usa la virgola come separatore (predefinito `;`, adatto a Excel in italiano).
 

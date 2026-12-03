@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "03/12/2026 14:57",
-  "carburanti_aggiornati": "03/12/2026 14:57",
-  "notizie_aggiornate": "03/12/2026 14:57",
+  "ultimo_aggiornamento": "03/12/2026 15:38",
+  "carburanti_aggiornati": "03/12/2026 15:38",
+  "notizie_aggiornate": "03/12/2026 15:38",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Sequestro di ville e terreni a Taviano: beni per 600mila euro a pregiudicato",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19389-sequestro-di-ville-e-terreni-a-taviano-beni-per-600mila-euro-a-pregiudicato.html",
+      "data": "Thu, 03 Dec 2026 15:11:38 +0100",
+      "estratto": "L'operazione della Dia di Lecce conferma l'attenzione sul contrasto alle ricchezze illecite nel Salento, dove i sequestri patrimoniali mirano a colpire i patrimoni accumulati in...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Terlizzi, scoperta centrale dello spaccio: 13 chili di droga e un arresto",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19388-terlizzi-scoperta-centrale-dello-spaccio-13-chili-di-droga-e-un-arresto.html",
+      "data": "Thu, 03 Dec 2026 13:51:47 +0100",
+      "estratto": "L'operazione della Guardia di Finanza di Molfetta ha portato al sequestro di un ingente quantitativo di droga sintetica e al fermo di un trentenne incensurato. Il Tribunale di T...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Putignano - Eduscopio 2026, scegliere il liceo. Il Majorana-Laterza è l’unico nel Barese con quattro podi",
       "link": "https://www.informatissimo.net/attualita/19387-putignano-eduscopio-2026-scegliere-il-liceo-il-majorana-laterza-e-l-unico-nel-barese-con-quattro-podi.html",
       "data": "Thu, 03 Dec 2026 07:37:51 +0100",
@@ -366,23 +380,9 @@
       "data": "Mon, 30 Nov 2026 15:32:48 +0100",
       "estratto": "La rassegna pugliese prosegue il suo percorso tra generi e linguaggi, confermando l'attenzione per la sperimentazione e il dialogo tra tradizione e nuove sonorità. L'appuntament...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "\"Il peso del quasi\": Giorgio Vinella racconta il sogno di un pilota a un passo dalla Formula 1",
-      "link": "https://www.informatissimo.net/lettori/19375-il-peso-del-quasi-giorgio-vinella-racconta-il-sogno-di-un-pilota-a-un-passo-dalla-formula-1.html",
-      "data": "Mon, 30 Nov 2026 11:08:48 +0100",
-      "estratto": "Un memoir che ripercorre la carriera di un pilota pugliese, dai kart al test in Formula 1 con la Minardi, dove sfiorò il grande salto. Una storia di talento, sacrifici e di quel...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Noci, \"Pettole nelle Gnostre e Cioccolato in Sagra\": weekend di dolcezza e tradizione",
-      "link": "https://www.informatissimo.net/appuntamenti/19373-noci-pettole-nelle-gnostre-e-cioccolato-in-sagra-weekend-di-dolcezza-e-tradizione.html",
-      "data": "Sat, 28 Nov 2026 11:16:33 +0100",
-      "estratto": "La manifestazione pre-natalizia più attesa della Puglia torna a Noci per un weekend all'insegna dei sapori tipici. Tra gnostre, pettole e cioccolato, l'edizione 2026 promette di...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "03/12/2026 14:57",
+  "farmacie_aggiornate": "03/12/2026 15:38",
   "farmacie": {
     "turni": {
       "2026-12-03": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "03/12/2026 14:57",
+  "joyfit_aggiornata": "03/12/2026 15:38",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
