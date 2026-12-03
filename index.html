@@ -296,8 +296,8 @@
 
     .meteo-days {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       text-align: center;
       font-size: 0.86rem;
       border-top: 2px solid var(--border);
@@ -363,6 +363,18 @@
       color: #ffffff;
       border-color: var(--primary-dark);
     }
+
+    [data-pannello][hidden] { display: none !important; }
+    .filter-bar.schede { flex-wrap: nowrap; gap: 8px; }
+    .filter-bar.schede .filter-btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .farm-prossimi { margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--border); }
+    .farm-prossimi-tit { font-size: 0.8rem; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .gm-orari { width: 100%; border-collapse: collapse; margin-top: 12px; background: #ffffff; border-radius: 12px; overflow: hidden; }
+    .gm-orari td { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; vertical-align: top; }
+    .gm-orari tr:last-child td { border-bottom: none; }
+    .gm-orari td:first-child { font-weight: 800; width: 42%; }
+    .gm-oggi { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-weight: 700; }
+    .gm-nota { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-top: 10px; }
 
     .fuel-list {
       display: flex;
@@ -574,7 +586,9 @@
     .mt-banner.no { background: #15803d; }
     .mt-banner.si { background: #b45309; }
     .mt-box .meteo-days { border-top: none; padding-top: 0; }
-    .mt-box .meteo-day { background: #ffffff; }
+    .mt-box .meteo-day { background: #ffffff; font-size: 1.05rem; padding: 12px 6px; }
+    .mt-box .meteo-day .mt-ico { font-size: 2.1rem; margin: 6px 0; }
+    .mt-box .meteo-day small { font-size: 0.9rem; }
 
     /* Supermercati */
     #sez-supermercati { background: #f7f8fc; border-color: #d6dcef; }
@@ -824,7 +838,8 @@
     .imp-guida h3 { font-size: 1.3rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px; line-height: 1.3; }
     .imp-guida p { font-size: 1.08rem; color: var(--text); margin-bottom: 14px; line-height: 1.55; }
     .imp-voce { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid var(--primary-dark); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
-    .imp-voce strong { display: block; font-size: 1.12rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; line-height: 1.35; }
+    .imp-voce > strong { display: block; font-size: 1.12rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; line-height: 1.35; }
+    .imp-voce span strong { display: inline; font-weight: 900; color: var(--primary-dark); }
     .imp-voce span { display: block; font-size: 1.05rem; color: #0f172a; line-height: 1.55; }
     #sez-emergenze > summary { background: transparent; border-radius: var(--radius); }
 
@@ -883,6 +898,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
+      min-width: 0;
     }
     .vs-nav { display: flex; align-items: center; gap: 6px; }
     .vs-corpo {
@@ -991,7 +1007,14 @@
   <details class="card sez" id="sez-farmacia">
     <summary><span class="ico">💊</span><span class="sez-testo"><span class="sez-nome">Farmacie</span></span></summary>
     <div class="sez-corpo">
-    <div id="farm-content">Caricamento turni...</div>
+    <div class="filter-bar schede">
+      <button type="button" class="filter-btn active" data-scheda="turno">Turno</button>
+      <button type="button" class="filter-btn" data-scheda="guardia">Guardia</button>
+      <button type="button" class="filter-btn" data-scheda="elenco">Elenco</button>
+    </div>
+    <div data-pannello="turno" id="farm-content">Caricamento turni...</div>
+    <div data-pannello="guardia" id="farm-guardia" hidden>Caricamento...</div>
+    <div data-pannello="elenco" id="farm-elenco" hidden>Caricamento...</div>
   </div>
   </details>
 
@@ -1108,7 +1131,12 @@
   <details class="card sez" id="sez-decessi">
     <summary><span class="ico" data-icona="🕊️">🕊️</span><span class="sez-testo"><span class="sez-nome">Decessi</span></span></summary>
     <div class="sez-corpo">
-      <div id="decessi-content">Caricamento...</div>
+      <div class="filter-bar schede">
+        <button type="button" class="filter-btn active" data-scheda="deceduti">Deceduti</button>
+        <button type="button" class="filter-btn" data-scheda="agenzie">Agenzie</button>
+      </div>
+      <div data-pannello="deceduti" id="decessi-content">Caricamento...</div>
+      <div data-pannello="agenzie" id="agenzie-content" hidden>Caricamento...</div>
     </div>
   </details>
 
@@ -1202,6 +1230,7 @@
     btnFont.textContent = ETICHETTA_DIM[dim];
     btnFont.setAttribute("aria-label", "Testo " + NOME_DIM[dim] + ": tocca per cambiarlo");
     try { localStorage.setItem("putignano_dim_testo", dim); localStorage.setItem("putignano_dim_verso", String(dimVerso)); } catch (e) {}
+    if (typeof adattaNomiRiquadri === "function") requestAnimationFrame(adattaNomiRiquadri);
   }
   try {
     const salvata = localStorage.getItem("putignano_dim_testo") ||
@@ -1361,8 +1390,9 @@
       }).join("");
 
       const ora = (t) => t.slice(11, 16);
+      const METEO_GIORNI_PROSSIMI = 3;   // prossimi giorni mostrati: meno riquadri, piu' grandi
       const titoloGiorno = oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-      const giorniSuccessivi = d.time.slice(1, 5).map((iso, i) => {
+      const giorniSuccessivi = d.time.slice(1, 1 + METEO_GIORNI_PROSSIMI).map((iso, i) => {
         const dt = new Date(iso + "T12:00:00");
         const data = dt.toLocaleDateString("it-IT", { day: "numeric", month: "short" }).replace(".", "");
         const indice = i + 1;
@@ -1587,23 +1617,16 @@
             ${date.map(d => { const o = orarioFarmacie(d); return `<div class="ft-giorno"><small>${etichettaGiorno(d, adesso)}</small><strong>${o[0]}<br>${o[1]}</strong></div>`; }).join("")}
           </div>
           ${feriale}
-          <div class="ft-guardia">
-            <div>
-              <b>Guardia medica</b>
-              <div class="g-orari">${orariGuardiaMedica(adesso, lista)}</div>
-            </div>
-            <div class="g-tel">Via Cappuccini, 7<a href="tel:0805840815">080 584 0815</a></div>
-          </div>
           ${b.telefono ? `<a class="ft-chiama" href="tel:${b.telefono}">Prima di andare, telefona</a>` : ""}
         </div>`;
 
       const dopo = blocchi.slice(1, 5);
       if (dopo.length) {
-        html += `<details class="altre"><summary>Prossimi turni</summary>` + dopo.map(x => `
+        html += `<div class="farm-prossimi"><div class="farm-prossimi-tit">Prossimi turni</div>` + dopo.map(x => `
           <div class="farm-row">
             <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
             ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
-          </div>`).join("") + `</details>`;
+          </div>`).join("") + `</div>`;
       }
 
       const corto = date.map((d, i) => (isoLocale(d) === oggiIso ? "oggi" : GIORNI[d.getDay()].slice(0, 3) + " " + d.getDate())).join(" e ");
@@ -1613,15 +1636,32 @@
       anteprima("farmacia", "Calendario turni non disponibile");
     }
 
-    if (fa.elenco && fa.elenco.length) {
-      html += `<details class="altre"><summary>Tutte le farmacie di Putignano (${fa.elenco.length})</summary>` +
-        fa.elenco.map(x => `
+    box.innerHTML = html;
+
+    // Scheda "Elenco": tutte le farmacie
+    const boxEl = document.getElementById("farm-elenco");
+    boxEl.innerHTML = (fa.elenco && fa.elenco.length)
+      ? `<div class="farm-prossimi-tit">Tutte le farmacie di Putignano (${fa.elenco.length})</div>` + fa.elenco.map(x => `
           <div class="farm-row">
             <div><strong>${x.nome}</strong><br><small>${x.indirizzo} · ${x.apertura}</small></div>
             ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
-          </div>`).join("") + `</details>`;
-    }
-    box.innerHTML = html;
+          </div>`).join("")
+      : "<p class='note'>Elenco delle farmacie non disponibile al momento.</p>";
+
+    // Scheda "Guardia": guardia medica (continuita' assistenziale)
+    document.getElementById("farm-guardia").innerHTML = `
+      <div class="ft-box">
+        <div class="ft-etichetta">Guardia medica · continuità assistenziale</div>
+        <div class="ft-titolo">Via Cappuccini, 7</div>
+        <div class="gm-oggi">${orariGuardiaMedica(adesso, lista)}</div>
+        <table class="gm-orari">
+          <tr><td>Giorni feriali</td><td>20:00–22:30 in ambulatorio, poi al telefono fino alle 8:00</td></tr>
+          <tr><td>Sabato e prefestivi</td><td>10:00–13:00 · 15:30–22:30</td></tr>
+          <tr><td>Domenica e festivi</td><td>8:00–13:00 · 15:30–22:30</td></tr>
+        </table>
+        <a class="ft-chiama" href="tel:0805840815">Chiama 080 584 0815</a>
+        <div class="gm-nota">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Guardia medica, Via Cappuccini 7, Putignano")}" target="_blank" rel="noopener">Apri la mappa</a> · Per le emergenze chiama il 112.</div>
+      </div>`;
   }
 
   // --- Palestra Joy Fit ---
@@ -1769,11 +1809,57 @@
     }
   }
 
+  // --- Testo che non entra: si riduce il carattere fino a farlo stare tutto (mai sotto il 55%) ---
+  function adattaTesto(el) {
+    if (!el) return;
+    el.style.fontSize = "";
+    if (!el.clientWidth) return;            // elemento non visibile: si adatta quando compare
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let dim = base;
+    while (el.scrollWidth > el.clientWidth + 1 && dim > base * 0.55) {
+      dim -= 1;
+      el.style.fontSize = dim + "px";
+    }
+  }
+  function adattaNomiRiquadri() {
+    document.querySelectorAll("main details.sez .sez-nome").forEach(n => {
+      n.style.whiteSpace = "nowrap"; n.style.overflow = "hidden"; n.style.maxWidth = "100%";
+      adattaTesto(n);
+    });
+    const t = document.getElementById("vs-titolo");
+    if (t && t.textContent) adattaTesto(t);
+    document.querySelectorAll(".filter-bar.schede .filter-btn").forEach(adattaTesto);
+  }
+  window.addEventListener("resize", adattaNomiRiquadri);
+  window.addEventListener("load", adattaNomiRiquadri);
+
+  // --- Schede in testa a una sezione (come i bottoni di Carburanti) ---
+  // <div class="filter-bar schede"> con bottoni data-scheda="x" + pannelli fratelli data-pannello="x".
+  // Entrando nella sezione e' sempre attiva la prima scheda.
+  function attivaScheda(barra, nome) {
+    barra.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.scheda === nome));
+    barra.parentElement.querySelectorAll(":scope > [data-pannello]").forEach(p => { p.hidden = p.dataset.pannello !== nome; });
+  }
+  function primaScheda(contenitore) {
+    contenitore.querySelectorAll(".filter-bar.schede").forEach(barra => {
+      const b = barra.querySelector(".filter-btn");
+      if (b) attivaScheda(barra, b.dataset.scheda);
+    });
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".filter-bar.schede .filter-btn");
+    if (!b) return;
+    attivaScheda(b.parentElement, b.dataset.scheda);
+    const corpo = document.getElementById("vs-corpo");
+    if (corpo) corpo.scrollTop = 0;
+  });
+
   // --- Decessi a Putignano negli ultimi 30 giorni (decessi.json, aggiornato dal PC 3 volte al giorno) ---
   // Le persone decedute negli ultimi 5 giorni (oggi compreso) sono evidenziate in cima.
   const DECESSI_RECENTI_GIORNI = 5;
   async function caricaDecessi() {
     const box = document.getElementById("decessi-content");
+    const boxAg = document.getElementById("agenzie-content");
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const tel = (n) => String(n || "").replace(/[^0-9+]/g, "");
     const giornoDa = (iso) => { const [a, m, g] = String(iso).split("-").map(Number); return new Date(a, m - 1, g); };
@@ -1823,10 +1909,14 @@
         `<div class="dec-gruppo recenti">Ultimi ${DECESSI_RECENTI_GIORNI} giorni</div>` +
         (recenti.length ? recenti.map(voce).join("") : `<div class="dec-vuoto">Nessun decesso negli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>`) +
         (altri.length ? `<div class="dec-gruppo">Giorni precedenti</div>` + altri.map(voce).join("") : "") +
-        (agenzie.length ? `<div class="dec-gruppo">Agenzie funebri di Putignano</div>` + agenzie.map(voceAg).join("") : "") +
         `<div class="ft-fonti">Fonti: Funer24 e pagine delle agenzie funebri · aggiornato ${e(dati.aggiornato_alle || "—")}</div>`;
+      boxAg.innerHTML = agenzie.length
+        ? `<div class="dec-nota">🕯️ ${e(ag.nota || "Agenzie funebri di Putignano.")}</div>` + agenzie.map(voceAg).join("") +
+          `<div class="ft-fonti">Elenco aggiornato al ${e(ag.aggiornato || "—")}</div>`
+        : "<p class='note'>Elenco delle agenzie non disponibile.</p>";
     } catch (err) {
       box.innerHTML = "<p class='note'>Impossibile leggere l'elenco dei decessi.</p>";
+      boxAg.innerHTML = "<p class='note'>Elenco delle agenzie non disponibile.</p>";
     }
   }
 
@@ -2023,7 +2113,7 @@
   // Eventi filtri carburante
   document.getElementById("fuel-filters").addEventListener("click", (e) => {
     if (e.target.classList.contains("filter-btn")) {
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#fuel-filters .filter-btn").forEach(b => b.classList.remove("active"));
       e.target.classList.add("active");
       carburanteAttivo = e.target.dataset.fuel;
       renderCarburanti();
@@ -2813,6 +2903,7 @@
       sezAttiva = det;
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
       titoloEl.textContent = nome;
+      requestAnimationFrame(adattaNomiRiquadri);
       corpoEl.innerHTML = "";
       const rosticcerie = det.id === "sez-rosticcerie";
       btnHome.textContent = rosticcerie ? "Esci" : "🏠";
@@ -2827,6 +2918,7 @@
       } else {
         const corpo = det.querySelector(".sez-corpo");
         if (!corpo) return;
+        primaScheda(corpo);
         const box = document.createElement("div");
         box.className = "vs-card";
         parentOriginale = det;
