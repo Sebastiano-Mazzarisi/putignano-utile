@@ -10,6 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Putignano Utile">
   <meta property="og:title" content="Putignano Utile">
+  <meta name="application-name" content="Putignano Utile">
   <meta property="og:description" content="Farmacia di turno, raccolta rifiuti, meteo, carburanti e numeri utili di Putignano.">
   <meta property="og:url" content="https://sebastiano-mazzarisi.github.io/putignano-utile/">
   <meta property="og:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image-pu.jpg">
@@ -25,13 +26,18 @@
 
   <!-- PWA & Android -->
   <link rel="manifest" href="manifest.json">
+  <script>
+    // l'invito del browser a installare l'app può arrivare presto: lo si conserva per il pulsante "Aggiungi alla schermata Home"
+    window.__puInstalla = null;
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__puInstalla = e; });
+  </script>
   <meta name="theme-color" content="#1e3a8a">
   <meta name="mobile-web-app-capable" content="yes">
 
   <!-- iOS Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Putignano">
+  <meta name="apple-mobile-web-app-title" content="Putignano Utile">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-pu.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-pu-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icona-pu-192.png">
@@ -544,26 +550,26 @@
     }
 
     /* Farmacia di turno: riquadro principale */
-    .ft-box { background: #e9f7ee; border-radius: 16px; padding: 16px 12px; }
+    .ft-box { background: #e9f7ee; border-radius: 16px; padding: 14px 12px; border: 1px solid #0f172a; }
     .ft-etichetta { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #b45309; text-transform: uppercase; }
-    .ft-titolo { font-size: 1.45rem; font-weight: 900; line-height: 1.15; margin-top: 2px; color: var(--text); }
+    .ft-titolo { font-size: 1.22rem; font-weight: 900; line-height: 1.15; margin-top: 2px; color: var(--text); overflow-wrap: anywhere; }
     .ft-farmacia { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 16px 0; }
     .ft-croce { flex: 0 0 64px; height: 64px; border-radius: 14px; background: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     .ft-croce svg { width: 44px; height: 44px; }
-    .ft-nome { font-size: 1.4rem; font-weight: 900; line-height: 1.1; }
-    .ft-ind { font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-top: 3px; }
-    .ft-tel { display: inline-block; font-size: 1.7rem; font-weight: 900; color: #15803d; text-decoration: none; margin-top: 4px; letter-spacing: 0.3px; }
-    .ft-giorni { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-    .ft-giorno { background: #ffffff; border-radius: 12px; padding: 12px 8px; text-align: center; }
-    .ft-giorno small { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
-    .ft-giorno strong { display: block; font-size: 1.1rem; font-weight: 900; line-height: 1.3; margin-top: 4px; white-space: nowrap; }
-    .ft-guardia { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ft-nome { font-size: 1.2rem; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+    .ft-ind { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+    .ft-tel { display: inline-block; font-size: clamp(1.05rem, 5.6vw, 1.4rem) !important; white-space: nowrap; font-weight: 900; color: #15803d; text-decoration: none; margin-top: 4px; letter-spacing: 0.3px; }
+    .ft-giorni { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .ft-giorno { background: #ffffff; border-radius: 12px; padding: 10px 6px; text-align: center; border: 1px solid #0f172a; min-width: 0; }
+    .ft-giorno small { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .ft-giorno strong { display: block; font-size: 0.95rem; font-weight: 900; line-height: 1.3; margin-top: 4px; overflow-wrap: anywhere; }
+    .ft-guardia { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; border: 1px solid #0f172a; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .ft-guardia b { font-size: 1.02rem; }
     .ft-guardia .g-orari { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
     .ft-guardia .g-tel { text-align: right; font-size: 0.85rem; font-weight: 700; }
     .ft-guardia .g-tel a { display: block; font-size: 1.15rem; font-weight: 900; color: var(--text); text-decoration: none; }
-    .ft-chiama { display: block; text-align: center; background: #15803d; color: #ffffff; text-decoration: none; font-size: 1.15rem; font-weight: 900; padding: 14px; border-radius: 12px; margin-top: 12px; }
-    .ft-feriale { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: 0.9rem; font-weight: 600; line-height: 1.5; }
+    .ft-chiama { display: block; text-align: center; background: #15803d; color: #ffffff; text-decoration: none; font-size: 1.02rem; font-weight: 900; padding: 14px; border-radius: 12px; margin-top: 12px; }
+    .ft-feriale { background: #ffffff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; border: 1px solid #0f172a; overflow-wrap: anywhere; font-size: 0.86rem; font-weight: 600; line-height: 1.5; }
     .ft-feriale .mini-btn { margin-top: 6px; }
     .ft-fonti { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 10px; }
 
@@ -759,7 +765,9 @@
 
     details.altre { margin-top: 6px; }
     details.altre summary { cursor: pointer; font-weight: 800; color: var(--primary-dark); padding: 6px 0; }
-    .farm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .farm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    .farm-row > div { min-width: 0; overflow-wrap: anywhere; }
+    .farm-row .mini-btn { flex: 0 0 auto; font-size: 0.82rem; padding: 8px 10px; }
     .farm-row:last-child { border-bottom: none; }
 
     /* Settimana raccolta */
@@ -2537,8 +2545,8 @@
   // pagina) lo obbliga a rileggere la pagina e a mostrare il logo. Se in futuro l'anteprima sparisse
   // di nuovo, basta cambiare il numero finale (c=2, c=3...).
   // "provenienza" dice a Putignano Utile da dove arriva chi apre il link (vedi TEMPI DI PERMANENZA)
-  const LINK_CONDIVISO = PAGINA_URL + "?c=2&provenienza=Condivisione";
-  const LINK_WHATSAPP = PAGINA_URL + "?c=2&provenienza=WhatsApp";
+  const LINK_CONDIVISO = PAGINA_URL + "?c=3&provenienza=Condivisione";
+  const LINK_WHATSAPP = PAGINA_URL + "?c=3&provenienza=WhatsApp";
   let qrWakeLock = null, qrVideo = null;
   const QR_VIDEO = 'data:video/mp4;base64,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';
   function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
@@ -2609,6 +2617,7 @@
   };
   let promptInstallazione = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstallazione = e; });
+  if (window.__puInstalla) promptInstallazione = window.__puInstalla;   // evento arrivato prima di questo script
   window.addEventListener("appinstalled", () => { promptInstallazione = null; mostraMsgCondivisione("App installata"); });
   function piattaforma() {
     const ua = navigator.userAgent;
@@ -2658,13 +2667,25 @@
   }
   async function aggiungiHome() {
     if (isApp()) { document.getElementById("share-help").textContent = "Putignano Utile è già aperta come app."; return; }
+    if (!promptInstallazione && window.__puInstalla) promptInstallazione = window.__puInstalla;
     if (promptInstallazione) {
       const p = promptInstallazione;
       promptInstallazione = null;
       p.prompt();
+      window.__puInstalla = null;
       try { const scelta = await p.userChoice; if (scelta.outcome === "accepted") mostraMsgCondivisione("App installata"); } catch (e) {}
       return;
     }
+    // il browser non propone l'installazione: spesso perché l'app è già installata su questo dispositivo
+    try {
+      if (navigator.getInstalledRelatedApps) {
+        const app = await navigator.getInstalledRelatedApps();
+        if (app && app.length) {
+          document.getElementById("share-help").innerHTML = "<b>Putignano Utile è già installata su questo dispositivo.</b> Aprila dall'icona sul desktop, dal menu Start o dalla barra delle applicazioni.";
+          return;
+        }
+      }
+    } catch (e) {}
     document.getElementById("share-help").innerHTML = ISTRUZIONI_HOME[piattaforma()];
   }
   document.getElementById("btn-condividi").addEventListener("click", apriCondivisione);
@@ -3256,6 +3277,10 @@
           '#foglio-sez .fs-area { position:absolute; left:' + MARG + 'px; top:' + TESTA + 'px; width:' + AW + 'px; height:' + AH + 'px; overflow:hidden; }' +
           '#foglio-sez .fs-contenuto { transform-origin:0 0; column-gap:22px; column-fill:balance; }' +
           '#foglio-sez .fs-contenuto .filter-bar { display:none !important; }' +
+          '#foglio-sez .fs-contenuto * { box-shadow:none !important; text-shadow:none !important; overflow-wrap:break-word; }' +
+          '#foglio-sez .fs-contenuto > * { max-width:100%; }' +
+          '#foglio-sez .fs-contenuto [class*="badge"] { white-space:normal !important; text-align:center; flex-shrink:1; line-height:1.15; }' +
+          '#foglio-sez .fs-piatto { background:none !important; border:0 !important; padding:0 !important; border-radius:0 !important; }' +
           '#foglio-sez .fs-contenuto canvas, #foglio-sez .fs-contenuto img { max-width:100%; }' +
           '#foglio-sez .fs-piede { position:absolute; right:' + MARG + 'px; bottom:12px; font-size:11px; font-style:italic; font-weight:400; color:#64748b; }' +
           '#foglio-sez .fs-gruppo h3 { margin:0 0 6px; font-size:17px; font-weight:900; color:#1e3a8a; }' +
@@ -3379,8 +3404,12 @@
         });
         await Promise.all(Array.from(cont.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
 
-        // elementi piccoli (voci, schede, righe) non vanno spezzati tra due colonne
+        // riquadri "contenitori" molto alti (es. il riquadro del Carnevale con tutti gli eventi): perdono
+        // sfondo e bordo, perché divisi su più colonne verrebbero disegnati a pezzi e fuori dai bordi
         cont.style.width = AW + "px";
+        Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > AH * 0.5) el.classList.add("fs-piatto"); });
+
+        // elementi piccoli (voci, schede, righe) non vanno spezzati tra due colonne
         Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > 0 && el.offsetHeight < 240) el.style.breakInside = "avoid"; });
 
         // scelta dell'impaginazione: la scala più grande (caratteri più leggibili) che fa entrare tutto

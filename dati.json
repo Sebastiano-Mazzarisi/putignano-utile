@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "03/12/2026 18:30",
-  "carburanti_aggiornati": "03/12/2026 18:30",
-  "notizie_aggiornate": "03/12/2026 18:30",
+  "ultimo_aggiornamento": "03/12/2026 21:22",
+  "carburanti_aggiornati": "03/12/2026 21:22",
+  "notizie_aggiornate": "03/12/2026 21:22",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "03/12/2026 18:30",
+  "farmacie_aggiornate": "03/12/2026 21:22",
   "farmacie": {
     "turni": {
       "2026-12-03": [
@@ -406,6 +406,12 @@
     },
     "elenco": [
       {
+        "nome": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -415,12 +421,6 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Dalessandro",
-        "indirizzo": "Via Giacomo Matteotti, 16",
-        "telefono": "0804911656",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "03/12/2026 18:30",
+  "joyfit_aggiornata": "03/12/2026 21:22",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,10 +1459,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261203_1350",
     "giorni": {
