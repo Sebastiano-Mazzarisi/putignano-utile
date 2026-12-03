@@ -92,7 +92,9 @@ MODELLO_HTML = r"""<!DOCTYPE html>
 <title>Putignano Utile - Tempi di permanenza</title>
 <style>
  body { font-family: "Segoe UI", Arial, sans-serif; margin: 18px; color: #0f172a; background: #f8fafc; }
+ @font-face { font-family: "Titolo PU"; src: url("titolo-pu.woff2") format("woff2"); font-weight: 900; }
  h1 { font-size: 1.4rem; margin: 0 0 4px; color: #1e3a8a; }
+ .pu-titolo { font-family: "Titolo PU", "Segoe UI", Arial, sans-serif; font-weight: 900; }
  h2 { font-size: 1.05rem; margin: 0 0 6px; color: #1e3a8a; }
  #tabelle { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
  .info { color: #475569; margin-bottom: 6px; font-size: .92rem; }
@@ -123,7 +125,7 @@ MODELLO_HTML = r"""<!DOCTYPE html>
  table.disp tr.mio td { background: #fffbea; font-weight: 800; }
  .piccola { color: #64748b; font-size: .78rem; margin-top: 4px; max-width: 340px; }
 </style></head><body>
-<h1>Putignano <span style="color:#f5a314">Utile</span> – Tempi di permanenza</h1>
+<h1><span class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></span> – Tempi di permanenza</h1>
 <div class="info" id="info"></div>
 <div class="stato" id="stato">Caricamento dei dati...</div>
 <div id="tabelle"></div>

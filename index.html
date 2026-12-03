@@ -36,7 +36,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
+  <link rel="preload" href="titolo-pu.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    /* Scritta "Putignano Utile": stesso font (Montserrat Black) e stessi colori del logo e delle immagini Facebook */
+    @font-face { font-family: "Titolo PU"; src: url("titolo-pu.woff2") format("woff2"); font-weight: 900; font-display: block; }
+    .pu-titolo { font-family: "Titolo PU", "Segoe UI", Arial, sans-serif !important; font-weight: 900 !important; }
     :root {
       --bg: #edf1f7;
       --card: #ffffff;
@@ -91,8 +95,8 @@
 
     header h1 {
       font-size: 1.98rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
     }
 
     header p {
@@ -1005,7 +1009,7 @@
 
 <header>
   <div id="avviso-copia" class="avviso-copia" aria-live="polite"></div>
-  <h1>Putignano <span style="color:#f5a314">Utile</span></h1>
+  <h1 class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></h1>
   <div class="header-bar">
     <div class="riga-testata">
       <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Collegati adesso - visitatori di oggi - dispositivi che hanno usato l'app"></span></div>
@@ -2336,7 +2340,7 @@
       </style>
       <div class="p-testa">
         <img id="pdf-logo" src="icon-192.png" alt="">
-        <div><h1>Putignano <span style="color:#f5a314">Utile</span></h1>
+        <div><h1 class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></h1>
           <div>${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))}</div>
           <div>Dati aggiornati al ${esc(dati.ultimo_aggiornamento || "—")}</div></div>
         <div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="">Inquadra o tocca e apri l'app</div>
@@ -2426,7 +2430,7 @@
       '#foglio-pdf .p-piede { margin-top:20px;border-radius:11px;background:#dbeaf4;text-align:center;padding:11px;color:#17335e;font-size:16px;font-weight:800; }' +
       '</style>' +
       '<div class="p-testa"><img id="pdf-logo" class="p-logo" src="icon-192.png" alt="Putignano Utile">' +
-      '<div class="p-titoli"><h1>PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
+      '<div class="p-titoli"><h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
       '<div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code">Inquadra o tocca<br>e apri l’app</div></div>' +
       '<div class="p-griglia">' + schede + '</div>' +
       '<div class="p-piede">Web app gratuita · Aggiungila alla schermata Home del tuo smartphone</div>';
@@ -2442,6 +2446,7 @@
     try {
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
       foglio = costruisciVolantinoAutomatico();
       await new Promise(r => setTimeout(r, 300));
       // iPhone/iPad: Safari ha limiti stretti di memoria per le immagini (canvas).
