@@ -12,15 +12,15 @@
   <meta property="og:title" content="Putignano Utile">
   <meta property="og:description" content="Farmacia di turno, raccolta rifiuti, meteo, carburanti e numeri utili di Putignano.">
   <meta property="og:url" content="https://sebastiano-mazzarisi.github.io/putignano-utile/">
-  <meta property="og:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image.jpg">
-  <meta property="og:image:secure_url" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image.jpg">
+  <meta property="og:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image-pu.jpg">
+  <meta property="og:image:secure_url" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image-pu.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Logo Putignano Utile">
   <meta property="og:locale" content="it_IT">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image.jpg">
+  <meta name="twitter:image" content="https://sebastiano-mazzarisi.github.io/putignano-utile/og-image-pu.jpg">
   <link rel="canonical" href="https://sebastiano-mazzarisi.github.io/putignano-utile/">
 
   <!-- PWA & Android -->
@@ -32,9 +32,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Putignano">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-pu.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-pu-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icona-pu-192.png">
 
   <link rel="preload" href="titolo-pu.woff2" as="font" type="font/woff2" crossorigin>
   <style>
@@ -2434,13 +2434,13 @@
       '#foglio-pdf .p-icona { flex:0 0 47px;width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:#fff; }' +
       '#foglio-pdf .p-nome { font-size:25px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:14.5px;line-height:1.18;margin-top:4px; }' +
       '#foglio-pdf .p-rosso, #foglio-pdf .p-rosa { border:2px solid #d65b5b; }' +
-      '#foglio-pdf .p-piede { margin-top:20px;border-radius:11px;background:#dbeaf4;text-align:center;padding:11px;color:#17335e;font-size:16px;font-weight:800; }' +
+      '#foglio-pdf .p-piede { position:absolute;right:42px;bottom:16px;font-size:12px;font-style:italic;font-weight:400;color:#64748b; }' +
       '</style>' +
       '<div class="p-testa"><img id="pdf-logo" class="p-logo" src="logo-marchio.png" alt="Putignano Utile">' +
       '<div class="p-titoli"><h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
       '<div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div></div>' +
       '<div class="p-griglia">' + schede + '</div>' +
-      '<div class="p-piede">Web app gratuita · Aggiungila alla schermata Home del tuo smartphone</div>';
+      '<div class="p-piede">by Mazzarisi</div>';
     document.body.appendChild(foglio);
     return foglio;
   }
@@ -2537,8 +2537,8 @@
   // pagina) lo obbliga a rileggere la pagina e a mostrare il logo. Se in futuro l'anteprima sparisse
   // di nuovo, basta cambiare il numero finale (c=2, c=3...).
   // "provenienza" dice a Putignano Utile da dove arriva chi apre il link (vedi TEMPI DI PERMANENZA)
-  const LINK_CONDIVISO = PAGINA_URL + "?c=1&provenienza=Condivisione";
-  const LINK_WHATSAPP = PAGINA_URL + "?c=1&provenienza=WhatsApp";
+  const LINK_CONDIVISO = PAGINA_URL + "?c=2&provenienza=Condivisione";
+  const LINK_WHATSAPP = PAGINA_URL + "?c=2&provenienza=WhatsApp";
   let qrWakeLock = null, qrVideo = null;
   const QR_VIDEO = 'data:video/mp4;base64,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';
   function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
@@ -3233,12 +3233,12 @@
         const nomeSez = ((sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
         // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
         const attivi = Array.from(corpoEl.querySelectorAll(".filter-bar .filter-btn.active")).map(b => b.textContent.trim()).filter(Boolean);
-        const sottotitolo = [nomeSez].concat(attivi).join(" · ");
+        const sottotitolo = sezAttiva.id === "sez-carburanti" ? nomeSez : [nomeSez].concat(attivi).join(" · ");
         const ora = new Date();
         const quando = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
           ", ore " + ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 
-        const W = 794, H = 1123, MARG = 34, TESTA = 128, PIEDE = 40;
+        const W = 794, H = 1123, MARG = 34, TESTA = 128, PIEDE = 30;
         const AW = W - 2 * MARG, AH = H - TESTA - PIEDE - 18;
         foglio = document.createElement("div");
         foglio.id = "foglio-sez";
@@ -3257,32 +3257,65 @@
           '#foglio-sez .fs-contenuto { transform-origin:0 0; column-gap:22px; column-fill:balance; }' +
           '#foglio-sez .fs-contenuto .filter-bar { display:none !important; }' +
           '#foglio-sez .fs-contenuto canvas, #foglio-sez .fs-contenuto img { max-width:100%; }' +
-          '#foglio-sez .fs-piede { position:absolute; left:' + MARG + 'px; right:' + MARG + 'px; bottom:14px; height:' + (PIEDE - 14) + 'px; border-top:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#475569; }' +
-          '#foglio-sez .fs-piede b { color:#1e3a8a; }' +
+          '#foglio-sez .fs-piede { position:absolute; right:' + MARG + 'px; bottom:12px; font-size:11px; font-style:italic; font-weight:400; color:#64748b; }' +
+          '#foglio-sez .fs-gruppo h3 { margin:0 0 6px; font-size:17px; font-weight:900; color:#1e3a8a; }' +
+          '#foglio-sez .fs-gruppo { margin-bottom:12px; }' +
+          '#foglio-sez .fs-carb .fuel-item { padding:5px 9px; margin:0 0 4px; }' +
+          '#foglio-sez .fs-carb .fuel-list { gap:4px; }' +
+          '#foglio-sez .fs-carb .fuel-price .val { font-size:16px; }' +
+          '#foglio-sez .fs-immagine { display:block; margin:0 auto; max-width:100%; max-height:100%; object-fit:contain; }' +
           '</style>' +
           '<div class="fs-testa"><img id="fs-logo" class="fs-logo" src="logo-marchio.png" alt="">' +
           '<div class="fs-titoli"><h1 class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></h1>' +
           '<div class="fs-sez"></div><div class="fs-quando"></div></div>' +
           '<div class="fs-qr"><img id="fs-qr" src="qr-sito.png" alt=""></div></div>' +
           '<div class="fs-area"><div class="fs-contenuto"></div></div>' +
-          '<div class="fs-piede"><span><b>sebastiano-mazzarisi.github.io/putignano-utile</b> · Servizi a portata di clic</span><i>by Mazzarisi</i></div>';
+          '<div class="fs-piede">by Mazzarisi</div>';
         foglio.querySelector(".fs-sez").textContent = sottotitolo;
         foglio.querySelector(".fs-quando").textContent = "Situazione di " + quando;
         const cont = foglio.querySelector(".fs-contenuto");
 
         // copia del contenuto mostrato a video (le immagini disegnate, come il menu delle rosticcerie, diventano foto)
         const sorgente = corpoEl.querySelector(".vs-card") || corpoEl;
-        const copia = sorgente.cloneNode(true);
-        const tele = sorgente.querySelectorAll("canvas"), teleCopia = copia.querySelectorAll("canvas");
+        let copia = sorgente.cloneNode(true), soloImmagine = false;
+        if (sezAttiva.id === "sez-carburanti" && typeof renderCarburanti === "function") {
+          // tutti i carburanti (benzina, gasolio, GPL, metano) nella stessa pagina
+          const scelto = carburanteAttivo;
+          copia = document.createElement("div"); copia.className = "fs-carb";
+          for (const f of ["Benzina", "Gasolio", "GPL", "Metano"]) {
+            carburanteAttivo = f; renderCarburanti();
+            const g = document.createElement("div"); g.className = "fs-gruppo";
+            g.innerHTML = "<h3>⛽ " + f + "</h3>";
+            g.appendChild(document.getElementById("fuel-list").cloneNode(true));
+            copia.appendChild(g);
+          }
+          carburanteAttivo = scelto; renderCarburanti();
+        } else if (sezAttiva.id === "sez-joyfit" && typeof renderJoyFit === "function") {
+          // solo i corsi di oggi
+          const scelto = jfGiornoScelto;
+          jfGiornoScelto = new Date().getDay(); renderJoyFit();
+          copia = (corpoEl.querySelector(".vs-card") || corpoEl).cloneNode(true);
+          copia.querySelectorAll(".jf-giorni").forEach(el => el.remove());
+          jfGiornoScelto = scelto; renderJoyFit();
+        } else if (sezAttiva.id === "sez-rosticcerie") {
+          // solo la prima pagina del menu, così com'è
+          const prima = corpoEl.querySelector("canvas");
+          if (!prima) throw new Error("menu non ancora caricato");
+          copia = document.createElement("img");
+          copia.className = "fs-immagine";
+          copia.src = prima.toDataURL("image/jpeg", 0.92);
+          soloImmagine = true;
+        }
+        const tele = sorgente.querySelectorAll("canvas"), teleCopia = soloImmagine ? [] : copia.querySelectorAll("canvas");
         teleCopia.forEach((c, i) => {
           const img = document.createElement("img");
           try { img.src = tele[i].toDataURL("image/jpeg", 0.85); } catch (e) {}
           img.style.width = "100%"; img.style.display = "block"; img.style.marginBottom = "8px";
           c.replaceWith(img);
         });
-        copia.querySelectorAll("img").forEach(im => im.removeAttribute("loading"));
+        if (!soloImmagine) copia.querySelectorAll("img").forEach(im => im.removeAttribute("loading"));
         // i riquadri apri/chiudi (<details>) diventano blocchi normali: chiusi = solo il titolo, aperti = tutto
-        copia.querySelectorAll("details").forEach(det => {
+        if (!soloImmagine) copia.querySelectorAll("details").forEach(det => {
           const div = document.createElement("div");
           div.className = det.className;
           Array.from(det.childNodes).forEach(n => {
@@ -3294,7 +3327,7 @@
           });
           det.replaceWith(div);
         });
-        copia.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        if (!soloImmagine) copia.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
         copia.style.margin = "0"; copia.style.boxShadow = "none";
         cont.appendChild(copia);
         document.body.appendChild(foglio);
@@ -3305,10 +3338,12 @@
         Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > 0 && el.offsetHeight < 240) el.style.breakInside = "avoid"; });
 
         // scelta dell'impaginazione: la scala più grande (caratteri più leggibili) che fa entrare tutto
+        cont.style.display = "flow-root";      // l'altezza misurata comprende anche i margini dell'ultimo elemento
+        const LIMITE = AH - 10;                 // un po' di margine, così i bordi in basso non vengono tagliati
         function prova(colonne, scala) {
           cont.style.columnCount = colonne > 1 ? String(colonne) : "auto";
           cont.style.width = (AW / scala) + "px";
-          return cont.scrollHeight * scala <= AH;
+          return Math.max(cont.scrollHeight, cont.getBoundingClientRect().height / (parseFloat((cont.style.transform.match(/scale\(([\d.]+)/) || [0, 1])[1]) || 1)) * scala <= LIMITE;
         }
         function migliorScala(colonne) {
           // pagine con poco contenuto: si ingrandisce fino a 1,25 per riempire meglio il foglio
@@ -3322,6 +3357,9 @@
           for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (prova(colonne, m)) lo = m; else hi = m; }
           return lo;
         }
+        if (soloImmagine) {
+          cont.style.width = AW + "px"; cont.style.height = AH + "px"; cont.style.display = "flex"; cont.style.justifyContent = "center";
+        } else {
         // liste lunghe (ambulanze, decessi, elenchi...): si provano anche 2 e 3 colonne
         const s1 = migliorScala(1), s2 = s1 < 0.85 ? migliorScala(2) : 0, s3 = s1 < 0.85 ? migliorScala(3) : 0;
         let colonne = 1, scala = s1;
@@ -3329,6 +3367,7 @@
         if (s3 > scala * 1.05 || (s3 >= scala * 0.9 && s1 < 0.6)) { colonne = 3; scala = s3; }
         prova(colonne, scala);
         cont.style.transform = scala !== 1 ? "scale(" + scala + ")" : "";
+        }
 
         const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
         const tela = await html2canvas(foglio, {
