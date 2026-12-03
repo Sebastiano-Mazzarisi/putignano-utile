@@ -2857,6 +2857,99 @@
   }
   contatoreAvvia();
 
+  // --- TEMPI DI PERMANENZA PER VIDEATA (Firebase, ramo putignano-utile/tempi) ---
+  // Un cronometro per ogni videata: "Inizio" (videata principale, compresi PDF, QRCode, Condividi...)
+  // e uno per ogni servizio. Conta solo il tempo in cui la pagina è davvero visibile sullo schermo.
+  // Una sessione inizia all'apertura del sito; se l'utente esce e torna entro 30 minuti la sessione continua,
+  // altrimenti ne inizia una nuova. La sessione viene registrata (e conta come visita) solo se l'utente
+  // è rimasto almeno 5 secondi su una videata. I dati sono salvati ogni 15 secondi e all'uscita,
+  // così non si perdono anche se il telefono chiude l'app di colpo.
+  // tempi/<sessione> = { t, data, ora, codice, dispositivo, sessione, durate: { "Inizio": s, "Farmacie": s, ... } }
+  // tempi_colonne = elenco delle videate nell'ordine del sito (serve a Tempi.py per le colonne di Tempi.csv)
+  // sessioni = numero totale di sessioni valide (visite)
+  (function () {
+    const MIN_VISITA_MS = 5000;
+    const SALVA_OGNI_MS = 15000;
+    const NUOVA_SESSIONE_MS = 30 * 60000;
+    if (!window.fetch) return;
+    const codice = contatoreId || contatoreCodice();
+    if (!codice) return;
+    const sezioniEl = Array.from(document.querySelectorAll("main details.sez"));
+    sezioniEl.forEach(d => { d.dataset.tempo = ((d.querySelector(".sez-nome") || {}).textContent || d.id).trim(); });
+    const colonne = ["Inizio"].concat(sezioniEl.map(d => d.dataset.tempo));
+
+    function dispositivo() {
+      const ua = navigator.userAgent || "";
+      if (/iPad/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iPad";
+      if (/iPhone|iPod/.test(ua)) return "iOS";
+      if (/Android/i.test(ua)) return "Android";
+      if (/Windows/i.test(ua)) return "Windows";
+      if (/Macintosh|Mac OS X/.test(ua)) return "Mac";
+      return "Altro";
+    }
+    const fmt = (op) => new Intl.DateTimeFormat("it-IT", Object.assign({ timeZone: "Europe/Rome" }, op)).format(new Date());
+    const nuovoId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+
+    let ses = null;            // sessione in corso
+    let videata = "Inizio";    // videata mostrata adesso
+    let dal = 0;               // da quando la videata è visibile (0 = pagina nascosta)
+    let nascostaAlle = 0;
+
+    function nuovaSessione() {
+      ses = { id: nuovoId(), t: Date.now(), data: fmt({ day: "2-digit", month: "2-digit", year: "numeric" }),
+              ora: fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit" }), ms: {}, valida: false, numero: 0 };
+    }
+    // chiude il tratto in corso sommandolo alla videata attuale
+    function accumula() {
+      if (!dal) return;
+      const ora = Date.now();
+      ses.ms[videata] = (ses.ms[videata] || 0) + (ora - dal);
+      dal = ora;
+    }
+    function salva(uscita) {
+      if (!ses) return;
+      accumula();
+      if (!ses.valida) {
+        if (!Object.values(ses.ms).some(v => v >= MIN_VISITA_MS)) return;
+        ses.valida = true;
+        try {
+          ses.numero = (parseInt(localStorage.getItem("putignano-utile-sessioni"), 10) || 0) + 1;
+          localStorage.setItem("putignano-utile-sessioni", String(ses.numero));
+        } catch (e) {}
+        contatoreFb("", "PATCH", { "sessioni": { ".sv": { "increment": 1 } }, "tempi_colonne": colonne }).catch(() => {});
+      }
+      const durate = {};
+      colonne.forEach(c => { durate[c] = Math.round((ses.ms[c] || 0) / 1000); });
+      const rec = { t: ses.t, data: ses.data, ora: ses.ora, codice: codice, dispositivo: dispositivo(), sessione: ses.numero, durate: durate };
+      fetch(CONTATORE_URL + "/tempi/" + ses.id + ".json", { method: "PUT", body: JSON.stringify(rec), keepalive: !!uscita, cache: "no-store" }).catch(() => {});
+    }
+    function mostrata() {
+      if (dal) return;
+      if (!ses || (nascostaAlle && Date.now() - nascostaAlle > NUOVA_SESSIONE_MS)) nuovaSessione();
+      nascostaAlle = 0;
+      dal = Date.now();
+    }
+    function nascosta() {
+      if (!dal) return;
+      salva(true);
+      dal = 0;
+      nascostaAlle = Date.now();
+    }
+    // chiamata dall'apertura/chiusura dei servizi: det = servizio aperto, null = videata principale
+    window.tempiVideata = function (det) {
+      const nuova = det ? (det.dataset.tempo || "Inizio") : "Inizio";
+      if (nuova === videata) return;
+      if (ses) accumula();
+      videata = nuova;
+    };
+
+    if (document.visibilityState !== "hidden") mostrata(); else nuovaSessione();
+    document.addEventListener("visibilitychange", () => { document.visibilityState === "hidden" ? nascosta() : mostrata(); });
+    window.addEventListener("pagehide", nascosta);
+    window.addEventListener("pageshow", () => { if (document.visibilityState !== "hidden") mostrata(); });
+    setInterval(() => { if (dal) salva(false); }, SALVA_OGNI_MS);
+  })();
+
   // --- SOLO SUL PC DI NINO: tocco su data/contatori = tabella dei dispositivi ---
   // Il PC viene riconosciuto da un segno salvato nel browser ("putignano-utile-gestore").
   // Per attivarlo su un altro browser basta aprire una volta l'app con ?gestore=nino in fondo all'indirizzo.
@@ -2992,6 +3085,7 @@
         parentOriginale = null;
       }
       sezAttiva = det;
+      if (window.tempiVideata) window.tempiVideata(det);
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
       titoloEl.textContent = nome;
       requestAnimationFrame(adattaNomiRiquadri);
@@ -3035,6 +3129,7 @@
       }
       if (sezAttiva) sezAttiva.open = false;
       sezAttiva = null;
+      if (window.tempiVideata) window.tempiVideata(null);
       ov.classList.add("nascosto");
       document.body.style.overflow = "";
     }
