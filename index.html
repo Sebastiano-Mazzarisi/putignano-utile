@@ -3263,6 +3263,16 @@
           '#foglio-sez .fs-carb .fuel-item { padding:5px 9px; margin:0 0 4px; }' +
           '#foglio-sez .fs-carb .fuel-list { gap:4px; }' +
           '#foglio-sez .fs-carb .fuel-price .val { font-size:16px; }' +
+          '#foglio-sez .fs-jf { display:grid; grid-template-columns:1.25fr 1fr; gap:22px; align-items:start; }' +
+          '#foglio-sez .fs-jf h3 { margin:0 0 8px; font-size:19px; font-weight:900; color:#1e3a8a; }' +
+          '#foglio-sez .fs-jf-riga { display:grid; grid-template-columns:62px 1fr; column-gap:10px; padding:7px 2px; border-bottom:1px solid #e2e8f0; }' +
+          '#foglio-sez .fs-jf-riga .o { grid-row:span 2; font-size:18px; font-weight:900; }' +
+          '#foglio-sez .fs-jf-riga .a { font-size:16px; font-weight:800; }' +
+          '#foglio-sez .fs-jf-riga .d { font-size:13px; color:#475569; }' +
+          '#foglio-sez .fs-jf-nome { font-size:19px; font-weight:900; color:#1e3a8a; margin-bottom:8px; }' +
+          '#foglio-sez .fs-jf-dx .jf-info { margin-top:0; background:#f3fbf5; }' +
+          '#foglio-sez .fs-jf-dx .jf-azioni { display:flex; flex-direction:column; gap:8px; margin-top:12px; }' +
+          '#foglio-sez .fs-jf-dx .ft-fonti { margin-top:12px; }' +
           '#foglio-sez .fs-immagine { display:block; margin:0 auto; max-width:100%; max-height:100%; object-fit:contain; }' +
           '</style>' +
           '<div class="fs-testa"><img id="fs-logo" class="fs-logo" src="logo-marchio.png" alt="">' +
@@ -3294,9 +3304,28 @@
           // solo i corsi di oggi
           const scelto = jfGiornoScelto;
           jfGiornoScelto = new Date().getDay(); renderJoyFit();
-          copia = (corpoEl.querySelector(".vs-card") || corpoEl).cloneNode(true);
-          copia.querySelectorAll(".jf-giorni").forEach(el => el.remove());
+          const box = (corpoEl.querySelector(".jf-box") || corpoEl).cloneNode(true);
           jfGiornoScelto = scelto; renderJoyFit();
+          // impaginazione semplice: a sinistra le attività del giorno, a destra le altre informazioni
+          copia = document.createElement("div"); copia.className = "fs-jf";
+          const sx = document.createElement("div"), dx = document.createElement("div");
+          sx.className = "fs-jf-sx"; dx.className = "fs-jf-dx";
+          const tit = box.querySelector(".ft-titolo");
+          if (tit) { const h = document.createElement("h3"); h.textContent = "Attività di " + tit.textContent.trim(); sx.appendChild(h); }
+          box.querySelectorAll(".jf-corso").forEach(c => {
+            const r = document.createElement("div"); r.className = "fs-jf-riga";
+            const o = c.querySelector(".jf-ora"), a = c.querySelector(".jf-att"), d = c.querySelector(".jf-det");
+            r.innerHTML = '<span class="o"></span><span class="a"></span><span class="d"></span>';
+            r.querySelector(".o").textContent = o ? o.textContent.trim() : "";
+            r.querySelector(".a").textContent = a ? a.textContent.trim() : "";
+            r.querySelector(".d").textContent = d ? d.textContent.trim() : "";
+            sx.appendChild(r);
+          });
+          if (!sx.querySelector(".fs-jf-riga")) { const n = box.querySelector(".note"); if (n) sx.appendChild(n); }
+          const et = document.createElement("div"); et.className = "fs-jf-nome"; et.textContent = "Palestra Joy Fit";
+          dx.appendChild(et);
+          ["jf-info", "jf-azioni", "ft-fonti"].forEach(k => { const el = box.querySelector("." + k); if (el) dx.appendChild(el); });
+          copia.appendChild(sx); copia.appendChild(dx);
         } else if (sezAttiva.id === "sez-rosticcerie") {
           // solo la prima pagina del menu, così com'è
           const prima = corpoEl.querySelector("canvas");
@@ -3333,6 +3362,23 @@
         document.body.appendChild(foglio);
         await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
 
+        // foto ritagliate a schermo con object-fit (es. Decessi): si prepara il ritaglio giusto,
+        // perché la "fotografia" della pagina altrimenti le deformerebbe
+        cont.style.width = AW + "px";
+        cont.querySelectorAll("img").forEach(im => {
+          const fit = getComputedStyle(im).objectFit;
+          if ((fit !== "cover" && fit !== "contain") || !im.naturalWidth || !im.clientWidth) return;
+          const bw = im.clientWidth, bh = im.clientHeight, k = 3;
+          const c = document.createElement("canvas"); c.width = bw * k; c.height = bh * k;
+          const ctx = c.getContext("2d");
+          const sc = fit === "cover" ? Math.max(bw / im.naturalWidth, bh / im.naturalHeight) : Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+          const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+          if (fit === "contain") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height); }
+          ctx.drawImage(im, (bw - dw) / 2 * k, (bh - dh) / 2 * k, dw * k, dh * k);
+          try { im.src = c.toDataURL("image/jpeg", 0.9); im.style.objectFit = "fill"; } catch (e) {}
+        });
+        await Promise.all(Array.from(cont.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
+
         // elementi piccoli (voci, schede, righe) non vanno spezzati tra due colonne
         cont.style.width = AW + "px";
         Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > 0 && el.offsetHeight < 240) el.style.breakInside = "avoid"; });
@@ -3361,7 +3407,8 @@
           cont.style.width = AW + "px"; cont.style.height = AH + "px"; cont.style.display = "flex"; cont.style.justifyContent = "center";
         } else {
         // liste lunghe (ambulanze, decessi, elenchi...): si provano anche 2 e 3 colonne
-        const s1 = migliorScala(1), s2 = s1 < 0.85 ? migliorScala(2) : 0, s3 = s1 < 0.85 ? migliorScala(3) : 0;
+        const giaImpaginato = !!copia.classList && copia.classList.contains("fs-jf");
+        const s1 = migliorScala(1), s2 = (s1 < 0.85 && !giaImpaginato) ? migliorScala(2) : 0, s3 = (s1 < 0.85 && !giaImpaginato) ? migliorScala(3) : 0;
         let colonne = 1, scala = s1;
         if (s2 > scala * 1.08) { colonne = 2; scala = s2; }
         if (s3 > scala * 1.05 || (s3 >= scala * 0.9 && s1 < 0.6)) { colonne = 3; scala = s3; }
