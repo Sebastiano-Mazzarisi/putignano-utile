@@ -2995,7 +2995,7 @@
     setInterval(() => { if (dal) salva(false); }, SALVA_OGNI_MS);
   })();
 
-  // --- SOLO SUL PC DI NINO: tocco su data/contatori = tabella dei dispositivi ---
+  // --- SOLO SUL PC DI NINO: tocco su data/contatori = statistiche dei tempi (Leggi.html) ---
   // Il PC viene riconosciuto da un segno salvato nel browser ("putignano-utile-gestore").
   // Per attivarlo su un altro browser basta aprire una volta l'app con ?gestore=nino in fondo all'indirizzo.
   (function () {
@@ -3010,7 +3010,7 @@
     } catch (e) { return; }
     const zona = document.getElementById("last-update");
     zona.classList.add("cliccabile");
-    zona.title = "Tocca per vedere i dispositivi";
+    zona.title = "Tocca per aprire le statistiche (Leggi.html)";
     const ov = document.getElementById("disp-overlay");
     const box = document.getElementById("disp-contenuto");
     const fmt = (t, op) => new Intl.DateTimeFormat("it-IT", Object.assign({ timeZone: "Europe/Rome" }, op)).format(new Date(t));
@@ -3040,7 +3040,9 @@
         box.textContent = "Dati non disponibili al momento.";
       }
     }
-    zona.addEventListener("click", apri);
+    // il tocco apre le statistiche dei tempi di permanenza (Leggi.html, creata da Tempi.py);
+    // la vecchia tabella dei dispositivi (apri) resta disponibile nel codice ma non è più collegata
+    zona.addEventListener("click", () => window.open("Leggi.html?v=" + Date.now(), "_blank"));
     document.getElementById("disp-chiudi").addEventListener("click", () => ov.classList.add("nascosto"));
     ov.addEventListener("click", e => { if (e.target === ov) ov.classList.add("nascosto"); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") ov.classList.add("nascosto"); });

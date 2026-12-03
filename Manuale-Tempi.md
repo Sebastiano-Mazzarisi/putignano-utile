@@ -46,7 +46,7 @@ Crea (o riscrive) `Tempi.csv` nella stessa cartella, una riga per sessione, dall
 ## Tempi.html
 **Legge i dati dal vivo dal database** ogni volta che la apri e poi ogni minuto finché resta aperta (c'è anche il pulsante "Aggiorna adesso"). Non serve rigenerarla: basta riaprirla. Se il database non risponde, mostra la copia dei dati presa dall'ultimo `Tempi.csv` e lo segnala in rosso.
 
-Tre tabelle, tutte con le colonne **Tempi** e **Sessioni** e la riga **Totale** in fondo:
+Tre tabelle affiancate (vanno a capo da sole se la finestra è stretta), tutte con le colonne **Tempi** e **Sessioni** e la riga **Totale** in fondo:
 1. **Videate** (Inizio, Emergenze, …, Impostazioni): Tempi = tempo totale passato su quella videata; Sessioni = quante sessioni (un utente che entra ed esce) l'hanno toccata almeno una volta. Nel Totale: numero di sessioni.
 2. **Per tipo di dispositivo** (Windows, iOS, Android, Mac, iPad, Altro): tempo totale e numero di sessioni fatte con quel tipo di dispositivo.
 3. **Per provenienza**: da dove è arrivato l'utente (vedi sotto).
@@ -78,3 +78,10 @@ Se un servizio viene aggiunto al sito, la sua colonna compare da sola. Le videat
 
 ## Requisiti
 Python 3, nessuna libreria aggiuntiva. Serve la connessione a Internet. `Tempi.csv` e `Tempi.html` restano solo sul PC (sono esclusi dalla pubblicazione).
+
+## Leggi.html (statistiche dal sito)
+`Tempi.py` crea anche **Leggi.html** nella cartella del sito: è la stessa pagina di Tempi.html, ma senza la copia dei dati di Tempi.csv, così online non finiscono i codici dei dispositivi. Viene pubblicata con `Pubblica.bat`.
+
+Sul PC di Nino, nella videata principale di Putignano Utile, **toccando la data e i contatori in alto (n-g-tot) si apre Leggi.html** in una nuova scheda, con le tre tabelle dal vivo. Il PC è riconosciuto dal segno "gestore": per attivarlo su un altro browser basta aprire una volta il sito con `?gestore=nino` in fondo all'indirizzo.
+
+Leggi.html è raggiungibile da chiunque conosca l'indirizzo e chiede ai motori di ricerca di non indicizzarla; mostra solo totali (nessun codice).

@@ -71,7 +71,19 @@ def crea_html(csv_path, html_path, sep=";"):
               "copia_del": datetime.now().strftime("%d/%m/%Y %H:%M")}
     pagina = MODELLO_HTML.replace("__CONFIG__", json.dumps(config, ensure_ascii=False).replace("</", "<\\/"))
     Path(html_path).write_text(pagina, encoding="utf-8")
+    crea_leggi()
     return len(copia)
+
+
+def crea_leggi():
+    """Scrive Leggi.html nella cartella del sito: stessa pagina di Tempi.html ma senza la copia dei dati
+    (online non devono finire i codici dei dispositivi). Viene pubblicata con Pubblica.bat e si apre
+    dal sito, sul PC di Nino, toccando data e contatori in alto."""
+    config = {"url": BASE_URL, "esclusi": CODICI_ESCLUSI, "dispositivi": TIPI_DISPOSITIVO,
+              "provenienze": PROVENIENZE, "colonne": COLONNE_DEFAULT, "copia": [], "copia_del": ""}
+    pagina = MODELLO_HTML.replace("__CONFIG__", json.dumps(config, ensure_ascii=False).replace("</", "<\\/"))
+    pagina = pagina.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">')
+    (CARTELLA / "Leggi.html").write_text(pagina, encoding="utf-8")
 
 
 MODELLO_HTML = r"""<!DOCTYPE html>
@@ -81,14 +93,15 @@ MODELLO_HTML = r"""<!DOCTYPE html>
 <style>
  body { font-family: "Segoe UI", Arial, sans-serif; margin: 18px; color: #0f172a; background: #f8fafc; }
  h1 { font-size: 1.4rem; margin: 0 0 4px; color: #1e3a8a; }
- h2 { font-size: 1.1rem; margin: 22px 0 8px; color: #1e3a8a; }
+ h2 { font-size: 1.05rem; margin: 0 0 6px; color: #1e3a8a; }
+ #tabelle { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
  .info { color: #475569; margin-bottom: 6px; font-size: .92rem; }
  .info b { color: #0f172a; }
  .stato { font-size: .85rem; color: #047857; margin-bottom: 12px; }
  .stato.errore { color: #b91c1c; }
  button { font: inherit; font-size: .85rem; font-weight: 700; padding: 4px 12px; border-radius: 8px; border: 1px solid #1e3a8a; background: #fff; color: #1e3a8a; cursor: pointer; margin-left: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
- table { border-collapse: collapse; font-size: .95rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; min-width: 360px; }
- th, td { padding: 6px 14px; border-bottom: 1px solid #e2e8f0; }
+ table { border-collapse: collapse; font-size: .92rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; min-width: 300px; }
+ th, td { padding: 5px 12px; border-bottom: 1px solid #e2e8f0; }
  th { background: #1e3a8a; color: #fff; cursor: pointer; user-select: none; text-align: left; }
  th.n { text-align: right; }
  th:hover { background: #2563eb; }
@@ -116,10 +129,10 @@ const ordineSalvato = {};
 function tabella(id, titolo, prima, righe, totTempo, totSess) {
   const corpo = righe.map((r, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(r.nome)}</td>` +
     `<td class="n" data-v="${r.tempo}">${mmss(r.tempo)}</td><td class="n" data-v="${r.sess}">${r.sess}</td></tr>`).join("");
-  return (titolo ? `<h2>${titolo}</h2>` : "") + `<table data-id="${id}"><thead><tr>` +
+  return `<div class="blocco"><h2>${titolo}</h2><table data-id="${id}"><thead><tr>` +
     `<th data-tipo="t">${prima}<span class="freccia"></span></th><th class="n" data-tipo="n">Tempi<span class="freccia"></span></th>` +
     `<th class="n" data-tipo="n">Sessioni<span class="freccia"></span></th></tr></thead><tbody>${corpo}</tbody>` +
-    `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td></tr></tfoot></table>`;
+    `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td></tr></tfoot></table></div>`;
 }
 
 function mostra(sessioni, colonne, fonte) {
@@ -148,7 +161,7 @@ function mostra(sessioni, colonne, fonte) {
   document.getElementById("info").innerHTML = `Sessioni: <b>${n}</b> · Dispositivi diversi: <b>${codici.size}</b> · Tempo totale: <b>${mmss(totTempo)}</b>` +
     (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))})` : "");
   document.getElementById("tabelle").innerHTML =
-    tabella("videate", "", "Videata", videate, totTempo, n) +
+    tabella("videate", "Per videata", "Videata", videate, totTempo, n) +
     tabella("dispositivi", "Per tipo di dispositivo", "Dispositivo", disp, totTempo, n) +
     tabella("provenienze", "Per provenienza", "Provenienza", prov, totTempo, n);
   document.querySelectorAll("#tabelle table").forEach(attivaOrdinamento);
@@ -156,7 +169,8 @@ function mostra(sessioni, colonne, fonte) {
   const st = document.getElementById("stato");
   st.className = "stato" + (fonte === "copia" ? " errore" : "");
   st.innerHTML = (fonte === "copia"
-    ? `Database non raggiungibile: mostro la copia di Tempi.csv del ${esc(CFG.copia_del)}.`
+    ? (CFG.copia.length ? `Database non raggiungibile: mostro la copia di Tempi.csv del ${esc(CFG.copia_del)}.`
+                        : "Database non raggiungibile: controlla la connessione e riprova.")
     : `Dati dal vivo, aggiornati alle ${ora} (si aggiornano da soli ogni minuto).`) +
     `<button type="button" onclick="carica()">Aggiorna adesso</button>`;
 }

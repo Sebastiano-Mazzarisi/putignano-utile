@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Putignano Utile - Tempi di permanenza</title>
+<style>
+ body { font-family: "Segoe UI", Arial, sans-serif; margin: 18px; color: #0f172a; background: #f8fafc; }
+ h1 { font-size: 1.4rem; margin: 0 0 4px; color: #1e3a8a; }
+ h2 { font-size: 1.05rem; margin: 0 0 6px; color: #1e3a8a; }
+ #tabelle { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+ .info { color: #475569; margin-bottom: 6px; font-size: .92rem; }
+ .info b { color: #0f172a; }
+ .stato { font-size: .85rem; color: #047857; margin-bottom: 12px; }
+ .stato.errore { color: #b91c1c; }
+ button { font: inherit; font-size: .85rem; font-weight: 700; padding: 4px 12px; border-radius: 8px; border: 1px solid #1e3a8a; background: #fff; color: #1e3a8a; cursor: pointer; margin-left: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+ table { border-collapse: collapse; font-size: .92rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; min-width: 300px; }
+ th, td { padding: 5px 12px; border-bottom: 1px solid #e2e8f0; }
+ th { background: #1e3a8a; color: #fff; cursor: pointer; user-select: none; text-align: left; }
+ th.n { text-align: right; }
+ th:hover { background: #2563eb; }
+ th .freccia { display: inline-block; width: 1em; margin-left: 3px; }
+ tbody tr:nth-child(even) { background: #f1f5f9; }
+ tbody tr:hover { background: #fef9c3; }
+ td.n { text-align: right; font-variant-numeric: tabular-nums; }
+ tfoot td { background: #e2e8f0; font-weight: 800; border-top: 2px solid #1e3a8a; }
+ .nota { color: #64748b; font-size: .8rem; margin-top: 14px; max-width: 640px; }
+</style></head><body>
+<h1>Putignano Utile – Tempi di permanenza</h1>
+<div class="info" id="info"></div>
+<div class="stato" id="stato">Caricamento dei dati...</div>
+<div id="tabelle"></div>
+<div class="nota">Tempi: tempo totale, in minuti:secondi (ore:minuti:secondi oltre l'ora).
+Sessioni: quante sessioni (un utente che entra ed esce) hanno toccato quella videata; nelle tabelle per dispositivo e provenienza, quante sessioni di quel tipo.
+I dati si leggono dal vivo dal database all'apertura e ogni minuto. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale.</div>
+<script>
+const CFG = {"url": "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile", "esclusi": ["e4c0e612"], "dispositivi": ["Windows", "iOS", "Android", "Mac", "iPad", "Altro"], "provenienze": ["Facebook", "QR Code", "WhatsApp", "Condivisione", "PDF", "Instagram", "Motori di ricerca", "Altro sito", "App (Home)", "Diretto", "Non rilevata"], "colonne": ["Inizio", "Emergenze", "Farmacie", "Ambulanze", "Veterinari", "Meteo", "Carnevale", "Palestra", "Supermercati", "Carburanti", "Servizi", "Che butto?", "Rosticcerie", "Decessi", "Notizie", "Impostazioni"], "copia": [], "copia_del": ""};
+const mmss = s => { s = Math.round(s); if (s <= 0) return "0:00"; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ordineSalvato = {};
+
+function tabella(id, titolo, prima, righe, totTempo, totSess) {
+  const corpo = righe.map((r, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(r.nome)}</td>` +
+    `<td class="n" data-v="${r.tempo}">${mmss(r.tempo)}</td><td class="n" data-v="${r.sess}">${r.sess}</td></tr>`).join("");
+  return `<div class="blocco"><h2>${titolo}</h2><table data-id="${id}"><thead><tr>` +
+    `<th data-tipo="t">${prima}<span class="freccia"></span></th><th class="n" data-tipo="n">Tempi<span class="freccia"></span></th>` +
+    `<th class="n" data-tipo="n">Sessioni<span class="freccia"></span></th></tr></thead><tbody>${corpo}</tbody>` +
+    `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td></tr></tfoot></table></div>`;
+}
+
+function mostra(sessioni, colonne, fonte) {
+  const escluso = c => CFG.esclusi.some(e => (c || "").toLowerCase().startsWith(e.toLowerCase()));
+  const validi = sessioni.filter(s => !escluso(s.codice));
+  const esclusi = sessioni.length - validi.length;
+  const extra = new Set();
+  validi.forEach(s => Object.keys(s.durate || {}).forEach(k => { if (!colonne.includes(k)) extra.add(k); }));
+  colonne = colonne.concat([...extra]);
+  const totale = s => Object.values(s.durate || {}).reduce((a, b) => a + (+b || 0), 0);
+  const totTempo = validi.reduce((a, s) => a + totale(s), 0), n = validi.length;
+
+  const videate = colonne.map(c => ({ nome: c,
+    tempo: validi.reduce((a, s) => a + (+(s.durate || {})[c] || 0), 0),
+    sess: validi.filter(s => (+(s.durate || {})[c] || 0) > 0).length }));
+  const gruppi = (campo, elenco, vuoto) => {
+    const val = s => s[campo] || vuoto;
+    const nomi = elenco.concat([...new Set(validi.map(val))].filter(x => !elenco.includes(x)).sort());
+    return nomi.map(nome => { const g = validi.filter(s => val(s) === nome);
+      return { nome, tempo: g.reduce((a, s) => a + totale(s), 0), sess: g.length }; });
+  };
+  const disp = gruppi("dispositivo", CFG.dispositivi, "Altro");
+  const prov = gruppi("provenienza", CFG.provenienze, "Non rilevata");
+
+  const codici = new Set(validi.map(s => s.codice));
+  document.getElementById("info").innerHTML = `Sessioni: <b>${n}</b> · Dispositivi diversi: <b>${codici.size}</b> · Tempo totale: <b>${mmss(totTempo)}</b>` +
+    (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))})` : "");
+  document.getElementById("tabelle").innerHTML =
+    tabella("videate", "Per videata", "Videata", videate, totTempo, n) +
+    tabella("dispositivi", "Per tipo di dispositivo", "Dispositivo", disp, totTempo, n) +
+    tabella("provenienze", "Per provenienza", "Provenienza", prov, totTempo, n);
+  document.querySelectorAll("#tabelle table").forEach(attivaOrdinamento);
+  const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const st = document.getElementById("stato");
+  st.className = "stato" + (fonte === "copia" ? " errore" : "");
+  st.innerHTML = (fonte === "copia"
+    ? (CFG.copia.length ? `Database non raggiungibile: mostro la copia di Tempi.csv del ${esc(CFG.copia_del)}.`
+                        : "Database non raggiungibile: controlla la connessione e riprova.")
+    : `Dati dal vivo, aggiornati alle ${ora} (si aggiornano da soli ogni minuto).`) +
+    `<button type="button" onclick="carica()">Aggiorna adesso</button>`;
+}
+
+function attivaOrdinamento(t) {
+  const id = t.dataset.id, corpo = t.tBodies[0], th = t.tHead.rows[0].cells;
+  function ordina(c, inverti) {
+    const st = ordineSalvato[id] || { col: -1, su: true };
+    st.su = inverti ? ((c === st.col) ? !st.su : th[c].dataset.tipo === "t") : st.su;
+    st.col = c; ordineSalvato[id] = st;
+    const num = th[c].dataset.tipo === "n";
+    const righe = Array.from(corpo.rows);
+    righe.sort((a, b) => { const x = a.cells[c].dataset.v, y = b.cells[c].dataset.v;
+      const r = num ? (+x) - (+y) : x.localeCompare(y, "it"); return st.su ? r : -r; });
+    righe.forEach(r => corpo.appendChild(r));
+    Array.from(th).forEach((h, i) => h.querySelector(".freccia").textContent = i === c ? (st.su ? "▲" : "▼") : "");
+  }
+  Array.from(th).forEach((h, i) => h.addEventListener("click", () => ordina(i, true)));
+  // dopo un aggiornamento automatico resta l'ordinamento scelto
+  if (ordineSalvato[id] && ordineSalvato[id].col >= 0) ordina(ordineSalvato[id].col, false);
+}
+
+async function carica() {
+  try {
+    const leggi = p => fetch(`${CFG.url}/${p}.json`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const [tempi, colonne] = await Promise.all([leggi("tempi"), leggi("tempi_colonne")]);
+    const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object").sort((a, b) => (a.t || 0) - (b.t || 0));
+    mostra(sessioni, Array.isArray(colonne) && colonne.length ? colonne : CFG.colonne, "vivo");
+  } catch (e) {
+    mostra(CFG.copia, CFG.colonne, "copia");
+  }
+}
+carica();
+setInterval(carica, 60000);
+</script>
+</body></html>
