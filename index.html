@@ -2353,7 +2353,7 @@
       '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:' + gapRighe + 'px 18px; }' +
       '#foglio-pdf .p-card { min-height:' + altezzaScheda + 'px;border:1.5px solid #475569;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff; }' +
       '#foglio-pdf .p-icona { flex:0 0 47px;width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:#fff; }' +
-      '#foglio-pdf .p-nome { font-size:19px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:13.5px;line-height:1.18;margin-top:3px; }' +
+      '#foglio-pdf .p-nome { font-size:25px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:14.5px;line-height:1.18;margin-top:4px; }' +
       '#foglio-pdf .p-rosso, #foglio-pdf .p-rosa { border:2px solid #d65b5b; }' +
       '#foglio-pdf .p-piede { margin-top:20px;border-radius:11px;background:#dbeaf4;text-align:center;padding:11px;color:#17335e;font-size:16px;font-weight:800; }' +
       '</style>' +
@@ -2406,7 +2406,7 @@
     ov.innerHTML = `
       <div class="vp-barra vp-azioni">
         <button type="button" class="vp-esci">Esci</button>
-        <a class="vp-salva" href="${VOLANTINO_PDF}" download="Putignano-Utile.pdf" style="text-decoration:none; display:inline-block">Salva</a>
+        <button type="button" class="vp-salva">Stampa</button>
         <button type="button" class="vp-condividi">Condividi</button>
       </div>
       <div class="vp-pagina"><div class="vp-foglio">
@@ -2435,6 +2435,9 @@
     window.addEventListener("popstate", indietro);
     document.addEventListener("keydown", tasto);
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
+    ov.querySelector(".vp-salva").addEventListener("click", () => {
+      fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : Promise.reject()).then(stampaPdf).catch(() => window.open(VOLANTINO_PDF, "_blank"));
+    });
     ov.querySelector(".vp-condividi").addEventListener("click", () => {
       if (file) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {});
       else if (navigator.share) navigator.share({ title: "Putignano Utile", url: PAGINA_URL }).catch(() => {});
@@ -2594,7 +2597,26 @@
   document.getElementById("share-install").addEventListener("click", aggiungiHome);
   document.addEventListener("keydown", e => { if (e.key === "Escape") { chiudiQr(); chiudiCondivisione(); } });
 
-  // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Salva / Condividi
+  // Apre il PDF pronto per la stampa: sul computer compare subito la finestra di stampa,
+  // su telefoni e tablet si apre il PDF (da li' si stampa con Condividi/Stampa).
+  function stampaPdf(blob) {
+    const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (mobile) { window.open(url, "_blank"); return; }
+    const fr = document.createElement("iframe");
+    fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+    fr.onload = () => {
+      setTimeout(() => {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+        catch (e) { window.open(url, "_blank"); }
+      }, 400);
+      setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000);
+    };
+    fr.src = url;
+    document.body.appendChild(fr);
+  }
+
+  // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Stampa / Condividi
   function mostraPDF(immagine, doc, nome, zone) {
     const blob = doc.output("blob");
     const file = (window.File ? new File([blob], nome, { type: "application/pdf" }) : null);
@@ -2604,7 +2626,7 @@
     ov.innerHTML = `
       <div class="vp-barra vp-azioni">
         <button type="button" class="vp-esci">Esci</button>
-        <button type="button" class="vp-salva">Salva</button>
+        <button type="button" class="vp-salva">Stampa</button>
         <button type="button" class="vp-condividi">Condividi</button>
       </div>
       <div class="vp-pagina"><div class="vp-foglio">
@@ -2624,7 +2646,7 @@
     window.addEventListener("popstate", indietro);
     document.addEventListener("keydown", tasto);
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
-    ov.querySelector(".vp-salva").addEventListener("click", () => doc.save(nome));
+    ov.querySelector(".vp-salva").addEventListener("click", () => stampaPdf(blob));
     ov.querySelector(".vp-condividi").addEventListener("click", () => {
       if (puoCondividere) navigator.share({ files: [file], title: "Putignano Utile" }).catch(() => {});
       else if (navigator.share) navigator.share({ title: "Putignano Utile", url: PAGINA_URL }).catch(() => {});
