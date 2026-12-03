@@ -90,8 +90,8 @@ Sul PC di Nino, nella videata principale di Putignano Utile, **toccando la data 
 Leggi.html è raggiungibile da chiunque conosca l'indirizzo e chiede ai motori di ricerca di non indicizzarla; mostra solo totali (nessun codice).
 
 ## Mi piace (cuore dei servizi)
-In ogni videata di servizio, in alto a sinistra accanto a 🏠 e PDF, c'è un **cuore**:
+Nella prima videata, in alto a destra di ogni riquadro di servizio, c'è un **piccolo cuore** (senza cerchio):
 - **bianco (vuoto)**: l'utente non ha mai messo "Mi piace" a quel servizio;
 - **rosso**: l'utente l'ha cliccato. Un nuovo clic lo toglie e torna bianco.
 
-La scelta è ricordata sul dispositivo e salvata nel database (un cuore per dispositivo e per servizio). Se il clic avviene senza connessione, viene inviato di nuovo alla successiva apertura del sito. I conteggi si vedono nella tabella **Mi piace** di Tempi.html e Leggi.html.
+Il clic sul cuore non apre il servizio. La scelta è ricordata sul dispositivo e salvata nel database (un cuore per dispositivo e per servizio). Se il clic avviene senza connessione, viene inviato di nuovo alla successiva apertura del sito. I conteggi si vedono nella tabella **Mi piace** di Tempi.html e Leggi.html.

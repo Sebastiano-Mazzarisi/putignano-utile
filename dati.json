@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "03/12/2026 23:54",
-  "carburanti_aggiornati": "03/12/2026 23:54",
-  "notizie_aggiornate": "03/12/2026 23:54",
+  "ultimo_aggiornamento": "04/12/2026 00:01",
+  "carburanti_aggiornati": "04/12/2026 00:01",
+  "notizie_aggiornate": "04/12/2026 00:01",
   "carburanti": [
     {
       "id": "27534",
@@ -382,10 +382,10 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "03/12/2026 23:54",
+  "farmacie_aggiornate": "04/12/2026 00:01",
   "farmacie": {
     "turni": {
-      "2026-12-03": [
+      "2026-12-04": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -394,7 +394,7 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-04": [
+      "2026-12-05": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "03/12/2026 23:54",
+  "joyfit_aggiornata": "04/12/2026 00:01",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

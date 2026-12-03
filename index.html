@@ -910,14 +910,17 @@
     #vs-home.testo { font-size: 0.92rem; line-height: normal; padding: 8px 16px; }
     .vs-sinistra { display: flex; align-items: center; gap: 6px; }
     #vs-pdf { min-height: 44px; padding: 6px 14px; font-size: 0.92rem; }
-    /* Cuore "Mi piace" del servizio: vuoto (bianco) se non cliccato, rosso se cliccato */
-    #vs-cuore { min-height: 44px; min-width: 44px; padding: 6px 10px; }
-    #vs-cuore[hidden] { display: none; }
-    #vs-cuore svg { width: 24px; height: 24px; display: block; }
-    #vs-cuore svg path { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; transition: fill .15s, stroke .15s; }
-    #vs-cuore.attivo svg path { fill: #e11d48; stroke: #e11d48; }
-    #vs-cuore.batte svg { animation: cuore-batte .35s ease-out; }
-    @keyframes cuore-batte { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+    /* Cuore "Mi piace" su ogni riquadro della prima videata: piccolo, in alto a destra, senza cerchio.
+       Vuoto (bianco) se non cliccato, rosso se cliccato. */
+    details.sez { position: relative; }
+    .sez-cuore { position: absolute; top: 2px; right: 2px; width: 34px; height: 34px; padding: 8px; margin: 0;
+      border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+      min-width: 0 !important; min-height: 0 !important; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; z-index: 2; }
+    .sez-cuore svg { width: 18px; height: 18px; display: block; }
+    .sez-cuore svg path { fill: #ffffff; stroke: #64748b; stroke-width: 2; transition: fill .15s, stroke .15s; }
+    .sez-cuore.attivo svg path { fill: #e11d48; stroke: #e11d48; }
+    .sez-cuore.batte svg { animation: cuore-batte .35s ease-out; }
+    @keyframes cuore-batte { 0% { transform: scale(1); } 45% { transform: scale(1.45); } 100% { transform: scale(1); } }
     .vs-btn:active:not(:disabled) { transform: scale(0.96); }
     .vs-btn:disabled { opacity: 0.4; cursor: default; }
     .vs-titolo {
@@ -1242,7 +1245,6 @@
     <div class="vs-sinistra">
       <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
       <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina">PDF</button>
-      <button type="button" class="vs-btn" id="vs-cuore" aria-pressed="false" aria-label="Mi piace" title="Mi piace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.5 2.6.9-1.4 2.4-2.6 4.5-2.6 3.6 0 5.7 3.8 4.2 7.2C18.8 16.4 12 21 12 21z"/></svg></button>
     </div>
     <span class="vs-titolo" id="vs-titolo"></span>
     <div class="vs-nav">
@@ -2902,46 +2904,53 @@
   contatoreAvvia();
 
   // --- MI PIACE DEI SERVIZI (Firebase, ramo putignano-utile/mipiace) ---
-  // Nella videata di ogni servizio c'è un cuore: vuoto (bianco) se il dispositivo non ha mai messo "Mi piace",
-  // rosso dopo il clic. Un secondo clic toglie il "Mi piace". La scelta è ricordata sul dispositivo
-  // (localStorage "putignano-utile-mipiace") e salvata nel database:
+  // Su ogni riquadro della prima videata c'è un piccolo cuore: vuoto (bianco) se il dispositivo non ha mai messo
+  // "Mi piace" a quel servizio, rosso dopo il clic. Un secondo clic toglie il "Mi piace". Il clic sul cuore
+  // non apre il servizio. La scelta è ricordata sul dispositivo (localStorage "putignano-utile-mipiace")
+  // e salvata nel database:
   // mipiace/<servizio>/<codice dispositivo> = data e ora del clic; mipiace_nomi/<servizio> = nome mostrato del servizio.
   // Se il clic avviene senza connessione, la scelta viene inviata di nuovo alla successiva apertura del sito.
   (function () {
-    const btn = document.getElementById("vs-cuore");
-    if (!btn || !window.fetch) return;
+    if (!window.fetch) return;
     const CHIAVE = "putignano-utile-mipiace";
     const codice = contatoreId || contatoreCodice();
-    let scelte = {};   // { "farmacie": data del clic (numero) oppure 0 = tolto }
+    let scelte = {};   // { "farmacia": data del clic (numero) oppure 0 = tolto }
     try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || "{}") || {}; } catch (e) { scelte = {}; }
     const memorizza = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {} };
     const chiaveServizio = det => (det.id || "").replace(/^sez-/, "").replace(/[.$#\[\]\/]/g, "-") || "servizio";
     const nomeServizio = det => ((det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
-    let attuale = null;   // servizio mostrato adesso
+    const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.5 2.6.9-1.4 2.4-2.6 4.5-2.6 3.6 0 5.7 3.8 4.2 7.2C18.8 16.4 12 21 12 21z"/></svg>';
 
-    function disegna() {
-      const si = !!(attuale && scelte[chiaveServizio(attuale)]);
+    function disegna(btn, si) {
       btn.classList.toggle("attivo", si);
       btn.setAttribute("aria-pressed", si ? "true" : "false");
       btn.title = si ? "Ti piace (clic per togliere)" : "Mi piace";
     }
     function invia(chiave, nome) {
       if (!codice) return;
-      const v = scelte[chiave] || null;   // null = cancella il "Mi piace" dal database
-      const dati = { ["mipiace/" + chiave + "/" + codice]: v };
+      const dati = { ["mipiace/" + chiave + "/" + codice]: scelte[chiave] || null };   // null = cancella
       if (nome) dati["mipiace_nomi/" + chiave] = nome;
       contatoreFb("", "PATCH", dati).catch(() => {});
     }
-    // Impostazioni non è un servizio: lì il cuore non compare
-    window.cuoreVideata = function (det) { attuale = det; btn.hidden = !det || det.id === "sez-impostazioni"; disegna(); };
-    btn.addEventListener("click", () => {
-      if (!attuale) return;
-      const chiave = chiaveServizio(attuale);
-      scelte[chiave] = scelte[chiave] ? 0 : Date.now();
-      memorizza();
-      disegna();
-      if (scelte[chiave]) { btn.classList.remove("batte"); void btn.offsetWidth; btn.classList.add("batte"); }
-      invia(chiave, nomeServizio(attuale));
+    // Impostazioni non è un servizio: lì il cuore non c'è
+    document.querySelectorAll("main details.sez:not(#sez-impostazioni) > summary").forEach(sum => {
+      const det = sum.parentElement, chiave = chiaveServizio(det);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sez-cuore";
+      btn.setAttribute("aria-label", "Mi piace " + nomeServizio(det));
+      btn.setAttribute("data-html2canvas-ignore", "true");
+      btn.innerHTML = SVG;
+      disegna(btn, !!scelte[chiave]);
+      btn.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();   // il clic sul cuore non apre il servizio
+        scelte[chiave] = scelte[chiave] ? 0 : Date.now();
+        memorizza();
+        disegna(btn, !!scelte[chiave]);
+        if (scelte[chiave]) { btn.classList.remove("batte"); void btn.offsetWidth; btn.classList.add("batte"); }
+        invia(chiave, nomeServizio(det));
+      });
+      sum.appendChild(btn);
     });
     // all'apertura del sito ripete al database tutte le scelte del dispositivo (recupera quelle fatte offline)
     setTimeout(() => {
@@ -3227,7 +3236,6 @@
       }
       sezAttiva = det;
       if (window.tempiVideata) window.tempiVideata(det);
-      if (window.cuoreVideata) window.cuoreVideata(det);
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
       titoloEl.textContent = nome;
       adattaTitoloSezione();
