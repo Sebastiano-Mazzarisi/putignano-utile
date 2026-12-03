@@ -21,6 +21,9 @@ Per forzare un aggiornamento subito: repository → scheda **Actions** → **Agg
 ### In automatico dal PC, ogni mattina
 L'attività pianificata di Windows "Putignano Utile - Pubblica" lancia `Pubblica.bat` ogni giorno alle 8:20 (se il PC è spento, appena viene acceso). Così i prezzi dei carburanti, che i server di GitHub non riescono a scaricare, si aggiornano ogni giorno. L'attività viene creata da `Pubblica.bat` stesso tramite `Pianifica-Pubblica.ps1`, la prima volta che si lancia. Per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Pubblica" → Elimina.
 
+### Decessi (3 volte al giorno, dal PC)
+I decessi **non** passano da questo script: li aggiorna `Aggiorna_Decessi.py`, lanciato da `Pubblica-Decessi.bat` con l'attività pianificata "Putignano Utile - Decessi" (07:40, 13:10, 19:40), creata anch'essa da `Pubblica.bat`. Vedi `Manuale-Aggiorna_Decessi.md`.
+
 ### Dal PC con pubblicazione (consigliato)
 Doppio clic su `Pubblica.bat`: aggiorna `dati.json` (prezzi compresi), salva le modifiche e le pubblica su GitHub. Il resoconto finisce in `Pubblica-log.txt`.
 

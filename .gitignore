@@ -26,3 +26,11 @@ Volantino-O.pdf
 Volantino-V.pdf
 *.docx
 Claude outputs/
+
+# Copie di sicurezza: restano solo sul PC
+Backup/
+
+# Decessi: pagina di controllo, correzioni e registro restano solo sul PC
+Decessi.html
+decessi-correzioni.json
+Pubblica-Decessi-log.txt

@@ -1,0 +1,137 @@
+# Manuale d'uso — Aggiorna_Decessi.py
+
+## A cosa serve
+Raccoglie in automatico i **decessi a Putignano degli ultimi 30 giorni** per il futuro servizio di **Putignano Utile**.
+Per ogni persona ricava: nome, data del decesso, età, familiari (dal manifesto), agenzia, link alla fonte e immagine del manifesto.
+
+## Da dove prende i dati
+| Fonte | Cosa copre | Come la legge |
+|---|---|---|
+| **Funer24 – pagina di Putignano** (`app.funer24.com/necrologi/putignano/`) | tutte le agenzie che pubblicano su Funer24: soprattutto **Denovellis**, ma anche altre (es. Mancini, Intini) | scorre le pagine dell'elenco (8 annunci per pagina) finché arriva a 30 giorni fa; da ogni necrologio prende data di morte, agenzia ("Servizio offerto da"), età (dalla data di nascita) e il manifesto |
+| **Facebook – Onoranze Funebri F.lli Pinto** | annunci Pinto | legge i post della pagina; il testo del post dice già "Necrologio di …" |
+| **Facebook – La Flora di Fanigliuolo** | annunci La Flora | i post sono solo l'immagine del manifesto: lo script la scarica a piena risoluzione e la legge con l'OCR; il **nome** è riconosciuto come la scritta più grande del manifesto |
+| **Facebook – Agenzia Funebre Giuseppe** | annunci Agenzia Giuseppe | come sopra |
+| **Google News** | necrologi online | tiene solo i risultati in cui "Putignano" è il **luogo** e non il cognome |
+
+Le pagine Facebook si leggono con un browser dedicato a questo script (Chrome o Edge tramite Playwright), con un **profilo proprio** in `%LOCALAPPDATA%\PutignanoUtile\profilo-facebook` (fuori da Dropbox), che conserva cookie ed eventuale accesso:
+1. prima prova con il browser **invisibile**, scorrendo la pagina come con la rotella finché arrivano post nuovi;
+2. se una pagina dà meno di 3 post, la rilegge con un browser **normale**, la cui finestra si apre **fuori dallo schermo** e si chiude da sola;
+3. se anche così i post restano pochi, la pagina di controllo lo segnala in rosso e suggerisce l'accesso a Facebook (vedi sotto).
+
+### Accesso a Facebook (facoltativo, una volta sola)
+Senza accesso Facebook mostra pochi post. Con l'accesso li mostra tutti:
+```
+python Aggiorna_Decessi.py --login
+```
+Si apre una finestra di Chrome: accedi a Facebook, torna nella finestra comandi e premi INVIO. L'accesso resta salvato nel profilo dedicato, quindi i giri successivi leggono le pagine come un utente collegato. Se un giorno Facebook chiede di nuovo l'accesso, si ripete il comando.
+
+Vengono **scartati** in automatico anniversari, trigesimi, ringraziamenti e pubblicità, perché non sono nuovi decessi.
+Su Funer24 vengono scartati anche gli **annunci di prova o incompleti**: data di nascita fittizia (anno prima del 1900, es. "01 Gennaio 0101") oppure età impossibile (es. "di 1925 anni"), **e** nessun manifesto. Se una voce del genere era già stata salvata in un giro precedente, viene tolta.
+La pagina *Necrologi24 Putignano* non è usata: ripubblica solo annunci già presenti su Funer24.
+
+**Per aggiungere un'altra agenzia** con pagina Facebook basta una riga in `FB_PAGES`, all'inizio dello script:
+```python
+("Nome agenzia", "https://www.facebook.com/<indirizzo della pagina>/"),
+```
+
+## File prodotti (nella cartella `C:\Dropbox\Prog\Servizi`)
+| File | A cosa serve |
+|---|---|
+| `decessi.json` | dati per la web app |
+| `decessi.js` | stessi dati come `window.DATI_DECESSI = {...}` |
+| `Decessi.html` | **pagina di controllo**: per ogni voce mostra il manifesto accanto ai dati letti; bordo giallo per le voci incomplete (età / familiari / manifesto mancanti); in alto quante voci per fonte e, in rosso, le fonti non lette (anche una pagina Facebook che non ha restituito post) |
+| `decessi-correzioni.json` | *facoltativo*: correzioni manuali, vedi sotto |
+
+La cache dell'OCR (testo e nome già letti dai manifesti) sta in `C:\Temp\Putignano-Utile\cache_decessi`, **fuori da Dropbox**.
+
+## Come si usa
+```
+cd C:\Dropbox\Prog\Servizi
+python Aggiorna_Decessi.py
+```
+Poi aprire `Decessi.html` per controllare.
+
+Opzioni:
+- `--senza-facebook` → salta Facebook (più veloce; utile per le prove).
+- `--giorni 15` → periodo diverso dai 30 giorni.
+- `--oggi 2026-12-03` → fa finta che oggi sia quella data (per le prove).
+- `--login` → accesso a Facebook una volta sola nel browser dedicato.
+- `--diagnosi` → per ogni pagina Facebook salva la schermata e i post letti in `C:\Temp\Putignano-Utile\diagnosi` (per capire cosa vede lo script).
+
+**Conviene lanciarlo ogni giorno.** Facebook mostra solo i post più recenti (pochi senza accesso), ma le voci trovate restano salvate finché sono nei 30 giorni: lanciandolo tutti i giorni il periodo è coperto per intero.
+
+## Correzioni manuali (`decessi-correzioni.json`)
+L'OCR può sbagliare una lettera, o un manifesto può essere preso per errore. Per correggere una volta per tutte, senza toccare lo script, si crea il file `decessi-correzioni.json` accanto allo script:
+```json
+{
+  "escludi": ["Nome Cognome da togliere", "https://link-della-fonte-da-togliere"],
+  "correggi": {
+    "Michele Liddo": {"familiari": "la moglie Luisa, i figli Salvo con Ionia e Marica con Simone, ..."},
+    "https://link-della-fonte": {"nome": "Nome Corretto", "eta": 84, "data_iso": "2026-11-20"}
+  }
+}
+```
+La voce si indica con il **nome** (come compare in Decessi.html) oppure con il **link** della fonte. Campi correggibili: `nome`, `eta`, `familiari`, `data_iso`. Le correzioni vengono riapplicate a ogni giro.
+
+## Come lavora
+- **Doppioni**: la stessa persona trovata da più fonti compare una volta sola (anche con nome leggermente diverso, es. "Maria Campanella" e "Maria Campanella In Lerario"). Si tiene la versione più completa e, se all'altra fonte c'è un dato in più (età, familiari, manifesto), lo si aggiunge. Il link della seconda fonte compare come "altra fonte".
+- **Data del decesso dal manifesto**: prima "il giorno 10 novembre", poi "Putignano, 28 novembre 2026", altrimenti la data più vecchia scritta (le altre sono veglia e funerale). Se il manifesto non ne ha, vale la data del post.
+- **Familiari**: dal testo dopo "ne danno il triste annuncio" / "ne danno l'annuncio", fino a "i parenti tutti".
+- Se una fonte non risponde, il giro prosegue con le altre e il problema compare in rosso nella pagina di controllo.
+
+## Requisiti (una volta sola)
+1. Python 3.9 o superiore.
+2. Librerie:
+   ```
+   python -m pip install requests beautifulsoup4 feedparser pytesseract pillow playwright
+   ```
+   (se ne manca una, lo script lo dice e indica il comando).
+3. **Tesseract OCR** con la lingua italiana, installato in `C:\Program Files\Tesseract-OCR` (installer "UB Mannheim", spuntare *Italian*). Se è altrove, impostare la variabile `TESSERACT_CMD` con il percorso di `tesseract.exe`. Senza Tesseract lo script gira lo stesso, ma non legge i manifesti (si perdono La Flora e l'Agenzia Giuseppe, oltre a età e familiari).
+4. Per Facebook serve Chrome o Edge installato.
+
+## Cosa stampa (esempio)
+```
+=== 04/11/2026 - 03/12/2026 ===
+[Funer24] pagina di Putignano...
+  + 28/11 Gaetano Campanella - Servizi Funebri Denovellis
+  + 22/11 Franco Campanella - Mancini Onoranze Funebri
+  ...
+[Facebook] Onoranze Funebri F.lli Pinto
+  post letti: 9
+...
+  + 01/12 Lucia Manzari - Onoranze Funebri F.lli Pinto
+  + 28/11 Franco Michele Polignano - La Flora di Fanigliuolo
+[Facebook] trovati: 4
+[Web] trovati: 0
+Salvate 11 voci in decessi.json, decessi.js e Decessi.html
+```
+Una riga `? manifesto senza nome leggibile: <link>` indica un manifesto che sembra un decesso ma di cui l'OCR non ha letto il nome: aprire il link e, se serve, aggiungere la persona con le correzioni.
+
+## Nel sito Putignano Utile
+Il servizio **Decessi** (🕊️, prima di "Notizie") legge `decessi.json` e `agenzie-funebri.json`:
+- **in evidenza** (riquadro arancione con "oggi", "ieri", "3 giorni fa") le persone decedute negli **ultimi 5 giorni**, oggi compreso; sotto, i "Giorni precedenti" fino a 30 giorni;
+- per ogni persona: età, giorno, familiari, agenzia, pulsanti **Annuncio**, **Manifesto** (solo quelli di Funer24, perché le immagini di Facebook scadono) e **Agenzia** (chiama l'agenzia);
+- in fondo l'elenco delle **agenzie funebri di Putignano** con indirizzo, telefoni e mappa.
+
+Il numero dei giorni evidenziati si cambia in `index.html`, costante `DECESSI_RECENTI_GIORNI`.
+
+### Elenco delle agenzie (`agenzie-funebri.json`)
+Si modifica a mano. Ogni agenzia ha `nome`, `indirizzo`, `cap`, `telefoni` (etichetta e numero), `sito` e `chiavi`: le parole con cui viene riconosciuta nel campo "agenzia" dei decessi (es. `"pinto"`), per collegare il pulsante **Agenzia** al numero giusto.
+
+## Aggiornamento automatico (3 volte al giorno)
+L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` alle **07:40, 13:10 e 19:40** (se il PC è spento, appena viene acceso). Il file:
+1. esegue `Aggiorna_Decessi.py`;
+2. pubblica su GitHub **solo** `decessi.json` (le altre modifiche in corso nella cartella non vengono pubblicate); se l'invio viene rifiutato riprova fino a 3 volte.
+
+Il resoconto dell'ultimo giro è in `Pubblica-Decessi-log.txt` (resta sul PC).
+
+L'attività viene creata da `Pubblica.bat` (tramite `Pianifica-Pubblica.ps1`) la prima volta che lo si lancia dopo questa modifica; per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Decessi" → Elimina. Per cambiare gli orari: modificarli in `Pianifica-Pubblica.ps1` e rilanciarlo:
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File Pianifica-Pubblica.ps1
+```
+
+`Decessi.html` (pagina di controllo), `decessi-correzioni.json` e il registro **non** vanno online: sono esclusi in `.gitignore`.
+
+## Limiti noti
+- L'OCR può sbagliare qualche lettera (es. "lonia" invece di "Ionia"): per questo ci sono la pagina di controllo e il file delle correzioni.
+- Facebook può cambiare l'aspetto delle pagine: se una pagina smette di dare post, la pagina di controllo lo segnala in rosso.

@@ -624,6 +624,30 @@
     .vet-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #72519d; color: #ffffff; }
     .vet-azioni a.mappa { background: #ffffff; color: #72519d; border: 2px solid #72519d; padding: 6px 10px; }
 
+    /* Decessi */
+    .dec-nota { background: #eef2f6; color: #334155; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .dec-gruppo { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #475569; text-transform: uppercase; margin: 14px 2px 6px; }
+    .dec-gruppo.recenti { color: #7c2d12; }
+    .dec-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
+    .dec-voce.recente { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
+    .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dec-nome { font-size: 1.12rem; font-weight: 900; line-height: 1.2; }
+    .dec-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #b45309; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .dec-info { font-size: 0.92rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .dec-fam { font-size: 0.88rem; font-weight: 500; color: #1f2937; margin-top: 6px; line-height: 1.4; }
+    .dec-ag { font-size: 0.82rem; font-weight: 700; color: #475569; margin-top: 6px; }
+    .dec-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .dec-azioni a { text-decoration: none; font-weight: 900; font-size: 0.88rem; padding: 7px 11px; border-radius: 10px; background: #475569; color: #ffffff; }
+    .dec-azioni a.alt { background: #ffffff; color: #475569; border: 2px solid #475569; padding: 5px 9px; }
+    .dec-vuoto { background: #ffffff; border-radius: 12px; padding: 12px; font-weight: 700; color: var(--muted); }
+    .ag-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
+    .ag-nome { font-size: 1.05rem; font-weight: 900; }
+    .ag-ind { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .ag-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ag-azioni a { text-decoration: none; font-weight: 900; font-size: 0.9rem; padding: 7px 11px; border-radius: 10px; background: #334155; color: #ffffff; }
+    .ag-azioni a small { font-weight: 700; opacity: 0.85; margin-right: 4px; }
+    .ag-azioni a.mappa { background: #ffffff; color: #334155; border: 2px solid #334155; padding: 5px 9px; }
+
     /* Carnevale */
     #sez-carnevale { background: #fdf4ff; border-color: #f0c6f7; }
     .cv-box { background: #faeafd; border-radius: 16px; padding: 16px 12px; }
@@ -1077,6 +1101,14 @@
       <div class="servizio">
         <a class="servizio-nome" href="https://menurosticcerie.github.io/menu.pdf" target="_blank" rel="noopener">🍗 Menu del giorno<span>Rosticcerie e gastronomia di Putignano</span></a>
       </div>
+    </div>
+  </details>
+
+  <!-- DECESSI -->
+  <details class="card sez" id="sez-decessi">
+    <summary><span class="ico" data-icona="🕊️">🕊️</span><span class="sez-testo"><span class="sez-nome">Decessi</span></span></summary>
+    <div class="sez-corpo">
+      <div id="decessi-content">Caricamento...</div>
     </div>
   </details>
 
@@ -1737,6 +1769,67 @@
     }
   }
 
+  // --- Decessi a Putignano negli ultimi 30 giorni (decessi.json, aggiornato dal PC 3 volte al giorno) ---
+  // Le persone decedute negli ultimi 5 giorni (oggi compreso) sono evidenziate in cima.
+  const DECESSI_RECENTI_GIORNI = 5;
+  async function caricaDecessi() {
+    const box = document.getElementById("decessi-content");
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const tel = (n) => String(n || "").replace(/[^0-9+]/g, "");
+    const giornoDa = (iso) => { const [a, m, g] = String(iso).split("-").map(Number); return new Date(a, m - 1, g); };
+    try {
+      const [rD, rA] = await Promise.all([fetch("decessi.json?t=" + Date.now()), fetch("agenzie-funebri.json?t=" + Date.now()).catch(() => null)]);
+      if (!rD.ok) throw new Error("HTTP " + rD.status);
+      const dati = await rD.json();
+      const ag = (rA && rA.ok) ? await rA.json() : { agenzie: [] };
+      const agenzie = ag.agenzie || [];
+      const trovaAgenzia = (nome) => {
+        const n = String(nome || "").toLowerCase();
+        return agenzie.find(a => (a.chiavi || []).some(k => n.includes(k)));
+      };
+      const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+      const lista = (dati.decessi || []).slice().sort((a, b) => String(b.data_iso).localeCompare(String(a.data_iso)));
+      const voce = (d) => {
+        const gg = Math.round((oggi - giornoDa(d.data_iso)) / 86400000);
+        const recente = gg >= 0 && gg < DECESSI_RECENTI_GIORNI;
+        const quando = gg <= 0 ? "oggi" : gg === 1 ? "ieri" : gg + " giorni fa";
+        const data = giornoDa(d.data_iso).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+        const info = [d.eta ? "di " + d.eta + " anni" : "", data].filter(Boolean).join(" · ");
+        const a = trovaAgenzia(d.agenzia);
+        const t1 = a && (a.telefoni || [])[0];
+        const azioni = [
+          d.link ? `<a href="${e(d.link)}" target="_blank" rel="noopener">Annuncio</a>` : "",
+          d.manifesto && !/fbcdn\.net/.test(d.manifesto) ? `<a class="alt" href="${e(d.manifesto)}" target="_blank" rel="noopener">Manifesto</a>` : "",
+          t1 ? `<a class="alt" href="tel:${tel(t1.numero)}">Agenzia</a>` : ""
+        ].join("");
+        return `<div class="dec-voce${recente ? " recente" : ""}">
+          <div class="dec-riga"><div class="dec-nome">${e(d.nome)}</div>${recente ? `<span class="dec-badge">${quando}</span>` : ""}</div>
+          <div class="dec-info">${e(info)}</div>
+          ${d.familiari ? `<div class="dec-fam">${e(d.familiari)}</div>` : ""}
+          <div class="dec-ag">🕯️ ${e(a ? a.nome : d.agenzia)}</div>
+          <div class="dec-azioni">${azioni}</div>
+        </div>`;
+      };
+      const recenti = lista.filter(d => { const gg = Math.round((oggi - giornoDa(d.data_iso)) / 86400000); return gg >= 0 && gg < DECESSI_RECENTI_GIORNI; });
+      const altri = lista.filter(d => !recenti.includes(d));
+      const voceAg = (a) => {
+        const ind = [a.indirizzo, a.cap].filter(Boolean).join(", ");
+        const nums = (a.telefoni || []).map(t => `<a href="tel:${tel(t.numero)}"><small>${e(t.etichetta)}</small>${e(t.numero)}</a>`).join("");
+        return `<div class="ag-voce"><div class="ag-nome">${e(a.nome)}</div><div class="ag-ind">${e(a.indirizzo)}<br>${e(a.cap)}</div>
+          <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener">📍 Mappa</a></div></div>`;
+      };
+      box.innerHTML =
+        `<div class="dec-nota">🕊️ Decessi a Putignano dal ${e(dati.dal_data_it || "")} a oggi, dai necrologi pubblicati dalle agenzie funebri. In evidenza quelli degli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>` +
+        `<div class="dec-gruppo recenti">Ultimi ${DECESSI_RECENTI_GIORNI} giorni</div>` +
+        (recenti.length ? recenti.map(voce).join("") : `<div class="dec-vuoto">Nessun decesso negli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>`) +
+        (altri.length ? `<div class="dec-gruppo">Giorni precedenti</div>` + altri.map(voce).join("") : "") +
+        (agenzie.length ? `<div class="dec-gruppo">Agenzie funebri di Putignano</div>` + agenzie.map(voceAg).join("") : "") +
+        `<div class="ft-fonti">Fonti: Funer24 e pagine delle agenzie funebri · aggiornato ${e(dati.aggiornato_alle || "—")}</div>`;
+    } catch (err) {
+      box.innerHTML = "<p class='note'>Impossibile leggere l'elenco dei decessi.</p>";
+    }
+  }
+
   // --- Apertura supermercati: orari dal file supermercati.json, "aperto adesso" calcolato in tempo reale ---
   const SM_GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
   let datiSupermercati = null;
@@ -2125,6 +2218,7 @@
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Che butto?": "Calendario raccolta rifiuti",
+      "Decessi": "Necrologi degli ultimi 30 giorni e agenzie",
       "Notizie": "Aggiornate durante la giornata",
       "Rosticcerie": "Rosticcerie e gastronomia",
       "Impostazioni": "Condivisioni sui dispositivi"
@@ -2133,7 +2227,7 @@
       "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
-      "Rosticcerie": "arancio", "Impostazioni": "grigio"
+      "Rosticcerie": "arancio", "Decessi": "grigio", "Impostazioni": "grigio"
     };
     const servizi = Array.from(document.querySelectorAll("main details.sez > summary")).map((summary) => {
       const iconaEl = summary.querySelector(".ico");
@@ -2149,6 +2243,10 @@
     ).join("");
     const ora = new Date();
     const data = ora.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
+    // il foglio A4 resta uno solo: con piu' servizi le schede si accorciano (spazio utile per la griglia ~816 px)
+    const righe = Math.ceil(servizi.length / 2);
+    const gapRighe = righe > 7 ? 10 : 15;
+    const altezzaScheda = Math.min(96, Math.floor((816 - (righe - 1) * gapRighe) / Math.max(1, righe)));
     const foglio = document.createElement("div");
     foglio.id = "foglio-pdf";
     foglio.innerHTML =
@@ -2162,8 +2260,8 @@
       '#foglio-pdf .p-titoli div { font-size:17px;line-height:1.3;margin-top:4px;color:#27364f; }' +
       '#foglio-pdf .p-qr { width:150px;text-align:center;font-weight:800;font-size:15px;line-height:1.15;color:#0f172a; }' +
       '#foglio-pdf .p-qr img { width:112px;height:112px;display:block;margin:0 auto 4px; }' +
-      '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:15px 18px; }' +
-      '#foglio-pdf .p-card { min-height:96px;border:1.5px solid #475569;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff; }' +
+      '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:' + gapRighe + 'px 18px; }' +
+      '#foglio-pdf .p-card { min-height:' + altezzaScheda + 'px;border:1.5px solid #475569;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff; }' +
       '#foglio-pdf .p-icona { flex:0 0 47px;width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:#fff; }' +
       '#foglio-pdf .p-nome { font-size:19px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:13.5px;line-height:1.18;margin-top:3px; }' +
       '#foglio-pdf .p-rosso, #foglio-pdf .p-rosa { border:2px solid #d65b5b; }' +
@@ -2644,18 +2742,21 @@
 
   // Badge NEW temporaneo nella sola prima videata: dopo una settimana tornano le emoji originali.
   (function gestisciBadgeNew() {
-    const scadenza = new Date("2026-12-09T21:48:00+01:00").getTime();
-    const elementi = [
-      document.querySelector("#sez-veterinari > summary .ico"),
-      document.querySelector("#sez-rosticcerie > summary .ico")
-    ].filter(Boolean);
+    // ogni riquadro nuovo ha la sua scadenza
+    const nuovi = [
+      ["#sez-veterinari", "2026-12-09T21:48:00+01:00"],
+      ["#sez-rosticcerie", "2026-12-09T21:48:00+01:00"],
+      ["#sez-decessi", "2026-12-10T10:00:00+01:00"]
+    ].map(([sel, fino]) => ({ el: document.querySelector(sel + " > summary .ico"), scadenza: new Date(fino).getTime() })).filter(x => x.el);
     const aggiorna = () => {
-      const attivo = Date.now() < scadenza;
-      elementi.forEach(el => {
+      const ora = Date.now();
+      nuovi.forEach(({ el, scadenza }) => {
+        const attivo = ora < scadenza;
         el.textContent = attivo ? "NEW" : el.dataset.icona;
         el.classList.toggle("badge-new", attivo);
       });
-      if (attivo) setTimeout(aggiorna, Math.max(1000, scadenza - Date.now() + 1000));
+      const prossima = nuovi.map(x => x.scadenza).filter(t => t > ora).sort((a, b) => a - b)[0];
+      if (prossima) setTimeout(aggiorna, Math.max(1000, prossima - ora + 1000));
     };
     aggiorna();
   })();
@@ -2836,6 +2937,7 @@
   caricaCarnevale();
   caricaAmbulanze();
   caricaVeterinari();
+  caricaDecessi();
   caricaSupermercati();
 </script>
 

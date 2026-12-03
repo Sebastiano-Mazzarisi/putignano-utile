@@ -1,18 +1,24 @@
 # Nome: Pianifica-Pubblica.ps1
-# Descrizione: crea (o aggiorna) l'attivita' pianificata di Windows che lancia Pubblica.bat
-#              ogni giorno alle 08:20. Se a quell'ora il PC e' spento, parte appena viene acceso.
+# Descrizione: crea (o aggiorna) le attivita' pianificate di Windows di Putignano Utile:
+#   - "Putignano Utile - Pubblica": lancia Pubblica.bat ogni giorno alle 08:20
+#   - "Putignano Utile - Decessi":  lancia Pubblica-Decessi.bat alle 07:40, 13:10 e 19:40
+#     (ricontrolla l'elenco dei decessi e pubblica il solo decessi.json)
+#   Se a quell'ora il PC e' spento, partono appena viene acceso.
 # Uso: viene richiamato da Pubblica.bat; si puo' anche lanciare a mano con
 #      powershell -NoProfile -ExecutionPolicy Bypass -File Pianifica-Pubblica.ps1
 
-$Nome = "Putignano Utile - Pubblica"
-$Bat = Join-Path $PSScriptRoot "Pubblica.bat"
+function Pianifica($Nome, $File, $Orari, $Descrizione) {
+    $Bat = Join-Path $PSScriptRoot $File
+    $azione = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c start `"`" /min `"$Bat`"" -WorkingDirectory $PSScriptRoot
+    $quando = @($Orari | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ })
+    $regole = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+    Register-ScheduledTask -TaskName $Nome -Action $azione -Trigger $quando -Settings $regole -Description $Descrizione -Force | Out-Null
+    $t = Get-ScheduledTask -TaskName $Nome -ErrorAction SilentlyContinue
+    if ($t) { Write-Output "Attivita' pianificata '$Nome' attiva: ogni giorno alle $($Orari -join ', ')" } else { Write-Output "ATTIVITA' PIANIFICATA '$Nome' NON CREATA" }
+}
 
-$azione = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c start `"`" /min `"$Bat`"" -WorkingDirectory $PSScriptRoot
-$quando = New-ScheduledTaskTrigger -Daily -At "08:20"
-$regole = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+Pianifica "Putignano Utile - Pubblica" "Pubblica.bat" @("08:20") `
+    "Aggiorna i dati di Putignano Utile (carburanti, farmacie, palestra, allerte, notizie) e li pubblica su GitHub"
 
-Register-ScheduledTask -TaskName $Nome -Action $azione -Trigger $quando -Settings $regole `
-    -Description "Aggiorna i dati di Putignano Utile (carburanti, farmacie, palestra, allerte, notizie) e li pubblica su GitHub" -Force | Out-Null
-
-$t = Get-ScheduledTask -TaskName $Nome -ErrorAction SilentlyContinue
-if ($t) { Write-Output "Attivita' pianificata '$Nome' attiva: ogni giorno alle 08:20" } else { Write-Output "ATTIVITA' PIANIFICATA NON CREATA" }
+Pianifica "Putignano Utile - Decessi" "Pubblica-Decessi.bat" @("07:40", "13:10", "19:40") `
+    "Ricontrolla i decessi a Putignano (Funer24 e pagine Facebook delle agenzie) e pubblica decessi.json su GitHub"

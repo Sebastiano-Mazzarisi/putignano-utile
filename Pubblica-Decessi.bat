@@ -1,0 +1,36 @@
+@echo off
+rem Pubblica-Decessi.bat - Putignano Utile
+rem Aggiorna l'elenco dei decessi (Aggiorna_Decessi.py) e pubblica su GitHub SOLO decessi.json:
+rem le altre modifiche in corso nella cartella non vengono pubblicate.
+rem Lanciato in automatico 3 volte al giorno dall'attivita' pianificata "Putignano Utile - Decessi"
+rem (creata da Pianifica-Pubblica.ps1). Si puo' anche lanciare a mano con un doppio clic.
+chcp 65001 >nul
+set PYTHONIOENCODING=utf-8
+cd /d "%~dp0"
+set LOG=%~dp0Pubblica-Decessi-log.txt
+echo ===== Decessi %date% %time% ===== > "%LOG%"
+echo Putignano Utile - aggiornamento decessi in corso, attendere...
+
+set PY=python
+where python >nul 2>&1 || set PY=py
+echo [1] Ricerca decessi >> "%LOG%"
+%PY% Aggiorna_Decessi.py >> "%LOG%" 2>&1
+if errorlevel 1 (echo AGGIORNAMENTO NON RIUSCITO >> "%LOG%" & goto fine)
+
+echo [2] Pubblicazione di decessi.json >> "%LOG%"
+set TENTATIVO=0
+:pubblica
+set /a TENTATIVO+=1
+rem ci si allinea alla versione online senza toccare i file del PC, poi si pubblica il solo decessi.json
+git fetch origin main >> "%LOG%" 2>&1
+git reset --mixed origin/main >> "%LOG%" 2>&1
+git add decessi.json >> "%LOG%" 2>&1
+git diff --cached --quiet && (echo Nessuna novita' da pubblicare >> "%LOG%" & goto fine)
+git commit -m "Aggiornamento decessi %date% %time:~0,5%" >> "%LOG%" 2>&1
+git push origin main >> "%LOG%" 2>&1
+if not errorlevel 1 (echo PUSH OK >> "%LOG%" & goto fine)
+if %TENTATIVO% LSS 3 (echo Invio rifiutato, nuovo tentativo... >> "%LOG%" & timeout /t 20 >nul & goto pubblica)
+echo PUSH FALLITO >> "%LOG%"
+
+:fine
+echo ===== FINE ===== >> "%LOG%"
