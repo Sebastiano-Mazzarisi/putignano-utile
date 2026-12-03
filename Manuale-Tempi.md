@@ -22,6 +22,8 @@ Database Firebase `imt-menu`, ramo `putignano-utile`:
 - `tempi/<sessione>`: data, ora, codice, dispositivo, numero di sessione del dispositivo, durate in secondi per videata;
 - `tempi_colonne`: l'elenco delle videate nell'ordine del sito;
 - `sessioni`: numero totale delle visite.
+- `mipiace/<servizio>/<codice>`: data e ora in cui quel dispositivo ha messo il cuore al servizio (la voce sparisce se il cuore viene tolto);
+- `mipiace_nomi/<servizio>`: nome del servizio come appare nel sito.
 
 ## Creare Tempi.csv e Tempi.html
 Il modo più semplice: **doppio clic su `Tempi.bat`**. Scarica i dati, crea `Tempi.csv` e `Tempi.html` e apre la tabella nel browser.
@@ -50,6 +52,7 @@ Tre tabelle affiancate (vanno a capo da sole se la finestra è stretta), tutte c
 1. **Videate** (Inizio, Emergenze, …, Impostazioni): Tempi = tempo totale passato su quella videata; Sessioni = quante sessioni (un utente che entra ed esce) l'hanno toccata almeno una volta. Nel Totale: numero di sessioni.
 2. **Per tipo di dispositivo** (Windows, iOS, Android, Mac, iPad, Altro): tempo totale e numero di sessioni fatte con quel tipo di dispositivo.
 3. **Per provenienza**: da dove è arrivato l'utente (vedi sotto).
+4. **Mi piace**: un rigo per ogni servizio e la colonna **Cuori** = quanti dispositivi hanno il cuore rosso su quel servizio. All'apertura è ordinata dal servizio con più cuori; clic su "Cuori" per invertire (crescente/decrescente), clic su "Servizio" per l'ordine del sito. I cuori del codice escluso (il tuo dispositivo di prova) non sono contati.
 
 In alto: numero di sessioni, dispositivi diversi, tempo totale. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale. L'ordinamento scelto resta anche dopo l'aggiornamento automatico.
 
@@ -85,3 +88,10 @@ Python 3, nessuna libreria aggiuntiva. Serve la connessione a Internet. `Tempi.c
 Sul PC di Nino, nella videata principale di Putignano Utile, **toccando la data e i contatori in alto (n-g-tot) si apre Leggi.html** in una nuova scheda, con le tre tabelle dal vivo. Il PC è riconosciuto dal segno "gestore": per attivarlo su un altro browser basta aprire una volta il sito con `?gestore=nino` in fondo all'indirizzo.
 
 Leggi.html è raggiungibile da chiunque conosca l'indirizzo e chiede ai motori di ricerca di non indicizzarla; mostra solo totali (nessun codice).
+
+## Mi piace (cuore dei servizi)
+In ogni videata di servizio, in alto a sinistra accanto a 🏠 e PDF, c'è un **cuore**:
+- **bianco (vuoto)**: l'utente non ha mai messo "Mi piace" a quel servizio;
+- **rosso**: l'utente l'ha cliccato. Un nuovo clic lo toglie e torna bianco.
+
+La scelta è ricordata sul dispositivo e salvata nel database (un cuore per dispositivo e per servizio). Se il clic avviene senza connessione, viene inviato di nuovo alla successiva apertura del sito. I conteggi si vedono nella tabella **Mi piace** di Tempi.html e Leggi.html.
