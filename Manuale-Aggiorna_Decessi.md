@@ -61,7 +61,7 @@ Opzioni:
 **Conviene lanciarlo ogni giorno.** Facebook mostra solo i post più recenti (pochi senza accesso), ma le voci trovate restano salvate finché sono nei 30 giorni: lanciandolo tutti i giorni il periodo è coperto per intero.
 
 ## Foto dei defunti (cartella `foto-decessi`)
-Quando è possibile, lo script salva un piccolo ritratto (circa 300 pixel, 10-15 KB) in `foto-decessi/`; il sito lo mostra accanto al nome.
+Quando è possibile, lo script salva un ritratto (lato massimo 600 pixel, costante `FOTO_LATO`) in `foto-decessi/`; il sito lo mostra accanto al nome e, toccandolo, lo ingrandisce (un altro tocco lo chiude). Se si cambia `FOTO_LATO`, le foto si rifanno da sole al giro successivo.
 1. **Foto del profilo Funer24**: usata se è una foto vera; la sagoma grigia che Funer24 mette quando la foto manca viene riconosciuta e scartata (anche le vecchie foto in bianco e nero sono riconosciute come foto vere).
 2. **Ritaglio dal manifesto**: altrimenti cerca nel manifesto il riquadro della foto, cioè un rettangolo pieno nella parte alta, su sfondo bianco. Ovali, croci, fiori e loghi vengono scartati; se ci sono più riquadri (es. foto e immagine sacra) vince quello in cui viene riconosciuto un volto.
 3. Se non trova una foto sicura, **non mette nulla** (meglio nessuna foto che una sbagliata). I manifesti Denovellis, per esempio, di solito non hanno foto.

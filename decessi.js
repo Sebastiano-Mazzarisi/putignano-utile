@@ -1,5 +1,5 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "03/12/2026 11:55",
+  "aggiornato_alle": "03/12/2026 12:05",
   "dal_data_it": "04/11/2026",
   "dal_data_iso": "2026-11-04",
   "al_data_it": "03/12/2026",
@@ -17,8 +17,8 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0349Ai9ADCiePWR88PJkQFzCsgLVCTP6R8M16f6xGPYjrsEBf5mUbL3njqu3aWiJ4tl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=skOLQST_PjkQ7kNvwFcOd48&_nc_oc=AdoyazFtxe7s9QcSwKw04KhQG8xuS_WhR6xgWMFJusS2QJdi98eN06TDQiTde4MQeV8&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=MBR-NABrAc6nBDNVQcj8VQ&_nc_ss=7f389&oh=00_AQWtLuUQvBieY3_dem1R1TZbOByaMgXR6HB8Vfn6kVHgBQ&oe=6B1707EB",
-      "foto": "foto-decessi/47f74fc49b42fb17.jpg",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=skOLQST_PjkQ7kNvwFcOd48&_nc_oc=AdoyazFtxe7s9QcSwKw04KhQG8xuS_WhR6xgWMFJusS2QJdi98eN06TDQiTde4MQeV8&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=ubtgR_Ja3-0P9x6rB2Ibxg&_nc_ss=7f389&oh=00_AQUK8WcK3Hmx7jmZDhODI5075-563S9H8dp05WFfjHPMxA&oe=6B1707EB",
+      "foto": "foto-decessi/762fcca966e20daa.jpg",
       "altre_fonti": []
     },
     {
@@ -32,7 +32,7 @@ window.DATI_DECESSI = {
       "data_it": "28/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/gaetano-campanella-putignano-28-11-2026-112457",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a22148-608a-709e-95d1-edd7122a784a-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/f26b77d29f73573c.jpg",
+      "foto": "foto-decessi/16d36a5fc7a3c046.jpg",
       "altre_fonti": []
     },
     {
@@ -45,8 +45,8 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CbrGYy8mKKX7LvXakDC5KC4yVErruafGP1WCXuRWCSR6DEGXZkBfPS1sYeyi3Ascl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=mC-SXAZaydQQ7kNvwFdrB7h&_nc_oc=AdpC7fWy7JcMXNtpJ-ucmfMC_U8InzeZMgaZyHus_g1Qm9Q3XGt6_uFj3L_AaqG0NH8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=iuKRybxECruk2jkIvs6lhw&_nc_ss=7f389&oh=00_AQWOuOKsZudBj9rG8IqqK-SjspLodzXZIBdvNIgx3RZxMw&oe=6B17022A",
-      "foto": "foto-decessi/bc7dc4e1963a8eac.jpg",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=mC-SXAZaydQQ7kNvwFdrB7h&_nc_oc=AdpC7fWy7JcMXNtpJ-ucmfMC_U8InzeZMgaZyHus_g1Qm9Q3XGt6_uFj3L_AaqG0NH8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=paWhKNjcRvUMjyRhTPwApg&_nc_ss=7f389&oh=00_AQVyYz3wJs-MpuH84Bif4vrPELlIbivZdY59tLaNbx3dbQ&oe=6B173A6A",
+      "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
     {
@@ -60,7 +60,8 @@ window.DATI_DECESSI = {
       "data_it": "25/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/anna-bianco-putignano-25-11-2026-112676",
       "manifesto": "",
-      "foto": "foto-decessi/3510b1058c20cd73.jpg"
+      "foto": "foto-decessi/72aa6ae0c7ecac4a.jpg",
+      "altre_fonti": []
     },
     {
       "nome": "Chiara Mezzapesa",
@@ -73,7 +74,7 @@ window.DATI_DECESSI = {
       "data_it": "18/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/chiara-mezzapesa-putignano-18-11-2029-112056",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1ef58-62e8-7028-ac1e-fa547aa83f5d-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/b880c3bde06a0ffb.jpg",
+      "foto": "foto-decessi/db5cbb229d4279de.jpg",
       "altre_fonti": []
     },
     {
@@ -87,7 +88,7 @@ window.DATI_DECESSI = {
       "data_it": "14/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/michele-liddo-putignano-14-11-2026-111909",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1dab9-c2ed-764e-8154-9321c20c64de-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/f4573757db1fb1b4.jpg",
+      "foto": "foto-decessi/b60f0252c2d130ed.jpg",
       "altre_fonti": []
     },
     {
@@ -100,8 +101,8 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-10",
       "data_it": "10/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0qbikkQpaH85JUe6ZpqqZqPHXd1zbdijKomW6RXanghjpGo4M4Y4G66AsP8bL2Prwl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=PLulBpaayHQQ7kNvwH6cRUo&_nc_oc=AdoRu3cUbe3RNRkTotOjSd6MNPRwZqRsY3LHflFoCi53XWCry5bw9FOHMKTns86CodI&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=OmE8XmSrvRDck56JZGI6Vw&_nc_ss=7f389&oh=00_AQVuEeTns0XI460yWSXIt5Yg9PY_gsc1OPusvqW32Gm7qw&oe=6B172961",
-      "foto": "foto-decessi/52023752098f89db.jpg",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=PLulBpaayHQQ7kNvwH6cRUo&_nc_oc=AdoRu3cUbe3RNRkTotOjSd6MNPRwZqRsY3LHflFoCi53XWCry5bw9FOHMKTns86CodI&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=nW1eGofKsDBz0qWC1OXeDg&_nc_ss=7f389&oh=00_AQXdmxmmys2XyaxQAm_E_KUxrKJHUOAq387b5Qa0HDZrXg&oe=6B172961",
+      "foto": "foto-decessi/9895908886eacc37.jpg",
       "altre_fonti": []
     },
     {
@@ -115,7 +116,7 @@ window.DATI_DECESSI = {
       "data_it": "08/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/lucia-sportelli-putignano-08-11-2026-111642",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1ba9c-3f06-7565-bd09-36d54744610a-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/6416e1b0ecd38c39.jpg",
+      "foto": "foto-decessi/e68b948ef1aa9774.jpg",
       "altre_fonti": []
     },
     {
@@ -128,8 +129,8 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-08",
       "data_it": "08/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0HQtB61P6jTaE1aNe4UMy39DVQurdXyq8Q4eqq2s9MdeF1QkhaJ835MRMSv9FVUEfl&id=61553841729881",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=6E5H37Yta7QQ7kNvwGRBaCN&_nc_oc=AdqXjFd9PoxLNJ97gGYNtep7PLaKzLwWT0m1h1Afv0fDBez6CIW35BLw_wmy8b4AjSo&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=6oB7-UvHqTvuzPpOvriPeA&_nc_ss=7f389&oh=00_AQUkXR_t9_qxmNl3jtOwZYR9d_LXb_NoFTbS5XoPthN_FA&oe=6B1721C7",
-      "foto": "foto-decessi/51ba9dea767bf509.jpg",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=6E5H37Yta7QQ7kNvwGRBaCN&_nc_oc=AdqXjFd9PoxLNJ97gGYNtep7PLaKzLwWT0m1h1Afv0fDBez6CIW35BLw_wmy8b4AjSo&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=N3qbXcvSFwvGAFnKWM3N7g&_nc_ss=7f389&oh=00_AQUL-cc6dAwmP2blr702Q5lqs1FjA2lSMqs5hU6Fn6B_kw&oe=6B1721C7",
+      "foto": "foto-decessi/3d3c46a921c137c3.jpg",
       "altre_fonti": []
     },
     {
@@ -143,7 +144,7 @@ window.DATI_DECESSI = {
       "data_it": "07/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/maria-campanella-putignano-07-11-2026-111611",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1b5ef-f651-7277-a5ad-e90090280ae5-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/37c46c4047032763.jpg",
+      "foto": "foto-decessi/731093a7bb15d0c7.jpg",
       "altre_fonti": []
     },
     {
@@ -157,7 +158,7 @@ window.DATI_DECESSI = {
       "data_it": "06/11/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/italia-sportelli-putignano-06-11-2026-111559",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1b0e9-11e3-7703-ad64-fa46ec1b3f84-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/4a4ec14507245b57.jpg",
+      "foto": "foto-decessi/c2a1cd70273226a3.jpg",
       "altre_fonti": []
     }
   ]

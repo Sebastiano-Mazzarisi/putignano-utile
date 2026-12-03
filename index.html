@@ -645,7 +645,12 @@
     .dec-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
     .dec-voce { display: flex; gap: 12px; align-items: flex-start; }
     .dec-testo { flex: 1; min-width: 0; }
-    .dec-foto { flex: 0 0 auto; width: 76px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid #d8dee6; background: #f1f5f9; }
+    .dec-foto { flex: 0 0 auto; width: 91px; height: 115px; object-fit: cover; border-radius: 10px; border: 1px solid #d8dee6; background: #f1f5f9; cursor: zoom-in; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22); }
+    /* Foto ingrandita: si apre toccando la foto, si chiude toccando ovunque */
+    #foto-grande { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; }
+    #foto-grande img { width: min(88vw, 520px); height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; border: 3px solid #ffffff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); background: #ffffff; }
+    #foto-grande div { color: #ffffff; font-size: 1.2rem; font-weight: 900; text-align: center; }
+    #foto-grande small { display: block; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
     .dec-voce.recente { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .dec-nome { font-size: 1.12rem; font-weight: 900; line-height: 1.2; }
@@ -1864,6 +1869,36 @@
   window.addEventListener("resize", adattaNomiRiquadri);
   window.addEventListener("load", adattaNomiRiquadri);
 
+  // --- Foto dei deceduti: toccandola si ingrandisce, toccando di nuovo si torna al servizio ---
+  function chiudiFotoGrande() {
+    const ov = document.getElementById("foto-grande");
+    if (ov) ov.remove();
+  }
+  document.addEventListener("click", (ev) => {
+    const img = ev.target.closest(".dec-foto");
+    if (!img) return;
+    ev.preventDefault(); ev.stopPropagation();
+    chiudiFotoGrande();
+    const ov = document.createElement("div");
+    ov.id = "foto-grande";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-label", img.alt);
+    const grande = document.createElement("img");
+    grande.src = img.src; grande.alt = img.alt;
+    const nome = document.createElement("div");
+    nome.textContent = img.dataset.nome || "";
+    const nota = document.createElement("small");
+    nota.textContent = "Tocca per chiudere";
+    nome.appendChild(nota);
+    ov.append(grande, nome);
+    ov.addEventListener("click", chiudiFotoGrande);
+    document.body.appendChild(ov);
+  });
+  // Esc chiude solo la foto, senza uscire dal servizio
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && document.getElementById("foto-grande")) { ev.stopImmediatePropagation(); chiudiFotoGrande(); }
+  }, true);
+
   // --- Schede in testa a una sezione (come i bottoni di Carburanti) ---
   // <div class="filter-bar schede"> con bottoni data-scheda="x" + pannelli fratelli data-pannello="x".
   // Entrando nella sezione e' sempre attiva la prima scheda.
@@ -1919,7 +1954,7 @@
           d.manifesto && !/fbcdn\.net/.test(d.manifesto) ? `<a class="alt" href="${e(d.manifesto)}" target="_blank" rel="noopener">Manifesto</a>` : "",
           t1 ? `<a class="alt" href="tel:${tel(t1.numero)}">Agenzia</a>` : ""
         ].join("");
-        const foto = d.foto ? `<img class="dec-foto" src="${e(d.foto)}" alt="Foto di ${e(d.nome)}" loading="lazy" onerror="this.remove()">` : "";
+        const foto = d.foto ? `<img class="dec-foto" src="${e(d.foto)}" alt="Foto di ${e(d.nome)}" data-nome="${e(d.nome)}" title="Tocca per ingrandire" loading="lazy" onerror="this.remove()">` : "";
         return `<div class="dec-voce${recente ? " recente" : ""}">${foto}<div class="dec-testo">
           <div class="dec-riga"><div class="dec-nome">${e(d.nome)}</div>${recente ? `<span class="dec-badge">${quando}</span>` : ""}</div>
           <div class="dec-info">${e(info)}</div>

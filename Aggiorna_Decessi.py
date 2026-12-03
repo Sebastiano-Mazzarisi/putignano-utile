@@ -55,7 +55,8 @@ RE_DECESSO = re.compile(r"lasciat|mancare|mancat|addormentat|spent[oa]|tornat[oa
 S = requests.Session(); S.headers.update(HEADERS)
 SCARTATI = set()   # link scartati in questo giro: tolti anche dalle voci salvate prima
 AVVISI = []   # problemi non bloccanti da mostrare in rosso nella pagina di controllo
-FOTO_DIR = BASE / "foto-decessi"   # foto ritagliate, pubblicate con il sito (piccole, ~300 px)
+FOTO_DIR = BASE / "foto-decessi"   # foto ritagliate, pubblicate con il sito
+FOTO_LATO = 600                     # lato massimo in pixel (nitide anche ingrandite sul telefono)
 try:
     import cv2, numpy as np     # facoltativo: senza OpenCV le foto non vengono ritagliate
     _haar = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml" if hasattr(cv2, "data") else None
@@ -259,7 +260,8 @@ def foto(nome, giorno, profilo="", manifesto=""):
     """Salva in foto-decessi/ un ritratto del defunto e ne restituisce il percorso ("" se non c'e')."""
     if cv2 is None: return ""
     FOTO_DIR.mkdir(exist_ok=True)
-    f = FOTO_DIR / (hashlib.sha1(f"{nome}|{giorno}".lower().encode()).hexdigest()[:16] + ".jpg")
+    # "v600" nel nome: cambiando dimensione le foto si rifanno da sole e le vecchie vengono tolte
+    f = FOTO_DIR / (hashlib.sha1(f"{nome}|{giorno}|v{FOTO_LATO}".lower().encode()).hexdigest()[:16] + ".jpg")
     if f.exists(): return f"foto-decessi/{f.name}"
     scelta = None
     for url, tipo in ((profilo, "profilo"), (manifesto, "manifesto")):
@@ -271,7 +273,7 @@ def foto(nome, giorno, profilo="", manifesto=""):
         except Exception as e: print("  foto non leggibile:", e)
         if scelta is not None: break
     if scelta is None: return ""
-    k = 300 / max(scelta.shape[:2])
+    k = FOTO_LATO / max(scelta.shape[:2])
     if k < 1: scelta = cv2.resize(scelta, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(f), scelta, [cv2.IMWRITE_JPEG_QUALITY, 82])
     return f"foto-decessi/{f.name}"
