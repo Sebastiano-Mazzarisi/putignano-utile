@@ -125,6 +125,8 @@
 
     .btn-pdf { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); font-size: 0.82rem; font-weight: 900; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 34px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .btn-pdf:disabled { opacity: 0.6; }
+    /* pulsante PDF: verde chiaro come i riquadri Carnevale/Palestra, in prima videata e in ogni servizio */
+    #btn-pdf, #vs-pdf { background: #f3fbf5; border: 2px solid #f3fbf5; color: var(--primary-dark); }
 
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
@@ -898,6 +900,8 @@
       min-height: 44px;
     }
     #vs-home.testo { font-size: 0.92rem; line-height: normal; padding: 8px 16px; }
+    .vs-sinistra { display: flex; align-items: center; gap: 6px; }
+    #vs-pdf { min-height: 44px; padding: 6px 14px; font-size: 0.92rem; }
     .vs-btn:active:not(:disabled) { transform: scale(0.96); }
     .vs-btn:disabled { opacity: 0.4; cursor: default; }
     .vs-titolo {
@@ -1219,7 +1223,10 @@
 
 <div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
   <div class="vs-barra">
-    <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
+    <div class="vs-sinistra">
+      <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
+      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina">PDF</button>
+    </div>
     <span class="vs-titolo" id="vs-titolo"></span>
     <div class="vs-nav">
       <button type="button" class="vs-btn" id="vs-prec" aria-label="Sezione precedente" title="Sezione precedente">‹</button>
@@ -3093,6 +3100,7 @@
     const titoloEl = document.getElementById("vs-titolo");
     const corpoEl = document.getElementById("vs-corpo");
     const btnHome = document.getElementById("vs-home");
+    const btnPdfSez = document.getElementById("vs-pdf");
     const btnPrec = document.getElementById("vs-prec");
     const btnSucc = document.getElementById("vs-succ");
     const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto)"));
@@ -3140,6 +3148,7 @@
       if (window.tempiVideata) window.tempiVideata(det);
       const nome = (det.querySelector(".sez-nome") || {}).textContent || "";
       titoloEl.textContent = nome;
+      adattaTitoloSezione();
       requestAnimationFrame(adattaNomiRiquadri);
       corpoEl.innerHTML = "";
       const rosticcerie = det.id === "sez-rosticcerie";
@@ -3198,6 +3207,156 @@
     });
 
     btnHome.addEventListener("click", chiudiSezione);
+    // il titolo della videata si rimpicciolisce (fino a un minimo) invece di essere troncato con "..."
+    function adattaTitoloSezione() {
+      // misura la larghezza vera del testo (anche i decimali), dopo gli altri adattamenti della pagina
+      requestAnimationFrame(() => setTimeout(() => {
+        titoloEl.style.fontSize = "";
+        const larghezza = () => { const r = document.createRange(); r.selectNodeContents(titoloEl); return r.getBoundingClientRect().width; };
+        let px = parseFloat(getComputedStyle(titoloEl).fontSize) || 27;
+        while (titoloEl.clientWidth && larghezza() > titoloEl.clientWidth - 2 && px > 15) { px -= 1; titoloEl.style.fontSize = px + "px"; }
+      }, 0));
+    }
+    window.addEventListener("resize", () => { if (sezAttiva) adattaTitoloSezione(); });
+
+    // --- PDF della videata del servizio: una pagina A4 verticale con le informazioni mostrate ---
+    // Il contenuto della videata viene copiato su un foglio A4 (794x1123 px). Se non entra, il programma
+    // prova a impaginarlo su una o due colonne e sceglie la soluzione con i caratteri più grandi.
+    async function creaPdfSezione() {
+      if (!sezAttiva) return;
+      btnPdfSez.disabled = true; btnPdfSez.textContent = "…";
+      let foglio = null;
+      try {
+        await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+        await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
+        const nomeSez = ((sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
+        // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
+        const attivi = Array.from(corpoEl.querySelectorAll(".filter-bar .filter-btn.active")).map(b => b.textContent.trim()).filter(Boolean);
+        const sottotitolo = [nomeSez].concat(attivi).join(" · ");
+        const ora = new Date();
+        const quando = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+          ", ore " + ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+
+        const W = 794, H = 1123, MARG = 34, TESTA = 128, PIEDE = 40;
+        const AW = W - 2 * MARG, AH = H - TESTA - PIEDE - 18;
+        foglio = document.createElement("div");
+        foglio.id = "foglio-sez";
+        foglio.innerHTML =
+          '<style>' +
+          '#foglio-sez { position:fixed; left:-10000px; top:0; width:' + W + 'px; height:' + H + 'px; background:#fff; color:#0f172a; overflow:hidden; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }' +
+          '#foglio-sez .fs-testa { position:absolute; left:' + MARG + 'px; right:' + MARG + 'px; top:22px; height:' + (TESTA - 30) + 'px; display:flex; align-items:center; gap:16px; border-bottom:3px solid #1e3a8a; padding-bottom:10px; }' +
+          '#foglio-sez .fs-logo { width:78px; height:78px; object-fit:contain; }' +
+          '#foglio-sez .fs-titoli { flex:1; min-width:0; }' +
+          '#foglio-sez .fs-titoli h1 { margin:0; font-size:30px; color:#1e3a8a; letter-spacing:-0.5px; line-height:1.05; }' +
+          '#foglio-sez .fs-sez { font-size:22px; font-weight:900; color:#0f172a; margin-top:4px; }' +
+          '#foglio-sez .fs-quando { font-size:13px; color:#475569; margin-top:3px; }' +
+          '#foglio-sez .fs-qr { width:84px; text-align:center; font-size:10px; font-weight:800; color:#0f172a; line-height:1.1; }' +
+          '#foglio-sez .fs-qr img { width:72px; height:72px; display:block; margin:0 auto 2px; }' +
+          '#foglio-sez .fs-area { position:absolute; left:' + MARG + 'px; top:' + TESTA + 'px; width:' + AW + 'px; height:' + AH + 'px; overflow:hidden; }' +
+          '#foglio-sez .fs-contenuto { transform-origin:0 0; column-gap:22px; column-fill:balance; }' +
+          '#foglio-sez .fs-contenuto .filter-bar { display:none !important; }' +
+          '#foglio-sez .fs-contenuto canvas, #foglio-sez .fs-contenuto img { max-width:100%; }' +
+          '#foglio-sez .fs-piede { position:absolute; left:' + MARG + 'px; right:' + MARG + 'px; bottom:14px; height:' + (PIEDE - 14) + 'px; border-top:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#475569; }' +
+          '#foglio-sez .fs-piede b { color:#1e3a8a; }' +
+          '</style>' +
+          '<div class="fs-testa"><img id="fs-logo" class="fs-logo" src="icon-192.png" alt="">' +
+          '<div class="fs-titoli"><h1 class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></h1>' +
+          '<div class="fs-sez"></div><div class="fs-quando"></div></div>' +
+          '<div class="fs-qr"><img id="fs-qr" src="qr-sito.png" alt="">Inquadra e apri l’app</div></div>' +
+          '<div class="fs-area"><div class="fs-contenuto"></div></div>' +
+          '<div class="fs-piede"><span><b>sebastiano-mazzarisi.github.io/putignano-utile</b> · Servizi a portata di clic</span><i>by Mazzarisi</i></div>';
+        foglio.querySelector(".fs-sez").textContent = sottotitolo;
+        foglio.querySelector(".fs-quando").textContent = "Situazione di " + quando;
+        const cont = foglio.querySelector(".fs-contenuto");
+
+        // copia del contenuto mostrato a video (le immagini disegnate, come il menu delle rosticcerie, diventano foto)
+        const sorgente = corpoEl.querySelector(".vs-card") || corpoEl;
+        const copia = sorgente.cloneNode(true);
+        const tele = sorgente.querySelectorAll("canvas"), teleCopia = copia.querySelectorAll("canvas");
+        teleCopia.forEach((c, i) => {
+          const img = document.createElement("img");
+          try { img.src = tele[i].toDataURL("image/jpeg", 0.85); } catch (e) {}
+          img.style.width = "100%"; img.style.display = "block"; img.style.marginBottom = "8px";
+          c.replaceWith(img);
+        });
+        copia.querySelectorAll("img").forEach(im => im.removeAttribute("loading"));
+        // i riquadri apri/chiudi (<details>) diventano blocchi normali: chiusi = solo il titolo, aperti = tutto
+        copia.querySelectorAll("details").forEach(det => {
+          const div = document.createElement("div");
+          div.className = det.className;
+          Array.from(det.childNodes).forEach(n => {
+            if (n.nodeName === "SUMMARY") {
+              const t = document.createElement("div");
+              t.className = n.className; t.innerHTML = n.innerHTML; t.style.fontWeight = "800";
+              div.appendChild(t);
+            } else if (det.open) div.appendChild(n.cloneNode(true));
+          });
+          det.replaceWith(div);
+        });
+        copia.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        copia.style.margin = "0"; copia.style.boxShadow = "none";
+        cont.appendChild(copia);
+        document.body.appendChild(foglio);
+        await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
+
+        // elementi piccoli (voci, schede, righe) non vanno spezzati tra due colonne
+        cont.style.width = AW + "px";
+        Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > 0 && el.offsetHeight < 240) el.style.breakInside = "avoid"; });
+
+        // scelta dell'impaginazione: la scala più grande (caratteri più leggibili) che fa entrare tutto
+        function prova(colonne, scala) {
+          cont.style.columnCount = colonne > 1 ? String(colonne) : "auto";
+          cont.style.width = (AW / scala) + "px";
+          return cont.scrollHeight * scala <= AH;
+        }
+        function migliorScala(colonne) {
+          // pagine con poco contenuto: si ingrandisce fino a 1,25 per riempire meglio il foglio
+          if (prova(colonne, 1)) {
+            let lo = 1, hi = 1.25;
+            for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (prova(colonne, m)) lo = m; else hi = m; }
+            return lo;
+          }
+          let lo = 0.3, hi = 1;
+          if (!prova(colonne, lo)) return lo;
+          for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (prova(colonne, m)) lo = m; else hi = m; }
+          return lo;
+        }
+        const s1 = migliorScala(1), s2 = s1 < 0.8 ? migliorScala(2) : 0;
+        const colonne = s2 > s1 * 1.08 ? 2 : 1, scala = colonne === 2 ? s2 : s1;
+        prova(colonne, scala);
+        cont.style.transform = scala !== 1 ? "scale(" + scala + ")" : "";
+
+        const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const tela = await html2canvas(foglio, {
+          scale: ios ? 2 : 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false,
+          width: W, height: H, windowWidth: W, windowHeight: H, x: 0, y: 0, scrollX: 0, scrollY: 0,
+          ignoreElements: (el) => document.body.contains(el) && el !== document.body && !el.contains(foglio) && !foglio.contains(el),
+          onclone: (doc) => { const f = doc.getElementById("foglio-sez"); if (f) { f.style.left = "0px"; f.style.top = "0px"; f.style.position = "absolute"; } }
+        });
+        if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
+        const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const immagine = tela.toDataURL("image/jpeg", 0.92);
+        doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
+        const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
+        for (const id of ["fs-logo", "fs-qr"]) {
+          const r = document.getElementById(id).getBoundingClientRect();
+          doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
+          zone.push({ x: (r.left - base.left) / W, y: (r.top - base.top) / H, w: r.width / W, h: r.height / H });
+        }
+        const d = ora;
+        const pulito = nomeSez.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const nome = `Putignano-Utile-${pulito}-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.pdf`;
+        doc.setProperties({ title: nome.replace(".pdf", "") });
+        mostraPDF(immagine, doc, nome, zone);
+      } catch (e) {
+        alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
+      } finally {
+        if (foglio) foglio.remove();
+        btnPdfSez.disabled = false; btnPdfSez.textContent = "PDF";
+      }
+    }
+    btnPdfSez.addEventListener("click", creaPdfSezione);
     titoloEl.addEventListener("click", chiudiSezione);
     btnPrec.addEventListener("click", () => {
       const lista = sezioni();
