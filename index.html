@@ -2220,17 +2220,19 @@
 
   // --- Tocco sul logo: copia l'indirizzo dell'app negli appunti ---
   const URL_APP = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  // link breve (is.gd) mostrato e copiato per le persone; URL_APP resta per i link interni dei PDF
+  const URL_BREVE = "https://is.gd/putignanoutile";
   async function copiaIndirizzo() {
     let ok = false;
-    try { await navigator.clipboard.writeText(URL_APP); ok = true; } catch (e) {
+    try { await navigator.clipboard.writeText(URL_BREVE); ok = true; } catch (e) {
       try {
-        const t = document.createElement("textarea"); t.value = URL_APP; t.setAttribute("readonly", "");
+        const t = document.createElement("textarea"); t.value = URL_BREVE; t.setAttribute("readonly", "");
         t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
         ok = document.execCommand("copy"); t.remove();
       } catch (e2) {}
     }
     const av = document.getElementById("avviso-copia");
-    av.textContent = ok ? "✅ Indirizzo dell'app copiato" : URL_APP;
+    av.textContent = ok ? "✅ Indirizzo dell'app copiato" : URL_BREVE;
     av.classList.add("visibile");
     clearTimeout(copiaIndirizzo.timer);
     copiaIndirizzo.timer = setTimeout(() => av.classList.remove("visibile"), ok ? 2000 : 5000);
@@ -2458,12 +2460,14 @@
       '#foglio-pdf .p-nome { font-size:25px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:14.5px;line-height:1.18;margin-top:4px; }' +
       '#foglio-pdf .p-rosso, #foglio-pdf .p-rosa { border:2px solid #d65b5b; }' +
       '#foglio-pdf .p-piede { position:absolute;right:42px;bottom:16px;font-size:12px;font-style:italic;font-weight:400;color:#64748b; }' +
+      '#foglio-pdf .p-link { position:absolute;left:42px;bottom:16px;font-size:12px;font-weight:600;color:#2550d9; }' +
       '</style>' +
       '<div class="p-testa"><img id="pdf-logo" class="p-logo" src="logo-marchio.png" alt="Putignano Utile">' +
       '<div class="p-titoli"><h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
       '<div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div></div>' +
       '<div class="p-griglia">' + schede + '</div>' +
-      '<div class="p-piede">by Mazzarisi</div>';
+      '<div class="p-piede">by Mazzarisi</div>' +
+      '<div id="pdf-link" class="p-link">' + URL_BREVE.replace("https://", "") + '</div>';
     document.body.appendChild(foglio);
     return foglio;
   }
@@ -2533,7 +2537,7 @@
       // Logo e QR code: nel file PDF diventano collegamenti all'app; nella visualizzazione copiano l'indirizzo
       const base = foglio.getBoundingClientRect(), mm = 210 / 794;
       const zone = [];
-      for (const id of ["pdf-logo", "pdf-qr"]) {
+      for (const id of ["pdf-logo", "pdf-qr", "pdf-link"]) {
         const r = cornice.doc.getElementById(id).getBoundingClientRect();
         doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
         zone.push({ x: (r.left - base.left) / 794, y: (r.top - base.top) / 1123, w: r.width / 794, h: r.height / 1123 });
@@ -2604,8 +2608,9 @@
   // pagina) lo obbliga a rileggere la pagina e a mostrare il logo. Se in futuro l'anteprima sparisse
   // di nuovo, basta cambiare il numero finale (c=2, c=3...).
   // "provenienza" dice a Putignano Utile da dove arriva chi apre il link (vedi TEMPI DI PERMANENZA)
-  const LINK_CONDIVISO = PAGINA_URL + "?c=3&provenienza=Condivisione";
-  const LINK_WHATSAPP = PAGINA_URL + "?c=3&provenienza=WhatsApp";
+  // Link brevi (is.gd), facili da leggere: portano a PAGINA_URL + "?c=3&provenienza=Condivisione" / "...WhatsApp"
+  const LINK_CONDIVISO = "https://is.gd/putignanoutile_link";
+  const LINK_WHATSAPP = "https://is.gd/putignanoutile_wa";
   let qrWakeLock = null, qrVideo = null;
   const QR_VIDEO = 'data:video/mp4;base64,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';
   function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
@@ -3614,6 +3619,7 @@
           '#foglio-sez .fs-piatto { background:none !important; border:0 !important; padding:0 !important; border-radius:0 !important; }' +
           '#foglio-sez .fs-contenuto canvas, #foglio-sez .fs-contenuto img { max-width:100%; }' +
           '#foglio-sez .fs-piede { position:absolute; right:' + MARG + 'px; bottom:12px; font-size:11px; font-style:italic; font-weight:400; color:#64748b; }' +
+          '#foglio-sez .fs-link { position:absolute; left:' + MARG + 'px; bottom:12px; font-size:11px; font-weight:600; color:#2550d9; }' +
           '#foglio-sez .fs-gruppo h3 { margin:0 0 6px; font-size:17px; font-weight:900; color:#1e3a8a; }' +
           '#foglio-sez .fs-gruppo { margin-bottom:12px; }' +
           '#foglio-sez .fs-carb .fuel-item { padding:5px 9px; margin:0 0 4px; }' +
@@ -3700,7 +3706,8 @@
           '<div class="fs-sez"></div><div class="fs-quando"></div></div>' +
           '<div class="fs-qr"><img id="fs-qr" src="qr-sito.png" alt=""></div></div>' +
           '<div class="fs-area"><div class="fs-contenuto"></div></div>' +
-          '<div class="fs-piede">by Mazzarisi</div>';
+          '<div class="fs-piede">by Mazzarisi</div>' +
+          '<div id="fs-link" class="fs-link">' + URL_BREVE.replace("https://", "") + '</div>';
         foglio.querySelector(".fs-sez").textContent = sottotitolo;
         foglio.querySelector(".fs-quando").textContent = "Situazione di " + quando;
         const cont = foglio.querySelector(".fs-contenuto");
@@ -3937,7 +3944,7 @@
         const immagine = tela.toDataURL("image/jpeg", 0.92);
         doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
         const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
-        for (const id of ["fs-logo", "fs-qr"]) {
+        for (const id of ["fs-logo", "fs-qr", "fs-link"]) {
           const r = cornice.doc.getElementById(id).getBoundingClientRect();
           doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
           zone.push({ x: (r.left - base.left) / W, y: (r.top - base.top) / H, w: r.width / W, h: r.height / H });
