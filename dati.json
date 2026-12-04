@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "04/12/2026 09:22",
-  "carburanti_aggiornati": "04/12/2026 09:22",
-  "notizie_aggiornate": "04/12/2026 09:22",
+  "ultimo_aggiornamento": "04/12/2026 09:49",
+  "carburanti_aggiornati": "04/12/2026 09:49",
+  "notizie_aggiornate": "04/12/2026 09:49",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Tarantino, controlli sui sussidi: 14 \"furbetti\" segnalati per oltre 150mila euro",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19393-tarantino-controlli-sui-sussidi-14-furbetti-segnalati-per-oltre-150mila-euro.html",
+      "data": "Fri, 04 Dec 2026 09:41:29 +0100",
+      "estratto": "L'operazione rientra nei controlli di polizia economico-finanziaria sul territorio jonico. Le frodi accertate riguardano sia il Reddito di cittadinanza sia l'Assegno di inclusio...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Droga in auto e in casa: arresti domiciliari per madre e figlia nel Salento",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19392-droga-in-auto-e-in-casa-arresti-domiciliari-per-madre-e-figlia-nel-salento.html",
+      "data": "Fri, 04 Dec 2026 09:37:02 +0100",
+      "estratto": "L'operazione delle Fiamme Gialle ha portato al sequestro di oltre quattro chili di stupefacenti e a due arresti. L'attività investigativa è partita da un controllo stradale e si...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Sequestro di ville e terreni a Taviano: beni per 600mila euro a pregiudicato",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19389-sequestro-di-ville-e-terreni-a-taviano-beni-per-600mila-euro-a-pregiudicato.html",
       "data": "Thu, 03 Dec 2026 15:11:38 +0100",
@@ -366,23 +380,9 @@
       "data": "Wed, 02 Dec 2026 03:35:54 +0100",
       "estratto": "Con 97 punti Putignano supera Viareggio e Oristano, ma il contributo ministeriale scende da 32.330 a 24.806 euro. A Massafra e Sammichele di Bari, rispettivamente al 22° e al 25...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Furti aggravati a Bari e hinterland: custodia cautelare per due uomini",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19377-furti-aggravati-a-bari-e-hinterland-custodia-cautelare-per-due-uomini.html",
-      "data": "Mon, 30 Nov 2026 15:36:31 +0100",
-      "estratto": "L'operazione dei carabinieri di Bari Carrassi ha portato all'esecuzione di un'ordinanza del Gip su richiesta della Procura. Le indagini, basate anche su immagini di videosorvegl...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Fasanomusica, omaggio a David Bowie con Paolo Fresu e John De Leo",
-      "link": "https://www.informatissimo.net/appuntamenti/19376-fasanomusica-omaggio-a-david-bowie-con-paolo-fresu-e-john-de-leo.html",
-      "data": "Mon, 30 Nov 2026 15:32:48 +0100",
-      "estratto": "La rassegna pugliese prosegue il suo percorso tra generi e linguaggi, confermando l'attenzione per la sperimentazione e il dialogo tra tradizione e nuove sonorità. L'appuntament...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "04/12/2026 09:22",
+  "farmacie_aggiornate": "04/12/2026 09:49",
   "farmacie": {
     "turni": {
       "2026-12-04": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "04/12/2026 09:22",
+  "joyfit_aggiornata": "04/12/2026 09:49",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

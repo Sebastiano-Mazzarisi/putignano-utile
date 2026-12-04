@@ -2416,7 +2416,7 @@
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Che butto?": "Calendario raccolta rifiuti",
-      "Decessi": "Necrologi degli ultimi 30 giorni e agenzie",
+      "Decessi": "Gli ultimi 10 decessi e le agenzie funebri",
       "Notizie": "Aggiornate durante la giornata",
       "Rosticcerie": "Rosticcerie e gastronomia",
       "Impostazioni": "Condivisioni sui dispositivi"
@@ -2514,7 +2514,8 @@
       doc.setProperties({ title: nome.replace(".pdf", "") });
       mostraPDF(tela.toDataURL("image/jpeg", 0.92), doc, nome, zone);
     } catch (e) {
-      alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
+      if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
+      else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
     } finally {
       if (foglio) foglio.remove();
       btn.disabled = false; btn.textContent = "PDF";
@@ -2564,6 +2565,7 @@
     ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
+  window.__puCreaPdfHome = creaPDF;
 
   // --- QRCode a tutto schermo e Condividi (stesso funzionamento di IMT Menu) ---
   const PAGINA_URL = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
@@ -2815,6 +2817,8 @@
 
   // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Stampa / Condividi
   function mostraPDF(immagine, doc, nome, zone) {
+    // PDF completo (solo PC di Nino): la pagina viene messa da parte invece di essere mostrata
+    if (window.__pdfRaccolta) { window.__pdfRaccolta.pagine.push({ immagine, nome, zone }); return; }
     const blob = doc.output("blob");
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
@@ -3192,8 +3196,103 @@
         par.delete("gestore");
         history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + location.hash);
       }
-      if (localStorage.getItem("putignano-utile-gestore") !== "si") return;
+      if (localStorage.getItem("putignano-utile-gestore") !== "si") {
+        // seconda via di attivazione, utile nell'app installata su iPhone (non riceve ?gestore=nino):
+        // 7 tocchi veloci su "by Mazzarisi" in fondo alla prima videata, poi la parola "nino"
+        const firma = document.querySelector(".firma-home");
+        let tocchi = 0, ultimo = 0;
+        if (firma) firma.addEventListener("click", () => {
+          const ora = Date.now(); tocchi = ora - ultimo < 800 ? tocchi + 1 : 1; ultimo = ora;
+          if (tocchi < 7) return;
+          tocchi = 0;
+          const r = window.prompt("Parola del gestore:");
+          if (r && r.trim().toLowerCase() === "nino") {
+            try { localStorage.setItem("putignano-utile-gestore", "si"); } catch (e) {}
+            location.reload();
+          }
+        });
+        return;
+      }
     } catch (e) { return; }
+    // clic sul titolo "Putignano Utile": un unico PDF con tutti i PDF del programma
+    // (riepilogo della prima videata + un foglio per ogni servizio), salvato in Download e aperto alla fine
+    const titolo = document.querySelector("header h1.pu-titolo") || document.querySelector("h1.pu-titolo");
+    if (titolo) {
+      titolo.style.cursor = "pointer";
+      titolo.title = "Crea il PDF completo con tutti i fogli";
+      titolo.addEventListener("click", creaPdfCompleto);
+    }
+    async function creaPdfCompleto() {
+      if (window.__pdfRaccolta || !window.__puVista || !window.__puCreaPdfHome) return;
+      // la finestra si apre subito (al clic), altrimenti il browser la bloccherebbe; alla fine mostra il PDF
+      // (sul telefono no: alla fine il PDF si apre nella visualizzazione dell'app, con Salva / Stampa / Condividi)
+      const fin = PDF_MOBILE ? null : window.open("", "_blank");
+      if (fin) { try { fin.document.title = "PDF completo"; fin.document.body.innerHTML = '<p style="font:600 20px sans-serif;margin:40px">Preparazione del PDF completo di Putignano Utile…</p>'; } catch (e) {} }
+      const avviso = document.createElement("div");
+      avviso.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;background:#1e3a8a;color:#fff;font-weight:900;font-size:16px;padding:12px 20px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:92vw;text-align:center";
+      document.body.appendChild(avviso);
+      const raccolta = window.__pdfRaccolta = { pagine: [], errori: [] };
+      const pausa = (ms) => new Promise(r => setTimeout(r, ms));
+      const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni");
+      const saltati = [];
+      try {
+        avviso.textContent = "PDF completo: prima videata (1/" + (servizi.length + 1) + ")…";
+        await window.__puCreaPdfHome();
+        for (let i = 0; i < servizi.length; i++) {
+          const det = servizi[i];
+          const nome = (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
+          avviso.textContent = "PDF completo: " + nome + " (" + (i + 2) + "/" + (servizi.length + 1) + ")…";
+          window.__puVista.apri(det);
+          await pausa(700);
+          // il menu delle rosticcerie si disegna da solo: si aspetta (al massimo 25 secondi) la prima pagina
+          if (det.id === "sez-rosticcerie") {
+            for (let k = 0; k < 50 && !window.__puVista.corpo().querySelector("canvas"); k++) await pausa(500);
+            await pausa(500);
+          }
+          const prima = raccolta.pagine.length, err = raccolta.errori.length;
+          await window.__puVista.pdf();
+          if (raccolta.pagine.length === prima) saltati.push(nome + (raccolta.errori.length > err ? " (" + raccolta.errori[raccolta.errori.length - 1] + ")" : ""));
+        }
+        window.__puVista.chiudi();
+        if (!raccolta.pagine.length) throw new Error("nessun foglio creato");
+        avviso.textContent = "PDF completo: unisco " + raccolta.pagine.length + " fogli…";
+        const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+        raccolta.pagine.forEach((pg, k) => {
+          if (k) doc.addPage("a4", "portrait");
+          doc.addImage(pg.immagine, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+          (pg.zone || []).forEach(z => doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: URL_APP + "?provenienza=PDF" }));
+        });
+        const d = new Date();
+        const nomeFile = "Putignano-Utile-Completo-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear() + ".pdf";
+        doc.setProperties({ title: nomeFile.replace(".pdf", "") });
+        if (PDF_MOBILE) {
+          // iPhone: il PDF completo si apre nell'app; "Salva" lo manda a File, Dropbox... con il suo nome
+          window.__pdfRaccolta = null;
+          mostraPDF(raccolta.pagine[0].immagine, doc, nomeFile, raccolta.pagine[0].zone || []);
+          avviso.textContent = "✅ PDF completo: " + raccolta.pagine.length + " fogli · tocca Salva per tenerlo" + (saltati.length ? " · non creati: " + saltati.join(", ") : "");
+          setTimeout(() => avviso.remove(), saltati.length ? 12000 : 6000);
+          return;
+        }
+        const blob = doc.output("blob");
+        // salvato con il suo nome nella cartella Download...
+        const fileUrl = URL.createObjectURL(new File([blob], nomeFile, { type: "application/pdf" }));
+        const a = document.createElement("a");
+        a.href = fileUrl; a.download = nomeFile; a.style.display = "none";
+        document.body.appendChild(a); a.click(); a.remove();
+        // ...e aperto
+        if (fin && !fin.closed) fin.location.href = fileUrl; else window.open(fileUrl, "_blank");
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 10 * 60000);
+        avviso.textContent = "✅ PDF completo: " + raccolta.pagine.length + " fogli" + (saltati.length ? " · non creati: " + saltati.join(", ") : "");
+        setTimeout(() => avviso.remove(), saltati.length ? 12000 : 5000);
+      } catch (e) {
+        if (fin && !fin.closed) fin.close();
+        avviso.textContent = "PDF completo non riuscito: " + ((e && e.message) || e);
+        setTimeout(() => avviso.remove(), 10000);
+      } finally {
+        window.__pdfRaccolta = null;
+      }
+    }
+
     const zona = document.getElementById("last-update");
     zona.classList.add("cliccabile");
     zona.title = "Tocca per aprire le statistiche (Leggi.html)";
@@ -3677,13 +3776,16 @@
         doc.setProperties({ title: nome.replace(".pdf", "") });
         mostraPDF(immagine, doc, nome, zone);
       } catch (e) {
-        alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
+        if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
+      else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
       } finally {
         if (foglio) foglio.remove();
         btnPdfSez.disabled = false; btnPdfSez.textContent = "PDF";
       }
     }
     btnPdfSez.addEventListener("click", creaPdfSezione);
+    // usate dal PDF completo (solo PC di Nino)
+    window.__puVista = { apri: apriSezione, chiudi: chiudiSezione, pdf: creaPdfSezione, corpo: () => corpoEl };
     titoloEl.addEventListener("click", chiudiSezione);
     btnPrec.addEventListener("click", () => {
       const lista = sezioni();
