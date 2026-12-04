@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "04/12/2026 11:23",
-  "carburanti_aggiornati": "04/12/2026 11:23",
-  "notizie_aggiornate": "04/12/2026 11:23",
+  "ultimo_aggiornamento": "04/12/2026 16:54",
+  "carburanti_aggiornati": "04/12/2026 16:54",
+  "notizie_aggiornate": "04/12/2026 16:54",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "04/12/2026 11:23",
+  "farmacie_aggiornate": "04/12/2026 16:54",
   "farmacie": {
     "turni": {
       "2026-12-04": [
@@ -406,12 +406,6 @@
     },
     "elenco": [
       {
-        "nome": "Palazzo",
-        "indirizzo": "Corso Umberto I, 78",
-        "telefono": "0804911697",
-        "apertura": "8:30-13:00"
-      },
-      {
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
@@ -428,6 +422,12 @@
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
         "apertura": ""
+      },
+      {
+        "nome": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697",
+        "apertura": "8:30-13:00"
       },
       {
         "nome": "Comunale di Putignano",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "04/12/2026 11:23",
+  "joyfit_aggiornata": "04/12/2026 16:54",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,11 +1459,13 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
+  ],
   "allerta": {
-    "bollettino": "20261203_1350",
+    "bollettino": "20261204_1407",
     "giorni": {
-      "2026-12-03": {
+      "2026-12-04": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1473,7 +1475,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-04": {
+      "2026-12-05": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
