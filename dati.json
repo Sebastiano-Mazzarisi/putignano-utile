@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "04/12/2026 19:54",
-  "carburanti_aggiornati": "04/12/2026 19:54",
-  "notizie_aggiornate": "04/12/2026 19:54",
+  "ultimo_aggiornamento": "04/12/2026 23:44",
+  "carburanti_aggiornati": "04/12/2026 23:44",
+  "notizie_aggiornate": "04/12/2026 23:44",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Santa Barbara, Putignano ringrazia i caschi rossi: presidio attivo giorno e notte",
+      "link": "https://www.informatissimo.net/attualita/19394-santa-barbara-putignano-ringrazia-i-caschi-rossi-presidio-attivo-giorno-e-notte.html",
+      "data": "Fri, 04 Dec 2026 23:26:09 +0100",
+      "estratto": "Il distaccamento di Putignano dei Vigili del Fuoco copre nove comuni e un bacino di circa 265mila abitanti, con un organico di 20-24 unità e quattro turni. Nel 2026 le uscite so...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Tarantino, controlli sui sussidi: 14 \"furbetti\" segnalati per oltre 150mila euro",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19393-tarantino-controlli-sui-sussidi-14-furbetti-segnalati-per-oltre-150mila-euro.html",
       "data": "Fri, 04 Dec 2026 09:41:29 +0100",
@@ -373,16 +380,9 @@
       "data": "Wed, 02 Dec 2026 13:41:36 +0100",
       "estratto": "L'inchiesta della Procura di Trani fa luce su una presunta gestione illecita dei centri di accoglienza, con gravi carenze igienico-sanitarie e frodi ai danni dello Stato. Seques...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Carnevali storici, Putignano conquista il primato nazionale ma perde oltre 7mila euro",
-      "link": "https://www.informatissimo.net/attualita/19381-carnevali-storici-putignano-conquista-il-primato-nazionale-ma-perde-oltre-7mila-euro.html",
-      "data": "Wed, 02 Dec 2026 03:35:54 +0100",
-      "estratto": "Con 97 punti Putignano supera Viareggio e Oristano, ma il contributo ministeriale scende da 32.330 a 24.806 euro. A Massafra e Sammichele di Bari, rispettivamente al 22° e al 25...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "04/12/2026 19:54",
+  "farmacie_aggiornate": "04/12/2026 23:44",
   "farmacie": {
     "turni": {
       "2026-12-04": [
@@ -409,12 +409,6 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -446,6 +440,12 @@
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
         "apertura": ""
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "04/12/2026 19:54",
+  "joyfit_aggiornata": "04/12/2026 23:44",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,7 +1459,10 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)"
+  ],
   "allerta": {
     "bollettino": "20261204_1407",
     "giorni": {
