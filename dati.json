@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "04/12/2026 00:01",
-  "carburanti_aggiornati": "04/12/2026 00:01",
-  "notizie_aggiornate": "04/12/2026 00:01",
+  "ultimo_aggiornamento": "04/12/2026 08:20",
+  "carburanti_aggiornati": "04/12/2026 08:20",
+  "notizie_aggiornate": "04/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "04/12/2026 00:01",
+  "farmacie_aggiornate": "04/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-04": [
@@ -415,31 +415,31 @@
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": "8:30-13:00"
       },
       {
         "nome": "Comunale di Putignano",
         "indirizzo": "Piazza Padre Pio",
         "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Serio",
         "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
         "telefono": "0804911660",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Rutigliano",
@@ -451,7 +451,7 @@
         "nome": "Losacco",
         "indirizzo": "Via Turi, Km. 19,229",
         "telefono": "0804059665",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       }
     ],
     "turni_comune": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "04/12/2026 00:01",
+  "joyfit_aggiornata": "04/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
