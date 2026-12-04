@@ -446,30 +446,11 @@
       gap: 14px;
     }
 
-    .news-item {
-      padding-bottom: 14px;
-      border-bottom: 2px solid var(--border);
-    }
-
-    .news-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .news-item a {
-      color: var(--primary-dark);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      font-weight: 800;
-      font-size: 1.02rem;
-      display: block;
-    }
-
-    .news-item p {
-      font-size: 0.9rem;
-      color: var(--text);
-      margin-top: 5px;
-    }
+    .news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; }
+    .news-meta { font-size: 0.78rem; font-weight: 800; color: var(--muted); letter-spacing: 0.2px; }
+    .news-item .news-titolo { color: var(--text); text-decoration: none; font-weight: 900; font-size: 1.04rem; line-height: 1.3; display: block; }
+    .news-item p { font-size: 0.92rem; color: var(--text); margin: 0; line-height: 1.45; }
+    .news-item .news-leggi { margin-top: 4px; text-decoration: none; background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); font-weight: 900; font-size: 0.9rem; padding: 7px 14px; border-radius: 10px; white-space: nowrap; }
 
     /* Link rapidi */
     .link-list {
@@ -1561,12 +1542,23 @@
       return;
     }
 
-    container.innerHTML = datiGlobali.notizie.slice(0, 6).map(n => `
+    // ogni notizia in un riquadro, come le altre videate: data e fonte, titolo, riassunto, pulsante "Leggi"
+    const quando = (t) => {
+      const d = new Date(t);
+      if (!t || isNaN(d)) return "";
+      const g = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      return g.charAt(0).toUpperCase() + g.slice(1) + ", " + d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+    };
+    container.innerHTML = datiGlobali.notizie.slice(0, 6).map(n => {
+      const meta = [quando(n.data), n.fonte].filter(Boolean).join(" · ");
+      return `
       <div class="news-item">
-        <a href="${n.link}" target="_blank" rel="noopener">${n.titolo}</a>
+        ${meta ? `<div class="news-meta">📰 ${meta}</div>` : ""}
+        <a class="news-titolo" href="${n.link}" target="_blank" rel="noopener">${n.titolo}</a>
         <p>${n.estratto}</p>
-      </div>
-    `).join("");
+        <a class="news-leggi" href="${n.link}" target="_blank" rel="noopener">Leggi l'articolo ›</a>
+      </div>`;
+    }).join("");
   }
 
   function isoLocale(d) {
@@ -3222,40 +3214,64 @@
       titolo.title = "Crea il PDF completo con tutti i fogli";
       titolo.addEventListener("click", creaPdfCompleto);
     }
+    // finestra con la barra percentuale del PDF completo
+    function finestraAvanzamento() {
+      const ov = document.createElement("div");
+      ov.id = "pdf-completo";
+      ov.innerHTML = '<style>' +
+        '#pdf-completo { position:fixed; inset:0; z-index:100000; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:18px; }' +
+        '#pdf-completo .pc-box { background:#fff; border-radius:18px; width:100%; max-width:440px; padding:22px 20px 20px; box-shadow:0 18px 50px rgba(0,0,0,.35); text-align:center; font-family:inherit; }' +
+        '#pdf-completo h2 { margin:0 0 4px; font-size:1.3rem; font-weight:900; color:#1e3a8a; }' +
+        '#pdf-completo .pc-fase { min-height:1.4em; font-size:1rem; font-weight:700; color:#334155; margin:8px 0 14px; }' +
+        '#pdf-completo .pc-barra { height:22px; background:#e2e8f0; border-radius:999px; overflow:hidden; border:1px solid #cbd5e1; }' +
+        '#pdf-completo .pc-pieno { height:100%; width:0; background:linear-gradient(90deg,#1e3a8a,#2563eb); border-radius:999px; transition:width .35s ease; }' +
+        '#pdf-completo .pc-perc { font-size:1.6rem; font-weight:900; color:#0f172a; margin-top:10px; font-variant-numeric:tabular-nums; }' +
+        '#pdf-completo .pc-nota { font-size:.9rem; color:#64748b; margin-top:6px; }' +
+        '#pdf-completo .pc-azioni { display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap; }' +
+        '#pdf-completo .pc-azioni button { appearance:none; border:0; border-radius:999px; font-weight:900; font-size:1rem; padding:11px 20px; cursor:pointer; background:#1e3a8a; color:#fff; }' +
+        '#pdf-completo .pc-azioni button.pc-chiudi { background:#facc15; color:#0f172a; }' +
+        '</style><div class="pc-box" role="dialog" aria-live="polite"><h2>📄 PDF completo</h2><div class="pc-fase">Preparazione…</div>' +
+        '<div class="pc-barra"><div class="pc-pieno"></div></div><div class="pc-perc">0%</div><div class="pc-nota"></div><div class="pc-azioni"></div></div>';
+      document.body.appendChild(ov);
+      const q = (c) => ov.querySelector(c);
+      return {
+        passo(perc, fase) { const v = Math.max(0, Math.min(100, Math.round(perc))); q(".pc-pieno").style.width = v + "%"; q(".pc-perc").textContent = v + "%"; if (fase) q(".pc-fase").textContent = fase; },
+        nota(t) { q(".pc-nota").textContent = t || ""; },
+        pulsante(testo, fai, chiudi) {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = testo;
+          if (chiudi) b.className = "pc-chiudi";
+          b.addEventListener("click", fai); q(".pc-azioni").appendChild(b); return b;
+        },
+        chiudi() { ov.remove(); }
+      };
+    }
     async function creaPdfCompleto() {
       if (window.__pdfRaccolta || !window.__puVista || !window.__puCreaPdfHome) return;
-      // la finestra si apre subito (al clic), altrimenti il browser la bloccherebbe; alla fine mostra il PDF
-      // (sul telefono no: alla fine il PDF si apre nella visualizzazione dell'app, con Salva / Stampa / Condividi)
-      const fin = PDF_MOBILE ? null : window.open("", "_blank");
-      if (fin) { try { fin.document.title = "PDF completo"; fin.document.body.innerHTML = '<p style="font:600 20px sans-serif;margin:40px">Preparazione del PDF completo di Putignano Utile…</p>'; } catch (e) {} }
-      const avviso = document.createElement("div");
-      avviso.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;background:#1e3a8a;color:#fff;font-weight:900;font-size:16px;padding:12px 20px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:92vw;text-align:center";
-      document.body.appendChild(avviso);
+      const fin = finestraAvanzamento();
       const raccolta = window.__pdfRaccolta = { pagine: [], errori: [] };
       const pausa = (ms) => new Promise(r => setTimeout(r, ms));
       const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni");
+      const totale = servizi.length + 2;   // prima videata + servizi + unione dei fogli
       const saltati = [];
       try {
-        avviso.textContent = "PDF completo: prima videata (1/" + (servizi.length + 1) + ")…";
+        fin.passo(0, "Prima videata (1 di " + (servizi.length + 1) + ")");
         await window.__puCreaPdfHome();
+        fin.passo(100 / totale);
         for (let i = 0; i < servizi.length; i++) {
           const det = servizi[i];
           const nome = (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
-          avviso.textContent = "PDF completo: " + nome + " (" + (i + 2) + "/" + (servizi.length + 1) + ")…";
+          fin.passo((i + 1) * 100 / totale, nome + " (" + (i + 2) + " di " + (servizi.length + 1) + ")");
           window.__puVista.apri(det);
-          await pausa(700);
-          // il menu delle rosticcerie si disegna da solo: si aspetta (al massimo 25 secondi) la prima pagina
-          if (det.id === "sez-rosticcerie") {
-            for (let k = 0; k < 50 && !window.__puVista.corpo().querySelector("canvas"); k++) await pausa(500);
-            await pausa(500);
-          }
+          await pausa(600);
           const prima = raccolta.pagine.length, err = raccolta.errori.length;
           await window.__puVista.pdf();
           if (raccolta.pagine.length === prima) saltati.push(nome + (raccolta.errori.length > err ? " (" + raccolta.errori[raccolta.errori.length - 1] + ")" : ""));
+          fin.passo((i + 2) * 100 / totale);
         }
         window.__puVista.chiudi();
         if (!raccolta.pagine.length) throw new Error("nessun foglio creato");
-        avviso.textContent = "PDF completo: unisco " + raccolta.pagine.length + " fogli…";
+        fin.passo((totale - 1) * 100 / totale, "Unisco " + raccolta.pagine.length + " fogli…");
+        await pausa(50);
         const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
         raccolta.pagine.forEach((pg, k) => {
           if (k) doc.addPage("a4", "portrait");
@@ -3265,29 +3281,37 @@
         const d = new Date();
         const nomeFile = "Putignano-Utile-Completo-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear() + ".pdf";
         doc.setProperties({ title: nomeFile.replace(".pdf", "") });
+        window.__pdfRaccolta = null;
+        fin.passo(100, "✅ Pronto: " + raccolta.pagine.length + " fogli");
+        fin.nota(saltati.length ? "Non creati: " + saltati.join(", ") : "");
         if (PDF_MOBILE) {
           // iPhone: il PDF completo si apre nell'app; "Salva" lo manda a File, Dropbox... con il suo nome
-          window.__pdfRaccolta = null;
+          await pausa(700);
+          fin.chiudi();
           mostraPDF(raccolta.pagine[0].immagine, doc, nomeFile, raccolta.pagine[0].zone || []);
-          avviso.textContent = "✅ PDF completo: " + raccolta.pagine.length + " fogli · tocca Salva per tenerlo" + (saltati.length ? " · non creati: " + saltati.join(", ") : "");
-          setTimeout(() => avviso.remove(), saltati.length ? 12000 : 6000);
           return;
         }
+        // PC: salvato con il suo nome nella cartella Download e aperto in una nuova scheda
         const blob = doc.output("blob");
-        // salvato con il suo nome nella cartella Download...
         const fileUrl = URL.createObjectURL(new File([blob], nomeFile, { type: "application/pdf" }));
         const a = document.createElement("a");
         a.href = fileUrl; a.download = nomeFile; a.style.display = "none";
         document.body.appendChild(a); a.click(); a.remove();
-        // ...e aperto
-        if (fin && !fin.closed) fin.location.href = fileUrl; else window.open(fileUrl, "_blank");
-        setTimeout(() => URL.revokeObjectURL(fileUrl), 10 * 60000);
-        avviso.textContent = "✅ PDF completo: " + raccolta.pagine.length + " fogli" + (saltati.length ? " · non creati: " + saltati.join(", ") : "");
-        setTimeout(() => avviso.remove(), saltati.length ? 12000 : 5000);
+        const apri = () => window.open(fileUrl, "_blank");
+        const aperta = apri();
+        if (aperta) { await pausa(900); fin.chiudi(); }
+        else {
+          // il browser blocca le finestre aperte senza un clic: basta un tocco sul pulsante
+          fin.nota((saltati.length ? "Non creati: " + saltati.join(", ") + " · " : "") + "Salvato in Download come " + nomeFile);
+          fin.pulsante("📄 Apri il PDF", () => { apri(); fin.chiudi(); });
+          fin.pulsante("Chiudi", () => fin.chiudi(), true);
+        }
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 30 * 60000);
       } catch (e) {
-        if (fin && !fin.closed) fin.close();
-        avviso.textContent = "PDF completo non riuscito: " + ((e && e.message) || e);
-        setTimeout(() => avviso.remove(), 10000);
+        try { window.__puVista.chiudi(); } catch (x) {}
+        fin.passo(0, "PDF completo non riuscito");
+        fin.nota((e && e.message) || String(e));
+        fin.pulsante("Chiudi", () => fin.chiudi(), true);
       } finally {
         window.__pdfRaccolta = null;
       }
@@ -3408,6 +3432,22 @@
         if (sezAttiva !== det) return;
         contenitore.innerHTML = '<div class="vs-pdf-stato">Non è stato possibile visualizzare il menu.<br><a href="https://menurosticcerie.github.io/menu.pdf" target="_blank" rel="noopener">Apri Menu.pdf</a></div>';
       }
+    }
+
+    // prima pagina del menu delle rosticcerie, disegnata in alta qualità (per il PDF)
+    async function primaPaginaMenu() {
+      await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf = await window.pdfjsLib.getDocument("https://menurosticcerie.github.io/menu.pdf?d=" + Date.now()).promise;
+      const pagina = await pdf.getPage(1);
+      const base = pagina.getViewport({ scale: 1 });
+      const viewport = pagina.getViewport({ scale: 1400 / base.width });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await pagina.render({ canvasContext: ctx, viewport }).promise;
+      return canvas;
     }
 
     function apriSezione(det) {
@@ -3660,9 +3700,11 @@
           ["jf-info", "jf-azioni", "ft-fonti"].forEach(k => { const el = box.querySelector("." + k); if (el) dx.appendChild(el); });
           copia.appendChild(sx); copia.appendChild(dx);
         } else if (sezAttiva.id === "sez-rosticcerie") {
-          // solo la prima pagina del menu, così com'è
-          const prima = corpoEl.querySelector("canvas");
-          if (!prima) throw new Error("menu non ancora caricato");
+          // solo la prima pagina del menu, così com'è: viene disegnata apposta dal file del menu
+          // (non si aspetta che la videata finisca di mostrare tutte le pagine)
+          let prima = null;
+          try { prima = await primaPaginaMenu(); } catch (e) { prima = corpoEl.querySelector("canvas"); }
+          if (!prima) throw new Error("menu delle rosticcerie non raggiungibile");
           copia = document.createElement("img");
           copia.className = "fs-immagine";
           copia.src = prima.toDataURL("image/jpeg", 0.92);
