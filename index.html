@@ -136,6 +136,8 @@
 
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
+    .btn-facebook:active { transform: scale(0.96); }
     .btn-tondo:active, .btn-pdf:active, .btn-condividi:active { transform: scale(0.96); }
     .btn-condividi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .cond-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 2000; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box; }
@@ -1023,6 +1025,9 @@
     <div class="riga-testata">
       <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Collegati adesso - visitatori di oggi - dispositivi che hanno usato l'app"></span></div>
       <button type="button" id="btn-font" class="btn-tondo" title="Dimensione del testo: tocca per cambiarla" aria-label="Dimensione del testo">A*</button>
+      <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
+      </a>
     </div>
     <div class="riga-testata">
       <button type="button" id="btn-pdf" class="btn-pdf">PDF</button>
