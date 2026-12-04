@@ -994,6 +994,15 @@
        (vale per ogni sezione, anche quelle future). */
     :has(> a[href^="tel:"] ~ a[href^="tel:"]) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
     :is(.btn-grid, .jf-azioni):has(> a[href^="tel:"] ~ a[href^="tel:"]) { align-items: stretch !important; }
+    /* Emergenze: sempre due riquadri per rigo, come nel PDF (prima colonna 112-118-115, seconda i numeri locali) */
+    #sez-emergenze .btn-grid, #vista-sezione .vs-corpo .btn-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: repeat(3, auto); grid-auto-flow: column; }
+    #sez-emergenze .call-btn, #vista-sezione .vs-corpo .btn-grid > .call-btn { min-width: 0; padding-left: 4px !important; padding-right: 4px !important; }
+    /* stessi colori del PDF: riquadro rosa intorno ai sei pulsanti, senza la scheda bianca */
+    #vista-sezione .vs-corpo .vs-card:has(> .sez-corpo > .btn-grid) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+    #sez-emergenze .btn-grid, #vista-sezione .vs-corpo .btn-grid { background: #fde8e8 !important; border: 2px solid #fca5a5 !important; border-radius: 16px; padding: 14px !important; gap: 12px !important; }
+    /* ogni pulsante su due righi: nome e numero, senza andare a capo */
+    #sez-emergenze .call-btn, #vista-sezione .vs-corpo .btn-grid > .call-btn { white-space: nowrap; font-size: clamp(0.66rem, 3.3vw, 0.92rem) !important; }
+    #sez-emergenze .call-btn span.num, #vista-sezione .vs-corpo .btn-grid span.num { white-space: nowrap; font-size: clamp(0.82rem, 4.4vw, 1.28rem) !important; }
     .link-list { grid-template-columns: 1fr !important; }
 
     /* Ombra su tutto cio' che si puo' toccare (vale anche per i pulsanti futuri).
