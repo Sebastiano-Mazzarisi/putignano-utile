@@ -529,7 +529,7 @@
     .vp-barra { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; background: var(--primary-dark); }
     .vp-barra button, .vp-barra a { appearance: none; border: none; border-radius: 999px; font-weight: 900; font-size: 0.9rem; padding: 10px 14px; cursor: pointer; background: #ffffff; color: var(--primary-dark); white-space: nowrap; }
     .vp-barra .vp-esci { background: #facc15; color: #0f172a; }
-    .vp-barra.vp-azioni { display: grid; grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; gap: clamp(8px, 3vw, 22px); }
+    .vp-barra.vp-azioni { display: grid; grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; gap: clamp(8px, 3vw, 22px); }
     .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { width: 100%; text-align: center; }
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
@@ -598,7 +598,7 @@
     .mt-banner.no { background: #15803d; }
     .mt-banner.si { background: #b45309; }
     .mt-box .meteo-days { border-top: none; padding-top: 0; }
-    .mt-box .meteo-day { background: #ffffff; font-size: 1.05rem; padding: 12px 6px; }
+    .mt-box .meteo-day { background: #ffffff; border: 1px solid #d3dbe6; font-size: 1.05rem; padding: 12px 6px; }
     .mt-box .meteo-day .mt-ico { font-size: 2.1rem; margin: 6px 0; }
     .mt-box .meteo-day small { font-size: 0.9rem; }
 
@@ -857,6 +857,10 @@
     #sez-joyfit { background: #f3fbf5; border: 1px solid #0f172a; }
     #sez-impostazioni { background: #ffffff; border: 1px solid #0f172a; }
     .imp-guida { text-align: left; max-width: 780px; margin: 0 auto; }
+    .imp-icona { background: #f3fbf5; border: 2px solid #15803d; border-radius: 14px; padding: 16px; margin-bottom: 18px; text-align: center; }
+    #imp-crea-icona { appearance: none; border: 0; border-radius: 999px; background: #15803d; color: #ffffff; font-weight: 900; font-size: 1.15rem; padding: 14px 22px; cursor: pointer; width: 100%; max-width: 420px; }
+    #imp-crea-icona:active { transform: scale(0.98); }
+    #imp-icona-msg { margin-top: 10px; font-size: 1rem; font-weight: 700; color: #14532d; line-height: 1.45; }
     .imp-guida h3 { font-size: 1.3rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px; line-height: 1.3; }
     .imp-guida p { font-size: 1.08rem; color: var(--text); margin-bottom: 14px; line-height: 1.55; }
     .imp-voce { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid var(--primary-dark); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
@@ -978,7 +982,7 @@
     }
 
     @media (max-width: 430px) {
-      .vp-barra.vp-azioni { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .vp-barra.vp-azioni { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { font-size: 0.82rem; padding: 10px 6px; }
     }
 
@@ -1122,8 +1126,8 @@
   </details>
 
   <!-- SUPERMERCATI -->
-  <details class="card sez" id="sez-supermercati">
-    <summary><span class="ico">🛒</span><span class="sez-testo"><span class="sez-nome">Supermercati</span></span></summary>
+  <details class="card sez" id="sez-supermercati" data-tempo="Supermercati">
+    <summary><span class="ico">🛒</span><span class="sez-testo"><span class="sez-nome">Super</span></span></summary>
     <div class="sez-corpo">
       <div id="supermercati-content">Caricamento...</div>
     </div>
@@ -1216,6 +1220,10 @@
     <summary><span class="ico">⚙️</span><span class="sez-testo"><span class="sez-nome">Impostazioni</span></span></summary>
     <div class="sez-corpo">
       <div class="imp-guida">
+        <div class="imp-icona">
+          <button type="button" id="imp-crea-icona">📌 Crea l'icona di Putignano Utile</button>
+          <div id="imp-icona-msg">Un clic: sul computer Windows compare l'icona sul desktop e nel menu Start.</div>
+        </div>
         <h3>Come mettere l'app nella Home</h3>
         <p>Per riaprirla subito senza cercarla ogni volta nel browser:</p>
         <div class="imp-voce">
@@ -1953,6 +1961,7 @@
   // --- Decessi a Putignano negli ultimi 30 giorni (decessi.json, aggiornato dal PC 3 volte al giorno) ---
   // Le persone decedute negli ultimi 5 giorni (oggi compreso) sono evidenziate in cima.
   const DECESSI_RECENTI_GIORNI = 5;
+  const DECESSI_MOSTRATI = 10;   // si mostrano solo gli ultimi 10 decessi, dal più recente
   async function caricaDecessi() {
     const box = document.getElementById("decessi-content");
     const boxAg = document.getElementById("agenzie-content");
@@ -1970,7 +1979,7 @@
         return agenzie.find(a => (a.chiavi || []).some(k => n.includes(k)));
       };
       const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
-      const lista = (dati.decessi || []).slice().sort((a, b) => String(b.data_iso).localeCompare(String(a.data_iso)));
+      const lista = (dati.decessi || []).slice().sort((a, b) => String(b.data_iso).localeCompare(String(a.data_iso))).slice(0, DECESSI_MOSTRATI);
       const voce = (d) => {
         const gg = Math.round((oggi - giornoDa(d.data_iso)) / 86400000);
         const recente = gg >= 0 && gg < DECESSI_RECENTI_GIORNI;
@@ -2002,7 +2011,7 @@
           <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener">📍 Mappa</a></div></div>`;
       };
       box.innerHTML =
-        `<div class="dec-nota">🕊️ Decessi a Putignano dal ${e(dati.dal_data_it || "")} a oggi, dai necrologi pubblicati dalle agenzie funebri. In evidenza quelli degli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>` +
+        `<div class="dec-nota">🕊️ Gli ultimi ${DECESSI_MOSTRATI} decessi a Putignano, dal più recente, dai necrologi pubblicati dalle agenzie funebri. In evidenza quelli degli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>` +
         `<div class="dec-gruppo recenti">Ultimi ${DECESSI_RECENTI_GIORNI} giorni</div>` +
         (recenti.length ? recenti.map(voce).join("") : `<div class="dec-vuoto">Nessun decesso negli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>`) +
         (altri.length ? `<div class="dec-gruppo">Giorni precedenti</div>` + altri.map(voce).join("") : "") +
@@ -2189,7 +2198,9 @@
     const oggi = new Date(), dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
     const aO = al[isoLocale(oggi)], aD = al[isoLocale(dom)];
     if (!aO && !aD) { el.innerHTML = "<small>Non disponibile</small>"; return; }
-    const blocco = (a, quando) => a ? `<div><span class="pallino">${ALLERTA[a.livello][0]}</span>${ALLERTA[a.livello][1]}<small>${quando}</small></div>` : "";
+    // se il bollettino di domani non è ancora uscito (la Protezione Civile lo pubblica nel primo pomeriggio) lo si dice
+    const blocco = (a, quando) => a && ALLERTA[a.livello] ? `<div><span class="pallino">${ALLERTA[a.livello][0]}</span>${ALLERTA[a.livello][1]}<small>${quando}</small></div>`
+      : `<div><span class="pallino">⚪</span>Bollettino non ancora pubblicato<small>${quando}</small></div>`;
     el.innerHTML = blocco(aO, "oggi") + blocco(aD, "domani");
     const peggiore = [aO, aD].filter(Boolean).find(a => a.livello !== "verde");
     if (peggiore) anteprima("servizi", `${ALLERTA[peggiore.livello][0]} ${ALLERTA[peggiore.livello][1]} ${peggiore === aO ? "oggi" : "domani"} · Comune, guasti, treni`);
@@ -2401,7 +2412,7 @@
       "Meteo": "Previsioni e temperature",
       "Carnevale": "Propaggini, sfilate ed eventi",
       "Palestra": "Orari, corsi e attività",
-      "Supermercati": "Orari feriali e festivi",
+      "Supermercati": "Orari feriali e festivi", "Super": "Supermercati: orari feriali e festivi",
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Che butto?": "Calendario raccolta rifiuti",
@@ -2412,7 +2423,7 @@
     };
     const colori = {
       "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Veterinari": "rosso",
-      "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro",
+      "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Super": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Decessi": "grigio", "Impostazioni": "grigio"
     };
@@ -2516,6 +2527,7 @@
     ov.innerHTML = `
       <div class="vp-barra vp-azioni">
         <button type="button" class="vp-esci">Esci</button>
+        <button type="button" class="vp-file">Salva</button>
         <button type="button" class="vp-salva">Stampa</button>
         <button type="button" class="vp-condividi">Condividi</button>
       </div>
@@ -2537,9 +2549,13 @@
     window.addEventListener("popstate", indietro);
     document.addEventListener("keydown", tasto);
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
-    ov.querySelector(".vp-salva").addEventListener("click", () => {
-      fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : Promise.reject()).then(stampaPdf).catch(() => window.open(VOLANTINO_PDF, "_blank"));
-    });
+    // il file del volantino si scarica subito, così Salva/Stampa partono al primo tocco
+    let blobVol = null;
+    const volPronto = fetch(VOLANTINO_PDF).then(r => r.ok ? r.blob() : Promise.reject()).then(b => (blobVol = b)).catch(() => null);
+    const NOME_VOL = "Putignano-Utile-Volantino.pdf";
+    const conVolantino = (fai) => blobVol ? fai(blobVol, NOME_VOL) : volPronto.then(b => b ? fai(b, NOME_VOL) : window.open(VOLANTINO_PDF, "_blank"));
+    ov.querySelector(".vp-salva").addEventListener("click", () => conVolantino(stampaPdf));
+    ov.querySelector(".vp-file").addEventListener("click", () => conVolantino(salvaPdf));
     ov.querySelector(".vp-condividi").addEventListener("click", () => {
       // si condivide il collegamento all'app (WhatsApp mostra logo e anteprima), non il PDF
       if (navigator.share) condividiLink();
@@ -2712,20 +2728,84 @@
   });
   document.getElementById("share-copy").addEventListener("click", copiaLink);
   document.getElementById("share-install").addEventListener("click", aggiungiHome);
+
+  // --- Impostazioni: "Crea l'icona" con un clic ---
+  // 1) Edge/Chrome (Windows, Android, Mac): installa l'app; Windows mette l'icona sul desktop e nel menu Start.
+  // 2) se il browser non lo permette (es. Firefox) e si è su Windows: scarica "Putignano Utile.url", un
+  //    collegamento con il logo che si apre con doppio clic (basta trascinarlo dalla cartella Download al desktop).
+  // 3) iPhone/iPad: Safari non consente di farlo in automatico, si mostrano i passaggi.
+  async function creaIcona() {
+    const msg = document.getElementById("imp-icona-msg");
+    const scrivi = (t) => { msg.innerHTML = t; };
+    if (isApp()) { scrivi("✅ Stai già usando Putignano Utile come app: l'icona c'è già."); return; }
+    if (!promptInstallazione && window.__puInstalla) promptInstallazione = window.__puInstalla;
+    if (promptInstallazione) {
+      const p = promptInstallazione;
+      promptInstallazione = null; window.__puInstalla = null;
+      p.prompt();
+      try {
+        const scelta = await p.userChoice;
+        scrivi(scelta.outcome === "accepted"
+          ? "✅ Fatto! L'icona di Putignano Utile è sul desktop e nel menu Start."
+          : "Installazione annullata. Puoi riprovare quando vuoi.");
+      } catch (e) {}
+      return;
+    }
+    try {
+      if (navigator.getInstalledRelatedApps) {
+        const app = await navigator.getInstalledRelatedApps();
+        if (app && app.length) { scrivi("✅ Putignano Utile è già installata: trovi l'icona sul desktop o nel menu Start."); return; }
+      }
+    } catch (e) {}
+    const pf = piattaforma();
+    if (pf === "pc") {
+      const testo = "[InternetShortcut]\r\nURL=" + PAGINA_URL + "?provenienza=Icona\r\nIconFile=" + PAGINA_URL + "putignano-utile.ico\r\nIconIndex=0\r\n";
+      const url = URL.createObjectURL(new Blob([testo], { type: "application/octet-stream" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = "Putignano Utile.url"; a.style.display = "none";
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
+      scrivi("✅ Ho scaricato l'icona <b>Putignano Utile</b> nella cartella <b>Download</b>: trascinala sul desktop e aprila con un doppio clic.<br><small>Con Edge o Chrome l'icona va direttamente sul desktop.</small>");
+      return;
+    }
+    scrivi(ISTRUZIONI_HOME[pf] || ISTRUZIONI_HOME.pc);
+  }
+  document.getElementById("imp-crea-icona").addEventListener("click", creaIcona);
   document.addEventListener("keydown", e => { if (e.key === "Escape") { chiudiQr(); chiudiCondivisione(); } });
 
-  // Apre il PDF pronto per la stampa: sul computer compare subito la finestra di stampa,
-  // su telefoni e tablet si apre il PDF (da li' si stampa con Condividi/Stampa).
-  function stampaPdf(blob) {
+  // Il PDF viene sempre consegnato come FILE con il suo nome e l'estensione .pdf
+  // (es. Putignano-Utile-Meteo-04-12-2026.pdf): così Dropbox, File, WhatsApp, mail... non lo chiamano "Unknown".
+  const PDF_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function nomePdf(nome) {
+    const n = String(nome || "Putignano-Utile").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Putignano-Utile";
+    return /\.pdf$/i.test(n) ? n : n + ".pdf";
+  }
+  // telefono/tablet: pannello Condividi del sistema con il file (Salva su File, Dropbox, Stampa, WhatsApp...);
+  // computer (o se il pannello non c'è): scarica il file con il suo nome
+  async function salvaPdf(blob, nome) {
+    const n = nomePdf(nome);
+    const file = new File([blob], n, { type: "application/pdf" });
+    if (PDF_MOBILE && navigator.canShare && navigator.share) {
+      try { if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: n.replace(/\.pdf$/i, "") }); return; } }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url; a.download = n; a.rel = "noopener"; a.style.display = "none";
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
+  }
+  // Stampa: sul computer compare subito la finestra di stampa; su telefoni e tablet si apre il pannello
+  // Condividi con il file (da lì "Stampa"), così anche il salvataggio da quel pannello ha il nome giusto.
+  function stampaPdf(blob, nome) {
     const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
-    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (mobile) { window.open(url, "_blank"); return; }
+    if (PDF_MOBILE) { salvaPdf(blob, nome); return; }
     const fr = document.createElement("iframe");
     fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
     fr.onload = () => {
       setTimeout(() => {
         try { fr.contentWindow.focus(); fr.contentWindow.print(); }
-        catch (e) { window.open(url, "_blank"); }
+        catch (e) { salvaPdf(blob, nome); }
       }, 400);
       setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000);
     };
@@ -2741,6 +2821,7 @@
     ov.innerHTML = `
       <div class="vp-barra vp-azioni">
         <button type="button" class="vp-esci">Esci</button>
+        <button type="button" class="vp-file">Salva</button>
         <button type="button" class="vp-salva">Stampa</button>
         <button type="button" class="vp-condividi">Condividi</button>
       </div>
@@ -2761,7 +2842,8 @@
     window.addEventListener("popstate", indietro);
     document.addEventListener("keydown", tasto);
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
-    ov.querySelector(".vp-salva").addEventListener("click", () => stampaPdf(blob));
+    ov.querySelector(".vp-salva").addEventListener("click", () => stampaPdf(blob, nome));
+    ov.querySelector(".vp-file").addEventListener("click", () => salvaPdf(blob, nome));
     ov.querySelector(".vp-condividi").addEventListener("click", () => {
       // si condivide il collegamento all'app (WhatsApp mostra logo e anteprima), non il PDF
       if (navigator.share) condividiLink();
@@ -2918,7 +3000,8 @@
     try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || "{}") || {}; } catch (e) { scelte = {}; }
     const memorizza = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {} };
     const chiaveServizio = det => (det.id || "").replace(/^sez-/, "").replace(/[.$#\[\]\/]/g, "-") || "servizio";
-    const nomeServizio = det => ((det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
+    // nome "lungo" del servizio (es. Supermercati, anche se nel riquadro c'è scritto Super)
+    const nomeServizio = det => (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
     const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.5 2.6.9-1.4 2.4-2.6 4.5-2.6 3.6 0 5.7 3.8 4.2 7.2C18.8 16.4 12 21 12 21z"/></svg>';
 
     function disegna(btn, si) {
@@ -2979,7 +3062,7 @@
     const codice = contatoreId || contatoreCodice();
     if (!codice) return;
     const sezioniEl = Array.from(document.querySelectorAll("main details.sez"));
-    sezioniEl.forEach(d => { d.dataset.tempo = ((d.querySelector(".sez-nome") || {}).textContent || d.id).trim(); });
+    sezioniEl.forEach(d => { d.dataset.tempo = d.dataset.tempo || ((d.querySelector(".sez-nome") || {}).textContent || d.id).trim(); });
     const colonne = ["Inizio"].concat(sezioniEl.map(d => d.dataset.tempo));
 
     function dispositivo() {
@@ -3003,7 +3086,8 @@
       let par;
       try { par = new URLSearchParams(location.search); } catch (e) { return "Diretto"; }
       const NOMI = { qrcode: "QR Code", qr: "QR Code", whatsapp: "WhatsApp", wa: "WhatsApp", facebook: "Facebook", fb: "Facebook",
-                     instagram: "Instagram", pdf: "PDF", condivisione: "Condivisione", link: "Condivisione" };
+                     instagram: "Instagram", pdf: "PDF", condivisione: "Condivisione", link: "Condivisione",
+                     icona: "App (Home)", home: "App (Home)" };
       const dato = (par.get("provenienza") || "").trim();
       let p = "";
       if (dato) p = NOMI[dato.toLowerCase().replace(/[^a-z]/g, "")] || dato.slice(0, 30);
@@ -3320,10 +3404,11 @@
         await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
         await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
         try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
-        const nomeSez = ((sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
+        // nel PDF c'è spazio: nome completo del servizio (es. "Supermercati" invece di "Super")
+        const nomeSez = (sezAttiva.dataset.tempo || (sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
         // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
         const attivi = Array.from(corpoEl.querySelectorAll(".filter-bar .filter-btn.active")).map(b => b.textContent.trim()).filter(Boolean);
-        const sottotitolo = sezAttiva.id === "sez-carburanti" ? nomeSez : [nomeSez].concat(attivi).join(" · ");
+        const sottotitolo = (sezAttiva.id === "sez-carburanti" || sezAttiva.id === "sez-decessi" && !attivi.includes("Agenzie")) ? nomeSez : [nomeSez].concat(attivi).join(" · ");
         const ora = new Date();
         const quando = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
           ", ore " + ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
@@ -3367,6 +3452,30 @@
           '#foglio-sez .fs-jf-dx .jf-info { margin-top:0; background:#f3fbf5; }' +
           '#foglio-sez .fs-jf-dx .jf-azioni { display:flex; flex-direction:column; gap:8px; margin-top:12px; }' +
           '#foglio-sez .fs-jf-dx .ft-fonti { margin-top:12px; }' +
+          // Emergenze: riquadri su due colonne (3 + 3)
+          '#foglio-sez .fs-em .btn-grid { display:grid !important; grid-template-columns:1fr 1fr !important; grid-template-rows:repeat(3, auto); grid-auto-flow:column; gap:18px !important; }' +
+          '#foglio-sez .fs-em .call-btn { margin:0 !important; padding:22px 10px !important; }' +
+          // Carburanti: tabella Benzina + Gasolio, sotto la tabella GPL + Metano
+          '#foglio-sez .fs-tab { width:100%; border-collapse:collapse; margin:0 0 20px; font-size:14px; }' +
+          '#foglio-sez .fs-tab th, #foglio-sez .fs-tab td { border:1px solid #94a3b8; padding:6px 8px; vertical-align:middle; }' +
+          '#foglio-sez .fs-tab thead th { background:#1e3a8a; color:#fff; font-weight:900; text-align:center; }' +
+          '#foglio-sez .fs-tab thead tr + tr th { background:#dbe4f3; color:#1e3a8a; font-size:12px; }' +
+          '#foglio-sez .fs-tab td.p { text-align:right; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }' +
+          '#foglio-sez .fs-tab td.min { color:#15803d; background:#e9f8ee; font-weight:900; }' +
+          '#foglio-sez .fs-tab td .b { display:block; font-weight:900; }' +
+          '#foglio-sez .fs-tab td .i { display:block; font-size:11px; color:#475569; }' +
+          '#foglio-sez .fs-tab tbody tr:nth-child(even) td:not(.min) { background:#f8fafc; }' +
+          '#foglio-sez .fs-tab-nota { font-size:11px; color:#475569; margin:-12px 0 16px; }' +
+          // Servizi: due colonne, l allerta meteo (oggi e domani) nell ultimo rigo
+          '#foglio-sez .fs-srv .link-list { display:grid !important; grid-template-columns:1fr 1fr !important; gap:14px !important; }' +
+          '#foglio-sez .fs-srv .servizio-allerta { grid-column:1 / -1; }' +
+          // Decessi: i 10 decessi su due colonne (5 + 5)
+          '#foglio-sez .fs-dec { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-rows:repeat(5, auto); grid-auto-flow:column; gap:10px 16px; }' +
+          '#foglio-sez .fs-dec .dec-voce { margin:0 !important; }' +
+          '#foglio-sez .fs-dec .dec-azioni { display:none !important; }' +
+          '#foglio-sez .fs-dec-fonti { margin-top:10px; text-align:right; }' +
+          '#foglio-sez .sm-riga { flex-wrap:wrap; row-gap:4px; }' +
+          '#foglio-sez .sm-stato { white-space:normal !important; max-width:100%; }' +
           '#foglio-sez .fs-immagine { display:block; margin:0 auto; max-width:100%; max-height:100%; object-fit:contain; }' +
           '</style>' +
           '<div class="fs-testa"><img id="fs-logo" class="fs-logo" src="logo-marchio.png" alt="">' +
@@ -3382,18 +3491,49 @@
         // copia del contenuto mostrato a video (le immagini disegnate, come il menu delle rosticcerie, diventano foto)
         const sorgente = corpoEl.querySelector(".vs-card") || corpoEl;
         let copia = sorgente.cloneNode(true), soloImmagine = false;
-        if (sezAttiva.id === "sez-carburanti" && typeof renderCarburanti === "function") {
-          // tutti i carburanti (benzina, gasolio, GPL, metano) nella stessa pagina
-          const scelto = carburanteAttivo;
+        let impaginato = false;   // impaginazione già decisa qui: niente ricerca di 2/3 colonne
+        const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        if (sezAttiva.id === "sez-carburanti" && datiGlobali && datiGlobali.carburanti) {
+          // una tabella con Benzina e Gasolio (self e servito) e sotto una tabella a tre colonne con GPL e Metano;
+          // in verde il prezzo più basso di ogni colonna
+          const euro = (v) => v == null ? "—" : "€ " + v.toFixed(3).replace(".", ",");
+          const prezzo = (imp, carb, self) => {
+            const v = (imp.prezzi || []).filter(p => (p.carburante || "").toLowerCase() === carb.toLowerCase() && (self === null || !!p.self === self)).map(p => p.prezzo);
+            return v.length ? Math.min(...v) : null;
+          };
+          const tabella = (colonne, intestazione) => {
+            const righe = datiGlobali.carburanti.map(imp => ({ imp, v: colonne.map(c => prezzo(imp, c.carb, c.self)) })).filter(r => r.v.some(x => x != null));
+            righe.sort((a, b) => (a.v.find(x => x != null) ?? 99) - (b.v.find(x => x != null) ?? 99) || (a.v[0] ?? 99) - (b.v[0] ?? 99));
+            const minimi = colonne.map((c, k) => Math.min(...righe.map(r => r.v[k]).filter(x => x != null)));
+            if (!righe.length) return "";
+            return '<table class="fs-tab"><thead>' + intestazione + '</thead><tbody>' + righe.map(r =>
+              '<tr><td><span class="b">' + esc(r.imp.bandiera) + '</span><span class="i">' + esc(r.imp.indirizzo || r.imp.nome) + '</span></td>' +
+              r.v.map((x, k) => '<td class="p' + (x != null && x === minimi[k] ? ' min' : '') + '">' + euro(x) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
+          };
+          const t1 = tabella(
+            [{ carb: "Benzina", self: true }, { carb: "Benzina", self: false }, { carb: "Gasolio", self: true }, { carb: "Gasolio", self: false }],
+            '<tr><th rowspan="2">Distributore</th><th colspan="2">⛽ Benzina</th><th colspan="2">⛽ Gasolio</th></tr><tr><th>Self</th><th>Servito</th><th>Self</th><th>Servito</th></tr>');
+          const t2 = tabella([{ carb: "GPL", self: null }, { carb: "Metano", self: null }],
+            '<tr><th>Distributore</th><th>⛽ GPL</th><th>⛽ Metano</th></tr>');
           copia = document.createElement("div"); copia.className = "fs-carb";
-          for (const f of ["Benzina", "Gasolio", "GPL", "Metano"]) {
-            carburanteAttivo = f; renderCarburanti();
-            const g = document.createElement("div"); g.className = "fs-gruppo";
-            g.innerHTML = "<h3>⛽ " + f + "</h3>";
-            g.appendChild(document.getElementById("fuel-list").cloneNode(true));
-            copia.appendChild(g);
-          }
-          carburanteAttivo = scelto; renderCarburanti();
+          copia.innerHTML = (t1 || '<p class="note">Prezzi di benzina e gasolio non disponibili.</p>') +
+            '<div class="fs-tab-nota">In verde il prezzo più basso di ogni colonna. Prezzi comunicati dai gestori al Ministero (MIMIT).</div>' +
+            (t2 || "");
+          impaginato = true;
+        } else if (sezAttiva.id === "sez-emergenze") {
+          copia.classList.add("fs-em"); impaginato = true;
+        } else if (sezAttiva.id === "sez-servizi") {
+          copia.classList.add("fs-srv"); impaginato = true;
+        } else if (sezAttiva.id === "sez-decessi" && corpoEl.querySelector("#decessi-content .dec-voce") && !corpoEl.querySelector('.filter-btn.active[data-scheda="agenzie"]')) {
+          // i 10 decessi su due colonne (5 + 5), dal più recente; senza pulsanti (nel foglio non si toccano)
+          const voci = Array.from(corpoEl.querySelectorAll("#decessi-content .dec-voce")).slice(0, 10);
+          copia = document.createElement("div");
+          const griglia = document.createElement("div"); griglia.className = "fs-dec";
+          voci.forEach(v => griglia.appendChild(v.cloneNode(true)));
+          copia.appendChild(griglia);
+          const fonti = corpoEl.querySelector("#decessi-content .ft-fonti");
+          if (fonti) { const f = fonti.cloneNode(true); f.classList.add("fs-dec-fonti"); copia.appendChild(f); }
+          impaginato = true;
         } else if (sezAttiva.id === "sez-joyfit" && typeof renderJoyFit === "function") {
           // solo i corsi di oggi
           const scelto = jfGiornoScelto;
@@ -3505,7 +3645,7 @@
           cont.style.width = AW + "px"; cont.style.height = AH + "px"; cont.style.display = "flex"; cont.style.justifyContent = "center";
         } else {
         // liste lunghe (ambulanze, decessi, elenchi...): si provano anche 2 e 3 colonne
-        const giaImpaginato = !!copia.classList && copia.classList.contains("fs-jf");
+        const giaImpaginato = impaginato || (!!copia.classList && copia.classList.contains("fs-jf"));
         const s1 = migliorScala(1), s2 = (s1 < 0.85 && !giaImpaginato) ? migliorScala(2) : 0, s3 = (s1 < 0.85 && !giaImpaginato) ? migliorScala(3) : 0;
         let colonne = 1, scala = s1;
         if (s2 > scala * 1.08) { colonne = 2; scala = s2; }

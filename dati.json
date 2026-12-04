@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "04/12/2026 08:20",
-  "carburanti_aggiornati": "04/12/2026 08:20",
-  "notizie_aggiornate": "04/12/2026 08:20",
+  "ultimo_aggiornamento": "04/12/2026 09:22",
+  "carburanti_aggiornati": "04/12/2026 09:22",
+  "notizie_aggiornate": "04/12/2026 09:22",
   "carburanti": [
     {
       "id": "27534",
@@ -21,7 +21,7 @@
           "carburante": "Benzina",
           "prezzo": 1.9,
           "self": true,
-          "aggiornamento": "30/11/2026 18:04:10"
+          "aggiornamento": "02/12/2026 18:19:07"
         },
         {
           "carburante": "Gasolio",
@@ -33,7 +33,7 @@
           "carburante": "Gasolio",
           "prezzo": 2.18,
           "self": true,
-          "aggiornamento": "30/11/2026 18:04:10"
+          "aggiornamento": "02/12/2026 18:19:07"
         },
         {
           "carburante": "Blue Diesel",
@@ -45,7 +45,7 @@
           "carburante": "Blue Diesel",
           "prezzo": 2.28,
           "self": true,
-          "aggiornamento": "30/11/2026 18:04:10"
+          "aggiornamento": "02/12/2026 18:19:07"
         }
       ]
     },
@@ -59,27 +59,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.109,
+          "prezzo": 2.099,
           "self": false,
-          "aggiornamento": "01/12/2026 11:43:52"
+          "aggiornamento": "02/12/2026 11:19:09"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.909,
+          "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "01/12/2026 11:43:52"
+          "aggiornamento": "02/12/2026 11:19:09"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.399,
+          "prezzo": 2.398,
           "self": false,
-          "aggiornamento": "01/12/2026 11:43:52"
+          "aggiornamento": "02/12/2026 11:19:09"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.199,
+          "prezzo": 2.198,
           "self": true,
-          "aggiornamento": "01/12/2026 11:43:52"
+          "aggiornamento": "02/12/2026 11:19:09"
         }
       ]
     },
@@ -161,27 +161,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.169,
+          "prezzo": 2.129,
           "self": false,
-          "aggiornamento": "30/11/2026 09:16:06"
+          "aggiornamento": "02/12/2026 13:11:44"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.959,
+          "prezzo": 1.919,
           "self": true,
-          "aggiornamento": "30/11/2026 09:16:06"
+          "aggiornamento": "02/12/2026 13:11:44"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.409,
+          "prezzo": 2.399,
           "self": false,
-          "aggiornamento": "30/11/2026 09:16:06"
+          "aggiornamento": "02/12/2026 13:11:44"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.199,
+          "prezzo": 2.189,
           "self": true,
-          "aggiornamento": "30/11/2026 09:16:06"
+          "aggiornamento": "02/12/2026 13:11:44"
         }
       ]
     },
@@ -195,15 +195,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.879,
+          "prezzo": 1.889,
           "self": true,
-          "aggiornamento": "01/12/2026 01:45:11"
+          "aggiornamento": "03/12/2026 01:43:05"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.169,
           "self": true,
-          "aggiornamento": "01/12/2026 01:45:11"
+          "aggiornamento": "03/12/2026 01:43:05"
         }
       ]
     },
@@ -303,9 +303,9 @@
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.139,
+          "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "29/11/2026 21:49:57"
+          "aggiornamento": "02/12/2026 11:52:14"
         }
       ]
     }
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "04/12/2026 08:20",
+  "farmacie_aggiornate": "04/12/2026 09:22",
   "farmacie": {
     "turni": {
       "2026-12-04": [
@@ -406,9 +406,21 @@
     },
     "elenco": [
       {
+        "nome": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697",
+        "apertura": "8:30-13:00"
+      },
+      {
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -416,12 +428,6 @@
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
         "apertura": ""
-      },
-      {
-        "nome": "Palazzo",
-        "indirizzo": "Corso Umberto I, 78",
-        "telefono": "0804911697",
-        "apertura": "8:30-13:00"
       },
       {
         "nome": "Comunale di Putignano",
@@ -440,12 +446,6 @@
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
         "apertura": ""
-      },
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "04/12/2026 08:20",
+  "joyfit_aggiornata": "04/12/2026 09:22",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
