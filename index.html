@@ -2467,29 +2467,65 @@
     return foglio;
   }
 
+  // --- CORNICE DI STAMPA: i fogli PDF vengono composti in un riquadro nascosto largo come lo schermo di un
+  // computer (1100 px) e con un carattere incluso nell'app (Inter, cartella font-pdf). Così il PDF è identico
+  // su PC, iPhone, iPad e Android: non dipende né dalla larghezza dello schermo né dai caratteri del telefono.
+  const H2C_URL = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  async function apriCornice() {
+    const ifr = document.createElement("iframe");
+    ifr.setAttribute("aria-hidden", "true");
+    ifr.tabIndex = -1;
+    ifr.style.cssText = "position:fixed;left:-12000px;top:0;width:1100px;height:1300px;border:0;pointer-events:none";
+    document.body.appendChild(ifr);
+    const d = ifr.contentDocument, w = ifr.contentWindow;
+    const base = new URL(".", location.href).href;
+    const stili = Array.from(document.querySelectorAll("head style, head link[rel=stylesheet]")).map(n => n.outerHTML).join("");
+    const pesi = [400, 500, 600, 700, 800, 900];
+    const caratteri = pesi.map(p => '@font-face{font-family:"PU Testo";src:url("font-pdf/inter-' + p + '.woff2") format("woff2");font-weight:' + p + ';font-style:normal;font-display:block;}').join("");   // il corsivo (es. "by Mazzarisi") viene inclinato dal browser
+    d.open();
+    d.write('<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><base href="' + base + '">' + stili +
+      '<style>' + caratteri +
+      'html,body{margin:0;padding:0;background:#fff;width:1100px;overflow:hidden;}' +
+      '#foglio-sez,#foglio-pdf{position:absolute !important;left:0 !important;top:0 !important;}' +
+      '#foglio-sez,#foglio-pdf,#foglio-sez :not(.pu-titolo):not(.pu-titolo *),#foglio-pdf :not(.pu-titolo):not(.pu-titolo *){font-family:"PU Testo",Arial,sans-serif !important;}' +
+      '</style></head><body></body></html>');
+    d.close();
+    await new Promise((ok, no) => {
+      const sc = d.createElement("script");
+      sc.src = H2C_URL; sc.onload = ok; sc.onerror = () => no(new Error("html2canvas non caricato"));
+      d.head.appendChild(sc);
+    });
+    try { await Promise.all(['900 28px "Titolo PU"'].concat(pesi.map(p => p + ' 16px "PU Testo"')).map(f => d.fonts.load(f))); } catch (e) {}
+    return { win: w, doc: d, chiudi: () => ifr.remove() };
+  }
+  // fotografia del foglio dentro la cornice (stessa risoluzione su tutti i dispositivi)
+  async function fotografaFoglio(cornice, foglio, W, H) {
+    await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
+    try { await cornice.doc.fonts.ready; } catch (e) {}
+    return cornice.win.html2canvas(foglio, {
+      scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false,
+      width: W, height: H, windowWidth: 1100, windowHeight: H, x: 0, y: 0, scrollX: 0, scrollY: 0
+    });
+  }
+
   async function creaPDF() {
     const btn = document.getElementById("btn-pdf");
     btn.disabled = true; btn.textContent = "Creo il PDF...";
-    let foglio = null;
+    let foglio = null, cornice = null;
 
     try {
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
       try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
       foglio = costruisciVolantinoAutomatico();
+      cornice = await apriCornice();
+      cornice.doc.body.appendChild(foglio);
       await new Promise(r => setTimeout(r, 300));
       // iPhone/iPad: Safari ha limiti stretti di memoria per le immagini (canvas).
       // Si fotografa solo il foglio (il resto della pagina, foto comprese, viene ignorato)
       // e su iOS con una risoluzione un po' più bassa.
       const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
-      const tela = await html2canvas(foglio, {
-        scale: ios ? 2 : 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false,
-        width: 794, height: 1123, windowWidth: 794, windowHeight: 1123,
-        x: 0, y: 0, scrollX: 0, scrollY: 0,
-        ignoreElements: (el) => document.body.contains(el) && el !== document.body && !el.contains(foglio) && !foglio.contains(el),
-        onclone: (copia) => { const f = copia.getElementById("foglio-pdf"); if (f) { f.style.left = "0px"; f.style.top = "0px"; f.style.position = "absolute"; } }
-      });
+      const tela = await fotografaFoglio(cornice, foglio, 794, 1123);
       if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
       const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       doc.addImage(tela.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
@@ -2497,7 +2533,7 @@
       const base = foglio.getBoundingClientRect(), mm = 210 / 794;
       const zone = [];
       for (const id of ["pdf-logo", "pdf-qr"]) {
-        const r = document.getElementById(id).getBoundingClientRect();
+        const r = cornice.doc.getElementById(id).getBoundingClientRect();
         doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
         zone.push({ x: (r.left - base.left) / 794, y: (r.top - base.top) / 1123, w: r.width / 794, h: r.height / 1123 });
       }
@@ -2510,6 +2546,7 @@
       else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
     } finally {
       if (foglio) foglio.remove();
+      if (cornice) cornice.chiudi();
       btn.disabled = false; btn.textContent = "PDF";
     }
   }
@@ -3538,7 +3575,7 @@
     async function creaPdfSezione() {
       if (!sezAttiva) return;
       btnPdfSez.disabled = true; btnPdfSez.textContent = "…";
-      let foglio = null;
+      let foglio = null, cornice = null;
       try {
         await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
         await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -3830,14 +3867,16 @@
         if (!soloImmagine) copia.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
         copia.style.margin = "0"; copia.style.boxShadow = "none";
         cont.appendChild(copia);
-        document.body.appendChild(foglio);
+        // il foglio si compone nella cornice di stampa (uguale su PC e telefono)
+        cornice = await apriCornice();
+        cornice.doc.body.appendChild(foglio);
         await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
 
         // foto ritagliate a schermo con object-fit (es. Decessi): si prepara il ritaglio giusto,
         // perché la "fotografia" della pagina altrimenti le deformerebbe
         cont.style.width = AW + "px";
         cont.querySelectorAll("img").forEach(im => {
-          const fit = getComputedStyle(im).objectFit;
+          const fit = cornice.win.getComputedStyle(im).objectFit;
           if ((fit !== "cover" && fit !== "contain") || !im.naturalWidth || !im.clientWidth) return;
           const bw = im.clientWidth, bh = im.clientHeight, k = 3;
           const c = document.createElement("canvas"); c.width = bw * k; c.height = bh * k;
@@ -3892,20 +3931,14 @@
         cont.style.transform = scala !== 1 ? "scale(" + scala + ")" : "";
         }
 
-        const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        const tela = await html2canvas(foglio, {
-          scale: ios ? 2 : 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false,
-          width: W, height: H, windowWidth: W, windowHeight: H, x: 0, y: 0, scrollX: 0, scrollY: 0,
-          ignoreElements: (el) => document.body.contains(el) && el !== document.body && !el.contains(foglio) && !foglio.contains(el),
-          onclone: (doc) => { const f = doc.getElementById("foglio-sez"); if (f) { f.style.left = "0px"; f.style.top = "0px"; f.style.position = "absolute"; } }
-        });
+        const tela = await fotografaFoglio(cornice, foglio, W, H);
         if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
         const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
         const immagine = tela.toDataURL("image/jpeg", 0.92);
         doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
         const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
         for (const id of ["fs-logo", "fs-qr"]) {
-          const r = document.getElementById(id).getBoundingClientRect();
+          const r = cornice.doc.getElementById(id).getBoundingClientRect();
           doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
           zone.push({ x: (r.left - base.left) / W, y: (r.top - base.top) / H, w: r.width / W, h: r.height / H });
         }
@@ -3919,6 +3952,7 @@
       else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
       } finally {
         if (foglio) foglio.remove();
+        if (cornice) cornice.chiudi();
         btnPdfSez.disabled = false; btnPdfSez.textContent = "PDF";
       }
     }
