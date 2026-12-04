@@ -924,6 +924,10 @@
       min-width: 0;
     }
     .vs-nav { display: flex; align-items: center; gap: 6px; }
+    /* frecce subito a sinistra e a destra del titolo, tutto centrato */
+    .vs-centro { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .vs-centro .vs-titolo { flex: 0 1 auto; }
+    .vs-centro .vs-btn { flex: 0 0 auto; }
     .vs-corpo {
       flex: 1;
       overflow: auto;
@@ -1246,14 +1250,17 @@
 
 <div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
   <div class="vs-barra">
+    <!-- ordine: Home, freccia indietro, titolo, freccia avanti, PDF -->
     <div class="vs-sinistra">
       <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
-      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina">PDF</button>
     </div>
-    <span class="vs-titolo" id="vs-titolo"></span>
-    <div class="vs-nav">
+    <div class="vs-centro">
       <button type="button" class="vs-btn" id="vs-prec" aria-label="Sezione precedente" title="Sezione precedente">‹</button>
+      <span class="vs-titolo" id="vs-titolo"></span>
       <button type="button" class="vs-btn" id="vs-succ" aria-label="Sezione successiva" title="Sezione successiva">›</button>
+    </div>
+    <div class="vs-nav">
+      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina">PDF</button>
     </div>
   </div>
   <div class="vs-corpo" id="vs-corpo"></div>
@@ -3584,7 +3591,14 @@
         titoloEl.style.fontSize = "";
         const larghezza = () => { const r = document.createRange(); r.selectNodeContents(titoloEl); return r.getBoundingClientRect().width; };
         let px = parseFloat(getComputedStyle(titoloEl).fontSize) || 27;
-        while (titoloEl.clientWidth && larghezza() > titoloEl.clientWidth - 2 && px > 15) { px -= 1; titoloEl.style.fontSize = px + "px"; }
+        // spazio disponibile: la riga centrale meno le frecce ai lati del titolo
+        const disponibile = () => {
+          const c = titoloEl.parentElement; const gap = parseFloat(getComputedStyle(c).columnGap) || 0;
+          let w = c.clientWidth;
+          for (const s of c.children) if (s !== titoloEl) w -= s.offsetWidth + gap;
+          return w;
+        };
+        while (titoloEl.clientWidth && larghezza() > disponibile() - 2 && px > 15) { px -= 1; titoloEl.style.fontSize = px + "px"; }
       }, 0));
     }
     window.addEventListener("resize", () => { if (sezAttiva) adattaTitoloSezione(); });
