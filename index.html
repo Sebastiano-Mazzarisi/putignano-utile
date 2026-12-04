@@ -469,6 +469,7 @@
     .servizio-tel { flex: 0 0 auto; text-decoration: none; background: var(--primary-dark); color: #ffffff; font-weight: 900; font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; white-space: nowrap; }
     .servizio-allerta { align-items: stretch; }
     .servizio-allerta .servizio-nome { flex: 1 1 100%; }
+    .mt-allerta { margin-top: 12px; }
     .allerta-segno { flex: 1 1 100%; display: flex; gap: 8px; font-size: 0.85rem; font-weight: 900; line-height: 1.25; }
     .allerta-segno > div { flex: 1; background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; }
     .allerta-segno .pallino { display: block; font-size: 1.6rem; }
@@ -1087,6 +1088,10 @@
     <summary><span class="ico">🌤️</span><span class="sez-testo"><span class="sez-nome">Meteo</span></span></summary>
     <div class="sez-corpo">
     <div id="meteo-content">Caricamento meteo...</div>
+    <div class="servizio servizio-allerta mt-allerta" id="servizio-allerta">
+      <a class="servizio-nome" href="https://protezionecivile.regione.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
+      <div id="allerta-segno" class="allerta-segno">…</div>
+    </div>
   </div>
   </details>
 
@@ -1148,10 +1153,6 @@
       <div class="servizio">
         <a class="servizio-nome" href="https://www.fseonline.it/" target="_blank" rel="noopener">🚆 Treni e bus (FSE)<span>Orari e partenze · numero verde</span></a>
         <a class="servizio-tel" href="tel:800079090">800 07 9090</a>
-      </div>
-      <div class="servizio servizio-allerta" id="servizio-allerta">
-        <a class="servizio-nome" href="https://protezionecivile.regione.puglia.it/" target="_blank" rel="noopener">⚠️ Allerte meteo<span>Protezione Civile Puglia</span></a>
-        <div id="allerta-segno" class="allerta-segno">…</div>
       </div>
     </div>
   </div>
@@ -2194,9 +2195,6 @@
     const blocco = (a, quando) => a && ALLERTA[a.livello] ? `<div><span class="pallino">${ALLERTA[a.livello][0]}</span>${ALLERTA[a.livello][1]}<small>${quando}</small></div>`
       : `<div><span class="pallino">⚪</span>Bollettino non ancora pubblicato<small>${quando}</small></div>`;
     el.innerHTML = blocco(aO, "oggi") + blocco(aD, "domani");
-    const peggiore = [aO, aD].filter(Boolean).find(a => a.livello !== "verde");
-    if (peggiore) anteprima("servizi", `${ALLERTA[peggiore.livello][0]} ${ALLERTA[peggiore.livello][1]} ${peggiore === aO ? "oggi" : "domani"} · Comune, guasti, treni`);
-    else anteprima("servizi", "🟢 Nessuna allerta meteo · Comune, guasti acqua e luce, treni");
   }
 
   function aggiornaAnteprime() {
@@ -2271,6 +2269,13 @@
         <div class="p-nota">Guardia medica: Via Cappuccini 7 · <b>080 584 0815</b></div>`;
     }
 
+    // Allerta meteo (sta nel riquadro Meteo)
+    const al = ((dati.allerta || {}).giorni) || {};
+    const domAl = new Date(ora); domAl.setDate(ora.getDate() + 1);
+    const aO = al[oggiIso], aD = al[isoLocale(domAl)];
+    const allerta = (aO || aD) ? [aO && ALLERTA[aO.livello] && `${ALLERTA[aO.livello][0]} ${ALLERTA[aO.livello][1]} oggi`, aD && ALLERTA[aD.livello] && `${ALLERTA[aD.livello][0]} ${ALLERTA[aD.livello][1]} domani`].filter(Boolean).join(" · ") : "non disponibile";
+    const rigoAllerta = `<div class="p-nota"><b>Allerta meteo:</b> ${allerta}</div>`;
+
     // Meteo
     let meteo = "<p>Meteo non disponibile</p>";
     if (meteoDati) {
@@ -2320,12 +2325,8 @@
       <div class="p-colonne">${lJf.map(c => `<div><b>${c.ora}</b> ${esc(c.attivita)} <span class="p-piccolo">${esc(c.istruttore)}</span></div>`).join("") || "<div>Nessun corso</div>"}</div>
       <div class="p-nota">Via Leopardi 56 · <b>080 491 2223</b> · 366 400 6050</div>`;
 
-    // Allerta e servizi
-    const al = ((dati.allerta || {}).giorni) || {};
-    const aO = al[oggiIso], aD = al[isoLocale(dom)];
-    const allerta = (aO || aD) ? [aO && `${ALLERTA[aO.livello][0]} ${ALLERTA[aO.livello][1]} oggi`, aD && `${ALLERTA[aD.livello][0]} ${ALLERTA[aD.livello][1]} domani`].filter(Boolean).join(" · ") : "non disponibile";
-    const servizi = `<div class="p-grande">Allerta meteo: ${allerta}</div>
-      <table class="p-lista">
+    // Servizi
+    const servizi = `<table class="p-lista">
         <tr><td>Comune di Putignano</td><td><b>080 405 6111</b></td></tr>
         <tr><td>Guasti acqua (AQP)</td><td><b>800 735 735</b></td></tr>
         <tr><td>Guasti luce (e-distribuzione)</td><td><b>803 500</b></td></tr>
@@ -2380,7 +2381,7 @@
       </div></div>
       <div class="p-griglia">
         <div class="p-box"><h2>💊 Farmacia di turno</h2>${farm}</div>
-        <div class="p-box"><h2>🌤️ Meteo di oggi</h2>${meteo}</div>
+        <div class="p-box"><h2>🌤️ Meteo di oggi</h2>${meteo}${rigoAllerta}</div>
         <div class="p-box" style="background:#f3fbf5;border-color:#c6ebd0"><h2>🏋️ Palestra Joy Fit</h2>${palestra}</div>
         <div class="p-box"><h2>⛽ Carburanti meno cari</h2>${carb}</div>
         <div class="p-box"><h2>🔗 Servizi utili</h2>${servizi}</div>
@@ -2401,7 +2402,7 @@
       "Farmacie": "Turni, contatti e farmacie aperte",
       "Ambulanze": "Servizi privati a Putignano e dintorni",
       "Veterinari": "Ambulatori e contatti a Putignano",
-      "Meteo": "Previsioni e temperature",
+      "Meteo": "Previsioni, temperature e allerte",
       "Carnevale": "Propaggini, sfilate ed eventi",
       "Palestra": "Orari, corsi e attività",
       "Supermercati": "Orari feriali e festivi", "Super": "Supermercati: orari feriali e festivi",
@@ -3642,9 +3643,8 @@
           '#foglio-sez .fs-tab td .i { display:block; font-size:11px; color:#475569; }' +
           '#foglio-sez .fs-tab tbody tr:nth-child(even) td:not(.min) { background:#f8fafc; }' +
           '#foglio-sez .fs-tab-nota { font-size:11px; color:#475569; margin:-12px 0 16px; }' +
-          // Servizi: due colonne, l allerta meteo (oggi e domani) nell ultimo rigo
+          // Servizi: due colonne
           '#foglio-sez .fs-srv .link-list { display:grid !important; grid-template-columns:1fr 1fr !important; gap:14px !important; }' +
-          '#foglio-sez .fs-srv .servizio-allerta { grid-column:1 / -1; }' +
           // Decessi: i 10 decessi su due colonne (5 + 5)
           '#foglio-sez .fs-dec { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-rows:repeat(5, auto); grid-auto-flow:column; gap:10px 16px; }' +
           '#foglio-sez .fs-dec .dec-voce { margin:0 !important; border:1.5px solid #475569 !important; }' +
