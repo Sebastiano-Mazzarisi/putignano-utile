@@ -3610,10 +3610,51 @@
           '#foglio-sez .fs-srv .servizio-allerta { grid-column:1 / -1; }' +
           // Decessi: i 10 decessi su due colonne (5 + 5)
           '#foglio-sez .fs-dec { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-rows:repeat(5, auto); grid-auto-flow:column; gap:10px 16px; }' +
-          '#foglio-sez .fs-dec .dec-voce { margin:0 !important; }' +
+          '#foglio-sez .fs-dec .dec-voce { margin:0 !important; border:1.5px solid #475569 !important; }' +
           '#foglio-sez .fs-dec .dec-azioni { display:none !important; }' +
           '#foglio-sez .fs-dec-fonti { margin-top:10px; text-align:right; }' +
           '#foglio-sez .sm-riga { flex-wrap:wrap; row-gap:4px; }' +
+          // riquadri verde chiaro (come la farmacia di turno) usati in più fogli
+          '#foglio-sez .fs-verde { background:#e9f7ee !important; border:1px solid #0f172a !important; border-radius:14px !important; padding:12px !important; margin-top:12px; }' +
+          // Emergenze: tutti i pulsanti dentro un riquadro rosso chiaro
+          '#foglio-sez .fs-em { border:0 !important; padding:0 !important; background:none !important; }' +
+          '#foglio-sez .fs-em .btn-grid { background:#fde8e8 !important; border:2px solid #fca5a5 !important; border-radius:16px; padding:18px !important; }' +
+          // Ambulanze: voci compatte (indirizzo su un rigo, telefono come testo) per avere caratteri più grandi
+          '#foglio-sez .fs-amb .amb-voce { padding:7px 10px; margin-bottom:6px; }' +
+          '#foglio-sez .fs-amb .amb-gruppo { margin:8px 2px 5px; }' +
+          '#foglio-sez .fs-amb .amb-azioni { margin-top:3px; gap:4px 12px; }' +
+          '#foglio-sez .fs-amb .amb-azioni a { background:none !important; border:0 !important; padding:0 !important; color:#0f172a !important; font-size:16px; }' +
+          '#foglio-sez .fs-amb .amb-azioni a.mappa { display:none !important; }' +
+          '#foglio-sez .fs-amb .amb-nota { padding:8px 10px; }' +
+          '#foglio-sez .fs-amb .amb-nota a { background:none !important; border:0 !important; padding:0 !important; }' +
+          // Veterinari: ogni veterinario su fondo verde leggero
+          '#foglio-sez .vet-voce { background:#e9f7ee !important; border:1px solid #0f172a !important; }' +
+          // Meteo: i tre righi in tre riquadri verdi
+          '#foglio-sez .fs-meteo .mt-box { background:#ffffff !important; padding:0 !important; }' +
+          '#foglio-sez .fs-meteo .fs-verde .mt-fasce, #foglio-sez .fs-meteo .fs-verde .mt-info, #foglio-sez .fs-meteo .fs-verde .meteo-days { margin:0 !important; }' +
+          // Carnevale: gennaio a sinistra, febbraio a destra, su verde chiaro
+          '#foglio-sez .fs-cv-col { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; margin-top:12px; }' +
+          '#foglio-sez .fs-cv-col .fs-verde { margin:0; }' +
+          '#foglio-sez .fs-cv-col h3 { margin:0 0 4px; font-size:19px; font-weight:900; color:#14532d; }' +
+          '#foglio-sez .fs-cv-col .cv-evento { margin-top:7px; padding:8px 10px; border:1px solid #cbd5e1; }' +
+          '#foglio-sez .fs-cv .cv-nota { background:#f8fafc; border:1px solid #e2e8f0; }' +
+          // Palestra: ogni attività nel suo riquadro, tutte dentro un riquadro verde
+          '#foglio-sez .fs-jf-sx { background:#e9f7ee; border:1px solid #0f172a; border-radius:14px; padding:12px; }' +
+          '#foglio-sez .fs-jf-sx .fs-jf-riga { background:#ffffff; border:1px solid #94a3b8; border-radius:10px; padding:7px 10px; margin-bottom:7px; }' +
+          '#foglio-sez .fs-jf-sx .fs-jf-riga:last-child { margin-bottom:0; }' +
+          // Supermercati: una tabella semplice con gli orari della settimana
+          '#foglio-sez .fs-sm .fs-tab { font-size:12.5px; table-layout:fixed; }' +
+          '#foglio-sez .fs-sm .fs-tab th, #foglio-sez .fs-sm .fs-tab td { padding:6px 3px; }' +
+          '#foglio-sez .fs-sm .fs-tab th:first-child { width:150px; }' +
+          '#foglio-sez .fs-sm .fs-tab td { text-align:center; white-space:normal; line-height:1.3; }' +
+          '#foglio-sez .fs-sm .fs-tab td.n { padding:6px 8px; }' +
+          '#foglio-sez .fs-sm .fs-tab td.n { text-align:left; white-space:normal; }' +
+          '#foglio-sez .fs-sm .fs-tab th.oggi { background:#15803d; }' +
+          '#foglio-sez .fs-sm .fs-tab td.oggi { background:#e9f8ee !important; font-weight:900; }' +
+          '#foglio-sez .fs-sm .fs-tab td.chiuso { color:#b91c1c; font-weight:800; }' +
+          '#foglio-sez .fs-sm-note { font-size:13px; line-height:1.45; margin:0 0 10px; padding:0 0 0 18px; }' +
+          '#foglio-sez .fs-sm-note li { margin-bottom:3px; }' +
+          '#foglio-sez .fs-sm-fonte { font-size:11px; color:#475569; }' +
           '#foglio-sez .sm-stato { white-space:normal !important; max-width:100%; }' +
           '#foglio-sez .fs-immagine { display:block; margin:0 auto; max-width:100%; max-height:100%; object-fit:contain; }' +
           '</style>' +
@@ -3660,7 +3701,62 @@
             (t2 || "");
           impaginato = true;
         } else if (sezAttiva.id === "sez-emergenze") {
-          copia.classList.add("fs-em"); impaginato = true;
+          copia.classList.add("fs-em", "fs-tieni"); impaginato = true;
+        } else if (sezAttiva.id === "sez-ambulanze") {
+          copia.classList.add("fs-amb");
+          // indirizzo su un solo rigo
+          copia.querySelectorAll(".amb-ind").forEach(el => { el.querySelectorAll("br").forEach(b => b.replaceWith(" · ")); });
+        } else if (sezAttiva.id === "sez-meteo" && copia.querySelector(".mt-fasce")) {
+          copia.classList.add("fs-meteo"); impaginato = true;
+          // i tre righi (fasce del giorno, vento/alba/tramonto, giorni successivi) in tre riquadri verdi
+          copia.querySelectorAll(".mt-fasce, .mt-info, .meteo-days").forEach(el => {
+            const r = document.createElement("div"); r.className = "fs-verde fs-tieni";
+            el.replaceWith(r); r.appendChild(el); el.style.marginTop = "0";
+          });
+        } else if (sezAttiva.id === "sez-carnevale" && copia.querySelector(".cv-evento")) {
+          // due colonne: gennaio (con l'eventuale apertura di dicembre) e febbraio
+          const box = copia.querySelector(".cv-box") || copia;
+          const nuovo = document.createElement("div"); nuovo.className = "fs-cv fs-tieni";
+          ["ft-etichetta", "ft-titolo", "cv-tema"].forEach(k => { const el = box.querySelector("." + k); if (el) nuovo.appendChild(el.cloneNode(true)); });
+          const col = document.createElement("div"); col.className = "fs-cv-col fs-tieni";
+          const sx = document.createElement("div"), dx = document.createElement("div");
+          sx.className = dx.className = "fs-verde fs-tieni";
+          const eventi = Array.from(box.querySelectorAll(".cv-evento"));
+          const mese = (ev) => ((ev.querySelector(".cv-mese") || {}).textContent || "").trim().toLowerCase();
+          const haDic = eventi.some(ev => mese(ev).startsWith("dic"));
+          sx.innerHTML = "<h3>" + (haDic ? "Dicembre e gennaio" : "Gennaio") + "</h3>";
+          dx.innerHTML = "<h3>Febbraio</h3>";
+          eventi.forEach(ev => (mese(ev).startsWith("feb") || mese(ev).startsWith("mar") ? dx : sx).appendChild(ev.cloneNode(true)));
+          col.appendChild(sx); col.appendChild(dx); nuovo.appendChild(col);
+          ["cv-nota", "ft-fonti"].forEach(k => { const el = box.querySelector("." + k); if (el) nuovo.appendChild(el.cloneNode(true)); });
+          copia = nuovo; impaginato = true;
+        } else if (sezAttiva.id === "sez-supermercati" && datiSupermercati && datiSupermercati.supermercati) {
+          // tabella semplice: un rigo per supermercato, una colonna per giorno (oggi evidenziato), note sotto
+          const oggi = new Date(), gOggi = oggi.getDay();
+          const ordine = [1, 2, 3, 4, 5, 6, 0];
+          const lunedi = new Date(oggi); lunedi.setDate(oggi.getDate() - ((gOggi + 6) % 7));
+          const giorni = ordine.map((g, k) => { const d = new Date(lunedi); d.setDate(lunedi.getDate() + k); return { g, d }; });
+          // fascia oraria compatta: 08:00-20:30 -> 8:00–20:30 (su due righe se serve)
+          const fascia = (t) => esc(String(t).replace(/\b0(\d):/g, "$1:").replace(/\s*-\s*/, "–"));
+          const testo = (f) => f === null || f === undefined ? "—" : f.length ? f.map(fascia).join("<br>") : "Chiuso";
+          const righe = datiSupermercati.supermercati.map(sm => '<tr><td class="n"><span class="b">' + esc(sm.nome) + '</span><span class="i">' +
+            esc([sm.tipo, sm.indirizzo].filter(Boolean).join(" · ")) + (sm.telefono ? '<br>☎ ' + esc(sm.telefono) : "") + '</span></td>' +
+            giorni.map(({ g, d }) => { const f = sm.orari ? fasceDel(sm, d) : null; return '<td class="' + (g === gOggi ? "oggi " : "") + (f && !f.length ? "chiuso" : "") + '">' + testo(f) + '</td>'; }).join("") + '</tr>').join("");
+          const intest = '<tr><th>Supermercato</th>' + giorni.map(({ g, d }) => '<th' + (g === gOggi ? ' class="oggi"' : '') + '>' + SM_GIORNI[g].slice(0, 3) + '<br>' + d.getDate() + '/' + (d.getMonth() + 1) + '</th>').join("") + '</tr>';
+          const note = [];
+          datiSupermercati.supermercati.forEach(sm => {
+            Object.entries(sm.eccezioni || {}).filter(([d]) => d >= isoLocale(oggi) && d <= isoLocale(new Date(oggi.getTime() + 14 * 86400000))).forEach(([d, f]) => {
+              const [y, m, gg] = d.split("-").map(Number);
+              note.push("<b>" + esc(sm.nome) + "</b> (" + esc(sm.indirizzo || "") + "): " + SM_GIORNI[new Date(y, m - 1, gg).getDay()].toLowerCase() + " " + gg + "/" + String(m).padStart(2, "0") + " " + (f && f.length ? esc(f.join(" e ")) : "chiuso"));
+            });
+            if (sm.nota) note.push("<b>" + esc(sm.nome) + "</b> (" + esc(sm.indirizzo || "") + "): " + esc(sm.nota));
+          });
+          copia = document.createElement("div"); copia.className = "fs-sm";
+          copia.innerHTML = '<table class="fs-tab"><thead>' + intest + '</thead><tbody>' + righe + '</tbody></table>' +
+            (note.length ? '<h3 style="margin:0 0 6px;font-size:16px;font-weight:900;color:#1e3a8a">Orari speciali e avvisi</h3><ul class="fs-sm-note">' + note.map(n => "<li>" + n + "</li>").join("") + "</ul>" : "") +
+            '<p class="fs-sm-note" style="padding:0">' + esc(datiSupermercati.nota || "") + '</p>' +
+            '<div class="fs-sm-fonte">Fonte: ' + esc(datiSupermercati.fonte || "") + ' · aggiornato al ' + esc(datiSupermercati.aggiornato || "—") + '</div>';
+          impaginato = true;
         } else if (sezAttiva.id === "sez-servizi") {
           copia.classList.add("fs-srv"); impaginato = true;
         } else if (sezAttiva.id === "sez-decessi" && corpoEl.querySelector("#decessi-content .dec-voce") && !corpoEl.querySelector('.filter-btn.active[data-scheda="agenzie"]')) {
@@ -3682,7 +3778,7 @@
           // impaginazione semplice: a sinistra le attività del giorno, a destra le altre informazioni
           copia = document.createElement("div"); copia.className = "fs-jf";
           const sx = document.createElement("div"), dx = document.createElement("div");
-          sx.className = "fs-jf-sx"; dx.className = "fs-jf-dx";
+          sx.className = "fs-jf-sx fs-tieni"; dx.className = "fs-jf-dx";
           const tit = box.querySelector(".ft-titolo");
           if (tit) { const h = document.createElement("h3"); h.textContent = "Attività di " + tit.textContent.trim(); sx.appendChild(h); }
           box.querySelectorAll(".jf-corso").forEach(c => {
@@ -3757,7 +3853,8 @@
         // riquadri "contenitori" molto alti (es. il riquadro del Carnevale con tutti gli eventi): perdono
         // sfondo e bordo, perché divisi su più colonne verrebbero disegnati a pezzi e fuori dai bordi
         cont.style.width = AW + "px";
-        Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > AH * 0.5) el.classList.add("fs-piatto"); });
+        // (non i riquadri disegnati apposta per il PDF, segnati con fs-tieni)
+        Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > AH * 0.5 && !el.closest(".fs-tieni")) el.classList.add("fs-piatto"); });
 
         // elementi piccoli (voci, schede, righe) non vanno spezzati tra due colonne
         Array.from(cont.querySelectorAll("*")).forEach(el => { if (el.offsetHeight > 0 && el.offsetHeight < 240) el.style.breakInside = "avoid"; });
