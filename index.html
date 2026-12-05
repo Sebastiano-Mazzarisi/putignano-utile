@@ -884,6 +884,8 @@
       flex-direction: column;
     }
     #vista-sezione.nascosto { display: none !important; }
+    /* Emergenze: fondo bianco dietro i tre riquadri */
+    #vista-sezione:has(.btn-grid.em-g1), #vista-sezione:has(.btn-grid.em-g1) .vs-corpo { background: #ffffff !important; }
     .vs-barra {
       display: flex;
       align-items: center;
@@ -1036,7 +1038,6 @@
     :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid.em-g3 { background: #effbf2 !important; border: 3px solid #86e0a0 !important; }
     :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid > .call-btn { background: #ffffff; color: #0f172a; border: 2px solid #334155; }
     :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid > .call-btn.em-unico { background: #fdf8c4 !important; }
-    :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid > .call-btn.em-largo { grid-column: 1 / -1; }
     #sez-emergenze .call-btn span.num, #vista-sezione .vs-corpo .btn-grid span.num { white-space: nowrap; font-size: clamp(0.82rem, 4.4vw, 1.28rem) !important; }
     .link-list { grid-template-columns: 1fr !important; }
 
@@ -1149,7 +1150,6 @@
       <a class="call-btn" href="tel:113">Polizia di Stato<span class="num">113</span></a>
       <a class="call-btn" href="tel:114">Emergenza Infanzia<span class="num">114</span></a>
       <a class="call-btn" href="tel:115">Vigili del Fuoco<span class="num">115</span></a>
-      <a class="call-btn" href="tel:803116">Soccorso Stradale<span class="num">803 116</span></a>
       <a class="call-btn" href="tel:117">Guardia di Finanza<span class="num">117</span></a>
       <a class="call-btn" href="tel:118">Emergenza Sanitaria<span class="num">118</span></a>
     </div>
@@ -1162,7 +1162,8 @@
     </div>
     <!-- 3) numeri locali di Putignano -->
     <div class="btn-grid em-g3">
-      <a class="call-btn em-largo" href="tel:0804911014">Polizia Locale<span class="num">080 491 1014</span></a>
+      <a class="call-btn" href="tel:0804911014">Polizia Locale<span class="num">080 491 1014</span></a>
+      <a class="call-btn" href="tel:803116">Soccorso Stradale<span class="num">803 116</span></a>
       <a class="call-btn" href="tel:336820044">La Vigilante<span class="num">336 820 044</span></a>
       <a class="call-btn" href="tel:0804964270">Istituto Vigilanza<span class="num">080 496 4270</span></a>
     </div>
@@ -3663,12 +3664,7 @@
   (function gestisciBadgeNew() {
     // ogni riquadro nuovo ha la sua scadenza
     const nuovi = [
-      ["#sez-veterinari", "2026-12-09T21:48:00+01:00"],
-      ["#sez-medici", "2026-12-12T20:30:00+01:00"],
-      ["#sez-pediatri", "2026-12-12T20:30:00+01:00"],
-      ["#sez-rosticcerie", "2026-12-09T21:48:00+01:00"],
-      ["#sez-decessi", "2026-12-10T10:00:00+01:00"],
-      ["#sez-parcheggio", "2026-12-12T10:00:00+01:00"]
+      // nessun riquadro nuovo al momento (formato: ["#sez-nome", "2026-12-31T10:00:00+01:00"])
     ].map(([sel, fino]) => ({ el: document.querySelector(sel + " > summary .ico"), scadenza: new Date(fino).getTime() })).filter(x => x.el);
     const aggiorna = () => {
       const ora = Date.now();
@@ -3897,7 +3893,6 @@
           '#foglio-sez .fs-em .btn-grid { display:grid !important; grid-template-columns:1fr 1fr !important; grid-auto-flow:row; gap:12px !important; }' +
           '#foglio-sez .fs-em .call-btn { margin:0 !important; padding:12px 10px !important; min-height:0 !important; background:#ffffff !important; color:#0f172a !important; border:2px solid #334155 !important; }' +
           '#foglio-sez .fs-em .call-btn.em-unico { background:#fdf8c4 !important; }' +
-          '#foglio-sez .fs-em .call-btn.em-largo { grid-column:1 / -1; }' +
           '#foglio-sez .fs-em .btn-grid + .btn-grid { margin-top:14px; }' +
           // Carburanti: tabella Benzina + Gasolio, sotto la tabella GPL + Metano
           '#foglio-sez .fs-tab { width:100%; border-collapse:collapse; margin:0 0 20px; font-size:14px; }' +
