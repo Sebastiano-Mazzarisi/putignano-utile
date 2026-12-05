@@ -41,3 +41,8 @@ Tempi.html
 
 # Materiale per la pagina Facebook: resta solo sul PC
 Facebook/
+
+# Cartelle e script di lavoro creati durante lo sviluppo (anteprime, render, generatori di documenti): restano solo sul PC
+_render*/
+build_*.py
+index - Copia.html
