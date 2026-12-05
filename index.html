@@ -630,8 +630,10 @@
 
     /* Contatti personali: tabella di modifica e riquadri trascinabili */
     .ct-nota { text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 10px 0 0; }
+    .ct-griglia + .ct-nota { margin-top: 2.4em; }   /* un rigo vuoto dopo i riquadri dei contatti */
     /* due riquadri per rigo (vince sulla regola generale "un numero di telefono per rigo") e il colore scelto */
     #contatti-content .ct-griglia { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px; align-items: stretch !important; }
+    #contatti-content .ct-voce::before { content: none !important; display: none !important; }
     #contatti-content .ct-voce { background: var(--ct-bg, #ffffff) !important; border: 2px solid var(--ct-bd, #3b82f6) !important; padding-left: 4px !important; padding-right: 4px !important; }
     .ct-voce { position: relative; min-width: 0; white-space: nowrap; color: #0f172a !important; border-width: 2px; border-style: solid;
       -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
@@ -2090,6 +2092,8 @@
     const box = document.getElementById("contatti-content");
     if (!box) return;
     const CHIAVE = "putignano-utile-contatti";
+    const TRASFERISCI_ATTIVO = false;   // pulsante "Trasferisci" congelato per ora: true per rimetterlo (il codice resta pronto)
+    const btnTrasf = () => TRASFERISCI_ATTIVO ? '<button type="button" data-ct="trasferisci">🔄 Trasferisci</button>' : "";
     const COLORI = [
       { k: "blu", e: "🔵", nome: "Blu", bg: "#dbeafe", bd: "#3b82f6" },
       { k: "rosso", e: "🔴", nome: "Rosso", bg: "#fde8e8", bd: "#ef4444" },
@@ -2118,7 +2122,7 @@
       }).join("") + '</div>' +
         '<div class="ct-nota" data-html2canvas-ignore="true">Tocca per chiamare · tieni premuto e trascina per spostare</div>' +
         '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button>' +
-        '<button type="button" data-ct="trasferisci">🔄 Trasferisci</button></div>';
+        btnTrasf() + '</div>';
     }
 
     // ---- tabella (inserimento e modifica) ----
@@ -2137,7 +2141,7 @@
         '<div class="ct-errore"></div>' +
         '<div class="ct-azioni"><button type="button" data-ct="aggiungi">➕ Aggiungi rigo</button><button type="button" class="ct-salva" data-ct="salva">💾 Salva</button>' +
         (contatti.length ? '<button type="button" data-ct="annulla">Annulla</button>' : '') +
-        '<button type="button" data-ct="trasferisci">🔄 Trasferisci</button></div>' +
+        btnTrasf() + '</div>' +
         '<div class="ct-nota">I contatti restano solo su questo dispositivo.</div>';
     }
     function leggiTabella() {
@@ -2151,7 +2155,7 @@
       if (!b) return;
       const azione = b.dataset.ct;
       if (azione === "modifica") mostraTabella();
-      else if (azione === "trasferisci") mostraTrasferisci();
+      else if (azione === "trasferisci" && TRASFERISCI_ATTIVO) mostraTrasferisci();
       else if (azione === "indietro") mostraRiquadri();
       else if (azione === "invia") inviaCodice(b);
       else if (azione === "ricevi") riceviCodice(b);
