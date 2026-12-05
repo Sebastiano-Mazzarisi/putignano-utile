@@ -466,7 +466,7 @@
     }
 
     .servizio { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; }
-    .servizio-nome { text-decoration: none; color: var(--text); font-size: 1rem; font-weight: 800; }
+    .servizio-nome { text-decoration: none; color: var(--text); font-size: 1rem; font-weight: 800; padding: 8px 12px; border-radius: 10px; }
     .servizio-nome span { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .servizio-tel { flex: 0 0 auto; text-decoration: none; background: var(--primary-dark); color: #ffffff; font-weight: 900; font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; white-space: nowrap; }
     .servizio-allerta { align-items: stretch; }
@@ -614,6 +614,11 @@
     .amb-nota a { flex: 0 0 auto; display: inline-flex; align-items: center; white-space: nowrap; }
     .amb-nota a { color: #0f766e; font-weight: 900; }
     .amb-gruppo { font-size: 0.78rem; font-weight: 900; letter-spacing: 1.2px; color: #0f766e; text-transform: uppercase; margin: 14px 2px 6px; }
+    /* elenco su due colonne (anche sul telefono) */
+    .amb-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+    .amb-lista .amb-voce { margin-bottom: 0; min-width: 0; padding: 9px 9px; }
+    .amb-lista .amb-azioni a { font-size: clamp(0.72rem, 3.4vw, 0.9rem); padding: 7px 8px; white-space: nowrap; }
+    .amb-lista .amb-azioni a.mappa { padding: 5px 8px; }
     .amb-voce { background: #ffffff; border: 1px solid #d3e6e3; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
     .amb-voce.principale { background: #f0f6fc; border-color: #c9dcf0; }
     .amb-zona { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; color: #64748b; text-transform: uppercase; }
@@ -626,7 +631,13 @@
     /* Medici e Pediatri */
     .med-nota { background: #fdecec; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
     .med-cerca { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 9px 12px; border: 2px solid #e5b4b4; border-radius: 12px; margin-bottom: 10px; }
-    .med-voce { background: #ffffff; border: 1px solid #f0d0d0; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
+    .med-voce { background: #ffffff; border: 1px solid #f0d0d0; border-radius: 12px; padding: 11px 10px 11px 12px; margin-bottom: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+    .med-voce[hidden] { display: none; }
+    .med-orari { border-collapse: collapse; font-size: 0.8rem; font-weight: 600; background: #fdf2f2; border-radius: 10px; }
+    .med-orari th { text-align: left; padding: 3px 6px 3px 8px; font-weight: 800; color: #991b1b; vertical-align: top; }
+    .med-orari td { padding: 3px 8px 3px 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .med-orari tr.oggi { background: #fecaca; }
+    .med-orari tr.oggi th, .med-orari tr.oggi td { font-weight: 900; color: #7f1d1d; }
     .med-nome { font-size: 1.05rem; font-weight: 900; line-height: 1.2; }
     .med-ind { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.35; }
     .med-oggi { margin-top: 7px; font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -638,7 +649,8 @@
     .med-settimana table { border-collapse: collapse; margin-top: 4px; }
     .med-settimana td { padding: 2px 12px 2px 0; }
     .med-settimana tr.oggi td { font-weight: 900; }
-    .med-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .med-azioni { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 9px; }
+    .med-azioni a, .med-nota a { white-space: nowrap; }
     .med-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #b91c1c; color: #ffffff; }
     .med-azioni a.mappa { background: #ffffff; color: #b91c1c; border: 2px solid #b91c1c; padding: 6px 10px; }
 
@@ -1032,7 +1044,7 @@
     /* ogni pulsante su due righi: nome e numero, senza andare a capo */
     #sez-emergenze .call-btn, #vista-sezione .vs-corpo .btn-grid > .call-btn { white-space: nowrap; font-size: clamp(0.66rem, 3.3vw, 0.92rem) !important; }
     /* Emergenze in tre riquadri (come nel disegno): rosa i numeri nazionali, azzurro la pubblica utilità, verde i numeri locali */
-    :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid + .btn-grid { margin-top: 14px; }
+    :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid + .btn-grid { margin-top: 28px; }
     :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid.em-g1 { background: #fdf2fb !important; border: 3px solid #e9a6e6 !important; }
     :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid.em-g2 { background: #eff9fe !important; border: 3px solid #5ec8ee !important; }
     :is(#sez-emergenze, #vista-sezione .vs-corpo) .btn-grid.em-g3 { background: #effbf2 !important; border: 3px solid #86e0a0 !important; }
@@ -1152,6 +1164,7 @@
       <a class="call-btn" href="tel:115">Vigili del Fuoco<span class="num">115</span></a>
       <a class="call-btn" href="tel:117">Guardia di Finanza<span class="num">117</span></a>
       <a class="call-btn" href="tel:118">Emergenza Sanitaria<span class="num">118</span></a>
+      <a class="call-btn" href="tel:0805840111">Ospedale Putignano<span class="num">080 584 0111</span></a>
     </div>
     <!-- 2) numeri di pubblica utilità -->
     <div class="btn-grid em-g2">
@@ -1308,7 +1321,7 @@
         <a class="servizio-tel" href="tel:800735735">800 735 735</a>
       </div>
       <div class="servizio">
-        <a class="servizio-nome" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">⚡ Guasti luce (e-distribuzione)<span>Pronto intervento, 24 ore su 24</span></a>
+        <a class="servizio-nome" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">⚡ Guasti luce (e‑distribuzione)<span>Pronto intervento, 24 ore su 24</span></a>
         <a class="servizio-tel" href="tel:803500">803 500</a>
       </div>
       <div class="servizio">
@@ -2007,8 +2020,8 @@
       };
       const princ = lista.filter(a => a.principale), altre = lista.filter(a => !a.principale);
       box.innerHTML = `<div class="amb-nota"><span>ℹ️ ${e(am.nota || "")}</span><a href="tel:118">Chiama 118</a></div>` +
-        (princ.length ? `<div class="amb-gruppo">Comuni principali</div>` + princ.map(voce).join("") : "") +
-        (altre.length ? `<div class="amb-gruppo">Altri comuni e servizi H24</div>` + altre.map(voce).join("") : "") +
+        (princ.length ? `<div class="amb-gruppo">Comuni principali</div><div class="amb-lista">` + princ.map(voce).join("") + `</div>` : "") +
+        (altre.length ? `<div class="amb-gruppo">Altri comuni e servizi H24</div><div class="amb-lista">` + altre.map(voce).join("") + `</div>` : "") +
         `<div class="ft-fonti">Fonte: ${e(am.fonte || "")} · aggiornato al ${e(am.aggiornato || "—")}</div>`;
     } catch (err) {
       anteprima("ambulanze", "Elenco non disponibile");
@@ -2046,16 +2059,18 @@
       const st = statoMedico(m);
       const query = [m.indirizzo, "70017 Putignano (BA)"].filter(Boolean).join(", ");
       const righe = ["lun", "mar", "mer", "gio", "ven", "sab"].filter(g => g !== "sab" || (m.orari || {}).sab).map(g =>
-        `<tr class="${g === gOggi ? "oggi" : ""}"><td>${MED_NOMI[g]}</td><td>${((m.orari || {})[g] || []).map(medFascia).join(" e ") || "Chiuso"}</td></tr>`).join("");
+        `<tr class="${g === gOggi ? "oggi" : ""}"><th>${MED_NOMI[g].slice(0, 3)}</th><td>${((m.orari || {})[g] || []).map(f => e(medFascia(f).replace(/\b0(\d):/g, "$1:"))).join("<br>") || "—"}</td></tr>`).join("");
       return `<div class="med-voce" data-cerca="${e((m.nome + " " + m.indirizzo).toLowerCase())}">
-          <div class="med-nome">${e(m.nome)}</div>
-          <div class="med-ind">${e(m.indirizzo)}</div>
-          <div class="med-oggi"><span class="med-stato ${st.cls}">${e(st.testo)}</span>${st.fasce.length ? "<span>Oggi: " + e(st.fasce.map(medFascia).join(" e ")) + "</span>" : ""}</div>
-          <details class="med-settimana"><summary>Orari della settimana</summary><table>${righe}</table></details>
-          <div class="med-azioni">
-            <a href="tel:${tel}">${e(numero)}</a>
-            <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
+          <div class="med-sx">
+            <div class="med-nome">${e(m.nome)}</div>
+            <div class="med-ind">${e(m.indirizzo)}</div>
+            <div class="med-oggi"><span class="med-stato ${st.cls}">${e(st.testo)}</span></div>
+            <div class="med-azioni">
+              <a href="tel:${tel}">${e(numero)}</a>
+              <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
+            </div>
           </div>
+          <table class="med-orari">${righe}</table>
         </div>`;
     };
     const cerca = lista.length > 6 ? `<input type="search" class="med-cerca" placeholder="🔍 Cerca per nome..." aria-label="Cerca per nome">` : "";
@@ -2073,7 +2088,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       datiMedici = await res.json();
     } catch (err) { datiMedici = null; }
-    const guardia = ` Di notte, nei prefestivi e festivi: <a href="tel:0805840815">Guardia medica 080 584 0815</a>.`;
+    const guardia = ` Di notte, nei prefestivi e festivi: <a href="tel:0805840815">Guardia medica 080 5840815</a>`;
     disegnaMedici("medici", "medici-content", "🩺 Medici di base di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima." + guardia);
     disegnaMedici("pediatri", "pediatri-content", "🧸 Pediatri di libera scelta di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima." + guardia);
   }
@@ -2353,7 +2368,7 @@
   // Chiuso: il prossimo evento. Aperto: tutti gli eventi, quelli passati in grigio.
   const cvEsc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const CV_MESI = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
-  const CV_GIORNI = ["dom","lun","mar","mer","gio","ven","sab"];
+  const CV_GIORNI = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
   async function caricaCarnevale() {
     const box = document.getElementById("carnevale-content");
     try {
@@ -2755,7 +2770,8 @@
     await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
     try { await cornice.doc.fonts.ready; } catch (e) {}
     return cornice.win.html2canvas(foglio, {
-      scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false,
+      scale: (window.__pdfRaccolta && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))) ? 1.6 : 2,
+      backgroundColor: "#ffffff", useCORS: true, logging: false,
       width: W, height: H, windowWidth: 1100, windowHeight: H, x: 0, y: 0, scrollX: 0, scrollY: 0
     });
   }
@@ -2780,7 +2796,9 @@
       const tela = await fotografaFoglio(cornice, foglio, 794, 1123);
       if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
       const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      doc.addImage(tela.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+      const immagineHome = tela.toDataURL("image/jpeg", 0.92);
+      tela.width = 0; tela.height = 0;   // libera subito la memoria (iPhone)
+      doc.addImage(immagineHome, "JPEG", 0, 0, 210, 297);
       // Logo e QR code: nel file PDF diventano collegamenti all'app; nella visualizzazione copiano l'indirizzo
       const base = foglio.getBoundingClientRect(), mm = 210 / 794;
       const zone = [];
@@ -2792,7 +2810,7 @@
       const d = new Date();
       const nome = `Putignano-Utile-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.pdf`;
       doc.setProperties({ title: nome.replace(".pdf", "") });
-      mostraPDF(tela.toDataURL("image/jpeg", 0.92), doc, nome, zone);
+      mostraPDF(immagineHome, doc, nome, zone);
     } catch (e) {
       if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
       else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
@@ -2843,7 +2861,7 @@
       if (navigator.share) condividiLink();
       else copiaIndirizzo();
     });
-    ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
+    ov.querySelectorAll("button.vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
   window.__puCreaPdfHome = creaPDF;
@@ -3113,7 +3131,9 @@
       </div>
       <div class="vp-pagina"><div class="vp-foglio">
         <img src="${immagine}" alt="Riepilogo Putignano Utile in PDF">
-        ${zone.map(z => `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
+        ${zone.map(z => z.url
+          ? `<a class="vp-zona" href="${z.url}" target="_blank" rel="noopener" title="Apri" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
+          : `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
       </div><div class="vp-suggerimento">Tocca logo o QR per copiare l'indirizzo</div></div>`;
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
@@ -3135,7 +3155,7 @@
       if (navigator.share) condividiLink();
       else copiaIndirizzo();
     });
-    ov.querySelectorAll(".vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
+    ov.querySelectorAll("button.vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
 
   // --- CONTATORE UTENTI "(n-g-tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
@@ -3527,6 +3547,7 @@
       return {
         passo(perc, fase) { const v = Math.max(0, Math.min(100, Math.round(perc))); q(".pc-pieno").style.width = v + "%"; q(".pc-perc").textContent = v + "%"; if (fase) q(".pc-fase").textContent = fase; },
         nota(t) { q(".pc-nota").textContent = t || ""; },
+        svuotaPulsanti() { q(".pc-azioni").innerHTML = ""; },
         pulsante(testo, fai, chiudi) {
           const b = document.createElement("button"); b.type = "button"; b.textContent = testo;
           if (chiudi) b.className = "pc-chiudi";
@@ -3538,7 +3559,13 @@
     async function creaPdfCompleto() {
       if (window.__pdfRaccolta || !window.__puVista || !window.__puCreaPdfHome) return;
       const fin = finestraAvanzamento();
-      const raccolta = window.__pdfRaccolta = { pagine: [], errori: [] };
+      const raccolta = window.__pdfRaccolta = { pagine: [], errori: [], annullato: false };
+      // "Esci": si ferma in modo pulito appena finisce il foglio in corso (nessun file creato)
+      fin.pulsante("Esci", () => {
+        raccolta.annullato = true;
+        fin.svuotaPulsanti(); fin.passo(0, "Interrompo…"); fin.nota("Attendi qualche secondo");
+      }, true);
+      const controlla = () => { if (raccolta.annullato) throw new Error("__annullato"); };
       const pausa = (ms) => new Promise(r => setTimeout(r, ms));
       const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni");
       const totale = servizi.length + 2;   // prima videata + servizi + unione dei fogli
@@ -3546,8 +3573,10 @@
       try {
         fin.passo(0, "Prima videata (1 di " + (servizi.length + 1) + ")");
         await window.__puCreaPdfHome();
+        controlla();
         fin.passo(100 / totale);
         for (let i = 0; i < servizi.length; i++) {
+          controlla();
           const det = servizi[i];
           const nome = (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
           fin.passo((i + 1) * 100 / totale, nome + " (" + (i + 2) + " di " + (servizi.length + 1) + ")");
@@ -3556,9 +3585,12 @@
           const prima = raccolta.pagine.length, err = raccolta.errori.length;
           await window.__puVista.pdf();
           if (raccolta.pagine.length === prima) saltati.push(nome + (raccolta.errori.length > err ? " (" + raccolta.errori[raccolta.errori.length - 1] + ")" : ""));
+          controlla();
           fin.passo((i + 2) * 100 / totale);
         }
         window.__puVista.chiudi();
+        controlla();
+        fin.svuotaPulsanti();
         if (!raccolta.pagine.length) throw new Error("nessun foglio creato");
         fin.passo((totale - 1) * 100 / totale, "Unisco " + raccolta.pagine.length + " fogli…");
         await pausa(50);
@@ -3566,7 +3598,7 @@
         raccolta.pagine.forEach((pg, k) => {
           if (k) doc.addPage("a4", "portrait");
           doc.addImage(pg.immagine, "JPEG", 0, 0, 210, 297, undefined, "FAST");
-          (pg.zone || []).forEach(z => doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: URL_APP + "?provenienza=PDF" }));
+          (pg.zone || []).forEach(z => doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: z.url || URL_APP + "?provenienza=PDF" }));
         });
         const d = new Date();
         const nomeFile = "Putignano-Utile-Completo-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear() + ".pdf";
@@ -3599,6 +3631,8 @@
         setTimeout(() => URL.revokeObjectURL(fileUrl), 30 * 60000);
       } catch (e) {
         try { window.__puVista.chiudi(); } catch (x) {}
+        if (raccolta.annullato) { raccolta.pagine.length = 0; fin.chiudi(); return; }
+        fin.svuotaPulsanti();
         fin.passo(0, "PDF completo non riuscito");
         fin.nota((e && e.message) || String(e));
         fin.pulsante("Chiudi", () => fin.chiudi(), true);
@@ -3735,6 +3769,20 @@
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       await pagina.render({ canvasContext: ctx, viewport }).promise;
+      // collegamenti della prima pagina (i riquadri delle rosticcerie): nel PDF diventano link alla pagina giusta del menu
+      canvas.__link = [];
+      try {
+        for (const a of await pagina.getAnnotations()) {
+          if (a.subtype !== "Link" || !a.rect) continue;
+          let url = a.url || a.unsafeUrl || "";
+          if (!url && Array.isArray(a.dest) && a.dest[0]) {
+            try { url = "https://menurosticcerie.github.io/menu.pdf#page=" + ((await pdf.getPageIndex(a.dest[0])) + 1); } catch (e) {}
+          }
+          if (!url) continue;
+          const [x1, y1, x2, y2] = a.rect;
+          canvas.__link.push({ x: x1 / base.width, y: (base.height - y2) / base.height, w: (x2 - x1) / base.width, h: (y2 - y1) / base.height, url });
+        }
+      } catch (e) {}
       return canvas;
     }
 
@@ -3751,6 +3799,7 @@
       titoloEl.textContent = nome;
       adattaTitoloSezione();
       requestAnimationFrame(adattaNomiRiquadri);
+      liberaTele();
       corpoEl.innerHTML = "";
       const rosticcerie = det.id === "sez-rosticcerie";
       btnHome.textContent = rosticcerie ? "Esci" : "🏠";
@@ -3761,7 +3810,7 @@
         const pagine = document.createElement("div");
         pagine.className = "vs-pdf-pages";
         corpoEl.appendChild(pagine);
-        renderMenuRosticcerie(pagine, det);
+        if (!window.__pdfRaccolta) renderMenuRosticcerie(pagine, det);
       } else {
         const corpo = det.querySelector(".sez-corpo");
         if (!corpo) return;
@@ -3784,8 +3833,12 @@
       document.body.style.overflow = "hidden";
     }
 
+    // iPhone: le immagini disegnate (pagine del menu) occupano molta memoria e Safari la libera tardi;
+    // azzerarle subito evita che, aprendo molte schede di fila (PDF completo), la pagina si blocchi
+    function liberaTele() { corpoEl.querySelectorAll("canvas").forEach(c => { c.width = 0; c.height = 0; }); }
     function chiudiSezione() {
       if (ov.classList.contains("nascosto")) return;
+      liberaTele();
       if (spostatoCorpo && parentOriginale) {
         parentOriginale.appendChild(spostatoCorpo);
         spostatoCorpo = null;
@@ -3893,7 +3946,7 @@
           '#foglio-sez .fs-em .btn-grid { display:grid !important; grid-template-columns:1fr 1fr !important; grid-auto-flow:row; gap:12px !important; }' +
           '#foglio-sez .fs-em .call-btn { margin:0 !important; padding:12px 10px !important; min-height:0 !important; background:#ffffff !important; color:#0f172a !important; border:2px solid #334155 !important; }' +
           '#foglio-sez .fs-em .call-btn.em-unico { background:#fdf8c4 !important; }' +
-          '#foglio-sez .fs-em .btn-grid + .btn-grid { margin-top:14px; }' +
+          '#foglio-sez .fs-em .btn-grid + .btn-grid { margin-top:26px; }' +
           // Carburanti: tabella Benzina + Gasolio, sotto la tabella GPL + Metano
           '#foglio-sez .fs-tab { width:100%; border-collapse:collapse; margin:0 0 20px; font-size:14px; }' +
           '#foglio-sez .fs-tab th, #foglio-sez .fs-tab td { border:1px solid #94a3b8; padding:6px 8px; vertical-align:middle; }' +
@@ -3923,6 +3976,9 @@
           '#foglio-sez .fs-em .btn-grid.em-g3 { background:#effbf2 !important; border:3px solid #86e0a0 !important; }' +
           // Ambulanze: voci compatte (indirizzo su un rigo, telefono come testo) per avere caratteri più grandi
           '#foglio-sez .fs-amb .amb-voce { padding:7px 10px; margin-bottom:6px; }' +
+          '#foglio-sez .fs-amb .amb-lista { gap:6px 10px; }' +
+          '#foglio-sez .fs-amb .amb-gruppo { break-after:avoid; break-inside:avoid; }' +
+          '#foglio-sez .fs-amb .amb-lista .amb-voce { margin-bottom:0; }' +
           '#foglio-sez .fs-amb .amb-gruppo { margin:8px 2px 5px; }' +
           '#foglio-sez .fs-amb .amb-azioni { margin-top:3px; gap:4px 12px; }' +
           '#foglio-sez .fs-amb .amb-azioni a { background:none !important; border:0 !important; padding:0 !important; color:#0f172a !important; font-size:16px; }' +
@@ -3981,6 +4037,7 @@
         const sorgente = corpoEl.querySelector(".vs-card") || corpoEl;
         let copia = sorgente.cloneNode(true), soloImmagine = false;
         let impaginato = false;   // impaginazione già decisa qui: niente ricerca di 2/3 colonne
+        let linkMenu = [];        // Rosticcerie: riquadri cliccabili della prima pagina del menu
         const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
         if (sezAttiva.id === "sez-carburanti" && datiGlobali && datiGlobali.carburanti) {
           // una tabella con Benzina e Gasolio (self e servito) e sotto una tabella a tre colonne con GPL e Metano;
@@ -4126,7 +4183,29 @@
           copia = document.createElement("img");
           copia.className = "fs-immagine";
           copia.src = prima.toDataURL("image/jpeg", 0.92);
+          linkMenu = prima.__link || [];
+          if (prima.__link) { prima.width = 0; prima.height = 0; }   // libera subito la memoria (iPhone)
           soloImmagine = true;
+        }
+        // Parcheggio: al posto delle foto animate (che nel PDF non si vedono) un'immagine fissa:
+        // "Foto della strada" = la foto della strada che si sta guardando; "Vista dall'alto" = la mappa (non satellitare)
+        if (sezAttiva.id === "sez-parcheggio" && window.__puParcheggio) {
+          const pk = window.__puParcheggio(), quadro = copia.querySelector(".pk-foto-quadro"), sel = copia.querySelector(".pk-foto-sel");
+          if (pk && quadro) {
+            let src, cred, pin = "";
+            if (pk.vista === "strada") {
+              src = "https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&output=thumbnail&thumb=2&w=800&h=480&pitch=0&yaw=" + pk.yaw + "&ll=" + pk.lat + "," + pk.lon;
+              cred = "© Google";
+            } else {
+              const dLa = 0.0007, dLo = 0.0012;
+              const bbox = (pk.lon - dLo) + "," + (pk.lat - dLa) + "," + (pk.lon + dLo) + "," + (pk.lat + dLa);
+              src = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/export?bbox=" + bbox + "&bboxSR=4326&imageSR=3857&size=800,480&format=jpg&f=image";
+              cred = "Esri, HERE, OpenStreetMap"; pin = '<span class="pk-pin"></span>';
+            }
+            quadro.innerHTML = '<img class="pk-giro visibile" crossorigin="anonymous" alt="" src="' + src + '">' + pin + '<span class="pk-crediti">' + cred + '</span>';
+            quadro.style.height = "300px";
+            if (sel) { const t = document.createElement("div"); t.style.cssText = "font-weight:800;text-align:center;padding:6px 0;color:#1e3a8a"; t.textContent = pk.vista === "strada" ? "Foto della strada" : "Mappa del parcheggio"; sel.replaceWith(t); }
+          }
         }
         const tele = sorgente.querySelectorAll("canvas"), teleCopia = soloImmagine ? [] : copia.querySelectorAll("canvas");
         teleCopia.forEach((c, i) => {
@@ -4220,8 +4299,17 @@
         if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
         const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
         const immagine = tela.toDataURL("image/jpeg", 0.92);
+        tela.width = 0; tela.height = 0;   // libera subito la memoria (iPhone: limite stretto per le immagini)
         doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
         const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
+        if (linkMenu.length) {
+          const ri = copia.getBoundingClientRect();
+          linkMenu.forEach(l => {
+            const x = ri.left - base.left + l.x * ri.width, y = ri.top - base.top + l.y * ri.height, w = l.w * ri.width, h = l.h * ri.height;
+            doc.link(x * mm, y * mm, w * mm, h * mm, { url: l.url });
+            zone.push({ x: x / W, y: y / H, w: w / W, h: h / H, url: l.url });
+          });
+        }
         for (const id of ["fs-logo", "fs-qr", "fs-link"]) {
           const r = cornice.doc.getElementById(id).getBoundingClientRect();
           doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
@@ -4755,6 +4843,14 @@
     prossima.classList.add("visibile");
     aggiornaCrediti();
   }, CAMBIO_MS);
+  // per il PDF della scheda: posizione dell'auto, vista scelta e direzione della foto mostrata in quel momento
+  window.__puParcheggio = () => {
+    const rec = leggi();
+    if (!rec) return null;
+    const el = [...elQuadro.querySelectorAll(".pk-giro")];
+    const i = Math.max(0, el.findIndex((f) => f.classList.contains("visibile")));
+    return { lat: rec.latitude, lon: rec.longitude, vista: vistaFoto, yaw: vistaFoto === "strada" ? Math.round(i * 360 / FOTO_STRADA) : 0 };
+  };
   elFoto.querySelector(".pk-foto-sel").addEventListener("click", (e) => {
     const b = e.target.closest("[data-vista]");
     if (!b) return;
