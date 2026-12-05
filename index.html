@@ -4236,6 +4236,20 @@
       return await r.json();
     } finally { clearTimeout(t); }
   }
+  // Esri/ArcGIS World Geocoding: ha le vie nuove e i numeri civici che mancano su OpenStreetMap
+  // (es. Via Tenente Carlo Laterza). Per le sue condizioni d'uso il risultato NON si salva:
+  // resta solo in memoria e si richiede a ogni apertura dell'app.
+  async function daEsri(lat, lon) {
+    const j = await scarica("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&langCode=it&featureTypes=PointAddress,StreetAddress,StreetName&location="
+      + encodeURIComponent(lon) + "," + encodeURIComponent(lat));
+    const a = j.address;
+    if (!a || a.CountryCode && a.CountryCode !== "ITA") throw new Error("esri: nessun indirizzo");
+    const via = a.Address ? (a.AddNum ? a.Address.replace(new RegExp("\\s*" + a.AddNum + "$"), "") : a.Address) : "";
+    // civico solo se e' un punto-indirizzo vero e a pochi metri dall'auto: mai stimato
+    let civico = "";
+    if (a.AddNum && a.Addr_type === "PointAddress" && j.location && distanzaM(lat, lon, j.location.y, j.location.x) <= 12) civico = a.AddNum;
+    return { road: via, houseNumber: civico, city: a.City || "", provinceCode: "", place: "" };
+  }
   async function daNominatim(lat, lon) {
     const j = await scarica("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=it&lat="
       + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon));
@@ -4273,8 +4287,33 @@
     throw new Error("nessun indirizzo");
   }
 
+  // indirizzo Esri della sosta attuale, solo in memoria: { chiave, ind }
+  let indirizzoMemoria = null;
+  const esriTentato = {};
+  function indirizzoDi(rec) {
+    if (indirizzoMemoria && indirizzoMemoria.chiave === rec.capturedAt + rec.latitude) return indirizzoMemoria.ind;
+    // mentre Esri sta rispondendo non si mostra il nome (meno preciso) salvato da OpenStreetMap
+    if (esriTentato[rec.capturedAt + rec.latitude] === "corso" && navigator.onLine !== false) return null;
+    return rec.addressStatus === "pending" ? null : rec.address;
+  }
   async function cercaIndirizzo(rec) {
     if (!rec) return;
+    if (navigator.onLine === false) return;
+    const k = rec.capturedAt + rec.latitude;
+    if (!esriTentato[k]) {
+      esriTentato[k] = "corso";
+      try {
+        const e = await daEsri(rec.latitude, rec.longitude);
+        const att = leggi();
+        if (e.road && att && att.capturedAt + att.latitude === k) {
+          if (!e.provinceCode && att.address && att.address.provinceCode) e.provinceCode = att.address.provinceCode;
+          if (!e.provinceCode && e.city === "Putignano") e.provinceCode = "BA";
+          indirizzoMemoria = { chiave: k, ind: e };
+          mostra();
+        }
+      } catch (err) { /* si passa a OpenStreetMap */ }
+      esriTentato[k] = true;
+    }
     // una sosta gia' risolta ma senza nome della via si ricalcola una volta con i fornitori aggiornati
     if (rec.addressStatus === "resolved" && (rec.address && rec.address.road || rec.addressRetry >= 1)) return;
     if (navigator.onLine === false) { rec.addressStatus = "pending"; return; }
@@ -4347,6 +4386,7 @@
     if (problema) { stato(problema[0], problema[1], "", true); return; }
     ricercaInCorso = true;
     btnSosta.disabled = true;
+    btnSosta.textContent = "⏳ Ricerca della posizione…";
     const prec = leggi();
     sostaPrecedente = prec ? JSON.parse(JSON.stringify(prec)) : null;
     stato("Ricerca della posizione migliore:", "non chiudere questa schermata.");
@@ -4428,7 +4468,7 @@
   }
   function allApertura() {
     const rec = leggi();
-    if (rec && (rec.addressStatus === "pending" || (rec.address && !rec.address.road && !(rec.addressRetry >= 1)))) cercaIndirizzo(rec);
+    if (rec) cercaIndirizzo(rec);
     mostra();
     if (rec) { aggiornaDistanza(); avviaAggiornamenti(); }
   }
@@ -4476,8 +4516,10 @@
   // Messaggio sempre su due righi: il primo finisce con i due punti, il secondo completa.
   // extra = pulsanti o nota piccola sotto. Ogni rigo si rimpicciolisce invece di andare a capo.
   function stato(riga1, riga2, extra, errore) {
-    if (!riga1) { elStato.innerHTML = ""; elStato.classList.remove("errore"); return; }
-    elStato.innerHTML = '<div class="pk-r">' + esc(riga1) + "</div>" + (riga2 ? '<div class="pk-r">' + esc(riga2) + "</div>" : "") + (extra || "");
+    // sotto il pulsante si scrive solo quando serve davvero: errori e il pulsante Annulla
+    if (!errore) { riga1 = ""; riga2 = ""; }
+    if (!riga1 && !extra) { elStato.innerHTML = ""; elStato.classList.remove("errore"); return; }
+    elStato.innerHTML = (riga1 ? '<div class="pk-r">' + esc(riga1) + "</div>" : "") + (riga2 ? '<div class="pk-r">' + esc(riga2) + "</div>" : "") + (extra || "");
     elStato.classList.toggle("errore", !!errore);
     requestAnimationFrame(() => elStato.querySelectorAll(".pk-r").forEach((r) => {
       r.style.fontSize = "";
@@ -4496,8 +4538,8 @@
     return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) + " alle ore " + ora;
   }
   function righeIndirizzo(rec) {
-    const a = rec.address;
-    if (rec.addressStatus === "pending" || !a) {
+    const a = indirizzoDi(rec);
+    if (!a) {
       return [navigator.onLine === false ? "Indirizzo non ancora disponibile" : "Ricerca indirizzo…", ""];
     }
     const citta = a.city ? a.city + (a.provinceCode ? " (" + a.provinceCode + ")" : "") : "";
@@ -4508,7 +4550,7 @@
   }
   function mostra() {
     const rec = leggi();
-    btnSosta.textContent = rec ? "🔄 Aggiorna dati sosta" : "🅿️ Dati sosta";
+    btnSosta.textContent = ricercaInCorso ? "⏳ Ricerca della posizione…" : rec ? "🔄 Aggiorna dati sosta" : "🅿️ Dati sosta";
     elInfo.classList.toggle("nascosto", !rec);
     elDist.classList.toggle("nascosto", !rec);
     btnRitorno.classList.toggle("nascosto", !rec);
@@ -4531,7 +4573,8 @@
       + '<div class="pk-ind">' + esc(r1) + "</div>" + (r2 ? '<div class="pk-citta">' + esc(r2) + "</div>" : "")
       + coord + prec;
     elDist.textContent = testoDistanza(ultimaDistanza);
-    const via = rec.address && (rec.address.road || rec.address.place);
+    const ia = indirizzoDi(rec);
+    const via = ia && (ia.road || ia.place);
     elAnteprima.textContent = (via ? "Auto in " + via : "Auto parcheggiata") + (ultimaDistanza != null ? " · " + breveDistanza(ultimaDistanza) : "");
   }
 
