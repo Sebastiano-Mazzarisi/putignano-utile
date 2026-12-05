@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "05/12/2026 23:45",
-  "carburanti_aggiornati": "05/12/2026 23:45",
-  "notizie_aggiornate": "05/12/2026 23:45",
+  "ultimo_aggiornamento": "06/12/2026 00:02",
+  "carburanti_aggiornati": "06/12/2026 00:02",
+  "notizie_aggiornate": "06/12/2026 00:02",
   "carburanti": [
     {
       "id": "27534",
@@ -382,10 +382,10 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "05/12/2026 23:45",
+  "farmacie_aggiornate": "06/12/2026 00:02",
   "farmacie": {
     "turni": {
-      "2026-12-05": [
+      "2026-12-06": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
@@ -394,13 +394,20 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-06": [
+      "2026-12-07": [
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
           "telefono": "0804911656",
           "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-24:00"
+          "turno": "0:00-13:00 16:30-20:00"
+        },
+        {
+          "nome": "Palazzo",
+          "indirizzo": "Corso Umberto I, 78",
+          "telefono": "0804911697",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "8:30-24:00"
         }
       ]
     },
@@ -415,43 +422,43 @@
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Comunale di Putignano",
         "indirizzo": "Piazza Padre Pio",
         "telefono": "0804911513",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Serio",
         "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
         "telefono": "0804911660",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Rutigliano",
         "indirizzo": "Piazza Ludwig Van Beethoven, 74",
         "telefono": "0804058390",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
         "indirizzo": "Via Turi, Km. 19,229",
         "telefono": "0804059665",
-        "apertura": ""
+        "apertura": "8:30-13:00 e 16:30-20:00"
       }
     ],
     "turni_comune": [
@@ -1129,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "05/12/2026 23:45",
+  "joyfit_aggiornata": "06/12/2026 00:02",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

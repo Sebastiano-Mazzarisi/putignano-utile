@@ -672,6 +672,16 @@
     .ct-ricevi button { appearance: none; border: 0; background: var(--primary-dark); color: #fff; font: inherit; font-weight: 900; padding: 8px 14px; border-radius: 12px; cursor: pointer; }
     .ct-trasf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px; border: 2px solid var(--border); border-radius: 12px; margin-top: 10px; }
     .ct-msg { text-align: center; font-weight: 800; margin-top: 10px; }
+    .ct-qr { text-align: center; }
+    .ct-qr-img { width: min(78vw, 340px); margin: 10px auto 4px; background: #ffffff; border-radius: 12px; }
+    .ct-qr-img svg { width: 100%; height: auto; display: block; }
+    .ct-altri { margin-top: 16px; }
+    .ct-altri summary { cursor: pointer; font-weight: 900; color: var(--primary-dark); }
+    .ct-scanner { position: fixed; inset: 0; z-index: 100001; background: rgba(15, 23, 42, 0.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .ct-scan-box { width: 100%; max-width: 480px; text-align: center; }
+    .ct-scan-box video { width: 100%; border-radius: 16px; background: #000; display: block; }
+    .ct-scan-testo { color: #ffffff; font-weight: 800; margin: 12px 0; }
+    .ct-scan-chiudi { appearance: none; border: 0; background: #facc15; color: #0f172a; font: inherit; font-weight: 900; font-size: 1.05rem; padding: 11px 26px; border-radius: 999px; cursor: pointer; }
     .ct-msg:empty { display: none; }
 
     /* Medici e Pediatri */
@@ -2092,7 +2102,7 @@
     const box = document.getElementById("contatti-content");
     if (!box) return;
     const CHIAVE = "putignano-utile-contatti";
-    const TRASFERISCI_ATTIVO = false;   // pulsante "Trasferisci" congelato per ora: true per rimetterlo (il codice resta pronto)
+    const TRASFERISCI_ATTIVO = true;    // pulsante "Trasferisci" (QR code): false per nasconderlo
     const btnTrasf = () => TRASFERISCI_ATTIVO ? '<button type="button" data-ct="trasferisci">🔄 Trasferisci</button>' : "";
     const COLORI = [
       { k: "blu", e: "🔵", nome: "Blu", bg: "#dbeafe", bd: "#3b82f6" },
@@ -2157,8 +2167,8 @@
       if (azione === "modifica") mostraTabella();
       else if (azione === "trasferisci" && TRASFERISCI_ATTIVO) mostraTrasferisci();
       else if (azione === "indietro") mostraRiquadri();
-      else if (azione === "invia") inviaCodice(b);
-      else if (azione === "ricevi") riceviCodice(b);
+      else if (azione === "mostraqr") mostraQR(b);
+      else if (azione === "scansiona") scansiona();
       else if (azione === "file") box.querySelector(".ct-file").click();
       else if (azione === "incolla") { const t = box.querySelector(".ct-testo").value; aggiungi(leggiElenco(t), "dal testo incollato"); }
       else if (azione === "esporta") esporta();
@@ -2256,29 +2266,144 @@
     }, true);
     box.addEventListener("contextmenu", (e) => { if (e.target.closest(".ct-voce")) e.preventDefault(); });
 
-    // ---------------- TRASFERIMENTO tra dispositivi (PC <-> iPhone) ----------------
-    // 1) Codice: "Invia" cifra i contatti con un codice di 6 cifre e li mette per 15 minuti nel database
-    //    (ramo trasferimenti/<impronta del codice>); "Ricevi" con lo stesso codice li scarica, li decifra e li
-    //    cancella dal database. Senza il codice nel database c'è solo testo cifrato.
-    // 2) File o testo: vCard (.vcf, es. esportati dalla rubrica dell'iPhone o da Outlook), CSV o righe "nome numero".
-    //    "Esporta" crea un file .vcf con nome, numero e colore.
+    // ---------------- TRASFERIMENTO tra dispositivi con QR code (PC <-> iPhone, nei due sensi) ----------------
+    // Chi invia preme "Mostra il QR": i contatti (nome, numero, colore) vengono compressi e messi DENTRO il QR,
+    // come indirizzo del sito con i dati dopo "#contatti=" (la parte dopo # non arriva mai a nessun server).
+    // Chi riceve inquadra il QR con la fotocamera del telefono (si apre il sito e i contatti si aggiungono da soli)
+    // oppure, dentro l'app, con "Inquadra il QR". Molti contatti: più QR ("1 di 3"...), da inquadrare uno dopo l'altro.
+    // Niente doppioni: un numero già presente non viene aggiunto di nuovo.
+    const LIB_QR = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+    const LIB_JSQR = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+    const MAX_QR = 800;    // caratteri al massimo per QR: oltre, il QR diventa troppo fitto da inquadrare su uno schermo
     const MSG = (t, ok) => { const m = box.querySelector(".ct-msg"); if (m) { m.textContent = t; m.style.color = ok ? "var(--success)" : "var(--danger)"; } };
+    const b64url = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const daB64url = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0));
+    async function trasforma(u8, tipo) {   // compressione / decompressione (deflate) con il browser
+      const flusso = new Blob([u8]).stream().pipeThrough(tipo === "c" ? new CompressionStream("deflate-raw") : new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(flusso).arrayBuffer());
+    }
+    async function impacchetta(lista) {     // testo compatto: nome TAB numero TAB colore, un contatto per rigo
+      const testo = lista.map(x => [x.n, x.t, x.c].map(v => String(v || "").replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+      const u8 = new TextEncoder().encode(testo);
+      if (window.CompressionStream) { try { return "z" + b64url(await trasforma(u8, "c")); } catch (e) {} }
+      return "p" + b64url(u8);
+    }
+    async function spacchetta(dati) {
+      let u8 = daB64url(dati.slice(1));
+      if (dati[0] === "z") u8 = await trasforma(u8, "d");
+      return new TextDecoder().decode(u8).split("\n").filter(Boolean).map(r => { const [n, t, c] = r.split("\t"); return { n, t, c }; });
+    }
+    const indirizzoSito = () => location.origin + location.pathname;
+    // divide i contatti in gruppi che stanno ciascuno in un QR facile da inquadrare
+    async function preparaQR() {
+      const gruppi = []; let corrente = [];
+      for (const x of contatti) {
+        const prova = corrente.concat([x]);
+        if (corrente.length && (await impacchetta(prova)).length > MAX_QR) { gruppi.push(corrente); corrente = [x]; }
+        else corrente = prova;
+      }
+      if (corrente.length) gruppi.push(corrente);
+      const tot = gruppi.length;
+      return Promise.all(gruppi.map(async (g, i) => ({ url: indirizzoSito() + "#contatti=" + (i + 1) + "." + tot + "." + await impacchetta(g), n: g.length })));
+    }
+    async function mostraQR(btn) {
+      btn.disabled = true;
+      const out = box.querySelector(".ct-qr");
+      out.innerHTML = '<div class="ct-scade">Preparo il QR…</div>';
+      try {
+        await caricaScript(LIB_QR);
+        const pezzi = await preparaQR();
+        let k = 0;
+        const disegna = () => {
+          const qr = window.qrcode(0, "M"); qr.addData(pezzi[k].url); qr.make();
+          out.innerHTML = '<div class="ct-qr-img">' + qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true }) + '</div>' +
+            '<div class="ct-scade">' + (pezzi.length > 1 ? "<b>QR " + (k + 1) + " di " + pezzi.length + "</b> · " : "") + pezzi[k].n + (pezzi[k].n === 1 ? " contatto" : " contatti") +
+            ' · inquadralo con l\'altro dispositivo</div>' +
+            (pezzi.length > 1 ? '<div class="ct-azioni"><button type="button" class="ct-qr-prec"' + (k ? "" : " disabled") + '>‹ Precedente</button>' +
+              '<button type="button" class="ct-salva ct-qr-succ"' + (k < pezzi.length - 1 ? "" : " disabled") + '>Successivo ›</button></div>' : "");
+          const p = out.querySelector(".ct-qr-prec"), s = out.querySelector(".ct-qr-succ");
+          if (p) p.onclick = () => { k--; disegna(); };
+          if (s) s.onclick = () => { k++; disegna(); };
+        };
+        disegna();
+      } catch (e) {
+        out.innerHTML = '<div class="ct-scade" style="color:var(--danger)">QR non disponibile: controlla la connessione e riprova.</div>';
+      } finally { btn.disabled = false; }
+    }
+    // ricezione: indirizzo del QR (dalla fotocamera del telefono o dallo scanner dell'app)
+    const ricevuti = {};   // parti già ricevute in questa sessione: { "3": Set(1,2) }
+    async function riceviQR(testo) {
+      const m = String(testo || "").match(/#contatti=(\d+)\.(\d+)\.([zp][A-Za-z0-9_-]+)/);
+      if (!m) return null;
+      const parte = +m[1], tot = +m[2];
+      const lista = await spacchetta(m[3]);
+      (ricevuti[tot] = ricevuti[tot] || new Set()).add(parte);
+      const mancano = tot - ricevuti[tot].size;
+      aggiungi(lista, tot > 1 ? "con il QR " + parte + " di " + tot + (mancano > 0 ? " (inquadra anche " + (mancano === 1 ? "l'altro" : "gli altri " + mancano) + ")" : "") : "con il QR");
+      return { parte, tot, completo: mancano <= 0 };
+    }
+    // scanner dentro l'app (fotocamera posteriore)
+    async function scansiona() {
+      const ov = document.createElement("div");
+      ov.className = "ct-scanner";
+      ov.innerHTML = '<div class="ct-scan-box"><video playsinline muted></video><div class="ct-scan-testo">Inquadra il QR dei contatti</div>' +
+        '<button type="button" class="ct-scan-chiudi">Chiudi</button></div>';
+      document.body.appendChild(ov);
+      const video = ov.querySelector("video"), testo = ov.querySelector(".ct-scan-testo");
+      let flusso = null, attivo = true, ultimo = "";
+      const chiudi = () => { attivo = false; if (flusso) flusso.getTracks().forEach(t => t.stop()); ov.remove(); };
+      ov.querySelector(".ct-scan-chiudi").onclick = chiudi;
+      try {
+        flusso = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        video.srcObject = flusso; await video.play();
+        const nativo = ("BarcodeDetector" in window) ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
+        if (!nativo) await caricaScript(LIB_JSQR);
+        const tela = document.createElement("canvas"), ctx = tela.getContext("2d", { willReadFrequently: true });
+        const giro = async () => {
+          if (!attivo) return;
+          let letto = "";
+          try {
+            if (video.videoWidth) {
+              if (nativo) { const r = await nativo.detect(video); letto = r[0] ? r[0].rawValue : ""; }
+              else {
+                const k = Math.min(1, 720 / video.videoWidth);
+                tela.width = Math.round(video.videoWidth * k); tela.height = Math.round(video.videoHeight * k);
+                ctx.drawImage(video, 0, 0, tela.width, tela.height);
+                const r = window.jsQR(ctx.getImageData(0, 0, tela.width, tela.height).data, tela.width, tela.height, { inversionAttempts: "dontInvert" });
+                letto = r ? r.data : "";
+              }
+            }
+          } catch (e) {}
+          if (letto && letto !== ultimo) {
+            ultimo = letto;
+            const esito = await riceviQR(letto);
+            if (!esito) testo.textContent = "Questo QR non contiene contatti di Putignano Utile";
+            else if (esito.completo) { if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} chiudi(); return; }
+            else testo.textContent = "✅ QR " + esito.parte + " di " + esito.tot + " ricevuto: inquadra il prossimo";
+          }
+          setTimeout(giro, 200);
+        };
+        giro();
+      } catch (e) {
+        testo.textContent = "Fotocamera non disponibile: consenti l'uso della fotocamera, oppure inquadra il QR con l'app Fotocamera del telefono.";
+      }
+    }
     function mostraTrasferisci() {
       box.innerHTML =
         '<div class="ct-trasf">' +
-        '<h3>📤 Da questo dispositivo a un altro</h3>' +
-        '<p>Premi <b>Invia</b>: compare un codice di 6 cifre, valido 15 minuti. Sull\'altro dispositivo apri Contatti → Trasferisci → Ricevi e scrivilo.</p>' +
-        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="invia"' + (contatti.length ? "" : " disabled") + '>📤 Invia ' + contatti.length + ' contatti</button></div>' +
-        '<div class="ct-codice"></div>' +
-        '<h3>📥 Da un altro dispositivo a questo</h3>' +
-        '<div class="ct-ricevi"><input type="text" class="ct-cod" inputmode="numeric" maxlength="6" placeholder="Codice di 6 cifre" autocomplete="off">' +
-        '<button type="button" class="ct-salva" data-ct="ricevi">📥 Ricevi</button></div>' +
-        '<h3>📄 Da un file o da un elenco</h3>' +
+        '<h3>📤 Invia i tuoi contatti</h3>' +
+        '<p>Premi il pulsante: compare un QR code. Sull\'altro dispositivo inquadralo con la fotocamera e i contatti si aggiungono da soli (senza doppioni).</p>' +
+        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="mostraqr"' + (contatti.length ? "" : " disabled") + '>📤 Mostra il QR (' + contatti.length + ' contatti)</button></div>' +
+        '<div class="ct-qr"></div>' +
+        '<h3>📥 Ricevi contatti</h3>' +
+        '<p>Inquadra il QR mostrato dall\'altro dispositivo. Se hai Putignano Utile sulla schermata Home dell\'iPhone, usa questo pulsante (non l\'app Fotocamera).</p>' +
+        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="scansiona">📷 Inquadra il QR</button></div>' +
+        '<details class="ct-altri"><summary>Altri modi: file o elenco</summary>' +
         '<p>File di contatti (.vcf) o elenco (.csv, .txt). Sull\'iPhone: app Contatti → tieni premuto un elenco → Esporta. Su Outlook: seleziona i contatti → Inoltra come biglietto da visita.</p>' +
         '<input type="file" class="ct-file" accept=".vcf,.vcard,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/plain" multiple hidden>' +
         '<div class="ct-azioni"><button type="button" data-ct="file">📂 Scegli file</button><button type="button" data-ct="esporta"' + (contatti.length ? "" : " disabled") + '>💾 Esporta file .vcf</button></div>' +
         '<textarea class="ct-testo" rows="4" placeholder="Oppure incolla qui un elenco, un contatto per rigo:&#10;Mario Rossi 333 1234567"></textarea>' +
-        '<div class="ct-azioni"><button type="button" data-ct="incolla">➕ Aggiungi l\'elenco incollato</button></div>' +
+        '<div class="ct-azioni"><button type="button" data-ct="incolla">➕ Aggiungi l\'elenco incollato</button></div></details>' +
         '<div class="ct-msg"></div>' +
         '<div class="ct-azioni"><button type="button" data-ct="indietro">⬅️ Torna ai contatti</button></div></div>';
       box.querySelector(".ct-file").addEventListener("change", async (e) => {
@@ -2346,53 +2471,19 @@
       }
       MSG("File " + nome + " creato (" + contatti.length + " contatti).", true);
     }
-    // cifratura: chiave ricavata dal codice (PBKDF2) e AES-GCM; il percorso nel database è un'impronta del codice
-    const b64 = (u8) => btoa(String.fromCharCode(...u8)), daB64 = (t) => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-    async function impronta(codice) {
-      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pu-trasferimento|" + codice));
-      return Array.from(new Uint8Array(h)).slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join("");
-    }
-    async function chiave(codice) {
-      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(codice), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: new TextEncoder().encode("putignano-utile-contatti"), iterations: 150000, hash: "SHA-256" },
-        base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    }
-    async function inviaCodice(btn) {
-      btn.disabled = true;
-      const out = box.querySelector(".ct-codice");
-      try {
-        const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-        const codice = String(n).padStart(6, "0");
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const dati = new TextEncoder().encode(JSON.stringify(contatti));
-        const cif = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await chiave(codice), dati));
-        const scade = Date.now() + 15 * 60000;
-        await contatoreFb("trasferimenti/" + await impronta(codice), "PUT", { d: b64(iv) + "." + b64(cif), s: scade });
-        out.innerHTML = '<div class="ct-numero">' + codice.slice(0, 3) + " " + codice.slice(3) + '</div><div class="ct-scade">Scrivi questo codice sull\'altro dispositivo · valido fino alle ' +
-          new Date(scade).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + '</div>';
-      } catch (e) {
-        out.innerHTML = '<div class="ct-scade" style="color:var(--danger)">Invio non riuscito: controlla la connessione e riprova.</div>';
-      } finally { btn.disabled = false; }
-    }
-    async function riceviCodice(btn) {
-      const codice = (box.querySelector(".ct-cod").value || "").replace(/\D/g, "");
-      if (codice.length !== 6) { MSG("Il codice è di 6 cifre.", false); return; }
-      btn.disabled = true; MSG("Ricezione in corso…", true);
-      try {
-        const id = await impronta(codice);
-        const r = await contatoreFb("trasferimenti/" + id);
-        if (!r || !r.d || !(r.s > Date.now())) { MSG("Codice non valido o scaduto: fai premere di nuovo Invia sull'altro dispositivo.", false); return; }
-        const [iv, cif] = r.d.split(".").map(daB64);
-        const testo = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await chiave(codice), cif));
-        contatoreFb("trasferimenti/" + id, "DELETE").catch(() => {});   // una volta ricevuti non restano nel database
-        aggiungi(JSON.parse(testo) || [], "dall'altro dispositivo");
-      } catch (e) {
-        MSG("Ricezione non riuscita: controlla il codice e la connessione.", false);
-      } finally { btn.disabled = false; }
-    }
-
     window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: x.t, bg: c.bg, bd: c.bd }; });
     if (contatti.length) mostraRiquadri(); else mostraTabella();
+    function arrivoDaQR(attesa) {
+      if (!/^#contatti=/.test(location.hash)) return;
+      const arrivo = location.hash;
+      history.replaceState(null, "", location.pathname + location.search);   // i dati non restano nell'indirizzo
+      setTimeout(async () => {
+        try { if (window.__puVista) window.__puVista.apri(document.getElementById("sez-contatti")); } catch (e) {}
+        try { if (!(await riceviQR(arrivo))) mostraRiquadri(); } catch (e) {}
+      }, attesa);
+    }
+    arrivoDaQR(900);                                              // sito aperto dal QR
+    window.addEventListener("hashchange", () => arrivoDaQR(50));  // secondo QR aperto nella stessa scheda
   })();
 
   // --- Medici di base e Pediatri: elenco dal file medici.json (orari settimanali, stato di oggi) ---
