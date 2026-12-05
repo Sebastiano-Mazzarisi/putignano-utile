@@ -928,6 +928,8 @@
     .vs-centro { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .vs-centro .vs-titolo { flex: 0 1 auto; }
     .vs-centro .vs-btn { flex: 0 0 auto; }
+    /* frecce cerchiate accanto al titolo: sfondo giallo tenue */
+    #vs-prec, #vs-succ { background: #fef3c7; }
     .vs-corpo {
       flex: 1;
       overflow: auto;
@@ -1043,6 +1045,8 @@
       padding: 8px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
     .pk-stato { text-align: center; font-weight: 700; color: var(--primary-dark); min-height: 0; }
     .pk-stato:empty { display: none; }
+    .pk-stato .pk-r { white-space: nowrap; overflow: hidden; }
+    .pk-stato .pk-nota-err { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
     .pk-stato .pk-azioni, .pk-info .pk-azioni { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
     .pk-stato.errore { color: var(--danger); }
     .pk-box { background: #ffffff; border: 2px solid var(--border); border-radius: 14px; padding: 14px 16px; text-align: center; }
@@ -1052,8 +1056,7 @@
     .pk-info .pk-citta { color: var(--muted); font-weight: 600; }
     .pk-info .pk-prec { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
     .pk-info .pk-prec.avviso { color: #b45309; font-weight: 700; }
-    .pk-dist { font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); background: var(--primary-soft); border-color: #bfdbfe; }
-    .pk-dist.vicino { color: var(--success); background: var(--success-soft); border-color: #bbf7d0; }
+    .pk-dist { font-size: 1.9rem; font-weight: 900; color: #000000; background: var(--primary-soft); border-color: #bfdbfe; padding: 10px 16px; }
     .pk-nota { text-align: center; font-size: 0.85rem; color: var(--muted); }
     .pk-imp label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
     .pk-imp button { margin-top: 4px; }
@@ -4204,13 +4207,12 @@
     return 2 * R * Math.asin(Math.sqrt(a));
   }
   function testoDistanza(m) {
-    if (m == null) return "Distanza non disponibile";
-    if (m < VICINO_M) return "Sei vicino all'auto";
-    if (m < 1000) return "Distanza dall'auto: " + Math.round(m) + " m";
+    if (m == null) return "—";
+    if (m < 1000) return Math.round(m) + " m";
     const km = m / 1000;
     const n = km < 10 ? km.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                       : km.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    return "Distanza dall'auto: " + n + " km";
+    return n + " km";
   }
   function breveDistanza(m) {
     if (m == null) return "";
@@ -4264,19 +4266,19 @@
 
   // ---------------- LocationCapture ----------------
   function supportato() {
-    if (!("geolocation" in navigator)) return "Questo browser non permette di rilevare la posizione.";
-    if (window.isSecureContext === false) return "La posizione funziona solo aprendo l'app dall'indirizzo sicuro (https).";
-    return "";
+    if (!("geolocation" in navigator)) return ["Posizione non disponibile:", "questo browser non la consente."];
+    if (window.isSecureContext === false) return ["Posizione non disponibile:", "apri l'app dall'indirizzo https."];
+    return null;
   }
   function messaggioErrore(err) {
     if (err && err.code === 1) {
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      return "La posizione non è autorizzata. " + (ios
+      return ["Posizione non autorizzata:", "consentila e riprova.", ios
         ? "Su iPhone: Impostazioni → Privacy → Localizzazione → Safari (o Putignano Utile) → «Mentre usi l'app»."
-        : "Tocca il lucchetto accanto all'indirizzo (o le impostazioni del sito) e consenti la Posizione.");
+        : "Tocca il lucchetto accanto all'indirizzo (o le impostazioni del sito) e consenti la Posizione."];
     }
-    if (err && err.code === 3) return "Il GPS non ha risposto in tempo. Prova all'aperto, lontano da edifici alti.";
-    return "Non è stato possibile rilevare la posizione. Controlla che la localizzazione del telefono sia attiva.";
+    if (err && err.code === 3) return ["Il GPS non ha risposto in tempo:", "riprova all'aperto, lontano dagli edifici."];
+    return ["Posizione non rilevata:", "attiva la localizzazione del telefono."];
   }
 
   // Osserva le letture GPS per al massimo 15 s e chiama onMigliore() a ogni lettura piu' precisa.
@@ -4312,12 +4314,12 @@
   async function registraSosta(migliora) {
     if (ricercaInCorso) return;
     const problema = supportato();
-    if (problema) { stato(problema, true); return; }
+    if (problema) { stato(problema[0], problema[1], "", true); return; }
     ricercaInCorso = true;
     btnSosta.disabled = true;
     const prec = leggi();
     sostaPrecedente = prec ? JSON.parse(JSON.stringify(prec)) : null;
-    stato("Ricerca della posizione migliore…<br><small>Non chiudere questa schermata per alcuni secondi.</small>");
+    stato("Ricerca della posizione migliore:", "non chiudere questa schermata.");
     let salvata = null;
     const salvaLettura = (pos) => {
       const acc = pos.coords.accuracy;
@@ -4332,22 +4334,21 @@
       salva(r); salvata = r;
       ultimaDistanza = 0; // appena salvata: si e' accanto all'auto
       mostra();
-      stato("Ricerca della posizione migliore… (precisione attuale circa " + Math.round(acc) + " m)");
+      stato("Ricerca della posizione migliore:", "precisione attuale circa " + Math.round(acc) + " m.");
     };
     try {
       await raccogliPosizione(salvaLettura);
       if (!salvata && migliora) {
-        stato("Non ho trovato una posizione più precisa: resta quella già salvata." + azioni('<button type="button" class="pk-btn-piccolo" data-pk="migliora">Riprova</button>'));
+        stato("Nessuna posizione più precisa:", "resta quella già salvata.");
       } else if (!salvata) {
-        stato("La posizione trovata è troppo imprecisa: è rimasta la sosta precedente, più precisa." + azioni('<button type="button" class="pk-btn-piccolo" data-pk="riprova">Riprova</button>'), true);
+        stato("Posizione trovata troppo imprecisa:", "resta la sosta precedente.", "", true);
       } else {
         const acc = salvata.accuracyMeters;
-        let msg = "✅ Sosta registrata.";
-        if (acc > SOGLIA_BUONA) msg = "⚠️ Sosta registrata, ma la posizione è approssimativa (circa " + acc + " m).";
-        let pulsanti = "";
-        if (acc > SOGLIA_BUONA) pulsanti += '<button type="button" class="pk-btn-piccolo" data-pk="migliora">Migliora posizione</button>';
-        if (sostaPrecedente && !migliora) pulsanti += '<button type="button" class="pk-btn-piccolo" data-pk="annulla">Annulla</button>';
-        stato(msg + azioni(pulsanti));
+        // "Migliora posizione" compare solo nel riquadro dell'auto, mai qui (un solo pulsante, niente ambiguita')
+        const r2 = migliora ? "posizione resa più precisa (circa " + acc + " m)."
+          : acc > SOGLIA_BUONA ? "posizione approssimativa (circa " + acc + " m)." : "puoi allontanarti tranquillo.";
+        stato(migliora ? "Posizione migliorata:" : "Sosta registrata:", r2,
+          sostaPrecedente && !migliora ? azioni('<button type="button" class="pk-btn-piccolo" data-pk="annulla">Annulla</button>') : "");
         if (sostaPrecedente && !migliora) {
           clearTimeout(timerAnnulla);
           timerAnnulla = setTimeout(() => { sostaPrecedente = null; const b = elStato.querySelector('[data-pk="annulla"]'); if (b) b.remove(); }, ANNULLA_MS);
@@ -4355,8 +4356,8 @@
         cercaIndirizzo(salvata);
       }
     } catch (err) {
-      stato(messaggioErrore(err) + (sostaPrecedente ? "<br>La sosta precedente è stata conservata." : "")
-        + azioni('<button type="button" class="pk-btn-piccolo" data-pk="riprova">Riprova</button>'), true);
+      const m = messaggioErrore(err);
+      stato(m[0], m[1], notaErr(m[2]) + notaErr(sostaPrecedente ? "La sosta precedente è stata conservata." : ""), true);
     } finally {
       ricercaInCorso = false;
       btnSosta.disabled = false;
@@ -4432,7 +4433,7 @@
       // se Waze non si apre la pagina resta visibile: si offre il navigatore del telefono
       setTimeout(() => {
         if (document.visibilityState === "visible")
-          stato("Waze non si è aperto?" + azioni('<a class="pk-btn-piccolo" href="' + standard + '">Apri ' + (disp === "apple" ? "Mappe" : "Google Maps") + "</a>"));
+          stato("Waze non si è aperto:", "usa il navigatore del telefono.", azioni('<a class="pk-btn-piccolo" href="' + standard + '">Apri ' + (disp === "apple" ? "Mappe" : "Google Maps") + "</a>"));
       }, 2500);
       return;
     }
@@ -4442,7 +4443,19 @@
   // ---------------- ParkingView ----------------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function azioni(html) { return html ? '<div class="pk-azioni">' + html + "</div>" : ""; }
-  function stato(html, errore) { elStato.innerHTML = html || ""; elStato.classList.toggle("errore", !!errore); }
+  // Messaggio sempre su due righi: il primo finisce con i due punti, il secondo completa.
+  // extra = pulsanti o nota piccola sotto. Ogni rigo si rimpicciolisce invece di andare a capo.
+  function stato(riga1, riga2, extra, errore) {
+    if (!riga1) { elStato.innerHTML = ""; elStato.classList.remove("errore"); return; }
+    elStato.innerHTML = '<div class="pk-r">' + esc(riga1) + "</div>" + (riga2 ? '<div class="pk-r">' + esc(riga2) + "</div>" : "") + (extra || "");
+    elStato.classList.toggle("errore", !!errore);
+    requestAnimationFrame(() => elStato.querySelectorAll(".pk-r").forEach((r) => {
+      r.style.fontSize = "";
+      const base = parseFloat(getComputedStyle(r).fontSize); let px = base;
+      while (r.scrollWidth > r.clientWidth + 1 && px > base * 0.6) { px -= 0.5; r.style.fontSize = px + "px"; }
+    }));
+  }
+  function notaErr(s) { return s ? '<div class="pk-nota-err">' + esc(s) + "</div>" : ""; }
   function quando(iso) {
     const d = new Date(iso), oggi = new Date();
     const ieri = new Date(); ieri.setDate(oggi.getDate() - 1);
@@ -4472,15 +4485,15 @@
     elNota.classList.toggle("nascosto", !!rec);
     if (!rec) {
       elAnteprima.textContent = ""; // tessera uguale alle altre finche' non c'e' una sosta
-      if (!ricercaInCorso && !elStato.classList.contains("errore")) stato("");
+      if (!ricercaInCorso && !elStato.classList.contains("errore")) stato();
       return;
     }
     const [r1, r2] = righeIndirizzo(rec);
     const acc = rec.accuracyMeters;
     const prec = acc > SOGLIA_BUONA
-      ? '<div class="pk-prec avviso">⚠️ Posizione approssimativa: circa ' + acc + " metri</div>"
+      ? '<div class="pk-prec avviso">⚠️ Posizione approssimativa:<br>circa ' + acc + " metri</div>"
         + (ricercaInCorso ? "" : '<div class="pk-azioni"><button type="button" class="pk-btn-piccolo" data-pk="migliora">Migliora posizione</button></div>')
-      : '<div class="pk-prec">Precisione GPS: circa ' + acc + " metri</div>";
+      : '<div class="pk-prec">Precisione GPS:<br>circa ' + acc + " metri</div>";
     const coord = (rec.addressStatus !== "resolved" && rec.addressStatus !== "pending")
       ? '<div class="pk-prec">' + rec.latitude.toFixed(5) + ", " + rec.longitude.toFixed(5) + "</div>" : "";
     elInfo.innerHTML = '<div class="pk-titolo">🚗 Auto parcheggiata</div>'
@@ -4488,7 +4501,6 @@
       + '<div class="pk-ind">' + esc(r1) + "</div>" + (r2 ? '<div class="pk-citta">' + esc(r2) + "</div>" : "")
       + coord + prec;
     elDist.textContent = testoDistanza(ultimaDistanza);
-    elDist.classList.toggle("vicino", ultimaDistanza != null && ultimaDistanza < VICINO_M);
     const via = rec.address && (rec.address.road || rec.address.place);
     elAnteprima.textContent = (via ? "Auto in " + via : "Auto parcheggiata") + (ultimaDistanza != null ? " · " + breveDistanza(ultimaDistanza) : "");
   }
@@ -4506,7 +4518,7 @@
       clearTimeout(timerAnnulla);
       if (sostaPrecedente) salva(sostaPrecedente); else cancella();
       sostaPrecedente = null;
-      stato("Ripristinata la sosta precedente.");
+      stato("Sosta precedente ripristinata:", "la nuova è stata annullata.");
       allApertura();
     }
   };
@@ -4525,7 +4537,7 @@
     chkWaze.addEventListener("change", () => { try { localStorage.setItem(CHIAVE_WAZE, chkWaze.checked ? "1" : "0"); } catch (e) {} });
   }
   if (btnCanc) btnCanc.addEventListener("click", () => {
-    cancella(); ultimaDistanza = null; stato(""); mostra();
+    cancella(); ultimaDistanza = null; stato(); mostra();
     if (msgImp) { msgImp.textContent = "Dati del parcheggio cancellati."; setTimeout(() => { msgImp.textContent = ""; }, 4000); }
   });
 
