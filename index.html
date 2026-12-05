@@ -1065,8 +1065,10 @@
     .pk-foto-sel button.attivo { background: #ffffff; color: var(--primary-dark); border-bottom-color: var(--primary); }
     .pk-foto-quadro { position: relative; height: 240px; background: #e2e8f0; }
     .pk-foto-quadro iframe, .pk-foto-quadro img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
-    .pk-foto-quadro .pk-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 2rem; line-height: 1;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); pointer-events: none; }
+    .pk-foto-quadro .pk-pin { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 50%;
+      background: #dc2626; border: 3px solid #ffffff; box-shadow: 0 0 0 2px #dc2626, 0 2px 6px rgba(0,0,0,.6); pointer-events: none; }
+    .pk-foto-quadro iframe.pk-sv { opacity: 0; transition: opacity 0.6s ease; }
+    .pk-foto-quadro iframe.pk-sv.visibile { opacity: 1; }
     .pk-foto-quadro { overflow: hidden; }
     .pk-foto-quadro iframe.pk-sv { inset: auto; left: -80px; top: -90px; width: calc(100% + 160px); height: calc(100% + 190px); pointer-events: none; }
     .pk-foto-quadro .pk-crediti { position: absolute; right: 4px; bottom: 3px; font-size: 0.6rem; color: #ffffff; text-shadow: 0 1px 2px #000; }
@@ -1165,19 +1167,19 @@
     <summary><span class="ico" data-icona="🚗">🚗</span><span class="sez-testo"><span class="sez-nome">Parcheggio</span></span></summary>
     <div class="sez-corpo">
       <div id="parcheggio-content" class="pk">
-        <button type="button" class="pk-btn pk-btn-sosta" id="pk-sosta">🅿️ Dati sosta</button>
+        <button type="button" class="pk-btn pk-btn-sosta" id="pk-sosta">Dati sosta</button>
         <div class="pk-stato" id="pk-stato" aria-live="polite"></div>
         <div class="pk-box pk-info nascosto" id="pk-info"></div>
         <div class="pk-foto nascosto" id="pk-foto">
           <div class="pk-foto-sel">
-            <button type="button" class="attivo" data-vista="strada">📷 Foto della strada</button>
-            <button type="button" data-vista="alto">🛰️ Vista dall'alto</button>
+            <button type="button" class="attivo" data-vista="strada">Foto della strada</button>
+            <button type="button" data-vista="alto">Vista dall'alto</button>
           </div>
           <div class="pk-foto-quadro" id="pk-foto-quadro"></div>
         </div>
         <div class="pk-box pk-dist nascosto" id="pk-dist"></div>
-        <button type="button" class="pk-btn pk-btn-ritorno nascosto" id="pk-ritorno">🚶 Ritorno all'auto</button>
-        <div class="pk-nota" id="pk-nota">Tocca quando lasci l'auto. Il resto è automatico.<br>Putignano Utile usa la posizione solo per ricordare dove hai lasciato l'auto. La sosta resta su questo dispositivo.</div>
+        <button type="button" class="pk-btn pk-btn-ritorno nascosto" id="pk-ritorno">Ritorno all'auto</button>
+        <div class="pk-nota" id="pk-nota">Tocca quando lasci l'auto. Il resto è automatico.<br>Putignano Utile usa la posizione solo per ricordare dove hai lasciato l'auto. <strong>La sosta resta su questo dispositivo.</strong></div>
       </div>
     </div>
   </details>
@@ -4405,7 +4407,7 @@
     if (problema) { stato(problema[0], problema[1], "", true); return; }
     ricercaInCorso = true;
     btnSosta.disabled = true;
-    btnSosta.textContent = "⏳ Ricerca della posizione…";
+    btnSosta.textContent = "Ricerca della posizione…";
     const prec = leggi();
     sostaPrecedente = prec ? JSON.parse(JSON.stringify(prec)) : null;
     stato("Ricerca della posizione migliore:", "non chiudere questa schermata.");
@@ -4544,15 +4546,29 @@
     const la = rec.latitude, lo = rec.longitude;
     if (vistaFoto === "strada") {
       // l'immagine e' piu' grande del riquadro: i bordi con indirizzo, bussola e +/- restano fuori vista
-      elQuadro.innerHTML = '<iframe class="pk-sv" title="Foto della strada" loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?layer=c&cbll='
-        + la + "," + lo + '&cbp=11,0,0,0,0&output=svembed"></iframe><span class="pk-crediti">© Google</span>';
+      // 5 foto dello stesso punto guardando in 5 direzioni (0°, 72°, 144°, 216°, 288°): si alternano ogni 2 secondi
+      let html = "";
+      for (let i = 0; i < 5; i++) {
+        html += '<iframe class="pk-sv' + (i === 0 ? " visibile" : "") + '" title="Foto della strada ' + (i + 1) + '" tabindex="-1" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?layer=c&cbll='
+          + la + "," + lo + "&cbp=11," + (i * 72) + ',0,0,0&output=svembed"></iframe>';
+      }
+      elQuadro.innerHTML = html + '<span class="pk-crediti">© Google</span>';
     } else {
       const dLa = 0.0007, dLo = 0.0012; // circa 150 x 200 metri intorno all'auto
       elQuadro.innerHTML = '<img alt="Vista dall\'alto del parcheggio" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='
         + (lo - dLo) + "," + (la - dLa) + "," + (lo + dLo) + "," + (la + dLa) + '&bboxSR=4326&imageSR=3857&size=640,400&format=jpg&f=image">'
-        + '<span class="pk-pin">📍</span><span class="pk-crediti">Esri, Maxar, Earthstar</span>';
+        + '<span class="pk-pin"></span><span class="pk-crediti">Esri, Maxar, Earthstar</span>';
     }
   }
+  // giro delle foto: avanza solo mentre la videata e' visibile
+  setInterval(() => {
+    if (vistaFoto !== "strada" || document.visibilityState !== "visible" || !elQuadro.getClientRects().length) return;
+    const fr = elQuadro.querySelectorAll("iframe.pk-sv");
+    if (fr.length < 2) return;
+    let i = [...fr].findIndex((f) => f.classList.contains("visibile"));
+    fr[i < 0 ? 0 : i].classList.remove("visibile");
+    fr[(i + 1) % fr.length].classList.add("visibile");
+  }, 2000);
   elFoto.querySelector(".pk-foto-sel").addEventListener("click", (e) => {
     const b = e.target.closest("[data-vista]");
     if (!b) return;
@@ -4601,7 +4617,7 @@
   }
   function mostra() {
     const rec = leggi();
-    btnSosta.textContent = ricercaInCorso ? "⏳ Ricerca della posizione…" : rec ? "🔄 Aggiorna dati sosta" : "🅿️ Dati sosta";
+    btnSosta.textContent = ricercaInCorso ? "Ricerca della posizione…" : rec ? "Aggiorna dati sosta" : "Dati sosta";
     elInfo.classList.toggle("nascosto", !rec);
     elDist.classList.toggle("nascosto", !rec);
     elFoto.classList.toggle("nascosto", !rec);
