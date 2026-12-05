@@ -1030,9 +1030,8 @@
       }
     }
       /* --- PARCHEGGIO --- */
-    details.sez .sez-sotto:empty { display: none; }
-    details.sez .sez-sotto { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); line-height: 1.2; margin-top: 2px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    /* Parcheggio: cornice verde scuro spessa sulla tessera solo quando questo utente ha una sosta salvata */
+    details.sez#sez-parcheggio.pk-attivo { border-color: #14532d !important; box-shadow: inset 0 0 0 4px #14532d, 0 2px 8px rgba(20, 83, 45, 0.25) !important; }
     #sez-parcheggio > summary .sez-testo { max-width: 100%; text-align: center; }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
     .pk .nascosto { display: none !important; }
@@ -1159,7 +1158,7 @@
 
   <!-- PARCHEGGIO: ricorda dove hai lasciato l'auto (la posizione resta solo su questo dispositivo) -->
   <details class="card sez" id="sez-parcheggio" data-tempo="Parcheggio">
-    <summary><span class="ico" data-icona="🚗">🚗</span><span class="sez-testo"><span class="sez-nome">Parcheggio</span><span class="sez-sotto" id="pk-anteprima"></span></span></summary>
+    <summary><span class="ico" data-icona="🚗">🚗</span><span class="sez-testo"><span class="sez-nome">Parcheggio</span></span></summary>
     <div class="sez-corpo">
       <div id="parcheggio-content" class="pk">
         <button type="button" class="pk-btn pk-btn-sosta" id="pk-sosta">🅿️ Dati sosta</button>
@@ -4170,7 +4169,6 @@
   if (!sez) return;
   const btnSosta = $("pk-sosta"), btnRitorno = $("pk-ritorno");
   const elStato = $("pk-stato"), elInfo = $("pk-info"), elDist = $("pk-dist"), elNota = $("pk-nota");
-  const elAnteprima = $("pk-anteprima");
 
   let ricercaInCorso = false;
   let ultimaDistanza = null;       // metri, null se non nota
@@ -4606,7 +4604,7 @@
     btnRitorno.classList.toggle("nascosto", !rec);
     elNota.classList.toggle("nascosto", !!rec);
     if (!rec) {
-      elAnteprima.textContent = ""; // tessera uguale alle altre finche' non c'e' una sosta
+      sez.classList.remove("pk-attivo"); // nessuna sosta: tessera uguale alle altre
       if (!ricercaInCorso && !elStato.classList.contains("errore")) stato();
       return;
     }
@@ -4623,9 +4621,7 @@
       + '<div class="pk-ind">' + esc(r1) + "</div>" + (r2 ? '<div class="pk-citta">' + esc(r2) + "</div>" : "")
       + coord + prec;
     elDist.textContent = testoDistanza(ultimaDistanza);
-    const ia = indirizzoDi(rec);
-    const via = ia && (ia.road || ia.place);
-    elAnteprima.textContent = (via ? "Auto in " + via : "Auto parcheggiata") + (ultimaDistanza != null ? " · " + breveDistanza(ultimaDistanza) : "");
+    sez.classList.add("pk-attivo");
   }
 
   // ---------------- Collegamenti ----------------
@@ -4665,6 +4661,8 @@
   });
 
   mostra();
+  // la cornice sparisce da sola anche quando la sosta scade con l'app aperta
+  setInterval(() => { if (!leggi()) sez.classList.remove("pk-attivo"); }, 60000);
   // anteprima con la distanza anche nella prima videata, solo se il permesso e' gia' concesso
   if (leggi() && navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") aggiornaDistanza(); }).catch(() => {});
