@@ -1055,6 +1055,8 @@
     .pk-info .pk-citta { color: var(--muted); font-weight: 600; }
     .pk-info .pk-prec { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
     .pk-info .pk-prec.avviso { color: #b45309; font-weight: 700; }
+    .pk-info .pk-prec { white-space: nowrap; }
+    .pk-btn-piccolo.pk-btn-canc { border-color: var(--danger); color: var(--danger); }
     .pk-dist { font-size: 1.9rem; font-weight: 900; color: #000000; background: var(--primary-soft); border-color: #bfdbfe; padding: 10px 16px; }
     .pk-foto { border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: #ffffff; }
     .pk-foto-sel { display: flex; }
@@ -1065,6 +1067,8 @@
     .pk-foto-quadro iframe, .pk-foto-quadro img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
     .pk-foto-quadro .pk-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 2rem; line-height: 1;
       filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); pointer-events: none; }
+    .pk-foto-quadro { overflow: hidden; }
+    .pk-foto-quadro iframe.pk-sv { inset: auto; left: -80px; top: -90px; width: calc(100% + 160px); height: calc(100% + 190px); pointer-events: none; }
     .pk-foto-quadro .pk-crediti { position: absolute; right: 4px; bottom: 3px; font-size: 0.6rem; color: #ffffff; text-shadow: 0 1px 2px #000; }
     .pk-nota { text-align: center; font-size: 0.85rem; color: var(--muted); }
     .pk-imp label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
@@ -4539,8 +4543,9 @@
     fotoChiave = k;
     const la = rec.latitude, lo = rec.longitude;
     if (vistaFoto === "strada") {
-      elQuadro.innerHTML = '<iframe title="Foto della strada" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?layer=c&cbll='
-        + la + "," + lo + '&cbp=11,0,0,0,0&output=svembed"></iframe>';
+      // l'immagine e' piu' grande del riquadro: i bordi con indirizzo, bussola e +/- restano fuori vista
+      elQuadro.innerHTML = '<iframe class="pk-sv" title="Foto della strada" loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?layer=c&cbll='
+        + la + "," + lo + '&cbp=11,0,0,0,0&output=svembed"></iframe><span class="pk-crediti">© Google</span>';
     } else {
       const dLa = 0.0007, dLo = 0.0012; // circa 150 x 200 metri intorno all'auto
       elQuadro.innerHTML = '<img alt="Vista dall\'alto del parcheggio" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='
@@ -4610,13 +4615,13 @@
     }
     const [r1, r2] = righeIndirizzo(rec);
     const acc = rec.accuracyMeters;
-    const prec = acc > SOGLIA_BUONA
-      ? '<div class="pk-prec avviso">⚠️ Posizione approssimativa:<br>circa ' + acc + " metri</div>"
-        + (ricercaInCorso ? "" : '<div class="pk-azioni"><button type="button" class="pk-btn-piccolo" data-pk="migliora">Migliora posizione</button></div>')
-      : '<div class="pk-prec">Precisione GPS:<br>circa ' + acc + " metri</div>";
+    // approssimazione su un solo rigo (arancione se oltre 25 m), poi i pulsanti Migliora e Cancella affiancati
+    const prec = '<div class="pk-prec' + (acc > SOGLIA_BUONA ? " avviso" : "") + '">Approssimazione: ' + acc + " metri</div>"
+      + (ricercaInCorso ? "" : '<div class="pk-azioni"><button type="button" class="pk-btn-piccolo" data-pk="migliora">Migliora</button>'
+        + '<button type="button" class="pk-btn-piccolo pk-btn-canc" data-pk="cancella">Cancella</button></div>');
     const coord = (rec.addressStatus !== "resolved" && rec.addressStatus !== "pending")
       ? '<div class="pk-prec">' + rec.latitude.toFixed(5) + ", " + rec.longitude.toFixed(5) + "</div>" : "";
-    elInfo.innerHTML = '<div class="pk-titolo">🚗 Auto parcheggiata</div>'
+    elInfo.innerHTML = '<div class="pk-titolo">Auto parcheggiata</div>'
       + '<div class="pk-ora">' + esc(quando(rec.capturedAt)) + "</div>"
       + '<div class="pk-ind">' + esc(r1) + "</div>" + (r2 ? '<div class="pk-citta">' + esc(r2) + "</div>" : "")
       + coord + prec;
@@ -4631,6 +4636,16 @@
     const b = e.target.closest("[data-pk]");
     if (!b) return;
     const az = b.dataset.pk;
+    if (az === "cancella") {
+      // primo tocco: chiede conferma sul pulsante stesso; secondo tocco entro 4 secondi: cancella
+      if (b.dataset.conferma !== "1") {
+        b.dataset.conferma = "1"; b.textContent = "Confermi?";
+        setTimeout(() => { if (b.isConnected) { b.dataset.conferma = ""; b.textContent = "Cancella"; } }, 4000);
+        return;
+      }
+      cancella(); ultimaDistanza = null; indirizzoMemoria = null; stato(); mostra();
+      return;
+    }
     if (az === "riprova") registraSosta(false);
     else if (az === "migliora") registraSosta(true);
     else if (az === "annulla") {
