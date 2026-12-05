@@ -623,6 +623,25 @@
     .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
     .amb-azioni a.mappa { background: #ffffff; color: #0f766e; border: 2px solid #0f766e; padding: 6px 10px; }
 
+    /* Medici e Pediatri */
+    .med-nota { background: #fdecec; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .med-cerca { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 9px 12px; border: 2px solid #e5b4b4; border-radius: 12px; margin-bottom: 10px; }
+    .med-voce { background: #ffffff; border: 1px solid #f0d0d0; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
+    .med-nome { font-size: 1.05rem; font-weight: 900; line-height: 1.2; }
+    .med-ind { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .med-oggi { margin-top: 7px; font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .med-stato { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 0.78rem; font-weight: 900; color: #ffffff; background: #15803d; }
+    .med-stato.dopo { background: #b45309; }
+    .med-stato.chiuso { background: #9ca3af; }
+    .med-settimana { margin-top: 6px; font-size: 0.84rem; }
+    .med-settimana summary { cursor: pointer; font-weight: 800; color: #991b1b; }
+    .med-settimana table { border-collapse: collapse; margin-top: 4px; }
+    .med-settimana td { padding: 2px 12px 2px 0; }
+    .med-settimana tr.oggi td { font-weight: 900; }
+    .med-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .med-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #b91c1c; color: #ffffff; }
+    .med-azioni a.mappa { background: #ffffff; color: #b91c1c; border: 2px solid #b91c1c; padding: 6px 10px; }
+
     /* Veterinari */
     #sez-veterinari { background: #f8f5ff; border-color: #ddd1f5; }
     .vet-nota { background: #eee8fb; color: #4c3276; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
@@ -835,6 +854,8 @@
     #sez-emergenze,
     #sez-farmacia,
     #sez-ambulanze,
+    #sez-medici,
+    #sez-pediatri,
     #sez-veterinari { background: var(--danger-soft); border: 2px solid #fca5a5; }
     #sez-carnevale,
     #sez-supermercati,
@@ -962,7 +983,7 @@
       font-weight: 900;
       padding: 8px 12px;
     }
-    :is(p, li, .note, .ft-feriale, .dec-nota, .vet-nota, .amb-nota) a[href^="tel:"] { display: inline-block; margin: 4px 0; line-height: 1.25; }
+    :is(p, li, .note, .ft-feriale, .dec-nota, .vet-nota, .amb-nota, .med-nota) a[href^="tel:"] { display: inline-block; margin: 4px 0; line-height: 1.25; }
     a[href^="tel:"]::before {
       content: "\260e";
       color: #dc2626;
@@ -1144,6 +1165,22 @@
     <summary><span class="ico">🚑</span><span class="sez-testo"><span class="sez-nome" id="nome-ambulanze">Ambulanze</span></span></summary>
     <div class="sez-corpo">
       <div id="ambulanze-content">Caricamento...</div>
+    </div>
+  </details>
+
+  <!-- MEDICI DI BASE -->
+  <details class="card sez" id="sez-medici" data-tempo="Medici">
+    <summary><span class="ico" data-icona="🩺">🩺</span><span class="sez-testo"><span class="sez-nome">Medici</span></span></summary>
+    <div class="sez-corpo">
+      <div id="medici-content">Caricamento medici...</div>
+    </div>
+  </details>
+
+  <!-- PEDIATRI -->
+  <details class="card sez" id="sez-pediatri" data-tempo="Pediatri">
+    <summary><span class="ico" data-icona="🧸">🧸</span><span class="sez-testo"><span class="sez-nome">Pediatri</span></span></summary>
+    <div class="sez-corpo">
+      <div id="pediatri-content">Caricamento pediatri...</div>
     </div>
   </details>
 
@@ -1954,6 +1991,79 @@
     }
   }
 
+  // --- Medici di base e Pediatri: elenco dal file medici.json (orari settimanali, stato di oggi) ---
+  let datiMedici = null;
+  const MED_GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+  const MED_NOMI = { lun: "Lunedì", mar: "Martedì", mer: "Mercoledì", gio: "Giovedì", ven: "Venerdì", sab: "Sabato", dom: "Domenica" };
+  const medFascia = (f) => String(f).replace(/\s*-\s*/, "–");
+  const medMinuti = (hhmm) => { const [h, m] = String(hhmm).split(":").map(Number); return h * 60 + (m || 0); };
+  // stato di oggi: in studio ora / più tardi / terminato / chiuso
+  function statoMedico(m, ora = new Date()) {
+    const fasce = (m.orari || {})[MED_GIORNI[ora.getDay()]] || [];
+    if (!fasce.length) return { cls: "chiuso", testo: "Oggi chiuso", fasce };
+    const adesso = ora.getHours() * 60 + ora.getMinutes();
+    for (const f of fasce) {
+      const [a, b] = f.split("-").map(medMinuti);
+      if (adesso >= a && adesso < b) return { cls: "", testo: "In studio fino alle " + f.split("-")[1].trim(), fasce };
+      if (adesso < a) return { cls: "dopo", testo: "Oggi dalle " + f.split("-")[0].trim(), fasce };
+    }
+    return { cls: "chiuso", testo: "Per oggi terminato", fasce };
+  }
+  function disegnaMedici(chiave, boxId, nota) {
+    const box = document.getElementById(boxId);
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const lista = (datiMedici && datiMedici[chiave]) || [];
+    if (!lista.length) { box.innerHTML = "<p class='note'>Elenco non disponibile.</p>"; return; }
+    const gOggi = MED_GIORNI[new Date().getDay()];
+    const voce = (m) => {
+      const numero = String(m.telefono || "");
+      const tel = numero.replace(/[^0-9+]/g, "");
+      const st = statoMedico(m);
+      const query = [m.indirizzo, "70017 Putignano (BA)"].filter(Boolean).join(", ");
+      const righe = ["lun", "mar", "mer", "gio", "ven", "sab"].filter(g => g !== "sab" || (m.orari || {}).sab).map(g =>
+        `<tr class="${g === gOggi ? "oggi" : ""}"><td>${MED_NOMI[g]}</td><td>${((m.orari || {})[g] || []).map(medFascia).join(" e ") || "Chiuso"}</td></tr>`).join("");
+      return `<div class="med-voce" data-cerca="${e((m.nome + " " + m.indirizzo).toLowerCase())}">
+          <div class="med-nome">${e(m.nome)}</div>
+          <div class="med-ind">${e(m.indirizzo)}</div>
+          <div class="med-oggi"><span class="med-stato ${st.cls}">${e(st.testo)}</span>${st.fasce.length ? "<span>Oggi: " + e(st.fasce.map(medFascia).join(" e ")) + "</span>" : ""}</div>
+          <details class="med-settimana"><summary>Orari della settimana</summary><table>${righe}</table></details>
+          <div class="med-azioni">
+            <a href="tel:${tel}">${e(numero)}</a>
+            <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
+          </div>
+        </div>`;
+    };
+    const cerca = lista.length > 6 ? `<input type="search" class="med-cerca" placeholder="🔍 Cerca per nome..." aria-label="Cerca per nome">` : "";
+    box.innerHTML = `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista">` + lista.map(voce).join("") + `</div>` +
+      `<div class="ft-fonti">Fonte: <a href="${e(datiMedici.fonte_url || "#")}" target="_blank" rel="noopener">${e(datiMedici.fonte || "")}</a> · aggiornato al ${e(datiMedici.aggiornato || "—")}</div>`;
+    const campo = box.querySelector(".med-cerca");
+    if (campo) campo.addEventListener("input", () => {
+      const q = campo.value.trim().toLowerCase();
+      box.querySelectorAll(".med-voce").forEach(v => { v.hidden = !!q && !v.dataset.cerca.includes(q); });
+    });
+  }
+  async function caricaMedici() {
+    try {
+      const res = await fetch("medici.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      datiMedici = await res.json();
+    } catch (err) { datiMedici = null; }
+    const guardia = ` Di notte, nei prefestivi e festivi: <a href="tel:0805840815">Guardia medica 080 584 0815</a>.`;
+    disegnaMedici("medici", "medici-content", "🩺 Medici di base di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima." + guardia);
+    disegnaMedici("pediatri", "pediatri-content", "🧸 Pediatri di libera scelta di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima." + guardia);
+  }
+  // lo stato "in studio ora" si aggiorna da solo ogni minuto (senza ridisegnare l'elenco)
+  setInterval(() => {
+    if (!datiMedici || document.visibilityState === "hidden") return;
+    [["medici", "medici-content"], ["pediatri", "pediatri-content"]].forEach(([chiave, id]) => {
+      document.querySelectorAll("#" + id + " .med-voce").forEach((v, i) => {
+        const m = (datiMedici[chiave] || [])[i]; const el = v.querySelector(".med-stato");
+        if (!m || !el) return;
+        const st = statoMedico(m); el.textContent = st.testo; el.className = "med-stato " + st.cls;
+      });
+    });
+  }, 60000);
+
   // --- Veterinari di Putignano: elenco compatto dal file veterinari.json ---
   async function caricaVeterinari() {
     const box = document.getElementById("veterinari-content");
@@ -2513,6 +2623,8 @@
       "Emergenze": "Numero unico 112 · 118 · 115 · Polizia Locale",
       "Farmacie": "Turni, contatti e farmacie aperte",
       "Ambulanze": "Servizi privati a Putignano e dintorni",
+      "Medici": "Medici di base: orari e telefoni",
+      "Pediatri": "Pediatri: orari e telefoni",
       "Veterinari": "Ambulatori e contatti a Putignano",
       "Meteo": "Previsioni, temperature e allerte",
       "Carnevale": "Propaggini, sfilate ed eventi",
@@ -2527,7 +2639,7 @@
       "Impostazioni": "Condivisioni sui dispositivi"
     };
     const colori = {
-      "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Veterinari": "rosso",
+      "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Super": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Decessi": "grigio", "Impostazioni": "grigio"
@@ -3528,6 +3640,8 @@
     // ogni riquadro nuovo ha la sua scadenza
     const nuovi = [
       ["#sez-veterinari", "2026-12-09T21:48:00+01:00"],
+      ["#sez-medici", "2026-12-12T20:30:00+01:00"],
+      ["#sez-pediatri", "2026-12-12T20:30:00+01:00"],
       ["#sez-rosticcerie", "2026-12-09T21:48:00+01:00"],
       ["#sez-decessi", "2026-12-10T10:00:00+01:00"],
       ["#sez-parcheggio", "2026-12-12T10:00:00+01:00"]
@@ -3921,6 +4035,19 @@
             '<p class="fs-sm-note" style="padding:0">' + esc(datiSupermercati.nota || "") + '</p>' +
             '<div class="fs-sm-fonte">Fonte: ' + esc(datiSupermercati.fonte || "") + ' · aggiornato al ' + esc(datiSupermercati.aggiornato || "—") + '</div>';
           impaginato = true;
+        } else if ((sezAttiva.id === "sez-medici" || sezAttiva.id === "sez-pediatri") && datiMedici) {
+          const chiave = sezAttiva.id === "sez-medici" ? "medici" : "pediatri";
+          const gOggi = MED_GIORNI[new Date().getDay()];
+          const gg = ["lun", "mar", "mer", "gio", "ven"];
+          const testo = (f) => f && f.length ? f.map(x => esc(medFascia(x).replace(/\b0(\d):/g, "$1:"))).join("<br>") : "Chiuso";
+          const righe = (datiMedici[chiave] || []).map(m => '<tr><td class="n"><span class="b">' + esc(m.nome) + '</span><span class="i">' + esc(m.indirizzo) + '<br>☎ ' + esc(m.telefono) + '</span></td>' +
+            gg.map(g => { const f = (m.orari || {})[g]; return '<td class="' + (g === gOggi ? "oggi " : "") + (f && f.length ? "" : "chiuso") + '">' + testo(f) + '</td>'; }).join("") + '</tr>').join("");
+          const intest = '<tr><th>' + (chiave === "medici" ? "Medico" : "Pediatra") + '</th>' + gg.map(g => '<th' + (g === gOggi ? ' class="oggi"' : '') + '>' + MED_NOMI[g].slice(0, 3) + '</th>').join("") + '</tr>';
+          copia = document.createElement("div"); copia.className = "fs-sm";
+          copia.innerHTML = '<table class="fs-tab"><thead>' + intest + '</thead><tbody>' + righe + '</tbody></table>' +
+            '<p class="fs-sm-note" style="padding:0">Gli orari possono cambiare: meglio telefonare prima. Di notte, nei prefestivi e festivi: Guardia medica <b>080 584 0815</b>.</p>' +
+            '<div class="fs-sm-fonte">Fonte: ' + esc(datiMedici.fonte || "") + ' · aggiornato al ' + esc(datiMedici.aggiornato || "—") + '</div>';
+          impaginato = true;
         } else if (sezAttiva.id === "sez-servizi") {
           copia.classList.add("fs-srv"); impaginato = true;
         } else if (sezAttiva.id === "sez-decessi" && corpoEl.querySelector("#decessi-content .dec-voce") && !corpoEl.querySelector('.filter-btn.active[data-scheda="agenzie"]')) {
@@ -4154,6 +4281,7 @@
   caricaDatiJson();
   caricaCarnevale();
   caricaAmbulanze();
+  caricaMedici();
   caricaVeterinari();
   caricaDecessi();
   caricaSupermercati();

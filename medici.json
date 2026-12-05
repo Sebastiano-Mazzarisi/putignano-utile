@@ -1,0 +1,429 @@
+{
+  "aggiornato": "05/12/2026",
+  "fonte": "PugliaSalute (sanita.puglia.it)",
+  "fonte_url": "https://sanita.puglia.it/web/guest/medicina-generale-e-pediatrica",
+  "medici": [
+    {
+      "nome": "Anna Elisabetta Belviso",
+      "indirizzo": "Via Anna Frank 33",
+      "telefono": "080 3324200",
+      "orari": {
+        "lun": [
+          "08:00-13:00"
+        ],
+        "mar": [
+          "15:00-20:00"
+        ],
+        "mer": [
+          "09:00-12:30"
+        ],
+        "gio": [
+          "09:30-12:30"
+        ],
+        "ven": [
+          "16:15-20:00"
+        ]
+      }
+    },
+    {
+      "nome": "Marina Ciavarella",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "08:00-13:00"
+        ],
+        "mar": [
+          "15:00-19:00"
+        ],
+        "mer": [
+          "15:00-19:00"
+        ],
+        "gio": [
+          "08:00-13:00"
+        ],
+        "ven": [
+          "09:00-13:00"
+        ]
+      }
+    },
+    {
+      "nome": "Marzia Daddabbo",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "15:00-19:00"
+        ],
+        "mar": [
+          "08:30-12:00"
+        ],
+        "mer": [
+          "15:00-20:00"
+        ],
+        "gio": [
+          "08:30-12:00"
+        ],
+        "ven": [
+          "08:00-11:00"
+        ]
+      }
+    },
+    {
+      "nome": "Massimo Depalma",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "08:00-12:00"
+        ],
+        "mar": [
+          "08:00-12:00"
+        ],
+        "mer": [
+          "16:00-20:00"
+        ],
+        "gio": [
+          "15:00-19:00"
+        ],
+        "ven": [
+          "09:00-13:00"
+        ]
+      }
+    },
+    {
+      "nome": "Angela Arianna Gasparro",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "16:00-20:00"
+        ],
+        "mar": [
+          "09:00-13:00"
+        ],
+        "mer": [
+          "15:00-19:00"
+        ],
+        "gio": [
+          "09:00-13:00"
+        ],
+        "ven": [
+          "08:00-12:00"
+        ]
+      }
+    },
+    {
+      "nome": "Carlo Ignazzi",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "16:00-20:00"
+        ],
+        "mar": [
+          "08:00-13:00"
+        ],
+        "mer": [
+          "09:00-13:00"
+        ],
+        "gio": [
+          "11:00-13:00"
+        ],
+        "ven": [
+          "16:00-20:00"
+        ]
+      }
+    },
+    {
+      "nome": "Danilo Leonardo Marinelli",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "08:00-10:00"
+        ],
+        "mar": [
+          "15:00-19:00"
+        ],
+        "mer": [
+          "08:00-10:00"
+        ],
+        "gio": [
+          "15:00-19:00"
+        ],
+        "ven": [
+          "09:00-12:00"
+        ]
+      }
+    },
+    {
+      "nome": "Francesco Mirizzi",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "08:00-13:00"
+        ],
+        "mar": [
+          "15:00-20:00"
+        ],
+        "mer": [
+          "08:00-13:00"
+        ],
+        "gio": [
+          "15:00-19:00"
+        ],
+        "ven": [
+          "09:00-13:00"
+        ]
+      }
+    },
+    {
+      "nome": "Grazia Moretti",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "08:00-13:00"
+        ],
+        "mar": [
+          "15:00-18:00"
+        ],
+        "mer": [
+          "15:00-20:00"
+        ],
+        "gio": [
+          "08:00-13:00"
+        ],
+        "ven": [
+          "09:00-13:00"
+        ]
+      }
+    },
+    {
+      "nome": "Domenico Michele Palazzo",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "16:00-20:00"
+        ],
+        "mar": [
+          "16:00-20:00"
+        ],
+        "mer": [
+          "09:00-13:00"
+        ],
+        "gio": [
+          "09:00-13:00"
+        ],
+        "ven": [
+          "16:00-20:00"
+        ]
+      }
+    },
+    {
+      "nome": "Antonia Polignano",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "09:00-13:00"
+        ],
+        "mar": [
+          "15:00-19:00"
+        ],
+        "mer": [
+          "08:00-12:00"
+        ],
+        "gio": [
+          "08:00-12:00"
+        ],
+        "ven": [
+          "15:00-19:00"
+        ]
+      }
+    },
+    {
+      "nome": "Davide Ramunni",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "15:00-18:00"
+        ],
+        "mar": [
+          "08:00-12:00"
+        ],
+        "mer": [
+          "16:00-20:00"
+        ],
+        "gio": [
+          "09:00-12:00"
+        ],
+        "ven": [
+          "09:00-12:00"
+        ]
+      }
+    },
+    {
+      "nome": "Maria Rotolo",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "15:00-19:00"
+        ],
+        "mar": [
+          "09:00-13:00"
+        ],
+        "mer": [
+          "15:00-20:00"
+        ],
+        "gio": [
+          "08:00-13:00"
+        ],
+        "ven": [
+          "15:00-19:00"
+        ]
+      }
+    },
+    {
+      "nome": "Irma Scarafino",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "09:00-13:00"
+        ],
+        "mar": [
+          "15:00-19:00"
+        ],
+        "mer": [
+          "09:00-13:00"
+        ],
+        "gio": [
+          "15:00-20:00"
+        ],
+        "ven": [
+          "08:00-13:00"
+        ]
+      }
+    },
+    {
+      "nome": "Filomena Sportelli",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840762",
+      "orari": {
+        "lun": [
+          "15:00-19:00"
+        ],
+        "mar": [
+          "09:00-13:00"
+        ],
+        "mer": [
+          "15:00-19:00"
+        ],
+        "gio": [
+          "16:00-20:00"
+        ],
+        "ven": [
+          "08:00-12:00"
+        ]
+      }
+    },
+    {
+      "nome": "Angela Tria",
+      "indirizzo": "Casa di Comunità, Via Pasquale De Cataldo 1",
+      "telefono": "080 5840719",
+      "orari": {
+        "lun": [
+          "09:00-13:00"
+        ],
+        "mar": [
+          "16:00-19:00"
+        ],
+        "mer": [
+          "08:00-12:00"
+        ],
+        "gio": [
+          "16:00-20:00"
+        ],
+        "ven": [
+          "09:00-13:00"
+        ]
+      }
+    }
+  ],
+  "pediatri": [
+    {
+      "nome": "Francesco Domenico Bilotta",
+      "indirizzo": "Via Nazario Sauro 22",
+      "telefono": "080 5129143",
+      "orari": {
+        "lun": [
+          "09:00-12:00"
+        ],
+        "mar": [
+          "10:30-12:00",
+          "16:30-19:30"
+        ],
+        "mer": [
+          "09:00-12:00"
+        ],
+        "gio": [
+          "09:00-12:00"
+        ],
+        "ven": [
+          "10:30-12:00",
+          "16:30-19:30"
+        ]
+      }
+    },
+    {
+      "nome": "Rosalinda Caputo",
+      "indirizzo": "Via Brenta 23",
+      "telefono": "080 4051400",
+      "orari": {
+        "lun": [
+          "15:30-19:00"
+        ],
+        "mar": [
+          "08:00-12:00"
+        ],
+        "mer": [
+          "15:30-19:00"
+        ],
+        "gio": [
+          "16:00-19:00"
+        ],
+        "ven": [
+          "08:00-12:00"
+        ]
+      }
+    },
+    {
+      "nome": "Antonia Tinelli",
+      "indirizzo": "Via G.B. Carafa Balì 18",
+      "telefono": "080 4053359",
+      "orari": {
+        "lun": [
+          "15:30-19:00"
+        ],
+        "mar": [
+          "08:30-12:30"
+        ],
+        "mer": [
+          "16:00-19:00"
+        ],
+        "gio": [
+          "08:30-12:30"
+        ],
+        "ven": [
+          "15:30-19:00"
+        ]
+      }
+    }
+  ]
+}
