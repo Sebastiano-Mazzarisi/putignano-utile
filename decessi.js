@@ -1,8 +1,8 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "04/12/2026 19:40",
-  "dal_data_it": "05/11/2026",
-  "dal_data_iso": "2026-11-05",
-  "al_data_it": "04/12/2026",
+  "aggiornato_alle": "05/12/2026 07:40",
+  "dal_data_it": "06/11/2026",
+  "dal_data_iso": "2026-11-06",
+  "al_data_it": "05/12/2026",
   "giorni": 30,
   "totale": 11,
   "errori_fonti": [],
@@ -17,11 +17,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid034SyEQfWfimDV3BzDzueJLDjfo33zwvc3w4SgqCkF3nbzgpJJuyCUVrFci543jwM9l&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=skOLQST_PjkQ7kNvwFcOd48&_nc_oc=AdoyazFtxe7s9QcSwKw04KhQG8xuS_WhR6xgWMFJusS2QJdi98eN06TDQiTde4MQeV8&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=57sKplFqGKCbr3zIvAIF2Q&_nc_ss=7f389&oh=00_AQULGwinzt1BOHrc9bqT6RFEvJgLmroEmcnkzi7HppZHVw&oe=6B18C9EB",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=skOLQST_PjkQ7kNvwFcOd48&_nc_oc=AdoyazFtxe7s9QcSwKw04KhQG8xuS_WhR6xgWMFJusS2QJdi98eN06TDQiTde4MQeV8&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=m12LBpY6m5vS1Lr1cuua1Q&_nc_ss=7f389&oh=00_AQX2EluIKnukLrz05OmootRvpbkiKtzjvpiadjdGeRFb1g&oe=6B1972AB",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid0zbXXDzaqsWYU1hVGor7EHiRK3FSJ6t3kdTF5kzw5pfUEM39UhMr5K4KfiLDBzEt3l&id=100057272326578"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Gaetano Campanella",
@@ -47,11 +45,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CRhGFps2VhnoqB6v9PoFYKefZthgoiZymh3MSivJZLTc4q9vbWV3GsToSw4GVauPl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KJID_Pga2QwQ7kNvwHa9s0a&_nc_oc=AdoHXWtRp3Kpuv03WKH6BJPWGmU7S1zz7HEy-rgwrJhv0QhM2xE7XufpR6Fk-kmmwg8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=5oL7m87BKmMPU8dOuCXGrg&_nc_ss=7f389&oh=00_AQW9qLpyd8Ing8kZvwUQt1QHPa3RPySxTczn9TAnILARQw&oe=6B18C42A",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KJID_Pga2QwQ7kNvwHa9s0a&_nc_oc=AdoHXWtRp3Kpuv03WKH6BJPWGmU7S1zz7HEy-rgwrJhv0QhM2xE7XufpR6Fk-kmmwg8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=AcDv3_dIvMXngw37BeVwJQ&_nc_ss=7f389&oh=00_AQUDGoeqWWyw8zkp5Wl_5Mz619xIsVTL9ZlTYr-5TG5wVw&oe=6B196CEA",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid094D5doWQTwA3Hpztr9F6oQyQCDuerJLNFEtYM851yZDDGRZboZEWArUZaFzoWKwkl&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Anna Bianco",
@@ -104,10 +100,12 @@ window.DATI_DECESSI = {
       "agenzia": "La Flora di Fanigliuolo",
       "data_iso": "2026-11-10",
       "data_it": "10/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02tyCwNSBCJsfAcxb1yZct4PhqSGzsSa6K1mJqeUcvhJWR6gX4zmHdcc1VnPqg5X5kl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=PLulBpaayHQQ7kNvwH6cRUo&_nc_oc=AdoRu3cUbe3RNRkTotOjSd6MNPRwZqRsY3LHflFoCi53XWCry5bw9FOHMKTns86CodI&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=5oL7m87BKmMPU8dOuCXGrg&_nc_ss=7f389&oh=00_AQUMFto_pGOiZd5BYzKU8CYFppOnOxbxsYVReoeSBW3ZrQ&oe=6B18EB61",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0qRZkTGYqTnXV7ALUdS6cRrEkAH9vUAvVmXsgRLAAQL2YGAki9Kxqtgh8JsDQsjFql&id=61553841729881",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=PLulBpaayHQQ7kNvwH6cRUo&_nc_oc=AdoRu3cUbe3RNRkTotOjSd6MNPRwZqRsY3LHflFoCi53XWCry5bw9FOHMKTns86CodI&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=AcDv3_dIvMXngw37BeVwJQ&_nc_ss=7f389&oh=00_AQUeO9m0ZB76zah-qbab3LtierOCKjTpltYJ7F3BNTFpDA&oe=6B199421",
       "foto": "foto-decessi/9895908886eacc37.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid02tyCwNSBCJsfAcxb1yZct4PhqSGzsSa6K1mJqeUcvhJWR6gX4zmHdcc1VnPqg5X5kl&id=61553841729881"
+      ]
     },
     {
       "nome": "Lucia Sportelli",
@@ -133,11 +131,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-08",
       "data_it": "08/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0HighMWgZjeTBmA5BwKwZctPmuNKgxySNPRVrGujj4Q151KZNuYjiCxEiRNMCUnqbl&id=61553841729881",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=6E5H37Yta7QQ7kNvwGRBaCN&_nc_oc=AdqXjFd9PoxLNJ97gGYNtep7PLaKzLwWT0m1h1Afv0fDBez6CIW35BLw_wmy8b4AjSo&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=8xpBgbF_-_fsN1UL2uHCWg&_nc_ss=7f389&oh=00_AQXIBhalSn0kZz_SnOdY3fBx9I1TdkfkVuv4ooYpbDipdA&oe=6B18E3C7",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zvaVJTCnxSkQ7kNvwGTbhEA&_nc_oc=AdpDzLOIhfM-wTw8JoiuZ0y82rLW3dOUjM3iLy9aM91MmWGbrUfcqqeU26KFfXSg1XU&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=zQJNG3z5rJaDrGd0c43JiQ&_nc_ss=7f389&oh=00_AQVgoc2lCQZVIGGztliGSAfvYncquJbA3OeWSND1uFvyvQ&oe=6B198C87",
       "foto": "foto-decessi/3d3c46a921c137c3.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid02MGKtGgJvaqkEw9QmjjwyRVs7reGmfPDd49GzhwDGwM8hzgkjBzmKCkm6Wghu7H9tl&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Maria Campanella",
