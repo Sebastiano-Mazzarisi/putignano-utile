@@ -2229,6 +2229,7 @@
     }, true);
     box.addEventListener("contextmenu", (e) => { if (e.target.closest(".ct-voce")) e.preventDefault(); });
 
+    window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: x.t, bg: c.bg, bd: c.bd }; });
     if (contatti.length) mostraRiquadri(); else mostraTabella();
   })();
 
@@ -4205,6 +4206,12 @@
           // Emergenze: tutti i pulsanti dentro un riquadro rosso chiaro
           '#foglio-sez .fs-em { border:0 !important; padding:0 !important; background:none !important; }' +
           '#foglio-sez .fs-em .btn-grid { border-radius:16px; padding:14px !important; }' +
+          // Contatti: tre riquadri per rigo con lo stesso spazio in orizzontale e in verticale, nei colori scelti
+          '#foglio-sez .fs-ct { display:grid !important; grid-template-columns:repeat(3, 1fr); gap:18px; border:0 !important; background:none !important; padding:0 !important; }' +
+          '#foglio-sez .fs-ct .v { border:2.5px solid #3b82f6; border-radius:14px; padding:14px 8px; text-align:center; min-width:0; break-inside:avoid; }' +
+          '#foglio-sez .fs-ct .i { color:#dc2626; font-size:18px; line-height:1; }' +
+          '#foglio-sez .fs-ct .n { font-size:17px; font-weight:800; color:#1e3a8a; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+          '#foglio-sez .fs-ct .t { font-size:21px; font-weight:900; color:#1e3a8a; margin-top:4px; white-space:nowrap; }' +
           '#foglio-sez .fs-em .btn-grid.em-g1 { background:#fdf2fb !important; border:3px solid #e9a6e6 !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g2 { background:#eff9fe !important; border:3px solid #5ec8ee !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g3 { background:#effbf2 !important; border:3px solid #86e0a0 !important; }' +
@@ -4408,6 +4415,14 @@
           dx.appendChild(et);
           ["jf-info", "jf-azioni", "ft-fonti"].forEach(k => { const el = box.querySelector("." + k); if (el) dx.appendChild(el); });
           copia.appendChild(sx); copia.appendChild(dx);
+        } else if (sezAttiva.id === "sez-contatti" && window.__puContatti) {
+          const voci = window.__puContatti();
+          copia = document.createElement("div"); copia.className = "fs-ct fs-tieni";
+          copia.innerHTML = voci.length
+            ? voci.map(v => '<div class="v" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important"><div class="i">☎</div>' +
+                '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + esc(v.t) + '</div></div>').join("")
+            : '<p style="text-align:center;font-weight:700">Nessun contatto salvato su questo dispositivo.</p>';
+          impaginato = true;
         } else if (sezAttiva.id === "sez-rosticcerie") {
           // solo la prima pagina del menu, così com'è: viene disegnata apposta dal file del menu
           // (non si aspetta che la videata finisca di mostrare tutte le pagine)
