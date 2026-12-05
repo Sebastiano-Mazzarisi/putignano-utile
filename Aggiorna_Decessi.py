@@ -4,6 +4,7 @@ Fonti:
   1. Funer24, pagina della citta' (tutte le agenzie che pubblicano su Funer24)
   2. Pagine Facebook pubbliche delle agenzie di Putignano (lette senza login)
   3. Google News (necrologi online)
+  4. Monopoli Times, sezione Necrologi di Putignano (letta direttamente, con testo completo e agenzia)
 I manifesti vengono letti localmente con Tesseract (nessun servizio OCR esterno).
 Output: decessi.json, decessi.js e Decessi.html (pagina di controllo).
 Manuale: Manuale-Aggiorna_Decessi.md
@@ -43,6 +44,10 @@ FB_PAGES = [
     ("Agenzia Funebre Giuseppe", "https://www.facebook.com/100063614736774/"),
 ]
 # Necrologi24 Putignano non serve: ripubblica solo annunci gia' presenti su Funer24.
+# Giornali online fatti con WordPress: necrologi della categoria della citta' (nome sito, indirizzo, categoria)
+WP_SITI = [
+    ("Monopoli Times", "https://www.monopolitimes.com", "Putignano"),
+]
 
 MESI = {n: i + 1 for i, n in enumerate("gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split())}
 RE_MESI = "|".join(MESI)
@@ -538,12 +543,48 @@ def web_news(oggi, soglia):
         pub = date(*e.published_parsed[:3]) if getattr(e, "published_parsed", None) else None
         if pub and not soglia <= pub <= oggi: continue
         link = getattr(e, "link", ""); text = title
+        fonte = pulisci(getattr(getattr(e, "source", None) or {}, "get", lambda *_: "")("title", "")) or "Necrologio web"
         try:
-            r = get(link); link = r.url; text += " " + pulisci(BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True))
+            r = get(link)
+            # Google risponde spesso con la pagina dei cookie (consent.google.com) o con la propria pagina:
+            # in quel caso si tiene il link di Google News, che nel browser porta all'articolo
+            if "google." not in urlsplit(r.url).netloc:
+                link = r.url; text += " " + pulisci(BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True))
         except Exception: pass
         d = data_morte(text, oggi, pub)
-        if d and soglia <= d <= oggi: out.append(item(n, d, eta(text), familiari(text), "Necrologio web", link))
+        if d and soglia <= d <= oggi: out.append(item(n, d, eta(text), familiari(text), fonte, link))
     print("[Web] trovati:", len(out)); return out
+
+
+# --- Fonte 4: giornali online WordPress (Monopoli Times) ------------------------------------
+def wp_necrologi(oggi, soglia):
+    """Necrologi della categoria della citta' letti con l'interfaccia pubblica di WordPress (testo completo,
+    agenzia funebre = autore dell'articolo, foto del defunto = immagine dell'articolo)."""
+    out = []
+    for nome_sito, sito, citta in WP_SITI:
+        cat = next((c["id"] for c in get(f"{sito}/wp-json/wp/v2/categories?search={quote_plus(citta)}&per_page=20").json()
+                    if c.get("name", "").strip().lower() == citta.lower()), None)
+        if not cat: AVVISI.append({"fonte": nome_sito, "messaggio": f"categoria {citta} non trovata"}); continue
+        dopo = (soglia - timedelta(days=3)).isoformat() + "T00:00:00"
+        posts = get(f"{sito}/wp-json/wp/v2/posts?categories={cat}&after={dopo}&per_page=50&_embed=author,wp:featuredmedia").json()
+        for p in posts:
+            titolo = pulisci(BeautifulSoup((p.get("title") or {}).get("rendered", ""), "html.parser").get_text(" "))
+            if not re.match(r"necrologio\b", titolo, re.I) or RE_NON_DECESSO.search(titolo): continue
+            testo = pulisci(BeautifulSoup((p.get("content") or {}).get("rendered", ""), "html.parser").get_text(" "))
+            m = re.match(r"necrologio\s*[-–—:]?\s*(?:di\s+)?([^,–—(\d]+)", titolo, re.I)
+            n = nome_valido(m[1]) if m else ""
+            if not n or not parla_di_putignano(titolo + " " + testo, n): continue
+            pub = date.fromisoformat(p.get("date", "")[:10]) if p.get("date") else None
+            d = data_morte(testo, oggi, pub)
+            if not d or not soglia <= d <= oggi: continue
+            emb = p.get("_embedded") or {}
+            autore = pulisci(((emb.get("author") or [{}])[0] or {}).get("name", ""))
+            agenzia = autore if autore and "redazione" not in autore.lower() else nome_sito
+            img = ((emb.get("wp:featuredmedia") or [{}])[0] or {}).get("source_url", "")
+            x = item(n, d, eta(titolo + " " + testo), familiari(testo), agenzia, p.get("link", ""))
+            x["foto"] = foto(n, d.isoformat(), img, "") if img else ""
+            out.append(x); print("  +", d.strftime("%d/%m"), n, "-", agenzia, "(con foto)" if x["foto"] else "")
+    print("[Giornali] trovati:", len(out)); return out
 
 
 # --- Unione, correzioni manuali, salvataggio ------------------------------------------------
@@ -663,11 +704,12 @@ def main():
     print("===", soglia.strftime("%d/%m/%Y"), "-", oggi.strftime("%d/%m/%Y"), "===")
     fonti = (("Funer24", lambda: funer24(oggi, soglia)),
              ("Facebook", lambda: [] if a.senza_facebook else fb_posts(scopri_fb(FB_PAGES, a.diagnosi), oggi, soglia)),
+             ("Giornali", lambda: wp_necrologi(oggi, soglia)),
              ("Web", lambda: web_news(oggi, soglia)))
     for label, fun in fonti:
         try: new.extend(fun())
         except Exception as e: print("[ERRORE]", label, e); errors.append({"fonte": label, "messaggio": str(e)})
-    old = [x for x in old if x.get("link") not in SCARTATI]
+    old = [x for x in old if x.get("link") not in SCARTATI and "consent.google." not in x.get("link", "")]
     if cv2 is None: AVVISI.append({"fonte": "Foto", "messaggio": "OpenCV non installato: foto non ritagliate (python -m pip install opencv-python)"})
     final = applica_correzioni(unisci(new + old))
     for x in final:                                   # foto sparita dalla cartella: si toglie il riferimento

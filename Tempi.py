@@ -124,14 +124,20 @@ MODELLO_HTML = r"""<!DOCTYPE html>
  table.disp td.cod { font-family: Consolas, monospace; font-size: .82rem; }
  table.disp tr.mio td { background: #fffbea; font-weight: 800; }
  .piccola { color: #64748b; font-size: .78rem; margin-top: 4px; max-width: 340px; }
+ #periodi { margin-bottom: 20px; }
+ #periodi table { min-width: 0; font-size: 1rem; }
+ #periodi th { cursor: default; }
+ #periodi th:hover { background: #1e3a8a; }
+ #periodi td { padding: 7px 16px; }
+ #periodi td:first-child { font-weight: 800; }
 </style></head><body>
 <h1><span class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></span> – Tempi di permanenza</h1>
 <div class="info" id="info"></div>
 <div class="stato" id="stato">Caricamento dei dati...</div>
+<div id="periodi"></div>
 <div id="tabelle"></div>
 <div class="nota">Tempi: tempo totale, in minuti:secondi (ore:minuti:secondi oltre l'ora).
 Sessioni: quante sessioni (un utente che entra ed esce) hanno toccato quella videata; nelle tabelle per dispositivo e provenienza, quante sessioni di quel tipo.
-Mi piace: quanti dispositivi hanno il cuore rosso su quel servizio (un cuore per dispositivo; se l'utente lo toglie, il numero scende).
 I dati si leggono dal vivo dal database all'apertura e ogni minuto. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale.</div>
 <script>
 const CFG = __CONFIG__;
@@ -139,6 +145,19 @@ const mmss = s => { s = Math.round(s); if (s <= 0) return "0:00"; const h = Math
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ordineSalvato = { mipiace: { col: 1, su: false } };   // Mi piace: all'apertura dal più amato
+const MOSTRA_MI_PIACE = false;   // "Mi piace" nascosti per ora (anche nel sito): true per rimostrare la tabella
+
+// Prima tabella: Dispositivi diversi, Sessioni e Tempo totale per Oggi, Da inizio mese, Da sempre (ora italiana)
+function tabellaPeriodi(validi, totale) {
+  const giorno = t => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(t));   // AAAA-MM-GG
+  const giornoSess = s => s.t ? giorno(s.t) : String(s.data || "").split("/").reverse().join("-");
+  const oggi = giorno(Date.now()), mese = oggi.slice(0, 7);
+  const righe = [["Oggi", s => giornoSess(s) === oggi], ["Da inizio mese", s => giornoSess(s).startsWith(mese)], ["Da sempre", () => true]]
+    .map(([nome, filtro]) => { const g = validi.filter(filtro);
+      return `<tr><td>${nome}</td><td class="n">${new Set(g.map(s => s.codice)).size}</td><td class="n">${g.length}</td>` +
+        `<td class="n">${mmss(g.reduce((a, s) => a + totale(s), 0))}</td></tr>`; }).join("");
+  return `<table><thead><tr><th></th><th class="n">Dispositivi</th><th class="n">Sessioni</th><th class="n">Tempo</th></tr></thead><tbody>${righe}</tbody></table>`;
+}
 
 function tabella(id, titolo, prima, righe, totTempo, totSess) {
   const corpo = righe.map((r, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(r.nome)}</td>` +
@@ -210,6 +229,7 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const prov = gruppi("provenienza", CFG.provenienze, "Non rilevata");
 
   const codici = new Set(validi.map(s => s.codice));
+  document.getElementById("periodi").innerHTML = tabellaPeriodi(validi, totale);
   document.getElementById("info").innerHTML = `Sessioni: <b>${n}</b> · Dispositivi diversi: <b>${codici.size}</b> · Tempo totale: <b>${mmss(totTempo)}</b>` +
     (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))})` : "");
   document.getElementById("tabelle").innerHTML =
@@ -217,7 +237,7 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
     tabellaDispositivi(utenti, dispReg) + `</div>` +
     tabella("dispositivi", "Per tipo di dispositivo", "Dispositivo", disp, totTempo, n) +
     tabella("provenienze", "Per provenienza", "Provenienza", prov, totTempo, n) +
-    (fonte === "copia" ? "" : tabellaCuori(colonne, mipiace, nomiCuori));
+    (fonte === "copia" || !MOSTRA_MI_PIACE ? "" : tabellaCuori(colonne, mipiace, nomiCuori));
   document.querySelectorAll("#tabelle table[data-id]").forEach(attivaOrdinamento);
   const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const st = document.getElementById("stato");

@@ -2766,11 +2766,14 @@
     return { win: w, doc: d, chiudi: () => ifr.remove() };
   }
   // fotografia del foglio dentro la cornice (stessa risoluzione su tutti i dispositivi)
+  const suIos = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // qualità delle foto dei fogli: un po' più leggera su iPhone/iPad durante il PDF completo (memoria limitata)
+  const qualitaJpeg = () => (window.__pdfRaccolta && suIos()) ? 0.82 : 0.92;
   async function fotografaFoglio(cornice, foglio, W, H) {
     await Promise.all(Array.from(foglio.querySelectorAll("img")).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
     try { await cornice.doc.fonts.ready; } catch (e) {}
     return cornice.win.html2canvas(foglio, {
-      scale: (window.__pdfRaccolta && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))) ? 1.6 : 2,
+      scale: (window.__pdfRaccolta && suIos()) ? 1.6 : 2,
       backgroundColor: "#ffffff", useCORS: true, logging: false,
       width: W, height: H, windowWidth: 1100, windowHeight: H, x: 0, y: 0, scrollX: 0, scrollY: 0
     });
@@ -2796,7 +2799,7 @@
       const tela = await fotografaFoglio(cornice, foglio, 794, 1123);
       if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
       const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const immagineHome = tela.toDataURL("image/jpeg", 0.92);
+      const immagineHome = tela.toDataURL("image/jpeg", qualitaJpeg());
       tela.width = 0; tela.height = 0;   // libera subito la memoria (iPhone)
       doc.addImage(immagineHome, "JPEG", 0, 0, 210, 297);
       // Logo e QR code: nel file PDF diventano collegamenti all'app; nella visualizzazione copiano l'indirizzo
@@ -3118,7 +3121,17 @@
   // Visualizzazione del PDF appena creato, dentro l'app, con i pulsanti Esci / Stampa / Condividi
   function mostraPDF(immagine, doc, nome, zone) {
     // PDF completo (solo PC di Nino): la pagina viene messa da parte invece di essere mostrata
-    if (window.__pdfRaccolta) { window.__pdfRaccolta.pagine.push({ immagine, nome, zone }); return; }
+    if (window.__pdfRaccolta) {
+      const r = window.__pdfRaccolta;
+      if (r.annullato) return;
+      if (!r.doc) r.doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      else r.doc.addPage("a4", "portrait");
+      r.doc.addImage(immagine, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      (zone || []).forEach(z => r.doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: z.url || URL_APP + "?provenienza=PDF" }));
+      if (!r.prima) r.prima = { immagine, zone };   // solo la prima pagina resta in memoria (anteprima su iPhone)
+      r.pagine.push({ nome });
+      return;
+    }
     const blob = doc.output("blob");
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
@@ -3298,8 +3311,9 @@
   // e salvata nel database:
   // mipiace/<servizio>/<codice dispositivo> = data e ora del clic; mipiace_nomi/<servizio> = nome mostrato del servizio.
   // Se il clic avviene senza connessione, la scelta viene inviata di nuovo alla successiva apertura del sito.
+  const MI_PIACE_ATTIVI = false;   // "Mi piace" nascosti per ora: true per rimettere i cuori (i dati nel database restano)
   (function () {
-    if (!window.fetch) return;
+    if (!window.fetch || !MI_PIACE_ATTIVI) return;
     const CHIAVE = "putignano-utile-mipiace";
     const codice = contatoreId || contatoreCodice();
     let scelte = {};   // { "farmacia": data del clic (numero) oppure 0 = tolto }
@@ -3556,6 +3570,20 @@
         chiudi() { ov.remove(); }
       };
     }
+    const CHIAVE_PASSO = "putignano-utile-pdf-completo-passo";
+    function segnaPasso(nome) { try { nome ? localStorage.setItem(CHIAVE_PASSO, JSON.stringify({ nome, t: Date.now() })) : localStorage.removeItem(CHIAVE_PASSO); } catch (e) {} }
+    // alla riapertura: se l'ultimo PDF completo non è arrivato in fondo (pagina chiusa dal telefono), lo dice
+    try {
+      const p = JSON.parse(localStorage.getItem(CHIAVE_PASSO) || "null");
+      segnaPasso("");
+      if (p && Date.now() - p.t < 3600000) setTimeout(() => {
+        const f = finestraAvanzamento();
+        f.passo(0, "Il PDF completo si è interrotto");
+        f.nota("Si è fermato durante: " + p.nome + ". Il telefono ha chiuso la pagina (di solito per mancanza di memoria).");
+        f.pulsante("Riprova", () => { f.chiudi(); creaPdfCompleto(); });
+        f.pulsante("Chiudi", () => f.chiudi(), true);
+      }, 1500);
+    } catch (e) {}
     async function creaPdfCompleto() {
       if (window.__pdfRaccolta || !window.__puVista || !window.__puCreaPdfHome) return;
       const fin = finestraAvanzamento();
@@ -3572,6 +3600,7 @@
       const saltati = [];
       try {
         fin.passo(0, "Prima videata (1 di " + (servizi.length + 1) + ")");
+        segnaPasso("Prima videata");
         await window.__puCreaPdfHome();
         controlla();
         fin.passo(100 / totale);
@@ -3580,6 +3609,7 @@
           const det = servizi[i];
           const nome = (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
           fin.passo((i + 1) * 100 / totale, nome + " (" + (i + 2) + " di " + (servizi.length + 1) + ")");
+          segnaPasso(nome);
           window.__puVista.apri(det);
           await pausa(600);
           const prima = raccolta.pagine.length, err = raccolta.errori.length;
@@ -3591,15 +3621,11 @@
         window.__puVista.chiudi();
         controlla();
         fin.svuotaPulsanti();
-        if (!raccolta.pagine.length) throw new Error("nessun foglio creato");
+        if (!raccolta.pagine.length || !raccolta.doc) throw new Error("nessun foglio creato");
         fin.passo((totale - 1) * 100 / totale, "Unisco " + raccolta.pagine.length + " fogli…");
+        segnaPasso("unione dei fogli");
         await pausa(50);
-        const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-        raccolta.pagine.forEach((pg, k) => {
-          if (k) doc.addPage("a4", "portrait");
-          doc.addImage(pg.immagine, "JPEG", 0, 0, 210, 297, undefined, "FAST");
-          (pg.zone || []).forEach(z => doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: z.url || URL_APP + "?provenienza=PDF" }));
-        });
+        const doc = raccolta.doc;   // i fogli sono già stati aggiunti uno alla volta
         const d = new Date();
         const nomeFile = "Putignano-Utile-Completo-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear() + ".pdf";
         doc.setProperties({ title: nomeFile.replace(".pdf", "") });
@@ -3610,10 +3636,12 @@
           // iPhone: il PDF completo si apre nell'app; "Salva" lo manda a File, Dropbox... con il suo nome
           await pausa(700);
           fin.chiudi();
-          mostraPDF(raccolta.pagine[0].immagine, doc, nomeFile, raccolta.pagine[0].zone || []);
+          segnaPasso("");
+          mostraPDF(raccolta.prima.immagine, doc, nomeFile, raccolta.prima.zone || []);
           return;
         }
         // PC: salvato con il suo nome nella cartella Download e aperto in una nuova scheda
+        segnaPasso("");
         const blob = doc.output("blob");
         const fileUrl = URL.createObjectURL(new File([blob], nomeFile, { type: "application/pdf" }));
         const a = document.createElement("a");
@@ -3631,7 +3659,8 @@
         setTimeout(() => URL.revokeObjectURL(fileUrl), 30 * 60000);
       } catch (e) {
         try { window.__puVista.chiudi(); } catch (x) {}
-        if (raccolta.annullato) { raccolta.pagine.length = 0; fin.chiudi(); return; }
+        segnaPasso("");
+        if (raccolta.annullato) { raccolta.doc = null; fin.chiudi(); return; }
         fin.svuotaPulsanti();
         fin.passo(0, "PDF completo non riuscito");
         fin.nota((e && e.message) || String(e));
@@ -4298,7 +4327,7 @@
         const tela = await fotografaFoglio(cornice, foglio, W, H);
         if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
         const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-        const immagine = tela.toDataURL("image/jpeg", 0.92);
+        const immagine = tela.toDataURL("image/jpeg", qualitaJpeg());
         tela.width = 0; tela.height = 0;   // libera subito la memoria (iPhone: limite stretto per le immagini)
         doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
         const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
@@ -4805,6 +4834,7 @@
     const k = rec.latitude + "," + rec.longitude + "|" + vistaFoto;
     if (!forza && k === fotoChiave) return;
     if (!$("parcheggio-content").getClientRects().length) return; // videata non visibile: niente richieste
+    if (window.__pdfRaccolta) return;                              // PDF completo: il foglio usa un'immagine fissa
     fotoChiave = k;
     const la = rec.latitude, lo = rec.longitude;
     let html = "";

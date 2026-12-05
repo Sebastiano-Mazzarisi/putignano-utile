@@ -11,7 +11,8 @@ Per ogni persona ricava: nome, data del decesso, età, familiari (dal manifesto)
 | **Facebook – Onoranze Funebri F.lli Pinto** | annunci Pinto | legge i post della pagina; il testo del post dice già "Necrologio di …" |
 | **Facebook – La Flora di Fanigliuolo** | annunci La Flora | i post sono solo l'immagine del manifesto: lo script la scarica a piena risoluzione e la legge con l'OCR; il **nome** è riconosciuto come la scritta più grande del manifesto |
 | **Facebook – Agenzia Funebre Giuseppe** | annunci Agenzia Giuseppe | come sopra |
-| **Google News** | necrologi online | tiene solo i risultati in cui "Putignano" è il **luogo** e non il cognome |
+| **Monopoli Times – Necrologi, categoria Putignano** (`www.monopolitimes.com`) | annunci pubblicati sul giornale (es. Agenzia Funebre Mancini) | legge gli articoli con l'interfaccia pubblica di WordPress: testo completo (età, familiari, data), **agenzia** = autore dell'articolo (se l'autore è la redazione resta "Monopoli Times"), **foto** = immagine dell'articolo. Tiene solo i titoli che iniziano con "Necrologio" (niente trigesimi o anniversari). Altri giornali WordPress si aggiungono con una riga nell'elenco `WP_SITI` in cima allo script |
+| **Google News** | necrologi online | tiene solo i risultati in cui "Putignano" è il **luogo** e non il cognome. Come fonte indica il nome del giornale. Se Google risponde con la sua pagina dei cookie invece dell'articolo, lo script tiene il **link di Google News** (nel browser porta all'articolo) e non salva mai il link della pagina dei consensi |
 
 Le pagine Facebook si leggono con un browser dedicato a questo script (Chrome o Edge tramite Playwright), con un **profilo proprio** in `%LOCALAPPDATA%\PutignanoUtile\profilo-facebook` (fuori da Dropbox), che conserva cookie ed eventuale accesso:
 1. prima prova con il browser **invisibile**, scorrendo la pagina come con la rotella finché arrivano post nuovi;
@@ -144,3 +145,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Pianifica-Pubblica.ps1
 ## Limiti noti
 - L'OCR può sbagliare qualche lettera (es. "lonia" invece di "Ionia"): per questo ci sono la pagina di controllo e il file delle correzioni.
 - Facebook può cambiare l'aspetto delle pagine: se una pagina smette di dare post, la pagina di controllo lo segnala in rosso.
+- Dalle notizie di Google News lo script non riesce a leggere il testo dell'articolo (Google mostra prima la sua pagina dei cookie): età e familiari arrivano completi solo quando lo stesso annuncio è anche su Funer24, Facebook o Monopoli Times.

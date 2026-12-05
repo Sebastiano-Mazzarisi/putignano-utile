@@ -89,7 +89,20 @@ Sul PC di Nino, nella videata principale di Putignano Utile, **toccando la data 
 
 Leggi.html è raggiungibile da chiunque conosca l'indirizzo e chiede ai motori di ricerca di non indicizzarla; mostra solo totali (nessun codice).
 
+### Tabella iniziale (Tempi.html e Leggi.html)
+In cima alla pagina, prima di tutte le altre, c'è una tabella di riepilogo:
+
+| | Dispositivi | Sessioni | Tempo |
+|---|---|---|---|
+| **Oggi** | dispositivi diversi | visite | tempo totale |
+| **Da inizio mese** | … | … | … |
+| **Da sempre** | … | … | … |
+
+I giorni seguono l'ora italiana. Come nelle altre tabelle, sono esclusi i dispositivi dell'elenco `CODICI_ESCLUSI`.
+
 ## Mi piace (cuore dei servizi)
+> **Per ora i "Mi piace" sono nascosti**: nel sito il cuore non compare (`MI_PIACE_ATTIVI = false` in index.html) e la tabella Mi piace non si vede (`MOSTRA_MI_PIACE = false` in Tempi.py). Per riattivarli basta rimettere `true` in tutti e due i punti. I cuori già dati restano nel database.
+
 Nella prima videata, in alto a destra di ogni riquadro di servizio, c'è un **piccolo cuore** (senza cerchio):
 - **bianco (vuoto)**: l'utente non ha mai messo "Mi piace" a quel servizio;
 - **rosso**: l'utente l'ha cliccato. Un nuovo clic lo toglie e torna bianco.
