@@ -1067,8 +1067,8 @@
     .pk-foto-quadro iframe, .pk-foto-quadro img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
     .pk-foto-quadro .pk-pin { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 50%;
       background: #dc2626; border: 3px solid #ffffff; box-shadow: 0 0 0 2px #dc2626, 0 2px 6px rgba(0,0,0,.6); pointer-events: none; }
-    .pk-foto-quadro iframe.pk-sv { opacity: 0; transition: opacity 0.6s ease; }
-    .pk-foto-quadro iframe.pk-sv.visibile { opacity: 1; }
+    .pk-foto-quadro .pk-giro { opacity: 0; transition: opacity 0.6s ease; }
+    .pk-foto-quadro .pk-giro.visibile { opacity: 1; }
     .pk-foto-quadro { overflow: hidden; }
     .pk-foto-quadro iframe.pk-sv { inset: auto; left: -80px; top: -90px; width: calc(100% + 160px); height: calc(100% + 190px); pointer-events: none; }
     .pk-foto-quadro .pk-crediti { position: absolute; right: 4px; bottom: 3px; font-size: 0.6rem; color: #ffffff; text-shadow: 0 1px 2px #000; }
@@ -4532,10 +4532,13 @@
   }
 
   // ---------------- Foto del luogo ----------------
-  // "Foto della strada": immagine Street View di Google del punto salvato (si puo' girare col dito).
-  // "Vista dall'alto": foto aerea Esri con la puntina sul punto esatto (utile dove Street View non arriva).
-  // Si carica solo quando la videata e' aperta, mai nella prima pagina.
+  // "Foto della strada": 10 immagini Street View di Google dal punto salvato, una ogni 36 gradi,
+  //   come chi si guarda tutto intorno; si alternano ogni 2 secondi.
+  // "Vista dall'alto": foto satellitare e mappa stradale Esri (con il pallino sul punto esatto),
+  //   alternate ogni 2 secondi; utile dove Street View non arriva.
+  // Si carica solo quando la videata e' aperta e le immagini si scaricano una alla volta, appena servono.
   const elFoto = $("pk-foto"), elQuadro = $("pk-foto-quadro");
+  const FOTO_STRADA = 10, CAMBIO_MS = 2000;
   let fotoChiave = "", vistaFoto = "strada";
   function disegnaFoto(rec, forza) {
     if (!rec) { elQuadro.innerHTML = ""; fotoChiave = ""; return; }
@@ -4544,31 +4547,42 @@
     if (!$("parcheggio-content").getClientRects().length) return; // videata non visibile: niente richieste
     fotoChiave = k;
     const la = rec.latitude, lo = rec.longitude;
+    let html = "";
     if (vistaFoto === "strada") {
-      // l'immagine e' piu' grande del riquadro: i bordi con indirizzo, bussola e +/- restano fuori vista
-      // 5 foto dello stesso punto guardando in 5 direzioni (0°, 72°, 144°, 216°, 288°): si alternano ogni 2 secondi
-      let html = "";
-      for (let i = 0; i < 5; i++) {
-        html += '<iframe class="pk-sv' + (i === 0 ? " visibile" : "") + '" title="Foto della strada ' + (i + 1) + '" tabindex="-1" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?layer=c&cbll='
-          + la + "," + lo + "&cbp=11," + (i * 72) + ',0,0,0&output=svembed"></iframe>';
+      // ogni immagine e' piu' grande del riquadro: indirizzo, bussola e +/- restano fuori vista
+      for (let i = 0; i < FOTO_STRADA; i++) {
+        const src = "https://maps.google.com/maps?layer=c&cbll=" + la + "," + lo + "&cbp=11," + Math.round(i * 360 / FOTO_STRADA) + ",0,0,0&output=svembed";
+        html += '<iframe class="pk-sv pk-giro' + (i === 0 ? " visibile" : "") + '" title="Foto della strada ' + (i + 1) + '" tabindex="-1" data-crediti="© Google" referrerpolicy="no-referrer-when-downgrade" '
+          + (i < 2 ? 'src="' : 'data-src="') + src + '"></iframe>';
       }
-      elQuadro.innerHTML = html + '<span class="pk-crediti">© Google</span>';
     } else {
       const dLa = 0.0007, dLo = 0.0012; // circa 150 x 200 metri intorno all'auto
-      elQuadro.innerHTML = '<img alt="Vista dall\'alto del parcheggio" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='
-        + (lo - dLo) + "," + (la - dLa) + "," + (lo + dLo) + "," + (la + dLa) + '&bboxSR=4326&imageSR=3857&size=640,400&format=jpg&f=image">'
-        + '<span class="pk-pin"></span><span class="pk-crediti">Esri, Maxar, Earthstar</span>';
+      const bbox = (lo - dLo) + "," + (la - dLa) + "," + (lo + dLo) + "," + (la + dLa);
+      const strato = (nome) => "https://server.arcgisonline.com/ArcGIS/rest/services/" + nome + "/MapServer/export?bbox=" + bbox + "&bboxSR=4326&imageSR=3857&size=640,400&format=jpg&f=image";
+      html = '<img class="pk-giro visibile" alt="Vista satellitare del parcheggio" data-crediti="Esri, Maxar, Earthstar" src="' + strato("World_Imagery") + '">'
+        + '<img class="pk-giro" alt="Mappa del parcheggio" data-crediti="Esri, HERE, OpenStreetMap" src="' + strato("World_Street_Map") + '">'
+        + '<span class="pk-pin"></span>';
     }
+    elQuadro.innerHTML = html + '<span class="pk-crediti"></span>';
+    aggiornaCrediti();
   }
-  // giro delle foto: avanza solo mentre la videata e' visibile
+  function aggiornaCrediti() {
+    const v = elQuadro.querySelector(".pk-giro.visibile"), c = elQuadro.querySelector(".pk-crediti");
+    if (v && c) c.textContent = v.dataset.crediti || "";
+  }
+  // giro delle immagini: avanza solo mentre la videata e' visibile; scarica in anticipo quella successiva
   setInterval(() => {
-    if (vistaFoto !== "strada" || document.visibilityState !== "visible" || !elQuadro.getClientRects().length) return;
-    const fr = elQuadro.querySelectorAll("iframe.pk-sv");
-    if (fr.length < 2) return;
-    let i = [...fr].findIndex((f) => f.classList.contains("visibile"));
-    fr[i < 0 ? 0 : i].classList.remove("visibile");
-    fr[(i + 1) % fr.length].classList.add("visibile");
-  }, 2000);
+    if (document.visibilityState !== "visible" || !elQuadro.getClientRects().length) return;
+    const el = [...elQuadro.querySelectorAll(".pk-giro")];
+    if (el.length < 2) return;
+    const i = Math.max(0, el.findIndex((f) => f.classList.contains("visibile")));
+    const prossima = el[(i + 1) % el.length], dopo = el[(i + 2) % el.length];
+    if (dopo.dataset.src) { dopo.src = dopo.dataset.src; delete dopo.dataset.src; }
+    if (prossima.dataset.src) { prossima.src = prossima.dataset.src; delete prossima.dataset.src; }
+    el[i].classList.remove("visibile");
+    prossima.classList.add("visibile");
+    aggiornaCrediti();
+  }, CAMBIO_MS);
   elFoto.querySelector(".pk-foto-sel").addEventListener("click", (e) => {
     const b = e.target.closest("[data-vista]");
     if (!b) return;
