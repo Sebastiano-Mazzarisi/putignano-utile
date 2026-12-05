@@ -628,6 +628,36 @@
     .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
     .amb-azioni a.mappa { background: #ffffff; color: #0f766e; border: 2px solid #0f766e; padding: 6px 10px; }
 
+    /* Contatti personali: tabella di modifica e riquadri trascinabili */
+    .ct-nota { text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 10px 0 0; }
+    /* due riquadri per rigo (vince sulla regola generale "un numero di telefono per rigo") e il colore scelto */
+    #contatti-content .ct-griglia { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px; align-items: stretch !important; }
+    #contatti-content .ct-voce { background: var(--ct-bg, #ffffff) !important; border: 2px solid var(--ct-bd, #3b82f6) !important; padding-left: 4px !important; padding-right: 4px !important; }
+    .ct-voce { position: relative; min-width: 0; white-space: nowrap; color: #0f172a !important; border-width: 2px; border-style: solid;
+      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    .ct-voce .ct-nome { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.7rem, 3.4vw, 0.95rem); }
+    .ct-voce span.num { font-size: clamp(0.82rem, 4.2vw, 1.2rem); }
+    .ct-voce.ct-preso { z-index: 5; opacity: 0.92; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35) !important; transform: scale(1.05); transition: none; }
+    .ct-voce.ct-posto { opacity: 0.35; }
+    .ct-vuoto { text-align: center; font-weight: 700; color: var(--muted); padding: 10px 0; }
+    .ct-tab { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+    .ct-tab th { text-align: left; font-size: 0.78rem; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 4px; }
+    .ct-tab td { padding: 0 3px; vertical-align: middle; }
+    .ct-tab input, .ct-tab select { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px 6px; border: 2px solid var(--border); border-radius: 10px; background: #ffffff; color: var(--text); }
+    .ct-tab { table-layout: fixed; }
+    .ct-tab th:nth-child(1) { width: 36%; }
+    .ct-tab th:nth-child(2) { width: auto; }
+    .ct-tab th:nth-child(3) { width: 52px; text-align: center; }
+    .ct-tab th:nth-child(4) { width: 28px; }
+    .ct-tab select { padding: 8px 0; text-align: center; width: 46px; -webkit-appearance: none; appearance: none; font-size: 20px; }
+    .ct-tab .ct-togli { appearance: none; border: 0; background: none; color: #b91c1c; font-size: 1.2rem; font-weight: 900; padding: 6px 4px; cursor: pointer; }
+    .ct-azioni { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+    .ct-azioni button { appearance: none; border: 2px solid var(--primary-dark); background: #ffffff; color: var(--primary-dark); font: inherit; font-weight: 900;
+      font-size: 1rem; padding: 10px 18px; border-radius: 12px; cursor: pointer; }
+    .ct-azioni button.ct-salva { background: var(--primary-dark); color: #ffffff; }
+    .ct-errore { text-align: center; color: var(--danger); font-weight: 800; margin-top: 8px; }
+    .ct-errore:empty { display: none; }
+
     /* Medici e Pediatri */
     .med-nota { background: #fdecec; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
     .med-cerca { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 9px 12px; border: 2px solid #e5b4b4; border-radius: 12px; margin-bottom: 10px; }
@@ -1151,6 +1181,14 @@
 <main class="container">
 
   <div class="sez-griglia" id="sez-griglia">
+  <!-- CONTATTI: numeri personali dell'utente (salvati solo su questo dispositivo) -->
+  <details class="card sez" id="sez-contatti" data-tempo="Contatti">
+    <summary><span class="ico" data-icona="📇">📇</span><span class="sez-testo"><span class="sez-nome">Contatti</span></span></summary>
+    <div class="sez-corpo">
+      <div id="contatti-content" class="ct">Caricamento...</div>
+    </div>
+  </details>
+
   <!-- EMERGENZE -->
   <details class="card sez" id="sez-emergenze">
     <summary><span class="ico">🚨</span><span class="sez-testo"><span class="sez-nome">Emergenze</span></span></summary>
@@ -2029,6 +2067,171 @@
     }
   }
 
+  // --- CONTATTI personali ---
+  // Ogni utente scrive i suoi numeri in una tabella (Nominativo, Telefono, Colore). Con "Salva" la tabella sparisce
+  // e i contatti diventano riquadri da toccare per chiamare, due per rigo; tenendo premuto un riquadro (o
+  // trascinandolo col mouse) lo si sposta in un'altra posizione. I dati restano solo su questo dispositivo
+  // (localStorage "putignano-utile-contatti"): non vanno nel database e non li vede nessun altro.
+  (function () {
+    const box = document.getElementById("contatti-content");
+    if (!box) return;
+    const CHIAVE = "putignano-utile-contatti";
+    const COLORI = [
+      { k: "blu", e: "🔵", nome: "Blu", bg: "#dbeafe", bd: "#3b82f6" },
+      { k: "rosso", e: "🔴", nome: "Rosso", bg: "#fde8e8", bd: "#ef4444" },
+      { k: "arancio", e: "🟠", nome: "Arancio", bg: "#ffedd5", bd: "#f97316" },
+      { k: "giallo", e: "🟡", nome: "Giallo", bg: "#fef9c3", bd: "#eab308" },
+      { k: "verde", e: "🟢", nome: "Verde", bg: "#dcfce7", bd: "#22c55e" },
+      { k: "viola", e: "🟣", nome: "Viola", bg: "#f3e8ff", bd: "#a855f7" },
+      { k: "marrone", e: "🟤", nome: "Marrone", bg: "#efe4dc", bd: "#92400e" },
+      { k: "bianco", e: "⚪", nome: "Bianco", bg: "#ffffff", bd: "#94a3b8" },
+      { k: "nero", e: "⚫", nome: "Grigio scuro", bg: "#e2e8f0", bd: "#0f172a" }
+    ];
+    const colore = (k) => COLORI.find(c => c.k === k) || COLORI[0];
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const numero = (t) => String(t || "").replace(/[^\d+]/g, "");
+    let contatti = [];
+    try { contatti = (JSON.parse(localStorage.getItem(CHIAVE) || "[]") || []).filter(x => x && (x.n || x.t)); } catch (e) { contatti = []; }
+    const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(contatti)); } catch (e) {} };
+
+    // ---- riquadri (dopo il salvataggio) ----
+    function mostraRiquadri() {
+      if (!contatti.length) { mostraTabella(); return; }
+      box.innerHTML = '<div class="ct-griglia">' + contatti.map((x, i) => {
+        const c = colore(x.c);
+        return '<a class="call-btn ct-voce" data-i="' + i + '" href="tel:' + esc(numero(x.t)) + '" style="--ct-bg:' + c.bg + ';--ct-bd:' + c.bd + '">' +
+          '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + esc(x.t) + '</span></a>';
+      }).join("") + '</div>' +
+        '<div class="ct-nota" data-html2canvas-ignore="true">Tocca per chiamare · tieni premuto e trascina per spostare</div>' +
+        '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button></div>';
+    }
+
+    // ---- tabella (inserimento e modifica) ----
+    function riga(x) {
+      const c = colore(x.c);
+      return '<tr><td class="ct-col-nome"><input type="text" class="ct-n" placeholder="Nominativo" value="' + esc(x.n) + '" autocomplete="off"></td>' +
+        '<td class="ct-col-tel"><input type="tel" class="ct-t" placeholder="Telefono" value="' + esc(x.t) + '" inputmode="tel"></td>' +
+        '<td class="ct-col-col"><select class="ct-c" aria-label="Colore" style="background:' + c.bg + ';border-color:' + c.bd + '">' +
+        COLORI.map(k => '<option value="' + k.k + '"' + (k.k === c.k ? " selected" : "") + ' title="' + k.nome + '">' + k.e + '</option>').join("") + '</select></td>' +
+        '<td><button type="button" class="ct-togli" data-ct="togli" aria-label="Togli il rigo">✕</button></td></tr>';
+    }
+    function mostraTabella() {
+      const righe = contatti.length ? contatti : [{ n: "", t: "", c: "blu" }];
+      box.innerHTML = '<table class="ct-tab"><thead><tr><th>Nominativo</th><th>Telefono</th><th>Colore</th><th></th></tr></thead><tbody>' +
+        righe.map(riga).join("") + '</tbody></table>' +
+        '<div class="ct-errore"></div>' +
+        '<div class="ct-azioni"><button type="button" data-ct="aggiungi">➕ Aggiungi rigo</button><button type="button" class="ct-salva" data-ct="salva">💾 Salva</button>' +
+        (contatti.length ? '<button type="button" data-ct="annulla">Annulla</button>' : '') + '</div>' +
+        '<div class="ct-nota">I contatti restano solo su questo dispositivo.</div>';
+    }
+    function leggiTabella() {
+      return Array.from(box.querySelectorAll(".ct-tab tbody tr")).map(tr => ({
+        n: tr.querySelector(".ct-n").value.trim(), t: tr.querySelector(".ct-t").value.trim(), c: tr.querySelector(".ct-c").value
+      })).filter(x => x.n || x.t);
+    }
+
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ct]");
+      if (!b) return;
+      const azione = b.dataset.ct;
+      if (azione === "modifica") mostraTabella();
+      else if (azione === "annulla") mostraRiquadri();
+      else if (azione === "aggiungi") {
+        const tb = box.querySelector(".ct-tab tbody");
+        tb.insertAdjacentHTML("beforeend", riga({ n: "", t: "", c: "blu" }));
+        tb.lastElementChild.querySelector(".ct-n").focus();
+      } else if (azione === "togli") {
+        const tr = b.closest("tr"), tb = tr.parentElement;
+        if (tb.children.length > 1) tr.remove();
+        else tr.querySelectorAll("input").forEach(i => { i.value = ""; });
+      } else if (azione === "salva") {
+        const nuovi = leggiTabella();
+        const senzaNumero = nuovi.find(x => numero(x.t).replace("+", "").length < 3);
+        if (senzaNumero) { box.querySelector(".ct-errore").textContent = "Manca un numero di telefono valido per " + (senzaNumero.n || "un contatto") + "."; return; }
+        contatti = nuovi; salva(); mostraRiquadri();
+      }
+    });
+    box.addEventListener("change", (e) => {   // il menu del colore prende subito il colore scelto
+      if (!e.target.classList.contains("ct-c")) return;
+      const c = colore(e.target.value);
+      e.target.style.background = c.bg; e.target.style.borderColor = c.bd;
+    });
+
+    // ---- trascinamento dei riquadri ----
+    // Telefono: si tiene premuto il riquadro mezzo secondo, poi lo si sposta (prima di allora la pagina scorre normalmente).
+    // Computer: si trascina col mouse. Rilasciato, il nuovo ordine viene salvato.
+    let presa = null;   // { el, x0, y0, timer, attivo, tocco }
+    const ATTESA = 450;
+    function inizia(el, x, y, tocco) {
+      presa = { el, x0: x, y0: y, attivo: false, tocco, timer: tocco ? setTimeout(() => attiva(), ATTESA) : null };
+    }
+    function attiva() {
+      if (!presa) return;
+      presa.attivo = true; window.__ctTrascina = true;
+      presa.el.classList.add("ct-preso");
+      if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+    }
+    function muovi(x, y, e) {
+      if (!presa) return;
+      const dx = x - presa.x0, dy = y - presa.y0;
+      if (!presa.attivo) {
+        if (presa.tocco) { if (Math.hypot(dx, dy) > 10) annulla(); return; }   // si stava scorrendo la pagina
+        if (Math.hypot(dx, dy) < 6) return;
+        attiva();
+      }
+      if (e && e.cancelable) e.preventDefault();
+      presa.el.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.05)";
+      // il riquadro sotto il dito prende il posto: quello preso si sposta prima o dopo di lui
+      presa.el.style.visibility = "hidden";
+      const sotto = document.elementFromPoint(x, y);
+      presa.el.style.visibility = "";
+      const altro = sotto && sotto.closest(".ct-voce");
+      if (altro && altro !== presa.el && altro.parentElement === presa.el.parentElement) {
+        const lista = Array.from(presa.el.parentElement.children);
+        const prima = lista.indexOf(presa.el) > lista.indexOf(altro);
+        const r0 = presa.el.getBoundingClientRect();
+        altro.parentElement.insertBefore(presa.el, prima ? altro : altro.nextSibling);
+        const r1 = presa.el.getBoundingClientRect();   // dopo lo spostamento il riquadro resta sotto il dito
+        presa.x0 += r1.left - r0.left; presa.y0 += r1.top - r0.top;
+        presa.el.style.transform = "translate(" + (x - presa.x0) + "px," + (y - presa.y0) + "px) scale(1.05)";
+      }
+    }
+    function fine() {
+      if (!presa) return;
+      clearTimeout(presa.timer);
+      const era = presa.attivo, el = presa.el;
+      el.classList.remove("ct-preso"); el.style.transform = "";
+      presa = null;
+      if (!era) return;
+      const ordine = Array.from(el.parentElement.querySelectorAll(".ct-voce")).map(v => +v.dataset.i);
+      contatti = ordine.map(i => contatti[i]);
+      salva();
+      el.dataset.trascinato = "1";        // il "clic" che segue il rilascio non deve chiamare
+      setTimeout(() => { window.__ctTrascina = false; mostraRiquadri(); }, 60);
+    }
+    function annulla() { if (presa) { clearTimeout(presa.timer); presa = null; } }
+    box.addEventListener("touchstart", (e) => {
+      const el = e.target.closest(".ct-voce");
+      if (el && e.touches.length === 1) inizia(el, e.touches[0].clientX, e.touches[0].clientY, true);
+    }, { passive: true });
+    box.addEventListener("touchmove", (e) => { if (presa) muovi(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    box.addEventListener("touchend", fine);
+    box.addEventListener("touchcancel", () => { if (presa && presa.attivo) fine(); else annulla(); });
+    box.addEventListener("mousedown", (e) => {
+      const el = e.target.closest(".ct-voce");
+      if (el && e.button === 0) { e.preventDefault(); inizia(el, e.clientX, e.clientY, false); }
+    });
+    document.addEventListener("mousemove", (e) => { if (presa && !presa.tocco) muovi(e.clientX, e.clientY, e); });
+    document.addEventListener("mouseup", () => { if (presa && !presa.tocco) fine(); });
+    box.addEventListener("click", (e) => {
+      const el = e.target.closest(".ct-voce");
+      if (el && el.dataset.trascinato) { e.preventDefault(); delete el.dataset.trascinato; }
+    }, true);
+    box.addEventListener("contextmenu", (e) => { if (e.target.closest(".ct-voce")) e.preventDefault(); });
+
+    if (contatti.length) mostraRiquadri(); else mostraTabella();
+  })();
+
   // --- Medici di base e Pediatri: elenco dal file medici.json (orari settimanali, stato di oggi) ---
   let datiMedici = null;
   const MED_GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
@@ -2660,6 +2863,7 @@
   function costruisciVolantinoAutomatico() {
     const esc = (t) => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     const dettagli = {
+      "Contatti": "I tuoi numeri, sempre a portata di mano",
       "Emergenze": "Numero unico 112 · 118 · 115 · Polizia Locale",
       "Farmacie": "Turni, contatti e farmacie aperte",
       "Ambulanze": "Servizi privati a Putignano e dintorni",
@@ -2667,6 +2871,7 @@
       "Pediatri": "Pediatri: orari e telefoni",
       "Veterinari": "Ambulatori e contatti a Putignano",
       "Meteo": "Previsioni, temperature e allerte",
+      "Parcheggio": "Ricorda dove hai lasciato l'auto",
       "Carnevale": "Propaggini, sfilate ed eventi",
       "Palestra": "Orari, corsi e attività",
       "Supermercati": "Orari feriali e festivi", "Super": "Supermercati: orari feriali e festivi",
@@ -2679,7 +2884,7 @@
       "Impostazioni": "Condivisioni sui dispositivi"
     };
     const colori = {
-      "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
+      "Contatti": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Super": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Decessi": "grigio", "Impostazioni": "grigio"
@@ -4380,7 +4585,7 @@
       startY = e.touches[0].clientY;
     }, { passive: true });
     ov.addEventListener("touchend", (e) => {
-      if (!e.changedTouches || !e.changedTouches.length) return;
+      if (!e.changedTouches || !e.changedTouches.length || window.__ctTrascina) return;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
