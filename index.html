@@ -1057,6 +1057,16 @@
     .pk-info .pk-prec { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
     .pk-info .pk-prec.avviso { color: #b45309; font-weight: 700; }
     .pk-dist { font-size: 1.9rem; font-weight: 900; color: #000000; background: var(--primary-soft); border-color: #bfdbfe; padding: 10px 16px; }
+    .pk-foto { border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: #ffffff; }
+    .pk-foto-sel { display: flex; }
+    .pk-foto-sel button { flex: 1; appearance: none; border: 0; border-bottom: 2px solid var(--border); background: #f8fafc; color: var(--muted);
+      font-weight: 800; font-size: 0.85rem; padding: 9px 6px; cursor: pointer; }
+    .pk-foto-sel button.attivo { background: #ffffff; color: var(--primary-dark); border-bottom-color: var(--primary); }
+    .pk-foto-quadro { position: relative; height: 240px; background: #e2e8f0; }
+    .pk-foto-quadro iframe, .pk-foto-quadro img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
+    .pk-foto-quadro .pk-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 2rem; line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); pointer-events: none; }
+    .pk-foto-quadro .pk-crediti { position: absolute; right: 4px; bottom: 3px; font-size: 0.6rem; color: #ffffff; text-shadow: 0 1px 2px #000; }
     .pk-nota { text-align: center; font-size: 0.85rem; color: var(--muted); }
     .pk-imp label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
     .pk-imp button { margin-top: 4px; }
@@ -1155,6 +1165,13 @@
         <button type="button" class="pk-btn pk-btn-sosta" id="pk-sosta">🅿️ Dati sosta</button>
         <div class="pk-stato" id="pk-stato" aria-live="polite"></div>
         <div class="pk-box pk-info nascosto" id="pk-info"></div>
+        <div class="pk-foto nascosto" id="pk-foto">
+          <div class="pk-foto-sel">
+            <button type="button" class="attivo" data-vista="strada">📷 Foto della strada</button>
+            <button type="button" data-vista="alto">🛰️ Vista dall'alto</button>
+          </div>
+          <div class="pk-foto-quadro" id="pk-foto-quadro"></div>
+        </div>
         <div class="pk-box pk-dist nascosto" id="pk-dist"></div>
         <button type="button" class="pk-btn pk-btn-ritorno nascosto" id="pk-ritorno">🚶 Ritorno all'auto</button>
         <div class="pk-nota" id="pk-nota">Tocca quando lasci l'auto. Il resto è automatico.<br>Putignano Utile usa la posizione solo per ricordare dove hai lasciato l'auto. La sosta resta su questo dispositivo.</div>
@@ -4510,6 +4527,37 @@
     apri(linkNavigatore(disp, rec.latitude, rec.longitude), disp);
   }
 
+  // ---------------- Foto del luogo ----------------
+  // "Foto della strada": immagine Street View di Google del punto salvato (si puo' girare col dito).
+  // "Vista dall'alto": foto aerea Esri con la puntina sul punto esatto (utile dove Street View non arriva).
+  // Si carica solo quando la videata e' aperta, mai nella prima pagina.
+  const elFoto = $("pk-foto"), elQuadro = $("pk-foto-quadro");
+  let fotoChiave = "", vistaFoto = "strada";
+  function disegnaFoto(rec, forza) {
+    if (!rec) { elQuadro.innerHTML = ""; fotoChiave = ""; return; }
+    const k = rec.latitude + "," + rec.longitude + "|" + vistaFoto;
+    if (!forza && k === fotoChiave) return;
+    if (!$("parcheggio-content").getClientRects().length) return; // videata non visibile: niente richieste
+    fotoChiave = k;
+    const la = rec.latitude, lo = rec.longitude;
+    if (vistaFoto === "strada") {
+      elQuadro.innerHTML = '<iframe title="Foto della strada" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?layer=c&cbll='
+        + la + "," + lo + '&cbp=11,0,0,0,0&output=svembed"></iframe>';
+    } else {
+      const dLa = 0.0007, dLo = 0.0012; // circa 150 x 200 metri intorno all'auto
+      elQuadro.innerHTML = '<img alt="Vista dall\'alto del parcheggio" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='
+        + (lo - dLo) + "," + (la - dLa) + "," + (lo + dLo) + "," + (la + dLa) + '&bboxSR=4326&imageSR=3857&size=640,400&format=jpg&f=image">'
+        + '<span class="pk-pin">📍</span><span class="pk-crediti">Esri, Maxar, Earthstar</span>';
+    }
+  }
+  elFoto.querySelector(".pk-foto-sel").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-vista]");
+    if (!b) return;
+    vistaFoto = b.dataset.vista;
+    elFoto.querySelectorAll("[data-vista]").forEach((x) => x.classList.toggle("attivo", x === b));
+    disegnaFoto(leggi(), true);
+  });
+
   // ---------------- ParkingView ----------------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function azioni(html) { return html ? '<div class="pk-azioni">' + html + "</div>" : ""; }
@@ -4553,6 +4601,8 @@
     btnSosta.textContent = ricercaInCorso ? "⏳ Ricerca della posizione…" : rec ? "🔄 Aggiorna dati sosta" : "🅿️ Dati sosta";
     elInfo.classList.toggle("nascosto", !rec);
     elDist.classList.toggle("nascosto", !rec);
+    elFoto.classList.toggle("nascosto", !rec);
+    disegnaFoto(rec);
     btnRitorno.classList.toggle("nascosto", !rec);
     elNota.classList.toggle("nascosto", !!rec);
     if (!rec) {
