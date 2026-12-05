@@ -657,6 +657,20 @@
     .ct-azioni button.ct-salva { background: var(--primary-dark); color: #ffffff; }
     .ct-errore { text-align: center; color: var(--danger); font-weight: 800; margin-top: 8px; }
     .ct-errore:empty { display: none; }
+    .ct-trasf h3 { font-size: 1rem; font-weight: 900; color: var(--primary-dark); margin: 16px 0 4px; }
+    .ct-trasf h3:first-child { margin-top: 0; }
+    .ct-trasf p { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+    .ct-trasf .ct-azioni { margin-top: 8px; }
+    .ct-azioni button:disabled { opacity: 0.5; cursor: default; }
+    .ct-codice { text-align: center; }
+    .ct-numero { font-size: 2.4rem; font-weight: 900; letter-spacing: 4px; color: var(--primary-dark); margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .ct-scade { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .ct-ricevi { display: flex; gap: 8px; }
+    .ct-ricevi input { flex: 1; min-width: 0; font: inherit; font-size: 20px; font-weight: 800; letter-spacing: 3px; text-align: center; padding: 8px; border: 2px solid var(--border); border-radius: 12px; }
+    .ct-ricevi button { appearance: none; border: 0; background: var(--primary-dark); color: #fff; font: inherit; font-weight: 900; padding: 8px 14px; border-radius: 12px; cursor: pointer; }
+    .ct-trasf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px; border: 2px solid var(--border); border-radius: 12px; margin-top: 10px; }
+    .ct-msg { text-align: center; font-weight: 800; margin-top: 10px; }
+    .ct-msg:empty { display: none; }
 
     /* Medici e Pediatri */
     .med-nota { background: #fdecec; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
@@ -2103,7 +2117,8 @@
           '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + esc(x.t) + '</span></a>';
       }).join("") + '</div>' +
         '<div class="ct-nota" data-html2canvas-ignore="true">Tocca per chiamare · tieni premuto e trascina per spostare</div>' +
-        '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button></div>';
+        '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button>' +
+        '<button type="button" data-ct="trasferisci">🔄 Trasferisci</button></div>';
     }
 
     // ---- tabella (inserimento e modifica) ----
@@ -2121,7 +2136,8 @@
         righe.map(riga).join("") + '</tbody></table>' +
         '<div class="ct-errore"></div>' +
         '<div class="ct-azioni"><button type="button" data-ct="aggiungi">➕ Aggiungi rigo</button><button type="button" class="ct-salva" data-ct="salva">💾 Salva</button>' +
-        (contatti.length ? '<button type="button" data-ct="annulla">Annulla</button>' : '') + '</div>' +
+        (contatti.length ? '<button type="button" data-ct="annulla">Annulla</button>' : '') +
+        '<button type="button" data-ct="trasferisci">🔄 Trasferisci</button></div>' +
         '<div class="ct-nota">I contatti restano solo su questo dispositivo.</div>';
     }
     function leggiTabella() {
@@ -2135,6 +2151,13 @@
       if (!b) return;
       const azione = b.dataset.ct;
       if (azione === "modifica") mostraTabella();
+      else if (azione === "trasferisci") mostraTrasferisci();
+      else if (azione === "indietro") mostraRiquadri();
+      else if (azione === "invia") inviaCodice(b);
+      else if (azione === "ricevi") riceviCodice(b);
+      else if (azione === "file") box.querySelector(".ct-file").click();
+      else if (azione === "incolla") { const t = box.querySelector(".ct-testo").value; aggiungi(leggiElenco(t), "dal testo incollato"); }
+      else if (azione === "esporta") esporta();
       else if (azione === "annulla") mostraRiquadri();
       else if (azione === "aggiungi") {
         const tb = box.querySelector(".ct-tab tbody");
@@ -2228,6 +2251,141 @@
       if (el && el.dataset.trascinato) { e.preventDefault(); delete el.dataset.trascinato; }
     }, true);
     box.addEventListener("contextmenu", (e) => { if (e.target.closest(".ct-voce")) e.preventDefault(); });
+
+    // ---------------- TRASFERIMENTO tra dispositivi (PC <-> iPhone) ----------------
+    // 1) Codice: "Invia" cifra i contatti con un codice di 6 cifre e li mette per 15 minuti nel database
+    //    (ramo trasferimenti/<impronta del codice>); "Ricevi" con lo stesso codice li scarica, li decifra e li
+    //    cancella dal database. Senza il codice nel database c'è solo testo cifrato.
+    // 2) File o testo: vCard (.vcf, es. esportati dalla rubrica dell'iPhone o da Outlook), CSV o righe "nome numero".
+    //    "Esporta" crea un file .vcf con nome, numero e colore.
+    const MSG = (t, ok) => { const m = box.querySelector(".ct-msg"); if (m) { m.textContent = t; m.style.color = ok ? "var(--success)" : "var(--danger)"; } };
+    function mostraTrasferisci() {
+      box.innerHTML =
+        '<div class="ct-trasf">' +
+        '<h3>📤 Da questo dispositivo a un altro</h3>' +
+        '<p>Premi <b>Invia</b>: compare un codice di 6 cifre, valido 15 minuti. Sull\'altro dispositivo apri Contatti → Trasferisci → Ricevi e scrivilo.</p>' +
+        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="invia"' + (contatti.length ? "" : " disabled") + '>📤 Invia ' + contatti.length + ' contatti</button></div>' +
+        '<div class="ct-codice"></div>' +
+        '<h3>📥 Da un altro dispositivo a questo</h3>' +
+        '<div class="ct-ricevi"><input type="text" class="ct-cod" inputmode="numeric" maxlength="6" placeholder="Codice di 6 cifre" autocomplete="off">' +
+        '<button type="button" class="ct-salva" data-ct="ricevi">📥 Ricevi</button></div>' +
+        '<h3>📄 Da un file o da un elenco</h3>' +
+        '<p>File di contatti (.vcf) o elenco (.csv, .txt). Sull\'iPhone: app Contatti → tieni premuto un elenco → Esporta. Su Outlook: seleziona i contatti → Inoltra come biglietto da visita.</p>' +
+        '<input type="file" class="ct-file" accept=".vcf,.vcard,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/plain" multiple hidden>' +
+        '<div class="ct-azioni"><button type="button" data-ct="file">📂 Scegli file</button><button type="button" data-ct="esporta"' + (contatti.length ? "" : " disabled") + '>💾 Esporta file .vcf</button></div>' +
+        '<textarea class="ct-testo" rows="4" placeholder="Oppure incolla qui un elenco, un contatto per rigo:&#10;Mario Rossi 333 1234567"></textarea>' +
+        '<div class="ct-azioni"><button type="button" data-ct="incolla">➕ Aggiungi l\'elenco incollato</button></div>' +
+        '<div class="ct-msg"></div>' +
+        '<div class="ct-azioni"><button type="button" data-ct="indietro">⬅️ Torna ai contatti</button></div></div>';
+      box.querySelector(".ct-file").addEventListener("change", async (e) => {
+        const nuovi = [];
+        for (const f of e.target.files) { try { nuovi.push(...leggiElenco(await f.text())); } catch (x) {} }
+        aggiungi(nuovi, e.target.files.length === 1 ? "dal file " + e.target.files[0].name : "dai file scelti");
+        e.target.value = "";
+      });
+    }
+    // aggiunge in fondo i contatti nuovi (stesso numero = già presente, non si duplica)
+    function aggiungi(nuovi, da) {
+      const cifre = (t) => numero(t).replace(/^(\+39|0039)/, "");
+      const presenti = new Set(contatti.map(x => cifre(x.t)));
+      let aggiunti = 0, doppi = 0;
+      nuovi.forEach(x => {
+        const k = cifre(x.t);
+        if (k.replace("+", "").length < 3) return;
+        if (presenti.has(k)) { doppi++; return; }
+        presenti.add(k); contatti.push({ n: x.n || "", t: x.t, c: COLORI.some(c => c.k === x.c) ? x.c : "blu" }); aggiunti++;
+      });
+      if (!aggiunti) { MSG(doppi ? "Nessun contatto nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto con numero di telefono trovato " + da + ".", false); return; }
+      salva(); mostraRiquadri();
+      const n = box.querySelector(".ct-nota");
+      if (n) { n.textContent = "✅ Aggiunti " + aggiunti + (aggiunti === 1 ? " contatto " : " contatti ") + da + (doppi ? " (" + doppi + " già presenti)" : "") + "."; n.style.color = "var(--success)"; }
+    }
+    // lettura di vCard, CSV o righe di testo
+    function leggiElenco(testo) {
+      testo = String(testo || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "");   // righe vCard spezzate
+      const out = [];
+      const colDa = (t) => { const k = String(t || "").trim().toLowerCase(); const c = COLORI.find(c => c.k === k || c.nome.toLowerCase() === k); return c ? c.k : ""; };
+      if (/BEGIN:VCARD/i.test(testo)) {
+        testo.split(/BEGIN:VCARD/i).slice(1).forEach(v => {
+          const campo = (nome) => (v.match(new RegExp("^" + nome + "(?:;[^:\\n]*)?:(.*)$", "im")) || [])[1] || "";
+          let nome = campo("FN").trim();
+          if (!nome) { const n = campo("N").split(";"); nome = [n[1], n[0]].filter(Boolean).join(" ").trim(); }
+          nome = nome.replace(/\\,/g, ",").replace(/\;/g, ";");
+          const tel = [...v.matchAll(/^(?:item\d+\.)?TEL([^:\n]*):(.*)$/gim)];
+          const scelto = tel.find(t => /CELL|MOBILE|iPhone/i.test(t[1])) || tel[0];
+          if (scelto) out.push({ n: nome, t: scelto[2].trim(), c: colDa(campo("X-PU-COLORE")) });
+        });
+        return out;
+      }
+      testo.split("\n").forEach(r => {
+        r = r.trim(); if (!r) return;
+        const m = r.match(/(\+?\d[\d .\/()-]{4,}\d)/);
+        if (!m) return;
+        const parti = r.split(/[;,\t]/).map(x => x.trim());
+        const col = parti.map(colDa).find(Boolean) || "";
+        let nome = r.replace(m[1], " ").split(/[;,\t]/).map(x => x.trim()).filter(x => x && !colDa(x)).join(" ").replace(/\s+/g, " ").replace(/^["'\-–:]+|["'\-–:]+$/g, "").trim();
+        if (/^(nominativo|nome)$/i.test(nome)) return;
+        out.push({ n: nome, t: m[1].trim(), c: col });
+      });
+      return out;
+    }
+    function esporta() {
+      const vcf = contatti.map(x => "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:" + (x.n || "Senza nome").replace(/([,;])/g, "\\$1") + "\r\nN:" + (x.n || "").replace(/([,;])/g, "\\$1") +
+        ";;;;\r\nTEL;TYPE=CELL:" + x.t + "\r\nX-PU-COLORE:" + (x.c || "blu") + "\r\nEND:VCARD").join("\r\n") + "\r\n";
+      const nome = "Contatti-Putignano-Utile.vcf";
+      const file = new File([vcf], nome, { type: "text/vcard" });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        navigator.share({ files: [file], title: nome }).catch(() => {});
+      } else {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = nome;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      MSG("File " + nome + " creato (" + contatti.length + " contatti).", true);
+    }
+    // cifratura: chiave ricavata dal codice (PBKDF2) e AES-GCM; il percorso nel database è un'impronta del codice
+    const b64 = (u8) => btoa(String.fromCharCode(...u8)), daB64 = (t) => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    async function impronta(codice) {
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pu-trasferimento|" + codice));
+      return Array.from(new Uint8Array(h)).slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join("");
+    }
+    async function chiave(codice) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(codice), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: new TextEncoder().encode("putignano-utile-contatti"), iterations: 150000, hash: "SHA-256" },
+        base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    }
+    async function inviaCodice(btn) {
+      btn.disabled = true;
+      const out = box.querySelector(".ct-codice");
+      try {
+        const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+        const codice = String(n).padStart(6, "0");
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const dati = new TextEncoder().encode(JSON.stringify(contatti));
+        const cif = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await chiave(codice), dati));
+        const scade = Date.now() + 15 * 60000;
+        await contatoreFb("trasferimenti/" + await impronta(codice), "PUT", { d: b64(iv) + "." + b64(cif), s: scade });
+        out.innerHTML = '<div class="ct-numero">' + codice.slice(0, 3) + " " + codice.slice(3) + '</div><div class="ct-scade">Scrivi questo codice sull\'altro dispositivo · valido fino alle ' +
+          new Date(scade).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + '</div>';
+      } catch (e) {
+        out.innerHTML = '<div class="ct-scade" style="color:var(--danger)">Invio non riuscito: controlla la connessione e riprova.</div>';
+      } finally { btn.disabled = false; }
+    }
+    async function riceviCodice(btn) {
+      const codice = (box.querySelector(".ct-cod").value || "").replace(/\D/g, "");
+      if (codice.length !== 6) { MSG("Il codice è di 6 cifre.", false); return; }
+      btn.disabled = true; MSG("Ricezione in corso…", true);
+      try {
+        const id = await impronta(codice);
+        const r = await contatoreFb("trasferimenti/" + id);
+        if (!r || !r.d || !(r.s > Date.now())) { MSG("Codice non valido o scaduto: fai premere di nuovo Invia sull'altro dispositivo.", false); return; }
+        const [iv, cif] = r.d.split(".").map(daB64);
+        const testo = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await chiave(codice), cif));
+        contatoreFb("trasferimenti/" + id, "DELETE").catch(() => {});   // una volta ricevuti non restano nel database
+        aggiungi(JSON.parse(testo) || [], "dall'altro dispositivo");
+      } catch (e) {
+        MSG("Ricezione non riuscita: controlla il codice e la connessione.", false);
+      } finally { btn.disabled = false; }
+    }
 
     window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: x.t, bg: c.bg, bd: c.bd }; });
     if (contatti.length) mostraRiquadri(); else mostraTabella();
@@ -4206,12 +4364,11 @@
           // Emergenze: tutti i pulsanti dentro un riquadro rosso chiaro
           '#foglio-sez .fs-em { border:0 !important; padding:0 !important; background:none !important; }' +
           '#foglio-sez .fs-em .btn-grid { border-radius:16px; padding:14px !important; }' +
-          // Contatti: tre riquadri per rigo con lo stesso spazio in orizzontale e in verticale, nei colori scelti
-          '#foglio-sez .fs-ct { display:grid !important; grid-template-columns:repeat(3, 1fr); gap:18px; border:0 !important; background:none !important; padding:0 !important; }' +
-          '#foglio-sez .fs-ct .v { border:2.5px solid #3b82f6; border-radius:14px; padding:14px 8px; text-align:center; min-width:0; break-inside:avoid; }' +
-          '#foglio-sez .fs-ct .i { color:#dc2626; font-size:18px; line-height:1; }' +
-          '#foglio-sez .fs-ct .n { font-size:17px; font-weight:800; color:#1e3a8a; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
-          '#foglio-sez .fs-ct .t { font-size:21px; font-weight:900; color:#1e3a8a; margin-top:4px; white-space:nowrap; }' +
+          // Contatti: quattro riquadri per rigo con lo stesso spazio in orizzontale e in verticale, nei colori scelti
+          '#foglio-sez .fs-ct { display:grid !important; grid-template-columns:repeat(4, 1fr); gap:12px; border:0 !important; background:none !important; padding:0 !important; }' +
+          '#foglio-sez .fs-ct .v { border:2px solid #3b82f6; border-radius:11px; padding:8px 5px; text-align:center; min-width:0; break-inside:avoid; }' +
+          '#foglio-sez .fs-ct .n { font-size:13.5px; font-weight:800; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+          '#foglio-sez .fs-ct .t { font-size:15.5px; font-weight:900; color:#1e3a8a; margin-top:3px; white-space:nowrap; }' +
           '#foglio-sez .fs-em .btn-grid.em-g1 { background:#fdf2fb !important; border:3px solid #e9a6e6 !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g2 { background:#eff9fe !important; border:3px solid #5ec8ee !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g3 { background:#effbf2 !important; border:3px solid #86e0a0 !important; }' +
@@ -4279,6 +4436,7 @@
         let copia = sorgente.cloneNode(true), soloImmagine = false;
         let impaginato = false;   // impaginazione già decisa qui: niente ricerca di 2/3 colonne
         let linkMenu = [];        // Rosticcerie: riquadri cliccabili della prima pagina del menu
+        let nonIngrandire = false; // fogli che restano alla loro misura anche se c'è poco contenuto (es. Contatti)
         const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
         if (sezAttiva.id === "sez-carburanti" && datiGlobali && datiGlobali.carburanti) {
           // una tabella con Benzina e Gasolio (self e servito) e sotto una tabella a tre colonne con GPL e Metano;
@@ -4419,10 +4577,10 @@
           const voci = window.__puContatti();
           copia = document.createElement("div"); copia.className = "fs-ct fs-tieni";
           copia.innerHTML = voci.length
-            ? voci.map(v => '<div class="v" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important"><div class="i">☎</div>' +
+            ? voci.map(v => '<div class="v" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important">' +
                 '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + esc(v.t) + '</div></div>').join("")
             : '<p style="text-align:center;font-weight:700">Nessun contatto salvato su questo dispositivo.</p>';
-          impaginato = true;
+          impaginato = true; nonIngrandire = true;
         } else if (sezAttiva.id === "sez-rosticcerie") {
           // solo la prima pagina del menu, così com'è: viene disegnata apposta dal file del menu
           // (non si aspetta che la videata finisca di mostrare tutte le pagine)
@@ -4522,6 +4680,7 @@
         function migliorScala(colonne) {
           // pagine con poco contenuto: si ingrandisce fino a 1,25 per riempire meglio il foglio
           if (prova(colonne, 1)) {
+            if (nonIngrandire) return 1;
             let lo = 1, hi = 1.25;
             for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (prova(colonne, m)) lo = m; else hi = m; }
             return lo;
