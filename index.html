@@ -3932,6 +3932,12 @@
           '#foglio-sez .fs-sm-note { font-size:13px; line-height:1.45; margin:0 0 10px; padding:0 0 0 18px; }' +
           '#foglio-sez .fs-sm-note li { margin-bottom:3px; }' +
           '#foglio-sez .fs-sm-fonte { font-size:11px; color:#475569; }' +
+          // Medici e Pediatri: prima colonna larga (nome, indirizzo, telefono), colonne degli orari strette
+          '#foglio-sez .fs-med .fs-tab th:first-child { width:44%; }' +
+          '#foglio-sez .fs-med .fs-tab td { padding:5px 2px; font-size:12.5px; }' +
+          '#foglio-sez .fs-med .fs-tab td.n { padding:5px 8px; }' +
+          '#foglio-sez .fs-med .fs-tab td.n .b { display:block; font-size:14px; font-weight:900; }' +
+          '#foglio-sez .fs-med .fs-tab td.n .i { display:block; font-size:12px; }' +
           '#foglio-sez .sm-stato { white-space:normal !important; max-width:100%; }' +
           '#foglio-sez .fs-immagine { display:block; margin:0 auto; max-width:100%; max-height:100%; object-fit:contain; }' +
           '</style>' +
@@ -4040,10 +4046,10 @@
           const gOggi = MED_GIORNI[new Date().getDay()];
           const gg = ["lun", "mar", "mer", "gio", "ven"];
           const testo = (f) => f && f.length ? f.map(x => esc(medFascia(x).replace(/\b0(\d):/g, "$1:"))).join("<br>") : "Chiuso";
-          const righe = (datiMedici[chiave] || []).map(m => '<tr><td class="n"><span class="b">' + esc(m.nome) + '</span><span class="i">' + esc(m.indirizzo) + '<br>☎ ' + esc(m.telefono) + '</span></td>' +
+          const righe = (datiMedici[chiave] || []).map(m => '<tr><td class="n"><span class="b">' + esc(m.nome) + '</span><span class="i">' + esc(m.indirizzo) + ' · <span style="white-space:nowrap">☎ ' + esc(m.telefono) + '</span>' + '</span></td>' +
             gg.map(g => { const f = (m.orari || {})[g]; return '<td class="' + (g === gOggi ? "oggi " : "") + (f && f.length ? "" : "chiuso") + '">' + testo(f) + '</td>'; }).join("") + '</tr>').join("");
           const intest = '<tr><th>' + (chiave === "medici" ? "Medico" : "Pediatra") + '</th>' + gg.map(g => '<th' + (g === gOggi ? ' class="oggi"' : '') + '>' + MED_NOMI[g].slice(0, 3) + '</th>').join("") + '</tr>';
-          copia = document.createElement("div"); copia.className = "fs-sm";
+          copia = document.createElement("div"); copia.className = "fs-sm fs-med";
           copia.innerHTML = '<table class="fs-tab"><thead>' + intest + '</thead><tbody>' + righe + '</tbody></table>' +
             '<p class="fs-sm-note" style="padding:0">Gli orari possono cambiare: meglio telefonare prima. Di notte, nei prefestivi e festivi: Guardia medica <b>080 584 0815</b>.</p>' +
             '<div class="fs-sm-fonte">Fonte: ' + esc(datiMedici.fonte || "") + ' · aggiornato al ' + esc(datiMedici.aggiornato || "—") + '</div>';
