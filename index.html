@@ -89,6 +89,14 @@
       color: var(--text);
       line-height: 1.45;
       padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    /* Fascia fissa sotto l'isola / tacca della fotocamera e l'ora: alta quanto la zona coperta da ogni telefono
+       (0 dove non c'e'), cosi' le scritte che scorrono non ci passano sotto e restano sempre leggibili */
+    body::before {
+      content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px);
+      background: var(--primary-dark); z-index: 200000; pointer-events: none;
     }
 
     header {
@@ -510,7 +518,7 @@
     }
 
     .logo { cursor: pointer; }
-    .avviso-copia { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: #15803d; color: #ffffff; font-weight: 800; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 1000; }
+    .avviso-copia { position: fixed; left: 50%; top: calc(18px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: #15803d; color: #ffffff; font-weight: 800; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 1000; }
     .avviso-copia.visibile { opacity: 1; }
 
     /* Visualizzazione del PDF */
@@ -686,7 +694,7 @@
     .ct-qr-img svg { width: 100%; height: auto; display: block; }
     .ct-altri { margin-top: 16px; }
     .ct-altri summary { cursor: pointer; font-weight: 900; color: var(--primary-dark); }
-    .ct-scanner { position: fixed; inset: 0; z-index: 100001; background: rgba(15, 23, 42, 0.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .ct-scanner { position: fixed; inset: 0; z-index: 100001; background: rgba(15, 23, 42, 0.92); display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
     .ct-scan-box { width: 100%; max-width: 480px; text-align: center; }
     .ct-scan-box video { width: 100%; border-radius: 16px; background: #000; display: block; }
     .ct-scan-testo { color: #ffffff; font-weight: 800; margin: 12px 0; }
@@ -739,7 +747,7 @@
     .dec-testo { display: block; }
     .dec-foto { float: left; margin: 2px 12px 6px 0; width: 110px; height: 139px; object-fit: cover; border-radius: 10px; border: 1px solid #d8dee6; background: #f1f5f9; cursor: zoom-in; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22); }
     /* Foto ingrandita: si apre toccando la foto, si chiude toccando ovunque */
-    #foto-grande { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; }
+    #foto-grande { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); cursor: zoom-out; }
     #foto-grande img { width: min(88vw, 520px); height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; border: 3px solid #ffffff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); background: #ffffff; }
     #foto-grande div { color: #ffffff; font-size: 1.2rem; font-weight: 900; text-align: center; }
     #foto-grande small { display: block; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
@@ -1450,9 +1458,9 @@
     </div>
   </details>
 
-  <!-- DECESSI -->
+  <!-- NECROLOGI (id interno: sez-decessi) -->
   <details class="card sez" id="sez-decessi">
-    <summary><span class="ico" data-icona="🕊️">🕊️</span><span class="sez-testo"><span class="sez-nome">Decessi</span></span></summary>
+    <summary><span class="ico" data-icona="🕊️">🕊️</span><span class="sez-testo"><span class="sez-nome">Necrologi</span></span></summary>
     <div class="sez-corpo">
       <div class="filter-bar schede">
         <button type="button" class="filter-btn active" data-scheda="deceduti">Deceduti</button>
@@ -2759,7 +2767,7 @@
           <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener">📍 Mappa</a></div></div>`;
       };
       box.innerHTML =
-        `<div class="dec-nota">🕊️ Gli ultimi ${DECESSI_MOSTRATI} decessi a Putignano, dal più recente, dai necrologi pubblicati dalle agenzie funebri. In evidenza quelli degli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>` +
+        `<div class="dec-nota">🕊️ Gli ultimi ${DECESSI_MOSTRATI} necrologi di Putignano, dal più recente, pubblicati dalle agenzie funebri. In evidenza quelli degli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>` +
         `<div class="dec-gruppo recenti">Ultimi ${DECESSI_RECENTI_GIORNI} giorni</div>` +
         (recenti.length ? recenti.map(voce).join("") : `<div class="dec-vuoto">Nessun decesso negli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>`) +
         (altri.length ? `<div class="dec-gruppo">Giorni precedenti</div>` + altri.map(voce).join("") : "") +
@@ -3170,7 +3178,7 @@
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Che butto?": "Calendario raccolta rifiuti",
-      "Decessi": "Gli ultimi 10 decessi e le agenzie funebri",
+      "Necrologi": "Gli ultimi 10 necrologi e le agenzie funebri",
       "Notizie": "Aggiornate durante la giornata",
       "Rosticcerie": "Rosticcerie e gastronomia",
       "Impostazioni": "Condivisioni sui dispositivi"
@@ -3179,7 +3187,7 @@
       "Contatti": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Super": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
-      "Rosticcerie": "arancio", "Decessi": "grigio", "Impostazioni": "grigio"
+      "Rosticcerie": "arancio", "Necrologi": "grigio", "Impostazioni": "grigio"
     };
     const servizi = Array.from(document.querySelectorAll("main details.sez > summary")).map((summary) => {
       const iconaEl = summary.querySelector(".ico");
@@ -4041,7 +4049,7 @@
       const ov = document.createElement("div");
       ov.id = "pdf-completo";
       ov.innerHTML = '<style>' +
-        '#pdf-completo { position:fixed; inset:0; z-index:100000; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:18px; }' +
+        '#pdf-completo { position:fixed; inset:0; z-index:100000; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:calc(18px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px)); }' +
         '#pdf-completo .pc-box { background:#fff; border-radius:18px; width:100%; max-width:440px; padding:22px 20px 20px; box-shadow:0 18px 50px rgba(0,0,0,.35); text-align:center; font-family:inherit; }' +
         '#pdf-completo h2 { margin:0 0 4px; font-size:1.3rem; font-weight:900; color:#1e3a8a; }' +
         '#pdf-completo .pc-fase { min-height:1.4em; font-size:1rem; font-weight:700; color:#334155; margin:8px 0 14px; }' +

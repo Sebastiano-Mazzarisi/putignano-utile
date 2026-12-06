@@ -27,7 +27,10 @@ CARTELLA = Path(__file__).resolve().parent
 # colonne di riserva, usate solo se il sito non ha ancora scritto "tempi_colonne"
 COLONNE_DEFAULT = ["Inizio", "Emergenze", "Farmacie", "Ambulanze", "Veterinari", "Meteo", "Carnevale",
                    "Palestra", "Supermercati", "Carburanti", "Servizi", "Che butto?", "Rosticcerie",
-                   "Decessi", "Notizie", "Impostazioni"]
+                   "Necrologi", "Notizie", "Impostazioni"]
+
+# servizi rinominati: i tempi registrati con il nome di prima si sommano a quelli con il nome nuovo
+RINOMINATI = {"Decessi": "Necrologi"}
 
 
 # codici dei dispositivi da non considerare nella tabella (basta l'inizio del codice):
@@ -208,6 +211,10 @@ function tabellaDispositivi(utenti, disp) {
 
 function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const escluso = c => CFG.esclusi.some(e => (c || "").toLowerCase().startsWith(e.toLowerCase()));
+  // servizi rinominati: i tempi registrati col nome di prima si sommano a quelli col nome nuovo
+  const RINOMINATI = {"Decessi": "Necrologi"};
+  sessioni.forEach(s => { const d = s.durate || {}; Object.keys(RINOMINATI).forEach(v => { if (v in d) { const n = RINOMINATI[v]; d[n] = (+d[n] || 0) + (+d[v] || 0); delete d[v]; } }); });
+  colonne = colonne.map(c => RINOMINATI[c] || c).filter((c, i, a) => a.indexOf(c) === i);
   const validi = sessioni.filter(s => !escluso(s.codice));
   const esclusi = sessioni.length - validi.length;
   const extra = new Set();
@@ -308,6 +315,14 @@ def main():
     except Exception as e:
         print(f"ERRORE: impossibile leggere i dati dal database: {e}")
         sys.exit(1)
+
+    for s in tempi.values():
+        d = s.get("durate") if isinstance(s, dict) else None
+        if isinstance(d, dict):
+            for vecchio, nuovo in RINOMINATI.items():
+                if vecchio in d:
+                    d[nuovo] = int(d.get(nuovo, 0) or 0) + int(d.pop(vecchio) or 0)
+    colonne = list(dict.fromkeys(RINOMINATI.get(c, c) for c in colonne))
 
     # eventuali videate presenti nei dati ma non in elenco (es. servizi rinominati o tolti) vanno in fondo
     extra = []
