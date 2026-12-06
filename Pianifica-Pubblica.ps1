@@ -1,10 +1,11 @@
 # Nome: Pianifica-Pubblica.ps1
 # Descrizione: crea (o aggiorna) le attivita' pianificate di Windows di Putignano Utile:
 #   - "Putignano Utile - Pubblica": lancia Pubblica.bat ogni giorno alle 08:20
-#   - "Putignano Utile - Decessi":  lancia Pubblica-Decessi.bat alle 07:40, 13:10 e 19:40
+#   - "Putignano Utile - Decessi":  lancia Pubblica-Decessi.bat ogni 2 ore, dalle 07:10 alle 21:10
 #     (ricontrolla l'elenco dei decessi e pubblica il solo decessi.json)
 #   Se a quell'ora il PC e' spento, partono appena viene acceso.
-# Uso: viene richiamato da Pubblica.bat; si puo' anche lanciare a mano con
+# Uso: viene richiamato da Pubblica.bat a ogni pubblicazione (cosi' gli orari cambiati qui entrano subito in vigore);
+#      si puo' anche lanciare a mano con
 #      powershell -NoProfile -ExecutionPolicy Bypass -File Pianifica-Pubblica.ps1
 
 function Pianifica($Nome, $File, $Orari, $Descrizione) {
@@ -20,5 +21,5 @@ function Pianifica($Nome, $File, $Orari, $Descrizione) {
 Pianifica "Putignano Utile - Pubblica" "Pubblica.bat" @("08:20") `
     "Aggiorna i dati di Putignano Utile (carburanti, farmacie, palestra, allerte, notizie) e li pubblica su GitHub"
 
-Pianifica "Putignano Utile - Decessi" "Pubblica-Decessi.bat" @("07:40", "13:10", "19:40") `
+Pianifica "Putignano Utile - Decessi" "Pubblica-Decessi.bat" @("07:10", "09:10", "11:10", "13:10", "15:10", "17:10", "19:10", "21:10") `
     "Ricontrolla i decessi a Putignano (Funer24 e pagine Facebook delle agenzie) e pubblica decessi.json su GitHub"

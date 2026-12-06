@@ -2,7 +2,7 @@
 rem Pubblica-Decessi.bat - Putignano Utile
 rem Aggiorna l'elenco dei decessi (Aggiorna_Decessi.py) e pubblica su GitHub SOLO decessi.json e le foto (foto-decessi):
 rem le altre modifiche in corso nella cartella non vengono pubblicate.
-rem Lanciato in automatico 3 volte al giorno dall'attivita' pianificata "Putignano Utile - Decessi"
+rem Lanciato in automatico ogni 2 ore (7:10-21:10) dall'attivita' pianificata "Putignano Utile - Decessi"
 rem (creata da Pianifica-Pubblica.ps1). Si puo' anche lanciare a mano con un doppio clic.
 chcp 65001 >nul
 set PYTHONIOENCODING=utf-8

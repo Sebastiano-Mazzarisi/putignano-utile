@@ -128,8 +128,8 @@ Il numero dei giorni evidenziati si cambia in `index.html`, costante `DECESSI_RE
 ### Elenco delle agenzie (`agenzie-funebri.json`)
 Si modifica a mano. Ogni agenzia ha `nome`, `indirizzo`, `cap`, `telefoni` (etichetta e numero), `sito` e `chiavi`: le parole con cui viene riconosciuta nel campo "agenzia" dei decessi (es. `"pinto"`), per collegare il pulsante **Agenzia** al numero giusto.
 
-## Aggiornamento automatico (3 volte al giorno)
-L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` alle **07:40, 13:10 e 19:40** (se il PC è spento, appena viene acceso). Il file:
+## Aggiornamento automatico (ogni 2 ore)
+L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` **ogni 2 ore, dalle 07:10 alle 21:10** (se il PC è spento, appena viene acceso). Gli orari stanno in `Pianifica-Pubblica.ps1` e `Pubblica.bat` li riscrive a ogni pubblicazione, quindi una modifica agli orari vale dalla pubblicazione successiva. Per vedere subito un annuncio appena uscito basta un doppio clic su `Pubblica-Decessi.bat`. Il file:
 1. esegue `Aggiorna_Decessi.py`;
 2. pubblica su GitHub **solo** `decessi.json` e la cartella `foto-decessi` (le altre modifiche in corso nella cartella non vengono pubblicate); se l'invio viene rifiutato riprova fino a 3 volte.
 

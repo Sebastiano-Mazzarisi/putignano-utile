@@ -49,13 +49,11 @@ echo. >> "%LOG%"
 echo [5] File nel repository: >> "%LOG%"
 git ls-files >> "%LOG%" 2>&1
 echo. >> "%LOG%"
-echo [6] Lancio automatico (ogni mattina + decessi 3 volte al giorno) >> "%LOG%"
+echo [6] Lancio automatico (ogni mattina + decessi ogni 2 ore) >> "%LOG%"
 echo  4/4 Controlli finali...
-rem attivita' pianificate: "Pubblica" ogni mattina e "Decessi" 3 volte al giorno; se ne manca una si ricreano
-set MANCA=0
-schtasks /Query /TN "Putignano Utile - Pubblica" >nul 2>&1 || set MANCA=1
-schtasks /Query /TN "Putignano Utile - Decessi" >nul 2>&1 || set MANCA=1
-if "%MANCA%"=="1" (powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1) else (echo attivita' pianificate gia' presenti >> "%LOG%")
+rem attivita' pianificate: "Pubblica" ogni mattina e "Decessi" ogni 2 ore; si riscrivono a ogni pubblicazione,
+rem cosi' gli orari cambiati in Pianifica-Pubblica.ps1 entrano subito in vigore
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1
 echo [7] Campanello visitatori (avvio automatico + avvio) >> "%LOG%"
 python Campanello.py --installa >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"
