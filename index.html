@@ -4458,6 +4458,7 @@
     // --- PDF della videata del servizio: una pagina A4 verticale con le informazioni mostrate ---
     // Il contenuto della videata viene copiato su un foglio A4 (794x1123 px). Se non entra, il programma
     // prova a impaginarlo su una o due colonne e sceglie la soluzione con i caratteri più grandi.
+    const SCALA_MEDICI_PEDIATRI = 1.22;   // ingrandimento comune ai PDF di Medici e Pediatri (i 16 medici entrano in un A4)
     async function creaPdfSezione() {
       if (!sezAttiva) return;
       btnPdfSez.disabled = true; btnPdfSez.textContent = "…";
@@ -4610,8 +4611,8 @@
           '#foglio-sez .fs-sm-fonte { font-size:11px; color:#475569; }' +
           // Medici e Pediatri: prima colonna larga (nome, indirizzo, telefono), colonne degli orari strette
           '#foglio-sez .fs-med .fs-tab th:first-child { width:44%; }' +
-          '#foglio-sez .fs-med .fs-tab td { padding:5px 2px; font-size:12.5px; }' +
-          '#foglio-sez .fs-med .fs-tab td.n { padding:5px 8px; }' +
+          '#foglio-sez .fs-med .fs-tab td { padding:3px 2px; font-size:12.5px; line-height:1.22; }' +
+          '#foglio-sez .fs-med .fs-tab td.n { padding:3px 8px; }' +
           '#foglio-sez .fs-med .fs-tab td.n .b { display:block; font-size:14px; font-weight:900; }' +
           '#foglio-sez .fs-med .fs-tab td.n .i { display:block; font-size:12px; }' +
           '#foglio-sez .sm-stato { white-space:normal !important; max-width:100%; }' +
@@ -4633,6 +4634,7 @@
         let copia = sorgente.cloneNode(true), soloImmagine = false;
         let impaginato = false;   // impaginazione già decisa qui: niente ricerca di 2/3 colonne
         let linkMenu = [];        // Rosticcerie: riquadri cliccabili della prima pagina del menu
+        let scalaMassima = 1.25;   // ingrandimento massimo per le pagine con poco contenuto
         let nonIngrandire = false; // fogli che restano alla loro misura anche se c'è poco contenuto (es. Contatti)
         const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
         // colonnine di ricarica: tabella compatta per il PDF dei carburanti (sta nello stesso foglio A4)
@@ -4736,15 +4738,30 @@
           const chiave = sezAttiva.id === "sez-medici" ? "medici" : "pediatri";
           const gOggi = MED_GIORNI[new Date().getDay()];
           const gg = ["lun", "mar", "mer", "gio", "ven"];
-          const testo = (f) => f && f.length ? f.map(x => esc(medFascia(x).replace(/\b0(\d):/g, "$1:"))).join("<br>") : "Chiuso";
-          const righe = (datiMedici[chiave] || []).map(m => '<tr><td class="n"><span class="b">' + esc(m.nome) + '</span><span class="i">' + esc(m.indirizzo) + ' · <span style="white-space:nowrap">☎ ' + esc(m.telefono) + '</span>' + '</span></td>' +
+          // ogni fascia su due righi (inizio– / fine), uguale per Medici e Pediatri
+          const testo = (f) => f && f.length ? f.map(x => esc(medFascia(x).replace(/\b0(\d):/g, "$1:")).replace(/\s*[–-]\s*/, "–<br>")).join("<br>") : "Chiuso";
+          // indirizzo ripetuto per molti (es. "Casa di Comunità, Via Pasquale De Cataldo 1"): nel rigo solo il nome della
+          // struttura, l'indirizzo completo una volta sola sotto la tabella; così ogni medico sta su due righi come i pediatri
+          const elenco = datiMedici[chiave] || [], conta = {};
+          elenco.forEach(m => { conta[m.indirizzo] = (conta[m.indirizzo] || 0) + 1; });
+          const legenda = [];
+          const indirizzoBreve = (ind) => {
+            const v = String(ind || ""), k = v.indexOf(", ");
+            if (conta[v] >= 3 && k > 0) { const corto = v.slice(0, k); if (!legenda.some(l => l[0] === corto)) legenda.push([corto, v.slice(k + 2)]); return corto; }
+            return v;
+          };
+          const righe = elenco.map(m => '<tr><td class="n"><span class="b">' + esc(m.nome) + '</span><span class="i">' + esc(indirizzoBreve(m.indirizzo)) + ' · <span style="white-space:nowrap">☎ ' + esc(m.telefono) + '</span>' + '</span></td>' +
             gg.map(g => { const f = (m.orari || {})[g]; return '<td class="' + (g === gOggi ? "oggi " : "") + (f && f.length ? "" : "chiuso") + '">' + testo(f) + '</td>'; }).join("") + '</tr>').join("");
           const intest = '<tr><th>' + (chiave === "medici" ? "Medico" : "Pediatra") + '</th>' + gg.map(g => '<th' + (g === gOggi ? ' class="oggi"' : '') + '>' + MED_NOMI[g].slice(0, 3) + '</th>').join("") + '</tr>';
           copia = document.createElement("div"); copia.className = "fs-sm fs-med";
           copia.innerHTML = '<table class="fs-tab"><thead>' + intest + '</thead><tbody>' + righe + '</tbody></table>' +
+            legenda.map(l => '<p class="fs-sm-note" style="padding:0"><b>' + esc(l[0]) + '</b>: ' + esc(l[1]) + '.</p>').join("") +
             '<p class="fs-sm-note" style="padding:0">Gli orari possono cambiare: meglio telefonare prima. Di notte, nei prefestivi e festivi: Guardia medica <b>080 584 0815</b>.</p>' +
             '<div class="fs-sm-fonte">Fonte: ' + esc(datiMedici.fonte || "") + ' · aggiornato al ' + esc(datiMedici.aggiornato || "—") + '</div>';
           impaginato = true;
+          // Medici e Pediatri con gli stessi caratteri: lo stesso ingrandimento per tutte e due le pagine
+          // (quello con cui l'elenco dei medici entra in un foglio A4; se i medici aumentano, si rimpicciolisce da solo)
+          scalaMassima = SCALA_MEDICI_PEDIATRI;
         } else if (sezAttiva.id === "sez-servizi") {
           copia.classList.add("fs-srv"); impaginato = true;
         } else if (sezAttiva.id === "sez-decessi" && corpoEl.querySelector("#decessi-content .dec-voce") && !corpoEl.querySelector('.filter-btn.active[data-scheda="agenzie"]')) {
@@ -4904,7 +4921,7 @@
           // pagine con poco contenuto: si ingrandisce fino a 1,25 per riempire meglio il foglio
           if (prova(colonne, 1)) {
             if (nonIngrandire) return 1;
-            let lo = 1, hi = 1.25;
+            let lo = 1, hi = Math.max(1, scalaMassima);
             for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (prova(colonne, m)) lo = m; else hi = m; }
             return lo;
           }
