@@ -1,10 +1,10 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "05/12/2026 19:40",
-  "dal_data_it": "06/11/2026",
-  "dal_data_iso": "2026-11-06",
-  "al_data_it": "05/12/2026",
+  "aggiornato_alle": "06/12/2026 07:40",
+  "dal_data_it": "07/11/2026",
+  "dal_data_iso": "2026-11-07",
+  "al_data_it": "06/12/2026",
   "giorni": 30,
-  "totale": 12,
+  "totale": 11,
   "errori_fonti": [],
   "decessi": [
     {
@@ -17,11 +17,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0zRNWvrK73wBqN8rxaHuW6awZca7wagdYSUrajnv9uQrhUkmfBbyRcRhUJxprajPUl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=AArIjFxrNc11gDbX3dDJQw&_nc_ss=7f389&oh=00_AQVTcBnUiS9a0a_5aJVBHf8hmf40Wf8bm1kECioxT7_vRQ&oe=6B1A1B6B",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=PMthucpjS1cBDwRA6Wzhgg&_nc_ss=7f389&oh=00_AQWRT1T37kxlvfcJqLLLMofIQWH_O2Yz-NoHpTGGUdYUEA&oe=6B1AC42B",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid034SyEQfWfimDV3BzDzueJLDjfo33zwvc3w4SgqCkF3nbzgpJJuyCUVrFci543jwM9l&id=100057272326578"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Gaetano Campanella",
@@ -47,11 +45,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid08t45LfEfeRZBymqtSNVSd72YNuf999jQjB5c1emwEtb7BM6WfsFn5yUcbgaDpax7l&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KJID_Pga2QwQ7kNvwHa9s0a&_nc_oc=AdoHXWtRp3Kpuv03WKH6BJPWGmU7S1zz7HEy-rgwrJhv0QhM2xE7XufpR6Fk-kmmwg8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=p8GpvUxAX1HNAoUtePlMVQ&_nc_ss=7f389&oh=00_AQWP81LCrHuTugNWK8_wczzqjdSbjUoweaXqBCijp5AnPw&oe=6B1A15AA",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KJID_Pga2QwQ7kNvwHa9s0a&_nc_oc=AdoHXWtRp3Kpuv03WKH6BJPWGmU7S1zz7HEy-rgwrJhv0QhM2xE7XufpR6Fk-kmmwg8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=JRQ9Q0vFFaq5b0FjPjc3UQ&_nc_ss=7f389&oh=00_AQU8_zvOAymfr-36V_oHdupXmli4jObAJWJ8Iv6kcbTGzQ&oe=6B1ABE6A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid02CRhGFps2VhnoqB6v9PoFYKefZthgoiZymh3MSivJZLTc4q9vbWV3GsToSw4GVauPl&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Anna Bianco",
@@ -78,7 +74,10 @@ window.DATI_DECESSI = {
       "data_it": "22/11/2026",
       "link": "https://www.monopolitimes.com/2026/11/22/necrologio-franco-campanella-1953-73-anni-putignano/",
       "manifesto": "",
-      "altre_fonti": []
+      "foto": "foto-decessi/4af70626f9f0e580.jpg",
+      "altre_fonti": [
+        "https://news.google.com/rss/articles/CBMimAFBVV95cUxOekZBczh4V1hGaVpyRHJLc21XdllXY3VKRHl3VlJaUXVJXzgxZ1JJcEQ5Q0J1YzhPbzd0a2E2RWNQOU5YaTdCT1hSUTY3V2VTOWphdUF4YWVjY1JCNjhSekYxZW01VTRhTkJsXzdXbzRNR1NnRlpoSzJ6amkzMVQ0ZjlETTA2ek4zQjRUSEtaWXQzSTJtejNNVQ?oc=5"
+      ]
     },
     {
       "nome": "Chiara Mezzapesa",
@@ -117,10 +116,12 @@ window.DATI_DECESSI = {
       "agenzia": "La Flora di Fanigliuolo",
       "data_iso": "2026-11-10",
       "data_it": "10/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0qRZkTGYqTnXV7ALUdS6cRrEkAH9vUAvVmXsgRLAAQL2YGAki9Kxqtgh8JsDQsjFql&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=p8GpvUxAX1HNAoUtePlMVQ&_nc_ss=7f389&oh=00_AQUyS8cN5eFMIYwGUIlHXv-fzzKIto8JdfKF3fAcVQRamw&oe=6B1A3CE1",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02uH1TdwUfK3m6TcdDEVsj4dFyL8gJFYojbWzq1AbMrjrQG6V6dMhrskGF5S4RYDjxl&id=61553841729881",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=JRQ9Q0vFFaq5b0FjPjc3UQ&_nc_ss=7f389&oh=00_AQWAsmQDaOarxfXvMHFup_zulUjZ1QzIx1Q72vVikyHJLQ&oe=6B1AE5A1",
       "foto": "foto-decessi/9895908886eacc37.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid0qRZkTGYqTnXV7ALUdS6cRrEkAH9vUAvVmXsgRLAAQL2YGAki9Kxqtgh8JsDQsjFql&id=61553841729881"
+      ]
     },
     {
       "nome": "Lucia Sportelli",
@@ -146,11 +147,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-08",
       "data_it": "08/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02M6AsyY3BmGNq6R46uq2JScDk8eCgadqdSwSf9jzMghGJs5UqMf3515SgSMJmfeRyl&id=61553841729881",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zvaVJTCnxSkQ7kNvwGTbhEA&_nc_oc=AdpDzLOIhfM-wTw8JoiuZ0y82rLW3dOUjM3iLy9aM91MmWGbrUfcqqeU26KFfXSg1XU&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=5GvTuUz9H1Wid_C7x3-gyg&_nc_ss=7f389&oh=00_AQWMc6Ef-6eha6Yq307wteUb7c6sh55NHSg3RjXUaTarEg&oe=6B1A3547",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zvaVJTCnxSkQ7kNvwGTbhEA&_nc_oc=AdpDzLOIhfM-wTw8JoiuZ0y82rLW3dOUjM3iLy9aM91MmWGbrUfcqqeU26KFfXSg1XU&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=nLtCbG_Z7u6hUcjv_nz3bQ&_nc_ss=7f389&oh=00_AQWjY4LHRYnb_mgVTFnQssW_Lx8u66tkcVZU-xlgJlCVbg&oe=6B1ADE07",
       "foto": "foto-decessi/3d3c46a921c137c3.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid0HighMWgZjeTBmA5BwKwZctPmuNKgxySNPRVrGujj4Q151KZNuYjiCxEiRNMCUnqbl&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Maria Campanella",
@@ -164,20 +163,6 @@ window.DATI_DECESSI = {
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/maria-campanella-putignano-07-11-2026-111611",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1b5ef-f651-7277-a5ad-e90090280ae5-foto_pagina_necrologio_desktop.jpg",
       "foto": "foto-decessi/731093a7bb15d0c7.jpg",
-      "altre_fonti": []
-    },
-    {
-      "nome": "Italia Sportelli",
-      "titolo": "Italia Sportelli",
-      "eta": 71,
-      "familiari": "il marito Luigi, i figli Giusy con Angelo e Silvio con Simona, il fratello, la sorella, i cognati, le cognate, i nipoti e i parenti tutti",
-      "dettaglio": "Età: 71 anni. Familiari: il marito Luigi, i figli Giusy con Angelo e Silvio con Simona, il fratello, la sorella, i cognati, le cognate, i nipoti e i parenti tutti",
-      "agenzia": "Servizi Funebri Denovellis",
-      "data_iso": "2026-11-06",
-      "data_it": "06/11/2026",
-      "link": "https://app.funer24.com/necrologi/pagina-necrologio/italia-sportelli-putignano-06-11-2026-111559",
-      "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1b0e9-11e3-7703-ad64-fa46ec1b3f84-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/c2a1cd70273226a3.jpg",
       "altre_fonti": []
     }
   ]
