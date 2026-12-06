@@ -142,8 +142,8 @@
     /* pulsante PDF: verde chiaro come i riquadri Carnevale/Palestra, in prima videata e in ogni servizio */
     #btn-pdf, #vs-pdf { background: #f3fbf5; border: 2px solid #f3fbf5; color: var(--primary-dark); }
     /* prima videata: icona PDF al posto del confetto con la scritta (durante la creazione torna la scritta) */
-    #btn-pdf:has(img) { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; line-height: 0; }
-    #btn-pdf img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+    #btn-pdf:has(img), #vs-pdf:has(img) { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; min-width: 0; line-height: 0; }
+    #btn-pdf img, #vs-pdf img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
 
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
@@ -1539,7 +1539,7 @@
       <button type="button" class="vs-btn" id="vs-succ" aria-label="Sezione successiva" title="Sezione successiva">›</button>
     </div>
     <div class="vs-nav">
-      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina">PDF</button>
+      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
     </div>
   </div>
   <div class="vs-corpo" id="vs-corpo"></div>
@@ -4957,7 +4957,7 @@
       } finally {
         if (foglio) foglio.remove();
         if (cornice) cornice.chiudi();
-        btnPdfSez.disabled = false; btnPdfSez.textContent = "PDF";
+        btnPdfSez.disabled = false; btnPdfSez.innerHTML = '<img src="icona-pdf.png" alt="PDF" width="40" height="40">';
       }
     }
     btnPdfSez.addEventListener("click", creaPdfSezione);
