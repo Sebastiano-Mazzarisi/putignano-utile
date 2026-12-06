@@ -447,6 +447,11 @@
       display: block;
     }
 
+    .fuel-info small + small { margin-top: 1px; font-size: 0.82rem; }
+    .el-nota { margin: 8px 2px 0; font-size: 0.85rem; }
+    /* Carburanti: i cinque bottoni (Benzina ... Elettrico) su una sola riga */
+    #fuel-filters { flex-wrap: nowrap; gap: 4px; }
+    #fuel-filters .filter-btn { flex: 1 1 auto; min-width: 0; padding: 10px 3px; font-size: clamp(0.72rem, 3.3vw, 0.95rem); white-space: nowrap; }
     .fuel-price .tag {
       font-size: 0.82rem;
       font-weight: 700;
@@ -1410,6 +1415,7 @@
       <button type="button" class="filter-btn" data-fuel="Gasolio">Gasolio</button>
       <button type="button" class="filter-btn" data-fuel="GPL">GPL</button>
       <button type="button" class="filter-btn" data-fuel="Metano">Metano</button>
+      <button type="button" class="filter-btn" data-fuel="Elettrico">Elettrico</button>
     </div>
     <div class="fuel-list" id="fuel-list">Caricamento prezzi...</div>
   </div>
@@ -1789,8 +1795,37 @@
   let datiGlobali = null;
   let carburanteAttivo = "Benzina";
 
+  // --- Colonnine di ricarica per auto elettriche: elenco dal file elettrico.json ---
+  let datiElettrico = null;
+  const caricaElettrico = () => fetch("elettrico.json?t=" + Date.now()).then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && Array.isArray(d.colonnine)) { datiElettrico = d; if (carburanteAttivo === "Elettrico") renderCarburanti(); } })
+    .catch(() => {});
+  caricaElettrico();
+  const euroKwh = (v) => "€ " + Number(v).toFixed(2).replace(".", ",");
+
+  function renderElettrico(container) {
+    if (!datiElettrico) { container.innerHTML = '<p class="note">Caricamento colonnine...</p>'; caricaElettrico(); return; }
+    const esc = (t) => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const righe = datiElettrico.colonnine.slice().sort((a, b) => a.prezzo - b.prezzo);
+    container.innerHTML = righe.map(c => `
+      <div class="fuel-item">
+        <div class="fuel-info">
+          <strong>${esc(c.operatore)}</strong>
+          <small>${esc(c.indirizzo)}</small>
+          <small>${c.prese} prese Tipo 2 · ${esc(c.kw)} kW</small>
+          <small>🕒 ${esc(c.orari)}</small>
+        </div>
+        <div class="fuel-price">
+          <span class="val">${euroKwh(c.prezzo)}</span>
+          <span class="tag">al kWh</span>${c.notte ? '<span class="tag">notte ' + euroKwh(c.notte).replace("€ ", "") + '</span>' : ""}
+        </div>
+      </div>
+    `).join("") + (datiElettrico.note || []).map(n => `<p class="note el-nota">⚡ ${esc(n)}</p>`).join("");
+  }
+
   function renderCarburanti() {
     const container = document.getElementById("fuel-list");
+    if (carburanteAttivo === "Elettrico") { renderElettrico(container); return; }
     if (!datiGlobali || !datiGlobali.carburanti) return;
 
     const righe = [];
@@ -4493,6 +4528,12 @@
           '#foglio-sez .fs-tab td .i { display:block; font-size:11px; color:#475569; }' +
           '#foglio-sez .fs-tab tbody tr:nth-child(even) td:not(.min) { background:#f8fafc; }' +
           '#foglio-sez .fs-tab-nota { font-size:11px; color:#475569; margin:-12px 0 16px; }' +
+          '#foglio-sez .fs-el { font-size:13px; }' +
+          '#foglio-sez .fs-el td { padding:4px 8px; }' +
+          '#foglio-sez .fs-el td.c { text-align:center; white-space:nowrap; font-weight:700; }' +
+          '#foglio-sez .fs-el td.o { font-size:12px; color:#334155; }' +
+          '#foglio-sez .fs-el td small { font-size:11px; font-weight:600; color:#475569; }' +
+          '#foglio-sez .fs-el-nota { margin:-14px 0 0; }' +
           // Servizi: due colonne
           '#foglio-sez .fs-srv .link-list { display:grid !important; grid-template-columns:1fr 1fr !important; gap:14px !important; }' +
           // Decessi: i 10 decessi su due colonne (5 + 5)
@@ -4591,6 +4632,19 @@
         let linkMenu = [];        // Rosticcerie: riquadri cliccabili della prima pagina del menu
         let nonIngrandire = false; // fogli che restano alla loro misura anche se c'è poco contenuto (es. Contatti)
         const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        // colonnine di ricarica: tabella compatta per il PDF dei carburanti (sta nello stesso foglio A4)
+        const tabellaElettrico = () => {
+          if (typeof datiElettrico === "undefined" || !datiElettrico || !datiElettrico.colonnine.length) return "";
+          const r = datiElettrico.colonnine.slice().sort((a, b) => a.prezzo - b.prezzo);
+          const min = Math.min(...r.map(c => c.prezzo));
+          const kwh = (v) => "€ " + Number(v).toFixed(2).replace(".", ",");
+          return '<table class="fs-tab fs-el"><thead><tr><th>⚡ Colonnina di ricarica</th><th>Prese</th><th>Orari</th><th>€/kWh</th></tr></thead><tbody>' +
+            r.map(c => '<tr><td><span class="b">' + esc(c.operatore) + '</span><span class="i">' + esc(c.indirizzo) + '</span></td>' +
+              '<td class="c">' + c.prese + ' × Tipo 2<br><small>' + esc(c.kw) + ' kW</small></td><td class="o">' + esc(c.orari) + '</td>' +
+              '<td class="p' + (c.prezzo === min ? ' min' : '') + '">' + kwh(c.prezzo) + (c.notte ? '<br><small>notte ' + kwh(c.notte).replace("€ ", "") + '</small>' : '') + '</td></tr>').join("") +
+            '</tbody></table><div class="fs-tab-nota fs-el-nota">Tariffe a consumo senza abbonamento (' + esc(datiElettrico.aggiornamento || "") + '). Enel X Way: tariffa notte dalle 20 alle 7. ' +
+            'Serve il cavo Tipo 2 dell\'auto; dopo 60 minuti dalla fine della ricarica si paga la sosta. Colonnine veloci più vicine: Castellana Grotte, Gioia del Colle, Polignano a Mare.</div>';
+        };
         if (sezAttiva.id === "sez-carburanti" && datiGlobali && datiGlobali.carburanti) {
           // una tabella con Benzina e Gasolio (self e servito) e sotto una tabella a tre colonne con GPL e Metano;
           // in verde il prezzo più basso di ogni colonna
@@ -4616,7 +4670,7 @@
           copia = document.createElement("div"); copia.className = "fs-carb";
           copia.innerHTML = (t1 || '<p class="note">Prezzi di benzina e gasolio non disponibili.</p>') +
             '<div class="fs-tab-nota">In verde il prezzo più basso di ogni colonna. Prezzi comunicati dai gestori al Ministero (MIMIT).</div>' +
-            (t2 || "");
+            (t2 || "") + tabellaElettrico();
           impaginato = true;
         } else if (sezAttiva.id === "sez-emergenze") {
           copia.classList.add("fs-em", "fs-tieni"); impaginato = true;

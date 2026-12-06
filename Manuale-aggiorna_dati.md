@@ -90,6 +90,14 @@ Il gruppo **🎭 Carnevale** dell'app legge il file `eventi-carnevale.json`, non
 - Per aggiungere o cambiare un evento basta modificare il file, una riga per evento, con data `AAAA-MM-GG`, `ora` (facoltativa), `titolo`, `dettaglio` e `"sfilata": true` per le sfilate dei carri. Poi va lanciato Pubblica.bat.
 - Quando il Carnevale è finito il gruppo mostra "Carnevale concluso". Per una nuova edizione basta sostituire gli eventi nel file.
 
+## Colonnine di ricarica elettrica (elettrico.json)
+Il bottone **Elettrico** del servizio Carburanti legge il file `elettrico.json`, che si scrive a mano (non lo aggiorna lo script):
+- `aggiornamento`: il mese delle tariffe (es. "Dicembre 2026"), scritto sotto la tabella del PDF;
+- `colonnine`: una riga per colonnina con `operatore`, `indirizzo`, `prese` (numero di prese Tipo 2), `kw`, `orari`, `prezzo` (€/kWh senza abbonamento) e, se c'è, `notte` (tariffa notturna);
+- `note`: le frasi che compaiono sotto l'elenco nell'app.
+
+L'elenco è ordinato dal prezzo più basso. Nel PDF dei Carburanti le colonnine sono la terza tabella, sotto Benzina/Gasolio e GPL/Metano, tutto in un solo foglio A4 verticale. Dopo una modifica basta lanciare `Pubblica.bat`.
+
 ## Ambulanze private (ambulanze.json)
 Il gruppo **🚑 Ambulanze private** legge il file `ambulanze.json`, ricavato dal documento Word "Ambulanze Private Putignano e Dintorni".
 - Nel titolo il numero tra parentesi, per esempio "Ambulanze private (21)", si calcola da solo contando le associazioni nel file.

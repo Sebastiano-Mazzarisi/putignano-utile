@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "06/12/2026 17:20",
-  "carburanti_aggiornati": "06/12/2026 17:20",
-  "notizie_aggiornate": "06/12/2026 17:20",
+  "ultimo_aggiornamento": "06/12/2026 22:29",
+  "carburanti_aggiornati": "06/12/2026 22:29",
+  "notizie_aggiornate": "06/12/2026 22:29",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Putignano - Pass di Natale per le strisce blu: chi può chiederlo e dove vale",
+      "link": "https://www.informatissimo.net/utilita/19400-putignano-pass-di-natale-per-le-strisce-blu-chi-pu-chiederlo-e-dove-vale.html",
+      "data": "Sun, 06 Dec 2026 15:50:22 +0100",
+      "estratto": "Fino al 10 gennaio sosta gratuita in due tratti di via Cappuccini e via Roma per i residenti del centro storico già titolari di un pass sosta ZTL valido.&nbsp; Putignano – Un pe...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Santa Barbara, Putignano ringrazia i caschi rossi: presidio attivo giorno e notte",
       "link": "https://www.informatissimo.net/attualita/19394-santa-barbara-putignano-ringrazia-i-caschi-rossi-presidio-attivo-giorno-e-notte.html",
       "data": "Fri, 04 Dec 2026 23:26:09 +0100",
@@ -373,16 +380,9 @@
       "data": "Wed, 02 Dec 2026 15:31:36 +0100",
       "estratto": "L'operazione congiunta di Finanza, Dogane e Ispettorato agroalimentare mira a contrastare le frodi nel commercio dell'olio. I controlli sulle spedizioni dalla Grecia hanno porta...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Frode nei centri migranti della Bat: domiciliari ai vertici di una cooperativa",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19382-frode-nei-centri-migranti-della-bat-domiciliari-ai-vertici-di-una-cooperativa.html",
-      "data": "Wed, 02 Dec 2026 13:41:36 +0100",
-      "estratto": "L'inchiesta della Procura di Trani fa luce su una presunta gestione illecita dei centri di accoglienza, con gravi carenze igienico-sanitarie e frodi ai danni dello Stato. Seques...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "06/12/2026 17:20",
+  "farmacie_aggiornate": "06/12/2026 22:29",
   "farmacie": {
     "turni": {
       "2026-12-06": [
@@ -413,15 +413,15 @@
     },
     "elenco": [
       {
-        "nome": "Laera",
-        "indirizzo": "Via Carlo Rosselli, 2",
-        "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "06/12/2026 17:20",
+  "joyfit_aggiornata": "06/12/2026 22:29",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1466,9 +1466,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261206_1420",
     "giorni": {

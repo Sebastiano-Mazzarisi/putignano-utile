@@ -1,7 +1,7 @@
 // Service worker di Putignano Utile
 // Strategia: rete prima (dati sempre freschi), copia in cache come riserva offline.
-const CACHE = "putignano-utile-v82";
-const FILE_BASE = ["./", "index.html", "manifest.json", "icona-pu-192.png", "icona-pu-512.png", "apple-touch-icon-pu.png", "favicon-pu-32.png", "qr-sito.png", "veterinari.json", "medici.json", "titolo-pu.woff2", "logo-marchio.png"];
+const CACHE = "putignano-utile-v83";
+const FILE_BASE = ["./", "index.html", "manifest.json", "icona-pu-192.png", "icona-pu-512.png", "apple-touch-icon-pu.png", "favicon-pu-32.png", "qr-sito.png", "veterinari.json", "medici.json", "elettrico.json", "titolo-pu.woff2", "logo-marchio.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE_BASE)).then(() => self.skipWaiting()));

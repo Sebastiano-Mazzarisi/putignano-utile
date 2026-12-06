@@ -1,0 +1,19 @@
+{
+  "aggiornamento": "Dicembre 2026",
+  "colonnine": [
+    {"operatore": "Plenitude", "indirizzo": "Via Conversano, 52", "prese": 2, "kw": "22", "orari": "24 ore su 24", "prezzo": 0.65},
+    {"operatore": "Plenitude", "indirizzo": "Via Estramurale a Mezzogiorno, 184", "prese": 2, "kw": "22", "orari": "24 ore su 24 · mercoledì chiusa 5–15 (mercato)", "prezzo": 0.65},
+    {"operatore": "Plenitude", "indirizzo": "Via Martiri delle Foibe, 1", "prese": 4, "kw": "22", "orari": "24 ore su 24", "prezzo": 0.65},
+    {"operatore": "Plenitude", "indirizzo": "Via Michele Mummolo, 17", "prese": 2, "kw": "22", "orari": "24 ore su 24", "prezzo": 0.65},
+    {"operatore": "Enel X Way", "indirizzo": "Via Gen. Luigi Sabato, 17", "prese": 2, "kw": "22", "orari": "24 ore su 24", "prezzo": 0.73, "notte": 0.57},
+    {"operatore": "Enel X Way", "indirizzo": "SP 237 per Noci, 8", "prese": 2, "kw": "22", "orari": "24 ore su 24", "prezzo": 0.73, "notte": 0.57},
+    {"operatore": "Enel X Way", "indirizzo": "SP 237, 53 (verso Castellana)", "prese": 2, "kw": "22", "orari": "lunedì–sabato 24 ore · domenica chiusa", "prezzo": 0.73, "notte": 0.57},
+    {"operatore": "Enel X Way", "indirizzo": "SP 106, 10 (verso Gioia del Colle)", "prese": 2, "kw": "22", "orari": "24 ore su 24", "prezzo": 0.73, "notte": 0.57}
+  ],
+  "note": [
+    "Tutte le colonnine sono in corrente alternata fino a 22 kW con presa Tipo 2: serve il cavo Tipo 2 – Tipo 2 dell'auto.",
+    "Plenitude (app Plenitude On The Road): 0,65 €/kWh. Enel X Way (app Enel X Way): 0,73 €/kWh di giorno, 0,57 €/kWh dalle 20 alle 7.",
+    "Dopo 60 minuti dalla fine della ricarica si paga la sosta (circa 0,10–0,12 € al minuto, di giorno).",
+    "A Putignano non ci sono colonnine veloci in corrente continua: le più vicine sono a Castellana Grotte, Gioia del Colle e Polignano a Mare."
+  ]
+}
