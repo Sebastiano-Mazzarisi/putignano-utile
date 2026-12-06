@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "06/12/2026 16:02",
-  "carburanti_aggiornati": "06/12/2026 16:02",
-  "notizie_aggiornate": "06/12/2026 16:02",
+  "ultimo_aggiornamento": "06/12/2026 16:29",
+  "carburanti_aggiornati": "06/12/2026 16:29",
+  "notizie_aggiornate": "06/12/2026 16:29",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Pallamano, Putignano imbattuto in casa: 29-21 al CUS Palermo e sesto posto",
+      "link": "https://www.informatissimo.net/lettori/19401-pallamano-putignano-imbattuto-in-casa-29-21-al-cus-palermo-e-sesto-posto.html",
+      "data": "Sun, 06 Dec 2026 16:04:27 +0100",
+      "estratto": "Quinta vittoria su cinque alla «Stefano da Putignano»: i rossoblù chiudono l’andata di Serie A Silver con 12 punti. Sabato 12 dicembre arriva il Chieti.&nbsp; Putignano – Cinque...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Santa Barbara, Putignano ringrazia i caschi rossi: presidio attivo giorno e notte",
       "link": "https://www.informatissimo.net/attualita/19394-santa-barbara-putignano-ringrazia-i-caschi-rossi-presidio-attivo-giorno-e-notte.html",
       "data": "Fri, 04 Dec 2026 23:26:09 +0100",
@@ -373,16 +380,9 @@
       "data": "Wed, 02 Dec 2026 15:31:36 +0100",
       "estratto": "L'operazione congiunta di Finanza, Dogane e Ispettorato agroalimentare mira a contrastare le frodi nel commercio dell'olio. I controlli sulle spedizioni dalla Grecia hanno porta...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Frode nei centri migranti della Bat: domiciliari ai vertici di una cooperativa",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19382-frode-nei-centri-migranti-della-bat-domiciliari-ai-vertici-di-una-cooperativa.html",
-      "data": "Wed, 02 Dec 2026 13:41:36 +0100",
-      "estratto": "L'inchiesta della Procura di Trani fa luce su una presunta gestione illecita dei centri di accoglienza, con gravi carenze igienico-sanitarie e frodi ai danni dello Stato. Seques...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "06/12/2026 16:02",
+  "farmacie_aggiornate": "06/12/2026 16:29",
   "farmacie": {
     "turni": {
       "2026-12-06": [
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "06/12/2026 16:02",
+  "joyfit_aggiornata": "06/12/2026 16:29",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
