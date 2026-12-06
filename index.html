@@ -1151,6 +1151,18 @@
       padding: 10px 8px; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
     .pk-barra button.pk-barra-canc { background: #ffffff; border-color: #ffffff; color: #991b1b; }
     .pk-barra button:active { transform: scale(0.97); }
+    .pk-barra button.nascosto { display: none; }     /* auto non parcheggiata: resta solo "Parcheggia" */
+    .pk-attesa { text-align: center; padding: 46px 10px 54px; font-weight: 800; color: var(--muted); font-size: 1.05rem; }
+    .pk-attesa.nascosto { display: none; }
+    .pk-clessidra { display: inline-block; font-size: 3.4rem; margin-bottom: 12px; animation: pk-gira 1.6s ease-in-out infinite; }
+    @keyframes pk-gira { 0% { transform: rotate(0deg); } 40% { transform: rotate(180deg); } 50% { transform: rotate(180deg); } 90% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
+    .pk-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pk-griglia.nascosto { display: none; }
+    .pkg-t { position: relative; aspect-ratio: 4 / 3; border: 1px solid #0f172a; border-radius: 12px; overflow: hidden; background: #e2e8f0; }
+    .pkg-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pkg-e { position: absolute; left: 6px; bottom: 6px; background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .pkg-pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #dc2626; border: 3px solid #fff; box-shadow: 0 0 0 2px #dc2626; }
+    .pkg-cred { grid-column: 1 / -1; font-size: 0.68rem; color: var(--muted); text-align: right; }
     .pk-btn-ritorno { background: var(--success); box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25); }
     .pk-btn-ritorno.pk-spento { opacity: 0.45; cursor: default; box-shadow: none; }   /* nessuna auto parcheggiata */
     .pk-btn-piccolo { appearance: none; border: 2px solid var(--primary); background: #ffffff; color: var(--primary-dark); border-radius: 999px;
@@ -1321,6 +1333,8 @@
     <summary><span class="ico" data-icona="🚗">🚗</span><span class="sez-testo"><span class="sez-nome">Parcheggio</span></span></summary>
     <div class="sez-corpo">
       <div id="parcheggio-content" class="pk">
+        <!-- prima apertura: clessidra finché posizione e via non sono pronte (niente videata mezza vuota) -->
+        <div class="pk-attesa nascosto" id="pk-attesa" aria-live="polite"><span class="pk-clessidra">⏳</span><div>Cerco la tua posizione…</div></div>
         <button type="button" class="pk-btn pk-btn-sosta" id="pk-sosta">Dati sosta</button>
         <!-- con una sosta salvata: fascia blu con Aggiorna e Cancella al posto del pulsante grande -->
         <div class="pk-barra nascosto" id="pk-barra">
@@ -1329,6 +1343,8 @@
         </div>
         <div class="pk-stato" id="pk-stato" aria-live="polite"></div>
         <div class="pk-box pk-info nascosto" id="pk-info"></div>
+        <!-- auto non ancora parcheggiata: 6 foto dei dintorni + vista satellitare + mappa, due per rigo -->
+        <div class="pk-griglia nascosto" id="pk-griglia"></div>
         <div class="pk-foto nascosto" id="pk-foto">
           <div class="pk-foto-sel">
             <button type="button" class="attivo" data-vista="strada">Foto della strada</button>
@@ -4487,6 +4503,7 @@
           // Parcheggio: foto due per rigo, etichetta in basso, pallino rosso al centro delle mappe, distanza in grande
           '#foglio-sez .pkf-g { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }' +
           '#foglio-sez .pkf-t { position:relative; height:172px; border:1px solid #0f172a; border-radius:12px; overflow:hidden; background:#e2e8f0; }' +
+          '#foglio-sez .pkf-grande .pkf-t { height:200px; }' +
           '#foglio-sez .pkf-t img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }' +
           '#foglio-sez .pkf-e { position:absolute; left:8px; bottom:7px; background:rgba(15,23,42,.72); color:#fff; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; }' +
           '#foglio-sez .pkf-pin { position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#dc2626; border:3px solid #fff; box-shadow:0 0 0 2px #dc2626; }' +
@@ -4738,9 +4755,10 @@
             }
             html += '<div class="pkf-cred">Foto © Google · Mappe Esri, Maxar, HERE, OpenStreetMap</div>';
             const blocco = document.createElement("div"); blocco.className = "pkf"; blocco.innerHTML = html;
-            copia.querySelectorAll(".pk-dist, .pk-btn-ritorno, .pk-nota").forEach(e => e.remove());
-            const vecchio = copia.querySelector(".pk-foto");
-            if (vecchio) vecchio.replaceWith(blocco); else copia.appendChild(blocco);
+            copia.querySelectorAll(".pk-dist, .pk-btn-ritorno, .pk-nota, .pk-griglia").forEach(e => e.remove());
+            if (!pk.salvata) { copia.querySelectorAll(".pk-barra, .pk-btn-sosta").forEach(e => e.remove()); blocco.classList.add("pkf-grande"); }
+            const vecchio = copia.querySelector(".pk-foto"), info = copia.querySelector(".pk-info");
+            if (vecchio) vecchio.replaceWith(blocco); else if (info) info.after(blocco); else copia.appendChild(blocco);
           }
         }
         const tele = sorgente.querySelectorAll("canvas"), teleCopia = soloImmagine ? [] : copia.querySelectorAll("canvas");
@@ -5014,7 +5032,10 @@
   // posAttuale resta solo in memoria e non viene salvata finché non si tocca Parcheggia.
   let posAttuale = null;           // { latitude, longitude, accuracyMeters, capturedAt, address, addressStatus, t }
   let cercaAttuale = false;
-  let ctlAttuale = null;           // ricerca della posizione attuale in corso (si ferma quando si tocca Parcheggia)
+  let ctlAttuale = null;
+  let pronta = false;              // la videata "in attesa di parcheggiare" e' stata mostrata completa almeno una volta
+  let timerPronta = null;
+  const ATTESA_INDIRIZZO_MS = 8000; // la clessidra aspetta l'indirizzo al massimo 8 secondi           // ricerca della posizione attuale in corso (si ferma quando si tocca Parcheggia)
 
   // ---------------- ParkingStore: lettura, salvataggio, scadenza ----------------
   function leggi() {
@@ -5444,6 +5465,25 @@
     elQuadro.innerHTML = html + '<span class="pk-crediti"></span>';
     aggiornaCrediti();
   }
+  // Griglia fissa (nessuna auto parcheggiata): 6 foto Street View, una ogni 60 gradi, + satellite + mappa stradale
+  const elGriglia = $("pk-griglia");
+  let grigliaChiave = "";
+  function disegnaGriglia(p) {
+    if (!p) { elGriglia.innerHTML = ""; grigliaChiave = ""; return; }
+    const k = p.latitude.toFixed(5) + "," + p.longitude.toFixed(5);
+    if (k === grigliaChiave) return;
+    if (!$("parcheggio-content").getClientRects().length) return;   // videata non visibile: niente richieste
+    grigliaChiave = k;
+    const la = p.latitude, lo = p.longitude, dLa = 0.0007, dLo = 0.0012;
+    const sv = (yaw) => "https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&output=thumbnail&thumb=2&w=640&h=480&pitch=0&yaw=" + yaw + "&ll=" + la + "," + lo;
+    const bbox = (lo - dLo) + "," + (la - dLa) + "," + (lo + dLo) + "," + (la + dLa);
+    const esri = (n) => "https://server.arcgisonline.com/ArcGIS/rest/services/" + n + "/MapServer/export?bbox=" + bbox + "&bboxSR=4326&imageSR=3857&size=640,480&format=jpg&f=image";
+    const PUNTI = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"];
+    const t = (src, testo, pin) => '<div class="pkg-t"><img loading="lazy" crossorigin="anonymous" alt="' + testo + '" src="' + src + '">' + (pin ? '<span class="pkg-pin"></span>' : "") + '<span class="pkg-e">' + testo + "</span></div>";
+    elGriglia.innerHTML = [0, 60, 120, 180, 240, 300].map((y) => t(sv(y), "Verso " + PUNTI[Math.round(y / 45) % 8])).join("")
+      + t(esri("World_Imagery"), "Vista satellitare", true) + t(esri("World_Street_Map"), "Mappa", true)
+      + '<div class="pkg-cred">Foto © Google · Mappe Esri, Maxar, HERE, OpenStreetMap</div>';
+  }
   function aggiornaCrediti() {
     const v = elQuadro.querySelector(".pk-giro.visibile"), c = elQuadro.querySelector(".pk-crediti");
     if (v && c) c.textContent = v.dataset.crediti || "";
@@ -5529,14 +5569,32 @@
     elBarra.classList.toggle("nascosto", !conBarra);
     const destro = elBarra.querySelector(".pk-barra-canc");
     if (destro && destro.dataset.conferma !== "1") { destro.dataset.pk = anteprima ? "parcheggia" : "cancella"; destro.textContent = anteprima ? "Parcheggia" : "Cancella"; }
+    const sinistro = elBarra.querySelector('[data-pk="aggiorna"]');
+    if (sinistro) sinistro.classList.toggle("nascosto", anteprima);   // in attesa di parcheggiare: solo "Parcheggia"
     elInfo.classList.toggle("nascosto", !rec);
-    elDist.classList.toggle("nascosto", !rec);
-    elFoto.classList.toggle("nascosto", !rec);
-    disegnaFoto(rec);
-    btnRitorno.classList.toggle("nascosto", !rec);
+    // con l'auto parcheggiata: foto animate, distanza e Ritorno all'auto; prima: griglia fissa di 6 foto + 2 mappe
+    elDist.classList.toggle("nascosto", !rec || anteprima);
+    elFoto.classList.toggle("nascosto", !rec || anteprima);
+    elGriglia.classList.toggle("nascosto", !rec || !anteprima);
+    disegnaFoto(anteprima ? null : rec);
+    disegnaGriglia(anteprima ? rec : null);
+    btnRitorno.classList.toggle("nascosto", !rec || anteprima);
     btnRitorno.disabled = anteprima;              // senza auto salvata non c'è dove tornare
     btnRitorno.classList.toggle("pk-spento", anteprima);
     elNota.classList.toggle("nascosto", !!rec);
+    // clessidra: solo la prima volta, finché non ci sono posizione e via (o un errore, o sono passati 8 secondi)
+    let attesa = anteprima && !pronta && !ricercaInCorso && !elStato.classList.contains("errore");
+    if (attesa && posAttuale) {
+      const passati = Date.now() - posAttuale.t;
+      if (posAttuale.addressStatus !== "pending" || passati >= ATTESA_INDIRIZZO_MS) { pronta = true; attesa = false; }
+      else { clearTimeout(timerPronta); timerPronta = setTimeout(mostra, ATTESA_INDIRIZZO_MS - passati + 50); }
+    }
+    $("pk-attesa").classList.toggle("nascosto", !attesa);
+    if (attesa) {
+      [elBarra, elInfo, elGriglia, elNota].forEach(e => e.classList.add("nascosto"));
+      sez.classList.remove("pk-attivo");
+      return;
+    }
     if (!rec) {
       sez.classList.remove("pk-attivo"); // nessuna sosta: tessera uguale alle altre
       if (!ricercaInCorso && !elStato.classList.contains("errore")) stato();
@@ -5571,7 +5629,7 @@
         return;
       }
       b.dataset.conferma = "";
-      cancella(); ultimaDistanza = null; indirizzoMemoria = null; posAttuale = null; stato(); mostra();
+      cancella(); ultimaDistanza = null; indirizzoMemoria = null; posAttuale = null; pronta = false; stato(); mostra();
       leggiPosizioneAttuale();
       return;
     }
@@ -5581,7 +5639,7 @@
     else if (az === "migliora") registraSosta(true);
     else if (az === "annulla") {
       clearTimeout(timerAnnulla);
-      if (sostaPrecedente) salva(sostaPrecedente); else { cancella(); posAttuale = null; }
+      if (sostaPrecedente) salva(sostaPrecedente); else { cancella(); posAttuale = null; pronta = false; }
       sostaPrecedente = null;
       stato("Sosta precedente ripristinata:", "la nuova è stata annullata.");
       allApertura();
