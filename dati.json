@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "06/12/2026 23:39",
-  "carburanti_aggiornati": "06/12/2026 23:39",
-  "notizie_aggiornate": "06/12/2026 23:39",
+  "ultimo_aggiornamento": "07/12/2026 00:36",
+  "carburanti_aggiornati": "07/12/2026 00:36",
+  "notizie_aggiornate": "07/12/2026 00:36",
   "carburanti": [
     {
       "id": "27534",
@@ -382,18 +382,9 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "06/12/2026 23:39",
+  "farmacie_aggiornate": "07/12/2026 00:36",
   "farmacie": {
     "turni": {
-      "2026-12-06": [
-        {
-          "nome": "Dalessandro",
-          "indirizzo": "Via Giacomo Matteotti, 16",
-          "telefono": "0804911656",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "Tutto il giorno fino a domani"
-        }
-      ],
       "2026-12-07": [
         {
           "nome": "Palazzo",
@@ -1136,7 +1127,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "06/12/2026 23:39",
+  "joyfit_aggiornata": "07/12/2026 00:36",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1466,7 +1457,10 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore farmacie (https://www.farmaciediturno.org/comune.asp?cod=72036): data dei turni non trovata nella pagina (mantenuti i dati precedenti)",
+    "Errore farmacie (https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1): data dei turni non trovata nella pagina (mantenuti i dati precedenti)"
+  ],
   "allerta": {
     "bollettino": "20261206_1420",
     "giorni": {

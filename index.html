@@ -664,6 +664,9 @@
       -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
     .ct-voce .ct-nome { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.7rem, 3.4vw, 0.95rem); }
     .ct-voce span.num { font-size: clamp(0.82rem, 4.2vw, 1.2rem); }
+    .ct-voce.ct-senza { cursor: default; }
+    .ct-voce.ct-senza .ct-nome { font-weight: 900; color: var(--primary-dark); }
+    .ct-voce.ct-senza span.num { font-style: italic; font-weight: 700; opacity: 0.75; }
     .ct-voce.ct-preso { z-index: 5; opacity: 0.92; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35) !important; transform: scale(1.05); transition: none; }
     .ct-voce.ct-posto { opacity: 0.35; }
     .ct-vuoto { text-align: center; font-weight: 700; color: var(--muted); padding: 10px 0; }
@@ -2202,6 +2205,9 @@
     const colore = (k) => COLORI.find(c => c.k === k) || COLORI[0];
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const numero = (t) => String(t || "").replace(/[^\d+]/g, "");
+    // contatto senza numero: si accetta, ma prende sempre il colore rosso (si vede subito che manca il telefono)
+    const COLORE_SENZA_NUMERO = "rosso";
+    const senzaTel = (t) => !numero(t).replace("+", "");
     let contatti = [];
     try { contatti = (JSON.parse(localStorage.getItem(CHIAVE) || "[]") || []).filter(x => x && (x.n || x.t)); } catch (e) { contatti = []; }
     const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(contatti)); } catch (e) {} };
@@ -2211,8 +2217,9 @@
       if (!contatti.length) { mostraTabella(); return; }
       box.innerHTML = '<div class="ct-griglia">' + contatti.map((x, i) => {
         const c = colore(x.c);
-        return '<a class="call-btn ct-voce" data-i="' + i + '" href="tel:' + esc(numero(x.t)) + '" style="--ct-bg:' + c.bg + ';--ct-bd:' + c.bd + '">' +
-          '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + esc(x.t) + '</span></a>';
+        const vuoto = senzaTel(x.t);   // senza numero: il riquadro non chiama
+        return '<a class="call-btn ct-voce' + (vuoto ? ' ct-senza' : '') + '" data-i="' + i + '"' + (vuoto ? ' aria-disabled="true"' : ' href="tel:' + esc(numero(x.t)) + '"') + ' style="--ct-bg:' + c.bg + ';--ct-bd:' + c.bd + '">' +
+          '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + (vuoto ? "Senza numero" : esc(x.t)) + '</span></a>';
       }).join("") + '</div>' +
         '<div class="ct-nota" data-html2canvas-ignore="true">Tocca per chiamare · tieni premuto e trascina per spostare</div>' +
         '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button>' +
@@ -2267,12 +2274,21 @@
         else tr.querySelectorAll("input").forEach(i => { i.value = ""; });
       } else if (azione === "salva") {
         const nuovi = leggiTabella();
-        const senzaNumero = nuovi.find(x => numero(x.t).replace("+", "").length < 3);
-        if (senzaNumero) { box.querySelector(".ct-errore").textContent = "Manca un numero di telefono valido per " + (senzaNumero.n || "un contatto") + "."; return; }
+        // numero vuoto: accettato (il contatto diventa rosso); numero scritto ma troppo corto: da correggere
+        const sbagliato = nuovi.find(x => !senzaTel(x.t) && numero(x.t).replace("+", "").length < 3);
+        if (sbagliato) { box.querySelector(".ct-errore").textContent = "Il numero di telefono di " + (sbagliato.n || "un contatto") + " è troppo corto."; return; }
+        const anonimo = nuovi.find(x => senzaTel(x.t) && !x.n);
+        if (anonimo) { box.querySelector(".ct-errore").textContent = "Un rigo non ha né nominativo né numero."; return; }
+        nuovi.forEach(x => { if (senzaTel(x.t)) { x.t = ""; x.c = COLORE_SENZA_NUMERO; } });
         contatti = nuovi; salva(); mostraRiquadri();
       }
     });
     box.addEventListener("change", (e) => {   // il menu del colore prende subito il colore scelto
+      if (e.target.classList.contains("ct-t") && senzaTel(e.target.value)) {   // numero cancellato: colore rosso
+        const sel = e.target.closest("tr") && e.target.closest("tr").querySelector(".ct-c");
+        if (sel) { sel.value = COLORE_SENZA_NUMERO; const c = colore(sel.value); sel.style.background = c.bg; sel.style.borderColor = c.bd; }
+        return;
+      }
       if (!e.target.classList.contains("ct-c")) return;
       const c = colore(e.target.value);
       e.target.style.background = c.bg; e.target.style.borderColor = c.bd;
@@ -2500,15 +2516,20 @@
     // aggiunge in fondo i contatti nuovi (stesso numero = già presente, non si duplica)
     function aggiungi(nuovi, da) {
       const cifre = (t) => numero(t).replace(/^(\+39|0039)/, "");
-      const presenti = new Set(contatti.map(x => cifre(x.t)));
+      // chiave per i doppioni: il numero; per i contatti senza numero, il nominativo
+      const chiave = (x) => senzaTel(x.t) ? "nome:" + String(x.n || "").trim().toLowerCase() : cifre(x.t);
+      const presenti = new Set(contatti.map(chiave));
       let aggiunti = 0, doppi = 0;
       nuovi.forEach(x => {
-        const k = cifre(x.t);
-        if (k.replace("+", "").length < 3) return;
+        const vuoto = senzaTel(x.t);
+        if (vuoto && !String(x.n || "").trim()) return;                       // né nome né numero
+        if (!vuoto && numero(x.t).replace("+", "").length < 3) return;       // numero non valido
+        const k = chiave(x);
         if (presenti.has(k)) { doppi++; return; }
-        presenti.add(k); contatti.push({ n: x.n || "", t: x.t, c: COLORI.some(c => c.k === x.c) ? x.c : "blu" }); aggiunti++;
+        presenti.add(k);
+        contatti.push({ n: x.n || "", t: vuoto ? "" : x.t, c: vuoto ? COLORE_SENZA_NUMERO : (COLORI.some(c => c.k === x.c) ? x.c : "blu") }); aggiunti++;
       });
-      if (!aggiunti) { MSG(doppi ? "Nessun contatto nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto con numero di telefono trovato " + da + ".", false); return; }
+      if (!aggiunti) { MSG(doppi ? "Nessun contatto nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto trovato " + da + ".", false); return; }
       salva(); mostraRiquadri();
       const n = box.querySelector(".ct-nota");
       if (n) { n.textContent = "✅ Aggiunti " + aggiunti + (aggiunti === 1 ? " contatto " : " contatti ") + da + (doppi ? " (" + doppi + " già presenti)" : "") + "."; n.style.color = "var(--success)"; }
@@ -2527,13 +2548,18 @@
           const tel = [...v.matchAll(/^(?:item\d+\.)?TEL([^:\n]*):(.*)$/gim)];
           const scelto = tel.find(t => /CELL|MOBILE|iPhone/i.test(t[1])) || tel[0];
           if (scelto) out.push({ n: nome, t: scelto[2].trim(), c: colDa(campo("X-PU-COLORE")) });
+          else if (nome) out.push({ n: nome, t: "", c: COLORE_SENZA_NUMERO });   // contatto senza numero
         });
         return out;
       }
       testo.split("\n").forEach(r => {
         r = r.trim(); if (!r) return;
         const m = r.match(/(\+?\d[\d .\/()-]{4,}\d)/);
-        if (!m) return;
+        if (!m) {   // rigo con il solo nominativo: contatto senza numero (rosso)
+          const nome = r.split(/[;,\t]/).map(x => x.trim()).filter(x => x && !colDa(x)).join(" ").replace(/\s+/g, " ").replace(/^["'\-–:]+|["'\-–:]+$/g, "").trim();
+          if (nome && !/^(nominativo|nome|telefono|colore)(\s+(telefono|colore))*$/i.test(nome) && /[A-Za-zÀ-ÿ]/.test(nome)) out.push({ n: nome, t: "", c: COLORE_SENZA_NUMERO });
+          return;
+        }
         const parti = r.split(/[;,\t]/).map(x => x.trim());
         const col = parti.map(colDa).find(Boolean) || "";
         let nome = r.replace(m[1], " ").split(/[;,\t]/).map(x => x.trim()).filter(x => x && !colDa(x)).join(" ").replace(/\s+/g, " ").replace(/^["'\-–:]+|["'\-–:]+$/g, "").trim();
@@ -2544,7 +2570,7 @@
     }
     function esporta() {
       const vcf = contatti.map(x => "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:" + (x.n || "Senza nome").replace(/([,;])/g, "\\$1") + "\r\nN:" + (x.n || "").replace(/([,;])/g, "\\$1") +
-        ";;;;\r\nTEL;TYPE=CELL:" + x.t + "\r\nX-PU-COLORE:" + (x.c || "blu") + "\r\nEND:VCARD").join("\r\n") + "\r\n";
+        ";;;;\r\n" + (x.t ? "TEL;TYPE=CELL:" + x.t + "\r\n" : "") + "X-PU-COLORE:" + (x.c || "blu") + "\r\nEND:VCARD").join("\r\n") + "\r\n";
       const nome = "Contatti-Putignano-Utile.vcf";
       const file = new File([vcf], nome, { type: "text/vcard" });
       if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
@@ -4806,7 +4832,7 @@
           copia = document.createElement("div"); copia.className = "fs-ct fs-tieni";
           copia.innerHTML = voci.length
             ? voci.map(v => '<div class="v" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important">' +
-                '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + esc(v.t) + '</div></div>').join("")
+                '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + (v.t ? esc(v.t) : '<i>Senza numero</i>') + '</div></div>').join("")
             : '<p style="text-align:center;font-weight:700">Nessun contatto salvato su questo dispositivo.</p>';
           impaginato = true; nonIngrandire = true;
         } else if (sezAttiva.id === "sez-rosticcerie") {
