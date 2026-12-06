@@ -1163,6 +1163,14 @@
     .pkg-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .pkg-e { position: absolute; left: 6px; bottom: 6px; background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
     .pkg-pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #dc2626; border: 3px solid #fff; box-shadow: 0 0 0 2px #dc2626; }
+    /* foto in grande: una alla volta, a giro ogni 4 secondi; toccandola si torna all'elenco */
+    .pk-griglia.pk-grande { grid-template-columns: 1fr; }
+    .pk-griglia.pk-grande .pkg-t { display: none; cursor: pointer; }
+    .pk-griglia.pk-grande .pkg-t.attiva { display: block; aspect-ratio: 4 / 3.2; }
+    .pk-griglia.pk-grande .pkg-e { font-size: 0.85rem; padding: 4px 11px; left: 8px; bottom: 8px; }
+    .pk-griglia .pkg-t { cursor: zoom-in; }
+    .pkg-n { display: none; position: absolute; right: 8px; top: 8px; background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .pk-griglia.pk-grande .pkg-n { display: block; }
     .pkg-cred { grid-column: 1 / -1; font-size: 0.68rem; color: var(--muted); text-align: right; }
     .pk-btn-ritorno { background: var(--success); box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25); }
     .pk-btn-ritorno.pk-spento { opacity: 0.45; cursor: default; box-shadow: none; }   /* nessuna auto parcheggiata */
@@ -5476,16 +5484,44 @@
     if (k === grigliaChiave) return;
     if (!$("parcheggio-content").getClientRects().length) return;   // videata non visibile: niente richieste
     grigliaChiave = k;
+    chiudiGrande();
     const la = p.latitude, lo = p.longitude, dLa = 0.0007, dLo = 0.0012;
     const sv = (yaw) => "https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&output=thumbnail&thumb=2&w=640&h=480&pitch=0&yaw=" + yaw + "&ll=" + la + "," + lo;
     const bbox = (lo - dLo) + "," + (la - dLa) + "," + (lo + dLo) + "," + (la + dLa);
     const esri = (n) => "https://server.arcgisonline.com/ArcGIS/rest/services/" + n + "/MapServer/export?bbox=" + bbox + "&bboxSR=4326&imageSR=3857&size=640,480&format=jpg&f=image";
     const PUNTI = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"];
-    const t = (src, testo, pin) => '<div class="pkg-t"><img loading="lazy" crossorigin="anonymous" alt="' + testo + '" src="' + src + '">' + (pin ? '<span class="pkg-pin"></span>' : "") + '<span class="pkg-e">' + testo + "</span></div>";
+    const t = (src, testo, pin) => '<div class="pkg-t"><img loading="lazy" crossorigin="anonymous" alt="' + testo + '" src="' + src + '">' + (pin ? '<span class="pkg-pin"></span>' : "") + '<span class="pkg-e">' + testo + '</span><span class="pkg-n"></span></div>';
     elGriglia.innerHTML = [0, 60, 120, 180, 240, 300].map((y) => t(sv(y), "Verso " + PUNTI[Math.round(y / 45) % 8])).join("")
       + t(esri("World_Imagery"), "Vista satellitare", true) + t(esri("World_Street_Map"), "Mappa", true)
       + '<div class="pkg-cred">Foto © Google · Mappe Esri, Maxar, HERE, OpenStreetMap</div>';
   }
+  // tocco su una foto: si vede in grande e le immagini girano (foto e mappe) ogni 4 secondi; nuovo tocco: si torna all'elenco
+  const GIRO_GRANDE_MS = 4000;
+  let timerGrande = null;
+  function mostraGrande(i) {
+    const tess = [...elGriglia.querySelectorAll(".pkg-t")];
+    if (!tess.length) return;
+    i = (i + tess.length) % tess.length;
+    tess.forEach((x, k) => { x.classList.toggle("attiva", k === i); const n = x.querySelector(".pkg-n"); if (n) n.textContent = (k + 1) + " / " + tess.length; });
+    elGriglia.classList.add("pk-grande");
+    clearTimeout(timerGrande);
+    timerGrande = setTimeout(function giro() {
+      if (!elGriglia.classList.contains("pk-grande")) return;
+      if (document.visibilityState !== "visible" || !elGriglia.getClientRects().length) { timerGrande = setTimeout(giro, GIRO_GRANDE_MS); return; }
+      mostraGrande(i + 1);
+    }, GIRO_GRANDE_MS);
+  }
+  function chiudiGrande() {
+    clearTimeout(timerGrande); timerGrande = null;
+    elGriglia.classList.remove("pk-grande");
+    elGriglia.querySelectorAll(".pkg-t.attiva").forEach((x) => x.classList.remove("attiva"));
+  }
+  elGriglia.addEventListener("click", (e) => {
+    const tile = e.target.closest(".pkg-t");
+    if (!tile) return;
+    if (elGriglia.classList.contains("pk-grande")) { chiudiGrande(); elGriglia.scrollIntoView({ block: "nearest" }); return; }
+    mostraGrande([...elGriglia.querySelectorAll(".pkg-t")].indexOf(tile));
+  });
   function aggiornaCrediti() {
     const v = elQuadro.querySelector(".pk-giro.visibile"), c = elQuadro.querySelector(".pk-crediti");
     if (v && c) c.textContent = v.dataset.crediti || "";
