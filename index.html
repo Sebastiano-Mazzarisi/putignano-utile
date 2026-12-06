@@ -1169,6 +1169,7 @@
     .pk-griglia.pk-grande .pkg-t.attiva { display: block; aspect-ratio: 4 / 3.2; }
     .pk-griglia.pk-grande .pkg-e { font-size: 0.85rem; padding: 4px 11px; left: 8px; bottom: 8px; }
     .pk-griglia .pkg-t { cursor: zoom-in; }
+    .pk-griglia.pk-grande .pkg-t.attiva { cursor: zoom-out; }
     .pkg-n { display: none; position: absolute; right: 8px; top: 8px; background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
     .pk-griglia.pk-grande .pkg-n { display: block; }
     .pkg-cred { grid-column: 1 / -1; font-size: 0.68rem; color: var(--muted); text-align: right; }
@@ -5480,7 +5481,8 @@
   let grigliaChiave = "";
   function disegnaGriglia(p) {
     if (!p) { elGriglia.innerHTML = ""; grigliaChiave = ""; return; }
-    const k = p.latitude.toFixed(5) + "," + p.longitude.toFixed(5);
+    // si ridisegna (e riparte il giro in grande) se cambia il punto o se si e' appena parcheggiato / cancellato
+    const k = p.latitude.toFixed(5) + "," + p.longitude.toFixed(5) + "|" + (leggi() ? "auto" : "libero");
     if (k === grigliaChiave) return;
     if (!$("parcheggio-content").getClientRects().length) return;   // videata non visibile: niente richieste
     grigliaChiave = k;
@@ -5494,9 +5496,11 @@
     elGriglia.innerHTML = [0, 60, 120, 180, 240, 300].map((y) => t(sv(y), "Verso " + PUNTI[Math.round(y / 45) % 8])).join("")
       + t(esri("World_Imagery"), "Vista satellitare", true) + t(esri("World_Street_Map"), "Mappa", true)
       + '<div class="pkg-cred">Foto © Google · Mappe Esri, Maxar, HERE, OpenStreetMap</div>';
+    mostraGrande(0);   // all'apertura le foto girano in grande; un tocco le ferma e mostra l'elenco
   }
-  // tocco su una foto: si vede in grande e le immagini girano (foto e mappe) ogni 4 secondi; nuovo tocco: si torna all'elenco
-  const GIRO_GRANDE_MS = 4000;
+  // le immagini (6 foto + 2 mappe) girano in grande ogni 3 secondi; un tocco le ferma e mostra l'elenco statico,
+  // un tocco su una foto dell'elenco fa ripartire il giro da quella
+  const GIRO_GRANDE_MS = 3000;
   let timerGrande = null;
   function mostraGrande(i) {
     const tess = [...elGriglia.querySelectorAll(".pkg-t")];
@@ -5610,12 +5614,12 @@
     const sinistro = elBarra.querySelector('[data-pk="aggiorna"]');
     if (sinistro) sinistro.classList.toggle("nascosto", anteprima);   // in attesa di parcheggiare: solo "Parcheggia"
     elInfo.classList.toggle("nascosto", !rec);
-    // con l'auto parcheggiata: foto animate, distanza e Ritorno all'auto; prima: griglia fissa di 6 foto + 2 mappe
+    // 6 foto + 2 mappe sia prima sia dopo aver parcheggiato; con l'auto parcheggiata anche distanza e Ritorno all'auto
     elDist.classList.toggle("nascosto", !rec || anteprima);
-    elFoto.classList.toggle("nascosto", !rec || anteprima);
-    elGriglia.classList.toggle("nascosto", !rec || !anteprima);
-    disegnaFoto(anteprima ? null : rec);
-    disegnaGriglia(anteprima ? rec : null);
+    elFoto.classList.add("nascosto");
+    elGriglia.classList.toggle("nascosto", !rec);
+    disegnaFoto(null);
+    disegnaGriglia(rec);
     btnRitorno.classList.toggle("nascosto", !rec || anteprima);
     btnRitorno.disabled = anteprima;              // senza auto salvata non c'è dove tornare
     btnRitorno.classList.toggle("pk-spento", anteprima);
