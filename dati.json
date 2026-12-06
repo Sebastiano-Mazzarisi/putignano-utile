@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "06/12/2026 12:43",
-  "carburanti_aggiornati": "06/12/2026 12:43",
-  "notizie_aggiornate": "06/12/2026 12:43",
+  "ultimo_aggiornamento": "06/12/2026 13:06",
+  "carburanti_aggiornati": "06/12/2026 13:06",
+  "notizie_aggiornate": "06/12/2026 13:06",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "06/12/2026 12:43",
+  "farmacie_aggiornate": "06/12/2026 13:06",
   "farmacie": {
     "turni": {
       "2026-12-06": [
@@ -413,15 +413,15 @@
     },
     "elenco": [
       {
-        "nome": "Laera",
-        "indirizzo": "Via Carlo Rosselli, 2",
-        "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "06/12/2026 12:43",
+  "joyfit_aggiornata": "06/12/2026 13:06",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
