@@ -153,8 +153,7 @@
     .disp-tabella tr.mio td { background: #fffbea; font-weight: 800; }
     .disp-tabella td.cod { font-family: Consolas, monospace; font-size: 0.82rem; }
     #last-update.cliccabile { cursor: pointer; }
-    #contatore-utenti { display: none; }                        /* accessi (collegati-oggi-totale): solo per il gestore */
-    html.pu-gestore #contatore-utenti { display: inline; }
+    #contatore-utenti { display: none; }   /* accessi (collegati-oggi-totale) nascosti a tutti: il gestore tocca la data e vede le statistiche */
     #last-update.cliccabile:hover { background: rgba(255,255,255,0.32); }
     .share-panel h3 { margin: 0 0 12px; font-size: 1.05rem; text-align: center; }
     .share-close { position: absolute; top: 4px; right: 8px; border: none; background: none; font-size: 28px; line-height: 1; padding: 6px; cursor: pointer; color: #6b6b70; }
@@ -4846,6 +4845,34 @@
     btnPdfSez.addEventListener("click", creaPdfSezione);
     // usate dal PDF completo (solo PC di Nino)
     window.__puVista = { apri: apriSezione, chiudi: chiudiSezione, pdf: creaPdfSezione, corpo: () => corpoEl };
+
+    // --- Apertura diretta di un servizio dal link: ...putignano-utile/?m=parcheggio ---
+    // Il nome si scrive come si vuole: maiuscole, accenti e spazi non contano ("?m=Che butto", "?m=farmacie").
+    // Valgono il nome del riquadro, il nome interno (sez-...) e i sinonimi qui sotto; basta anche l'inizio del nome ("?m=park" no, "?m=parch" sì).
+    (function () {
+      const par = new URLSearchParams(location.search);
+      const chiesto = par.get("m") || par.get("servizio");
+      if (!chiesto) return;
+      const pulisci = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+      const SINONIMI = {
+        farmacie: "farmacia", palestra: "joyfit", super: "supermercati", supermercato: "supermercati", spesa: "supermercati",
+        chebutto: "rifiuti", differenziata: "rifiuti", raccolta: "rifiuti", spazzatura: "rifiuti",
+        benzina: "carburanti", distributori: "carburanti", gasolio: "carburanti", tempo: "meteo", previsioni: "meteo",
+        necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
+        auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
+        medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
+        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treni: "servizi", impostazione: "impostazioni"
+      };
+      const q = pulisci(chiesto);
+      const sezioni = Array.from(document.querySelectorAll("details.sez[id^='sez-']"));
+      const nomi = (d) => [d.id.slice(4), (d.querySelector(".sez-nome") || {}).textContent, d.dataset.tempo].map(pulisci).filter(Boolean);
+      const cerca = (k) => sezioni.find(d => nomi(d).includes(k)) ||
+        (k.length >= 3 ? sezioni.find(d => nomi(d).some(n => n.startsWith(k))) : null);
+      const det = cerca(q) || (SINONIMI[q] && cerca(SINONIMI[q]));
+      par.delete("m"); par.delete("servizio");   // il parametro non resta nell'indirizzo (ricaricando si torna alla prima videata)
+      history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + location.hash);
+      if (det) setTimeout(() => { try { apriSezione(det); } catch (e) {} }, 60);
+    })();
     titoloEl.addEventListener("click", chiudiSezione);
     btnPrec.addEventListener("click", () => {
       const lista = sezioni();
