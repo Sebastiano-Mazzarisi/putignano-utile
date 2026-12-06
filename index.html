@@ -1138,7 +1138,8 @@
     }
       /* --- PARCHEGGIO --- */
     /* Parcheggio: cornice verde scuro spessa sulla tessera solo quando questo utente ha una sosta salvata */
-    details.sez#sez-parcheggio.pk-attivo { border-color: #14532d !important; box-shadow: inset 0 0 0 4px #14532d, 0 2px 8px rgba(20, 83, 45, 0.25) !important; }
+    /* auto parcheggiata: bordo spesso giallo sul riquadro della prima videata */
+    details.sez#sez-parcheggio.pk-attivo { border-color: #eab308 !important; box-shadow: inset 0 0 0 4px #eab308, 0 2px 8px rgba(234, 179, 8, 0.35) !important; }
     #sez-parcheggio > summary .sez-testo { max-width: 100%; text-align: center; }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
     .pk .nascosto { display: none !important; }
@@ -4756,7 +4757,8 @@
             html += '<div class="pkf-cred">Foto © Google · Mappe Esri, Maxar, HERE, OpenStreetMap</div>';
             const blocco = document.createElement("div"); blocco.className = "pkf"; blocco.innerHTML = html;
             copia.querySelectorAll(".pk-dist, .pk-btn-ritorno, .pk-nota, .pk-griglia").forEach(e => e.remove());
-            if (!pk.salvata) { copia.querySelectorAll(".pk-barra, .pk-btn-sosta").forEach(e => e.remove()); blocco.classList.add("pkf-grande"); }
+            copia.querySelectorAll(".pk-barra, .pk-btn-sosta, .pk-attesa").forEach(e => e.remove());   // nel PDF i bottoni non servono
+            if (!pk.salvata) blocco.classList.add("pkf-grande");
             const vecchio = copia.querySelector(".pk-foto"), info = copia.querySelector(".pk-info");
             if (vecchio) vecchio.replaceWith(blocco); else if (info) info.after(blocco); else copia.appendChild(blocco);
           }
