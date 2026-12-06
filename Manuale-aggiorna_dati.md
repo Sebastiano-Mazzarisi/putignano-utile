@@ -60,6 +60,12 @@ I campi `carburanti_aggiornati` e `notizie_aggiornate` dicono quando ciascuna fo
 
 Se una fonte non risponde (o restituisce un elenco vuoto), lo script non si blocca e **non cancella** i dati: conserva gli ultimi dati validi già presenti in `dati.json` e annota il problema in `errori`.
 
+## Indirizzi dei distributori
+L'anagrafica del Ministero ha alcuni indirizzi sbagliati o poco chiari (per esempio "Strada comunale Due Lamie" per il distributore IP di via Gioia del Colle). Per questo nello script c'è l'elenco `INDIRIZZI_DISTRIBUTORI`, con l'indirizzo verificato sulla mappa di ogni distributore di Putignano, indicato con il suo codice del Ministero (`idImpianto`).
+- Per correggere un indirizzo basta cambiare la riga del distributore nell'elenco e rilanciare `Pubblica.bat`.
+- Un distributore nuovo, non ancora nell'elenco, usa l'indirizzo del Ministero reso leggibile (senza CAP, senza "SNC"/"N.C.", con le maiuscole giuste). Conviene poi aggiungerlo all'elenco con l'indirizzo controllato.
+- L'elenco `BANDIERE_CORRETTE` corregge i nomi delle bandiere scritti male (es. "Dill s" → "Dill's").
+
 ## Problemi frequenti
 - **Prezzi carburanti non aggiornati online**: il sito MIMIT non risponde ai server di GitHub (che sono all'estero), quindi il workflow automatico aggiorna solo le notizie e conserva i prezzi precedenti. I prezzi si aggiornano quando lo script gira dal PC: basta un doppio clic su `Pubblica.bat`.
 - **`carburanti` vuoto**: guardare il campo `errori`. Lo script riconosce da solo il separatore (`|` o `;`) e riallinea le righe in cui l'indirizzo contiene il separatore.

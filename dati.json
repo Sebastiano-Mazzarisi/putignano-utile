@@ -1,13 +1,13 @@
 {
-  "ultimo_aggiornamento": "06/12/2026 15:58",
-  "carburanti_aggiornati": "06/12/2026 15:58",
-  "notizie_aggiornate": "06/12/2026 15:58",
+  "ultimo_aggiornamento": "06/12/2026 16:02",
+  "carburanti_aggiornati": "06/12/2026 16:02",
+  "notizie_aggiornate": "06/12/2026 16:02",
   "carburanti": [
     {
       "id": "27534",
       "bandiera": "Agip Eni",
       "nome": "9081 Putignano",
-      "indirizzo": "VIA DEI TRULLI SS 172 KM 20,75 SNC",
+      "indirizzo": "Via Turi (SS 172)",
       "lat": "40.85332067719737",
       "lon": "17.118021547794342",
       "prezzi": [
@@ -53,7 +53,7 @@
       "id": "15095",
       "bandiera": "Api-Ip",
       "nome": "Ip via gioia 42560",
-      "indirizzo": "STRADA COMUNALE DUE LAMIE N.C.",
+      "indirizzo": "Via Gioia del Colle",
       "lat": "40.847561106111655",
       "lon": "17.10199400782585",
       "prezzi": [
@@ -87,7 +87,7 @@
       "id": "14752",
       "bandiera": "Api-Ip",
       "nome": "Stazione di servizio IP",
-      "indirizzo": "SP 237 PER CASTELLANA GROTTE 55",
+      "indirizzo": "SP 237 per Castellana Grotte, 55",
       "lat": "40.86625901749058",
       "lon": "17.14351996779442",
       "prezzi": [
@@ -131,9 +131,9 @@
     },
     {
       "id": "52352",
-      "bandiera": "Dill s",
+      "bandiera": "Dill's",
       "nome": "DI 22",
-      "indirizzo": "Via Micollis s.c.",
+      "indirizzo": "Via G. Angelini de Miccolis",
       "lat": "40.85559675292382",
       "lon": "17.107553755663606",
       "prezzi": [
@@ -155,7 +155,7 @@
       "id": "46616",
       "bandiera": "Q8",
       "nome": "KATIA 172",
-      "indirizzo": "172 PER ALBEROBELLO KM23+800 NC",
+      "indirizzo": "SS 172 per Alberobello, km 23,8",
       "lat": "40.83948533965927",
       "lon": "17.150363624095917",
       "prezzi": [
@@ -189,7 +189,7 @@
       "id": "30119",
       "bandiera": "Q8",
       "nome": "PUTIGNANO - VIA TURI",
-      "indirizzo": "VIA TURI",
+      "indirizzo": "Via Turi",
       "lat": "40.85445519873524",
       "lon": "17.114623306745898",
       "prezzi": [
@@ -211,7 +211,7 @@
       "id": "12685",
       "bandiera": "Q8",
       "nome": "Q8",
-      "indirizzo": "VIA CASTELLANA GROTTE Snc",
+      "indirizzo": "Viale C. Colombo, angolo Via Castellana",
       "lat": "40.852526441059595",
       "lon": "17.127260443164047",
       "prezzi": [
@@ -257,7 +257,7 @@
       "id": "15096",
       "bandiera": "Q8",
       "nome": "Q8 pv 8353",
-      "indirizzo": "via ss 377 per noci",
+      "indirizzo": "Via Noci",
       "lat": "40.84404481921009",
       "lon": "17.112714797258377",
       "prezzi": [
@@ -291,7 +291,7 @@
       "id": "57219",
       "bandiera": "Wow",
       "nome": "DI 64",
-      "indirizzo": "S.S. 172 KM. 17+015 s.c.",
+      "indirizzo": "SS 172 per Turi, km 17",
       "lat": "40.8708806",
       "lon": "17.08291389",
       "prezzi": [
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "06/12/2026 15:58",
+  "farmacie_aggiornate": "06/12/2026 16:02",
   "farmacie": {
     "turni": {
       "2026-12-06": [
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "06/12/2026 15:58",
+  "joyfit_aggiornata": "06/12/2026 16:02",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

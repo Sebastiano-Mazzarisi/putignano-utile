@@ -105,6 +105,45 @@ def _leggi_csv_mimit(testo):
     return risultato, delim
 
 
+# Indirizzi dei distributori verificati sulla mappa (posizione reale dell'impianto): l'anagrafica del
+# Ministero ne ha alcuni sbagliati o poco chiari (es. "Strada comunale Due Lamie" per il distributore IP
+# di via Gioia del Colle). Chiave = idImpianto del Ministero. Un distributore nuovo, non in elenco,
+# usa l'indirizzo del Ministero reso leggibile da indirizzo_leggibile().
+INDIRIZZI_DISTRIBUTORI = {
+    "27534": "Via Turi (SS 172)",                          # Eni - il Ministero scrive "Via dei Trulli SS 172 km 20,75"
+    "30119": "Via Turi",                                   # Q8
+    "15095": "Via Gioia del Colle",                        # IP - il Ministero scrive "Strada comunale Due Lamie"
+    "15096": "Via Noci",                                   # Q8 - il Ministero scrive "via ss 377 per noci"
+    "52352": "Via G. Angelini de Miccolis",                # Dill's - il Ministero scrive "Via Micollis"
+    "12685": "Viale C. Colombo, angolo Via Castellana",   # Q8 - il Ministero scrive "Via Castellana Grotte"
+    "14752": "SP 237 per Castellana Grotte, 55",           # IP
+    "46616": "SS 172 per Alberobello, km 23,8",            # Q8
+    "57219": "SS 172 per Turi, km 17",                     # Wow
+}
+# nomi delle bandiere scritti male nell'anagrafica del Ministero
+BANDIERE_CORRETTE = {"Dill s": "Dill's"}
+
+
+def indirizzo_leggibile(testo):
+    """Indirizzo del Ministero in forma leggibile: senza CAP, senza "SNC"/"N.C.", maiuscole solo dove servono."""
+    t = re.sub(r"[\s,]*\b\d{5}\b\s*$", "", testo or "")                       # CAP finale
+    t = re.sub(r"[\s,]*\b(S\.?N\.?C\.?|N\.?\s?C\.?|S\.\s?C\.?)\s*$", "", t, flags=re.I)  # snc, n.c., s.c.
+    t = re.sub(r"\s{2,}", " ", t).strip(" ,")
+    parole = []
+    for p in t.split(" "):
+        su = p.upper().replace(".", "")
+        if su in ("SS", "SP", "SC", "SR"):
+            parole.append(su)
+        elif su.startswith("KM"):
+            parole.append("km" + p[2:].lstrip("."))
+        elif p.lower() in ("per", "di", "del", "dei", "della", "delle", "de", "da"):
+            parole.append(p.lower())
+        else:
+            parole.append(p[:1].upper() + p[1:].lower())
+    t = " ".join(parole)
+    return t[:1].upper() + t[1:]
+
+
 def carica_carburanti_putignano():
     print("Scarico anagrafica impianti MIMIT...")
     testo_anag = scarica_testo(URL_MIMIT_ANAGRAFICA)
@@ -118,10 +157,10 @@ def carica_carburanti_putignano():
             id_imp = row_clean.get("idImpianto", "")
             impianti[id_imp] = {
                 "id": id_imp,
-                "bandiera": row_clean.get("Bandiera") or "Indipendente",
+                "bandiera": BANDIERE_CORRETTE.get(row_clean.get("Bandiera") or "", row_clean.get("Bandiera") or "Indipendente"),
                 "nome": row_clean.get("Nome Impianto", ""),
-                # indirizzo senza il CAP finale (es. "...SNC  70017"): il sito e' solo di Putignano
-                "indirizzo": re.sub(r"\s{2,}", " ", re.sub(r"[\s,]*\b\d{5}\b\s*$", "", row_clean.get("Indirizzo", ""))).strip(),
+                # indirizzo verificato sulla mappa se c'e', altrimenti quello del Ministero reso leggibile
+                "indirizzo": INDIRIZZI_DISTRIBUTORI.get(id_imp) or indirizzo_leggibile(row_clean.get("Indirizzo", "")),
                 "lat": row_clean.get("Latitudine", ""),
                 "lon": row_clean.get("Longitudine", ""),
                 "prezzi": [],
