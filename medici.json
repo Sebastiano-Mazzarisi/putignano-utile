@@ -425,5 +425,58 @@
         ]
       }
     }
-  ]
+  ],
+  "scap": {
+    "titolo": "Ambulatori SCAP – guardia medica pediatrica",
+    "descrizione": [
+      "Guardia medica per bambini da 0 a 16 anni della ASL Bari: visita gratuita, senza prenotazione né impegnativa, per disturbi non gravi (febbre, mal di pancia, otite…).",
+      "Aperti sabato, domenica, prefestivi e festivi dalle 8 alle 20. Per le emergenze chiamare il 112."
+    ],
+    "fonte": "ASL Bari, ottobre 2026",
+    "sedi": [
+      {
+        "citta": "Monopoli",
+        "struttura": "Presidio territoriale \"San Giacomo\"",
+        "dove": "piano terra, vicino all'ex farmacia ospedaliera",
+        "telefono": "080 584 9360",
+        "vicina": true
+      },
+      {
+        "citta": "Altamura",
+        "struttura": "Ospedale \"F. Perinei\"",
+        "dove": "piano terra, accanto al CUP",
+        "telefono": "080 584 8215"
+      },
+      {
+        "citta": "Bari",
+        "struttura": "Ospedale \"San Paolo\"",
+        "dove": "3° piano, ambulatori di Pediatria",
+        "telefono": "080 584 3697"
+      },
+      {
+        "citta": "Bari",
+        "struttura": "Ospedale Pediatrico \"Giovanni XXIII\"",
+        "dove": "palazzina ALPI, stanza 5",
+        "telefono": "080 559 6729"
+      },
+      {
+        "citta": "Bitonto",
+        "struttura": "PTA",
+        "dove": "piano terra, vicino al Punto di Primo Intervento",
+        "telefono": "080 584 7252"
+      },
+      {
+        "citta": "Corato",
+        "struttura": "Ospedale \"Umberto I\"",
+        "dove": "piano terra, vicino al Pronto Soccorso",
+        "telefono": "080 584 1615"
+      },
+      {
+        "citta": "Molfetta",
+        "struttura": "Ospedale \"Don Tonino Bello\"",
+        "dove": "piano terra, vicino al bar",
+        "telefono": "080 584 7422"
+      }
+    ]
+  }
 }

@@ -665,6 +665,19 @@
     .ct-voce .ct-nome { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.7rem, 3.4vw, 0.95rem); }
     .ct-voce span.num { font-size: clamp(0.82rem, 4.2vw, 1.2rem); }
     .ct-voce.ct-senza { cursor: default; }
+    /* Pediatri: ambulatori SCAP */
+    .scap { margin-top: 22px; padding-top: 14px; border-top: 2px solid var(--border); }
+    .scap-tit { font-size: 1.05rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; }
+    .scap-desc { margin: 0 0 6px; font-size: 0.92rem; line-height: 1.4; }
+    .scap-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .scap-voce { display: block; padding: 10px 12px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; }
+    .scap-voce .scap-tel { display: inline-flex !important; width: auto !important; margin: 8px 0 0 !important; }
+    .scap-voce.vicina { border: 2px solid #f59e0b; background: #fffbeb; }
+    .scap-sx { min-width: 0; }
+    .scap-citta { font-weight: 900; font-size: 1rem; }
+    .scap-dove { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .scap-badge { display: inline-block; font-size: 0.7rem; font-weight: 900; background: #f59e0b; color: #fff; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+    .scap-tel { white-space: nowrap; font-weight: 900; }
     .ct-voce.ct-senza .ct-nome { font-weight: 900; color: var(--primary-dark); }
     .ct-voce.ct-senza span.num { font-style: italic; font-weight: 700; opacity: 0.75; }
     .ct-voce.ct-preso { z-index: 5; opacity: 0.92; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35) !important; transform: scale(1.05); transition: none; }
@@ -2641,7 +2654,18 @@
         </div>`;
     };
     const cerca = lista.length > 6 ? `<input type="search" class="med-cerca" placeholder="🔍 Cerca per nome..." aria-label="Cerca per nome">` : "";
-    box.innerHTML = `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista">` + lista.map(voce).join("") + `</div>` +
+    // Pediatri: sotto l'elenco gli ambulatori SCAP (guardia medica pediatrica della ASL Bari) con il telefono di ogni sede
+    const sc = chiave === "pediatri" && datiMedici.scap && (datiMedici.scap.sedi || []).length ? datiMedici.scap : null;
+    const scap = sc ? `<div class="scap">
+        <div class="scap-tit">🏥 ${e(sc.titolo || "Ambulatori SCAP")}</div>
+        ${(sc.descrizione || []).map(t => `<p class="scap-desc">${e(t)}</p>`).join("")}
+        <div class="scap-lista">${sc.sedi.map(x => `<div class="scap-voce${x.vicina ? " vicina" : ""}">
+          <div class="scap-sx"><div class="scap-citta">${e(x.citta)}${x.vicina ? ' <span class="scap-badge">la più vicina</span>' : ""}</div>
+            <div class="scap-dove">${e(x.struttura)} · ${e(x.dove)}</div></div>
+          <a class="scap-tel" href="tel:${String(x.telefono || "").replace(/[^0-9+]/g, "")}">${e(x.telefono)}</a></div>`).join("")}</div>
+        ${sc.fonte ? `<div class="ft-fonti">Fonte: ${e(sc.fonte)}</div>` : ""}
+      </div>` : "";
+    box.innerHTML = `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista">` + lista.map(voce).join("") + `</div>` + scap +
       `<div class="ft-fonti">Fonte: <a href="${e(datiMedici.fonte_url || "#")}" target="_blank" rel="noopener">${e(datiMedici.fonte || "")}</a> · aggiornato al ${e(datiMedici.aggiornato || "—")}</div>`;
     const campo = box.querySelector(".med-cerca");
     if (campo) campo.addEventListener("input", () => {
@@ -4643,6 +4667,13 @@
           '#foglio-sez .fs-med .fs-tab td.n .b { display:block; font-size:14px; font-weight:900; }' +
           '#foglio-sez .fs-med .fs-tab td.n .i { display:block; font-size:12px; }' +
           '#foglio-sez .sm-stato { white-space:normal !important; max-width:100%; }' +
+          '#foglio-sez .fs-scap { margin:4px 0 12px; }' +
+          '#foglio-sez .fs-scap-tit { font-size:15px; font-weight:900; color:#1e3a8a; margin:0 0 4px; }' +
+          '#foglio-sez .fs-med .fs-scap-tab th:first-child { width:18%; }' +
+          '#foglio-sez .fs-med .fs-scap-tab th:last-child { width:20%; }' +
+          '#foglio-sez .fs-med .fs-scap-tab td.d { text-align:left; padding:3px 8px; font-size:12px; }' +
+          '#foglio-sez .fs-med .fs-scap-tab td.tl { font-weight:900; white-space:nowrap; }' +
+          '#foglio-sez .fs-med .fs-scap-tab tr.vic td { background:#fffbeb !important; }' +
           '#foglio-sez .fs-immagine { display:block; margin:0 auto; max-width:100%; max-height:100%; object-fit:contain; }' +
           '</style>' +
           '<div class="fs-testa"><img id="fs-logo" class="fs-logo" src="logo-marchio.png" alt="">' +
@@ -4783,6 +4814,12 @@
           copia = document.createElement("div"); copia.className = "fs-sm fs-med";
           copia.innerHTML = '<table class="fs-tab"><thead>' + intest + '</thead><tbody>' + righe + '</tbody></table>' +
             legenda.map(l => '<p class="fs-sm-note" style="padding:0"><b>' + esc(l[0]) + '</b>: ' + esc(l[1]) + '.</p>').join("") +
+            (chiave === "pediatri" && datiMedici.scap && (datiMedici.scap.sedi || []).length ?
+              '<div class="fs-scap"><div class="fs-scap-tit">🏥 ' + esc(datiMedici.scap.titolo || "Ambulatori SCAP") + '</div>' +
+              (datiMedici.scap.descrizione || []).map(t => '<p class="fs-sm-note" style="padding:0">' + esc(t) + '</p>').join("") +
+              '<table class="fs-tab fs-scap-tab"><thead><tr><th>Sede</th><th>Dove</th><th>Telefono</th></tr></thead><tbody>' +
+              datiMedici.scap.sedi.map(x => '<tr' + (x.vicina ? ' class="vic"' : '') + '><td class="n"><span class="b">' + esc(x.citta) + '</span></td><td class="d">' + esc(x.struttura) + ' · ' + esc(x.dove) + '</td><td class="tl">' + esc(x.telefono) + '</td></tr>').join("") +
+              '</tbody></table></div>' : "") +
             '<p class="fs-sm-note" style="padding:0">Gli orari possono cambiare: meglio telefonare prima. Di notte, nei prefestivi e festivi: Guardia medica <b>080 584 0815</b>.</p>' +
             '<div class="fs-sm-fonte">Fonte: ' + esc(datiMedici.fonte || "") + ' · aggiornato al ' + esc(datiMedici.aggiornato || "—") + '</div>';
           impaginato = true;
