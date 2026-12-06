@@ -4397,7 +4397,7 @@
       }
       const lista = sezioni();
       const idx = lista.indexOf(det);
-      // giro circolare: dal primo servizio "‹" porta all'ultimo, dall'ultimo "›" porta al primo
+      // anello: da Contatti "‹" torna alla prima videata, dall'ultimo servizio "›" torna alla prima videata
       btnPrec.disabled = idx < 0 || lista.length < 2;
       btnSucc.disabled = idx < 0 || lista.length < 2;
       ov.classList.remove("nascosto");
@@ -5015,14 +5015,15 @@
     apriDaLink();                                       // all'apertura del sito
     window.addEventListener("hashchange", apriDaLink);  // "#servizio" cambiato a pagina già aperta
     titoloEl.addEventListener("click", chiudiSezione);
-    // servizio successivo (dir = 1) o precedente (dir = -1), in modo circolare: dopo l'ultimo (Impostazioni)
-    // si torna al primo (Contatti) e prima del primo si va all'ultimo
+    // anello: prima videata → Contatti → Emergenze → … → ultimo servizio → prima videata.
+    // dir = 1 avanti (freccia a destra), dir = -1 indietro (freccia a sinistra)
     function vaiSezione(dir) {
       const lista = sezioni();
       if (!lista.length) return;
-      const idx = lista.indexOf(sezAttiva);
-      if (idx < 0) { apriSezione(dir > 0 ? lista[0] : lista[lista.length - 1]); return; }
-      apriSezione(lista[(idx + dir + lista.length) % lista.length]);
+      const idx = ov.classList.contains("nascosto") ? -1 : lista.indexOf(sezAttiva);   // -1 = prima videata
+      const prossimo = idx < 0 ? (dir > 0 ? 0 : lista.length - 1) : idx + dir;
+      if (prossimo < 0 || prossimo >= lista.length) chiudiSezione();   // da Contatti indietro, o dall'ultimo avanti
+      else apriSezione(lista[prossimo]);
     }
     btnPrec.addEventListener("click", () => vaiSezione(-1));
     btnSucc.addEventListener("click", () => vaiSezione(1));
