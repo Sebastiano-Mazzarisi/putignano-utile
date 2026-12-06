@@ -1152,6 +1152,7 @@
     .pk-barra button.pk-barra-canc { background: #ffffff; border-color: #ffffff; color: #991b1b; }
     .pk-barra button:active { transform: scale(0.97); }
     .pk-btn-ritorno { background: var(--success); box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25); }
+    .pk-btn-ritorno.pk-spento { opacity: 0.45; cursor: default; box-shadow: none; }   /* nessuna auto parcheggiata */
     .pk-btn-piccolo { appearance: none; border: 2px solid var(--primary); background: #ffffff; color: var(--primary-dark); border-radius: 999px;
       padding: 8px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
     .pk-stato { text-align: center; font-weight: 700; color: var(--primary-dark); min-height: 0; }
@@ -4986,6 +4987,11 @@
   let timerDistanza = null;
   let timerAnnulla = null;
   let sostaPrecedente = null;      // per "Annulla"
+  // Senza sosta salvata la videata mostra la POSIZIONE ATTUALE (via, foto, mappa) con il pulsante "Parcheggia":
+  // posAttuale resta solo in memoria e non viene salvata finché non si tocca Parcheggia.
+  let posAttuale = null;           // { latitude, longitude, accuracyMeters, capturedAt, address, addressStatus, t }
+  let cercaAttuale = false;
+  let ctlAttuale = null;           // ricerca della posizione attuale in corso (si ferma quando si tocca Parcheggia)
 
   // ---------------- ParkingStore: lettura, salvataggio, scadenza ----------------
   function leggi() {
@@ -5117,6 +5123,7 @@
   let indirizzoMemoria = null;
   const esriTentato = {};
   function indirizzoDi(rec) {
+    if (rec && rec === posAttuale) return rec.addressStatus === "pending" ? null : rec.address;
     if (indirizzoMemoria && indirizzoMemoria.chiave === rec.capturedAt + rec.latitude) return indirizzoMemoria.ind;
     // mentre Esri sta rispondendo non si mostra il nome (meno preciso) salvato da OpenStreetMap
     if (esriTentato[rec.capturedAt + rec.latitude] === "corso" && navigator.onLine !== false) return null;
@@ -5177,9 +5184,10 @@
   }
 
   // Osserva le letture GPS per al massimo 15 s e chiama onMigliore() a ogni lettura piu' precisa.
-  function raccogliPosizione(onMigliore) {
+  function raccogliPosizione(onMigliore, controllo) {
     return new Promise((risolvi, rifiuta) => {
       let migliore = null, idWatch = null, fine = false, ultimoErrore = null;
+      if (controllo) controllo.ferma = () => termina();   // per interrompere la ricerca da fuori
       const termina = () => {
         if (fine) return; fine = true;
         if (idWatch !== null) navigator.geolocation.clearWatch(idWatch);
@@ -5208,6 +5216,7 @@
 
   async function registraSosta(migliora) {
     if (ricercaInCorso) return;
+    if (ctlAttuale && ctlAttuale.ferma) ctlAttuale.ferma();   // una sola ricerca GPS alla volta
     const problema = supportato();
     if (problema) { stato(problema[0], problema[1], "", true); return; }
     ricercaInCorso = true;
@@ -5262,6 +5271,44 @@
     }
   }
 
+  // ---------------- Posizione attuale (nessuna auto parcheggiata) ----------------
+  async function leggiPosizioneAttuale() {
+    if (cercaAttuale || ricercaInCorso || leggi()) return;
+    const problema = supportato();
+    if (problema) { stato(problema[0], problema[1], "", true); mostra(); return; }
+    cercaAttuale = true;
+    ctlAttuale = {};
+    if (posAttuale) { const v = elInfo.querySelector(".pk-ind"); if (v) v.textContent = "Aggiorno la posizione…"; }
+    try {
+      await raccogliPosizione((pos) => {
+        if (leggi()) return;                      // nel frattempo si è parcheggiato
+        const vecchia = posAttuale;
+        const nuova = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracyMeters: Math.round(pos.coords.accuracy),
+          capturedAt: isoLocale(Date.now()), address: null, addressStatus: "pending", t: Date.now() };
+        // stessa via di prima se ci si è spostati di pochi metri: niente nuova ricerca dell'indirizzo
+        if (vecchia && vecchia.address && distanzaM(vecchia.latitude, vecchia.longitude, nuova.latitude, nuova.longitude) < 15) {
+          nuova.address = vecchia.address; nuova.addressStatus = vecchia.addressStatus;
+        }
+        posAttuale = nuova;
+        if (elStato.classList.contains("errore")) stato();
+        mostra();
+        if (nuova.addressStatus === "pending") indirizzoAttuale(nuova);
+      }, ctlAttuale);
+    } catch (err) {
+      if (!posAttuale && !ricercaInCorso && !leggi()) { const m = messaggioErrore(err); stato(m[0], m[1], notaErr(m[2]), true); }
+    } finally { cercaAttuale = false; ctlAttuale = null; mostra(); }
+  }
+  async function indirizzoAttuale(p) {
+    if (navigator.onLine === false) return;
+    let ind = null;
+    try { const e = await daEsri(p.latitude, p.longitude); if (e && e.road) ind = e; } catch (e) {}
+    if (!ind) { try { ind = await geocodificaInversa(p.latitude, p.longitude); } catch (e) { ind = null; } }
+    if (posAttuale !== p) return;                 // nel frattempo è arrivata una lettura più precisa
+    if (ind && !ind.provinceCode && ind.city === "Putignano") ind.provinceCode = "BA";
+    p.address = ind; p.addressStatus = ind ? "resolved" : "none";
+    mostra();
+  }
+
   // ---------------- Distanza dalla posizione attuale ----------------
   function posizioneRapida(timeoutMs) {
     return new Promise((ok) => {
@@ -5298,6 +5345,7 @@
     if (rec) cercaIndirizzo(rec);
     mostra();
     if (rec) { aggiornaDistanza(); avviaAggiornamenti(); }
+    else if (!posAttuale || Date.now() - posAttuale.t > 60000) leggiPosizioneAttuale();   // posizione attuale fresca
   }
 
   // ---------------- NavigationLauncher ----------------
@@ -5392,7 +5440,7 @@
   }, CAMBIO_MS);
   // per il PDF della scheda: posizione dell'auto, vista scelta e direzione della foto mostrata in quel momento
   window.__puParcheggio = () => {
-    const rec = leggi();
+    const rec = leggi() || posAttuale;
     if (!rec) return null;
     const el = [...elQuadro.querySelectorAll(".pk-giro")];
     const i = Math.max(0, el.findIndex((f) => f.classList.contains("visibile")));
@@ -5403,7 +5451,7 @@
     if (!b) return;
     vistaFoto = b.dataset.vista;
     elFoto.querySelectorAll("[data-vista]").forEach((x) => x.classList.toggle("attivo", x === b));
-    disegnaFoto(leggi(), true);
+    disegnaFoto(leggi() || posAttuale, true);
   });
 
   // ---------------- ParkingView ----------------
@@ -5446,17 +5494,23 @@
     return ["Indirizzo non disponibile", "Coordinate salvate correttamente"];
   }
   function mostra() {
-    const rec = leggi();
-    btnSosta.textContent = ricercaInCorso ? "Ricerca della posizione…" : "Dati sosta";
-    // con una sosta salvata (e nessuna ricerca in corso) il pulsante grande diventa la fascia Aggiorna / Cancella
-    const conBarra = !!rec && !ricercaInCorso;
+    const salvata = leggi();
+    const rec = salvata || posAttuale;           // senza auto parcheggiata: la posizione attuale
+    const anteprima = !salvata;
+    btnSosta.textContent = ricercaInCorso ? "Ricerca della posizione…" : "Parcheggia";
+    // fascia Aggiorna / Cancella (auto parcheggiata) o Aggiorna / Parcheggia (nessuna auto); durante la ricerca il pulsante grande
+    const conBarra = !ricercaInCorso;
     btnSosta.classList.toggle("nascosto", conBarra);
     elBarra.classList.toggle("nascosto", !conBarra);
+    const destro = elBarra.querySelector(".pk-barra-canc");
+    if (destro && destro.dataset.conferma !== "1") { destro.dataset.pk = anteprima ? "parcheggia" : "cancella"; destro.textContent = anteprima ? "Parcheggia" : "Cancella"; }
     elInfo.classList.toggle("nascosto", !rec);
     elDist.classList.toggle("nascosto", !rec);
     elFoto.classList.toggle("nascosto", !rec);
     disegnaFoto(rec);
     btnRitorno.classList.toggle("nascosto", !rec);
+    btnRitorno.disabled = anteprima;              // senza auto salvata non c'è dove tornare
+    btnRitorno.classList.toggle("pk-spento", anteprima);
     elNota.classList.toggle("nascosto", !!rec);
     if (!rec) {
       sez.classList.remove("pk-attivo"); // nessuna sosta: tessera uguale alle altre
@@ -5469,12 +5523,12 @@
     const prec = '<div class="pk-prec' + (acc > SOGLIA_BUONA ? " avviso" : "") + '">Approssimazione: ' + acc + " metri</div>";
     const coord = (rec.addressStatus !== "resolved" && rec.addressStatus !== "pending")
       ? '<div class="pk-prec">' + rec.latitude.toFixed(5) + ", " + rec.longitude.toFixed(5) + "</div>" : "";
-    elInfo.innerHTML = '<div class="pk-titolo">Auto parcheggiata</div>'
-      + '<div class="pk-ora">' + esc(quando(rec.capturedAt)) + "</div>"
+    elInfo.innerHTML = (anteprima ? "" : '<div class="pk-titolo">Auto parcheggiata</div>'
+      + '<div class="pk-ora">' + esc(quando(rec.capturedAt)) + "</div>")
       + '<div class="pk-ind">' + esc(r1) + "</div>" + (r2 ? '<div class="pk-citta">' + esc(r2) + "</div>" : "")
       + coord + prec;
-    elDist.textContent = testoDistanza(ultimaDistanza);
-    sez.classList.add("pk-attivo");
+    elDist.textContent = anteprima ? testoDistanza(0) : testoDistanza(ultimaDistanza);
+    sez.classList.toggle("pk-attivo", !anteprima);   // cornice sulla prima videata solo con l'auto parcheggiata
   }
 
   // ---------------- Collegamenti ----------------
@@ -5488,17 +5542,21 @@
       // primo tocco: chiede conferma sul pulsante stesso; secondo tocco entro 4 secondi: cancella
       if (b.dataset.conferma !== "1") {
         b.dataset.conferma = "1"; b.textContent = "Confermi?";
-        setTimeout(() => { if (b.isConnected) { b.dataset.conferma = ""; b.textContent = "Cancella"; } }, 4000);
+        setTimeout(() => { if (b.isConnected) { b.dataset.conferma = ""; b.textContent = "Cancella"; mostra(); } }, 4000);
         return;
       }
-      cancella(); ultimaDistanza = null; indirizzoMemoria = null; stato(); mostra();
+      b.dataset.conferma = "";
+      cancella(); ultimaDistanza = null; indirizzoMemoria = null; posAttuale = null; stato(); mostra();
+      leggiPosizioneAttuale();
       return;
     }
-    if (az === "riprova" || az === "aggiorna") registraSosta(false);
+    if (az === "parcheggia") { posAttuale = null; registraSosta(false); }
+    else if (az === "aggiorna" && !leggi()) leggiPosizioneAttuale();
+    else if (az === "riprova" || az === "aggiorna") registraSosta(false);
     else if (az === "migliora") registraSosta(true);
     else if (az === "annulla") {
       clearTimeout(timerAnnulla);
-      if (sostaPrecedente) salva(sostaPrecedente); else cancella();
+      if (sostaPrecedente) salva(sostaPrecedente); else { cancella(); posAttuale = null; }
       sostaPrecedente = null;
       stato("Sosta precedente ripristinata:", "la nuova è stata annullata.");
       allApertura();
