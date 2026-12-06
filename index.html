@@ -4846,12 +4846,14 @@
     // usate dal PDF completo (solo PC di Nino)
     window.__puVista = { apri: apriSezione, chiudi: chiudiSezione, pdf: creaPdfSezione, corpo: () => corpoEl };
 
-    // --- Apertura diretta di un servizio dal link: ...putignano-utile/?m=parcheggio ---
+    // --- Apertura diretta di un servizio dal link: ...putignano-utile/?m=parcheggio  oppure  ...#parcheggio ---
+    // Con il link corto vale solo la forma con # (is.gd scarta la parte con ?): is.gd/putignanoutile#parcheggio
     // Il nome si scrive come si vuole: maiuscole, accenti e spazi non contano ("?m=Che butto", "?m=farmacie").
     // Valgono il nome del riquadro, il nome interno (sez-...) e i sinonimi qui sotto; basta anche l'inizio del nome ("?m=park" no, "?m=parch" sì).
-    (function () {
+    function apriDaLink() {
       const par = new URLSearchParams(location.search);
-      const chiesto = par.get("m") || par.get("servizio");
+      const daHash = /^#(?:m=)?([^=&]+)$/.exec(location.hash);          // "#parcheggio" o "#m=parcheggio" (non "#contatti=..." dei QR)
+      const chiesto = par.get("m") || par.get("servizio") || (daHash ? decodeURIComponent(daHash[1]) : "");
       if (!chiesto) return;
       const pulisci = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
       const SINONIMI = {
@@ -4869,10 +4871,13 @@
       const cerca = (k) => sezioni.find(d => nomi(d).includes(k)) ||
         (k.length >= 3 ? sezioni.find(d => nomi(d).some(n => n.startsWith(k))) : null);
       const det = cerca(q) || (SINONIMI[q] && cerca(SINONIMI[q]));
+      if (!det && !par.get("m") && !par.get("servizio")) return;   // un "#" che non è un servizio resta com'è
       par.delete("m"); par.delete("servizio");   // il parametro non resta nell'indirizzo (ricaricando si torna alla prima videata)
-      history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + location.hash);
+      history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + (daHash ? "" : location.hash));
       if (det) setTimeout(() => { try { apriSezione(det); } catch (e) {} }, 60);
-    })();
+    }
+    apriDaLink();                                       // all'apertura del sito
+    window.addEventListener("hashchange", apriDaLink);  // "#servizio" cambiato a pagina già aperta
     titoloEl.addEventListener("click", chiudiSezione);
     btnPrec.addEventListener("click", () => {
       const lista = sezioni();
