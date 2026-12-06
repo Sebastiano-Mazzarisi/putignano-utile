@@ -453,7 +453,7 @@
       gap: 14px;
     }
 
-    .news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; }
+    .news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: #f9fafc; border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; }
     .news-meta { font-size: 0.78rem; font-weight: 800; color: var(--muted); letter-spacing: 0.2px; }
     .news-item .news-titolo { color: var(--text); text-decoration: none; font-weight: 900; font-size: 1.04rem; line-height: 1.3; display: block; }
     .news-item p { font-size: 0.92rem; color: var(--text); margin: 0; line-height: 1.45; }
@@ -1561,6 +1561,8 @@
   });
 
   // --- Data del giorno in testata: GG/MM/AAAA (si aggiorna da sola dopo la mezzanotte) ---
+  // indirizzo dei distributori senza il CAP finale (es. "VIA DEI TRULLI SS 172 KM 20,75 SNC  70017")
+  function senzaCap(t) { return String(t || "").replace(/[\s,]*\b\d{5}\b\s*$/, "").replace(/\s{2,}/g, " ").trim(); }
   function mostraDataOggi() {
     const d = new Date();
     document.getElementById("data-agg").textContent =
@@ -1758,12 +1760,12 @@
     if (!datiGlobali || !datiGlobali.carburanti) return;
 
     const righe = [];
-    datiGlobali.carburanti.forEach(imp => {
+    datiGlobali.carburanti.forEach(imp => {   // (senzaCap: toglie il CAP 70017 in fondo all'indirizzo)
       (imp.prezzi || []).forEach(p => {
         if ((p.carburante || "").toLowerCase().includes(carburanteAttivo.toLowerCase())) {
           righe.push({
             bandiera: imp.bandiera,
-            indirizzo: imp.indirizzo || imp.nome,
+            indirizzo: senzaCap(imp.indirizzo || imp.nome),
             prezzo: p.prezzo,
             self: p.self,
             aggiornamento: p.aggiornamento || ""
@@ -4482,6 +4484,16 @@
           '#foglio-sez .fs-amb .amb-voce { padding:7px 10px; margin-bottom:6px; }' +
           '#foglio-sez .fs-amb .amb-lista { gap:6px 10px; }' +
           '#foglio-sez .fs-amb .amb-gruppo { break-after:avoid; break-inside:avoid; }' +
+          // Parcheggio: foto due per rigo, etichetta in basso, pallino rosso al centro delle mappe, distanza in grande
+          '#foglio-sez .pkf-g { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }' +
+          '#foglio-sez .pkf-t { position:relative; height:172px; border:1px solid #0f172a; border-radius:12px; overflow:hidden; background:#e2e8f0; }' +
+          '#foglio-sez .pkf-t img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }' +
+          '#foglio-sez .pkf-e { position:absolute; left:8px; bottom:7px; background:rgba(15,23,42,.72); color:#fff; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; }' +
+          '#foglio-sez .pkf-pin { position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#dc2626; border:3px solid #fff; box-shadow:0 0 0 2px #dc2626; }' +
+          '#foglio-sez .pkf-dist { margin-top:14px; text-align:center; border:1px solid #0f172a; border-radius:14px; padding:18px 10px; background:#eff6ff; }' +
+          '#foglio-sez .pkf-d1 { font-size:46px; font-weight:900; color:#0f172a; line-height:1.1; }' +
+          '#foglio-sez .pkf-d2 { font-size:15px; font-weight:700; color:#475569; margin-top:6px; }' +
+          '#foglio-sez .pkf-cred { font-size:10px; color:#64748b; text-align:right; margin-top:6px; }' +
           '#foglio-sez .fs-amb .amb-lista .amb-voce { margin-bottom:0; }' +
           '#foglio-sez .fs-amb .amb-gruppo { margin:8px 2px 5px; }' +
           '#foglio-sez .fs-amb .amb-azioni { margin-top:3px; gap:4px 12px; }' +
@@ -4558,7 +4570,7 @@
             const minimi = colonne.map((c, k) => Math.min(...righe.map(r => r.v[k]).filter(x => x != null)));
             if (!righe.length) return "";
             return '<table class="fs-tab"><thead>' + intestazione + '</thead><tbody>' + righe.map(r =>
-              '<tr><td><span class="b">' + esc(r.imp.bandiera) + '</span><span class="i">' + esc(r.imp.indirizzo || r.imp.nome) + '</span></td>' +
+              '<tr><td><span class="b">' + esc(r.imp.bandiera) + '</span><span class="i">' + esc(senzaCap(r.imp.indirizzo || r.imp.nome)) + '</span></td>' +
               r.v.map((x, k) => '<td class="p' + (x != null && x === minimi[k] ? ' min' : '') + '">' + euro(x) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
           };
           const t1 = tabella(
@@ -4700,24 +4712,35 @@
           if (prima.__link) { prima.width = 0; prima.height = 0; }   // libera subito la memoria (iPhone)
           soloImmagine = true;
         }
-        // Parcheggio: al posto delle foto animate (che nel PDF non si vedono) un'immagine fissa:
-        // "Foto della strada" = la foto della strada che si sta guardando; "Vista dall'alto" = la mappa (non satellitare)
+        // Parcheggio nel PDF: niente foto animate, distanza e "Ritorno all'auto"; al loro posto foto fisse due per rigo:
+        //  - nessuna auto parcheggiata: 6 foto dei dintorni (una ogni 60 gradi) + vista satellitare + mappa stradale
+        //  - auto parcheggiata: 4 foto (nord, est, sud, ovest) e sotto, in grande, la distanza dall'auto
         if (sezAttiva.id === "sez-parcheggio" && window.__puParcheggio) {
-          const pk = window.__puParcheggio(), quadro = copia.querySelector(".pk-foto-quadro"), sel = copia.querySelector(".pk-foto-sel");
-          if (pk && quadro) {
-            let src, cred, pin = "";
-            if (pk.vista === "strada") {
-              src = "https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&output=thumbnail&thumb=2&w=800&h=480&pitch=0&yaw=" + pk.yaw + "&ll=" + pk.lat + "," + pk.lon;
-              cred = "© Google";
+          const pk = window.__puParcheggio();
+          if (pk) {
+            const sv = (yaw) => "https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&output=thumbnail&thumb=2&w=640&h=400&pitch=0&yaw=" + yaw + "&ll=" + pk.lat + "," + pk.lon;
+            const dLa = 0.0007, dLo = 0.0012;
+            const bbox = (pk.lon - dLo) + "," + (pk.lat - dLa) + "," + (pk.lon + dLo) + "," + (pk.lat + dLa);
+            const esri = (n) => "https://server.arcgisonline.com/ArcGIS/rest/services/" + n + "/MapServer/export?bbox=" + bbox + "&bboxSR=4326&imageSR=3857&size=640,400&format=jpg&f=image";
+            const PUNTI = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"];
+            const verso = (yaw) => "Verso " + PUNTI[Math.round(yaw / 45) % 8];
+            const tessera = (src, testo, pin) => '<div class="pkf-t"><img crossorigin="anonymous" alt="" src="' + src + '">' +
+              (pin ? '<span class="pkf-pin"></span>' : "") + '<span class="pkf-e">' + testo + '</span></div>';
+            let html;
+            if (!pk.salvata) {
+              html = '<div class="pkf-g">' + [0, 60, 120, 180, 240, 300].map(y => tessera(sv(y), verso(y))).join("") +
+                tessera(esri("World_Imagery"), "Vista satellitare", true) + tessera(esri("World_Street_Map"), "Mappa", true) + '</div>';
             } else {
-              const dLa = 0.0007, dLo = 0.0012;
-              const bbox = (pk.lon - dLo) + "," + (pk.lat - dLa) + "," + (pk.lon + dLo) + "," + (pk.lat + dLa);
-              src = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/export?bbox=" + bbox + "&bboxSR=4326&imageSR=3857&size=800,480&format=jpg&f=image";
-              cred = "Esri, HERE, OpenStreetMap"; pin = '<span class="pk-pin"></span>';
+              const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+              html = '<div class="pkf-g">' + [0, 90, 180, 270].map(y => tessera(sv(y), verso(y))).join("") + '</div>' +
+                '<div class="pkf-dist"><div class="pkf-d1">' + (pk.distanza == null ? "Distanza dall'auto non disponibile" : "L'auto è a " + esc(pk.distanzaTesto)) + '</div>' +
+                '<div class="pkf-d2">dalla tua posizione alle ore ' + ora + '</div></div>';
             }
-            quadro.innerHTML = '<img class="pk-giro visibile" crossorigin="anonymous" alt="" src="' + src + '">' + pin + '<span class="pk-crediti">' + cred + '</span>';
-            quadro.style.height = "300px";
-            if (sel) { const t = document.createElement("div"); t.style.cssText = "font-weight:800;text-align:center;padding:6px 0;color:#1e3a8a"; t.textContent = pk.vista === "strada" ? "Foto della strada" : "Mappa del parcheggio"; sel.replaceWith(t); }
+            html += '<div class="pkf-cred">Foto © Google · Mappe Esri, Maxar, HERE, OpenStreetMap</div>';
+            const blocco = document.createElement("div"); blocco.className = "pkf"; blocco.innerHTML = html;
+            copia.querySelectorAll(".pk-dist, .pk-btn-ritorno, .pk-nota").forEach(e => e.remove());
+            const vecchio = copia.querySelector(".pk-foto");
+            if (vecchio) vecchio.replaceWith(blocco); else copia.appendChild(blocco);
           }
         }
         const tele = sorgente.querySelectorAll("canvas"), teleCopia = soloImmagine ? [] : copia.querySelectorAll("canvas");
@@ -5444,7 +5467,9 @@
     if (!rec) return null;
     const el = [...elQuadro.querySelectorAll(".pk-giro")];
     const i = Math.max(0, el.findIndex((f) => f.classList.contains("visibile")));
-    return { lat: rec.latitude, lon: rec.longitude, vista: vistaFoto, yaw: vistaFoto === "strada" ? Math.round(i * 360 / FOTO_STRADA) : 0 };
+    const salvata = !!leggi();
+    return { lat: rec.latitude, lon: rec.longitude, vista: vistaFoto, yaw: vistaFoto === "strada" ? Math.round(i * 360 / FOTO_STRADA) : 0,
+      salvata, distanza: salvata ? ultimaDistanza : null, distanzaTesto: salvata ? testoDistanza(ultimaDistanza) : "" };
   };
   elFoto.querySelector(".pk-foto-sel").addEventListener("click", (e) => {
     const b = e.target.closest("[data-vista]");

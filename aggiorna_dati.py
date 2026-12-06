@@ -120,7 +120,8 @@ def carica_carburanti_putignano():
                 "id": id_imp,
                 "bandiera": row_clean.get("Bandiera") or "Indipendente",
                 "nome": row_clean.get("Nome Impianto", ""),
-                "indirizzo": row_clean.get("Indirizzo", ""),
+                # indirizzo senza il CAP finale (es. "...SNC  70017"): il sito e' solo di Putignano
+                "indirizzo": re.sub(r"\s{2,}", " ", re.sub(r"[\s,]*\b\d{5}\b\s*$", "", row_clean.get("Indirizzo", ""))).strip(),
                 "lat": row_clean.get("Latitudine", ""),
                 "lon": row_clean.get("Longitudine", ""),
                 "prezzi": [],
