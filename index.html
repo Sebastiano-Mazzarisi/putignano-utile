@@ -4397,8 +4397,9 @@
       }
       const lista = sezioni();
       const idx = lista.indexOf(det);
-      btnPrec.disabled = idx <= 0;
-      btnSucc.disabled = idx < 0 || idx >= lista.length - 1;
+      // giro circolare: dal primo servizio "‹" porta all'ultimo, dall'ultimo "›" porta al primo
+      btnPrec.disabled = idx < 0 || lista.length < 2;
+      btnSucc.disabled = idx < 0 || lista.length < 2;
       ov.classList.remove("nascosto");
       corpoEl.scrollTop = 0;
       // avvisa i servizi che la loro videata e' visibile (es. Parcheggio aggiorna la distanza)
@@ -5014,16 +5015,17 @@
     apriDaLink();                                       // all'apertura del sito
     window.addEventListener("hashchange", apriDaLink);  // "#servizio" cambiato a pagina già aperta
     titoloEl.addEventListener("click", chiudiSezione);
-    btnPrec.addEventListener("click", () => {
+    // servizio successivo (dir = 1) o precedente (dir = -1), in modo circolare: dopo l'ultimo (Impostazioni)
+    // si torna al primo (Contatti) e prima del primo si va all'ultimo
+    function vaiSezione(dir) {
       const lista = sezioni();
+      if (!lista.length) return;
       const idx = lista.indexOf(sezAttiva);
-      if (idx > 0) apriSezione(lista[idx - 1]);
-    });
-    btnSucc.addEventListener("click", () => {
-      const lista = sezioni();
-      const idx = lista.indexOf(sezAttiva);
-      if (idx >= 0 && idx < lista.length - 1) apriSezione(lista[idx + 1]);
-    });
+      if (idx < 0) { apriSezione(dir > 0 ? lista[0] : lista[lista.length - 1]); return; }
+      apriSezione(lista[(idx + dir + lista.length) % lista.length]);
+    }
+    btnPrec.addEventListener("click", () => vaiSezione(-1));
+    btnSucc.addEventListener("click", () => vaiSezione(1));
 
     let startX = 0, startY = 0;
     ov.addEventListener("touchstart", (e) => {
@@ -5036,10 +5038,7 @@
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        const lista = sezioni();
-        const idx = lista.indexOf(sezAttiva);
-        if (dx < 0 && idx >= 0 && idx < lista.length - 1) apriSezione(lista[idx + 1]);
-        else if (dx > 0 && idx > 0) apriSezione(lista[idx - 1]);
+        vaiSezione(dx < 0 ? 1 : -1);
       }
     }, { passive: true });
 
@@ -5066,13 +5065,10 @@
               corpoEl.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * Math.max(240, corpoEl.clientHeight * 0.8), behavior: "smooth" });
             }
           } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-            const voci = Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto) > summary"));
-            if (!voci.length) return;
+            // dalla prima videata: freccia a destra apre il primo servizio (Contatti), a sinistra l'ultimo (Impostazioni)
             e.preventDefault();
-            const i = voci.indexOf(document.activeElement);
-            const dir = e.key === "ArrowRight" ? 1 : -1;
-            const prossimo = i < 0 ? (dir === 1 ? 0 : voci.length - 1) : (i + dir + voci.length) % voci.length;
-            voci[prossimo].focus();
+            sezAttiva = null;
+            vaiSezione(e.key === "ArrowRight" ? 1 : -1);
           }
         });
       })();
