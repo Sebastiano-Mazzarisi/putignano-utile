@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "06/12/2026 08:20",
-  "carburanti_aggiornati": "06/12/2026 08:20",
-  "notizie_aggiornate": "06/12/2026 08:20",
+  "ultimo_aggiornamento": "06/12/2026 09:06",
+  "carburanti_aggiornati": "06/12/2026 09:06",
+  "notizie_aggiornate": "06/12/2026 09:06",
   "carburanti": [
     {
       "id": "27534",
@@ -95,37 +95,37 @@
           "carburante": "Benzina",
           "prezzo": 2.099,
           "self": false,
-          "aggiornamento": "01/12/2026 18:25:55"
+          "aggiornamento": "05/12/2026 05:46:22"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "01/12/2026 18:25:55"
+          "aggiornamento": "05/12/2026 05:46:22"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.398,
           "self": false,
-          "aggiornamento": "01/12/2026 18:25:55"
+          "aggiornamento": "05/12/2026 05:46:22"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.198,
           "self": true,
-          "aggiornamento": "01/12/2026 18:25:55"
+          "aggiornamento": "05/12/2026 05:46:22"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "01/12/2026 18:25:55"
+          "aggiornamento": "05/12/2026 05:46:22"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "01/12/2026 18:25:55"
+          "aggiornamento": "05/12/2026 05:46:22"
         }
       ]
     },
@@ -195,15 +195,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.889,
+          "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "03/12/2026 01:43:05"
+          "aggiornamento": "04/12/2026 15:08:46"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.169,
+          "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "03/12/2026 01:43:05"
+          "aggiornamento": "04/12/2026 15:08:46"
         }
       ]
     },
@@ -217,39 +217,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.129,
+          "prezzo": 2.109,
           "self": false,
-          "aggiornamento": "03/12/2026 08:25:53"
+          "aggiornamento": "04/12/2026 08:44:04"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.919,
+          "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "03/12/2026 08:25:53"
+          "aggiornamento": "04/12/2026 08:44:04"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.389,
+          "prezzo": 2.409,
           "self": false,
-          "aggiornamento": "03/12/2026 08:25:53"
+          "aggiornamento": "04/12/2026 08:44:04"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.179,
+          "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "03/12/2026 08:25:53"
+          "aggiornamento": "04/12/2026 08:44:04"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "03/12/2026 08:25:53"
+          "aggiornamento": "04/12/2026 08:44:04"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "03/12/2026 08:25:53"
+          "aggiornamento": "04/12/2026 08:44:04"
         }
       ]
     },
@@ -265,25 +265,25 @@
           "carburante": "Benzina",
           "prezzo": 2.109,
           "self": false,
-          "aggiornamento": "03/12/2026 09:25:51"
+          "aggiornamento": "04/12/2026 09:29:31"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "03/12/2026 09:25:51"
+          "aggiornamento": "04/12/2026 09:29:31"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.389,
+          "prezzo": 2.409,
           "self": false,
-          "aggiornamento": "03/12/2026 09:25:51"
+          "aggiornamento": "04/12/2026 09:29:31"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.179,
+          "prezzo": 2.199,
           "self": true,
-          "aggiornamento": "03/12/2026 09:25:51"
+          "aggiornamento": "04/12/2026 09:29:31"
         }
       ]
     },
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "06/12/2026 08:20",
+  "farmacie_aggiornate": "06/12/2026 09:06",
   "farmacie": {
     "turni": {
       "2026-12-06": [
@@ -396,28 +396,22 @@
       ],
       "2026-12-07": [
         {
-          "nome": "Dalessandro",
-          "indirizzo": "Via Giacomo Matteotti, 16",
-          "telefono": "0804911656",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
-        },
-        {
           "nome": "Palazzo",
           "indirizzo": "Corso Umberto I, 78",
           "telefono": "0804911697",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "8:30-24:00"
+        },
+        {
+          "nome": "Dalessandro",
+          "indirizzo": "Via Giacomo Matteotti, 16",
+          "telefono": "0804911656",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-13:00 16:30-20:00"
         }
       ]
     },
     "elenco": [
-      {
-        "nome": "Dalessandro",
-        "indirizzo": "Via Giacomo Matteotti, 16",
-        "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
       {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
@@ -428,6 +422,12 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Dalessandro",
+        "indirizzo": "Via Giacomo Matteotti, 16",
+        "telefono": "0804911656",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "06/12/2026 08:20",
+  "joyfit_aggiornata": "06/12/2026 09:06",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

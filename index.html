@@ -153,6 +153,8 @@
     .disp-tabella tr.mio td { background: #fffbea; font-weight: 800; }
     .disp-tabella td.cod { font-family: Consolas, monospace; font-size: 0.82rem; }
     #last-update.cliccabile { cursor: pointer; }
+    #contatore-utenti { display: none; }                        /* accessi (collegati-oggi-totale): solo per il gestore */
+    html.pu-gestore #contatore-utenti { display: inline; }
     #last-update.cliccabile:hover { background: rgba(255,255,255,0.32); }
     .share-panel h3 { margin: 0 0 12px; font-size: 1.05rem; text-align: center; }
     .share-close { position: absolute; top: 4px; right: 8px; border: none; background: none; font-size: 28px; line-height: 1; padding: 6px; cursor: pointer; color: #6b6b70; }
@@ -383,6 +385,10 @@
     .filter-bar.schede .filter-btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .farm-prossimi { margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--border); }
     .farm-prossimi-tit { font-size: 0.8rem; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    summary.farm-prossimi-tit { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--primary-dark); }
+    summary.farm-prossimi-tit::-webkit-details-marker { display: none; }
+    summary.farm-prossimi-tit::after { content: "▸"; font-size: 1.1rem; transition: transform 0.2s; }
+    details[open] > summary.farm-prossimi-tit::after { transform: rotate(90deg); }
     .gm-orari { width: 100%; border-collapse: collapse; margin-top: 12px; background: #ffffff; border-radius: 12px; overflow: hidden; }
     .gm-orari td { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; vertical-align: top; }
     .gm-orari tr:last-child td { border-bottom: none; }
@@ -627,6 +633,10 @@
     .amb-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
     .amb-azioni a.mappa { background: #ffffff; color: #0f766e; border: 2px solid #0f766e; padding: 6px 10px; }
+
+    /* Cornice nera sottile (come i riquadri della prima videata) per tutti i riquadri interni dei servizi */
+    :is(.amb-voce, .med-voce, .vet-voce, .sm-voce, .dec-voce:not(.recente), .ag-voce, .mt-fascia, .mt-info div, .mt-box .meteo-day,
+        .fuel-item, .quick-link, .news-item, .servizio, .pk-box, .pk-foto) { border: 1px solid #0f172a !important; }
 
     /* Contatti personali: tabella di modifica e riquadri trascinabili */
     .ct-nota { text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 10px 0 0; }
@@ -1936,11 +1946,11 @@
 
       const dopo = blocchi.slice(1, 5);
       if (dopo.length) {
-        html += `<div class="farm-prossimi"><div class="farm-prossimi-tit">Prossimi turni</div>` + dopo.map(x => `
+        html += `<details class="farm-prossimi" data-pdf-aperto="si"><summary class="farm-prossimi-tit">Prossimi turni</summary>` + dopo.map(x => `
           <div class="farm-row">
             <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
             ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
-          </div>`).join("") + `</div>`;
+          </div>`).join("") + `</details>`;
       }
 
       const corto = date.map((d, i) => (isoLocale(d) === oggiIso ? "oggi" : GIORNI[d.getDay()].slice(0, 3) + " " + d.getDate())).join(" e ");
@@ -3989,6 +3999,7 @@
         return;
       }
     } catch (e) { return; }
+    document.documentElement.classList.add("pu-gestore");   // da qui in poi: dispositivo del gestore (vede i contatori)
     // clic sul titolo "Putignano Utile": un unico PDF con tutti i PDF del programma
     // (riepilogo della prima videata + un foglio per ogni servizio), salvato in Download e aperto alla fine
     const titolo = document.querySelector("header h1.pu-titolo") || document.querySelector("h1.pu-titolo");
@@ -4726,7 +4737,7 @@
               const t = document.createElement("div");
               t.className = n.className; t.innerHTML = n.innerHTML; t.style.fontWeight = "800";
               div.appendChild(t);
-            } else if (det.open) div.appendChild(n.cloneNode(true));
+            } else if (det.open || det.dataset.pdfAperto) div.appendChild(n.cloneNode(true));
           });
           det.replaceWith(div);
         });
