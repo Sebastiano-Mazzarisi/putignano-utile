@@ -4677,7 +4677,9 @@
         const inAttesa = () => Array.from(corpoEl.querySelectorAll(".pk-attesa")).some(el => el.offsetParent !== null && !el.classList.contains("nascosto")) ||
           /Ricerca indirizzo|Cerco la tua posizione/.test(corpoEl.innerText || "") ||
           /^\s*Caricamento/i.test(Array.from(corpoEl.querySelectorAll("div, p")).filter(el => !el.children.length && el.offsetParent !== null).map(el => el.textContent).join("\n"));
-        for (let fine = Date.now() + 25000; inAttesa() && Date.now() < fine; ) await new Promise(r => setTimeout(r, 300));
+        const parcheggioPronto = () => sezAttiva.id !== "sez-parcheggio" || !window.__puParcheggioPronto || window.__puParcheggioPronto();
+        await new Promise(r => setTimeout(r, 400));   // il servizio appena aperto fa partire le sue ricerche
+        for (let fine = Date.now() + 35000; (inAttesa() || !parcheggioPronto()) && Date.now() < fine; ) await new Promise(r => setTimeout(r, 300));
         await new Promise(r => setTimeout(r, 300));
         // nel PDF c'è spazio: nome completo del servizio (es. "Supermercati" invece di "Super")
         const nomeSez = (sezAttiva.dataset.tempo || (sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
@@ -5901,6 +5903,16 @@
     prossima.classList.add("visibile");
     aggiornaCrediti();
   }, CAMBIO_MS);
+  // per il PDF della scheda: true quando tutti i dati sono arrivati (posizione, indirizzo e, con l'auto
+  // parcheggiata, la distanza), oppure quando la ricerca è finita con un errore da mostrare
+  window.__puParcheggioPronto = () => {
+    if (ricercaInCorso) return false;
+    const salvata = leggi(), rec = salvata || posAttuale;
+    if (!rec) return elStato.classList.contains("errore");
+    if (rec.addressStatus === "pending" && navigator.onLine !== false) return false;
+    if (salvata && ultimaDistanza == null) return false;
+    return $("pk-attesa").classList.contains("nascosto");
+  };
   // per il PDF della scheda: posizione dell'auto, vista scelta e direzione della foto mostrata in quel momento
   window.__puParcheggio = () => {
     const rec = leggi() || posAttuale;
