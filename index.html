@@ -161,7 +161,7 @@
     .st-graf { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
     .st-graf .st-card { background: #ffffff; border: 1px solid #0f172a; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
     .st-graf .st-card h3 { margin: 0 0 10px; font-size: 1.02rem; font-weight: 900; color: var(--primary-dark); }
-    .st-graf .st-riga { display: grid; grid-template-columns: minmax(84px, 34%) 1fr 46px; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.92rem; }
+    .st-graf .st-riga { display: grid; grid-template-columns: min(var(--st-nome, 34%), 48%) 1fr 46px; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.92rem; }
     .st-graf .st-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; font-weight: 600; }
     .st-graf .st-traccia { position: relative; height: 16px; background: #eef2f7; border-radius: 999px; }
     .st-graf .st-barra { position: absolute; left: 0; top: 0; bottom: 0; min-width: 4px; border-radius: 999px; background: linear-gradient(90deg, #1e3a8a, #2563eb); }
@@ -175,7 +175,9 @@
     .st-piede { max-width: 1100px; margin: 12px auto 0; text-align: center; font-size: 0.82rem; color: #64748b; }
     /* nel PDF le righe oblique della media non vengono fotografate: arancione pieno */
     #foglio-sez .st-media .st-barra { background: #f5a314 !important; }
-    #foglio-sez .st-graf { grid-template-columns: 1fr 1fr; max-width: none; }
+    #foglio-sez .st-graf { grid-template-columns: 1fr 1fr; max-width: none; column-count: auto !important; }
+    #foglio-sez .fs-stat, #foglio-sez .fs-stat .sez-corpo { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+    #foglio-sez .st-riga { break-inside: avoid; }
     #foglio-sez .st-card { box-shadow: none !important; border: 1px solid #0f172a !important; }
     #sez-statistiche { background: #f3fbf5; }
     /* ricarica trascinando verso il basso la prima videata */
@@ -4406,7 +4408,8 @@
       const riga = (nome, v, cl) => `<div class="st-riga${cl || ""}"><span class="st-nome" title="${esc(nome)}">${esc(nome)}</span>` +
         `<span class="st-traccia"><span class="st-barra" style="width:${larg(v)}"></span><span class="st-linea" style="left:${larg(media)}"></span></span>` +
         `<span class="st-perc">${perc(v, tot)}</span></div>`;
-      return `<div class="st-card"><h3>${esc(titolo)}</h3><div class="st-righe">` +
+      const lungo = Math.max(5, ...voci.map(([n]) => String(n).length));   // colonna dei nomi: quanto il nome più lungo
+      return `<div class="st-card" style="--st-nome:${lungo + 1}ch"><h3>${esc(titolo)}</h3><div class="st-righe">` +
         voci.map(([n, v]) => riga(n, v)).join("") + riga("Media", media, " st-media") + `</div></div>`;
     }
     function carica() { return (window.__puStatPronto = caricaDati()); }   // il PDF completo aspetta questi dati
@@ -4668,6 +4671,14 @@
         await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
         await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
         try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
+        // prima di fotografare la scheda si aspetta che i suoi dati siano arrivati (al massimo 25 secondi):
+        // clessidra del Parcheggio (posizione e indirizzo), scritte "Caricamento…", dati delle Statistiche
+        if (sezAttiva.id === "sez-statistiche" && window.__puStatPronto) { try { await window.__puStatPronto; } catch (e) {} }
+        const inAttesa = () => Array.from(corpoEl.querySelectorAll(".pk-attesa")).some(el => el.offsetParent !== null && !el.classList.contains("nascosto")) ||
+          /Ricerca indirizzo|Cerco la tua posizione/.test(corpoEl.innerText || "") ||
+          /^\s*Caricamento/i.test(Array.from(corpoEl.querySelectorAll("div, p")).filter(el => !el.children.length && el.offsetParent !== null).map(el => el.textContent).join("\n"));
+        for (let fine = Date.now() + 25000; inAttesa() && Date.now() < fine; ) await new Promise(r => setTimeout(r, 300));
+        await new Promise(r => setTimeout(r, 300));
         // nel PDF c'è spazio: nome completo del servizio (es. "Supermercati" invece di "Super")
         const nomeSez = (sezAttiva.dataset.tempo || (sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
         // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
@@ -4885,6 +4896,9 @@
             '<div class="fs-tab-nota">In verde il prezzo più basso di ogni colonna. Prezzi comunicati dai gestori al Ministero (MIMIT).</div>' +
             (t2 || "") + tabellaElettrico();
           impaginato = true;
+        } else if (sezAttiva.id === "sez-statistiche") {
+          copia.querySelectorAll(".st-piede").forEach(e => e.remove());
+          copia.classList.add("fs-stat", "fs-tieni"); impaginato = true;
         } else if (sezAttiva.id === "sez-emergenze") {
           copia.classList.add("fs-em", "fs-tieni"); impaginato = true;
         } else if (sezAttiva.id === "sez-ambulanze") {
