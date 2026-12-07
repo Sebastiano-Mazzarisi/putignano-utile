@@ -2253,12 +2253,26 @@
     const colore = (k) => COLORI.find(c => c.k === k) || COLORI[0];
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const numero = (t) => String(t || "").replace(/[^\d+]/g, "");
+    // numero mostrato in modo uniforme, comunque sia stato scritto: i numeri italiani senza +39 / 0039
+    // e nella forma NNN NNNNNNN (es. "+39 335-62.76.262" -> "335 6276262"); quelli esteri restano come scritti
+    function telVisto(t) {
+      const testo = String(t || "").trim();
+      let n = numero(testo);
+      if (!n.replace("+", "")) return "";
+      if (/^\+39/.test(n)) n = n.slice(3);
+      else if (/^0039/.test(n)) n = n.slice(4);
+      else if (/^(\+|00)/.test(n)) return testo.replace(/\s+/g, " ");   // estero
+      n = n.replace(/\+/g, "");
+      return n.length > 3 ? n.slice(0, 3) + " " + n.slice(3) : n;
+    }
     // contatto senza numero: si accetta, ma prende sempre il colore rosso (si vede subito che manca il telefono)
     const COLORE_SENZA_NUMERO = "rosso";
     const senzaTel = (t) => !numero(t).replace("+", "");
     let contatti = [];
     try { contatti = (JSON.parse(localStorage.getItem(CHIAVE) || "[]") || []).filter(x => x && (x.n || x.t)); } catch (e) { contatti = []; }
     const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(contatti)); } catch (e) {} };
+    // contatti salvati prima della forma uniforme: si sistemano una volta per tutte
+    if (contatti.some(x => x.t && x.t !== telVisto(x.t))) { contatti.forEach(x => { if (x.t) x.t = telVisto(x.t); }); salva(); }
 
     // ---- riquadri (dopo il salvataggio) ----
     function mostraRiquadri() {
@@ -2267,7 +2281,7 @@
         const c = colore(x.c);
         const vuoto = senzaTel(x.t);   // senza numero: il riquadro non chiama
         return '<a class="call-btn ct-voce' + (vuoto ? ' ct-senza' : '') + '" data-i="' + i + '"' + (vuoto ? ' aria-disabled="true"' : ' href="tel:' + esc(numero(x.t)) + '"') + ' style="--ct-bg:' + c.bg + ';--ct-bd:' + c.bd + '">' +
-          '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + (vuoto ? "Senza numero" : esc(x.t)) + '</span></a>';
+          '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + (vuoto ? "Senza numero" : esc(telVisto(x.t))) + '</span></a>';
       }).join("") + '</div>' +
         '<div class="ct-nota" data-html2canvas-ignore="true">Tocca per chiamare · tieni premuto e trascina per spostare</div>' +
         '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button>' +
@@ -2278,7 +2292,7 @@
     function riga(x) {
       const c = colore(x.c);
       return '<tr><td class="ct-col-nome"><input type="text" class="ct-n" placeholder="Nominativo" value="' + esc(x.n) + '" autocomplete="off"></td>' +
-        '<td class="ct-col-tel"><input type="tel" class="ct-t" placeholder="Telefono" value="' + esc(x.t) + '" inputmode="tel"></td>' +
+        '<td class="ct-col-tel"><input type="tel" class="ct-t" placeholder="Telefono" value="' + esc(telVisto(x.t)) + '" inputmode="tel"></td>' +
         '<td class="ct-col-col"><select class="ct-c" aria-label="Colore" style="background:' + c.bg + ';border-color:' + c.bd + '">' +
         COLORI.map(k => '<option value="' + k.k + '"' + (k.k === c.k ? " selected" : "") + ' title="' + k.nome + '">' + k.e + '</option>').join("") + '</select></td>' +
         '<td><button type="button" class="ct-togli" data-ct="togli" aria-label="Togli il rigo">✕</button></td></tr>';
@@ -2327,7 +2341,7 @@
         if (sbagliato) { box.querySelector(".ct-errore").textContent = "Il numero di telefono di " + (sbagliato.n || "un contatto") + " è troppo corto."; return; }
         const anonimo = nuovi.find(x => senzaTel(x.t) && !x.n);
         if (anonimo) { box.querySelector(".ct-errore").textContent = "Un rigo non ha né nominativo né numero."; return; }
-        nuovi.forEach(x => { if (senzaTel(x.t)) { x.t = ""; x.c = COLORE_SENZA_NUMERO; } });
+        nuovi.forEach(x => { if (senzaTel(x.t)) { x.t = ""; x.c = COLORE_SENZA_NUMERO; } else x.t = telVisto(x.t); });
         contatti = nuovi; salva(); mostraRiquadri();
       }
     });
@@ -2575,7 +2589,7 @@
         const k = chiave(x);
         if (presenti.has(k)) { doppi++; return; }
         presenti.add(k);
-        contatti.push({ n: x.n || "", t: vuoto ? "" : x.t, c: vuoto ? COLORE_SENZA_NUMERO : (COLORI.some(c => c.k === x.c) ? x.c : "blu") }); aggiunti++;
+        contatti.push({ n: x.n || "", t: vuoto ? "" : telVisto(x.t), c: vuoto ? COLORE_SENZA_NUMERO : (COLORI.some(c => c.k === x.c) ? x.c : "blu") }); aggiunti++;
       });
       if (!aggiunti) { MSG(doppi ? "Nessun contatto nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto trovato " + da + ".", false); return; }
       salva(); mostraRiquadri();
@@ -2629,7 +2643,7 @@
       }
       MSG("File " + nome + " creato (" + contatti.length + " contatti).", true);
     }
-    window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: x.t, bg: c.bg, bd: c.bd }; });
+    window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: telVisto(x.t), bg: c.bg, bd: c.bd }; });
     if (contatti.length) mostraRiquadri(); else mostraTabella();
     function arrivoDaQR(attesa) {
       if (!/^#contatti=/.test(location.hash)) return;
