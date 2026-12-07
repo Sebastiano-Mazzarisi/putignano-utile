@@ -1,10 +1,10 @@
 {
-  "aggiornato_alle": "06/12/2026 21:10",
-  "dal_data_it": "07/11/2026",
-  "dal_data_iso": "2026-11-07",
-  "al_data_it": "06/12/2026",
+  "aggiornato_alle": "07/12/2026 07:10",
+  "dal_data_it": "08/11/2026",
+  "dal_data_iso": "2026-11-08",
+  "al_data_it": "07/12/2026",
   "giorni": 30,
-  "totale": 12,
+  "totale": 11,
   "errori_fonti": [],
   "decessi": [
     {
@@ -31,7 +31,7 @@
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid034GpE7XEvuLxoBg8pzDCkWej3kDExghDgfxp6WBojG6EuS3PkBYxTiXL2kNX4fBucl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=2Z96P-9yTLjqZzbaHxKMKw&_nc_ss=7f389&oh=00_AQXbnR2enzXcVFZOphCwWyMrIZJ2XTw_LtKgg4MCBtUTWw&oe=6B1BA52B",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=QMyufug_9zjAQj9GsRKJ3w&_nc_ss=7f389&oh=00_AQX0e_dMGOxMlRf43Bs5pZVnjIq7Q15u0QBVm9fhJ8y1dQ&oe=6B1C15AB",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
       "altre_fonti": []
     },
@@ -59,11 +59,9 @@
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CjVnXLAVVtFjS5Ng6nFhHGGXxzGUYaFieRbGhq4h4DCMrrMe3QNy3wUanojLSU5Ql&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KJID_Pga2QwQ7kNvwHa9s0a&_nc_oc=AdoHXWtRp3Kpuv03WKH6BJPWGmU7S1zz7HEy-rgwrJhv0QhM2xE7XufpR6Fk-kmmwg8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=AZIHlZoj56Ou3AesyQ9lvg&_nc_ss=7f389&oh=00_AQXD-sHM9-wS7fFGJp3Yjr3sV3PfjDY1_9GbKVO2TT-piQ&oe=6B1B9F6A",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KJID_Pga2QwQ7kNvwHa9s0a&_nc_oc=AdoHXWtRp3Kpuv03WKH6BJPWGmU7S1zz7HEy-rgwrJhv0QhM2xE7XufpR6Fk-kmmwg8&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=5w0DGMSEDmCQGmlNb3FL5w&_nc_ss=7f389&oh=00_AQXUeQOCxpfJzyEsUaSIbKYO7x3tfmQ7K0IcygE9-Fm1nw&oe=6B1C0FEA",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid08t45LfEfeRZBymqtSNVSd72YNuf999jQjB5c1emwEtb7BM6WfsFn5yUcbgaDpax7l&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Anna Bianco",
@@ -132,10 +130,12 @@
       "agenzia": "La Flora di Fanigliuolo",
       "data_iso": "2026-11-10",
       "data_it": "10/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02uH1TdwUfK3m6TcdDEVsj4dFyL8gJFYojbWzq1AbMrjrQG6V6dMhrskGF5S4RYDjxl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=o2pmkpsvOsLWzZp612jrPw&_nc_ss=7f389&oh=00_AQUO6nnWTTPkvtjfXUZE4l43JpQdElDpERPG8fNHaaTW8Q&oe=6B1B8E61",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0qFQkA8H6e6JLz87bevMX8DsXx6Ri23zPDwtKA3pLTwXxFpRDJAJrPKQyEtFBxBibl&id=61553841729881",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=yge9ede2xREnVp47J7YfzQ&_nc_ss=7f389&oh=00_AQWfQxSL5Cr-67FLRErExUdVs02fKP223VxxqG0QUJE7EA&oe=6B1C3721",
       "foto": "foto-decessi/9895908886eacc37.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid02uH1TdwUfK3m6TcdDEVsj4dFyL8gJFYojbWzq1AbMrjrQG6V6dMhrskGF5S4RYDjxl&id=61553841729881"
+      ]
     },
     {
       "nome": "Lucia Sportelli",
@@ -161,22 +161,8 @@
       "data_iso": "2026-11-08",
       "data_it": "08/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0HYXh4NQpv3jWiD8gak5RqtK9F6K1xQjdXKJYN2nqPJCi7TMeG9ngX5ncKtxJ4H4El&id=61553841729881",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zvaVJTCnxSkQ7kNvwGTbhEA&_nc_oc=AdpDzLOIhfM-wTw8JoiuZ0y82rLW3dOUjM3iLy9aM91MmWGbrUfcqqeU26KFfXSg1XU&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=o2pmkpsvOsLWzZp612jrPw&_nc_ss=7f389&oh=00_AQW59wqPlxGS_Bhj86OiV6JQ95dcGqb2OBcSntcF9pmRTQ&oe=6B1B86C7",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zvaVJTCnxSkQ7kNvwGTbhEA&_nc_oc=AdpDzLOIhfM-wTw8JoiuZ0y82rLW3dOUjM3iLy9aM91MmWGbrUfcqqeU26KFfXSg1XU&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=yge9ede2xREnVp47J7YfzQ&_nc_ss=7f389&oh=00_AQUZFh2FYUlhktLFIHY4MVhI3bDYm2Zffd0hjB-Cb3pMsw&oe=6B1C2F87",
       "foto": "foto-decessi/3d3c46a921c137c3.jpg",
-      "altre_fonti": []
-    },
-    {
-      "nome": "Maria Campanella",
-      "titolo": "Maria Campanella",
-      "eta": 87,
-      "familiari": "il marito Mario, i figli Cinzia con Gianni e Josè con Angela, i diletti nipoti Mirjam, Giacomo, Mario con Simona e Angelica, l’amato fratello Peppino, la cognata Mimma, i nipoti e i parenti tutti",
-      "dettaglio": "Età: 87 anni. Familiari: il marito Mario, i figli Cinzia con Gianni e Josè con Angela, i diletti nipoti Mirjam, Giacomo, Mario con Simona e Angelica, l’amato fratello Peppino, la cognata Mimma, i nipoti e i parenti tutti",
-      "agenzia": "Servizi Funebri Denovellis",
-      "data_iso": "2026-11-07",
-      "data_it": "07/11/2026",
-      "link": "https://app.funer24.com/necrologi/pagina-necrologio/maria-campanella-putignano-07-11-2026-111611",
-      "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1b5ef-f651-7277-a5ad-e90090280ae5-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/731093a7bb15d0c7.jpg",
       "altre_fonti": []
     }
   ]
