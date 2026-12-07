@@ -2741,7 +2741,7 @@
     } catch (err) { datiMedici = null; }
     const guardia = ` Di notte, nei prefestivi e festivi: <a href="tel:0805840815">Guardia medica 080 5840815</a>`;
     disegnaMedici("medici", "medici-content", "🩺 Medici di base di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima." + guardia);
-    disegnaMedici("pediatri", "pediatri-content", "🧸 Pediatri di libera scelta di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima." + guardia);
+    disegnaMedici("pediatri", "pediatri-content", "🧸 Pediatri di libera scelta di Putignano con gli orari dello studio. Gli orari possono cambiare: meglio telefonare prima.");   // per i pediatri niente guardia medica
   }
   // lo stato "in studio ora" si aggiorna da solo ogni minuto (senza ridisegnare l'elenco)
   setInterval(() => {
@@ -4986,7 +4986,8 @@
               '<table class="fs-tab fs-scap-tab"><thead><tr><th>Sede</th><th>Dove</th><th>Telefono</th></tr></thead><tbody>' +
               datiMedici.scap.sedi.map(x => '<tr' + (x.vicina ? ' class="vic"' : '') + '><td class="n"><span class="b">' + esc(x.citta) + '</span></td><td class="d">' + esc(x.struttura) + ' · ' + esc(x.dove) + '</td><td class="tl">' + esc(x.telefono) + '</td></tr>').join("") +
               '</tbody></table></div>' : "") +
-            '<p class="fs-sm-note" style="padding:0">Gli orari possono cambiare: meglio telefonare prima. Di notte, nei prefestivi e festivi: Guardia medica <b>080 584 0815</b>.</p>' +
+            '<p class="fs-sm-note" style="padding:0">Gli orari possono cambiare: meglio telefonare prima.' +
+            (chiave === "pediatri" ? '' : ' Di notte, nei prefestivi e festivi: Guardia medica <b>080 584 0815</b>.') + '</p>' +
             '<div class="fs-sm-fonte">Fonte: ' + esc(datiMedici.fonte || "") + ' · aggiornato al ' + esc(datiMedici.aggiornato || "—") + '</div>';
           impaginato = true;
           // Medici e Pediatri con gli stessi caratteri: lo stesso ingrandimento per tutte e due le pagine
