@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "07/12/2026 00:48",
-  "carburanti_aggiornati": "07/12/2026 00:48",
-  "notizie_aggiornate": "07/12/2026 00:48",
+  "ultimo_aggiornamento": "07/12/2026 08:20",
+  "carburanti_aggiornati": "07/12/2026 08:20",
+  "notizie_aggiornate": "07/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -312,10 +312,24 @@
   ],
   "notizie": [
     {
-      "titolo": "Putignano - Pass di Natale per le strisce blu: chi può chiederlo e dove vale",
-      "link": "https://www.informatissimo.net/utilita/19400-putignano-pass-di-natale-per-le-strisce-blu-chi-pu-chiederlo-e-dove-vale.html",
-      "data": "Sun, 06 Dec 2026 15:50:22 +0100",
-      "estratto": "Fino al 10 gennaio sosta gratuita in due tratti di via Cappuccini e via Roma per i residenti del centro storico già titolari di un pass sosta ZTL valido.&nbsp; Putignano – Un pe...",
+      "titolo": "Alberobello, cinque tappe tra i trulli illuminati per i 30 anni UNESCO",
+      "link": "https://www.informatissimo.net/appuntamenti/19404-alberobello-cinque-tappe-tra-i-trulli-illuminati-per-i-30-anni-unesco.html",
+      "data": "Mon, 07 Dec 2026 03:07:29 +0100",
+      "estratto": "Il festival Arboris è iniziato il 6 dicembre e prosegue fino all’Epifania. Dal Trullo Sovrano a via Monte Pasubio, un itinerario a piedi fra le installazioni.&nbsp; Alberobello...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Noci, il Museo dei Selfie riapre l’8 dicembre: date e orari fino all’Epifania",
+      "link": "https://www.informatissimo.net/appuntamenti/19403-noci-il-museo-dei-selfie-riapre-l-8-dicembre-date-e-orari-fino-all-epifania.html",
+      "data": "Mon, 07 Dec 2026 03:07:24 +0100",
+      "estratto": "Al Palazzo Comunale di via Porta Putignano oltre trenta installazioni tra illusioni ottiche e scenografie 3D. Aperture in date selezionate fino al 6 gennaio.&nbsp; Noci – Il fin...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Castellana Grotte, riapre la Madonna della Grotta: visite gratuite al presepe di pietra",
+      "link": "https://www.informatissimo.net/appuntamenti/19402-castellana-grotte-riapre-la-madonna-della-grotta-visite-gratuite-al-presepe-di-pietra.html",
+      "data": "Mon, 07 Dec 2026 03:07:18 +0100",
+      "estratto": "Dall’8 dicembre all’11 gennaio, in date selezionate, la Pro Loco apre la chiesa di via Serritella. In mostra anche presepi artigianali e riproduzioni di Vincenzo Fato.&nbsp; Cas...",
       "fonte": "Informatissimo"
     },
     {
@@ -366,39 +380,34 @@
       "data": "Wed, 02 Dec 2026 19:41:33 +0100",
       "estratto": "Un episodio che dimostra come la prontezza e la collaborazione tra personale ferroviario e forze dell'ordine possano fare la differenza. Un uomo con una bicicletta rubata è stat...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Bari, esposti i resti dell'auto di Falcone: Decaro, tenere insieme legalità e solidarietà",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19384-bari-esposti-i-resti-dell-auto-di-falcone-decaro-tenere-insieme-legalit-e-solidariet.html",
-      "data": "Wed, 02 Dec 2026 15:36:32 +0100",
-      "estratto": "L'iniziativa 'Dal sangue versato al sangue donato' unisce memoria e impegno civile, promuovendo la donazione del sangue tra le nuove generazioni. Un messaggio che la Regione Pug...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Bari, maxi carico di olio nascosto nel tir: sequestrato al porto",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19383-bari-maxi-carico-di-olio-nascosto-nel-tir-sequestrato-al-porto.html",
-      "data": "Wed, 02 Dec 2026 15:31:36 +0100",
-      "estratto": "L'operazione congiunta di Finanza, Dogane e Ispettorato agroalimentare mira a contrastare le frodi nel commercio dell'olio. I controlli sulle spedizioni dalla Grecia hanno porta...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "07/12/2026 00:48",
+  "farmacie_aggiornate": "07/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-07": [
-        {
-          "nome": "Palazzo",
-          "indirizzo": "Corso Umberto I, 78",
-          "telefono": "0804911697",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "8:30-24:00"
-        },
         {
           "nome": "Dalessandro",
           "indirizzo": "Via Giacomo Matteotti, 16",
           "telefono": "0804911656",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "0:00-13:00 16:30-20:00"
+        },
+        {
+          "nome": "Palazzo",
+          "indirizzo": "Corso Umberto I, 78",
+          "telefono": "0804911697",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "8:30 fino a domani"
+        }
+      ],
+      "2026-12-08": [
+        {
+          "nome": "Palazzo",
+          "indirizzo": "Corso Umberto I, 78",
+          "telefono": "0804911697",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-24:00"
         }
       ]
     },
@@ -413,43 +422,43 @@
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Comunale di Putignano",
         "indirizzo": "Piazza Padre Pio",
         "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Serio",
         "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
         "telefono": "0804911660",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Rutigliano",
         "indirizzo": "Piazza Ludwig Van Beethoven, 74",
         "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Losacco",
         "indirizzo": "Via Turi, Km. 19,229",
         "telefono": "0804059665",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       }
     ],
     "turni_comune": [
@@ -1127,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "07/12/2026 00:48",
+  "joyfit_aggiornata": "07/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1457,10 +1466,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore farmacie (https://www.farmaciediturno.org/comune.asp?cod=72036): data dei turni non trovata nella pagina (mantenuti i dati precedenti)",
-    "Errore farmacie (https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1): data dei turni non trovata nella pagina (mantenuti i dati precedenti)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261206_1420",
     "giorni": {
