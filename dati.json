@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "07/12/2026 08:20",
-  "carburanti_aggiornati": "07/12/2026 08:20",
-  "notizie_aggiornate": "07/12/2026 08:20",
+  "ultimo_aggiornamento": "07/12/2026 12:02",
+  "carburanti_aggiornati": "07/12/2026 12:02",
+  "notizie_aggiornate": "07/12/2026 12:02",
   "carburanti": [
     {
       "id": "27534",
@@ -145,9 +145,9 @@
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.155,
+          "prezzo": 2.137,
           "self": true,
-          "aggiornamento": "04/12/2026 05:10:07"
+          "aggiornamento": "05/12/2026 20:37:09"
         }
       ]
     },
@@ -305,12 +305,26 @@
           "carburante": "Gasolio",
           "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "02/12/2026 11:52:14"
+          "aggiornamento": "05/12/2026 21:45:24"
         }
       ]
     }
   ],
   "notizie": [
+    {
+      "titolo": "Minacce e incendi per estorcere denaro, gli ordini partivano dal carcere",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19406-minacce-e-incendi-per-estorcere-denaro-gli-ordini-partivano-dal-carcere.html",
+      "data": "Mon, 07 Dec 2026 09:31:31 +0100",
+      "estratto": "L'inchiesta della Polizia di Nardò ha fatto luce su un sistema di intimidazioni e violenze finalizzato alla riscossione forzata di denaro, con un detenuto che avrebbe continuato...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Tragedia durante battuta di caccia sul Gargano: muore medico di 61 anni",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19405-tragedia-durante-battuta-di-caccia-sul-gargano-muore-medico-di-61-anni.html",
+      "data": "Mon, 07 Dec 2026 09:26:29 +0100",
+      "estratto": "La Foresta Umbra, area protetta del Gargano, è teatro di frequenti battute di caccia. L'incidente riaccende l'attenzione sulla sicurezza durante queste attività, mentre le autor...",
+      "fonte": "Informatissimo"
+    },
     {
       "titolo": "Alberobello, cinque tappe tra i trulli illuminati per i 30 anni UNESCO",
       "link": "https://www.informatissimo.net/appuntamenti/19404-alberobello-cinque-tappe-tra-i-trulli-illuminati-per-i-30-anni-unesco.html",
@@ -366,39 +380,25 @@
       "data": "Thu, 03 Dec 2026 13:51:47 +0100",
       "estratto": "L'operazione della Guardia di Finanza di Molfetta ha portato al sequestro di un ingente quantitativo di droga sintetica e al fermo di un trentenne incensurato. Il Tribunale di T...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Putignano - Eduscopio 2026, scegliere il liceo. Il Majorana-Laterza è l’unico nel Barese con quattro podi",
-      "link": "https://www.informatissimo.net/attualita/19387-putignano-eduscopio-2026-scegliere-il-liceo-il-majorana-laterza-e-l-unico-nel-barese-con-quattro-podi.html",
-      "data": "Thu, 03 Dec 2026 07:37:51 +0100",
-      "estratto": "Per Eduscopio 2026 entro 30 chilometri da Putignano il liceo putignanese è nelle prime posizioni in tutti e quattro gli indirizzi di studio. Il risultato si conferma nel confron...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Putignano - Bari, bici rubata sul treno: la sinergia tra capotreno e Polfer ferma il ladro",
-      "link": "https://www.informatissimo.net/cronaca/19386-putignano-bari-bici-rubata-sul-treno-la-sinergia-tra-capotreno-e-polfer-ferma-il-ladro.html",
-      "data": "Wed, 02 Dec 2026 19:41:33 +0100",
-      "estratto": "Un episodio che dimostra come la prontezza e la collaborazione tra personale ferroviario e forze dell'ordine possano fare la differenza. Un uomo con una bicicletta rubata è stat...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "07/12/2026 08:20",
+  "farmacie_aggiornate": "07/12/2026 12:02",
   "farmacie": {
     "turni": {
       "2026-12-07": [
-        {
-          "nome": "Dalessandro",
-          "indirizzo": "Via Giacomo Matteotti, 16",
-          "telefono": "0804911656",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
-        },
         {
           "nome": "Palazzo",
           "indirizzo": "Corso Umberto I, 78",
           "telefono": "0804911697",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "8:30 fino a domani"
+        },
+        {
+          "nome": "Dalessandro",
+          "indirizzo": "Via Giacomo Matteotti, 16",
+          "telefono": "0804911656",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-13:00 16:30-20:00"
         }
       ],
       "2026-12-08": [
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "07/12/2026 08:20",
+  "joyfit_aggiornata": "07/12/2026 12:02",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
