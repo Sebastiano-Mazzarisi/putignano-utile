@@ -29,6 +29,15 @@
   <script>
     // l'invito del browser a installare l'app può arrivare presto: lo si conserva per il pulsante "Aggiungi alla schermata Home"
     window.__puInstalla = null;
+    // MODALITÀ TEST: indirizzo con "#test" (o "?test"). L'app si comporta come per un utente qualsiasi
+    // (anche sul PC o sull'iPhone di Nino: niente PDF completo dal titolo né statistiche dalla data),
+    // ma le sessioni non entrano nelle statistiche (come per il gestore). Vale fino alla chiusura della scheda.
+    window.PU_TEST = (function () {
+      try {
+        if (/^#test$/i.test(location.hash) || new URLSearchParams(location.search).has("test")) sessionStorage.setItem("pu-test", "1");
+        return sessionStorage.getItem("pu-test") === "1";
+      } catch (e) { return /^#test$/i.test(location.hash); }
+    })();
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__puInstalla = e; });
   </script>
   <meta name="theme-color" content="#1e3a8a">
@@ -1285,7 +1294,7 @@
       </a>
     </div>
     <div class="riga-testata">
-      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea il PDF di tutti i servizi" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
+      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea il volantino di Putignano Utile (un foglio con l'elenco dei servizi)" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
       <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
       <button type="button" id="btn-condividi" class="btn-condividi" title="Condividi / Salva sulla Home" aria-label="Condividi o salva sulla Home">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
@@ -4030,7 +4039,9 @@
     // nelle statistiche. Una volta sola per dispositivo si segnano anche le sessioni registrate prima.
     let GESTORE = false;
     try { GESTORE = localStorage.getItem("putignano-utile-gestore") === "si" || new URLSearchParams(location.search).get("gestore") === "nino"; } catch (e) {}
-    if (GESTORE) {
+    const SEGNA_VECCHIE = GESTORE && !window.PU_TEST;
+    if (window.PU_TEST) GESTORE = true;   // modalità test: sessioni non conteggiate
+    if (SEGNA_VECCHIE) {
       let segnato = "";
       try { segnato = localStorage.getItem("putignano-utile-gestore-segnato") || ""; } catch (e) {}
       if (segnato !== codice) contatoreFb("tempi").then(tutti => {
@@ -4168,6 +4179,7 @@
         par.delete("gestore");
         history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + location.hash);
       }
+      if (window.PU_TEST) return;   // modalità test: come un utente qualsiasi
       if (localStorage.getItem("putignano-utile-gestore") !== "si") {
         // seconda via di attivazione, utile nell'app installata su iPhone (non riceve ?gestore=nino):
         // 7 tocchi veloci su "by Mazzarisi" in fondo alla prima videata, poi la parola "nino"
@@ -5203,6 +5215,7 @@
         rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treni: "servizi", impostazione: "impostazioni"
       };
       const q = pulisci(chiesto);
+      if (q === "test") return;   // modalità test, non un servizio
       const sezioni = Array.from(document.querySelectorAll("details.sez[id^='sez-']"));
       const nomi = (d) => [d.id.slice(4), (d.querySelector(".sez-nome") || {}).textContent, d.dataset.tempo].map(pulisci).filter(Boolean);
       const cerca = (k) => sezioni.find(d => nomi(d).includes(k)) ||
