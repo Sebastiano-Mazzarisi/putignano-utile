@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "07/12/2026 12:23",
-  "carburanti_aggiornati": "07/12/2026 12:23",
-  "notizie_aggiornate": "07/12/2026 12:23",
+  "ultimo_aggiornamento": "07/12/2026 13:15",
+  "carburanti_aggiornati": "07/12/2026 13:15",
+  "notizie_aggiornate": "07/12/2026 13:15",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "07/12/2026 12:23",
+  "farmacie_aggiornate": "07/12/2026 13:15",
   "farmacie": {
     "turni": {
       "2026-12-07": [
@@ -392,13 +392,6 @@
           "telefono": "0804911697",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "8:30 fino a domani"
-        },
-        {
-          "nome": "Dalessandro",
-          "indirizzo": "Via Giacomo Matteotti, 16",
-          "telefono": "0804911656",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
         }
       ],
       "2026-12-08": [
@@ -1136,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "07/12/2026 12:23",
+  "joyfit_aggiornata": "07/12/2026 13:15",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
