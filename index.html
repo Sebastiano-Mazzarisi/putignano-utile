@@ -150,7 +150,7 @@
     .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
     .btn-facebook:active { transform: scale(0.96); }
     .st-graf { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
-    .st-graf .st-card { background: #ffffff; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .st-graf .st-card { background: #ffffff; border: 1px solid #0f172a; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
     .st-graf .st-card h3 { margin: 0 0 10px; font-size: 1.02rem; font-weight: 900; color: var(--primary-dark); }
     .st-graf .st-riga { display: grid; grid-template-columns: minmax(84px, 34%) 1fr 46px; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.92rem; }
     .st-graf .st-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; font-weight: 600; }
@@ -167,7 +167,7 @@
     /* nel PDF le righe oblique della media non vengono fotografate: arancione pieno */
     #foglio-sez .st-media .st-barra { background: #f5a314 !important; }
     #foglio-sez .st-graf { grid-template-columns: 1fr 1fr; max-width: none; }
-    #foglio-sez .st-card { box-shadow: none !important; border: 1.5px solid #cbd5e1; }
+    #foglio-sez .st-card { box-shadow: none !important; border: 1px solid #0f172a !important; }
     /* Statistiche: servizio riservato al gestore (per gli altri il riquadro viene tolto all'avvio) */
     #sez-statistiche { background: #f3fbf5; }
     /* ricarica trascinando verso il basso la prima videata */
@@ -4412,9 +4412,9 @@
           griglia.innerHTML =
             grafico("Dispositivo usato - per volte", dispVolte) +
             grafico("Dispositivo usato - per tempo", dispTempo) +
-            grafico("Chiamata per provenienza", prov) +
             grafico("Servizio usato - per volte", servVolte) +
-            grafico("Servizio usato - per tempo", servTempo);
+            grafico("Servizio usato - per tempo", servTempo) +
+            grafico("Chiamata per provenienza", prov);
           piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
         } catch (e) {
           if (!griglia.children.length) griglia.innerHTML = '<div class="st-card"><div class="st-vuoto">Statistiche non disponibili: controlla la connessione e riprova.</div></div>';
