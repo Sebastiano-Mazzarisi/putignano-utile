@@ -3393,6 +3393,8 @@
     const esc = (t) => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     const dettagli = {
       "Contatti": "I tuoi numeri, sempre a portata di mano",
+      "Defibrillatori": "Dove trovare un defibrillatore (DAE)",
+      "Statistiche": "Come viene usata l'app",
       "Emergenze": "Numero unico 112 · 118 · 115 · Polizia Locale",
       "Farmacie": "Turni, contatti e farmacie aperte",
       "Ambulanze": "Servizi privati a Putignano e dintorni",
@@ -3413,7 +3415,7 @@
       "Impostazioni": "Condivisioni sui dispositivi"
     };
     const colori = {
-      "Contatti": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
+      "Contatti": "blu", "Defibrillatori": "rosso", "Statistiche": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Super": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Necrologi": "grigio", "Impostazioni": "grigio"
@@ -3436,6 +3438,10 @@
     const righe = Math.ceil(servizi.length / 2);
     const gapRighe = righe > 7 ? 10 : 15;
     const altezzaScheda = Math.min(96, Math.floor((816 - (righe - 1) * gapRighe) / Math.max(1, righe)));
+    // caratteri, icone e margini interni si riducono in proporzione all'altezza della scheda:
+    // con qualsiasi numero di servizi il foglio resta dentro i margini (scheda alta fissa, testo al massimo su 2 righe)
+    const k = Math.min(1, altezzaScheda / 84);
+    const px = (v) => (v * k).toFixed(1) + "px";
     const foglio = document.createElement("div");
     foglio.id = "foglio-pdf";
     foglio.innerHTML =
@@ -3451,9 +3457,11 @@
       '#foglio-pdf .p-qr { width:150px;text-align:center;font-weight:800;font-size:15px;line-height:1.15;color:#0f172a; }' +
       '#foglio-pdf .p-qr img { width:130px;height:130px;display:block;margin:0 auto; }' +
       '#foglio-pdf .p-griglia { display:grid;grid-template-columns:1fr 1fr;gap:' + gapRighe + 'px 18px; }' +
-      '#foglio-pdf .p-card { min-height:' + altezzaScheda + 'px;border:1.5px solid #475569;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff; }' +
-      '#foglio-pdf .p-icona { flex:0 0 47px;width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:#fff; }' +
-      '#foglio-pdf .p-nome { font-size:25px;font-weight:900;line-height:1.05; } #foglio-pdf .p-desc { font-size:14.5px;line-height:1.18;margin-top:4px; }' +
+      '#foglio-pdf .p-card { height:' + altezzaScheda + 'px;overflow:hidden;border:1.5px solid #475569;border-radius:14px;box-shadow:0 2px 5px rgba(15,23,42,.13);display:flex;align-items:center;gap:' + px(12) + ';padding:' + px(10) + ' ' + px(15) + ';background:#fff; }' +
+      '#foglio-pdf .p-card > div { min-width:0; }' +
+      '#foglio-pdf .p-icona { flex:0 0 ' + px(47) + ';width:' + px(47) + ';height:' + px(47) + ';border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:' + px(29) + ';background:#fff; }' +
+      '#foglio-pdf .p-nome { font-size:' + px(25) + ';font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }' +
+      '#foglio-pdf .p-desc { font-size:' + px(14.5) + ';line-height:1.18;margin-top:' + px(4) + ';display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }' +
       '#foglio-pdf .p-rosso, #foglio-pdf .p-rosa { border:2px solid #d65b5b; }' +
       '#foglio-pdf .p-piede { position:absolute;right:42px;bottom:16px;font-size:12px;font-style:italic;font-weight:400;color:#64748b; }' +
       '#foglio-pdf .p-link { position:absolute;left:42px;bottom:16px;font-size:12px;font-weight:600;color:#2550d9; }' +
