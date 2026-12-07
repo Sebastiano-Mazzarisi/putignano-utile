@@ -168,7 +168,6 @@
     #foglio-sez .st-media .st-barra { background: #f5a314 !important; }
     #foglio-sez .st-graf { grid-template-columns: 1fr 1fr; max-width: none; }
     #foglio-sez .st-card { box-shadow: none !important; border: 1px solid #0f172a !important; }
-    /* Statistiche: servizio riservato al gestore (per gli altri il riquadro viene tolto all'avvio) */
     #sez-statistiche { background: #f3fbf5; }
     /* ricarica trascinando verso il basso la prima videata */
     #pu-ricarica { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); z-index: 700; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; background: #ffffff; color: var(--primary-dark); box-shadow: 0 3px 12px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; transform: translateY(-70px); opacity: 0; pointer-events: none; }
@@ -1531,7 +1530,7 @@
   </div>
   </details>
 
-  <!-- STATISTICHE: solo sui dispositivi del gestore (PC e iPhone di Nino); per gli altri viene tolto subito -->
+  <!-- STATISTICHE: per tutti, dati sempre aggiornati (le sessioni del PC e dell'iPhone di Nino non sono contate) -->
   <details class="card sez" id="sez-statistiche" data-tempo="Statistiche">
     <summary><span class="ico">📊</span><span class="sez-testo"><span class="sez-nome">Statistiche</span></span></summary>
     <div class="sez-corpo">
@@ -1539,13 +1538,6 @@
       <div class="st-piede" id="stat-piede"></div>
     </div>
   </details>
-  <script>
-    (function () {
-      let gestore = false;
-      try { gestore = localStorage.getItem("putignano-utile-gestore") === "si" || new URLSearchParams(location.search).get("gestore") === "nino"; } catch (e) {}
-      if (!gestore) { const d = document.getElementById("sez-statistiche"); if (d) d.remove(); }
-    })();
-  </script>
 
   <!-- IMPOSTAZIONI -->
   <details class="card sez" id="sez-impostazioni">
@@ -3972,7 +3964,7 @@
       contatoreFb("", "PATCH", dati).catch(() => {});
     }
     // Impostazioni non è un servizio: lì il cuore non c'è
-    document.querySelectorAll("main details.sez:not(#sez-impostazioni):not(#sez-statistiche) > summary").forEach(sum => {
+    document.querySelectorAll("main details.sez:not(#sez-impostazioni) > summary").forEach(sum => {
       const det = sum.parentElement, chiave = chiaveServizio(det);
       const btn = document.createElement("button");
       btn.type = "button";
@@ -4246,7 +4238,7 @@
       }, true);
       const controlla = () => { if (raccolta.annullato) throw new Error("__annullato"); };
       const pausa = (ms) => new Promise(r => setTimeout(r, ms));
-      const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni" && d.id !== "sez-statistiche");
+      const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni");
       const totale = servizi.length + 2;   // prima videata + servizi + unione dei fogli
       const saltati = [];
       try {
@@ -4263,6 +4255,7 @@
           segnaPasso(nome);
           window.__puVista.apri(det);
           await pausa(600);
+          if (det.id === "sez-statistiche" && window.__puStatPronto) { try { await window.__puStatPronto; } catch (e) {} }
           const prima = raccolta.pagine.length, err = raccolta.errori.length;
           await window.__puVista.pdf();
           if (raccolta.pagine.length === prima) saltati.push(nome + (raccolta.errori.length > err ? " (" + raccolta.errori[raccolta.errori.length - 1] + ")" : ""));
@@ -4360,77 +4353,79 @@
     ov.addEventListener("click", e => { if (e.target === ov) ov.classList.add("nascosto"); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") ov.classList.add("nascosto"); });
 
-    // --- STATISTICHE (solo gestore): servizio "Statistiche", con Home/PDF/frecce come tutti gli altri ---
-    // Dati dal vivo dal ramo tempi/ (stesso database di Tempi.py). Istogrammi orizzontali in percentuale,
-    // solo i valori diversi da zero, con la barra della media (e la sua linea tratteggiata).
-    (function () {
-      const CODICI_ESCLUSI = ["e4c0e612"];            // come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
-      const RINOMINATI = { "Decessi": "Necrologi" };  // nomi vecchi dei servizi
-      const NON_SERVIZI = ["Inizio", "Impostazioni", "Statistiche"]; // videate che non sono servizi
-      const det = document.getElementById("sez-statistiche");
-      const griglia = document.getElementById("stat-griglia");
-      const piede = document.getElementById("stat-piede");
-      if (!det || !griglia) return;
-      let timer = null;
-      const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      const escluso = c => CODICI_ESCLUSI.some(e => String(c || "").toLowerCase().startsWith(e));
-      const perc = (v, tot) => { const x = v * 100 / tot; return x > 0 && x < 0.5 ? "<1%" : Math.round(x) + "%"; };
+  })();
 
-      function grafico(titolo, valori) {
-        const voci = Object.entries(valori).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-        if (!voci.length) return `<div class="st-card"><h3>${esc(titolo)}</h3><div class="st-vuoto">Nessun dato</div></div>`;
-        const tot = voci.reduce((a, [, v]) => a + v, 0);
-        const max = voci[0][1], media = tot / voci.length;
-        const larg = v => (v / max * 100).toFixed(2) + "%";
-        const riga = (nome, v, cl) => `<div class="st-riga${cl || ""}"><span class="st-nome" title="${esc(nome)}">${esc(nome)}</span>` +
-          `<span class="st-traccia"><span class="st-barra" style="width:${larg(v)}"></span><span class="st-linea" style="left:${larg(media)}"></span></span>` +
-          `<span class="st-perc">${perc(v, tot)}</span></div>`;
-        return `<div class="st-card"><h3>${esc(titolo)}</h3><div class="st-righe">` +
-          voci.map(([n, v]) => riga(n, v)).join("") + riga("Media", media, " st-media") + `</div></div>`;
-      }
-      async function carica() {
-        try {
-          const leggi = p => fetch(CONTATORE_URL + "/" + p + ".json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-          const tempi = await leggi("tempi");
-          const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object" && !s.gestore && !escluso(s.codice));
-          const dispVolte = {}, dispTempo = {}, prov = {}, servVolte = {}, servTempo = {};
-          sessioni.forEach(s => {
-            const d = s.dispositivo || "Altro";
-            const durate = {};
-            Object.entries(s.durate || {}).forEach(([k, v]) => { const n = RINOMINATI[k] || k; durate[n] = (durate[n] || 0) + (+v || 0); });
-            const totale = Object.values(durate).reduce((a, b) => a + b, 0);
-            dispVolte[d] = (dispVolte[d] || 0) + 1;
-            dispTempo[d] = (dispTempo[d] || 0) + totale;
-            const p = s.provenienza || "Non rilevata";
-            prov[p] = (prov[p] || 0) + 1;
-            Object.entries(durate).forEach(([n, v]) => {
-              if (NON_SERVIZI.includes(n) || v <= 0) return;
-              servVolte[n] = (servVolte[n] || 0) + 1;
-              servTempo[n] = (servTempo[n] || 0) + v;
-            });
+  // --- STATISTICHE: servizio per tutti, con Home/PDF/frecce come gli altri; i dati si leggono a ogni apertura e ogni minuto ---
+  // Dati dal vivo dal ramo tempi/ (stesso database di Tempi.py). Istogrammi orizzontali in percentuale,
+  // solo i valori diversi da zero, con la barra della media (e la sua linea tratteggiata).
+  (function () {
+    const CODICI_ESCLUSI = ["e4c0e612"];            // come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
+    const RINOMINATI = { "Decessi": "Necrologi" };  // nomi vecchi dei servizi
+    const NON_SERVIZI = ["Inizio", "Impostazioni"]; // videate che non sono servizi
+    const det = document.getElementById("sez-statistiche");
+    const griglia = document.getElementById("stat-griglia");
+    const piede = document.getElementById("stat-piede");
+    if (!det || !griglia) return;
+    let timer = null;
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const escluso = c => CODICI_ESCLUSI.some(e => String(c || "").toLowerCase().startsWith(e));
+    const perc = (v, tot) => { const x = v * 100 / tot; return x > 0 && x < 0.5 ? "<1%" : Math.round(x) + "%"; };
+
+    function grafico(titolo, valori) {
+      const voci = Object.entries(valori).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      if (!voci.length) return `<div class="st-card"><h3>${esc(titolo)}</h3><div class="st-vuoto">Nessun dato</div></div>`;
+      const tot = voci.reduce((a, [, v]) => a + v, 0);
+      const max = voci[0][1], media = tot / voci.length;
+      const larg = v => (v / max * 100).toFixed(2) + "%";
+      const riga = (nome, v, cl) => `<div class="st-riga${cl || ""}"><span class="st-nome" title="${esc(nome)}">${esc(nome)}</span>` +
+        `<span class="st-traccia"><span class="st-barra" style="width:${larg(v)}"></span><span class="st-linea" style="left:${larg(media)}"></span></span>` +
+        `<span class="st-perc">${perc(v, tot)}</span></div>`;
+      return `<div class="st-card"><h3>${esc(titolo)}</h3><div class="st-righe">` +
+        voci.map(([n, v]) => riga(n, v)).join("") + riga("Media", media, " st-media") + `</div></div>`;
+    }
+    function carica() { return (window.__puStatPronto = caricaDati()); }   // il PDF completo aspetta questi dati
+    async function caricaDati() {
+      try {
+        const leggi = p => fetch(CONTATORE_URL + "/" + p + ".json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        const tempi = await leggi("tempi");
+        const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object" && !s.gestore && !escluso(s.codice));
+        const dispVolte = {}, dispTempo = {}, prov = {}, servVolte = {}, servTempo = {};
+        sessioni.forEach(s => {
+          const d = s.dispositivo || "Altro";
+          const durate = {};
+          Object.entries(s.durate || {}).forEach(([k, v]) => { const n = RINOMINATI[k] || k; durate[n] = (durate[n] || 0) + (+v || 0); });
+          const totale = Object.values(durate).reduce((a, b) => a + b, 0);
+          dispVolte[d] = (dispVolte[d] || 0) + 1;
+          dispTempo[d] = (dispTempo[d] || 0) + totale;
+          const p = s.provenienza || "Non rilevata";
+          prov[p] = (prov[p] || 0) + 1;
+          Object.entries(durate).forEach(([n, v]) => {
+            if (NON_SERVIZI.includes(n) || v <= 0) return;
+            servVolte[n] = (servVolte[n] || 0) + 1;
+            servTempo[n] = (servTempo[n] || 0) + v;
           });
-          griglia.innerHTML =
-            grafico("Dispositivo usato - per volte", dispVolte) +
-            grafico("Dispositivo usato - per tempo", dispTempo) +
-            grafico("Servizio usato - per volte", servVolte) +
-            grafico("Servizio usato - per tempo", servTempo) +
-            grafico("Chiamata per provenienza", prov);
-          piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
-        } catch (e) {
-          if (!griglia.children.length) griglia.innerHTML = '<div class="st-card"><div class="st-vuoto">Statistiche non disponibili: controlla la connessione e riprova.</div></div>';
-          piede.textContent = "Aggiornamento non riuscito";
-        }
+        });
+        griglia.innerHTML =
+          grafico("Dispositivo usato - per volte", dispVolte) +
+          grafico("Dispositivo usato - per tempo", dispTempo) +
+          grafico("Servizio usato - per volte", servVolte) +
+          grafico("Servizio usato - per tempo", servTempo) +
+          grafico("Chiamata per provenienza", prov);
+        piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
+      } catch (e) {
+        if (!griglia.children.length) griglia.innerHTML = '<div class="st-card"><div class="st-vuoto">Statistiche non disponibili: controlla la connessione e riprova.</div></div>';
+        piede.textContent = "Aggiornamento non riuscito";
       }
-      // visibile = servizio aperto a schermo (non durante il PDF completo, da cui è escluso)
-      const visibile = () => !!document.querySelector("#vs-corpo #stat-griglia") && !document.getElementById("vista-sezione").classList.contains("nascosto");
-      document.addEventListener("pu:sezione-aperta", e => {
-        if (e.detail !== det) return;
-        carica();
-        clearInterval(timer);
-        timer = setInterval(() => { if (visibile()) carica(); else { clearInterval(timer); timer = null; } }, 60000);
-      });
-      window.__puStatistiche = carica;
-    })();
+    }
+    // visibile = servizio aperto a schermo (non durante il PDF completo, da cui è escluso)
+    const visibile = () => !!document.querySelector("#vs-corpo #stat-griglia") && !document.getElementById("vista-sezione").classList.contains("nascosto");
+    document.addEventListener("pu:sezione-aperta", e => {
+      if (e.detail !== det) return;
+      carica();
+      clearInterval(timer);
+      timer = setInterval(() => { if (visibile()) carica(); else { clearInterval(timer); timer = null; } }, 60000);
+    });
+    window.__puStatistiche = carica;
   })();
 
   // L'app rimasta aperta in background a lungo (es. salvata sulla schermata Home) si ricarica da sola

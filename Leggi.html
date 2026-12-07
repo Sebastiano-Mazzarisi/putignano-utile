@@ -53,7 +53,7 @@
 Sessioni: quante sessioni (un utente che entra ed esce) hanno toccato quella videata; nelle tabelle per dispositivo e provenienza, quante sessioni di quel tipo.
 I dati si leggono dal vivo dal database all'apertura e ogni minuto. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale.</div>
 <script>
-const CFG = {"url": "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile", "esclusi": ["e4c0e612"], "dispositivi": ["Windows", "iOS", "Android", "Mac", "iPad", "Altro"], "provenienze": ["Facebook", "QR Code", "WhatsApp", "Condivisione", "PDF", "Instagram", "Motori di ricerca", "Altro sito", "App (Home)", "Diretto", "Non rilevata"], "colonne": ["Inizio", "Emergenze", "Farmacie", "Ambulanze", "Veterinari", "Meteo", "Carnevale", "Palestra", "Supermercati", "Carburanti", "Servizi", "Che butto?", "Rosticcerie", "Decessi", "Notizie", "Impostazioni"], "copia": [], "copia_del": ""};
+const CFG = {"url": "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile", "esclusi": ["e4c0e612"], "dispositivi": ["Windows", "iOS", "Android", "Mac", "iPad", "Altro"], "provenienze": ["Facebook", "QR Code", "WhatsApp", "Condivisione", "PDF", "Instagram", "Motori di ricerca", "Altro sito", "App (Home)", "Diretto", "Non rilevata"], "colonne": ["Inizio", "Emergenze", "Farmacie", "Ambulanze", "Veterinari", "Meteo", "Carnevale", "Palestra", "Supermercati", "Carburanti", "Servizi", "Che butto?", "Rosticcerie", "Necrologi", "Notizie", "Impostazioni"], "copia": [], "copia_del": ""};
 const mmss = s => { s = Math.round(s); if (s <= 0) return "0:00"; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -125,7 +125,7 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const RINOMINATI = {"Decessi": "Necrologi"};
   sessioni.forEach(s => { const d = s.durate || {}; Object.keys(RINOMINATI).forEach(v => { if (v in d) { const n = RINOMINATI[v]; d[n] = (+d[n] || 0) + (+d[v] || 0); delete d[v]; } }); });
   colonne = colonne.map(c => RINOMINATI[c] || c).filter((c, i, a) => a.indexOf(c) === i);
-  const validi = sessioni.filter(s => !escluso(s.codice));
+  const validi = sessioni.filter(s => !escluso(s.codice) && !s.gestore);   // gestore = PC e iPhone di Nino
   const esclusi = sessioni.length - validi.length;
   const extra = new Set();
   validi.forEach(s => Object.keys(s.durate || {}).forEach(k => { if (!colonne.includes(k)) extra.add(k); }));
@@ -148,7 +148,7 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const codici = new Set(validi.map(s => s.codice));
   document.getElementById("periodi").innerHTML = tabellaPeriodi(validi, totale);
   document.getElementById("info").innerHTML = `Sessioni: <b>${n}</b> · Dispositivi diversi: <b>${codici.size}</b> · Tempo totale: <b>${mmss(totTempo)}</b>` +
-    (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))})` : "");
+    (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))} e dispositivi del gestore)` : "");
   document.getElementById("tabelle").innerHTML =
     `<div class="colonna">` + tabella("videate", "Per videata", "Videata", videate, totTempo, n) +
     tabellaDispositivi(utenti, dispReg) + `</div>` +
