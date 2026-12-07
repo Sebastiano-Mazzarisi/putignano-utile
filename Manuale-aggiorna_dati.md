@@ -9,6 +9,7 @@ Scarica i dati "variabili" della web app **Putignano Utile** e li salva in `dati
 - **Allerte meteo** per Putignano (zona "Puglia Centrale Adriatica") di oggi e domani, dai bollettini ufficiali della Protezione Civile pubblicati su GitHub (pcm-dpc): verde = nessuna allerta, poi gialla, arancione, rossa.
 - **Orari dei corsi della palestra Joy Fit**, letti dal PDF "Palestra-orari.pdf" sul Google Drive di Nino (deve restare condiviso con link). Quando il PDF viene aggiornato su Drive, l'app mostra da sola i nuovi orari. La pagina evidenzia le attività del giorno (in corso, prossima, già passate).
 - **Ultime notizie locali** dal feed RSS di Informatissimo (le prime 10).
+- **Controllo dei defibrillatori (DAE)**, una volta al giorno: verifica che le fonti delle postazioni di `defibrillatori.json` siano ancora consultabili e cerca nuovi DAE su OpenStreetMap entro 4 km dal centro di Putignano (vedi la sezione "Defibrillatori").
 
 Meteo e calendario della raccolta rifiuti NON passano da qui: il meteo è letto in tempo reale dalla pagina (Open-Meteo), la differenziata è calcolata dal giorno della settimana.
 
@@ -54,6 +55,7 @@ Fatto! File salvato in: ...\dati.json
 | `carburanti_aggiornati`, `farmacie_aggiornate`, `notizie_aggiornate` | quando ciascuna fonte ha risposto l'ultima volta |
 | `joyfit` | `data_pdf` (data indicata nel PDF) e `corsi` per giorno (ora, attività, istruttore, sala) |
 | `notizie` | elenco notizie con `titolo`, `link`, `data`, `estratto`, `fonte` |
+| `defibrillatori` | controllo giornaliero dei DAE: `ultimo_controllo`, `stato_controllo` (completo/parziale), `stato_postazioni` (per ogni postazione: data dell'ultima fonte verificata, riscontro su OpenStreetMap, posizione esatta se nota), `nuove_postazioni` (pubblicate), `candidati_da_verificare` (NON pubblicati) |
 | `errori` | eventuali problemi incontrati (vuoto se tutto ok) |
 
 I campi `carburanti_aggiornati` e `notizie_aggiornate` dicono quando ciascuna fonte ha risposto l'ultima volta.
@@ -110,3 +112,14 @@ Il gruppo **🛒 Apertura supermercati**, dopo Joy Fit, legge il file `supermerc
 - Da aperto elenca i supermercati, prima quelli aperti, con l'orario di oggi, gli orari della settimana, il telefono e la mappa.
 - `orari` è un elenco di 7 giorni, **dalla domenica al sabato**. Ogni giorno è un elenco di fasce `"08:00-13:30"`; un elenco vuoto `[]` vuol dire chiuso; `"orari": null` vuol dire orari non conosciuti.
 - Per correggere un orario o aggiungere un supermercato basta modificare il file e lanciare Pubblica.bat.
+
+## Defibrillatori (defibrillatori.json)
+Il servizio **Defibrillatori** del sito mostra le postazioni DAE di Putignano con un'installazione documentata da fonti pubbliche, divise in tre gruppi: all'esterno e sempre disponibili (verde), all'interno negli orari di apertura (arancione), installati nelle scuole con accesso da verificare (grigio). In alto c'è sempre l'invito a chiamare il 112.
+
+- **Elenco base**: `defibrillatori.json`, modificabile a mano. Per ogni postazione: `id`, `nome`, `indirizzo`, `accesso` (frase mostrata), `categoria` (`pubblico_24h`, `accesso_limitato`, `accesso_da_confermare`), `installato`, `fonte` e `fonte_url`, `atteso` (parola che deve comparire nella pagina della fonte; vuoto per i PDF) e `parole` (nomi e vie con cui riconoscere la stessa postazione su OpenStreetMap).
+- **Controllo giornaliero** (in questo script, una sola volta al giorno anche se lo script gira più volte):
+  1. apre la fonte di ogni postazione e annota se è ancora consultabile (`fonte_verificata`, oppure `fonte_non_trovata`);
+  2. cerca su OpenStreetMap tutti i DAE entro 4 km dal centro. Se uno corrisponde a una postazione nota, ne registra la posizione esatta (il pulsante Mappa la usa); se è nuovo e indica una **fonte istituzionale** (Comune, ASL, Regione, Ministero, scuole statali) viene pubblicato; altrimenti resta in `candidati_da_verificare` dentro `dati.json` e **non** compare nel sito.
+- **Limite**: il controllo verifica le fonti, non l'apparecchio. Batteria, piastre e accessibilità reale si accertano solo sul posto o con il Comune (che ha la manutenzione della rete).
+- **Per aggiungere una postazione** confermata: aggiungi una voce in `defibrillatori.json` (copiando una esistente) e lancia Pubblica.bat.
+- **Per controllare le segnalazioni nuove**: apri `dati.json` e guarda `defibrillatori` → `candidati_da_verificare`.

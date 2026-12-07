@@ -1,7 +1,7 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 30/11/2026 15:35
-# Descrizione: Scarica i prezzi carburanti MIMIT di Putignano, il calendario ufficiale dei turni delle farmacie (Comune), l'elenco delle farmacie, le allerte meteo della Protezione Civile, gli orari dei corsi della palestra Joy Fit e le ultime notizie dal feed RSS di Informatissimo, salvando tutto in dati.json
-# File di input: Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
+# Data e ora ultima modifica: 07/12/2026 23:00
+# Descrizione: Scarica i dati aggiornati di Putignano Utile, compresi il controllo delle fonti e la ricerca quotidiana delle postazioni DAE, salvando tutto in dati.json
+# File di input: defibrillatori.json (elenco base dei DAE), OpenStreetMap (Overpass), Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
 # File di output: dati.json (nella stessa cartella dello script)
 # Parametri: Nessuno
 
@@ -12,6 +12,7 @@ import os
 import re
 import time
 import urllib.request
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 try:
@@ -40,6 +41,19 @@ URL_DPC_RAW = "https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticit
 COMUNE_ALLERTA = "Putignano"
 URL_FARMACIE_OGGI = "https://www.farmaciediturno.org/comune.asp?cod=72036"
 URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1"
+
+# DEFIBRILLATORI (DAE): l'elenco base delle postazioni documentate sta in defibrillatori.json
+# (modificabile a mano). Una volta al giorno il controllo automatico:
+#  - verifica che la fonte di ogni postazione sia ancora consultabile;
+#  - cerca nuovi DAE su OpenStreetMap entro 4 km dal centro di Putignano.
+# Un DAE nuovo entra fra quelli pubblicati SOLO se indica anche una fonte istituzionale ammessa;
+# gli altri restano in "candidati_da_verificare" (in dati.json) per un controllo umano.
+FILE_DAE = os.path.join(BASE_DIR, "defibrillatori.json")
+URL_DAE_OVERPASS = "https://overpass-api.de/api/interpreter"
+DOMINI_DAE_ISTITUZIONALI = (
+    "comune.putignano.ba.it", "halleyweb.com", "hseweb.it", "asl.bari.it",
+    "sanita.puglia.it", "salute.gov.it", "istruzione.it",
+)
 
 
 def scarica_testo(url, timeout=90, tentativi=2):
@@ -516,6 +530,140 @@ def carica_allerta():
     return risultato
 
 
+def _dominio_istituzionale(url):
+    """Accetta come prova automatica solo domini pubblici/istituzionali noti."""
+    try:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+    except Exception:
+        return False
+    return any(host == d or host.endswith("." + d) for d in DOMINI_DAE_ISTITUZIONALI)
+
+
+def _elemento_dae_osm(elemento):
+    """Converte un nodo/area OpenStreetMap in una voce DAE essenziale."""
+    tag = elemento.get("tags") or {}
+    lat = elemento.get("lat") or (elemento.get("center") or {}).get("lat")
+    lon = elemento.get("lon") or (elemento.get("center") or {}).get("lon")
+    nome = tag.get("name") or tag.get("operator") or "Defibrillatore"
+    via = " ".join(x for x in (tag.get("addr:street", ""), tag.get("addr:housenumber", "")) if x).strip()
+    indirizzo = tag.get("addr:full") or via or tag.get("description") or "Posizione indicata sulla mappa"
+    fonte_url = tag.get("source:url") or tag.get("website") or ""
+    accesso = tag.get("access") or tag.get("opening_hours") or ""
+    return {
+        "osm_id": f"{elemento.get('type', 'node')}/{elemento.get('id')}",
+        "nome": nome, "indirizzo": indirizzo, "lat": lat, "lon": lon,
+        "accesso_osm": accesso, "fonte_url": fonte_url,
+        "aggiornato_osm": tag.get("check_date") or tag.get("survey:date") or "",
+        "descrizione": " ".join(tag.get(k, "") for k in ("description", "defibrillator:location", "operator")),
+    }
+
+
+def _cerca_dae_osm():
+    """Cerca DAE entro 4 km dal centro di Putignano (solo il territorio cittadino) tramite Overpass/OSM."""
+    query = '[out:json][timeout:25];nwr["emergency"="defibrillator"](around:4000,40.8527,17.1214);out center tags;'
+    dati = urllib.parse.urlencode({"data": query}).encode("ascii")
+    req = urllib.request.Request(URL_DAE_OVERPASS, data=dati, headers=HEADERS, method="POST")
+    with urllib.request.urlopen(req, timeout=50) as resp:
+        risposta = json.loads(resp.read().decode("utf-8"))
+    return [_elemento_dae_osm(x) for x in risposta.get("elements", [])]
+
+
+def _verifica_fonte_dae(url, atteso):
+    """True se la fonte risponde: un PDF deve iniziare con %PDF, una pagina deve contenere la parola attesa."""
+    req = urllib.request.Request(url.split("#")[0], headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=40) as resp:
+        dati = resp.read(3_000_000)
+    if dati[:4] == b"%PDF":
+        return True
+    testo = dati.decode("utf-8", errors="ignore").lower()
+    return (atteso or "").lower() in testo
+
+
+def _testo_semplice(t):
+    """Minuscolo, senza accenti e punteggiatura: per confrontare nomi e indirizzi."""
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(t or "").lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def carica_defibrillatori(precedente):
+    """Controllo giornaliero delle postazioni DAE (una sola volta al giorno, anche se lo script gira piu' volte)."""
+    vecchio = precedente.get("defibrillatori") or {}
+    oggi = datetime.now(FUSO).strftime("%d/%m/%Y")
+    if str(vecchio.get("ultimo_controllo", "")).startswith(oggi) and vecchio.get("stato_controllo") == "completo":
+        print("Defibrillatori: controllo di oggi gia' fatto")
+        return vecchio
+    print("Controllo fonti e ricerca quotidiana defibrillatori...")
+    ora = datetime.now(FUSO).strftime("%d/%m/%Y %H:%M")
+    with open(FILE_DAE, encoding="utf-8") as f:
+        base = json.load(f).get("postazioni", [])
+    stato_prec = vecchio.get("stato_postazioni") or {}
+    errori = []
+
+    # 1) fonti delle postazioni note (ogni indirizzo una volta sola)
+    esito_url = {}
+    for p in base:
+        url = p.get("fonte_url") or ""
+        if not url or url in esito_url:
+            continue
+        try:
+            esito_url[url] = _verifica_fonte_dae(url, p.get("atteso"))
+        except Exception as e:
+            esito_url[url] = None
+            errori.append(f"Fonte DAE {p.get('fonte')}: {e}")
+    stato = {}
+    for p in base:
+        prima = stato_prec.get(p["id"]) or {}
+        ok = esito_url.get(p.get("fonte_url") or "")
+        stato[p["id"]] = {
+            "fonte_verificata": oggi if ok else prima.get("fonte_verificata", ""),
+            "fonte_non_trovata": "" if ok or ok is None else oggi,
+            "riscontro_osm": prima.get("riscontro_osm", ""),
+            "lat": prima.get("lat"), "lon": prima.get("lon"),
+        }
+
+    # 2) ricerca di nuovi DAE su OpenStreetMap
+    nuove, candidati = [], vecchio.get("candidati_da_verificare", [])
+    try:
+        osm = _cerca_dae_osm()
+        candidati = []
+        for voce in osm:
+            testo = _testo_semplice(" ".join([voce["nome"], voce["indirizzo"], voce.get("descrizione", "")]))
+            nota = next((p for p in base if any(_testo_semplice(k) in testo for k in p.get("parole", []))), None)
+            if nota:   # gia' nota: si registrano il riscontro e la posizione esatta
+                st = stato[nota["id"]]
+                st["riscontro_osm"] = oggi
+                if voce.get("lat") is not None:
+                    st["lat"], st["lon"] = voce["lat"], voce["lon"]
+            elif voce.get("fonte_url") and _dominio_istituzionale(voce["fonte_url"]):
+                voce.update({
+                    "id": "osm-" + voce["osm_id"].replace("/", "-"),
+                    "accesso": "Nuova postazione con fonte istituzionale · punto esatto e orari da verificare",
+                    "categoria": "accesso_da_confermare", "fonte": "OpenStreetMap + fonte istituzionale",
+                    "installato": "",
+                })
+                nuove.append(voce)
+            else:
+                candidati.append(voce)
+        print(f"  OSM: {len(osm)} DAE trovati, {len(nuove)} nuovi pubblicati, {len(candidati)} da verificare a mano")
+    except Exception as e:
+        errori.append(f"Ricerca DAE OpenStreetMap: {e}")
+        nuove = vecchio.get("nuove_postazioni", [])
+
+    risultato = {
+        "ultimo_controllo": ora,
+        "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
+        "stato_controllo": "completo" if not errori else "parziale",
+        "stato_postazioni": stato,
+        "nuove_postazioni": nuove,
+        "candidati_da_verificare": candidati,
+        "errori_controllo": errori,
+    }
+    print(f"  Controllo {risultato['stato_controllo']}: {sum(1 for x in esito_url.values() if x)} fonti su {len(esito_url)} raggiungibili")
+    return risultato
+
+
 def carica_precedente():
     """Legge il dati.json esistente, per conservare i dati validi se una fonte non risponde."""
     try:
@@ -596,6 +744,15 @@ def main():
             risultato["errori"].append("Notizie: feed vuoto, mantenute le notizie precedenti")
     except Exception as e:
         msg = f"Errore RSS Informatissimo: {e} (mantenute le notizie precedenti)"
+        print(msg)
+        risultato["errori"].append(msg)
+
+    risultato["defibrillatori"] = precedente.get("defibrillatori", {})
+    try:
+        risultato["defibrillatori"] = carica_defibrillatori(precedente)
+        risultato["errori"].extend(risultato["defibrillatori"].get("errori_controllo", []))
+    except Exception as e:
+        msg = f"Errore controllo defibrillatori: {e} (mantenuto il controllo precedente)"
         print(msg)
         risultato["errori"].append(msg)
 

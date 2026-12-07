@@ -790,6 +790,25 @@
 
     /* Veterinari */
     #sez-veterinari { background: #f8f5ff; border-color: #ddd1f5; }
+    /* DEFIBRILLATORI */
+    .dae-112 { background: #fde8e8; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+    .dae-112 a { display: inline-block; margin-top: 6px; text-decoration: none; background: #dc2626; color: #ffffff; font-weight: 900; padding: 7px 14px; border-radius: 10px; }
+    .dae-gruppo { font-weight: 900; color: var(--primary-dark); margin: 12px 0 6px; font-size: 0.98rem; }
+    .dae-blocco, .dae-voce, .dae-112 { break-inside: avoid; page-break-inside: avoid; }
+    .dae-voce { background: #ffffff; border: 1px solid #e3d5d5; border-left: 6px solid #94a3b8; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .dae-voce.h24 { border-left-color: #16a34a; }
+    .dae-voce.lim { border-left-color: #f59e0b; }
+    .dae-nome { font-weight: 900; color: #0f172a; }
+    .dae-ind { color: #334155; font-size: 0.92rem; }
+    .dae-acc { font-size: 0.88rem; margin-top: 4px; color: #475569; }
+    .dae-badge { display: inline-block; font-size: 0.78rem; font-weight: 900; border-radius: 999px; padding: 2px 9px; margin-top: 5px; color: #ffffff; background: #64748b; }
+    .dae-voce.h24 .dae-badge { background: #16a34a; }
+    .dae-voce.lim .dae-badge { background: #d97706; }
+    .dae-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .dae-azioni a.mappa { text-decoration: none; font-weight: 900; font-size: 0.92rem; padding: 6px 10px; border-radius: 10px; background: #ffffff; color: #b91c1c; border: 2px solid #b91c1c; }
+    .dae-fonte { font-size: 0.76rem; color: #64748b; }
+    .dae-fonte a { color: #2550d9; }
+    .dae-piede { font-size: 0.8rem; color: #64748b; margin-top: 10px; line-height: 1.4; }
     .vet-nota { background: #eee8fb; color: #4c3276; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
     .vet-voce { background: #ffffff; border: 1px solid #dfd6ee; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
     .vet-citta { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; color: #72519d; text-transform: uppercase; }
@@ -998,6 +1017,7 @@
     details.sez > .sez-corpo { display: none !important; }
     details.sez { background: #f3fbf5; border: 1px solid #0f172a; }
     #sez-emergenze,
+    #sez-defibrillatori,
     #sez-farmacia,
     #sez-ambulanze,
     #sez-medici,
@@ -1313,6 +1333,14 @@
     <summary><span class="ico" data-icona="📇">📇</span><span class="sez-testo"><span class="sez-nome">Contatti</span></span></summary>
     <div class="sez-corpo">
       <div id="contatti-content" class="ct">Caricamento...</div>
+    </div>
+  </details>
+
+  <!-- DEFIBRILLATORI (DAE): elenco base in defibrillatori.json, controllo giornaliero in aggiorna_dati.py -->
+  <details class="card sez" id="sez-defibrillatori" data-tempo="Defibrillatori">
+    <summary><span class="ico">💓</span><span class="sez-testo"><span class="sez-nome">Defibrillatori</span></span></summary>
+    <div class="sez-corpo">
+      <div id="dae-content">Caricamento defibrillatori...</div>
     </div>
   </details>
 
@@ -2787,6 +2815,58 @@
     }
   }
 
+  // --- DEFIBRILLATORI (DAE) ---
+  // Elenco base: defibrillatori.json (solo postazioni con installazione documentata da fonti pubbliche).
+  // Dal controllo giornaliero di aggiorna_dati.py (in dati.json): data dell'ultimo controllo, fonti
+  // ancora consultabili, posizione esatta se nota e nuove postazioni con fonte istituzionale.
+  let datiDae = null;
+  async function caricaDefibrillatori() {
+    try {
+      const res = await fetch("defibrillatori.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      datiDae = await res.json();
+    } catch (err) { datiDae = null; }
+    renderDefibrillatori();
+  }
+  function renderDefibrillatori() {
+    const box = document.getElementById("dae-content");
+    if (!box) return;
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const avviso = `<div class="dae-112">❤️ Se una persona non risponde e non respira normalmente: chiama subito il 112, inizia il massaggio cardiaco e manda qualcuno a prendere il defibrillatore più vicino. Il 112 ti guida al telefono.<br><a href="tel:112">Chiama il 112</a></div>`;
+    if (!datiDae) { box.innerHTML = avviso + "<p class='note'>Impossibile leggere l'elenco dei defibrillatori.</p>"; return; }
+    const ctrl = (datiGlobali && datiGlobali.defibrillatori) || {};
+    const stato = ctrl.stato_postazioni || {};
+    const lista = (datiDae.postazioni || []).concat(ctrl.nuove_postazioni || []);
+    const GRUPPI = [
+      ["pubblico_24h", "h24", "🟢 All'esterno · sempre disponibili", "Sempre disponibile"],
+      ["accesso_limitato", "lim", "🟠 All'interno · negli orari di apertura", "Orari di apertura"],
+      ["accesso_da_confermare", "", "⚪ Installati in scuole · accesso da verificare", "Accesso da verificare"],
+    ];
+    const voce = (d, cl, badge) => {
+      const st = stato[d.id] || {};
+      const lat = st.lat ?? d.lat, lon = st.lon ?? d.lon;
+      const q = (lat != null && lon != null) ? lat + "," + lon : [d.nome, d.indirizzo, "Putignano"].filter(Boolean).join(", ");
+      const fonte = d.fonte ? `<span class="dae-fonte">Fonte: ${d.fonte_url ? `<a href="${e(d.fonte_url)}" target="_blank" rel="noopener">${e(d.fonte)}</a>` : e(d.fonte)}` +
+        (d.installato ? ` · installato ${e(d.installato)}` : "") + `</span>` : "";
+      return `<div class="dae-voce ${cl}">
+          <div class="dae-nome">${e(d.nome)}</div>
+          <div class="dae-ind">${e(d.indirizzo)}</div>
+          <div class="dae-acc">${e(d.accesso)}</div>
+          <span class="dae-badge">${e(badge)}</span>
+          <div class="dae-azioni"><a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">📍 Mappa</a>${fonte}</div>
+        </div>`;
+    };
+    const corpo = GRUPPI.map(([cat, cl, titolo, badge]) => {
+      const v = lista.filter(d => (d.categoria || "accesso_da_confermare") === cat);
+      // il titolo del gruppo resta sempre insieme alla prima postazione (anche nelle colonne del PDF)
+      return v.length ? `<div class="dae-blocco"><div class="dae-gruppo">${titolo}</div>` + voce(v[0], cl, badge) + `</div>` +
+        v.slice(1).map(d => voce(d, cl, badge)).join("") : "";
+    }).join("");
+    box.innerHTML = avviso + corpo +
+      `<div class="dae-piede">${e(datiDae.nota || "")}` +
+      (ctrl.ultimo_controllo ? `<br>Ultimo controllo automatico: ${e(ctrl.ultimo_controllo)}.` : "") + `</div>`;
+  }
+
   // --- Testo che non entra: si riduce il carattere fino a farlo stare tutto (mai sotto il 55%) ---
   function adattaTesto(el) {
     if (!el) return;
@@ -3083,6 +3163,7 @@
       renderJoyFit();
       renderCarburanti();
       renderNotizie();
+      renderDefibrillatori();
       aggiornaAnteprime();
     } catch (e) {
       document.getElementById("fuel-list").innerHTML = "<p class='note'>Impossibile leggere dati.json.</p>";
@@ -5309,7 +5390,7 @@
     renderDifferenziata();
     mostraDataOggi();
     return Promise.allSettled([caricaMeteo(), caricaDatiJson(), caricaCarnevale(), caricaAmbulanze(), caricaMedici(),
-      caricaVeterinari(), caricaDecessi(), caricaSupermercati()]);
+      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati()]);
   }
   caricaTutto();
 
