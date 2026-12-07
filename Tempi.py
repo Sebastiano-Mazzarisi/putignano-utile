@@ -215,7 +215,7 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const RINOMINATI = {"Decessi": "Necrologi"};
   sessioni.forEach(s => { const d = s.durate || {}; Object.keys(RINOMINATI).forEach(v => { if (v in d) { const n = RINOMINATI[v]; d[n] = (+d[n] || 0) + (+d[v] || 0); delete d[v]; } }); });
   colonne = colonne.map(c => RINOMINATI[c] || c).filter((c, i, a) => a.indexOf(c) === i);
-  const validi = sessioni.filter(s => !escluso(s.codice));
+  const validi = sessioni.filter(s => !escluso(s.codice) && !s.gestore);   // gestore = PC e iPhone di Nino
   const esclusi = sessioni.length - validi.length;
   const extra = new Set();
   validi.forEach(s => Object.keys(s.durate || {}).forEach(k => { if (!colonne.includes(k)) extra.add(k); }));
@@ -238,7 +238,7 @@ function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const codici = new Set(validi.map(s => s.codice));
   document.getElementById("periodi").innerHTML = tabellaPeriodi(validi, totale);
   document.getElementById("info").innerHTML = `Sessioni: <b>${n}</b> · Dispositivi diversi: <b>${codici.size}</b> · Tempo totale: <b>${mmss(totTempo)}</b>` +
-    (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))})` : "");
+    (esclusi ? ` · ${esclusi === 1 ? "esclusa 1 sessione" : `escluse ${esclusi} sessioni`} (${esc(CFG.esclusi.join(", "))} e dispositivi del gestore)` : "");
   document.getElementById("tabelle").innerHTML =
     `<div class="colonna">` + tabella("videate", "Per videata", "Videata", videate, totTempo, n) +
     tabellaDispositivi(utenti, dispReg) + `</div>` +

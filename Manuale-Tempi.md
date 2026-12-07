@@ -72,6 +72,8 @@ Solo la prima sessione eredita la provenienza del link; se l'utente rientra dopo
 
 **Dispositivi esclusi**: le sessioni dei codici elencati in `CODICI_ESCLUSI`, all'inizio di `Tempi.py`, non entrano nella tabella (oggi `e4c0e612`). Basta l'inizio del codice. Restano comunque in `Tempi.csv`. Per escluderne altri aggiungili all'elenco, ad esempio `CODICI_ESCLUSI = ["e4c0e612", "86da3c4c"]`.
 
+**Dispositivi del gestore**: sono esclusi in automatico anche tutti i dispositivi abilitati come gestore (il PC e l'iPhone di Nino, abilitati con `?gestore=nino` o con i 7 tocchi su "by Mazzarisi"). Le loro sessioni nel database hanno il segno `gestore`; la prima volta che un dispositivo del gestore apre il sito, vengono segnate anche le sue sessioni registrate prima. Lo stesso criterio vale per il servizio **Statistiche** del sito.
+
 Opzioni di Tempi.py:
 - `--solo-html`: rifà `Tempi.html` (con la copia di riserva presa dal `Tempi.csv` già presente), senza scaricare;
 - `--out percorso\file.csv`: crea il file in un'altra posizione;

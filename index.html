@@ -149,21 +149,6 @@
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
     .btn-facebook:active { transform: scale(0.96); }
-    /* STATISTICHE: icona visibile solo sui dispositivi del gestore (PC e iPhone di Nino) */
-    .btn-stat { display: none; appearance: none; border: 0; background: transparent; padding: 0; margin: 0; cursor: pointer; line-height: 0; flex: 0 0 auto; }
-    html.pu-gestore .btn-stat { display: inline-block; }
-    .btn-stat img { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
-    .btn-stat:active { transform: scale(0.96); }
-    #stat-pagina { position: fixed; inset: 0; z-index: 850; background: var(--bg); display: flex; flex-direction: column; }
-    #stat-pagina.nascosto { display: none !important; }
-    /* testata: stessa organizzazione dei servizi (Home a sinistra, PDF a destra), senza frecce */
-    #stat-home { font-size: 1.55rem; line-height: 1; padding: 6px 14px; min-height: 44px; }
-    #stat-pdf { min-height: 44px; padding: 6px 14px; font-size: 0.92rem; background: #f3fbf5; color: var(--primary-dark); }
-    #stat-pdf:has(img) { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; min-width: 0; line-height: 0; }
-    #stat-pdf img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
-    #stat-pagina .st-titolo { cursor: default; font-size: clamp(1.05rem, 4.6vw, 1.725rem); line-height: 1.15; white-space: normal; text-overflow: clip; }
-    #stat-pagina .st-titolo .pu-titolo { white-space: nowrap; }
-    #stat-pagina .st-corpo { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
     .st-graf { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
     .st-graf .st-card { background: #ffffff; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
     .st-graf .st-card h3 { margin: 0 0 10px; font-size: 1.02rem; font-weight: 900; color: var(--primary-dark); }
@@ -178,7 +163,19 @@
     .st-graf .st-perc { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; color: #0f172a; }
     .st-graf .st-media { border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 8px; }
     .st-graf .st-vuoto { color: #64748b; font-size: 0.9rem; }
-    #stat-pagina .st-piede { max-width: 1100px; margin: 12px auto 0; text-align: center; font-size: 0.82rem; color: #64748b; }
+    .st-piede { max-width: 1100px; margin: 12px auto 0; text-align: center; font-size: 0.82rem; color: #64748b; }
+    /* nel PDF le righe oblique della media non vengono fotografate: arancione pieno */
+    #foglio-sez .st-media .st-barra { background: #f5a314 !important; }
+    #foglio-sez .st-graf { grid-template-columns: 1fr 1fr; max-width: none; }
+    #foglio-sez .st-card { box-shadow: none !important; border: 1.5px solid #cbd5e1; }
+    /* Statistiche: servizio riservato al gestore (per gli altri il riquadro viene tolto all'avvio) */
+    #sez-statistiche { background: #f3fbf5; }
+    /* ricarica trascinando verso il basso la prima videata */
+    #pu-ricarica { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); z-index: 700; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; background: #ffffff; color: var(--primary-dark); box-shadow: 0 3px 12px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; transform: translateY(-70px); opacity: 0; pointer-events: none; }
+    #pu-ricarica.pronto { background: #facc15; }
+    #pu-ricarica.gira span { animation: pu-gira 0.8s linear infinite; }
+    #pu-ricarica span { display: inline-block; line-height: 1; }
+    @keyframes pu-gira { to { transform: rotate(360deg); } }
     .btn-tondo:active, .btn-pdf:active, .btn-condividi:active { transform: scale(0.96); }
     .btn-condividi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .cond-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 2000; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box; }
@@ -1284,7 +1281,6 @@
     <div class="riga-testata">
       <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Collegati adesso - visitatori di oggi - dispositivi che hanno usato l'app"></span></div>
       <button type="button" id="btn-font" class="btn-tondo" title="Dimensione del testo: tocca per cambiarla" aria-label="Dimensione del testo">A*</button>
-      <button type="button" id="btn-statistiche" class="btn-stat" title="Statistiche" aria-label="Statistiche"><img src="icona-statistiche.png" alt="Statistiche" width="38" height="38"></button>
       <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
       </a>
@@ -1535,6 +1531,22 @@
   </div>
   </details>
 
+  <!-- STATISTICHE: solo sui dispositivi del gestore (PC e iPhone di Nino); per gli altri viene tolto subito -->
+  <details class="card sez" id="sez-statistiche" data-tempo="Statistiche">
+    <summary><span class="ico">📊</span><span class="sez-testo"><span class="sez-nome">Statistiche</span></span></summary>
+    <div class="sez-corpo">
+      <div class="st-graf" id="stat-griglia"><div class="st-card"><div class="st-vuoto">Caricamento...</div></div></div>
+      <div class="st-piede" id="stat-piede"></div>
+    </div>
+  </details>
+  <script>
+    (function () {
+      let gestore = false;
+      try { gestore = localStorage.getItem("putignano-utile-gestore") === "si" || new URLSearchParams(location.search).get("gestore") === "nino"; } catch (e) {}
+      if (!gestore) { const d = document.getElementById("sez-statistiche"); if (d) d.remove(); }
+    })();
+  </script>
+
   <!-- IMPOSTAZIONI -->
   <details class="card sez" id="sez-impostazioni">
     <summary><span class="ico">⚙️</span><span class="sez-testo"><span class="sez-nome">Impostazioni</span></span></summary>
@@ -1613,18 +1625,6 @@
   </div>
 </div>
 
-<div id="stat-pagina" class="nascosto" role="dialog" aria-label="Statistiche - Putignano Utile">
-  <div class="vs-barra">
-    <div class="vs-sinistra">
-      <button type="button" class="vs-btn" id="stat-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
-    </div>
-    <span class="vs-titolo st-titolo">Statistiche - <span class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></span></span>
-    <div class="vs-nav">
-      <button type="button" class="vs-btn" id="stat-pdf" title="Crea il PDF delle statistiche" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
-    </div>
-  </div>
-  <div class="st-corpo"><div class="st-graf" id="stat-griglia"></div><div class="st-piede" id="stat-piede"></div></div>
-</div>
 <div class="cond-overlay nascosto" id="disp-overlay">
   <div class="share-panel disp-panel" role="dialog" aria-modal="true" aria-labelledby="disp-titolo">
     <button type="button" class="share-close" id="disp-chiudi" aria-label="Chiudi">&times;</button>
@@ -2991,7 +2991,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       datiSupermercati = await res.json();
       renderSupermercati();
-      setInterval(renderSupermercati, 60000);   // "aperto/chiuso" si aggiorna ogni minuto
+      if (!caricaSupermercati.avviato) { caricaSupermercati.avviato = true; setInterval(renderSupermercati, 60000); }   // "aperto/chiuso" si aggiorna ogni minuto
     } catch (err) {
       anteprima("supermercati", "Orari non disponibili");
       document.getElementById("supermercati-content").innerHTML = "<p class='note'>Impossibile leggere gli orari dei supermercati.</p>";
@@ -3972,7 +3972,7 @@
       contatoreFb("", "PATCH", dati).catch(() => {});
     }
     // Impostazioni non è un servizio: lì il cuore non c'è
-    document.querySelectorAll("main details.sez:not(#sez-impostazioni) > summary").forEach(sum => {
+    document.querySelectorAll("main details.sez:not(#sez-impostazioni):not(#sez-statistiche) > summary").forEach(sum => {
       const det = sum.parentElement, chiave = chiaveServizio(det);
       const btn = document.createElement("button");
       btn.type = "button";
@@ -4020,6 +4020,19 @@
     const sezioniEl = Array.from(document.querySelectorAll("main details.sez"));
     sezioniEl.forEach(d => { d.dataset.tempo = d.dataset.tempo || ((d.querySelector(".sez-nome") || {}).textContent || d.id).trim(); });
     const colonne = ["Inizio"].concat(sezioniEl.map(d => d.dataset.tempo));
+    // dispositivi del gestore (PC e iPhone di Nino): le loro sessioni hanno il segno "gestore" e non entrano
+    // nelle statistiche. Una volta sola per dispositivo si segnano anche le sessioni registrate prima.
+    let GESTORE = false;
+    try { GESTORE = localStorage.getItem("putignano-utile-gestore") === "si" || new URLSearchParams(location.search).get("gestore") === "nino"; } catch (e) {}
+    if (GESTORE) {
+      let segnato = "";
+      try { segnato = localStorage.getItem("putignano-utile-gestore-segnato") || ""; } catch (e) {}
+      if (segnato !== codice) contatoreFb("tempi").then(tutti => {
+        const dati = {};
+        Object.entries(tutti || {}).forEach(([id, r]) => { if (r && r.codice === codice && !r.gestore) dati["tempi/" + id + "/gestore"] = 1; });
+        return Object.keys(dati).length ? contatoreFb("", "PATCH", dati) : null;
+      }).then(() => { try { localStorage.setItem("putignano-utile-gestore-segnato", codice); } catch (e) {} }).catch(() => {});
+    }
 
     function dispositivo() {
       const ua = navigator.userAgent || "";
@@ -4108,6 +4121,7 @@
       const durate = {};
       colonne.forEach(c => { durate[c] = Math.round((ses.ms[c] || 0) / 1000); });
       const rec = { t: ses.t, data: ses.data, ora: ses.ora, codice: codice, dispositivo: dispositivo(), provenienza: ses.provenienza, sessione: ses.numero, durate: durate };
+      if (GESTORE) rec.gestore = 1;   // dispositivo di Nino: le statistiche non lo contano
       fetch(CONTATORE_URL + "/tempi/" + ses.id + ".json", { method: "PUT", body: JSON.stringify(rec), keepalive: !!uscita, cache: "no-store" }).catch(() => {});
     }
     function mostrata() {
@@ -4232,7 +4246,7 @@
       }, true);
       const controlla = () => { if (raccolta.annullato) throw new Error("__annullato"); };
       const pausa = (ms) => new Promise(r => setTimeout(r, ms));
-      const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni");
+      const servizi = Array.from(document.querySelectorAll("main details.sez")).filter(d => d.id !== "sez-impostazioni" && d.id !== "sez-statistiche");
       const totale = servizi.length + 2;   // prima videata + servizi + unione dei fogli
       const saltati = [];
       try {
@@ -4346,18 +4360,17 @@
     ov.addEventListener("click", e => { if (e.target === ov) ov.classList.add("nascosto"); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") ov.classList.add("nascosto"); });
 
-    // --- STATISTICHE (solo gestore): icona sulla seconda riga, pagina "Statistiche - Putignano Utile" ---
+    // --- STATISTICHE (solo gestore): servizio "Statistiche", con Home/PDF/frecce come tutti gli altri ---
     // Dati dal vivo dal ramo tempi/ (stesso database di Tempi.py). Istogrammi orizzontali in percentuale,
     // solo i valori diversi da zero, con la barra della media (e la sua linea tratteggiata).
     (function () {
-      const CODICI_ESCLUSI = ["e4c0e612"];            // come in Tempi.py: dispositivi non conteggiati
+      const CODICI_ESCLUSI = ["e4c0e612"];            // come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
       const RINOMINATI = { "Decessi": "Necrologi" };  // nomi vecchi dei servizi
-      const NON_SERVIZI = ["Inizio", "Impostazioni"]; // videate che non sono servizi
-      const btn = document.getElementById("btn-statistiche");
-      const pag = document.getElementById("stat-pagina");
+      const NON_SERVIZI = ["Inizio", "Impostazioni", "Statistiche"]; // videate che non sono servizi
+      const det = document.getElementById("sez-statistiche");
       const griglia = document.getElementById("stat-griglia");
       const piede = document.getElementById("stat-piede");
-      if (!btn || !pag) return;
+      if (!det || !griglia) return;
       let timer = null;
       const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
       const escluso = c => CODICI_ESCLUSI.some(e => String(c || "").toLowerCase().startsWith(e));
@@ -4379,7 +4392,7 @@
         try {
           const leggi = p => fetch(CONTATORE_URL + "/" + p + ".json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
           const tempi = await leggi("tempi");
-          const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object" && !escluso(s.codice));
+          const sessioni = Object.values(tempi || {}).filter(s => s && typeof s === "object" && !s.gestore && !escluso(s.codice));
           const dispVolte = {}, dispTempo = {}, prov = {}, servVolte = {}, servTempo = {};
           sessioni.forEach(s => {
             const d = s.dispositivo || "Altro";
@@ -4408,99 +4421,15 @@
           piede.textContent = "Aggiornamento non riuscito";
         }
       }
-      function apriStat() {
-        pag.classList.remove("nascosto");
-        document.body.style.overflow = "hidden";
-        griglia.innerHTML = ""; piede.textContent = "Caricamento…";
+      // visibile = servizio aperto a schermo (non durante il PDF completo, da cui è escluso)
+      const visibile = () => !!document.querySelector("#vs-corpo #stat-griglia") && !document.getElementById("vista-sezione").classList.contains("nascosto");
+      document.addEventListener("pu:sezione-aperta", e => {
+        if (e.detail !== det) return;
         carica();
-        clearInterval(timer); timer = setInterval(carica, 60000);
-      }
-      function chiudiStat() {
-        pag.classList.add("nascosto");
-        document.body.style.overflow = "";
-        clearInterval(timer); timer = null;
-      }
-      btn.addEventListener("click", apriStat);
-      document.getElementById("stat-home").addEventListener("click", chiudiStat);
-      // PDF: foglio A4 verticale con la stessa testata dei PDF dei servizi e i cinque grafici
-      const btnPdf = document.getElementById("stat-pdf");
-      async function creaPdfStat() {
-        if (!griglia.querySelector(".st-riga")) return;
-        btnPdf.disabled = true; btnPdf.textContent = "…";
-        let foglio = null, cornice = null;
-        try {
-          await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-          await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-          try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
-          const ora = new Date();
-          const quando = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
-            ", ore " + ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-          const W = 794, H = 1123, MARG = 34, TESTA = 128, PIEDE = 30, AW = W - 2 * MARG, AH = H - TESTA - PIEDE - 18;
-          foglio = document.createElement("div");
-          foglio.id = "foglio-sez";
-          foglio.innerHTML = '<style>' +
-            '#foglio-sez { position:fixed; left:-10000px; top:0; width:' + W + 'px; height:' + H + 'px; background:#fff; color:#0f172a; overflow:hidden; box-sizing:border-box; }' +
-            '#foglio-sez .fs-testa { position:absolute; left:' + MARG + 'px; right:' + MARG + 'px; top:22px; height:' + (TESTA - 30) + 'px; display:flex; align-items:center; gap:16px; border-bottom:3px solid #1e3a8a; padding-bottom:10px; }' +
-            '#foglio-sez .fs-logo { width:72px; height:72px; object-fit:contain; }' +
-            '#foglio-sez .fs-titoli { flex:1; min-width:0; }' +
-            '#foglio-sez .fs-titoli h1 { margin:0; font-size:30px; color:#1e3a8a; letter-spacing:-0.5px; line-height:1.05; }' +
-            '#foglio-sez .fs-sez { font-size:22px; font-weight:900; color:#0f172a; margin-top:4px; }' +
-            '#foglio-sez .fs-quando { font-size:13px; color:#475569; margin-top:3px; }' +
-            '#foglio-sez .fs-qr { width:84px; } #foglio-sez .fs-qr img { width:84px; height:84px; display:block; }' +
-            '#foglio-sez .fs-area { position:absolute; left:' + MARG + 'px; top:' + TESTA + 'px; width:' + AW + 'px; height:' + AH + 'px; overflow:hidden; }' +
-            '#foglio-sez .st-graf { max-width:none; margin:0; grid-template-columns:1fr 1fr; gap:14px; transform-origin:0 0; }' +
-            '#foglio-sez .st-card { box-shadow:none; border:1.5px solid #cbd5e1; }' +
-            '#foglio-sez .st-media .st-barra { background:#f5a314; }' +   // le righe oblique non vengono fotografate
-            '#foglio-sez .fs-piede { position:absolute; right:' + MARG + 'px; bottom:12px; font-size:11px; font-style:italic; color:#64748b; }' +
-            '#foglio-sez .fs-link { position:absolute; left:' + MARG + 'px; bottom:12px; font-size:11px; font-weight:600; color:#2550d9; }' +
-            '</style>' +
-            '<div class="fs-testa"><img id="fs-logo" class="fs-logo" src="logo-marchio.png" alt="">' +
-            '<div class="fs-titoli"><h1 class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></h1>' +
-            '<div class="fs-sez">Statistiche</div><div class="fs-quando"></div></div>' +
-            '<div class="fs-qr"><img id="fs-qr" src="qr-sito.png" alt=""></div></div>' +
-            '<div class="fs-area"></div>' +
-            '<div class="fs-piede">by Mazzarisi</div>' +
-            '<div id="fs-link" class="fs-link">' + URL_BREVE.replace("https://", "") + '</div>';
-          foglio.querySelector(".fs-quando").textContent = "Situazione di " + quando;
-          const copia = griglia.cloneNode(true);
-          copia.removeAttribute("id");
-          foglio.querySelector(".fs-area").appendChild(copia);
-          cornice = await apriCornice();
-          cornice.doc.body.appendChild(foglio);
-          await new Promise(r => setTimeout(r, 300));
-          // grafici che non entrano nel foglio: rimpiccioliti quanto basta
-          const alto = copia.scrollHeight;
-          if (alto > AH - 6) { const k = (AH - 6) / alto; copia.style.width = (AW / k) + "px"; copia.style.transform = "scale(" + k + ")"; }
-          const tela = await fotografaFoglio(cornice, foglio, W, H);
-          if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
-          const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-          const immagine = tela.toDataURL("image/jpeg", qualitaJpeg());
-          tela.width = 0; tela.height = 0;
-          doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
-          const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
-          for (const id of ["fs-logo", "fs-qr", "fs-link"]) {
-            const r = cornice.doc.getElementById(id).getBoundingClientRect();
-            doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
-            zone.push({ x: (r.left - base.left) / W, y: (r.top - base.top) / H, w: r.width / W, h: r.height / H });
-          }
-          const nome = `Putignano-Utile-Statistiche-${String(ora.getDate()).padStart(2, "0")}-${String(ora.getMonth() + 1).padStart(2, "0")}-${ora.getFullYear()}.pdf`;
-          doc.setProperties({ title: nome.replace(".pdf", "") });
-          mostraPDF(immagine, doc, nome, zone);
-        } catch (e) {
-          alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
-        } finally {
-          if (foglio) foglio.remove();
-          if (cornice) cornice.chiudi();
-          btnPdf.disabled = false; btnPdf.innerHTML = '<img src="icona-pdf.png" alt="PDF" width="40" height="40">';
-        }
-      }
-      btnPdf.addEventListener("click", creaPdfStat);
-      // con la pagina aperta i tasti non arrivano alla prima videata; Esc la chiude
-      window.addEventListener("keydown", e => {
-        if (pag.classList.contains("nascosto") || document.getElementById("vista-pdf")) return;
-        e.stopImmediatePropagation();
-        if (e.key === "Escape") chiudiStat();
-      }, true);
+        clearInterval(timer);
+        timer = setInterval(() => { if (visibile()) carica(); else { clearInterval(timer); timer = null; } }, 60000);
+      });
+      window.__puStatistiche = carica;
     })();
   })();
 
@@ -5336,15 +5265,66 @@
           }
         });
       })();
-  renderDifferenziata();
-  caricaMeteo();
-  caricaDatiJson();
-  caricaCarnevale();
-  caricaAmbulanze();
-  caricaMedici();
-  caricaVeterinari();
-  caricaDecessi();
-  caricaSupermercati();
+  // tutti i dati della prima videata: all'avvio e quando si trascina la pagina verso il basso
+  function caricaTutto() {
+    renderDifferenziata();
+    mostraDataOggi();
+    return Promise.allSettled([caricaMeteo(), caricaDatiJson(), caricaCarnevale(), caricaAmbulanze(), caricaMedici(),
+      caricaVeterinari(), caricaDecessi(), caricaSupermercati()]);
+  }
+  caricaTutto();
+
+  // --- RICARICA: dalla prima videata, già in cima, si trascina verso il basso e si rilascia ---
+  // Compare un cerchio con la freccia: quando diventa giallo, rilasciando si ricaricano tutti i dati.
+  (function () {
+    const SOGLIA = 80;   // pixel da trascinare
+    const ind = document.createElement("div");
+    ind.id = "pu-ricarica"; ind.setAttribute("aria-hidden", "true"); ind.innerHTML = "<span>↻</span>";
+    document.body.appendChild(ind);
+    let y0 = null, dy = 0, inCorso = false;
+    // si può trascinare solo dalla prima videata, in cima e senza finestre aperte sopra
+    function libera() {
+      if (inCorso || window.scrollY > 0) return false;
+      const aperta = Array.from(document.querySelectorAll("#vista-sezione, #vista-pdf, .cond-overlay, #pdf-completo, .ct-scanner, #foto-grande"))
+        .some(el => getComputedStyle(el).display !== "none");
+      return !aperta;
+    }
+    function mostra(d) {
+      const p = Math.min(d, SOGLIA * 1.5);
+      ind.style.transition = "none";
+      ind.style.opacity = String(Math.min(1, p / SOGLIA));
+      ind.style.transform = "translateY(" + (p - 60) + "px) rotate(" + (p * 3) + "deg)";
+      ind.classList.toggle("pronto", d >= SOGLIA);
+    }
+    function nascondi() {
+      ind.style.transition = "transform .25s, opacity .25s";
+      ind.style.transform = "translateY(-70px)"; ind.style.opacity = "0";
+      ind.classList.remove("pronto", "gira");
+    }
+    document.addEventListener("touchstart", e => {
+      y0 = (e.touches.length === 1 && libera()) ? e.touches[0].clientY : null; dy = 0;
+    }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (y0 === null) return;
+      dy = (e.touches[0].clientY - y0) * 0.55;
+      if (dy <= 0 || window.scrollY > 0) { dy = 0; mostra(0); return; }
+      if (e.cancelable) e.preventDefault();   // niente "rimbalzo" del browser mentre si trascina
+      mostra(dy);
+    }, { passive: false });
+    document.addEventListener("touchend", async () => {
+      if (y0 === null) return;
+      y0 = null;
+      if (dy < SOGLIA) { nascondi(); return; }
+      inCorso = true;
+      ind.style.transition = "transform .2s"; ind.style.transform = "translateY(20px)"; ind.style.opacity = "1";
+      ind.classList.remove("pronto"); ind.classList.add("gira");
+      const inizio = Date.now();
+      try { await caricaTutto(); } catch (e) {}
+      await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - inizio))));   // il cerchio gira almeno un attimo
+      inCorso = false; nascondi();
+    });
+    document.addEventListener("touchcancel", () => { y0 = null; nascondi(); });
+  })();
 </script>
 
 <script>
