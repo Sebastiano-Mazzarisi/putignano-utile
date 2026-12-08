@@ -1,5 +1,5 @@
 {
-  "aggiornato": "03/12/2026",
+  "aggiornato": "08/12/2026",
   "nota": "Agenzie funebri con sede a Putignano. Reperibili 24 ore su 24.",
   "agenzie": [
     {
@@ -13,6 +13,9 @@
         {"etichetta": "Enzo", "numero": "340 053 7212"}
       ],
       "sito": "https://servizifunebridenovellis.it/",
+      "link": [
+        {"etichetta": "🌐 Sito web", "url": "https://servizifunebridenovellis.it/"}
+      ],
       "chiavi": ["denovellis"]
     },
     {
@@ -23,6 +26,10 @@
         {"etichetta": "Ufficio", "numero": "080 491 1471"}
       ],
       "sito": "https://www.facebook.com/100057272326578/",
+      "link": [
+        {"etichetta": "📘 Facebook", "url": "https://www.facebook.com/100057272326578/"},
+        {"etichetta": "📇 Scheda InMemoria", "url": "https://inmemoria.paginebianche.it/onoranze-funebri/puglia/putignano/onoranze-funebri-fratelli-pinto-putignano"}
+      ],
       "chiavi": ["pinto"]
     },
     {
@@ -34,17 +41,32 @@
         {"etichetta": "Cellulare", "numero": "333 440 5510"}
       ],
       "sito": "https://www.facebook.com/61553841729881/",
+      "link": [
+        {"etichetta": "📘 Facebook", "url": "https://www.facebook.com/61553841729881/"},
+        {"etichetta": "📇 Scheda Cimiteri.Online", "url": "https://cimiteri.online/imprese-funebri/la-flora-onoranze-funebri/"}
+      ],
       "chiavi": ["flora", "fanigliuolo"]
     },
     {
-      "nome": "Onoranze Funebri Giuseppe",
+      "nome": "Agenzia Funebre Giuseppe Impedovo",
       "indirizzo": "Via Adige, 19",
       "cap": "70017 Putignano (BA)",
       "telefoni": [
         {"etichetta": "Cellulare", "numero": "339 460 2544"}
       ],
       "sito": "https://www.facebook.com/100063614736774/",
-      "chiavi": ["giuseppe"]
+      "link": [
+        {"etichetta": "📘 Facebook", "url": "https://www.facebook.com/100063614736774/"},
+        {"etichetta": "📇 Scheda Cimiteri.Online", "url": "https://cimiteri.online/imprese-funebri/agenzia-funebre-giuseppe/"}
+      ],
+      "chiavi": ["impedovo", "giuseppe"]
     }
+  ],
+  "portali": [
+    {"nome": "Funer24 – Necrologi Putignano", "url": "https://app.funer24.com/necrologi/putignano/", "descrizione": "Annunci pubblicati dalle agenzie funebri (fonte principale)"},
+    {"nome": "Ricordi di Vita – Necrologi Putignano", "url": "https://www.ricordidivita.it/bari-e-provincia/putignano/necrologi", "descrizione": "Annunci delle agenzie aderenti e messaggi di cordoglio"},
+    {"nome": "VIVIX – Defunti a Putignano", "url": "https://vivix.it/defunti-putignano", "descrizione": "Bacheca dei defunti alimentata da agenzie e familiari"},
+    {"nome": "Monopoli Times – Necrologi Putignano", "url": "https://www.monopolitimes.com/category/necrologi/putignano/", "descrizione": "Necrologi pubblicati dal giornale online"},
+    {"nome": "InMemoria – PagineBianche", "url": "https://inmemoria.paginebianche.it/onoranze-funebri/puglia/putignano", "descrizione": "Imprese funebri della zona e annunci"}
   ]
 }

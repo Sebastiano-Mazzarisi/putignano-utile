@@ -5,6 +5,7 @@ Fonti:
   2. Pagine Facebook pubbliche delle agenzie di Putignano (lette senza login)
   3. Google News (necrologi online)
   4. Monopoli Times, sezione Necrologi di Putignano (letta direttamente, con testo completo e agenzia)
+  5. Portali di necrologi con una pagina dedicata a Putignano: Ricordi di Vita e VIVIX
 I manifesti vengono letti localmente con Tesseract (nessun servizio OCR esterno).
 Output: decessi.json, decessi.js e Decessi.html (pagina di controllo).
 Manuale: Manuale-Aggiorna_Decessi.md
@@ -42,6 +43,13 @@ FB_PAGES = [
     ("Onoranze Funebri F.lli Pinto", "https://www.facebook.com/100057272326578/"),
     ("La Flora di Fanigliuolo", "https://www.facebook.com/61553841729881/"),
     ("Agenzia Funebre Giuseppe", "https://www.facebook.com/100063614736774/"),
+]
+# Portali con una pagina dei necrologi di Putignano: (nome, pagina elenco, schema dei link ai singoli necrologi).
+# Si aprono solo i necrologi della sezione di Putignano (i portali mostrano anche annunci di altri comuni).
+PORTALI = [
+    ("Ricordi di Vita", "https://www.ricordidivita.it/bari-e-provincia/putignano/necrologi",
+     r"/bari-e-provincia/putignano/necrologi/[a-z0-9-]+-\d+\.html"),
+    ("VIVIX", "https://vivix.it/defunti-putignano", r"^(?:https?://vivix\.it)?/d-\d+$"),
 ]
 # Necrologi24 Putignano non serve: ripubblica solo annunci gia' presenti su Funer24.
 # Giornali online fatti con WordPress: necrologi della categoria della citta' (nome sito, indirizzo, categoria)
@@ -587,6 +595,59 @@ def wp_necrologi(oggi, soglia):
     print("[Giornali] trovati:", len(out)); return out
 
 
+# --- Fonte 5: portali di necrologi (Ricordi di Vita, VIVIX) ---------------------------------
+MESI_BREVI = {m[:3]: i for m, i in MESI.items()}
+
+
+def date_brevi(t):
+    """Date scritte con il mese abbreviato, es. '12 mag. 2025' o '3 dic 2026'."""
+    out = []
+    for m in re.finditer(r"\b([0-3]?\d)\s+(" + "|".join(MESI_BREVI) + r")[a-z]*\.?\s+(20\d{2})\b", (t or "").lower()):
+        try: out.append(date(int(m[3]), MESI_BREVI[m[2]], int(m[1])))
+        except ValueError: pass
+    return out
+
+
+def _agenzia_nota(testo):
+    """Nome dell'agenzia di Putignano citata nel testo (chiavi di agenzie-funebri.json), altrimenti ''."""
+    try: ag = json.loads((BASE / "agenzie-funebri.json").read_text(encoding="utf-8")).get("agenzie", [])
+    except Exception: return ""
+    low = (testo or "").lower()
+    return next((a["nome"] for a in ag if any(k in low for k in a.get("chiavi", []))), "")
+
+
+def portali_necrologi(oggi, soglia, gia_visti=()):
+    """Necrologi dei portali con una pagina dedicata a Putignano. Data del decesso = la piu' recente fra
+    quelle scritte nella scheda (le altre sono la nascita e le ricorrenze); si tengono solo quelli del periodo."""
+    out = []
+    for nome_portale, pagina, schema in PORTALI:
+        try:
+            soup = BeautifulSoup(get(pagina).text, "html.parser")
+        except Exception as e:
+            AVVISI.append({"fonte": nome_portale, "messaggio": f"pagina non raggiungibile: {e}"}); continue
+        link = []
+        for a in soup.find_all("a", href=True):
+            u = urljoin(pagina, a["href"].split("#")[0].split("?")[0])
+            if re.search(schema, urlsplit(u).path if schema.startswith("/") else u) and u not in link: link.append(u)
+        for u in link[:25]:
+            if u in gia_visti: continue
+            try:
+                d_soup = BeautifulSoup(get(u).text, "html.parser")
+            except Exception: continue
+            testo = pulisci(d_soup.get_text(" ", strip=True))
+            titolo = pulisci((d_soup.find("h1") or d_soup.find("title") or d_soup).get_text(" ", strip=True))
+            n = nome_valido(re.split(r"\s[-–—|]\s|,", titolo)[0]) or nome_testo(titolo)
+            if not n or RE_NON_DECESSO.search(titolo + " " + u): continue   # anniversari, trigesimi, ringraziamenti
+            if nome_portale == "VIVIX" and not parla_di_putignano(testo, n): continue
+            date_ok = [x for x in date_brevi(testo) + date_testo(testo, oggi.year) if soglia <= x <= oggi]
+            if not date_ok: continue
+            d = max(date_ok)
+            agenzia = _agenzia_nota(testo) or nome_portale
+            x = item(n, d, eta(testo), familiari(testo), agenzia, u)
+            out.append(x); print("  +", d.strftime("%d/%m"), n, "-", agenzia, f"({nome_portale})")
+    print("[Portali] trovati:", len(out)); return out
+
+
 # --- Unione, correzioni manuali, salvataggio ------------------------------------------------
 def precedenti(soglia, oggi):
     """Voci dei giri precedenti ancora nel periodo (le fonti tolgono gli annunci vecchi, Facebook ne mostra pochi)."""
@@ -705,6 +766,7 @@ def main():
     fonti = (("Funer24", lambda: funer24(oggi, soglia)),
              ("Facebook", lambda: [] if a.senza_facebook else fb_posts(scopri_fb(FB_PAGES, a.diagnosi), oggi, soglia)),
              ("Giornali", lambda: wp_necrologi(oggi, soglia)),
+             ("Portali", lambda: portali_necrologi(oggi, soglia, {x.get("link") for x in old})),
              ("Web", lambda: web_news(oggi, soglia)))
     for label, fun in fonti:
         try: new.extend(fun())

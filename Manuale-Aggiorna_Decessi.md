@@ -12,6 +12,8 @@ Per ogni persona ricava: nome, data del decesso, età, familiari (dal manifesto)
 | **Facebook – La Flora di Fanigliuolo** | annunci La Flora | i post sono solo l'immagine del manifesto: lo script la scarica a piena risoluzione e la legge con l'OCR; il **nome** è riconosciuto come la scritta più grande del manifesto |
 | **Facebook – Agenzia Funebre Giuseppe** | annunci Agenzia Giuseppe | come sopra |
 | **Monopoli Times – Necrologi, categoria Putignano** (`www.monopolitimes.com`) | annunci pubblicati sul giornale (es. Agenzia Funebre Mancini) | legge gli articoli con l'interfaccia pubblica di WordPress: testo completo (età, familiari, data), **agenzia** = autore dell'articolo (se l'autore è la redazione resta "Monopoli Times"), **foto** = immagine dell'articolo. Tiene solo i titoli che iniziano con "Necrologio" (niente trigesimi o anniversari). Altri giornali WordPress si aggiungono con una riga nell'elenco `WP_SITI` in cima allo script |
+| **Ricordi di Vita – Necrologi Putignano** (`ricordidivita.it/bari-e-provincia/putignano/necrologi`) | annunci delle agenzie aderenti al portale | apre solo i necrologi della sezione di Putignano (la pagina mostra anche annunci di altri comuni), al massimo 25; **data del decesso** = la più recente scritta nella scheda (anche con il mese abbreviato, es. "2 dic. 2026"); **agenzia** = quella di Putignano citata nella scheda (chiavi di `agenzie-funebri.json`), altrimenti "Ricordi di Vita". Scarta anniversari e trigesimi |
+| **VIVIX – Defunti a Putignano** (`vivix.it/defunti-putignano`) | bacheca alimentata da agenzie e familiari | apre le schede `vivix.it/d-NUMERO`; tiene solo quelle in cui "Putignano" è il luogo e la data cade nel periodo. Altri portali si aggiungono con una riga nell'elenco `PORTALI` in cima allo script |
 | **Google News** | necrologi online | tiene solo i risultati in cui "Putignano" è il **luogo** e non il cognome. Come fonte indica il nome del giornale. Se Google risponde con la sua pagina dei cookie invece dell'articolo, lo script tiene il **link di Google News** (nel browser porta all'articolo) e non salva mai il link della pagina dei consensi |
 
 Le pagine Facebook si leggono con un browser dedicato a questo script (Chrome o Edge tramite Playwright), con un **profilo proprio** in `%LOCALAPPDATA%\PutignanoUtile\profilo-facebook` (fuori da Dropbox), che conserva cookie ed eventuale accesso:
@@ -121,12 +123,12 @@ Una riga `? manifesto senza nome leggibile: <link>` indica un manifesto che semb
 Il servizio **Decessi** (🕊️, prima di "Notizie") legge `decessi.json` e `agenzie-funebri.json`:
 - **in evidenza** (riquadro arancione con "oggi", "ieri", "3 giorni fa") le persone decedute negli **ultimi 5 giorni**, oggi compreso; sotto, i "Giorni precedenti" fino a 30 giorni;
 - per ogni persona: età, giorno, familiari, agenzia, pulsanti **Annuncio**, **Manifesto** (solo quelli di Funer24, perché le immagini di Facebook scadono) e **Agenzia** (chiama l'agenzia);
-- in fondo l'elenco delle **agenzie funebri di Putignano** con indirizzo, telefoni e mappa.
+- nella scheda **Agenzie**: le agenzie funebri di Putignano con indirizzo, telefoni, mappa e i **link di riferimento** (sito, Facebook, scheda sui portali); sotto, l'elenco **"Dove si pubblicano i necrologi di Putignano"** (Funer24, Ricordi di Vita, VIVIX, Monopoli Times, InMemoria).
 
 Il numero dei giorni evidenziati si cambia in `index.html`, costante `DECESSI_RECENTI_GIORNI`.
 
 ### Elenco delle agenzie (`agenzie-funebri.json`)
-Si modifica a mano. Ogni agenzia ha `nome`, `indirizzo`, `cap`, `telefoni` (etichetta e numero), `sito` e `chiavi`: le parole con cui viene riconosciuta nel campo "agenzia" dei decessi (es. `"pinto"`), per collegare il pulsante **Agenzia** al numero giusto.
+Si modifica a mano. Ogni agenzia ha `nome`, `indirizzo`, `cap`, `telefoni` (etichetta e numero), `sito`, `link` (pulsanti di riferimento: `etichetta` e `url`) e `chiavi`: le parole con cui viene riconosciuta nel campo "agenzia" dei decessi (es. `"pinto"`), per collegare il pulsante **Agenzia** al numero giusto (le usa anche lo script per riconoscere l'agenzia nelle schede dei portali). In fondo al file, `portali` è l'elenco dei siti dove si pubblicano i necrologi (`nome`, `url`, `descrizione`), mostrato nella scheda Agenzie.
 
 ## Aggiornamento automatico (ogni 2 ore)
 L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` **ogni 2 ore, dalle 07:10 alle 21:10** (se il PC è spento, appena viene acceso). Gli orari stanno in `Pianifica-Pubblica.ps1` e `Pubblica.bat` li riscrive a ogni pubblicazione, quindi una modifica agli orari vale dalla pubblicazione successiva. Per vedere subito un annuncio appena uscito basta un doppio clic su `Pubblica-Decessi.bat`. Il file:

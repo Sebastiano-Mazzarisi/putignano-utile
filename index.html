@@ -849,6 +849,11 @@
     .ag-azioni a { text-decoration: none; font-weight: 900; font-size: 0.9rem; padding: 7px 11px; border-radius: 10px; background: #334155; color: #ffffff; }
     .ag-azioni a small { font-weight: 700; opacity: 0.85; margin-right: 4px; }
     .ag-azioni a.mappa { background: #ffffff; color: #334155; border: 2px solid #334155; padding: 5px 9px; }
+    .ag-link { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ag-link a { text-decoration: none; font-weight: 800; font-size: 0.84rem; padding: 5px 10px; border-radius: 999px; background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe; }
+    .ag-portale { display: block; text-decoration: none; background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 9px 12px; margin-bottom: 6px; color: #0f172a; text-align: left; }
+    .ag-portale b { display: block; color: #1e3a8a; font-size: 0.95rem; }
+    .ag-portale span { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
 
     /* Carnevale */
     #sez-carnevale { background: #fdf4ff; border-color: #f0c6f7; }
@@ -2992,16 +2997,23 @@
         const ind = [a.indirizzo, a.cap].filter(Boolean).join(", ");
         const nums = (a.telefoni || []).map(t => `<a href="tel:${tel(t.numero)}"><small>${e(t.etichetta)}</small>${e(t.numero)}</a>`).join("");
         return `<div class="ag-voce"><div class="ag-nome">${e(a.nome)}</div><div class="ag-ind">${e(a.indirizzo)}<br>${e(a.cap)}</div>
-          <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener">📍 Mappa</a></div></div>`;
+          <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener">📍 Mappa</a></div>` +
+          // link di riferimento dell'agenzia (sito, Facebook, scheda sui portali): da agenzie-funebri.json
+          ((a.link || []).length ? `<div class="ag-link">${a.link.map(l => `<a href="${e(l.url)}" target="_blank" rel="noopener">${e(l.etichetta)}</a>`).join("")}</div>` : "") +
+          `</div>`;
       };
+      const portali = (ag.portali || []).length
+        ? `<div class="dec-gruppo">Dove si pubblicano i necrologi di Putignano</div>` +
+          ag.portali.map(p => `<a class="ag-portale" href="${e(p.url)}" target="_blank" rel="noopener"><b>${e(p.nome)}</b><span>${e(p.descrizione || "")}</span></a>`).join("")
+        : "";
       box.innerHTML =
         `<div class="dec-nota">🕊️ Gli ultimi ${DECESSI_MOSTRATI} necrologi di Putignano, dal più recente, pubblicati dalle agenzie funebri. In evidenza quelli degli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>` +
         `<div class="dec-gruppo recenti">Ultimi ${DECESSI_RECENTI_GIORNI} giorni</div>` +
         (recenti.length ? recenti.map(voce).join("") : `<div class="dec-vuoto">Nessun decesso negli ultimi ${DECESSI_RECENTI_GIORNI} giorni.</div>`) +
         (altri.length ? `<div class="dec-gruppo">Giorni precedenti</div>` + altri.map(voce).join("") : "") +
-        `<div class="ft-fonti">Fonti: Funer24 e pagine delle agenzie funebri · aggiornato ${e(dati.aggiornato_alle || "—")}</div>`;
+        `<div class="ft-fonti">Fonti: Funer24, Ricordi di Vita, VIVIX, Monopoli Times e pagine delle agenzie funebri · aggiornato ${e(dati.aggiornato_alle || "—")}</div>`;
       boxAg.innerHTML = agenzie.length
-        ? `<div class="dec-nota">🕯️ ${e(ag.nota || "Agenzie funebri di Putignano.")}</div>` + agenzie.map(voceAg).join("") +
+        ? `<div class="dec-nota">🕯️ ${e(ag.nota || "Agenzie funebri di Putignano.")}</div>` + agenzie.map(voceAg).join("") + portali +
           `<div class="ft-fonti">Elenco aggiornato al ${e(ag.aggiornato || "—")}</div>`
         : "<p class='note'>Elenco delle agenzie non disponibile.</p>";
     } catch (err) {

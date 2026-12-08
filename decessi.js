@@ -1,5 +1,5 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "08/12/2026 07:11",
+  "aggiornato_alle": "08/12/2026 11:10",
   "dal_data_it": "09/11/2026",
   "dal_data_iso": "2026-11-09",
   "al_data_it": "08/12/2026",
@@ -31,7 +31,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0zjB3CMca3ybEASfqtEVq61zQfZvC9qqKaZ7PvnUc8vWE4vZFjSBewtMdS9qu36gul&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=Vw9lGMZeSEn0Wz2wwqOHDQ&_nc_ss=7f389&oh=00_AQUyIbixufx_a23JMhzAqpNaV0K0ZGAZqC-AKSJJy-6iPw&oe=6B1D672B",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=SHXEqQvpuOR1btWMaKYkvQ&_nc_ss=7f389&oh=00_AQXi_biu_kqiq3pkpcOTI8NdxleBMS7J9OfnHGVmuzhMcQ&oe=6B1D9F6B",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
       "altre_fonti": []
     },
@@ -59,7 +59,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid09BrbcAY8efTqPB24GN1VJM2toKgbKJWuykpmXL6K7wBda6rwJRWkdbv4aCjLLoKHl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=h8clNP55POkQ7kNvwGPg73c&_nc_oc=AdrEdj_8RhlSTIsX2qnNlLPZVkuHEStwdShiyBOS38ligT_TsZI4hRrrs5Vo_sq1HJo&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=fIWoK-X5QCiG5B4iPUE09Q&_nc_ss=7f389&oh=00_AQWjwzsUs79_ppEcOGRWb9LBsgP7yYh6rbBgQqsR4Sua7w&oe=6B1D616A",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=h8clNP55POkQ7kNvwGPg73c&_nc_oc=AdrEdj_8RhlSTIsX2qnNlLPZVkuHEStwdShiyBOS38ligT_TsZI4hRrrs5Vo_sq1HJo&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=XNJ0KbDUF84qu-oeyTMX-A&_nc_ss=7f389&oh=00_AQVO-r4kgkbpb0CQAgBBZjMJKhjKdOqpNE5Jq2si29rfLg&oe=6B1D99AA",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
@@ -131,11 +131,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-10",
       "data_it": "10/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02u6rTLoCvVaBdZTycuLfq1ou46N2Yqk8YsXPunUuDorYfx9xkPqZxdMBY4eddZ2cKl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=8XVYOBvuYK_2LYjiaKwXZA&_nc_ss=7f389&oh=00_AQVcON8iebvjNMGv-gWR0Yp85omexM8edYtSOV8vsBAS9A&oe=6B1D88A1",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=gOEYw9nihijR6Bp1bL4I7w&_nc_ss=7f389&oh=00_AQW5etasAsqGX7bR5YVhsr_ZSakKwzpPArwoS2vQCEk-Ig&oe=6B1DC0E1",
       "foto": "foto-decessi/9895908886eacc37.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid0qFQkA8H6e6JLz87bevMX8DsXx6Ri23zPDwtKA3pLTwXxFpRDJAJrPKQyEtFBxBibl&id=61553841729881"
-      ]
+      "altre_fonti": []
     }
   ]
 };

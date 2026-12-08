@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "08/12/2026 08:20",
-  "carburanti_aggiornati": "08/12/2026 08:20",
-  "notizie_aggiornate": "08/12/2026 08:20",
+  "ultimo_aggiornamento": "08/12/2026 12:18",
+  "carburanti_aggiornati": "08/12/2026 12:18",
+  "notizie_aggiornate": "08/12/2026 12:18",
   "carburanti": [
     {
       "id": "27534",
@@ -15,37 +15,37 @@
           "carburante": "Benzina",
           "prezzo": 2.09,
           "self": false,
-          "aggiornamento": "04/12/2026 07:39:29"
+          "aggiornamento": "07/12/2026 07:05:05"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.88,
           "self": true,
-          "aggiornamento": "04/12/2026 07:39:29"
+          "aggiornamento": "07/12/2026 07:05:05"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.37,
           "self": false,
-          "aggiornamento": "04/12/2026 07:39:29"
+          "aggiornamento": "07/12/2026 07:05:05"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.16,
           "self": true,
-          "aggiornamento": "04/12/2026 07:39:29"
+          "aggiornamento": "07/12/2026 07:05:05"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.47,
           "self": false,
-          "aggiornamento": "04/12/2026 07:39:28"
+          "aggiornamento": "07/12/2026 07:05:05"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.26,
           "self": true,
-          "aggiornamento": "04/12/2026 07:39:28"
+          "aggiornamento": "07/12/2026 07:05:05"
         }
       ]
     },
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "08/12/2026 08:20",
+  "farmacie_aggiornate": "08/12/2026 12:18",
   "farmacie": {
     "turni": {
       "2026-12-08": [
@@ -406,15 +406,15 @@
     },
     "elenco": [
       {
-        "nome": "Palazzo",
-        "indirizzo": "Corso Umberto I, 78",
-        "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "08/12/2026 08:20",
+  "joyfit_aggiornata": "08/12/2026 12:18",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "08/12/2026 08:20",
+    "ultimo_controllo": "08/12/2026 12:19",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
