@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "08/12/2026 20:01",
-  "carburanti_aggiornati": "08/12/2026 20:01",
-  "notizie_aggiornate": "08/12/2026 20:01",
+  "ultimo_aggiornamento": "08/12/2026 20:29",
+  "carburanti_aggiornati": "08/12/2026 20:29",
+  "notizie_aggiornate": "08/12/2026 20:29",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "08/12/2026 20:01",
+  "farmacie_aggiornate": "08/12/2026 20:29",
   "farmacie": {
     "turni": {
       "2026-12-08": [
@@ -406,15 +406,15 @@
     },
     "elenco": [
       {
-        "nome": "Laera",
-        "indirizzo": "Via Carlo Rosselli, 2",
-        "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "08/12/2026 20:01",
+  "joyfit_aggiornata": "08/12/2026 20:29",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1460,9 +1460,8 @@
     }
   },
   "errori": [
-    "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-    "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-    "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
   ],
   "allerta": {
     "bollettino": "20261208_1407",
@@ -1490,7 +1489,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "08/12/2026 20:01",
+    "ultimo_controllo": "08/12/2026 20:30",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
@@ -1509,28 +1508,28 @@
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "",
+        "fonte_verificata": "08/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "",
+        "fonte_verificata": "08/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "agherbino": {
-        "fonte_verificata": "",
+        "fonte_verificata": "08/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "",
+        "fonte_verificata": "08/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
@@ -1547,9 +1546,7 @@
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
     "errori_controllo": [
-      "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-      "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-      "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
+      "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
     ]
   }
 }
