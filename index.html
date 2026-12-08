@@ -2259,7 +2259,7 @@
       const voce = (a) => {
         const strada = /^(via|piazza|corso|strada|contrada|viale|largo)/i.test((a.indirizzo || [])[0] || "");
         const tel = (a.telefoni || []).map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">${e(t)}</a>`).join("");
-        const mappa = strada ? `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + a.indirizzo.join(", "))}" target="_blank" rel="noopener">📍 Mappa</a>` : "";
+        const mappa = strada ? `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + a.indirizzo.join(", "))}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>` : "";
         return `<div class="amb-voce${a.principale ? " principale" : ""}">
           <div class="amb-zona">${e(a.zona)}</div>
           <div class="amb-nome">${e(a.nome)}</div>
@@ -2746,7 +2746,7 @@
             <div class="med-oggi"><span class="med-stato ${st.cls}">${e(st.testo)}</span></div>
             <div class="med-azioni">
               <a href="tel:${tel}">${e(numero)}</a>
-              <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
+              <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>
             </div>
           </div>
           <table class="med-orari">${righe}</table>
@@ -2814,7 +2814,7 @@
           <div class="vet-ind">${e(v.indirizzo)}<br>${e(v.cap)}</div>
           <div class="vet-azioni">
             <a href="tel:${tel}">${e(numero)}</a>
-            <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener">📍 Mappa</a>
+            <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>
           </div>
         </div>`;
       };
@@ -2864,7 +2864,7 @@
           <div class="dae-ind">${e(d.indirizzo)}</div>
           <div class="dae-acc">${e(d.accesso)}</div>
           <span class="dae-badge">${e(badge)}</span>
-          <div class="dae-azioni"><a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">📍 Mappa</a>${fonte}</div>
+          <div class="dae-azioni"><a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>${fonte}</div>
         </div>`;
     };
     const corpo = GRUPPI.map(([cat, cl, titolo, badge]) => {
@@ -3003,7 +3003,7 @@
         const ind = [a.indirizzo, a.cap].filter(Boolean).join(", ");
         const nums = (a.telefoni || []).map(t => `<a href="tel:${tel(t.numero)}"><small>${e(t.etichetta)}</small>${e(t.numero)}</a>`).join("");
         return `<div class="ag-voce"><div class="ag-nome">${e(a.nome)}</div><div class="ag-ind">${e(a.indirizzo)}<br>${e(a.cap)}</div>
-          <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener">📍 Mappa</a></div>` +
+          <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>` +
           // link di riferimento dell'agenzia (sito, Facebook, scheda sui portali): da agenzie-funebri.json
           ((a.link || []).length ? `<div class="ag-link">${a.link.map(l => `<a href="${e(l.url)}" target="_blank" rel="noopener">${e(l.etichetta)}</a>`).join("")}</div>` : "") +
           `</div>`;
@@ -3094,7 +3094,7 @@
           <div class="sm-oggi">Oggi: ${e(oggi)}${e(riapre)}</div>
           ${avvisi}
           ${settimana}
-          <div class="sm-azioni">${sm.telefono ? `<a href="tel:${sm.telefono.replace(/[^0-9+]/g, "")}">${e(sm.telefono)}</a>` : ""}<a href="${mappa}" target="_blank" rel="noopener">📍 Mappa</a></div>
+          <div class="sm-azioni">${sm.telefono ? `<a href="tel:${sm.telefono.replace(/[^0-9+]/g, "")}">${e(sm.telefono)}</a>` : ""}<a href="${mappa}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
         </div>
       </div>`;
     }).join("") + `<p class="note" style="margin:6px 0 0">${e(datiSupermercati.nota || "")}</p>
