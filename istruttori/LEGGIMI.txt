@@ -1,10 +1,12 @@
 FOTO DEGLI ISTRUTTORI DELLA PALESTRA (servizio Palestra di Putignano Utile)
 
-Metti qui le foto, con questi nomi esatti (tutto minuscolo):
-  checco.jpg
-  mimmo.jpg
+Basta mettere qui la foto dell'istruttore, in formato JPG, chiamata con il suo nome
+come appare nel calendario dei corsi, tutto minuscolo, senza spazi e senza accenti:
+  Checco  -> checco.jpg
+  Saverio -> saverio.jpg
+  Maria Rosa -> mariarosa.jpg
 
-Consigli: foto verticale o quadrata, volto ben visibile, circa 800 pixel di lato, formato JPG.
-La miniatura compare nel calendario dei corsi solo quando la foto c'e'.
-Per aggiungere un altro istruttore: una riga in index.html, elenco JF_FOTO_ISTRUTTORI,
-e la sua foto in questa cartella. Poi lancia Pubblica.bat.
+Non serve modificare il programma: la miniatura compare da sola nel calendario.
+Consigli: foto verticale o quadrata, volto ben visibile, circa 800 pixel di lato.
+Gli originali in altri formati (es. .png) restano solo sul PC e non vanno online.
+Poi lancia Pubblica.bat.

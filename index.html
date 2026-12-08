@@ -2175,19 +2175,15 @@
   const JF_DURATA = 60; // minuti indicativi di una lezione, per dire "in corso"
   let jfGiornoScelto = null;
 
-  // Foto degli istruttori (cartella "istruttori"): il nome dell'istruttore nel calendario deve contenere
-  // la chiave. Per aggiungerne uno basta una riga qui e la sua foto nella cartella.
-  // La miniatura compare solo se la foto c'è davvero (altrimenti si toglie da sola).
-  const JF_FOTO_ISTRUTTORI = {
-    "checco": "istruttori/checco.jpg",
-    "mimmo": "istruttori/mimmo.jpg",
-  };
+  // Foto degli istruttori: cartella "istruttori", un file per istruttore con il suo nome in minuscolo
+  // e senza accenti né spazi (es. "Checco" -> istruttori/checco.jpg, "Maria Rosa" -> istruttori/mariarosa.jpg).
+  // Non serve nessun elenco: si prova la foto di OGNI istruttore e la miniatura compare solo se il file
+  // esiste (altrimenti si toglie da sola). Per un nuovo istruttore basta mettere la foto nella cartella.
   function fotoIstruttore(nome) {
-    const n = String(nome || "").toLowerCase();
-    const chiave = Object.keys(JF_FOTO_ISTRUTTORI).find(k => n.includes(k));
-    if (!chiave) return "";
+    const file = String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!file) return "";
     const e = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    return `<img class="jf-foto" src="${JF_FOTO_ISTRUTTORI[chiave]}" alt="Foto di ${e(nome)}" data-nome="${e(nome)}" title="Tocca per ingrandire" loading="lazy" onerror="this.remove()">`;
+    return `<img class="jf-foto" src="istruttori/${file}.jpg" alt="Foto di ${e(nome)}" data-nome="${e(nome)}" title="Tocca per ingrandire" loading="lazy" onerror="this.remove()">`;
   }
   function renderJoyFit() {
     const box = document.getElementById("joyfit-content");
