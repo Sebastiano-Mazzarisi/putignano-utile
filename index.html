@@ -838,6 +838,8 @@
     #foto-grande div { color: #ffffff; font-size: 1.2rem; font-weight: 900; text-align: center; }
     #foto-grande.piena img { width: auto; max-width: 96vw; max-height: 86vh; }
     #foto-grande.piena div { font-size: 2.4rem; }   /* nome dell'istruttore: grande il doppio */
+    #foto-grande .fg-cornice { position: relative; display: inline-block; line-height: 0; }
+    #foto-grande.piena .fg-cornice img.fg-logo { position: absolute; top: 3%; right: 3%; width: 15%; height: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; pointer-events: none; }
     #foto-grande .fg-freccia { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(254, 243, 199, 0.92); color: #1e3a8a; font-size: 2rem; font-weight: 900; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
     #foto-grande .fg-freccia.sx { left: 10px; }
     #foto-grande .fg-freccia.dx { right: 10px; }
@@ -2954,6 +2956,14 @@
       // istruttori: foto a tutta pagina; frecce (tastiera, pulsanti o scorrendo col dito) per il
       // precedente / successivo in ordine alfabetico, solo fra gli istruttori che hanno la foto
       ov.classList.add("piena");
+      // logo della palestra in alto a destra sulla foto (lo sfondo lì è libero: non copre la testa)
+      const cornice = document.createElement("span");
+      cornice.className = "fg-cornice";
+      grande.replaceWith(cornice);
+      const logo = document.createElement("img");
+      logo.className = "fg-logo"; logo.src = "logo-joyfit.png"; logo.alt = ""; logo.setAttribute("aria-hidden", "true");
+      logo.onerror = () => logo.remove();
+      cornice.append(grande, logo);
       nota.remove();   // nessuna istruzione: frecce e tocco si capiscono da soli
       let attuale = img.dataset.nome || "";
       const conFoto = new Map();   // nome -> true/false (foto presente o no), controllata una volta sola
@@ -2983,9 +2993,9 @@
         return b;
       };
       ov.append(freccia("‹", -1, "sx"), freccia("›", 1, "dx"));
-      // avanzamento automatico: la prima foto resta 7 secondi, poi le successive cambiano ogni 2 secondi;
+      // avanzamento automatico: la prima foto resta 7 secondi, poi le successive cambiano ogni 3 secondi;
       // una freccia (o lo scorrimento col dito) fa ripartire l'attesa di 7 secondi, un tocco sulla foto chiude
-      const PRIMA_ATTESA = 7000, CAMBIO = 2000;
+      const PRIMA_ATTESA = 7000, CAMBIO = 3000;
       // colonna sonora (istruttori/colonna-sonora.mp3, versione compressa di Istruttori.mp3): suona solo mentre le foto scorrono da sole;
       // si ferma appena si tocca qualcosa (frecce, dito, chiusura) e riparte dall'inizio con il giro successivo
       const musica = new Audio("istruttori/colonna-sonora.mp3");
