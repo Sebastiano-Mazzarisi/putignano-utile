@@ -576,6 +576,15 @@
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
     .vp-foglio { position: relative; max-width: 800px; margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
+    /* PDF di più fogli: affiancati sugli schermi larghi (PC), uno sotto l'altro sul telefono */
+    .vp-multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-content: start; }
+    .vp-multi .vp-num { color: #ffffff; font-weight: 900; text-align: center; margin: 2px 0 6px; }
+    .vp-multi .vp-foglio { max-width: none; width: 100%; margin-bottom: 0; }
+    .vp-multi .vp-suggerimento { grid-column: 1 / -1; }
+    @media (max-width: 899px) {
+      .vp-multi { display: block; }
+      .vp-multi .vp-num { margin-top: 6px; }
+    }
     .vp-foglio img { display: block; width: 100%; height: auto; cursor: default; }
     .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
     .vp-zona { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; }
@@ -3899,12 +3908,12 @@
         <button type="button" class="vp-salva">Stampa</button>
         <button type="button" class="vp-condividi">Condividi</button>
       </div>
-      <div class="vp-pagina">${fogli.map(f => `<div class="vp-foglio">
+      <div class="vp-pagina${fogli.length > 1 ? " vp-multi" : ""}">${fogli.map((f, i) => `<div class="vp-pg">${fogli.length > 1 ? `<div class="vp-num">Foglio ${i + 1} di ${fogli.length}</div>` : ""}<div class="vp-foglio">
         <img src="${f.immagine}" alt="Pagina del PDF di Putignano Utile">
         ${(f.zone || []).map(z => z.url
           ? `<a class="vp-zona" href="${z.url}" target="_blank" rel="noopener" title="Apri" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
           : `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
-      </div>`).join("")}<div class="vp-suggerimento">${fogli.length > 1 ? fogli.length + " fogli · " : ""}Tocca logo o QR per copiare l'indirizzo</div></div>`;
+      </div></div>`).join("")}<div class="vp-suggerimento">${fogli.length > 1 ? fogli.length + " fogli · " : ""}Tocca logo o QR per copiare l'indirizzo</div></div>`;
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
     const chiudi = () => {
