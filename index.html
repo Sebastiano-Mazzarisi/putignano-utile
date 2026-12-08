@@ -837,6 +837,9 @@
     #foto-grande img { width: min(88vw, 520px); height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; border: 3px solid #ffffff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); background: #ffffff; }
     #foto-grande div { color: #ffffff; font-size: 1.2rem; font-weight: 900; text-align: center; }
     #foto-grande.piena img { width: auto; max-width: 96vw; max-height: 86vh; }
+    #foto-grande .fg-freccia { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(254, 243, 199, 0.92); color: #1e3a8a; font-size: 2rem; font-weight: 900; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+    #foto-grande .fg-freccia.sx { left: 10px; }
+    #foto-grande .fg-freccia.dx { right: 10px; }
     #foto-grande small { display: block; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
     .dec-voce.recente { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -2179,6 +2182,10 @@
   // e senza accenti né spazi (es. "Checco" -> istruttori/checco.jpg, "Maria Rosa" -> istruttori/mariarosa.jpg).
   // Non serve nessun elenco: si prova la foto di OGNI istruttore e la miniatura compare solo se il file
   // esiste (altrimenti si toglie da sola). Per un nuovo istruttore basta mettere la foto nella cartella.
+  function fileFotoIstruttore(nome) {
+    const f = String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return f ? "istruttori/" + f + ".jpg" : "";
+  }
   function fotoIstruttore(nome) {
     const file = String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     if (!file) return "";
@@ -2189,6 +2196,8 @@
     const box = document.getElementById("joyfit-content");
     const jf = (datiGlobali && datiGlobali.joyfit) || { corsi: {} };
     const corsi = jf.corsi || {};
+    window.__jfIstruttori = Array.from(new Set(Object.values(corsi).flat().map(c => c && c.istruttore).filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" }));
     if (!Object.keys(corsi).length) {
       box.innerHTML = "<p class='note'>Orari non disponibili al momento.</p>";
       anteprima("joyfit", "Orari non disponibili");
@@ -2939,13 +2948,60 @@
     nota.textContent = "Tocca per chiudere";
     nome.appendChild(nota);
     ov.append(grande, nome);
-    if (img.classList.contains("jf-foto")) ov.classList.add("piena");   // istruttori: foto a tutta pagina
-    ov.addEventListener("click", chiudiFotoGrande);
+    if (img.classList.contains("jf-foto")) {
+      // istruttori: foto a tutta pagina; frecce (tastiera, pulsanti o scorrendo col dito) per il
+      // precedente / successivo in ordine alfabetico, solo fra gli istruttori che hanno la foto
+      ov.classList.add("piena");
+      nota.remove();   // nessuna istruzione: frecce e tocco si capiscono da soli
+      let attuale = img.dataset.nome || "";
+      const conFoto = new Map();   // nome -> true/false (foto presente o no), controllata una volta sola
+      const haFoto = (n) => conFoto.has(n) ? Promise.resolve(conFoto.get(n)) : new Promise(res => {
+        const t = new Image(); t.onload = () => { conFoto.set(n, true); res(true); }; t.onerror = () => { conFoto.set(n, false); res(false); };
+        t.src = fileFotoIstruttore(n);
+      });
+      const vai = async (passo) => {
+        const tutti = window.__jfIstruttori || [];
+        let i = tutti.findIndex(n => n.toLowerCase() === attuale.toLowerCase());
+        for (let k = 1; k <= tutti.length; k++) {
+          const n = tutti[(i + passo * k + tutti.length * k) % tutti.length];
+          if (n && n !== attuale && await haFoto(n)) {
+            if (!document.body.contains(ov)) return;
+            attuale = n;
+            grande.src = fileFotoIstruttore(n); grande.alt = "Foto di " + n;
+            nome.firstChild.textContent = n;
+            return;
+          }
+        }
+      };
+      const freccia = (testo, passo, lato) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "fg-freccia " + lato; b.textContent = testo;
+        b.setAttribute("aria-label", passo < 0 ? "Istruttore precedente" : "Istruttore successivo");
+        b.addEventListener("click", (e) => { e.stopPropagation(); vai(passo); });
+        return b;
+      };
+      ov.append(freccia("‹", -1, "sx"), freccia("›", 1, "dx"));
+      ov.__vai = vai;
+      let x0 = null;   // telefono: scorrere col dito a destra / sinistra
+      ov.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      ov.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) { ov.__scorso = true; vai(dx < 0 ? 1 : -1); }
+      });
+    }
+    // un tocco chiude (ma non dopo aver scorso col dito)
+    ov.addEventListener("click", () => { if (ov.__scorso) { ov.__scorso = false; return; } chiudiFotoGrande(); });
     document.body.appendChild(ov);
   });
   // Esc chiude solo la foto, senza uscire dal servizio
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && document.getElementById("foto-grande")) { ev.stopImmediatePropagation(); chiudiFotoGrande(); }
+    const fg = document.getElementById("foto-grande");
+    if (!fg) return;
+    if (ev.key === "Escape") { ev.stopImmediatePropagation(); chiudiFotoGrande(); }
+    else if (fg.__vai && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) {   // frecce: altro istruttore
+      ev.preventDefault(); ev.stopImmediatePropagation(); fg.__vai(ev.key === "ArrowRight" ? 1 : -1);
+    }
   }, true);
 
   // --- Schede in testa a una sezione (come i bottoni di Carburanti) ---
