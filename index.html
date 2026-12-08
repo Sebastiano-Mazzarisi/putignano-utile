@@ -2982,14 +2982,16 @@
         return b;
       };
       ov.append(freccia("‹", -1, "sx"), freccia("›", 1, "dx"));
-      // se non si fa niente per 5 secondi passa da sola alla foto successiva; ogni freccia riparte da 5 secondi
+      // avanzamento automatico: la prima foto resta 7 secondi, poi le successive cambiano ogni 2 secondi;
+      // una freccia (o lo scorrimento col dito) fa ripartire l'attesa di 7 secondi, un tocco sulla foto chiude
+      const PRIMA_ATTESA = 7000, CAMBIO = 2000;
       let timer = null;
-      const programma = () => {
+      const programma = (attesa = PRIMA_ATTESA) => {
         clearTimeout(timer);
-        timer = setTimeout(async () => { if (!document.body.contains(ov)) return; await vai(1); programma(); }, 5000);
+        timer = setTimeout(async () => { if (!document.body.contains(ov)) return; await vai(1); programma(CAMBIO); }, attesa);
       };
       const vaiManuale = (passo) => { programma(); return vai(passo); };
-      ov.querySelectorAll(".fg-freccia").forEach(b => b.addEventListener("click", programma));
+      ov.querySelectorAll(".fg-freccia").forEach(b => b.addEventListener("click", () => programma()));
       programma();
       ov.__vai = vaiManuale;
       let x0 = null;   // telefono: scorrere col dito a destra / sinistra
