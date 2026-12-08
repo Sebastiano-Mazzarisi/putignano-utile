@@ -1060,8 +1060,8 @@
     .vs-barra {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: center;   /* Home, frecce, titolo e PDF tutti insieme al centro */
+      gap: 10px;
       padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #ffffff;
@@ -1119,11 +1119,12 @@
     }
     .vs-nav { display: flex; align-items: center; gap: 6px; }
     /* frecce subito a sinistra e a destra del titolo, tutto centrato */
-    .vs-centro { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .vs-centro { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .vs-centro .vs-titolo { flex: 0 1 auto; }
     .vs-centro .vs-btn { flex: 0 0 auto; }
     /* frecce cerchiate accanto al titolo: sfondo giallo tenue */
-    #vs-prec, #vs-succ { background: #fef3c7; }
+    #vs-prec, #vs-succ { background: #fef3c7; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+    #vs-prec svg, #vs-succ svg { width: 22px; height: 22px; display: block; }
     .vs-corpo {
       flex: 1;
       overflow: auto;
@@ -1629,9 +1630,9 @@
       <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
     </div>
     <div class="vs-centro">
-      <button type="button" class="vs-btn" id="vs-prec" aria-label="Sezione precedente" title="Sezione precedente">‹</button>
+      <button type="button" class="vs-btn" id="vs-prec" aria-label="Sezione precedente" title="Sezione precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#1e3a8a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="vs-titolo" id="vs-titolo"></span>
-      <button type="button" class="vs-btn" id="vs-succ" aria-label="Sezione successiva" title="Sezione successiva">›</button>
+      <button type="button" class="vs-btn" id="vs-succ" aria-label="Sezione successiva" title="Sezione successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="#1e3a8a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="vs-nav">
       <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
@@ -3482,8 +3483,7 @@
       '<div class="p-titoli"><h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
       '<div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div></div>' +
       '<div class="p-griglia">' + schede + '</div>' +
-      '<div class="p-piede">by Mazzarisi</div>' +
-      '<div id="pdf-link" class="p-link">' + URL_BREVE.replace("https://", "") + '</div>';
+      '';   // niente piè di pagina
     document.body.appendChild(foglio);
     return foglio;
   }
@@ -3559,7 +3559,7 @@
       // Logo e QR code: nel file PDF diventano collegamenti all'app; nella visualizzazione copiano l'indirizzo
       const base = foglio.getBoundingClientRect(), mm = 210 / 794;
       const zone = [];
-      for (const id of ["pdf-logo", "pdf-qr", "pdf-link"]) {
+      for (const id of ["pdf-logo", "pdf-qr"]) {
         const r = cornice.doc.getElementById(id).getBoundingClientRect();
         doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
         zone.push({ x: (r.left - base.left) / 794, y: (r.top - base.top) / 1123, w: r.width / 794, h: r.height / 1123 });
@@ -4748,11 +4748,15 @@
         titoloEl.style.fontSize = "";
         const larghezza = () => { const r = document.createRange(); r.selectNodeContents(titoloEl); return r.getBoundingClientRect().width; };
         let px = parseFloat(getComputedStyle(titoloEl).fontSize) || 27;
-        // spazio disponibile: la riga centrale meno le frecce ai lati del titolo
+        // spazio disponibile: tutta la barra (Home, frecce e PDF stanno al centro insieme al titolo)
+        // meno i suoi margini, Home, PDF e le frecce ai lati del titolo
         const disponibile = () => {
-          const c = titoloEl.parentElement; const gap = parseFloat(getComputedStyle(c).columnGap) || 0;
-          let w = c.clientWidth;
-          for (const s of c.children) if (s !== titoloEl) w -= s.offsetWidth + gap;
+          const c = titoloEl.parentElement, barra = c.parentElement;
+          const sb = getComputedStyle(barra), sc = getComputedStyle(c);
+          const gb = parseFloat(sb.columnGap) || 0, gc = parseFloat(sc.columnGap) || 0;
+          let w = barra.clientWidth - (parseFloat(sb.paddingLeft) || 0) - (parseFloat(sb.paddingRight) || 0);
+          for (const s of barra.children) if (s !== c) w -= s.offsetWidth + gb;
+          for (const s of c.children) if (s !== titoloEl) w -= s.offsetWidth + gc;
           return w;
         };
         while (titoloEl.clientWidth && larghezza() > disponibile() - 2 && px > 15) { px -= 1; titoloEl.style.fontSize = px + "px"; }
@@ -4764,8 +4768,34 @@
     // Il contenuto della videata viene copiato su un foglio A4 (794x1123 px). Se non entra, il programma
     // prova a impaginarlo su una o due colonne e sceglie la soluzione con i caratteri più grandi.
     const SCALA_MEDICI_PEDIATRI = 1.22;   // ingrandimento comune ai PDF di Medici e Pediatri (i 16 medici entrano in un A4)
+    // Servizi con schede da stampare tutte, un foglio per scheda (Farmacie: Turno, Guardia, Elenco)
+    const PDF_TUTTE_LE_SCHEDE = ["sez-farmacia"];
     async function creaPdfSezione() {
       if (!sezAttiva) return;
+      const schede = PDF_TUTTE_LE_SCHEDE.includes(sezAttiva.id) ? Array.from(corpoEl.querySelectorAll(".filter-bar.schede .filter-btn[data-scheda]")) : [];
+      if (schede.length < 2) return creaPdfSezioneUna();
+      const attiva = schede.find(b => b.classList.contains("active")) || schede[0];
+      const esterna = window.__pdfRaccolta;   // dentro il PDF completo i fogli vanno nella sua raccolta
+      const r = esterna || (window.__pdfRaccolta = { pagine: [], errori: [], annullato: false });
+      try {
+        for (const b of schede) {
+          if (r.annullato) break;
+          b.click();
+          await new Promise(res => setTimeout(res, 350));
+          await creaPdfSezioneUna();
+        }
+      } finally {
+        attiva.click();
+        if (!esterna) window.__pdfRaccolta = null;
+      }
+      if (esterna) return;
+      if (r.doc && r.pagine.length && r.prima) {
+        const nome = r.pagine[0].nome;
+        r.doc.setProperties({ title: nome.replace(".pdf", "") });
+        mostraPDF(r.prima.immagine, r.doc, nome, r.prima.zone);
+      } else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova." + (r.errori.length ? "\n(" + r.errori[r.errori.length - 1] + ")" : ""));
+    }
+    async function creaPdfSezioneUna() {
       btnPdfSez.disabled = true; btnPdfSez.textContent = "…";
       let foglio = null, cornice = null;
       try {
@@ -4791,7 +4821,7 @@
         const quando = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
           ", ore " + ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 
-        const W = 794, H = 1123, MARG = 34, TESTA = 128, PIEDE = 30;
+        const W = 794, H = 1123, MARG = 34, TESTA = 128, PIEDE = 0;   // senza piè di pagina
         const AW = W - 2 * MARG, AH = H - TESTA - PIEDE - 18;
         foglio = document.createElement("div");
         foglio.id = "foglio-sez";
@@ -4945,8 +4975,7 @@
           '<div class="fs-sez"></div><div class="fs-quando"></div></div>' +
           '<div class="fs-qr"><img id="fs-qr" src="qr-sito.png" alt=""></div></div>' +
           '<div class="fs-area"><div class="fs-contenuto"></div></div>' +
-          '<div class="fs-piede">by Mazzarisi</div>' +
-          '<div id="fs-link" class="fs-link">' + URL_BREVE.replace("https://", "") + '</div>';
+          '';   // niente piè di pagina
         foglio.querySelector(".fs-sez").textContent = sottotitolo;
         foglio.querySelector(".fs-quando").textContent = "Situazione di " + quando;
         const cont = foglio.querySelector(".fs-contenuto");
@@ -5290,7 +5319,7 @@
             zone.push({ x: x / W, y: y / H, w: w / W, h: h / H, url: l.url });
           });
         }
-        for (const id of ["fs-logo", "fs-qr", "fs-link"]) {
+        for (const id of ["fs-logo", "fs-qr"]) {
           const r = cornice.doc.getElementById(id).getBoundingClientRect();
           doc.link((r.left - base.left) * mm, (r.top - base.top) * mm, r.width * mm, r.height * mm, { url: URL_APP + "?provenienza=PDF" });
           zone.push({ x: (r.left - base.left) / W, y: (r.top - base.top) / H, w: r.width / W, h: r.height / H });
