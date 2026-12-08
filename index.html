@@ -837,6 +837,7 @@
     #foto-grande img { width: min(88vw, 520px); height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; border: 3px solid #ffffff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); background: #ffffff; }
     #foto-grande div { color: #ffffff; font-size: 1.2rem; font-weight: 900; text-align: center; }
     #foto-grande.piena img { width: auto; max-width: 96vw; max-height: 86vh; }
+    #foto-grande.piena div { font-size: 2.4rem; }   /* nome dell'istruttore: grande il doppio */
     #foto-grande .fg-freccia { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(254, 243, 199, 0.92); color: #1e3a8a; font-size: 2rem; font-weight: 900; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
     #foto-grande .fg-freccia.sx { left: 10px; }
     #foto-grande .fg-freccia.dx { right: 10px; }
@@ -2981,13 +2982,22 @@
         return b;
       };
       ov.append(freccia("‹", -1, "sx"), freccia("›", 1, "dx"));
-      ov.__vai = vai;
+      // se non si fa niente per 5 secondi passa da sola alla foto successiva; ogni freccia riparte da 5 secondi
+      let timer = null;
+      const programma = () => {
+        clearTimeout(timer);
+        timer = setTimeout(async () => { if (!document.body.contains(ov)) return; await vai(1); programma(); }, 5000);
+      };
+      const vaiManuale = (passo) => { programma(); return vai(passo); };
+      ov.querySelectorAll(".fg-freccia").forEach(b => b.addEventListener("click", programma));
+      programma();
+      ov.__vai = vaiManuale;
       let x0 = null;   // telefono: scorrere col dito a destra / sinistra
       ov.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
       ov.addEventListener("touchend", (e) => {
         if (x0 === null) return;
         const dx = e.changedTouches[0].clientX - x0; x0 = null;
-        if (Math.abs(dx) > 50) { ov.__scorso = true; vai(dx < 0 ? 1 : -1); }
+        if (Math.abs(dx) > 50) { ov.__scorso = true; vaiManuale(dx < 0 ? 1 : -1); }
       });
     }
     // un tocco chiude (ma non dopo aver scorso col dito)
