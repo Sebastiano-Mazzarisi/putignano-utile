@@ -836,6 +836,7 @@
     #foto-grande { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); cursor: zoom-out; }
     #foto-grande img { width: min(88vw, 520px); height: auto; max-height: 78vh; object-fit: contain; border-radius: 14px; border: 3px solid #ffffff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); background: #ffffff; }
     #foto-grande div { color: #ffffff; font-size: 1.2rem; font-weight: 900; text-align: center; }
+    #foto-grande.piena img { width: auto; max-width: 96vw; max-height: 86vh; }
     #foto-grande small { display: block; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
     .dec-voce.recente { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -895,6 +896,9 @@
     .jf-corso.prossimo { border-color: #f59e0b; }
     .jf-badge { margin-left: auto; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #f59e0b; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
     .jf-corso.adesso .jf-badge { background: #16a34a; }
+    /* miniatura dell'istruttore, sulla destra del rigo: toccandola la foto si apre a tutta pagina */
+    .jf-foto { margin-left: auto; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #16a34a; cursor: zoom-in; background: #ffffff; }
+    .jf-badge + .jf-foto { margin-left: 0; }
     .jf-info { background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
     .jf-info b { font-weight: 900; }
     .jf-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -2171,6 +2175,20 @@
   const JF_DURATA = 60; // minuti indicativi di una lezione, per dire "in corso"
   let jfGiornoScelto = null;
 
+  // Foto degli istruttori (cartella "istruttori"): il nome dell'istruttore nel calendario deve contenere
+  // la chiave. Per aggiungerne uno basta una riga qui e la sua foto nella cartella.
+  // La miniatura compare solo se la foto c'è davvero (altrimenti si toglie da sola).
+  const JF_FOTO_ISTRUTTORI = {
+    "checco": "istruttori/checco.jpg",
+    "mimmo": "istruttori/mimmo.jpg",
+  };
+  function fotoIstruttore(nome) {
+    const n = String(nome || "").toLowerCase();
+    const chiave = Object.keys(JF_FOTO_ISTRUTTORI).find(k => n.includes(k));
+    if (!chiave) return "";
+    const e = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    return `<img class="jf-foto" src="${JF_FOTO_ISTRUTTORI[chiave]}" alt="Foto di ${e(nome)}" data-nome="${e(nome)}" title="Tocca per ingrandire" loading="lazy" onerror="this.remove()">`;
+  }
   function renderJoyFit() {
     const box = document.getElementById("joyfit-content");
     const jf = (datiGlobali && datiGlobali.joyfit) || { corsi: {} };
@@ -2215,6 +2233,7 @@
           <div class="jf-ora">${c.ora}</div>
           <div><div class="jf-att">${c.attivita}</div><div class="jf-det">${c.istruttore}${c.sala ? " · sala " + c.sala : ""}</div></div>
           ${badge ? `<span class="jf-badge">${badge}</span>` : ""}
+          ${fotoIstruttore(c.istruttore)}
         </div>`;
     }).join("") || `<p class="note">Nessun corso ${g === 0 ? "la domenica" : "in questo giorno"}.</p>`;
 
@@ -2908,7 +2927,7 @@
     if (ov) ov.remove();
   }
   document.addEventListener("click", (ev) => {
-    const img = ev.target.closest(".dec-foto");
+    const img = ev.target.closest(".dec-foto, .jf-foto");   // foto dei deceduti e degli istruttori della palestra
     if (!img) return;
     ev.preventDefault(); ev.stopPropagation();
     chiudiFotoGrande();
@@ -2924,6 +2943,7 @@
     nota.textContent = "Tocca per chiudere";
     nome.appendChild(nota);
     ov.append(grande, nome);
+    if (img.classList.contains("jf-foto")) ov.classList.add("piena");   // istruttori: foto a tutta pagina
     ov.addEventListener("click", chiudiFotoGrande);
     document.body.appendChild(ov);
   });

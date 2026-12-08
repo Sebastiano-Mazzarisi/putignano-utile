@@ -46,3 +46,6 @@ Facebook/
 _render*/
 build_*.py
 index - Copia.html
+
+# Foto degli istruttori: online servono solo le .jpg (leggere); gli originali .png restano sul PC
+istruttori/*.png
