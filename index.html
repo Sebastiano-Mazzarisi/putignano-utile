@@ -575,7 +575,7 @@
     .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { width: 100%; text-align: center; }
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
-    .vp-foglio { position: relative; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
+    .vp-foglio { position: relative; max-width: 800px; margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
     .vp-foglio img { display: block; width: 100%; height: auto; cursor: default; }
     .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
     .vp-zona { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; }
@@ -3883,10 +3883,13 @@
       r.doc.addImage(immagine, "JPEG", 0, 0, 210, 297, undefined, "FAST");
       (zone || []).forEach(z => r.doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: z.url || URL_APP + "?provenienza=PDF" }));
       if (!r.prima) r.prima = { immagine, zone };   // solo la prima pagina resta in memoria (anteprima su iPhone)
+      if (r.immagini) r.immagini.push({ immagine, zone });   // PDF di più fogli di un servizio: si vedono tutti
       r.pagine.push({ nome });
       return;
     }
     const blob = doc.output("blob");
+    // immagine: un foglio (testo) oppure l'elenco dei fogli [{ immagine, zone }] da mostrare uno sotto l'altro
+    const fogli = Array.isArray(immagine) ? immagine : [{ immagine, zone }];
     const ov = document.createElement("div");
     ov.id = "vista-pdf";
     ov.innerHTML = `
@@ -3896,12 +3899,12 @@
         <button type="button" class="vp-salva">Stampa</button>
         <button type="button" class="vp-condividi">Condividi</button>
       </div>
-      <div class="vp-pagina"><div class="vp-foglio">
-        <img src="${immagine}" alt="Riepilogo Putignano Utile in PDF">
-        ${zone.map(z => z.url
+      <div class="vp-pagina">${fogli.map(f => `<div class="vp-foglio">
+        <img src="${f.immagine}" alt="Pagina del PDF di Putignano Utile">
+        ${(f.zone || []).map(z => z.url
           ? `<a class="vp-zona" href="${z.url}" target="_blank" rel="noopener" title="Apri" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
           : `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
-      </div><div class="vp-suggerimento">Tocca logo o QR per copiare l'indirizzo</div></div>`;
+      </div>`).join("")}<div class="vp-suggerimento">${fogli.length > 1 ? fogli.length + " fogli · " : ""}Tocca logo o QR per copiare l'indirizzo</div></div>`;
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
     const chiudi = () => {
@@ -4776,7 +4779,7 @@
       if (schede.length < 2) return creaPdfSezioneUna();
       const attiva = schede.find(b => b.classList.contains("active")) || schede[0];
       const esterna = window.__pdfRaccolta;   // dentro il PDF completo i fogli vanno nella sua raccolta
-      const r = esterna || (window.__pdfRaccolta = { pagine: [], errori: [], annullato: false });
+      const r = esterna || (window.__pdfRaccolta = { pagine: [], errori: [], annullato: false, immagini: [] });
       try {
         for (const b of schede) {
           if (r.annullato) break;
@@ -4792,7 +4795,7 @@
       if (r.doc && r.pagine.length && r.prima) {
         const nome = r.pagine[0].nome;
         r.doc.setProperties({ title: nome.replace(".pdf", "") });
-        mostraPDF(r.prima.immagine, r.doc, nome, r.prima.zone);
+        mostraPDF(r.immagini.length ? r.immagini : r.prima.immagine, r.doc, nome, r.prima.zone);
       } else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova." + (r.errori.length ? "\n(" + r.errori[r.errori.length - 1] + ")" : ""));
     }
     async function creaPdfSezioneUna() {
