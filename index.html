@@ -576,15 +576,11 @@
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
     .vp-foglio { position: relative; max-width: 800px; margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
-    /* PDF di più fogli: affiancati sugli schermi larghi (PC), uno sotto l'altro sul telefono */
-    .vp-multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-content: start; }
-    .vp-multi .vp-num { color: #ffffff; font-weight: 900; text-align: center; margin: 2px 0 6px; }
-    .vp-multi .vp-foglio { max-width: none; width: 100%; margin-bottom: 0; }
-    .vp-multi .vp-suggerimento { grid-column: 1 / -1; }
-    @media (max-width: 899px) {
-      .vp-multi { display: block; }
-      .vp-multi .vp-num { margin-top: 6px; }
-    }
+    /* telefono, PDF di più fogli: uno sotto l'altro con "Foglio n di N" */
+    .vp-multi .vp-num { color: #ffffff; font-weight: 900; text-align: center; margin: 6px 0; }
+    /* PC: il PDF vero nel visore del browser */
+    .vp-pdfvero { padding: 0; overflow: hidden; display: flex; }
+    .vp-iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #525659; }
     .vp-foglio img { display: block; width: 100%; height: auto; cursor: default; }
     .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
     .vp-zona { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; }
@@ -3914,9 +3910,21 @@
           ? `<a class="vp-zona" href="${z.url}" target="_blank" rel="noopener" title="Apri" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
           : `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
       </div></div>`).join("")}<div class="vp-suggerimento">${fogli.length > 1 ? fogli.length + " fogli · " : ""}Tocca logo o QR per copiare l'indirizzo</div></div>`;
+    // PC: l'anteprima è il PDF vero (tutte le pagine, una dopo l'altra, nel visore PDF del browser).
+    // Telefono: i visori PDF integrati mostrano spesso solo la prima pagina, quindi restano le immagini dei fogli.
+    let urlPdf = null;
+    if (!PDF_MOBILE) {
+      try {
+        urlPdf = URL.createObjectURL(blob);
+        const pag = ov.querySelector(".vp-pagina");
+        pag.className = "vp-pagina vp-pdfvero";
+        pag.innerHTML = `<iframe class="vp-iframe" title="${nome}" src="${urlPdf}#view=FitH&pagemode=none"></iframe>`;
+      } catch (e) { urlPdf = null; }
+    }
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
     const chiudi = () => {
+      if (urlPdf) setTimeout(() => URL.revokeObjectURL(urlPdf), 1000);
       ov.remove(); document.body.style.overflow = "";
       document.removeEventListener("keydown", tasto); window.removeEventListener("popstate", indietro);
     };
