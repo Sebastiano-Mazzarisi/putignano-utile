@@ -571,8 +571,9 @@
     .vp-barra { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; background: var(--primary-dark); }
     .vp-barra button, .vp-barra a { appearance: none; border: none; border-radius: 999px; font-weight: 900; font-size: 0.9rem; padding: 10px 14px; cursor: pointer; background: #ffffff; color: var(--primary-dark); white-space: nowrap; }
     .vp-barra .vp-esci { background: #facc15; color: #0f172a; }
-    .vp-barra.vp-azioni { display: grid; grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; gap: clamp(8px, 3vw, 22px); }
-    .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { width: 100%; text-align: center; }
+    .vp-barra.vp-azioni { display: grid; grid-template-columns: repeat(4, 64px); justify-content: center; gap: clamp(10px, 4vw, 26px); }
+    /* pulsanti a emoji: ❌ Esci, 💾 Salva, 🖨️ Stampa, 📤 Condividi */
+    .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { width: 64px; height: 48px; padding: 0 !important; text-align: center; font-size: 1.6rem !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
     .vp-foglio { position: relative; max-width: 800px; margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
@@ -1172,8 +1173,7 @@
     }
 
     @media (max-width: 430px) {
-      .vp-barra.vp-azioni { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-      .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { font-size: 0.82rem; padding: 10px 6px; }
+      .vp-barra.vp-azioni { grid-template-columns: repeat(4, 64px); gap: 12px; }
     }
 
 
@@ -3588,10 +3588,10 @@
     ov.id = "vista-pdf";
     ov.innerHTML = `
       <div class="vp-barra vp-azioni">
-        <button type="button" class="vp-esci">Esci</button>
-        <button type="button" class="vp-file">Salva</button>
-        <button type="button" class="vp-salva">Stampa</button>
-        <button type="button" class="vp-condividi">Condividi</button>
+        <button type="button" class="vp-esci" title="Esci" aria-label="Esci">❌</button>
+        <button type="button" class="vp-file" title="Salva" aria-label="Salva">💾</button>
+        <button type="button" class="vp-salva" title="Stampa" aria-label="Stampa">🖨️</button>
+        <button type="button" class="vp-condividi" title="Condividi" aria-label="Condividi">📤</button>
       </div>
       <div class="vp-pagina"><div class="vp-foglio">
         <img src="${VOLANTINO_IMG}" alt="Volantino di Putignano Utile">
@@ -3913,10 +3913,10 @@
     ov.id = "vista-pdf";
     ov.innerHTML = `
       <div class="vp-barra vp-azioni">
-        <button type="button" class="vp-esci">Esci</button>
-        <button type="button" class="vp-file">Salva</button>
-        <button type="button" class="vp-salva">Stampa</button>
-        <button type="button" class="vp-condividi">Condividi</button>
+        <button type="button" class="vp-esci" title="Esci" aria-label="Esci">❌</button>
+        <button type="button" class="vp-file" title="Salva" aria-label="Salva">💾</button>
+        <button type="button" class="vp-salva" title="Stampa" aria-label="Stampa">🖨️</button>
+        <button type="button" class="vp-condividi" title="Condividi" aria-label="Condividi">📤</button>
       </div>
       <div class="vp-pagina${fogli.length > 1 ? " vp-multi" : ""}">${fogli.map((f, i) => `<div class="vp-pg">${fogli.length > 1 ? `<div class="vp-num">Foglio ${i + 1} di ${fogli.length}</div>` : ""}<div class="vp-foglio">
         <img src="${f.immagine}" alt="Pagina del PDF di Putignano Utile">
