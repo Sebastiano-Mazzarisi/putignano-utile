@@ -2930,6 +2930,7 @@
   // --- Foto dei deceduti: toccandola si ingrandisce, toccando di nuovo si torna al servizio ---
   function chiudiFotoGrande() {
     const ov = document.getElementById("foto-grande");
+    if (ov && ov.__ferma) ov.__ferma();   // istruttori: si fermano giro automatico e musica
     if (ov) ov.remove();
   }
   document.addEventListener("click", (ev) => {
@@ -2985,11 +2986,25 @@
       // avanzamento automatico: la prima foto resta 7 secondi, poi le successive cambiano ogni 2 secondi;
       // una freccia (o lo scorrimento col dito) fa ripartire l'attesa di 7 secondi, un tocco sulla foto chiude
       const PRIMA_ATTESA = 7000, CAMBIO = 2000;
-      let timer = null;
+      // colonna sonora (istruttori/colonna-sonora.mp3, versione compressa di Istruttori.mp3): suona solo mentre le foto scorrono da sole;
+      // si ferma appena si tocca qualcosa (frecce, dito, chiusura) e riparte dall'inizio con il giro successivo
+      const musica = new Audio("istruttori/colonna-sonora.mp3");
+      musica.loop = true; musica.preload = "auto";
+      // iPhone: l'audio si "sblocca" solo dentro un tocco, quindi si avvia e si ferma subito, in silenzio
+      musica.muted = true;
+      musica.play().then(() => { musica.pause(); musica.currentTime = 0; musica.muted = false; }).catch(() => { musica.muted = false; });
+      let timer = null, inGiro = false;
+      const fermaMusica = () => { if (inGiro) { try { musica.pause(); } catch (e) {} } inGiro = false; };   // non interrompe lo "sblocco" iniziale
       const programma = (attesa = PRIMA_ATTESA) => {
         clearTimeout(timer);
-        timer = setTimeout(async () => { if (!document.body.contains(ov)) return; await vai(1); programma(CAMBIO); }, attesa);
+        if (attesa === PRIMA_ATTESA) fermaMusica();   // qualcosa è successo: musica ferma, si riparte da 7 secondi
+        timer = setTimeout(async () => {
+          if (!document.body.contains(ov)) return;
+          if (!inGiro) { inGiro = true; try { musica.currentTime = 0; musica.muted = false; await musica.play(); } catch (e) {} }
+          await vai(1); programma(CAMBIO);
+        }, attesa);
       };
+      ov.__ferma = () => { clearTimeout(timer); try { musica.pause(); } catch (e) {} inGiro = false; musica.removeAttribute("src"); };
       const vaiManuale = (passo) => { programma(); return vai(passo); };
       ov.querySelectorAll(".fg-freccia").forEach(b => b.addEventListener("click", () => programma()));
       programma();

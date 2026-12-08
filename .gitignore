@@ -49,3 +49,5 @@ index - Copia.html
 
 # Foto degli istruttori: online servono solo le .jpg (leggere); gli originali .png restano sul PC
 istruttori/*.png
+# Colonna sonora originale (pesante): online va solo la versione compressa colonna-sonora.mp3
+istruttori/Istruttori.mp3
