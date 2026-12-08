@@ -3618,11 +3618,7 @@
     const conVolantino = (fai) => blobVol ? fai(blobVol, NOME_VOL) : volPronto.then(b => b ? fai(b, NOME_VOL) : window.open(VOLANTINO_PDF, "_blank"));
     ov.querySelector(".vp-salva").addEventListener("click", () => conVolantino(stampaPdf));
     ov.querySelector(".vp-file").addEventListener("click", () => conVolantino(salvaPdf));
-    ov.querySelector(".vp-condividi").addEventListener("click", () => {
-      // si condivide il collegamento all'app (WhatsApp mostra logo e anteprima), non il PDF
-      if (navigator.share) condividiLink();
-      else copiaIndirizzo();
-    });
+    ov.querySelector(".vp-condividi").addEventListener("click", () => conVolantino(condividiPdf));   // si invia il file PDF
     ov.querySelectorAll("button.vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
   document.getElementById("btn-pdf").addEventListener("click", creaPDF);
@@ -3859,6 +3855,24 @@
     document.body.appendChild(a); a.click();
     setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
   }
+  // Condividi: si invia il FILE PDF (WhatsApp, email, Telegram...) con il pannello Condividi del sistema
+  // (iPhone, Android e Windows). Se il dispositivo non sa condividere file, il PDF viene scaricato
+  // e un avviso dice di allegarlo al messaggio.
+  async function condividiPdf(blob, nome) {
+    const n = nomePdf(nome);
+    const file = new File([blob], n, { type: "application/pdf" });
+    if (navigator.canShare && navigator.share) {
+      try {
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: n.replace(/\.pdf$/i, "") }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    await salvaPdf(blob, nome);
+    const av = document.createElement("div");   // avviso breve sopra l'anteprima
+    av.textContent = "PDF scaricato: allegalo al messaggio";
+    av.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;background:#0f172a;color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.35)";
+    document.body.appendChild(av);
+    setTimeout(() => av.remove(), 4000);
+  }
   // Stampa: sul computer compare subito la finestra di stampa; su telefoni e tablet si apre il pannello
   // Condividi con il file (da lì "Stampa"), così anche il salvataggio da quel pannello ha il nome giusto.
   function stampaPdf(blob, nome) {
@@ -3937,11 +3951,7 @@
     ov.querySelector(".vp-esci").addEventListener("click", () => history.state && history.state.vistaPdf ? history.back() : chiudi());
     ov.querySelector(".vp-salva").addEventListener("click", () => stampaPdf(blob, nome));
     ov.querySelector(".vp-file").addEventListener("click", () => salvaPdf(blob, nome));
-    ov.querySelector(".vp-condividi").addEventListener("click", () => {
-      // si condivide il collegamento all'app (WhatsApp mostra logo e anteprima), non il PDF
-      if (navigator.share) condividiLink();
-      else copiaIndirizzo();
-    });
+    ov.querySelector(".vp-condividi").addEventListener("click", () => condividiPdf(blob, nome));   // si invia il file PDF
     ov.querySelectorAll("button.vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
   }
 
