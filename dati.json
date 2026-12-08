@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "08/12/2026 05:37",
-  "carburanti_aggiornati": "08/12/2026 05:37",
-  "notizie_aggiornate": "08/12/2026 05:37",
+  "ultimo_aggiornamento": "08/12/2026 08:20",
+  "carburanti_aggiornati": "08/12/2026 08:20",
+  "notizie_aggiornate": "08/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "08/12/2026 05:37",
+  "farmacie_aggiornate": "08/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-08": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "08/12/2026 05:37",
+  "joyfit_aggiornata": "08/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1460,8 +1460,9 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
+    "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
+    "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
+    "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
   ],
   "allerta": {
     "bollettino": "20261207_1402",
@@ -1489,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "08/12/2026 05:37",
+    "ultimo_controllo": "08/12/2026 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
@@ -1508,28 +1509,28 @@
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "08/12/2026",
+        "fonte_verificata": "",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "08/12/2026",
+        "fonte_verificata": "",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "agherbino": {
-        "fonte_verificata": "08/12/2026",
+        "fonte_verificata": "",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "08/12/2026",
+        "fonte_verificata": "",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
@@ -1546,7 +1547,9 @@
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
     "errori_controllo": [
-      "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
+      "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
+      "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
+      "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
     ]
   }
 }

@@ -1,16 +1,11 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "07/12/2026 21:10",
-  "dal_data_it": "08/11/2026",
-  "dal_data_iso": "2026-11-08",
-  "al_data_it": "07/12/2026",
+  "aggiornato_alle": "08/12/2026 07:11",
+  "dal_data_it": "09/11/2026",
+  "dal_data_iso": "2026-11-09",
+  "al_data_it": "08/12/2026",
   "giorni": 30,
-  "totale": 11,
-  "errori_fonti": [
-    {
-      "fonte": "Giornali",
-      "messaggio": "Expecting value: line 1 column 1 (char 0)"
-    }
-  ],
+  "totale": 9,
+  "errori_fonti": [],
   "decessi": [
     {
       "nome": "Domenico Romanazzi",
@@ -36,7 +31,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0zjB3CMca3ybEASfqtEVq61zQfZvC9qqKaZ7PvnUc8vWE4vZFjSBewtMdS9qu36gul&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=zmaLUv24B2V_Y75HYrPp9Q&_nc_ss=7f389&oh=00_AQXeEp1xnb1VDBKCYviP9UQxNrbU-p09GLBKrPA10AyRrg&oe=6B1CF6AB",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=xJ7kX_eT2IAQ7kNvwEu3fel&_nc_oc=Adp-A3rPMUP3mu51OUnJl4nIBdNXlD7CxF8ST6pgkPUR3Q-NTj5o2jWZRvdt5i6Iudw&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=Vw9lGMZeSEn0Wz2wwqOHDQ&_nc_ss=7f389&oh=00_AQUyIbixufx_a23JMhzAqpNaV0K0ZGAZqC-AKSJJy-6iPw&oe=6B1D672B",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
       "altre_fonti": []
     },
@@ -64,11 +59,9 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid09BrbcAY8efTqPB24GN1VJM2toKgbKJWuykpmXL6K7wBda6rwJRWkdbv4aCjLLoKHl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=h8clNP55POkQ7kNvwGPg73c&_nc_oc=AdrEdj_8RhlSTIsX2qnNlLPZVkuHEStwdShiyBOS38ligT_TsZI4hRrrs5Vo_sq1HJo&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=mDi6P8_u3S7cFd-9Yvx2SQ&_nc_ss=7f389&oh=00_AQU1DCNn-rGPmhbjGhMyqBvsDvzy30NnW-GBj499FupnVA&oe=6B1CF0EA",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=h8clNP55POkQ7kNvwGPg73c&_nc_oc=AdrEdj_8RhlSTIsX2qnNlLPZVkuHEStwdShiyBOS38ligT_TsZI4hRrrs5Vo_sq1HJo&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=fIWoK-X5QCiG5B4iPUE09Q&_nc_ss=7f389&oh=00_AQWjwzsUs79_ppEcOGRWb9LBsgP7yYh6rbBgQqsR4Sua7w&oe=6B1D616A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid02CjVnXLAVVtFjS5Ng6nFhHGGXxzGUYaFieRbGhq4h4DCMrrMe3QNy3wUanojLSU5Ql&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Anna Bianco",
@@ -137,38 +130,12 @@ window.DATI_DECESSI = {
       "agenzia": "La Flora di Fanigliuolo",
       "data_iso": "2026-11-10",
       "data_it": "10/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0qFQkA8H6e6JLz87bevMX8DsXx6Ri23zPDwtKA3pLTwXxFpRDJAJrPKQyEtFBxBibl&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=FcqU9CfpG981OYS4crbYDg&_nc_ss=7f389&oh=00_AQUyYo-o_x36-E8V0HDbAA7a3T2wWnptYDpKSbhr2-LdTA&oe=6B1CDFE1",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02u6rTLoCvVaBdZTycuLfq1ou46N2Yqk8YsXPunUuDorYfx9xkPqZxdMBY4eddZ2cKl&id=61553841729881",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/904033191_122259058910128057_2303202891055470970_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=HEJKb1E-lDgQ7kNvwFeTOZi&_nc_oc=AdpEhpO69D9k1aDyrlpNDeqSWFm2oDKqgeJv9YZ7XWhnnbpDsbmbKbB5LBPDAfbrU44&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=8XVYOBvuYK_2LYjiaKwXZA&_nc_ss=7f389&oh=00_AQVcON8iebvjNMGv-gWR0Yp85omexM8edYtSOV8vsBAS9A&oe=6B1D88A1",
       "foto": "foto-decessi/9895908886eacc37.jpg",
-      "altre_fonti": []
-    },
-    {
-      "nome": "Lucia Sportelli",
-      "titolo": "Lucia Sportelli",
-      "eta": 83,
-      "familiari": "i figli Vito con Dora, Franco con Rosanna e Anna Maria con Pasquale, i diletti nipoti Vanni, Lucia, Angela con Francesco, Giovanni con Stefania, Simone e Giuseppe, il fratello, la sorella, il cognato, la cognata, i nipoti e i parenti tutti",
-      "dettaglio": "Età: 83 anni. Familiari: i figli Vito con Dora, Franco con Rosanna e Anna Maria con Pasquale, i diletti nipoti Vanni, Lucia, Angela con Francesco, Giovanni con Stefania, Simone e Giuseppe, il fratello, la sorella, il cognato, la cognata, i nipoti e i parenti tutti",
-      "agenzia": "Servizi Funebri Denovellis",
-      "data_iso": "2026-11-08",
-      "data_it": "08/11/2026",
-      "link": "https://app.funer24.com/necrologi/pagina-necrologio/lucia-sportelli-putignano-08-11-2026-111642",
-      "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1ba9c-3f06-7565-bd09-36d54744610a-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/e68b948ef1aa9774.jpg",
-      "altre_fonti": []
-    },
-    {
-      "nome": "Crescenza Vita Maria Spinelli",
-      "titolo": "Crescenza Vita Maria Spinelli",
-      "eta": 99,
-      "familiari": "i figli Marilena con Donato e Giovanni con Cristina, i nipoti Enza, Stefania, Stefano, Imma, Laura e Aurora, l'A.D.S. Adriana e parenti tutti",
-      "dettaglio": "Età: 99 anni. Familiari: i figli Marilena con Donato e Giovanni con Cristina, i nipoti Enza, Stefania, Stefano, Imma, Laura e Aurora, l'A.D.S. Adriana e parenti tutti",
-      "agenzia": "La Flora di Fanigliuolo",
-      "data_iso": "2026-11-08",
-      "data_it": "08/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02MPyQF3LemR3Fg7d28B91x1H63yT6bNbdsmSpgjhXCqh2Uca4SMQjGRg7YiRMuj8rl&id=61553841729881",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.30808-6/890206042_122258715998128057_297149009807416536_n.jpg?stp=dst-jpg_tt6&cstp=mx1079x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zvaVJTCnxSkQ7kNvwGTbhEA&_nc_oc=AdpDzLOIhfM-wTw8JoiuZ0y82rLW3dOUjM3iLy9aM91MmWGbrUfcqqeU26KFfXSg1XU&_nc_zt=23&_nc_ht=scontent-mxp1-1.xx&_nc_gid=FcqU9CfpG981OYS4crbYDg&_nc_ss=7f389&oh=00_AQWqM_6zGyT9xNNshPfhTJykILEYoOawgjA1Hebsd5p-QA&oe=6B1CD847",
-      "foto": "foto-decessi/3d3c46a921c137c3.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid0qFQkA8H6e6JLz87bevMX8DsXx6Ri23zPDwtKA3pLTwXxFpRDJAJrPKQyEtFBxBibl&id=61553841729881"
+      ]
     }
   ]
 };
