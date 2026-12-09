@@ -1,7 +1,7 @@
 """Tempi.py - Putignano Utile
 Scarica dal database (Firebase) i tempi di permanenza registrati dal sito
 e li scrive in Tempi.csv, una riga per ogni sessione di un dispositivo.
-Poi crea Tempi.html: tre tabelle (videate, tipi di dispositivo, provenienze) con Tempi e Sessioni,
+Poi crea Tempi.html: tre tabelle (videate, tipi di dispositivo, provenienze) con Tempi, Sessioni e Media,
 ordinabili cliccando sulle intestazioni. Tempi.html legge i dati dal vivo dal database ogni volta
 che si apre e ogni minuto: basta crearla una volta e riaprirla quando serve.
 
@@ -141,6 +141,7 @@ MODELLO_HTML = r"""<!DOCTYPE html>
 <div id="tabelle"></div>
 <div class="nota">Tempi: tempo totale, in minuti:secondi (ore:minuti:secondi oltre l'ora).
 Sessioni: quante sessioni (un utente che entra ed esce) hanno toccato quella videata; nelle tabelle per dispositivo e provenienza, quante sessioni di quel tipo.
+Media: tempo medio di permanenza per sessione (Tempo diviso Sessioni).
 I dati si leggono dal vivo dal database all'apertura e ogni minuto. Clic su un'intestazione per ordinare, di nuovo per invertire; clic sulla prima colonna per tornare all'ordine iniziale.</div>
 <script>
 const CFG = __CONFIG__;
@@ -150,25 +151,27 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const ordineSalvato = { mipiace: { col: 1, su: false } };   // Mi piace: all'apertura dal più amato
 const MOSTRA_MI_PIACE = false;   // "Mi piace" nascosti per ora (anche nel sito): true per rimostrare la tabella
 
-// Prima tabella: Dispositivi diversi, Sessioni e Tempo totale per Oggi, Da inizio mese, Da sempre (ora italiana)
+// Prima tabella: Dispositivi diversi, Sessioni, Tempo totale e Media per Oggi, Da inizio mese, Da sempre (ora italiana)
 function tabellaPeriodi(validi, totale) {
   const giorno = t => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(t));   // AAAA-MM-GG
   const giornoSess = s => s.t ? giorno(s.t) : String(s.data || "").split("/").reverse().join("-");
   const oggi = giorno(Date.now()), mese = oggi.slice(0, 7);
   const righe = [["Oggi", s => giornoSess(s) === oggi], ["Da inizio mese", s => giornoSess(s).startsWith(mese)], ["Da sempre", () => true]]
     .map(([nome, filtro]) => { const g = validi.filter(filtro);
+      const tempo = g.reduce((a, s) => a + totale(s), 0);
       return `<tr><td>${nome}</td><td class="n">${new Set(g.map(s => s.codice)).size}</td><td class="n">${g.length}</td>` +
-        `<td class="n">${mmss(g.reduce((a, s) => a + totale(s), 0))}</td></tr>`; }).join("");
-  return `<table><thead><tr><th></th><th class="n">Dispositivi</th><th class="n">Sessioni</th><th class="n">Tempo</th></tr></thead><tbody>${righe}</tbody></table>`;
+        `<td class="n">${mmss(tempo)}</td><td class="n">${mmss(g.length ? tempo / g.length : 0)}</td></tr>`; }).join("");
+  return `<table><thead><tr><th></th><th class="n">Dispositivi</th><th class="n">Sessioni</th><th class="n">Tempo</th><th class="n">Media</th></tr></thead><tbody>${righe}</tbody></table>`;
 }
 
 function tabella(id, titolo, prima, righe, totTempo, totSess) {
   const corpo = righe.map((r, k) => `<tr><td data-v="${String(k).padStart(3, "0")}">${esc(r.nome)}</td>` +
-    `<td class="n" data-v="${r.tempo}">${mmss(r.tempo)}</td><td class="n" data-v="${r.sess}">${r.sess}</td></tr>`).join("");
+    `<td class="n" data-v="${r.tempo}">${mmss(r.tempo)}</td><td class="n" data-v="${r.sess}">${r.sess}</td>` +
+    `<td class="n" data-v="${r.sess ? r.tempo / r.sess : 0}">${mmss(r.sess ? r.tempo / r.sess : 0)}</td></tr>`).join("");
   return `<div class="blocco"><h2>${titolo}</h2><table data-id="${id}"><thead><tr>` +
     `<th data-tipo="t">${prima}<span class="freccia"></span></th><th class="n" data-tipo="n">Tempi<span class="freccia"></span></th>` +
-    `<th class="n" data-tipo="n">Sessioni<span class="freccia"></span></th></tr></thead><tbody>${corpo}</tbody>` +
-    `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td></tr></tfoot></table></div>`;
+    `<th class="n" data-tipo="n">Sessioni<span class="freccia"></span></th><th class="n" data-tipo="n">Media<span class="freccia"></span></th></tr></thead><tbody>${corpo}</tbody>` +
+    `<tfoot><tr><td>Totale</td><td class="n">${mmss(totTempo)}</td><td class="n">${totSess}</td><td class="n">${mmss(totSess ? totTempo / totSess : 0)}</td></tr></tfoot></table></div>`;
 }
 
 // Mi piace: un rigo per servizio, una colonna con il numero di cuori attivi (dispositivi che hanno cliccato il cuore)
