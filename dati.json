@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "09/12/2026 09:58",
-  "carburanti_aggiornati": "09/12/2026 09:58",
-  "notizie_aggiornate": "09/12/2026 09:58",
+  "ultimo_aggiornamento": "09/12/2026 13:44",
+  "carburanti_aggiornati": "09/12/2026 13:44",
+  "notizie_aggiornate": "09/12/2026 13:44",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "09/12/2026 09:58",
+  "farmacie_aggiornate": "09/12/2026 13:44",
   "farmacie": {
     "turni": {
       "2026-12-09": [
@@ -406,15 +406,15 @@
     },
     "elenco": [
       {
-        "nome": "Laera",
-        "indirizzo": "Via Carlo Rosselli, 2",
-        "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "09/12/2026 09:58",
+  "joyfit_aggiornata": "09/12/2026 13:44",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "09/12/2026 09:58",
+    "ultimo_controllo": "09/12/2026 13:45",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {

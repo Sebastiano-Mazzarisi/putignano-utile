@@ -822,6 +822,8 @@
     .tv-vuoto { text-align: center; color: #64748b; padding: 16px 6px; font-size: 0.85rem; }
     .tv-piede { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
     .tv-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 0 2px 2px; }
+    #vs-corpo .tv-nav { position: fixed; left: 18px; right: 18px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 820; margin: 0; padding: 0; pointer-events: none; }
+    #vs-corpo .tv-nav button { pointer-events: auto; }
     .tv-nav button { appearance: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #86c99b; background: #dff5e5; color: #14532d; font-size: 25px; font-weight: 900; line-height: 1; cursor: pointer; }
     .tv-nav button:active { background: #bde8c9; transform: scale(0.96); }
     /* PDF della guida TV: quattro pagine, una per fascia, con tre colonne di canali */
@@ -2968,11 +2970,18 @@
     if (!box || !box.contains(ev.target)) return;
     const nav = ev.target.closest(".tv-nav button");
     if (nav) {
-      const griglia = box.querySelector(".tv-griglia"), prima = box.querySelector(".tv-col");
-      if (griglia && prima) {
-        const gap = parseFloat(getComputedStyle(griglia).columnGap || getComputedStyle(griglia).gap) || 0;
-        const passo = (prima.getBoundingClientRect().width + gap) * 2;
-        griglia.scrollBy({ left: (nav.dataset.tvNav === "prec" ? -1 : 1) * passo, behavior: "smooth" });
+      const griglia = box.querySelector(".tv-griglia"), barra = box.querySelector(".tv-canali");
+      const colonne = Array.from(box.querySelectorAll(".tv-col"));
+      if (griglia && barra && colonne.length) {
+        const stile = getComputedStyle(griglia), gap = parseFloat(stile.gap) || 0;
+        const passo = colonne[0].offsetWidth + gap;
+        const corrente = Math.round(griglia.scrollLeft / passo);
+        const visibili = Math.max(1, Math.floor((griglia.clientWidth + gap) / passo));
+        const massimo = Math.max(0, colonne.length - visibili);
+        const destinazione = Math.max(0, Math.min(massimo, corrente + (nav.dataset.tvNav === "prec" ? -2 : 2)));
+        const sinistra = colonne[destinazione].offsetLeft - griglia.offsetLeft;
+        griglia.scrollLeft = sinistra;
+        barra.scrollLeft = sinistra;
       }
       return;
     }
