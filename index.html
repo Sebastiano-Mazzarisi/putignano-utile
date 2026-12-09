@@ -816,12 +816,15 @@
     .tv-prog.in-onda { background: #fef9c3; border-color: #eab308; border-left: 5px solid #ca8a04; box-shadow: 0 2px 5px rgba(202,138,4,.25); }
     .tv-prog.passato { opacity: 0.55; }
     .tv-ora { font-size: 0.8rem; font-weight: 800; color: #1e293b; }
-    .tv-tit { font-size: 0.92rem; font-weight: 700; color: #000000; margin-top: 1px; overflow-wrap: anywhere; }
+    .tv-tit { font-size: 0.92rem; font-weight: 400; color: #000000; margin-top: 1px; overflow-wrap: anywhere; }
     .tv-desc { display: none; font-size: 0.8rem; color: #1f2937; margin-top: 5px; padding-top: 5px; border-top: 1px dashed #cbd5e1; }
     .tv-prog.aperta .tv-desc { display: block; }
     .tv-vuoto { text-align: center; color: #64748b; padding: 16px 6px; font-size: 0.85rem; }
     .tv-piede { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
-    /* PDF della guida TV: tre colonne di canali con i programmi della fascia scelta */
+    .tv-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 0 2px 2px; }
+    .tv-nav button { appearance: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #86c99b; background: #dff5e5; color: #14532d; font-size: 25px; font-weight: 900; line-height: 1; cursor: pointer; }
+    .tv-nav button:active { background: #bde8c9; transform: scale(0.96); }
+    /* PDF della guida TV: quattro pagine, una per fascia, con tre colonne di canali */
     #foglio-sez .fs-tv { columns: 3; column-gap: 12px; }
     #foglio-sez .fs-tv-fascia { column-span: all; font-weight: 900; color: #1e3a8a; font-size: 22px; margin-bottom: 10px; }
     #foglio-sez .fs-tv-can { break-inside: avoid; border: 1.5px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #fff; }
@@ -2896,8 +2899,8 @@
 
   // --- GUIDA TV ---
   // Dati: tv.json (oggi e domani, 9 canali). Si legge quando si apre il servizio; il programma in onda
-  // si aggiorna ogni minuto finché il servizio è aperto. Fasce: Adesso, Mattina 06:00, Pomeriggio 13:00, Sera 20:30.
-  const TV_FASCE = [["adesso", "Adesso", null], ["mattina", "Mattina", 360], ["pomeriggio", "Pomeriggio", 780], ["sera", "Sera", 1230]];
+  // si aggiorna ogni minuto finché il servizio è aperto. Fasce: Adesso, Matt. 06:00, Pom. 13:00, Sera 20:30.
+  const TV_FASCE = [["adesso", "Adesso", null], ["mattina", "Matt.", 360], ["pomeriggio", "Pom.", 780], ["sera", "Sera", 1230]];
   let datiTv = null, tvFascia = "adesso", tvTimer = null;
   const tvMinutiOra = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
   const tvOggiIso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -2928,7 +2931,8 @@
     }).join("");
     box.innerHTML = `<div class="tv-giorno">📅 ${e(titoloGiorno.charAt(0).toUpperCase() + titoloGiorno.slice(1))}</div>` + fasce + pills +
       (conProg ? `<div class="tv-griglia">${colonne}</div>` : `<p class="note">La guida di oggi non è ancora arrivata: riprova tra poco.</p>`) +
-      `<div class="tv-piede">Tocca un programma per leggere la trama · aggiornata ${e(datiTv.aggiornato || "")}</div>`;
+      `<div class="tv-piede">Tocca un programma per leggere la trama · aggiornata ${e(datiTv.aggiornato || "")}</div>` +
+      `<div class="tv-nav" aria-label="Navigazione tra i servizi"><button type="button" data-tv-nav="prec" aria-label="Servizio precedente">&lt;</button><button type="button" data-tv-nav="succ" aria-label="Servizio successivo">&gt;</button></div>`;
     const griglia = box.querySelector(".tv-griglia"), barra = box.querySelector(".tv-canali");
     if (griglia && barra) {   // nomi dei canali e colonne scorrono insieme
       let sinc = false;
@@ -2962,6 +2966,8 @@
   document.addEventListener("click", (ev) => {
     const box = document.getElementById("tv-content");
     if (!box || !box.contains(ev.target)) return;
+    const nav = ev.target.closest(".tv-nav button");
+    if (nav) { const b = document.getElementById(nav.dataset.tvNav === "prec" ? "vs-prec" : "vs-succ"); if (b) b.click(); return; }
     const f = ev.target.closest(".tv-fasce button");
     if (f) { tvFascia = f.dataset.fascia; box.querySelectorAll(".tv-fasce button").forEach(b => b.classList.toggle("attivo", b === f)); tvEvidenzia(true); return; }
     const p = ev.target.closest(".tv-pill");
@@ -5050,6 +5056,32 @@
     const PDF_TUTTE_LE_SCHEDE = ["sez-farmacia"];
     async function creaPdfSezione() {
       if (!sezAttiva) return;
+      // Guida TV: un solo PDF con quattro fogli, nell'ordine Adesso, Matt., Pom., Sera.
+      if (sezAttiva.id === "sez-tv") {
+        const fasciaAttiva = tvFascia;
+        const esterna = window.__pdfRaccolta;   // nel PDF completo si aggiungono gli stessi quattro fogli
+        const r = esterna || (window.__pdfRaccolta = { pagine: [], errori: [], annullato: false, immagini: [] });
+        try {
+          for (const [fascia] of TV_FASCE) {
+            if (r.annullato) break;
+            tvFascia = fascia;
+            renderGuidaTv();
+            await new Promise(res => setTimeout(res, 120));
+            await creaPdfSezioneUna();
+          }
+        } finally {
+          tvFascia = fasciaAttiva;
+          renderGuidaTv();
+          if (!esterna) window.__pdfRaccolta = null;
+        }
+        if (esterna) return;
+        if (r.doc && r.pagine.length === 4 && r.prima) {
+          const nome = r.pagine[0].nome;
+          r.doc.setProperties({ title: nome.replace(".pdf", "") });
+          mostraPDF(r.immagini.length ? r.immagini : r.prima.immagine, r.doc, nome, r.prima.zone);
+        } else alert("Non è stato possibile creare le quattro pagine della Guida TV. Controlla la connessione e riprova." + (r.errori.length ? "\n(" + r.errori[r.errori.length - 1] + ")" : ""));
+        return;
+      }
       const schede = PDF_TUTTE_LE_SCHEDE.includes(sezAttiva.id) ? Array.from(corpoEl.querySelectorAll(".filter-bar.schede .filter-btn[data-scheda]")) : [];
       if (schede.length < 2) return creaPdfSezioneUna();
       const attiva = schede.find(b => b.classList.contains("active")) || schede[0];
