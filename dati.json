@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "09/12/2026 08:20",
-  "carburanti_aggiornati": "09/12/2026 08:20",
-  "notizie_aggiornate": "09/12/2026 08:20",
+  "ultimo_aggiornamento": "09/12/2026 09:58",
+  "carburanti_aggiornati": "09/12/2026 09:58",
+  "notizie_aggiornate": "09/12/2026 09:58",
   "carburanti": [
     {
       "id": "27534",
@@ -93,39 +93,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.099,
+          "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "05/12/2026 05:46:22"
+          "aggiornamento": "07/12/2026 18:46:54"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.899,
+          "prezzo": 1.889,
           "self": true,
-          "aggiornamento": "05/12/2026 05:46:22"
+          "aggiornamento": "07/12/2026 18:46:54"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.398,
+          "prezzo": 2.385,
           "self": false,
-          "aggiornamento": "05/12/2026 05:46:22"
+          "aggiornamento": "07/12/2026 18:46:54"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.198,
+          "prezzo": 2.185,
           "self": true,
-          "aggiornamento": "05/12/2026 05:46:22"
+          "aggiornamento": "07/12/2026 18:46:54"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "05/12/2026 05:46:22"
+          "aggiornamento": "07/12/2026 18:46:54"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "05/12/2026 05:46:22"
+          "aggiornamento": "07/12/2026 18:46:54"
         }
       ]
     },
@@ -139,9 +139,9 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.875,
+          "prezzo": 1.865,
           "self": true,
-          "aggiornamento": "04/12/2026 05:10:07"
+          "aggiornamento": "07/12/2026 13:52:11"
         },
         {
           "carburante": "Gasolio",
@@ -299,18 +299,32 @@
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "04/12/2026 06:04:14"
+          "aggiornamento": "07/12/2026 13:52:13"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "05/12/2026 21:45:24"
+          "aggiornamento": "07/12/2026 13:52:13"
         }
       ]
     }
   ],
   "notizie": [
+    {
+      "titolo": "Taranto, inclusione alla base aerea della Guardia di Finanza: in visita 15 adolescenti",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19426-taranto-inclusione-alla-base-aerea-della-guardia-di-finanza-in-visita-15-adolescenti-2.html",
+      "data": "Wed, 09 Dec 2026 09:36:31 +0100",
+      "estratto": "L'iniziativa della Guardia di Finanza mira a favorire l'inclusione sociale e la conoscenza delle attività operative tra i giovani, offrendo loro un'esperienza diretta presso la...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Triggiano, droga e drone in un magazzino: arrestato un 19enne",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19424-triggiano-droga-e-drone-in-un-magazzino-arrestato-un-19enne.html",
+      "data": "Wed, 09 Dec 2026 09:16:30 +0100",
+      "estratto": "L'operazione dei carabinieri del Nucleo Operativo e Radiomobile della Compagnia di Triggiano rientra in un servizio di contrasto allo spaccio nel territorio di Noicattaro. Il co...",
+      "fonte": "Informatissimo"
+    },
     {
       "titolo": "Minacce e incendi per estorcere denaro, gli ordini partivano dal carcere",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19406-minacce-e-incendi-per-estorcere-denaro-gli-ordini-partivano-dal-carcere.html",
@@ -366,23 +380,9 @@
       "data": "Fri, 04 Dec 2026 09:37:02 +0100",
       "estratto": "L'operazione delle Fiamme Gialle ha portato al sequestro di oltre quattro chili di stupefacenti e a due arresti. L'attività investigativa è partita da un controllo stradale e si...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Sequestro di ville e terreni a Taviano: beni per 600mila euro a pregiudicato",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19389-sequestro-di-ville-e-terreni-a-taviano-beni-per-600mila-euro-a-pregiudicato.html",
-      "data": "Thu, 03 Dec 2026 15:11:38 +0100",
-      "estratto": "L'operazione della Dia di Lecce conferma l'attenzione sul contrasto alle ricchezze illecite nel Salento, dove i sequestri patrimoniali mirano a colpire i patrimoni accumulati in...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Terlizzi, scoperta centrale dello spaccio: 13 chili di droga e un arresto",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19388-terlizzi-scoperta-centrale-dello-spaccio-13-chili-di-droga-e-un-arresto.html",
-      "data": "Thu, 03 Dec 2026 13:51:47 +0100",
-      "estratto": "L'operazione della Guardia di Finanza di Molfetta ha portato al sequestro di un ingente quantitativo di droga sintetica e al fermo di un trentenne incensurato. Il Tribunale di T...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "09/12/2026 08:20",
+  "farmacie_aggiornate": "09/12/2026 09:58",
   "farmacie": {
     "turni": {
       "2026-12-09": [
@@ -406,15 +406,15 @@
     },
     "elenco": [
       {
-        "nome": "Palazzo",
-        "indirizzo": "Corso Umberto I, 78",
-        "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Palazzo",
+        "indirizzo": "Corso Umberto I, 78",
+        "telefono": "0804911697",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "09/12/2026 08:20",
+  "joyfit_aggiornata": "09/12/2026 09:58",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "09/12/2026 08:20",
+    "ultimo_controllo": "09/12/2026 09:58",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {

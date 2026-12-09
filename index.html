@@ -796,6 +796,39 @@
 
     /* Veterinari */
     #sez-veterinari { background: #f8f5ff; border-color: #ddd1f5; }
+    /* GUIDA TV */
+    #tv-content { --tv-col: 185px; --tv-gap: 8px; }
+    @media (max-width: 600px) { #tv-content { --tv-col: calc((100% - var(--tv-gap)) / 2); } }
+    .tv-giorno { font-weight: 900; color: var(--primary-dark); margin-bottom: 8px; }
+    .tv-fasce { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .tv-fasce button { appearance: none; border: 1px solid #4b5563; background: #374151; color: #ffffff; font-weight: 800; font-size: 0.85rem; border-radius: 8px; padding: 7px 2px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+    @media (max-width: 420px) { .tv-fasce { gap: 4px; } .tv-fasce button { font-size: 0.7rem; letter-spacing: -0.2px; } }
+    .tv-fasce button.tv-adesso { background: #facc15; color: #111111; border-color: #eab308; }
+    .tv-fasce button.attivo { outline: 3px solid #1e3a8a; outline-offset: 1px; }
+    .tv-canali { display: flex; gap: var(--tv-gap); overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+    .tv-canali::-webkit-scrollbar { display: none; }
+    .tv-pill { flex: 0 0 var(--tv-col); width: var(--tv-col); color: #ffffff; border: 0; border-radius: 8px; padding: 8px 6px; font-weight: 900; font-size: 0.95rem; text-align: center; cursor: pointer; }
+    .tv-griglia { display: flex; gap: var(--tv-gap); overflow-x: auto; overflow-y: hidden; height: 62vh; min-height: 320px; }
+    #vs-corpo .tv-griglia { height: calc(100dvh - 330px); }
+    .tv-col { flex: 0 0 var(--tv-col); width: var(--tv-col); height: 100%; overflow-y: auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px; display: flex; flex-direction: column; gap: 5px; }
+    .tv-prog { background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #94a3b8; border-radius: 7px; padding: 6px 7px; text-align: left; }
+    .tv-prog.ha-desc { cursor: pointer; }
+    .tv-prog.in-onda { background: #fef9c3; border-color: #eab308; border-left: 5px solid #ca8a04; box-shadow: 0 2px 5px rgba(202,138,4,.25); }
+    .tv-prog.passato { opacity: 0.55; }
+    .tv-ora { font-size: 0.8rem; font-weight: 800; color: #1e293b; }
+    .tv-tit { font-size: 0.92rem; font-weight: 700; color: #000000; margin-top: 1px; overflow-wrap: anywhere; }
+    .tv-desc { display: none; font-size: 0.8rem; color: #1f2937; margin-top: 5px; padding-top: 5px; border-top: 1px dashed #cbd5e1; }
+    .tv-prog.aperta .tv-desc { display: block; }
+    .tv-vuoto { text-align: center; color: #64748b; padding: 16px 6px; font-size: 0.85rem; }
+    .tv-piede { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    /* PDF della guida TV: tre colonne di canali con i programmi della fascia scelta */
+    #foglio-sez .fs-tv { columns: 3; column-gap: 12px; }
+    #foglio-sez .fs-tv-fascia { column-span: all; font-weight: 900; color: #1e3a8a; font-size: 22px; margin-bottom: 10px; }
+    #foglio-sez .fs-tv-can { break-inside: avoid; border: 1.5px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+    #foglio-sez .fs-tv-can h3 { margin: 0; color: #fff; font-size: 19px; padding: 6px 10px; }
+    #foglio-sez .fs-tv-r { display: grid; grid-template-columns: 52px 1fr; gap: 6px; padding: 4px 10px; font-size: 15px; line-height: 1.25; border-top: 1px solid #eef2f7; }
+    #foglio-sez .fs-tv-r b { color: #1e293b; }
+    #foglio-sez .fs-tv-r.in-onda { background: #fef9c3; }
     /* DEFIBRILLATORI */
     .dae-112 { background: #fde8e8; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
     .dae-112 a { display: inline-block; margin-top: 6px; text-decoration: none; background: #dc2626; color: #ffffff; font-weight: 900; padding: 7px 14px; border-radius: 10px; }
@@ -1588,6 +1621,14 @@
     <div class="sez-corpo">
     <div class="news-list" id="news-list">Caricamento notizie...</div>
   </div>
+  </details>
+
+  <!-- GUIDA TV: palinsesti di oggi da tv.json (scritto da aggiorna_dati.py, logica presa da C:\Dropbox\Prog\TV\TV.py) -->
+  <details class="card sez" id="sez-tv" data-tempo="Guida TV">
+    <summary><span class="ico">📺</span><span class="sez-testo"><span class="sez-nome">Guida TV</span></span></summary>
+    <div class="sez-corpo">
+      <div id="tv-content">Caricamento guida TV...</div>
+    </div>
   </details>
 
   <!-- STATISTICHE: per tutti, dati sempre aggiornati (le sessioni del PC e dell'iPhone di Nino non sono contate) -->
@@ -2852,6 +2893,104 @@
       box.innerHTML = "<p class='note'>Impossibile leggere l'elenco dei veterinari.</p>";
     }
   }
+
+  // --- GUIDA TV ---
+  // Dati: tv.json (oggi e domani, 9 canali). Si legge quando si apre il servizio; il programma in onda
+  // si aggiorna ogni minuto finché il servizio è aperto. Fasce: Adesso, Mattina 06:00, Pomeriggio 13:00, Sera 20:30.
+  const TV_FASCE = [["adesso", "Adesso", null], ["mattina", "Mattina", 360], ["pomeriggio", "Pomeriggio", 780], ["sera", "Sera", 1230]];
+  let datiTv = null, tvFascia = "adesso", tvTimer = null;
+  const tvMinutiOra = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const tvOggiIso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function tvMinutiFascia(f) { const x = TV_FASCE.find(z => z[0] === f); return x && x[2] != null ? x[2] : tvMinutiOra(); }
+  async function caricaGuidaTv() {
+    try {
+      const res = await fetch("tv.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      datiTv = await res.json();
+    } catch (e) { datiTv = datiTv || { errore: true }; }
+    renderGuidaTv();
+  }
+  function renderGuidaTv() {
+    const box = document.getElementById("tv-content");
+    if (!box) return;
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    if (!datiTv || datiTv.errore || !Array.isArray(datiTv.canali)) { box.innerHTML = "<p class='note'>Guida TV non disponibile in questo momento.</p>"; return; }
+    const oggi = tvOggiIso();
+    const conProg = datiTv.canali.some(c => (c.giorni && c.giorni[oggi] || []).length);
+    const titoloGiorno = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+    const fasce = `<div class="tv-fasce">${TV_FASCE.map(([k, n]) => `<button type="button" data-fascia="${k}" class="${k === "adesso" ? "tv-adesso " : ""}${k === tvFascia ? "attivo" : ""}">${n}</button>`).join("")}</div>`;
+    const pills = `<div class="tv-canali">${datiTv.canali.map((c, i) => `<button type="button" class="tv-pill" data-col="${i}" style="background:${e(c.colore)}">${e(c.nome)}</button>`).join("")}</div>`;
+    const colonne = datiTv.canali.map((c, i) => {
+      const lista = (c.giorni && c.giorni[oggi]) || [];
+      const voci = lista.length ? lista.map(p => `<div class="tv-prog${p.d ? " ha-desc" : ""}" data-a="${p.a}" data-b="${p.b}"><div class="tv-ora">${e(p.i)} - ${e(p.f)}</div><div class="tv-tit">${e(p.t)}</div>${p.d ? `<div class="tv-desc">${e(p.d)}</div>` : ""}</div>`).join("")
+        : `<div class="tv-vuoto">Nessun dato disponibile</div>`;
+      return `<section class="tv-col" data-col="${i}">${voci}</section>`;
+    }).join("");
+    box.innerHTML = `<div class="tv-giorno">📅 ${e(titoloGiorno.charAt(0).toUpperCase() + titoloGiorno.slice(1))}</div>` + fasce + pills +
+      (conProg ? `<div class="tv-griglia">${colonne}</div>` : `<p class="note">La guida di oggi non è ancora arrivata: riprova tra poco.</p>`) +
+      `<div class="tv-piede">Tocca un programma per leggere la trama · aggiornata ${e(datiTv.aggiornato || "")}</div>`;
+    const griglia = box.querySelector(".tv-griglia"), barra = box.querySelector(".tv-canali");
+    if (griglia && barra) {   // nomi dei canali e colonne scorrono insieme
+      let sinc = false;
+      const lega = (a, b) => a.addEventListener("scroll", () => { if (sinc) return; sinc = true; b.scrollLeft = a.scrollLeft; requestAnimationFrame(() => { sinc = false; }); }, { passive: true });
+      lega(griglia, barra); lega(barra, griglia);
+    }
+    tvEvidenzia(true);
+  }
+  // evidenzia il programma della fascia scelta in ogni canale (Adesso: quello in onda, con i passati sbiaditi)
+  function tvEvidenzia(scorri) {
+    const box = document.getElementById("tv-content");
+    if (!box) return;
+    const min = tvMinutiFascia(tvFascia), ora = tvMinutiOra();
+    box.querySelectorAll(".tv-col").forEach(col => {
+      const voci = Array.from(col.querySelectorAll(".tv-prog"));
+      let scelta = null, prossima = null;
+      voci.forEach(v => {
+        const a = +v.dataset.a, b = +v.dataset.b;
+        v.classList.remove("in-onda");
+        v.classList.toggle("passato", tvFascia === "adesso" && ora >= b);
+        if (min >= a && min < b) scelta = v;
+        if (!prossima && a >= min) prossima = v;
+      });
+      scelta = scelta || prossima || voci[voci.length - 1];
+      if (scelta) {
+        scelta.classList.add("in-onda"); scelta.classList.remove("passato");
+        if (scorri) col.scrollTop = Math.max(0, scelta.offsetTop - col.offsetTop - 5);
+      }
+    });
+  }
+  document.addEventListener("click", (ev) => {
+    const box = document.getElementById("tv-content");
+    if (!box || !box.contains(ev.target)) return;
+    const f = ev.target.closest(".tv-fasce button");
+    if (f) { tvFascia = f.dataset.fascia; box.querySelectorAll(".tv-fasce button").forEach(b => b.classList.toggle("attivo", b === f)); tvEvidenzia(true); return; }
+    const p = ev.target.closest(".tv-pill");
+    if (p) { const col = box.querySelector(`.tv-col[data-col="${p.dataset.col}"]`), g = box.querySelector(".tv-griglia"); if (col && g) g.scrollTo({ left: col.offsetLeft - g.offsetLeft, behavior: "smooth" }); return; }
+    const prog = ev.target.closest(".tv-prog.ha-desc");
+    if (prog) prog.classList.toggle("aperta");
+  });
+  document.addEventListener("pu:sezione-aperta", (ev) => {
+    if (!ev.detail || ev.detail.id !== "sez-tv") return;
+    tvFascia = "adesso";
+    caricaGuidaTv();
+    clearInterval(tvTimer);
+    tvTimer = setInterval(() => {
+      if (!document.querySelector("#vs-corpo #tv-content") || document.getElementById("vista-sezione").classList.contains("nascosto")) { clearInterval(tvTimer); return; }
+      if (tvOggiIso() !== (renderGuidaTv.giorno || tvOggiIso())) caricaGuidaTv();   // a mezzanotte si passa al nuovo giorno
+      if (tvFascia === "adesso") tvEvidenzia(false);
+      renderGuidaTv.giorno = tvOggiIso();
+    }, 60000);
+  });
+  // per il PDF: i programmi della fascia scelta (Adesso = in onda e prossime 3 ore)
+  window.__puGuidaTv = () => {
+    if (!datiTv || !Array.isArray(datiTv.canali)) return null;
+    const oggi = tvOggiIso(), x = TV_FASCE.find(z => z[0] === tvFascia) || TV_FASCE[0];
+    const da = tvMinutiFascia(tvFascia);
+    const fino = { adesso: da + 180, mattina: 780, pomeriggio: 1230, sera: 24 * 60 + 1 }[tvFascia];
+    const etichetta = tvFascia === "adesso" ? "In onda adesso e nelle prossime 3 ore" : x[1] + " (dalle " + String(Math.floor(da / 60)).padStart(2, "0") + ":" + String(da % 60).padStart(2, "0") + ")";
+    return { etichetta, canali: datiTv.canali.map(c => ({ nome: c.nome, colore: c.colore,
+      prog: ((c.giorni && c.giorni[oggi]) || []).filter(p => p.b > da && p.a < fino && p.a > da - 240).map(p => ({ i: p.i, t: p.t, ora: da >= p.a && da < p.b })) })) };
+  };
 
   // --- DEFIBRILLATORI (DAE) ---
   // Elenco base: defibrillatori.json (solo postazioni con installazione documentata da fonti pubbliche).
@@ -5273,6 +5412,15 @@
           copia.appendChild(griglia);
           const fonti = corpoEl.querySelector("#decessi-content .ft-fonti");
           if (fonti) { const f = fonti.cloneNode(true); f.classList.add("fs-dec-fonti"); copia.appendChild(f); }
+          impaginato = true;
+        } else if (sezAttiva.id === "sez-tv" && window.__puGuidaTv && window.__puGuidaTv()) {
+          const g = window.__puGuidaTv();
+          const es = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+          copia = document.createElement("div"); copia.className = "fs-tv fs-tieni";
+          copia.innerHTML = `<div class="fs-tv-fascia">📺 ${es(g.etichetta)}</div>` + g.canali.map(c =>
+            `<div class="fs-tv-can"><h3 style="background:${es(c.colore)} !important">${es(c.nome)}</h3>` +
+            (c.prog.length ? c.prog.map(p => `<div class="fs-tv-r${p.ora ? " in-onda" : ""}"><b>${es(p.i)}</b><span>${es(p.t)}</span></div>`).join("") : `<div class="fs-tv-r"><span></span><span>Nessun dato</span></div>`) +
+            `</div>`).join("");
           impaginato = true;
         } else if (sezAttiva.id === "sez-joyfit" && typeof renderJoyFit === "function") {
           // solo i corsi di oggi

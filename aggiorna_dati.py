@@ -1,8 +1,8 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 07/12/2026 23:00
+# Data e ora ultima modifica: 09/12/2026 10:30
 # Descrizione: Scarica i dati aggiornati di Putignano Utile, compresi il controllo delle fonti e la ricerca quotidiana delle postazioni DAE, salvando tutto in dati.json
-# File di input: defibrillatori.json (elenco base dei DAE), OpenStreetMap (Overpass), Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
-# File di output: dati.json (nella stessa cartella dello script)
+# File di input: feed XMLTV della guida TV (epgshare01 / epg.lat), defibrillatori.json (elenco base dei DAE), OpenStreetMap (Overpass), Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
+# File di output: dati.json e tv.json (guida TV), nella stessa cartella dello script
 # Parametri: Nessuno
 
 import csv
@@ -664,6 +664,119 @@ def carica_defibrillatori(precedente):
     return risultato
 
 
+# --- GUIDA TV (tv.json) ----------------------------------------------------------------------
+# Palinsesti di oggi e domani dei canali principali, da un feed XMLTV pubblico (logica presa da
+# C:\Dropbox\Prog\TV\TV.py). Si scrive in un file a parte, tv.json, per non appesantire dati.json.
+# Si riscarica solo se tv.json non ha i programmi di oggi e domani o ha piu' di 6 ore.
+FILE_TV = os.path.join(BASE_DIR, "tv.json")
+FONTI_EPG = [
+    ("https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz", {
+        "Rai1.it": "Rai 1", "Rai2.it": "Rai 2", "Rai3.it": "Rai 3", "Rete.4.it": "Rete 4",
+        "Canale.5.it": "Canale 5", "Italia.1.it": "Italia 1", "LA7.HD.it": "La7",
+        "Sky.Cinema.Uno.it": "Sky Cinema 1", "Sky.Cinema.1.it": "Sky Cinema 1",
+        "Sky.Cinema.Due.it": "Sky Cinema 2", "Sky.Cinema.2.it": "Sky Cinema 2",
+    }),
+    ("https://epg.lat/files/it.xml.gz", {
+        "Rai 1.it": "Rai 1", "Rai 2.it": "Rai 2", "Rai 3.it": "Rai 3", "Rete 4.it": "Rete 4",
+        "Canale 5.it": "Canale 5", "Italia 1.it": "Italia 1", "La7.it": "La7",
+        "Sky Cinema Uno.it": "Sky Cinema 1", "Sky Cinema 1.it": "Sky Cinema 1",
+        "Sky Cinema Due.it": "Sky Cinema 2", "Sky Cinema 2.it": "Sky Cinema 2",
+    }),
+]
+CANALI_TV = [  # ordine e colori delle colonne
+    ("Rai 1", "#0055A5"), ("Rai 2", "#D9272E"), ("Rai 3", "#008D36"), ("Rete 4", "#E65100"),
+    ("Canale 5", "#1565C0"), ("Italia 1", "#2E7D32"), ("La7", "#212121"),
+    ("Sky Cinema 1", "#1D4ED8"), ("Sky Cinema 2", "#4338CA"),
+]
+
+
+def _ora_epg(testo):
+    """'20261209203500 +0100' -> datetime nell'ora italiana (se c'e' il fuso lo si rispetta)."""
+    parti = (testo or "").strip().split()
+    dt = datetime.strptime(parti[0][:12], "%Y%m%d%H%M")
+    if len(parti) > 1 and re.fullmatch(r"[+-]\d{4}", parti[1]) and FUSO is not None:
+        from datetime import timezone
+        seg = 1 if parti[1][0] == "+" else -1
+        off = timedelta(hours=int(parti[1][1:3]), minutes=int(parti[1][3:5])) * seg
+        dt = dt.replace(tzinfo=timezone(off)).astimezone(FUSO).replace(tzinfo=None)
+    return dt
+
+
+def carica_guida_tv():
+    """Scarica il palinsesto (oggi e domani) e scrive tv.json. Restituisce un messaggio di errore o ''."""
+    import gzip
+    oggi = datetime.now(FUSO).date() if FUSO else date.today()
+    giorni = [oggi.isoformat(), (oggi + timedelta(days=1)).isoformat()]
+    try:
+        with open(FILE_TV, encoding="utf-8") as f:
+            vecchio = json.load(f)
+        eta_ore = (time.time() - float(vecchio.get("ts", 0))) / 3600
+        presenti = all(any(g in (c.get("giorni") or {}) and c["giorni"][g] for c in vecchio.get("canali", [])) for g in giorni)
+        if presenti and eta_ore < 6:
+            print("Guida TV: gia' aggiornata")
+            return ""
+    except Exception:
+        pass
+    print("Scarico la guida TV...")
+    radice, mappa, fonte = None, None, ""
+    for url, m in FONTI_EPG:
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                dati = resp.read()
+            radice = ET.fromstring(gzip.decompress(dati))
+            mappa, fonte = m, url
+            break
+        except Exception as e:
+            print(f"  Fonte TV non disponibile ({url}): {e}")
+    if radice is None:
+        return "Guida TV: nessuna fonte disponibile (mantenuta la guida precedente)"
+    prog = {nome: {g: [] for g in giorni} for nome, _ in CANALI_TV}
+    for el in radice.iter("programme"):
+        nome = mappa.get(el.attrib.get("channel", ""))
+        if not nome:
+            continue
+        try:
+            inizio = _ora_epg(el.attrib.get("start", ""))
+            fine = _ora_epg(el.attrib.get("stop", "")) if el.attrib.get("stop") else inizio
+        except Exception:
+            continue
+        g = inizio.date().isoformat()
+        if g not in giorni:
+            continue
+        a = inizio.hour * 60 + inizio.minute
+        b = fine.hour * 60 + fine.minute if fine.date() == inizio.date() else 24 * 60
+        if b <= a:
+            b = 24 * 60
+        t = el.findtext("title") or "Senza titolo"
+        d = (el.findtext("desc") or "").strip()
+        if len(d) > 320:
+            d = d[:317].rsplit(" ", 1)[0] + "..."
+        prog[nome][g].append({"i": inizio.strftime("%H:%M"), "f": fine.strftime("%H:%M"), "a": a, "b": b, "t": t.strip(), "d": d})
+    for nome in prog:
+        for g in giorni:
+            lista = sorted(prog[nome][g], key=lambda x: x["a"])
+            visti, unici = set(), []
+            for x in lista:   # stesso orario e titolo ripetuti da canali con piu' id (Sky Cinema Uno / 1)
+                k = (x["a"], x["t"])
+                if k not in visti:
+                    visti.add(k); unici.append(x)
+            prog[nome][g] = unici
+    totale = sum(len(v) for c in prog.values() for v in c.values())
+    if not totale:
+        return "Guida TV: il feed non contiene i programmi di oggi (mantenuta la guida precedente)"
+    uscita = {
+        "aggiornato": datetime.now(FUSO).strftime("%d/%m/%Y %H:%M"),
+        "ts": time.time(),
+        "fonte": fonte,
+        "canali": [{"nome": n, "colore": col, "giorni": prog[n]} for n, col in CANALI_TV],
+    }
+    with open(FILE_TV, "w", encoding="utf-8") as f:
+        json.dump(uscita, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  Guida TV: {totale} programmi per {len(CANALI_TV)} canali (oggi e domani)")
+    return ""
+
+
 def carica_precedente():
     """Legge il dati.json esistente, per conservare i dati validi se una fonte non risponde."""
     try:
@@ -753,6 +866,14 @@ def main():
         risultato["errori"].extend(risultato["defibrillatori"].get("errori_controllo", []))
     except Exception as e:
         msg = f"Errore controllo defibrillatori: {e} (mantenuto il controllo precedente)"
+        print(msg)
+        risultato["errori"].append(msg)
+
+    try:
+        msg = carica_guida_tv()
+    except Exception as e:
+        msg = f"Errore guida TV: {e} (mantenuta la guida precedente)"
+    if msg:
         print(msg)
         risultato["errori"].append(msg)
 
