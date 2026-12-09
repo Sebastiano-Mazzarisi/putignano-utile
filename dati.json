@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "09/12/2026 14:09",
-  "carburanti_aggiornati": "09/12/2026 14:09",
-  "notizie_aggiornate": "09/12/2026 14:09",
+  "ultimo_aggiornamento": "09/12/2026 23:24",
+  "carburanti_aggiornati": "09/12/2026 23:24",
+  "notizie_aggiornate": "09/12/2026 23:24",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,27 @@
   ],
   "notizie": [
     {
+      "titolo": "Sicurezza a Bari durante le festività: il Questore intensifica i controlli",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19429-sicurezza-a-bari-durante-le-festivit-il-questore-intensifica-i-controlli.html",
+      "data": "Wed, 09 Dec 2026 16:06:31 +0100",
+      "estratto": "Con l'avvicinarsi del Natale e l'aumento di visitatori nel capoluogo pugliese, le forze dell'ordine rafforzano la presenza nelle zone più frequentate per prevenire reati e garan...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Castellana Grotte - Da metà dicembre più controlli contro l’abbandono dei rifiuti",
+      "link": "https://www.informatissimo.net/cronaca/19428-castellana-grotte-da-met-dicembre-pi-controlli-contro-l-abbandono-dei-rifiuti.html",
+      "data": "Wed, 09 Dec 2026 15:31:12 +0100",
+      "estratto": "Il Comune ha affidato il servizio all’ANUU. I controlli sono previsti quattro giorni alla settimana e riguarderanno anche il rispetto delle norme a tutela degli animali da compa...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Ruvo di Puglia, salvato il cane caduto in una dolina: è in buone condizioni",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19427-ruvo-di-puglia-salvato-il-cane-caduto-in-una-dolina-in-buone-condizioni.html",
+      "data": "Wed, 09 Dec 2026 15:24:33 +0100",
+      "estratto": "Il proprietario aveva dato l’allarme intorno a mezzogiorno dopo aver visto l’animale sparire tra i rovi. I soccorritori si sono calati nella cavità e lo hanno riportato in super...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Taranto, inclusione alla base aerea della Guardia di Finanza: in visita 15 adolescenti",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19426-taranto-inclusione-alla-base-aerea-della-guardia-di-finanza-in-visita-15-adolescenti-2.html",
       "data": "Wed, 09 Dec 2026 09:36:31 +0100",
@@ -359,30 +380,9 @@
       "data": "Mon, 07 Dec 2026 03:07:18 +0100",
       "estratto": "Dall’8 dicembre all’11 gennaio, in date selezionate, la Pro Loco apre la chiesa di via Serritella. In mostra anche presepi artigianali e riproduzioni di Vincenzo Fato.&nbsp; Cas...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Santa Barbara, Putignano ringrazia i caschi rossi: presidio attivo giorno e notte",
-      "link": "https://www.informatissimo.net/attualita/19394-santa-barbara-putignano-ringrazia-i-caschi-rossi-presidio-attivo-giorno-e-notte.html",
-      "data": "Fri, 04 Dec 2026 23:26:09 +0100",
-      "estratto": "Il distaccamento di Putignano dei Vigili del Fuoco copre nove comuni e un bacino di circa 265mila abitanti, con un organico di 20-24 unità e quattro turni. Nel 2026 le uscite so...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Tarantino, controlli sui sussidi: 14 \"furbetti\" segnalati per oltre 150mila euro",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19393-tarantino-controlli-sui-sussidi-14-furbetti-segnalati-per-oltre-150mila-euro.html",
-      "data": "Fri, 04 Dec 2026 09:41:29 +0100",
-      "estratto": "L'operazione rientra nei controlli di polizia economico-finanziaria sul territorio jonico. Le frodi accertate riguardano sia il Reddito di cittadinanza sia l'Assegno di inclusio...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Droga in auto e in casa: arresti domiciliari per madre e figlia nel Salento",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19392-droga-in-auto-e-in-casa-arresti-domiciliari-per-madre-e-figlia-nel-salento.html",
-      "data": "Fri, 04 Dec 2026 09:37:02 +0100",
-      "estratto": "L'operazione delle Fiamme Gialle ha portato al sequestro di oltre quattro chili di stupefacenti e a due arresti. L'attività investigativa è partita da un controllo stradale e si...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "09/12/2026 14:09",
+  "farmacie_aggiornate": "09/12/2026 23:24",
   "farmacie": {
     "turni": {
       "2026-12-09": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "09/12/2026 14:09",
+  "joyfit_aggiornata": "09/12/2026 23:24",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1460,14 +1460,12 @@
     }
   },
   "errori": [
-    "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-    "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-    "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
+    "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
   ],
   "allerta": {
-    "bollettino": "20261208_1407",
+    "bollettino": "20261209_1412",
     "giorni": {
-      "2026-12-08": {
+      "2026-12-09": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1477,7 +1475,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-09": {
+      "2026-12-10": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1490,7 +1488,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "09/12/2026 14:10",
+    "ultimo_controllo": "09/12/2026 23:25",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
@@ -1509,28 +1507,28 @@
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "",
+        "fonte_verificata": "09/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "",
+        "fonte_verificata": "09/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "agherbino": {
-        "fonte_verificata": "",
+        "fonte_verificata": "09/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "",
+        "fonte_verificata": "09/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
@@ -1547,9 +1545,7 @@
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
     "errori_controllo": [
-      "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-      "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
-      "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
+      "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
     ]
   }
 }
