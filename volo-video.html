@@ -31,7 +31,9 @@
   .sotto { color: var(--muted); font-weight: 700; margin-top: 2px; }
   .schermo { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0f172a; border-radius: 12px; overflow: hidden; }
   .schermo canvas { width: 100%; height: 100%; display: block; }
-  #cesium { position: fixed; left: -4000px; top: 0; width: 1920px; height: 1080px; }
+  #cesium { position: fixed; left: -4000px; top: 0; width: 1280px; height: 720px; }
+  .formato { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--primary-dark); }
+  .formato select { font: inherit; font-weight: 700; padding: 9px 10px; border: 2px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); }
   .pulsanti { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   button, .pulsante { appearance: none; border: 2px solid var(--primary-dark); background: var(--primary-dark); color: #fff; font: inherit; font-weight: 900;
     padding: 10px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -53,15 +55,22 @@
   <div class="card" id="scheda-volo" hidden>
     <div class="titolo" id="v-titolo"></div>
     <div class="sotto" id="v-sotto"></div>
-    <div class="schermo" style="margin-top:12px"><canvas id="video" width="1920" height="1080"></canvas></div>
+    <div class="schermo" style="margin-top:12px"><canvas id="video" width="1280" height="720"></canvas></div>
     <div class="barra"><div id="avanzamento"></div></div>
     <div class="nota" id="stato">Preparazione…</div>
     <div class="pulsanti">
+      <label class="formato">Dimensione
+        <select id="formato">
+          <option value="480">Leggera · 854×480 (PC poco potenti)</option>
+          <option value="720" selected>Media · 1280×720 HD</option>
+          <option value="1080">Alta · 1920×1080 Full HD (PC potenti)</option>
+        </select></label>
       <button id="crea" disabled>🎬 Crea il video per la TV</button>
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
     </div>
-    <div class="nota">Video MP4 16:9 Full HD (1920×1080), circa un minuto e mezzo, adatto alla TV: copialo su una chiavetta USB o invialo al telefono.
+    <div class="nota">Video MP4 16:9, circa un minuto e mezzo, adatto alla TV: copialo su una chiavetta USB o invialo al telefono.
+      Scegli la dimensione in base al computer: <b>Leggera</b> è la più veloce da creare, <b>Alta</b> è la più nitida ma chiede un PC potente.
       La creazione richiede qualche minuto: tieni la pagina aperta. Le parti del volo che il transponder non ha registrato (rullaggio, decollo,
       tratti fuori copertura, atterraggio) sono ricostruite.</div>
   </div>
@@ -77,7 +86,33 @@
 (function () {
   "use strict";
   const BASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati";
+  // il disegno è sempre pensato a 1920×1080 (W, H) e viene scalato alla dimensione scelta
   const W = 1920, H = 1080, FPS = 30;
+  // dimensione del video: larghezza, altezza, bitrate, profilo H.264, campionamento anti-scalettatura, dettaglio del terreno
+  const FORMATI = {
+    "480": { w: 854, h: 480, br: 4000000, codec: "avc1.64001f", msaa: 1, dettaglio: 2.5, nome: "480p" },
+    "720": { w: 1280, h: 720, br: 8000000, codec: "avc1.64001f", msaa: 2, dettaglio: 2, nome: "720p" },
+    "1080": { w: 1920, h: 1080, br: 16000000, codec: "avc1.640028", msaa: 4, dettaglio: 1.5, nome: "1080p" }
+  };
+  function formatoScelto() {
+    const sel = document.getElementById("formato");
+    return FORMATI[sel && sel.value] || FORMATI["720"];
+  }
+  // prepara la tela (e la scena 3D, se c'è) alla dimensione scelta; il disegno resta in coordinate 1920×1080
+  function preparaTela(f) {
+    const tela = document.getElementById("video");
+    if (tela.width !== f.w) { tela.width = f.w; tela.height = f.h; }
+    const box = document.getElementById("cesium");
+    box.style.width = f.w + "px"; box.style.height = f.h + "px";
+    if (viewer) {
+      viewer.resize();
+      viewer.scene.msaaSamples = f.msaa;
+      viewer.scene.globe.maximumScreenSpaceError = f.dettaglio;
+    }
+    const g = tela.getContext("2d");
+    g.setTransform(f.w / W, 0, 0, f.h / H, 0, 0);
+    return g;
+  }
   const DURATA = { intro: 4, decollo: 20, centro: 52, atterraggio: 20, finale: 6 };   // secondi del video
   const MODELLI = { B738: "Boeing 737-800", B38M: "Boeing 737 MAX 8", A319: "Airbus A319", A320: "Airbus A320", A20N: "Airbus A320neo",
     A321: "Airbus A321", A21N: "Airbus A321neo", BCS3: "Airbus A220-300", E195: "Embraer 195", E190: "Embraer 190", AT76: "ATR 72-600" };
@@ -350,7 +385,7 @@
   // ------------------------------------------------------------- creazione del video
   async function creaVideo(v, prova) {
     // prova: elenco di secondi del video da disegnare soltanto (controllo veloce, senza creare il file)
-    const pulsante = $("crea"); pulsante.disabled = true;
+    const pulsante = $("crea"); pulsante.disabled = true; $("formato").disabled = true;
     $("scarica").hidden = true; $("condividi").hidden = true;
     const stato = (t) => { $("stato").textContent = t; };
     stato("Preparo la traiettoria…");
@@ -371,7 +406,9 @@
       data: new Date(tInizio).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
     };
     const quotaMax = Math.max(...pt.map(p => p.alt));
-    if (!viewer) creaScena();
+    const formato = formatoScelto();
+    preparaTela(formato);
+    if (!viewer) { creaScena(); preparaTela(formato); }
     if (!aereo) {
       aereo = viewer.entities.add({ model: { uri: "aereo3d.glb", minimumPixelSize: 0, maximumScale: 40000, runAnimations: false,
         silhouetteColor: Cesium.Color.WHITE.withAlpha(0.0) } });
@@ -384,11 +421,16 @@
 
     // encoder MP4 (H.264 Full HD)
     const target = new Mp4Muxer.ArrayBufferTarget();
-    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h }, fastStart: "in-memory" });
     const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
-    encoder.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 16000000, framerate: FPS });
+    const config = { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS };
+    if (!prova) {
+      const sup = await VideoEncoder.isConfigSupported(config).catch(() => ({ supported: false }));
+      if (!sup.supported) throw new Error("questo computer non sa creare video " + formato.nome + ": scegli un'altra dimensione.");
+    }
+    encoder.configure(config);
 
-    const tela = $("video"), g = tela.getContext("2d");
+    const tela = $("video"), g = preparaTela(formato);
     const nFot = Math.round(vTot * FPS);
     const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
     let stato3d = null, angolo = 0;
@@ -475,11 +517,11 @@
       $("avanzamento").style.width = (100 * (f + 1) / nFot).toFixed(1) + "%";
       if (f % 15 === 0) stato("Creazione del video: " + Math.round(100 * (f + 1) / nFot) + "% (fotogramma " + (f + 1) + " di " + nFot + ")");
     }
-    if (fotogrammi) { encoder.close(); pulsante.disabled = false; return immagini; }
+    if (fotogrammi) { encoder.close(); pulsante.disabled = false; $("formato").disabled = false; return immagini; }
     stato("Completo il file…");
     await encoder.flush(); muxer.finalize();
     const blob = new Blob([target.buffer], { type: "video/mp4" });
-    const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-"))
+    const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-") + " " + formato.nome)
       .replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g, "").replace(/\s+/g, " ").trim() + ".mp4";
     const url = URL.createObjectURL(blob);
     const a = $("scarica"); a.href = url; a.download = nome; a.hidden = false;
@@ -489,7 +531,7 @@
       $("condividi").onclick = () => navigator.share({ files: [new File([blob], nome, { type: "video/mp4" })], title: nome }).catch(() => {});
     }
     stato("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
-    pulsante.disabled = false; pulsante.textContent = "🎬 Crea di nuovo il video";
+    pulsante.disabled = false; $("formato").disabled = false; pulsante.textContent = "🎬 Crea di nuovo il video";
   }
 
   // ------------------------------------------------------------- avvio
@@ -501,13 +543,20 @@
     if (!v) { $("stato").textContent = "Volo non trovato: i voli restano disponibili per 7 giorni."; return; }
     $("v-titolo").textContent = (v.volo || "") + (v.compagnia ? " · " + v.compagnia : "");
     $("v-sotto").textContent = (v.da || "") + " → " + (v.a || "") + (v.st ? " · " + new Date(v.st).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) : "");
-    const g = $("video").getContext("2d"); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
+    const sel = $("formato");
+    try { const f = localStorage.getItem("pu-video-formato"); if (f && FORMATI[f]) sel.value = f; } catch (e) {}
+    const anteprima = () => {
+      const g = preparaTela(formatoScelto()); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
+      cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea il video per la TV\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
+    };
+    sel.onchange = () => { try { localStorage.setItem("pu-video-formato", sel.value); } catch (e) {} if (!$("crea").disabled) anteprima(); };
+    const g = preparaTela(formatoScelto()); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
     cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea il video per la TV\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
     if (typeof VideoEncoder === "undefined") { $("stato").textContent = "Questo browser non sa creare video: usa Chrome o Edge sul PC."; return; }
     if ((v.traccia || []).length < 3) { $("stato").textContent = "Di questo volo il transponder non ha registrato abbastanza posizioni per ricostruirlo."; return; }
     $("stato").textContent = "Pronto. Il video dura circa " + Object.values(DURATA).reduce((a, b) => a + b, 0) + " secondi.";
     $("crea").disabled = false;
-    $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; $("crea").disabled = false; });
+    $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; $("crea").disabled = false; $("formato").disabled = false; });
   }
   async function elenco() {
     $("scheda-elenco").hidden = false;
