@@ -690,15 +690,14 @@
     .ae-avviso { margin-top: 6px; background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; border-radius: 10px; padding: 6px 10px; font-size: .82rem; font-weight: 700; }
     @container (max-width: 760px) {
       .ae-tab td.linea { display: none; }
-      /* telefono: filtri su una sola riga, da scorrere col dito; ricerca in una riga */
-      .tr-filtri { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-      .tr-filtri::-webkit-scrollbar { display: none; }
-      .tr-filtro { flex: none; white-space: nowrap; }
+      /* telefono: i filtri vanno a capo e si allargano fino a riempire la riga (niente pulsanti fuori dallo schermo) */
+      .tr-filtro { flex: 1 1 auto; white-space: nowrap; text-align: center; padding: 6px 8px; }
       .tr-cerca { flex-wrap: nowrap; font-size: .8rem; }
       .tr-cerca label { white-space: nowrap; }
       .tr-cerca input { width: 0; flex: 1; min-width: 70px; max-width: 120px; }
       .tr-cerca-nota, .tb-stazione { display: none; }
     }
+    @container (max-width: 430px) { .tr-lungo { display: none; } .tr-cerca input { max-width: 96px; } }
     .tb-bin { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 6px; background: var(--primary-soft); border: 1.5px solid var(--primary-dark); color: var(--primary-dark); font-weight: 900; text-align: center; }
     .tb-bin.cambiato { background: #facc15; border-color: #eab308; color: #0f172a; }
     .ae-tab small .tb-bin { min-width: 0; padding: 0 5px; font-size: .76rem; }
@@ -1879,9 +1878,9 @@
         </div>
         <div class="tr-filtri">
           <button type="button" class="tr-filtro" data-linea="">Tutti</button>
-          <button type="button" class="tr-filtro" data-linea="Castellana">Bari via Castellana</button>
-          <button type="button" class="tr-filtro" data-linea="Casamassima">Bari via Casamassima</button>
-          <button type="button" class="tr-filtro" data-linea="martina">Martina Franca</button>
+          <button type="button" class="tr-filtro" data-linea="Castellana"><span class="tr-lungo">Bari </span>via Castellana</button>
+          <button type="button" class="tr-filtro" data-linea="Casamassima"><span class="tr-lungo">Bari </span>via Casamassima</button>
+          <button type="button" class="tr-filtro" data-linea="martina">Martina<span class="tr-lungo"> Franca</span></button>
         </div>
         <div class="ae-barra" style="margin-top:6px">
           <label class="ae-opz"><input type="checkbox" id="tr-passati"> già partiti / arrivati</label>
@@ -1889,7 +1888,7 @@
           <span class="ae-orologio" id="tr-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="tr-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
-        <form class="tr-cerca" id="tr-cerca"><label for="tr-numero">🔎 Segui il treno n°</label><input id="tr-numero" inputmode="numeric" autocomplete="off" placeholder="92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
+        <form class="tr-cerca" id="tr-cerca"><label for="tr-numero">🔎 <span class="tr-lungo">Segui il </span>treno n°</label><input id="tr-numero" inputmode="numeric" autocomplete="off" placeholder="92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
         <div class="ae-avviso" id="tr-avviso" hidden></div>
         <table class="ae-tab">
           <thead id="tr-intestazione"></thead>
@@ -1928,7 +1927,7 @@
           <span class="ae-orologio" id="tb-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="tb-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
-        <form class="tr-cerca" id="tb-cerca"><label for="tb-numero">🔎 Segui il treno n°</label><input id="tb-numero" inputmode="numeric" autocomplete="off" placeholder="92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
+        <form class="tr-cerca" id="tb-cerca"><label for="tb-numero">🔎 <span class="tr-lungo">Segui il </span>treno n°</label><input id="tb-numero" inputmode="numeric" autocomplete="off" placeholder="92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
         <div class="ae-avviso" id="tb-avviso" hidden></div>
         <table class="ae-tab">
           <thead id="tb-intestazione"></thead>
