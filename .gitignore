@@ -51,3 +51,11 @@ index - Copia.html
 istruttori/*.png
 # Colonna sonora originale (pesante): online va solo la versione compressa colonna-sonora.mp3
 istruttori/Istruttori.mp3
+
+# Copie e versioni di lavoro (cartelle o file "... - Copia", vecchie versioni, originali): restano solo sul PC
+* - Copia/
+* - Copia.*
+istruttori/Originali/
+istruttori/Versione*/
+istruttori/Logo.png
+istruttori/*.webp
