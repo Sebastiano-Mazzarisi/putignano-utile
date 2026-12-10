@@ -1363,6 +1363,10 @@
       /* --- PARCHEGGIO --- */
     /* Parcheggio: cornice verde scuro spessa sulla tessera solo quando questo utente ha una sosta salvata */
     /* auto parcheggiata: bordo spesso giallo sul riquadro della prima videata */
+    /* cornice gialla "evidenziatore": c'è qualcosa da guardare (riquadro del servizio e della sua area) */
+    details.sez.pu-attenzione, .area-card.pu-attenzione { border-color: #eab308 !important; box-shadow: inset 0 0 0 4px #facc15, 0 2px 10px rgba(234, 179, 8, 0.45) !important; }
+    .area-card.pu-attenzione { border-left-color: var(--a-colore) !important; }
+    .area-servizi span.area-sez.pu-attenzione { background: #fef08a; border-color: #eab308; color: #713f12; }
     details.sez#sez-parcheggio.pk-attivo { border-color: #eab308 !important; box-shadow: inset 0 0 0 4px #eab308, 0 2px 8px rgba(234, 179, 8, 0.35) !important; }
     #sez-parcheggio > summary .sez-testo { max-width: 100%; text-align: center; }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
@@ -2597,6 +2601,69 @@
     aggiorna(false);                                  // all'apertura dell'app: c'è una risposta (utente) o un messaggio nuovo (gestore)?
     setInterval(() => { if (!aperto() && document.visibilityState === "visible") aggiorna(false); }, GESTORE ? 30000 : 120000);   // gestore ogni 30 s, utenti ogni 2 minuti
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") aggiorna(false); });   // al ritorno sull'app
+  })();
+
+  // --- ATTENZIONE: cornice gialla "evidenziatore" sul riquadro del servizio e su quello della sua area (prima videata)
+  //     quando c'è qualcosa da guardare. Regole (una funzione per servizio, true = da segnalare):
+  //       Meteo: allerta (non verde) per oggi o domani · Necrologi: almeno uno negli ultimi 5 giorni
+  //       Rosticcerie: almeno 7 hanno pubblicato il menu di oggi (dal sito Menu) · Parcheggio: auto parcheggiata
+  //       Carnevale: un evento oggi · Notizie: almeno una notizia di oggi
+  (function () {
+    const MIN_ROSTICCERIE = 7, GIORNI_NECROLOGI = 5;
+    const oggiIso = () => isoLocale(new Date());
+    const domaniIso = () => { const d = new Date(); d.setDate(d.getDate() + 1); return isoLocale(d); };
+    const giorniFa = (iso) => { const [a, m, g] = String(iso).split("-").map(Number); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - new Date(a, m - 1, g)) / 86400000); };
+    let decessi = null, eventiCarnevale = null, menuOggi = 0, menuGiorno = "";
+    const REGOLE = {
+      "sez-meteo": () => {
+        const g = (datiGlobali && datiGlobali.allerta && datiGlobali.allerta.giorni) || {};
+        return [oggiIso(), domaniIso()].some(k => g[k] && g[k].livello && g[k].livello !== "verde");
+      },
+      "sez-decessi": () => (decessi || []).some(d => { const n = giorniFa(d.data_iso); return n >= 0 && n < GIORNI_NECROLOGI; }),
+      "sez-rosticcerie": () => menuGiorno === oggiIso() && menuOggi >= MIN_ROSTICCERIE,
+      "sez-parcheggio": () => document.getElementById("sez-parcheggio").classList.contains("pk-attivo"),
+      "sez-carnevale": () => (eventiCarnevale || []).some(e => e && e.data === oggiIso()),
+      "sez-notizie": () => ((datiGlobali && datiGlobali.notizie) || []).some(n => { const d = new Date(n.data); return !isNaN(d) && isoLocale(d) === oggiIso(); })
+    };
+    function valuta() {
+      const accese = new Set();
+      Object.entries(REGOLE).forEach(([id, regola]) => {
+        const det = document.getElementById(id);
+        if (!det) return;
+        let si = false; try { si = !!regola(); } catch (e) {}
+        det.classList.toggle("pu-attenzione", si);
+        if (si && det.dataset.area) accese.add(det.dataset.area);
+      });
+      document.querySelectorAll(".area-card").forEach(c => c.classList.toggle("pu-attenzione", accese.has(c.dataset.area)));
+      // nel riquadro dell'area si evidenzia anche il nome del servizio da guardare
+      document.querySelectorAll(".area-sez").forEach(v => { const d = document.getElementById(v.dataset.sez); v.classList.toggle("pu-attenzione", !!d && d.classList.contains("pu-attenzione")); });
+    }
+    async function caricaFonti() {
+      const json = (u) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+      const [dec, cv] = await Promise.all([json("decessi.json"), json("eventi-carnevale.json")]);
+      if (dec) decessi = dec.decessi || [];
+      if (cv) eventiCarnevale = cv.eventi || [];
+      // rosticcerie: quante hanno il menu di oggi, lette dalla pagina del sito Menu (dati DATA.results[].menu_date)
+      try {
+        const t = await fetch("https://sebastiano-mazzarisi.github.io/Menu/?t=" + Date.now(), { cache: "no-store" }).then(r => r.text());
+        const i = t.indexOf("const DATA="), j = t.indexOf("};\n", i);   // DATA sta su una riga sola
+        if (i >= 0 && j > i) {
+          const d = JSON.parse(t.slice(i + 11, j + 1));
+          menuGiorno = oggiIso();
+          menuOggi = (d.results || []).filter(x => x && x.menu_date === menuGiorno).length;
+        }
+      } catch (e) {}
+      valuta();
+    }
+    // all'avvio (i dati della prima videata arrivano dopo qualche istante), poi ogni 10 minuti e al ritorno sull'app
+    [1500, 4000, 8000].forEach(ms => setTimeout(valuta, ms));
+    caricaFonti();
+    setInterval(caricaFonti, 600000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") caricaFonti(); });
+    // il parcheggio cambia stato da solo (auto parcheggiata / ripresa)
+    const pk = document.getElementById("sez-parcheggio");
+    if (pk && window.MutationObserver) new MutationObserver(valuta).observe(pk, { attributes: true, attributeFilter: ["class"] });
+    window.__puAttenzione = valuta;
   })();
 
   // --- Esatto!: il gioco si carica solo quando si apre il servizio (la prima videata resta leggera) ---
