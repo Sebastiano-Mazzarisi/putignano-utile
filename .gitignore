@@ -60,3 +60,10 @@ istruttori/Originali/
 istruttori/Versione*/
 istruttori/Logo.png
 istruttori/*.webp
+
+# Bozze del servizio Suggerimenti (ora dentro index.html): restano solo sul PC
+Gestore.html
+gestore_chat_esterno_solo_pc_collegato_a_putignano_utile.html
+Index-test.html
+putignano_utile_index_html_con_suggerimenti_1.html
+Regole.Firebase.Suggerimenti.txt

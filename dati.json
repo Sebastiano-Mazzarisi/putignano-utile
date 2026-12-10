@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "10/12/2026 14:22",
-  "carburanti_aggiornati": "10/12/2026 14:22",
-  "notizie_aggiornate": "10/12/2026 14:22",
+  "ultimo_aggiornamento": "10/12/2026 15:17",
+  "carburanti_aggiornati": "10/12/2026 15:17",
+  "notizie_aggiornate": "10/12/2026 15:17",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "10/12/2026 14:22",
+  "farmacie_aggiornate": "10/12/2026 15:17",
   "farmacie": {
     "turni": {
       "2026-12-10": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "10/12/2026 14:22",
+  "joyfit_aggiornata": "10/12/2026 15:17",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1465,9 +1465,9 @@
     "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
   ],
   "allerta": {
-    "bollettino": "20261209_1412",
+    "bollettino": "20261210_1348",
     "giorni": {
-      "2026-12-09": {
+      "2026-12-10": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1477,7 +1477,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-10": {
+      "2026-12-11": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "10/12/2026 14:22",
+    "ultimo_controllo": "10/12/2026 15:17",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {

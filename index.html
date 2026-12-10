@@ -572,6 +572,43 @@
     .avviso-copia.visibile { opacity: 1; }
     #avviso-centro { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5000; background: #15803d; color: #ffffff; font-weight: 900; font-size: 1.4rem; padding: 18px 30px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90vw; text-align: center; overflow-wrap: anywhere; }
     #avviso-centro.visibile { opacity: 1; }
+    /* Suggerimenti (chat privata e anonima verso il gestore) */
+    .sg-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .sg-intro { font-size: 0.95rem; font-weight: 600; line-height: 1.45; color: var(--text); }
+    .sg-textarea { width: 100%; min-height: 150px; border: 2px solid #94a3b8; border-radius: 12px; padding: 14px; font-family: inherit; font-size: 1rem; line-height: 1.45; color: var(--text); background: #f8fafc; resize: vertical; box-sizing: border-box; }
+    .sg-textarea:focus { outline: none; border-color: var(--primary-dark); background: #ffffff; }
+    .sg-btn { appearance: none; border: 0; border-radius: 12px; background: var(--primary-dark); color: #ffffff; font-family: inherit; font-size: 1.05rem; font-weight: 900; padding: 14px 18px; cursor: pointer; width: 100%; }
+    .sg-btn:disabled, .sg-followup button:disabled { opacity: 0.6; cursor: default; }
+    .sg-privacy { background: #fff7d6; border: 1px solid #eab308; border-radius: 10px; padding: 10px 12px; color: #713f12; font-size: 0.9rem; font-weight: 800; line-height: 1.4; }
+    .sg-errore { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; border-radius: 10px; padding: 9px 12px; font-size: 0.88rem; font-weight: 800; text-align: center; }
+    .sg-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; font-weight: 800; color: var(--text); }
+    .sg-new { appearance: none; border: 2px solid var(--primary-dark); background: #ffffff; color: var(--primary-dark); font-family: inherit; font-size: 0.84rem; font-weight: 800; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .sg-new.sg-elimina { border-color: #b91c1c; color: #b91c1c; }
+    .sg-rosso { color: #b91c1c; }
+    .sg-bubbles { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; }
+    .sg-msg-user { align-self: flex-end; max-width: 85%; background: var(--primary-dark); color: #ffffff; border-radius: 14px 14px 4px 14px; padding: 10px 14px; font-size: 0.98rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; text-align: left; }
+    .sg-msg-mgr { align-self: flex-start; max-width: 85%; background: #ffffff; color: var(--text); border: 2px solid #93c5fd; border-radius: 14px 14px 14px 4px; padding: 10px 14px; font-size: 0.98rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; text-align: left; }
+    .sg-msg-mgr b { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary-dark); margin-bottom: 3px; }
+    .sg-time { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .sg-time-tu { color: #dbeafe; text-align: right; }
+    .sg-wait { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; font-weight: 700; text-align: center; }
+    .sg-followup { display: flex; gap: 8px; align-items: flex-end; }
+    .sg-followup textarea { flex: 1; min-height: 54px; border: 2px solid #94a3b8; border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 1rem; resize: none; box-sizing: border-box; }
+    .sg-followup textarea:focus { outline: none; border-color: var(--primary-dark); }
+    .sg-followup button { appearance: none; border: 0; border-radius: 12px; background: var(--primary-dark); color: #ffffff; font-family: inherit; font-weight: 900; font-size: 0.95rem; padding: 14px 16px; cursor: pointer; white-space: nowrap; }
+    .sg-elenco { display: flex; flex-direction: column; gap: 8px; }
+    .sg-voce { appearance: none; display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font: inherit; color: var(--text); cursor: pointer; }
+    .sg-voce.nuova { border: 2px solid #b91c1c; background: #fff5f5; }
+    .sg-num { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; }
+    .sg-voce.nuova .sg-num { background: #b91c1c; color: #ffffff; }
+    .sg-voce .sg-testo { min-width: 0; flex: 1; }
+    .sg-voce .sg-testo b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sg-voce.nuova .sg-testo b { font-weight: 900; }
+    .sg-voce small { display: block; color: var(--muted); font-weight: 600; font-size: 0.8rem; margin-top: 2px; }
+    /* numero dei messaggi da leggere (gestore) o pallino della risposta arrivata (utente) */
+    .sg-conta { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 0.78rem; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(220,38,38,.4); pointer-events: none; }
+    .sg-conta.punto { min-width: 14px; width: 14px; height: 14px; padding: 0; }
+    .area-card { position: relative; }
     /* Esatto!: il gioco dentro la videata del servizio */
     .es-box { display: flex; flex-direction: column; gap: 8px; }
     .es-gioco { width: 100%; height: 72vh; border: 0; border-radius: 14px; background: #ffffff; display: block; }
@@ -1705,6 +1742,14 @@
     </div>
   </details>
 
+  <!-- SUGGERIMENTI: chat privata e anonima verso il gestore (dati su Firebase, ramo putignano-utile/suggerimenti) -->
+  <details class="card sez" id="sez-suggerimenti" data-area="strumenti" data-tempo="Suggerimenti">
+    <summary><span class="ico">💬</span><span class="sez-testo"><span class="sez-nome">Suggerimenti</span></span></summary>
+    <div class="sez-corpo">
+      <div id="suggerimenti-content" class="sg-wrap">Caricamento...</div>
+    </div>
+  </details>
+
   <!-- IMPOSTAZIONI -->
   <details class="card sez" id="sez-impostazioni" data-area="strumenti">
     <summary><span class="ico">⚙️</span><span class="sez-testo"><span class="sez-nome">Impostazioni</span></span></summary>
@@ -2290,6 +2335,232 @@
         <div class="gm-nota">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Guardia medica, Via Cappuccini 7, Putignano")}" target="_blank" rel="noopener">Apri la mappa</a> · Per le emergenze chiama il 112.</div>
       </div>`;
   }
+
+  // --- SUGGERIMENTI: chat privata e anonima tra chi usa l'app e il gestore (Nino) ---
+  // Dati su Firebase (stesso database del contatore): putignano-utile/suggerimenti/<id conversazione>
+  //   { id, unread (true = il gestore non l'ha ancora letta), createdAtMs, updatedAtMs, messages: [{ sender: "user"|"manager", text, timestampMs }] }
+  //   una conversazione eliminata dal gestore diventa { id, deleted: true, updatedAtMs }.
+  // Utente: vede solo la propria conversazione (l'id resta sul suo dispositivo); un pallino rosso sul riquadro avvisa
+  //         quando arriva una risposta. Gestore (PC e iPhone di Nino, non in modalità #test): nello stesso servizio
+  //         vede l'elenco di tutte le conversazioni, risponde ed elimina; sul riquadro c'è il numero dei messaggi da leggere.
+  (function () {
+    const det = document.getElementById("sez-suggerimenti");
+    const box = document.getElementById("suggerimenti-content");
+    if (!det || !box) return;
+    const URL_DB = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/suggerimenti";
+    const K_ID = "pu_suggerimento_thread_id", K_CACHE = "pu_suggerimento_thread_cache", K_VISTO = "pu_suggerimento_visto";
+    const MAX_TESTO = 2000, MAX_MSG = 100;
+    const GESTORE = !window.PU_TEST && (() => { try { return localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) { return false; } })();
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const quando = (ms) => {
+      if (!ms) return "";
+      const d = new Date(ms), oggi = new Date();
+      const ora = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      return d.toDateString() === oggi.toDateString() ? ora : d.toLocaleDateString("it-IT", { day: "numeric", month: "short" }) + " " + ora;
+    };
+    const lista = (m) => (Array.isArray(m) ? m : Object.values(m || {})).filter(x => x && x.text).sort((a, b) => (a.timestampMs || 0) - (b.timestampMs || 0));
+    const unisci = (a, b) => {
+      const visti = new Set(), out = [];
+      lista(a).concat(lista(b)).forEach(m => { const k = m.sender + "|" + m.timestampMs + "|" + m.text; if (!visti.has(k)) { visti.add(k); out.push(m); } });
+      return out.sort((x, y) => x.timestampMs - y.timestampMs).slice(-MAX_MSG);
+    };
+    async function leggi(id) {
+      const ctrl = window.AbortController ? new AbortController() : null, t = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      try {
+        const r = await fetch(URL_DB + (id ? "/" + encodeURIComponent(id) : "") + ".json?t=" + Date.now(), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        if (!r.ok) throw new Error(r.status === 401 ? "permesso negato dal database" : "errore " + r.status);
+        return await r.json();
+      } finally { if (t) clearTimeout(t); }
+    }
+    async function scrivi(id, val) {
+      const r = await fetch(URL_DB + "/" + encodeURIComponent(id) + ".json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(val) });
+      if (!r.ok) throw new Error(r.status === 401 ? "permesso negato dal database" : "errore " + r.status);
+    }
+    // aggiunge un messaggio partendo SEMPRE dalla versione online (così non si cancella una risposta arrivata nel frattempo)
+    async function aggiungi(id, msg, base, unread) {
+      let online = null;
+      try { online = await leggi(id); } catch (e) {}
+      if (online && online.deleted) throw new Error("conversazione chiusa dal gestore");
+      const ora = Date.now();
+      const nuovo = {
+        id, unread, createdAtMs: (online && online.createdAtMs) || (base && base.createdAtMs) || ora, updatedAtMs: ora,
+        messages: unisci(online && online.messages, (base && base.messages || []).concat([msg]))
+      };
+      await scrivi(id, nuovo);
+      return nuovo;
+    }
+    function contatore(n) {   // numero (o pallino) sul riquadro del servizio e sul riquadro della sua area
+      const segna = (el) => {
+        if (!el) return;
+        let b = el.querySelector(":scope > .sg-conta");
+        if (!n) { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement("span"); b.className = "sg-conta"; el.appendChild(b); }
+        b.textContent = n === true ? "" : String(n);
+        b.classList.toggle("punto", n === true);
+      };
+      segna(det.querySelector("summary"));
+      segna(document.querySelector('.area-card[data-area="' + (det.dataset.area || "") + '"]'));
+    }
+    const aperto = () => !!document.querySelector("#vs-corpo #suggerimenti-content") && !document.getElementById("vista-sezione").classList.contains("nascosto");
+
+    // ================= UTENTE =================
+    let id = null, filo = null;
+    try { id = localStorage.getItem(K_ID); filo = JSON.parse(localStorage.getItem(K_CACHE) || "null"); } catch (e) {}
+    const salvaLocale = () => {
+      try {
+        if (id && filo) { localStorage.setItem(K_ID, id); localStorage.setItem(K_CACHE, JSON.stringify(filo)); }
+        else { localStorage.removeItem(K_ID); localStorage.removeItem(K_CACHE); }
+      } catch (e) {}
+    };
+    const ultimaRisposta = () => lista(filo && filo.messages).filter(m => m.sender === "manager").map(m => m.timestampMs).pop() || 0;
+    const segnaVisto = () => { try { localStorage.setItem(K_VISTO, String(ultimaRisposta())); } catch (e) {} contatore(0); };
+    const nonVisto = () => { let v = 0; try { v = Number(localStorage.getItem(K_VISTO)) || 0; } catch (e) {} return ultimaRisposta() > v; };
+
+    function disegnaUtente(errore, testo) {
+      const msgs = lista(filo && filo.messages);
+      if (!id || !msgs.length) {
+        box.innerHTML =
+          '<div class="sg-intro">Hai un\'idea per un nuovo servizio o hai trovato un errore? Scrivilo qui: il messaggio arriva solo al gestore di Putignano Utile, che ti risponderà in questa pagina.</div>' +
+          '<div class="sg-privacy">🛡️ Conversazione privata e anonima: non scrivere nome, telefono, email o altri dati personali.</div>' +
+          '<form class="sg-wrap" id="sg-primo"><textarea id="sg-testo" class="sg-textarea" maxlength="' + MAX_TESTO + '" required placeholder="Scrivi qui il tuo suggerimento o la segnalazione…"></textarea>' +
+          (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
+          '<button type="submit" class="sg-btn">Invia</button></form>';
+        const ta = box.querySelector("#sg-testo");
+        if (testo) ta.value = testo;
+        box.querySelector("#sg-primo").addEventListener("submit", inviaPrimo);
+        return;
+      }
+      const risposto = msgs.some(m => m.sender === "manager");
+      box.innerHTML =
+        '<div class="sg-bar"><span>🛡️ La tua conversazione privata</span><button type="button" class="sg-new" id="sg-nuova">+ Nuova</button></div>' +
+        '<div class="sg-bubbles" id="sg-bolle">' + msgs.map(m => m.sender === "manager"
+          ? '<div class="sg-msg-mgr"><b>Putignano Utile</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>'
+          : '<div class="sg-msg-user">' + esc(m.text) + '<div class="sg-time sg-time-tu">Tu · ' + quando(m.timestampMs) + '</div></div>').join("") +
+        (risposto ? '' : '<div class="sg-wait">Messaggio ricevuto. La risposta comparirà qui: quando arriva, sul riquadro "Suggerimenti" vedrai un pallino rosso.</div>') +
+        '</div>' +
+        (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
+        '<form id="sg-seguito" class="sg-followup"><textarea id="sg-testo2" rows="2" maxlength="' + MAX_TESTO + '" required placeholder="Aggiungi un dettaglio o rispondi…"></textarea><button type="submit">Invia</button></form>';
+      const b = box.querySelector("#sg-bolle"); b.scrollTop = b.scrollHeight;
+      if (testo) box.querySelector("#sg-testo2").value = testo;
+      box.querySelector("#sg-nuova").addEventListener("click", () => {
+        if (!confirm("Iniziare una nuova conversazione? Quella attuale non sarà più visibile su questo dispositivo.")) return;
+        id = null; filo = null; salvaLocale(); disegnaUtente();
+      });
+      box.querySelector("#sg-seguito").addEventListener("submit", inviaSeguito);
+    }
+    async function inviaPrimo(e) {
+      e.preventDefault();
+      const ta = box.querySelector("#sg-testo"), btn = box.querySelector(".sg-btn"), testo = (ta.value || "").trim().slice(0, MAX_TESTO);
+      if (!testo) return;
+      btn.disabled = true; btn.textContent = "Invio in corso…";
+      const ora = Date.now(), nuovoId = "sugg_" + ora + "_" + Math.random().toString(36).slice(2, 8);
+      const dati = { id: nuovoId, unread: true, createdAtMs: ora, updatedAtMs: ora, messages: [{ sender: "user", text: testo, timestampMs: ora }] };
+      try { await scrivi(nuovoId, dati); }
+      catch (err) { disegnaUtente("Invio non riuscito (" + err.message + "). Il testo è ancora qui: riprova tra poco.", testo); return; }
+      id = nuovoId; filo = dati; salvaLocale(); disegnaUtente();
+    }
+    async function inviaSeguito(e) {
+      e.preventDefault();
+      const ta = box.querySelector("#sg-testo2"), testo = (ta.value || "").trim().slice(0, MAX_TESTO);
+      if (!testo || !id) return;
+      const btn = box.querySelector("#sg-seguito button"); btn.disabled = true;
+      try { filo = await aggiungi(id, { sender: "user", text: testo, timestampMs: Date.now() }, filo, true); salvaLocale(); segnaVisto(); disegnaUtente(); }
+      catch (err) { disegnaUtente("Invio non riuscito (" + err.message + "). Il testo è ancora qui: riprova tra poco.", testo); }
+    }
+    async function aggiornaUtente(forza) {
+      if (!id) { if (forza) disegnaUtente(); return; }
+      const ta = box.querySelector("#sg-testo2");
+      if (!forza && ta && (document.activeElement === ta || ta.value.trim())) return;   // non disturbare chi sta scrivendo
+      let online;
+      try { online = await leggi(id); } catch (e) { if (forza) disegnaUtente(); return; }
+      if (online === null || (online && online.deleted)) {   // conversazione chiusa dal gestore: si riparte da zero
+        id = null; filo = null; salvaLocale(); contatore(0); if (forza || aperto()) disegnaUtente(); return;
+      }
+      const nuovo = Object.assign({}, filo || {}, online, { messages: unisci(filo && filo.messages, online.messages) });
+      const cambiato = JSON.stringify(nuovo) !== JSON.stringify(filo);
+      filo = nuovo; salvaLocale();
+      if (aperto()) { if (cambiato || forza) disegnaUtente(); segnaVisto(); }
+      else contatore(nonVisto() ? true : 0);
+    }
+
+    // ================= GESTORE =================
+    let tutte = [], scelta = null;
+    function disegnaGestore(errore) {
+      if (scelta) {
+        const c = tutte.find(x => x.id === scelta);
+        if (!c) { scelta = null; return disegnaGestore(); }
+        const msgs = lista(c.messages), n = tutte.length - tutte.indexOf(c);
+        box.innerHTML =
+          '<div class="sg-bar"><button type="button" class="sg-new" id="sg-indietro">‹ Elenco</button><span>Utente anonimo #' + n + '</span>' +
+          '<button type="button" class="sg-new sg-elimina" id="sg-elimina">🗑️ Elimina</button></div>' +
+          '<div class="sg-bubbles" id="sg-bolle">' + msgs.map(m => m.sender === "manager"
+            ? '<div class="sg-msg-user">' + esc(m.text) + '<div class="sg-time sg-time-tu">Tu · ' + quando(m.timestampMs) + '</div></div>'
+            : '<div class="sg-msg-mgr"><b>Utente</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>').join("") + '</div>' +
+          (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
+          '<form id="sg-risposta" class="sg-followup"><textarea id="sg-testo3" rows="2" maxlength="' + MAX_TESTO + '" required placeholder="Scrivi la risposta…"></textarea><button type="submit">Rispondi</button></form>';
+        const b = box.querySelector("#sg-bolle"); b.scrollTop = b.scrollHeight;
+        box.querySelector("#sg-indietro").addEventListener("click", () => { scelta = null; disegnaGestore(); });
+        box.querySelector("#sg-elimina").addEventListener("click", async () => {
+          if (!confirm("Eliminare questa conversazione? Sparirà anche dal dispositivo dell'utente.")) return;
+          try { await scrivi(c.id, { id: c.id, deleted: true, updatedAtMs: Date.now() }); tutte = tutte.filter(x => x.id !== c.id); scelta = null; disegnaGestore(); conta(); }
+          catch (err) { disegnaGestore("Eliminazione non riuscita (" + err.message + ")."); }
+        });
+        box.querySelector("#sg-risposta").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const ta = box.querySelector("#sg-testo3"), testo = (ta.value || "").trim().slice(0, MAX_TESTO);
+          if (!testo) return;
+          box.querySelector("#sg-risposta button").disabled = true;
+          try { const nuovo = await aggiungi(c.id, { sender: "manager", text: testo, timestampMs: Date.now() }, c, false); Object.assign(c, nuovo); disegnaGestore(); }
+          catch (err) { disegnaGestore("Risposta non inviata (" + err.message + ")."); const t = box.querySelector("#sg-testo3"); if (t) t.value = testo; }
+        });
+        if (c.unread) {   // letta: si riparte dalla versione online, così non si perde un messaggio appena arrivato
+          c.unread = false; conta();
+          leggi(c.id).then(o => { if (o && !o.deleted) return scrivi(c.id, Object.assign({}, o, { unread: false, messages: unisci(o.messages, msgs) })); }).catch(() => {});
+        }
+        return;
+      }
+      const daLeggere = tutte.filter(x => x.unread).length;
+      box.innerHTML =
+        '<div class="sg-bar"><span>📥 Suggerimenti ricevuti: ' + tutte.length + (daLeggere ? ' · <b class="sg-rosso">' + daLeggere + ' da leggere</b>' : '') + '</span>' +
+        '<button type="button" class="sg-new" id="sg-ricarica">↻</button></div>' +
+        (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
+        (tutte.length ? '<div class="sg-elenco">' + tutte.map((c, i) => {
+          const msgs = lista(c.messages), u = msgs[msgs.length - 1] || {};
+          return '<button type="button" class="sg-voce' + (c.unread ? ' nuova' : '') + '" data-id="' + esc(c.id) + '">' +
+            '<span class="sg-num">#' + (tutte.length - i) + '</span><span class="sg-testo"><b>' + (u.sender === "manager" ? "Tu: " : "") + esc(u.text || "") + '</b>' +
+            '<small>' + msgs.length + (msgs.length === 1 ? ' messaggio' : ' messaggi') + ' · ' + quando(c.updatedAtMs) + '</small></span></button>';
+        }).join("") + '</div>' : '<div class="sg-wait">Nessun suggerimento ricevuto.</div>');
+      box.querySelector("#sg-ricarica").addEventListener("click", () => aggiornaGestore(true));
+      box.querySelectorAll(".sg-voce").forEach(b => b.addEventListener("click", () => { scelta = b.dataset.id; disegnaGestore(); }));
+    }
+    const conta = () => contatore(tutte.filter(x => x.unread).length);
+    async function aggiornaGestore(forza) {
+      const ta = box.querySelector("#sg-testo3");
+      if (!forza && ta && (document.activeElement === ta || ta.value.trim())) return;
+      try {
+        const dati = await leggi("");
+        const nuove = Object.values(dati || {}).filter(x => x && x.id && !x.deleted && lista(x.messages).length)
+          .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+        const cambiato = JSON.stringify(nuove) !== JSON.stringify(tutte);
+        tutte = nuove; conta();
+        if (aperto() && (cambiato || forza)) disegnaGestore();
+      } catch (e) { if (aperto()) disegnaGestore("Non riesco a leggere i suggerimenti (" + e.message + ")."); }
+    }
+
+    // ================= avvio e aggiornamento =================
+    const aggiorna = (forza) => GESTORE ? aggiornaGestore(forza) : aggiornaUtente(forza);
+    let timer = null;
+    document.addEventListener("pu:sezione-aperta", (ev) => {
+      clearInterval(timer);
+      if (ev.detail !== det) return;
+      if (GESTORE) disegnaGestore(); else { disegnaUtente(); segnaVisto(); }
+      aggiorna(true);
+      timer = setInterval(() => { if (!aperto()) { clearInterval(timer); return; } aggiorna(false); }, 10000);
+    });
+    if (GESTORE) disegnaGestore(); else disegnaUtente();
+    aggiorna(false);                                  // all'apertura dell'app: c'è una risposta (utente) o un messaggio nuovo (gestore)?
+    setInterval(() => { if (!aperto() && document.visibilityState === "visible") aggiorna(false); }, 120000);   // ogni 2 minuti
+  })();
 
   // --- Esatto!: il gioco si carica solo quando si apre il servizio (la prima videata resta leggera) ---
   document.addEventListener("pu:sezione-aperta", (ev) => {
@@ -3816,6 +4087,7 @@
       "Rosticcerie": "Rosticcerie e gastronomia",
       "Guida TV": "Programmi in onda, mattina, pomeriggio e sera",
       "Esatto!": "Il gioco di precisione del giorno, contro te stesso",
+      "Suggerimenti": "Scrivi al gestore: idee e segnalazioni",
       "Impostazioni": "Condivisioni sui dispositivi"
     };
     const colori = {
@@ -6126,7 +6398,7 @@
       if (!chiesto) return;
       const pulisci = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
       const SINONIMI = {
-        gioco: "esatto", giochi: "esatto", farmacie: "farmacia", palestra: "joyfit", super: "supermercati", supermercato: "supermercati", spesa: "supermercati",
+        gioco: "esatto", giochi: "esatto", suggerimento: "suggerimenti", idea: "suggerimenti", segnala: "suggerimenti", segnalazione: "suggerimenti", farmacie: "farmacia", palestra: "joyfit", super: "supermercati", supermercato: "supermercati", spesa: "supermercati",
         chebutto: "rifiuti", differenziata: "rifiuti", raccolta: "rifiuti", spazzatura: "rifiuti",
         benzina: "carburanti", distributori: "carburanti", gasolio: "carburanti", tempo: "meteo", previsioni: "meteo",
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
