@@ -1,0 +1,51 @@
+AGGIUNTA PER IL SERVIZIO "SUGGERIMENTI"
+
+Inserire questo blocco dentro "putignano-utile", subito prima del blocco "sezioni".
+Il blocco precedente deve terminare con una virgola.
+
+      "suggerimenti": {
+        ".read": true,
+        "$thread": {
+          ".write": true,
+          ".validate": "$thread.beginsWith('sugg_') && $thread.length >= 20 && $thread.length <= 40 && newData.child('id').val() == $thread && newData.child('updatedAtMs').isNumber() && newData.child('updatedAtMs').val() <= now + 60000 && (newData.child('deleted').val() == true || (newData.hasChildren(['unread', 'createdAtMs', 'messages']) && newData.child('unread').isBoolean() && newData.child('createdAtMs').isNumber() && newData.child('messages').hasChildren() && newData.child('messages').numChildren() <= 100))",
+          "id": {
+            ".validate": "newData.isString() && newData.val() == $thread"
+          },
+          "unread": {
+            ".validate": "newData.isBoolean()"
+          },
+          "createdAtMs": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "updatedAtMs": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "deleted": {
+            ".validate": "newData.isBoolean()"
+          },
+          "messages": {
+            "$n": {
+              ".validate": "newData.hasChildren(['sender', 'text', 'timestampMs'])",
+              "sender": {
+                ".validate": "newData.isString() && (newData.val() == 'user' || newData.val() == 'manager')"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
+              },
+              "timestampMs": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "$altro": {
+                ".validate": false
+              }
+            }
+          },
+          "$altro": {
+            ".validate": false
+          }
+        }
+      },
+
+NOTA DI RISERVATEZZA
+La lettura del ramo è pubblica perché Gestore.html, nella versione attuale, non usa un accesso Firebase autenticato.
+La conversazione resta anonima, ma gli utenti devono essere invitati a non inserire dati personali o sensibili.
