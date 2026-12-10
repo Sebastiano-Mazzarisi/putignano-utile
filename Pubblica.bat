@@ -101,6 +101,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1
 echo [7] Campanello visitatori (avvio automatico + avvio) >> "%LOG%"
 python Campanello.py --installa >> "%LOG%" 2>&1
 echo [8] Tabellone treni (avvio automatico + avvio) >> "%LOG%"
+python -m pip install --quiet --disable-pip-version-check truststore >> "%LOG%" 2>&1
 python Treni-Putignano.py --installa >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"
 exit /b

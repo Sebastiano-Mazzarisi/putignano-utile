@@ -725,6 +725,20 @@
     @keyframes segui-pulsa { 50% { transform: translateY(3px); } }
     .segui-piede { padding: 8px 14px 12px; font-size: .75rem; color: #8fa3c7; border-top: 1px solid #1d3463; }
     .segui-piede a { color: #ffd23f; }
+    .volo-corpo { overflow: auto; flex: 1; }
+    .volo-dati { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; padding: 10px 14px 4px; }
+    .volo-dati div { background: #10213f; border-radius: 10px; padding: 6px 9px; }
+    .volo-dati span { display: block; font-size: .7rem; color: #8fa3c7; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; }
+    .volo-dati b { font-size: .95rem; color: #fff; }
+    .volo-mappa { height: 240px; margin: 8px 14px; border-radius: 12px; overflow: hidden; background: #10213f; }
+    .volo-mappa[hidden] { display: none; }
+    .volo-aereo { background: none; border: 0; font-size: 24px; line-height: 28px; text-align: center; }
+    .volo-aereo span { display: inline-block; filter: drop-shadow(0 0 3px #000); }
+    .volo-eventi { list-style: none; margin: 0; padding: 4px 14px 10px; }
+    .volo-eventi li { padding: 6px 0; border-bottom: 1px solid #1d3463; font-size: .9rem; color: #e8eefc; }
+    .volo-eventi li:first-child { color: #ffd23f; font-weight: 800; }
+    .volo-eventi li span { display: inline-block; min-width: 50px; color: #8fa3c7; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .volo-eventi li:first-child span { color: #ffd23f; }
     /* PDF: tabellone chiaro (poco toner) */
     #foglio-sez .fs-ae table { width: 100%; border-collapse: collapse; font-size: 17px; }
     #foglio-sez .fs-ae th { text-align: left; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #475569; border-bottom: 2px solid #0f172a; padding: 6px 8px; }
@@ -1820,6 +1834,7 @@
           <span class="ae-orologio" id="ae-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="ae-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
+        <form class="tr-cerca" id="ae-cerca"><label for="ae-numero">🔎 Segui il volo</label><input id="ae-numero" autocomplete="off" placeholder="es. FR 4131"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un volo</span></form>
         <table class="ae-tab">
           <thead id="ae-intestazione"></thead>
           <tbody id="ae-voli"><tr><td class="messaggio" colspan="7">Caricamento dei voli…</td></tr></tbody>
@@ -2926,6 +2941,7 @@
   // Link diretto: #aeroporto (partenze) oppure #arrivi.
   (function () {
     const URL_DATI = "https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php";
+    const scatolaAe = document.getElementById("ae-voli") && document.getElementById("ae-voli").closest(".ae-box");
     const URL_PAGINA = { partenze: "https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/", arrivi: "https://bari.airports.aeroportidipuglia.it/volare/type/arrivi-real-time/" };
     const AZIONE = { partenze: "getVoliPartenze", arrivi: "getVoliArrivi" };
     const OGNI_MS = 60000, PASSATI_MIN = 60;
@@ -2984,7 +3000,8 @@
         const cambiato = et && Math.abs(et - st) >= 5 * 60000 && !s.fatto;
         const cs = [v.CODESHARE_1, v.CODESHARE_2, v.CODESHARE_3, v.CODESHARE_4].filter(Boolean).join(" · ");
         const logo = "https://info.aeroportidipuglia.it/loghi_compagnie/" + encodeURIComponent(v.ID || "") + "_100.png";
-        html += "<tr class='" + (s.fatto && !/cancell/i.test(v.NOTE_ITA) ? "passato" : "") + "'>" +
+        const kv = String(v.I_KEY || "").replace(/[^A-Za-z0-9]/g, "_");
+        html += "<tr class='" + (s.fatto && !/cancell/i.test(v.NOTE_ITA) ? "passato" : "") + " tr-seguibile' data-k='" + esc(kv) + "' title='Segui il volo'>" +
           "<td class='ora'>" + (cambiato ? "<s>" + hhmm(st) + "</s>" + hhmm(et) : hhmm(st)) + "</td>" +
           "<td class='volo'><img src='" + logo + "' alt='' loading='lazy' onerror='this.remove()'>" + esc(v.VOLO) +
             "<small>" + esc(v.nome || v.descrizione || "") + (cs ? " · " + esc(cs) : "") + "</small></td>" +
@@ -3016,12 +3033,15 @@
 
     function scegli(t) {
       tipo = t;
-      document.querySelectorAll(".ae-scheda").forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo));
+      scatolaAe.querySelectorAll(".ae-scheda").forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo));
       $("ae-fonte").href = URL_PAGINA[tipo];
       disegna(); carica();
     }
     const orologio = () => { $("ae-orologio").textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
-    document.querySelectorAll(".ae-scheda").forEach(b => b.addEventListener("click", () => scegli(b.dataset.tipo)));
+    scatolaAe.querySelectorAll(".ae-scheda").forEach(b => b.addEventListener("click", () => scegli(b.dataset.tipo)));
+    // tocco su un volo, o numero scritto: si apre "Segui il volo"
+    $("ae-voli").addEventListener("click", (e) => { const r = e.target.closest("tr[data-k]"); if (r && window.__puSeguiVolo) window.__puSeguiVolo(r.dataset.k); });
+    $("ae-cerca").addEventListener("submit", (e) => { e.preventDefault(); if (window.__puCercaVolo) window.__puCercaVolo($("ae-numero").value); });
     $("ae-aggiorna").addEventListener("click", carica);
     $("ae-passati").addEventListener("change", (e) => { try { localStorage.setItem("bri-passati", e.target.checked ? "1" : "0"); } catch (x) {} disegna(); });
     document.addEventListener("pu:sezione-aperta", (ev) => {
@@ -3288,6 +3308,128 @@
         "<td class='cen solo-pc'>" + binario(v, esc) + "</td>",
       rigaPdf: (v, t, esc) => "<td><b>" + esc(v.n) + "</b></td><td class='c'>" + esc(v.citta) + "</td><td class='m'>" + esc(v.bin) + (v.binCambiato ? " *" : "") + "</td>"
     });
+  })();
+
+  // --- Segui il volo (aeroporto di Bari): da circa un'ora prima dell'imbarco a un'ora dopo l'atterraggio.
+  // Dati in treni/dati/aerei/<I_KEY ripulito>, preparati da Treni-Putignano.py: stato, gate, check-in, nastro (Aeroporti di Puglia),
+  // posizione, quota, velocità e traccia (ADS-B, adsb.lol), elenco degli eventi con l'ora. Mappa: Leaflet + CARTO.
+  (function () {
+    const BASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/aerei";
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const hhmm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const MODELLI = { B738: "Boeing 737-800", B38M: "Boeing 737 MAX 8", B737: "Boeing 737-700", B739: "Boeing 737-900", A319: "Airbus A319", A320: "Airbus A320",
+      A20N: "Airbus A320neo", A321: "Airbus A321", A21N: "Airbus A321neo", BCS3: "Airbus A220-300", BCS1: "Airbus A220-100", E190: "Embraer 190",
+      E195: "Embraer 195", E75L: "Embraer 175", AT76: "ATR 72-600", AT75: "ATR 72-500", CRJ9: "Bombardier CRJ900", A332: "Airbus A330-200", A333: "Airbus A330-300", A339: "Airbus A330neo" };
+    let k = "", timer = null, mappa = null, strati = null, leafletPronto = null;
+
+    function caricaLeaflet() {
+      if (window.L) return Promise.resolve();
+      if (leafletPronto) return leafletPronto;
+      leafletPronto = new Promise((ok, no) => {
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+        const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.onload = ok; js.onerror = no; document.head.appendChild(js);
+      });
+      return leafletPronto;
+    }
+    function pannello() {
+      let ov = document.getElementById("volo-ov");
+      if (ov) return ov;
+      ov = document.createElement("div");
+      ov.id = "volo-ov"; ov.className = "segui-ov"; ov.hidden = true;
+      ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il volo'><div class='segui-testa'><div><div class='segui-titolo' id='volo-titolo'></div>" +
+        "<div class='segui-sotto' id='volo-sotto'></div></div><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div>" +
+        "<div class='segui-stato' id='volo-stato'></div><div class='volo-corpo'><div class='volo-dati' id='volo-dati'></div><div class='volo-mappa' id='volo-mappa' hidden></div>" +
+        "<ol class='volo-eventi' id='volo-eventi'></ol></div><div class='segui-piede' id='volo-piede'></div></div>";
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi")) chiudi(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) chiudi(); });
+      return ov;
+    }
+    function chiudi() { const ov = document.getElementById("volo-ov"); if (ov) ov.hidden = true; clearTimeout(timer); k = ""; }
+    function messaggio(titolo, testo) {
+      const ov = pannello(); ov.hidden = false;
+      document.getElementById("volo-titolo").textContent = titolo;
+      document.getElementById("volo-sotto").textContent = "";
+      document.getElementById("volo-stato").innerHTML = testo;
+      document.getElementById("volo-dati").innerHTML = ""; document.getElementById("volo-eventi").innerHTML = "";
+      document.getElementById("volo-mappa").hidden = true; document.getElementById("volo-piede").textContent = "";
+    }
+    async function cerca(testo) {
+      const m = String(testo || "").toUpperCase().replace(/\s+/g, "").match(/^([A-Z0-9]{2})(\d{1,4})$/);
+      if (!m) return messaggio("Segui il volo", "Scrivi la sigla e il numero del volo, per esempio <b>FR 4131</b> o <b>AZ1602</b>.");
+      try {
+        const chiavi = await fetch(BASE + ".json?shallow=true", { cache: "no-store" }).then(r => r.json()) || {};
+        const trovata = Object.keys(chiavi).find(c => { const p = c.split("_"); return p[1] === m[1] && p[2].replace(/^0+/, "") === m[2].replace(/^0+/, ""); });
+        if (trovata) return segui(trovata);
+      } catch (e) {}
+      messaggio("Volo " + m[1] + " " + m[2], "Questo volo non si può seguire adesso. Si seguono i voli dell'aeroporto di Bari da circa un'ora prima dell'imbarco fino a un'ora dopo l'atterraggio.");
+    }
+    async function segui(chiave) {
+      const nuovo = chiave !== k;
+      k = chiave; clearTimeout(timer);
+      const ov = pannello(); ov.hidden = false;
+      if (nuovo) { messaggio("Volo " + chiave.split("_").slice(1, 3).join(" "), "Caricamento…"); }
+      let v = null;
+      try { v = await fetch(BASE + "/" + encodeURIComponent(chiave) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+      if (k !== chiave) return;
+      if (!v) messaggio("Volo " + chiave.split("_").slice(1, 3).join(" "), "Questo volo si potrà seguire da circa un'ora prima dell'imbarco (o, se arriva a Bari, da qualche ora prima dell'arrivo).");
+      else disegna(v, nuovo);
+      timer = setTimeout(() => { if (k === chiave && !document.getElementById("volo-ov").hidden) segui(chiave); }, 30000);
+    }
+    function disegna(v, nuovo) {
+      document.getElementById("volo-titolo").textContent = (v.volo || "") + (v.compagnia ? " · " + v.compagnia : "");
+      document.getElementById("volo-sotto").textContent = (v.da || "") + " → " + (v.a || "");
+      const p = v.pos, adesso = Date.now(), fresca = p && adesso - p.t < 5 * 60000;
+      let stato;
+      if (v.canc) stato = "<b class='st-no'>Volo cancellato</b>";
+      else if (v.atterrato) stato = "<b>Atterrato a " + esc(v.a) + " alle " + hhmm(v.atterrato) + "</b>" + (v.nastro ? " · bagagli al nastro " + esc(v.nastro) : "");
+      else if (p && !p.terra && fresca) stato = "<b>In volo</b>" + (p.eta ? " · arrivo stimato alle <b>" + hhmm(p.eta) + "</b>" : "");
+      else stato = "<b>" + esc(v.stato || "Programmato") + "</b>" + (v.tipo === "partenza" ? " · partenza " + (v.et && Math.abs(v.et - v.st) >= 5 * 60000 ? "<s>" + hhmm(v.st) + "</s> " + hhmm(v.et) : hhmm(v.st)) :
+        " · arrivo previsto " + hhmm(v.et || v.st));
+      document.getElementById("volo-stato").innerHTML = stato;
+      const caselle = [];
+      if (v.tipo === "partenza" && v.checkin) caselle.push(["Check-in", v.checkin]);
+      if (v.tipo === "partenza" && v.gate) caselle.push(["Gate", v.gate]);
+      if (v.tipo === "arrivo" && v.nastro) caselle.push(["Nastro", v.nastro]);
+      if (p && fresca && !p.terra) {
+        caselle.push(["Quota", Math.round(p.alt * 0.3048).toLocaleString("it-IT") + " m"], ["Velocità", p.vel + " km/h"]);
+        if (p.restano != null) caselle.push(["Mancano", p.restano.toLocaleString("it-IT") + " km"]);
+      }
+      if (v.aereo) caselle.push(["Aereo", (MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")]);
+      document.getElementById("volo-dati").innerHTML = caselle.map(c => "<div><span>" + esc(c[0]) + "</span><b>" + esc(c[1]) + "</b></div>").join("");
+      const nomi = (t) => String(t || "").replace(/\b[A-Z][A-Z0-9]{3}\b/g, (m) => MODELLI[m] || m);        // B738 -> Boeing 737-800
+      document.getElementById("volo-eventi").innerHTML = (v.eventi || []).slice().reverse().map(e => "<li><span>" + hhmm(e.t) + "</span>" + esc(nomi(e.x)) + "</li>").join("");
+      document.getElementById("volo-piede").textContent = "Aggiornato alle " + hhmm(v.aggiornato || adesso) + " · si aggiorna da solo · dati Aeroporti di Puglia e ADS-B (adsb.lol)" +
+        (v.aereo ? "" : " · l'aereo viene riconosciuto quando decolla da Bari o si avvicina a Bari");
+      const tr = v.traccia || [];
+      const box = document.getElementById("volo-mappa");
+      if (!p && !tr.length) { box.hidden = true; return; }
+      box.hidden = false;
+      caricaLeaflet().then(() => {
+        if (!mappa) {
+          mappa = L.map(box, { zoomControl: true, attributionControl: true });
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: "© OpenStreetMap · © CARTO" }).addTo(mappa);
+        }
+        if (strati) strati.remove();
+        strati = L.layerGroup().addTo(mappa);
+        const punti = tr.map(q => [q[0], q[1]]);
+        if (p) punti.push([p.lat, p.lon]);
+        if (v.daPos && v.aPos) L.polyline([v.daPos, v.aPos], { color: "#8fa3c7", weight: 1.5, dashArray: "5 6" }).addTo(strati);
+        [v.daPos, v.aPos].forEach((c, i) => { if (c) L.circleMarker(c, { radius: 5, color: "#ffd23f", fillColor: "#ffd23f", fillOpacity: 1 }).bindTooltip(i ? v.a : v.da).addTo(strati); });
+        if (punti.length > 1) L.polyline(punti, { color: "#22c55e", weight: 3 }).addTo(strati);
+        if (p) L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "volo-aereo", html: "<span style='transform:rotate(" + ((p.rotta || 0) - 45) + "deg)'>✈️</span>", iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(strati);
+        setTimeout(() => {
+          mappa.invalidateSize();
+          if (nuovo || !box.dataset.centrata) {
+            const tutti = punti.concat([v.daPos, v.aPos].filter(Boolean));
+            if (tutti.length > 1) mappa.fitBounds(tutti, { padding: [24, 24], maxZoom: 9 }); else mappa.setView(tutti[0], 8);
+            box.dataset.centrata = "1";
+          }
+        }, 50);
+      }).catch(() => { box.hidden = true; });
+    }
+    window.__puSeguiVolo = (chiave) => { const m = document.getElementById("volo-mappa"); if (m) delete m.dataset.centrata; segui(chiave); };
+    window.__puCercaVolo = cerca;
   })();
 
   // --- Palestra Joy Fit ---
