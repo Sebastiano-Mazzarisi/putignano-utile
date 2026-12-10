@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "09/12/2026 23:24",
-  "carburanti_aggiornati": "09/12/2026 23:24",
-  "notizie_aggiornate": "09/12/2026 23:24",
+  "ultimo_aggiornamento": "10/12/2026 06:56",
+  "carburanti_aggiornati": "10/12/2026 06:56",
+  "notizie_aggiornate": "10/12/2026 06:56",
   "carburanti": [
     {
       "id": "27534",
@@ -382,10 +382,10 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "09/12/2026 23:24",
+  "farmacie_aggiornate": "10/12/2026 06:56",
   "farmacie": {
     "turni": {
-      "2026-12-09": [
+      "2026-12-10": [
         {
           "nome": "Palazzo",
           "indirizzo": "Corso Umberto I, 78",
@@ -394,7 +394,7 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-10": [
+      "2026-12-11": [
         {
           "nome": "Palazzo",
           "indirizzo": "Corso Umberto I, 78",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "09/12/2026 23:24",
+  "joyfit_aggiornata": "10/12/2026 06:56",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1460,6 +1460,7 @@
     }
   },
   "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
     "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
   ],
   "allerta": {
@@ -1488,54 +1489,54 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "09/12/2026 23:25",
+    "ultimo_controllo": "10/12/2026 06:57",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
       "municipio": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "stefano-da-putignano": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "agherbino": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "majorana-laterza": {
-        "fonte_verificata": "09/12/2026",
+        "fonte_verificata": "10/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
