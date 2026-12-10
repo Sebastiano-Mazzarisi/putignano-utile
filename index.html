@@ -2570,7 +2570,13 @@
       box.querySelector("#sg-ricarica").addEventListener("click", () => aggiornaGestore(true));
       box.querySelectorAll(".sg-voce").forEach(b => b.addEventListener("click", () => { scelta = b.dataset.id; disegnaGestore(); }));
     }
-    const conta = () => contatore(tutte.filter(x => x.unread).length);
+    const conta = () => {
+      const n = tutte.filter(x => x.unread).length;
+      contatore(n);
+      // solo per il gestore: con messaggi da leggere il riquadro (e il suo confetto in prima pagina) si evidenzia in giallo
+      det.classList.toggle("pu-attenzione", n > 0);
+      if (window.__puAttenzione) window.__puAttenzione();
+    };
     // i dati si rileggono SEMPRE (elenco e numero sul riquadro restano aggiornati); la videata si ridisegna
     // solo se qualcosa è cambiato e non mentre si sta scrivendo una risposta
     async function aggiornaGestore(forza) {
@@ -2660,6 +2666,30 @@
     const pk = document.getElementById("sez-parcheggio");
     if (pk && window.MutationObserver) new MutationObserver(valuta).observe(pk, { attributes: true, attributeFilter: ["class"] });
     window.__puAttenzione = valuta;
+  })();
+
+  // --- NUOVA VERSIONE PUBBLICATA: una pagina rimasta aperta (scheda del browser o app sulla Home) si aggiorna da sola.
+  //     Si confronta l'etichetta (ETag / Last-Modified) di index.html sul sito con quella di quando la pagina è stata aperta;
+  //     se è cambiata, la pagina si ricarica appena si è sulla prima videata senza finestre aperte (mai a metà di un servizio).
+  (function () {
+    if (!/^https?:$/.test(location.protocol)) return;
+    let prima = null, nuova = false;
+    const etichetta = () => fetch("index.html?v=" + Date.now(), { method: "HEAD", cache: "no-store" })
+      .then(r => r.ok ? (r.headers.get("etag") || r.headers.get("last-modified")) : null).catch(() => null);
+    const libera = () => document.getElementById("vista-sezione").classList.contains("nascosto") &&
+      !document.querySelector("#vista-pdf, #pdf-completo, #foto-grande, #jf-scelta, .cond-overlay:not(.nascosto)") &&
+      !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    const prova = () => { if (nuova && libera()) location.reload(); };
+    const controlla = async () => {
+      const e = await etichetta();
+      if (!e) return;
+      if (prima === null) { prima = e; return; }
+      if (e !== prima) { nuova = true; prova(); }
+    };
+    controlla();
+    setInterval(controlla, 300000);                       // ogni 5 minuti
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") controlla(); });
+    setInterval(prova, 15000);                            // versione nuova trovata: si ricarica appena si torna alla prima videata
   })();
 
   // --- Esatto!: il gioco si carica solo quando si apre il servizio (la prima videata resta leggera) ---
