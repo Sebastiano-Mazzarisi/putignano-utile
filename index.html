@@ -2455,7 +2455,7 @@
         box.innerHTML =
           '<div class="sg-intro">Hai un\'idea per un nuovo servizio o hai trovato un errore? Scrivilo qui: il messaggio arriva solo al gestore di Putignano Utile, che ti risponderà in questa pagina.</div>' +
           '<div class="sg-privacy">🛡️ Conversazione privata e anonima: non scrivere nome, telefono, email o altri dati personali.</div>' +
-          '<div class="sg-bar"><span class="sg-tu">Tu ' + pallino() + '</span><small class="sg-aiuto">Invio = manda · Maiuscolo+Invio = a capo</small></div>' +
+          '<div class="sg-bar"><span class="sg-tu">Tu ' + pallino() + '</span></div>' +
           '<form class="sg-wrap" id="sg-primo"><textarea id="sg-testo" class="sg-textarea" maxlength="' + MAX_TESTO + '" required placeholder="Scrivi qui il tuo suggerimento o la segnalazione…"></textarea>' +
           (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
           '<button type="submit" class="sg-btn">Invia</button></form>';
@@ -2502,7 +2502,7 @@
       catch (err) { disegnaUtente("Invio non riuscito (" + err.message + "). Il testo è ancora qui: riprova tra poco.", testo); }
     }
     async function aggiornaUtente(forza) {
-      if (!id) { if (forza) disegnaUtente(); return; }
+      if (!id) { if (forza) disegnaUtente(); leggi("sugg_collegamento").catch(() => {}); return; }   // solo per il pallino verde/rosso
       const ta = box.querySelector("#sg-testo2");
       if (!forza && ta && (document.activeElement === ta || ta.value.trim())) return;   // non disturbare chi sta scrivendo
       let online;
