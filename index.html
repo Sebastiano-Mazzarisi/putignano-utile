@@ -626,54 +626,54 @@
     .area-card { position: relative; }
     /* Esatto!: il gioco dentro la videata del servizio */
     .es-box { display: flex; flex-direction: column; gap: 8px; }
-    /* --- AEROPORTO di Bari-Palese: tabellone voli (dati ufficiali Aeroporti di Puglia) --- */
-    .ae-box { container-type: inline-size; background: #0b1730; color: #e8eefc; border-radius: 14px; padding: 10px 10px 8px; font-variant-numeric: tabular-nums; }
+    /* --- AEROPORTO, TRENI, TRENI BARI e pannelli "Segui": stile chiaro, come gli altri servizi di Putignano Utile --- */
+    .ae-box { container-type: inline-size; color: var(--text); font-variant-numeric: tabular-nums; }
     .ae-barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .ae-scheda { appearance: none; border: 2px solid #2b4a85; background: transparent; color: #e8eefc; font: inherit; font-weight: 900; letter-spacing: 1px;
+    .ae-scheda { appearance: none; border: 2px solid var(--primary-dark); background: #ffffff; color: var(--primary-dark); font: inherit; font-weight: 900; letter-spacing: 1px;
                  padding: 6px 14px; border-radius: 10px; cursor: pointer; min-height: 40px; font-size: .92rem; }
-    .ae-scheda.attiva { background: #ffd23f; border-color: #ffd23f; color: #0b1730; }
+    .ae-scheda.attiva { background: var(--primary-dark); color: #ffffff; }
     .ae-spazio { flex: 1; }
-    .ae-orologio { font-size: 1.6rem; font-weight: 900; color: #ffd23f; letter-spacing: 1px; }
-    .ae-opz { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: #8fa3c7; cursor: pointer; user-select: none; }
-    .ae-opz input { width: 18px; height: 18px; accent-color: #ffd23f; margin: 0; }
-    .ae-tondo { appearance: none; border: 2px solid #2b4a85; background: transparent; color: #ffd23f; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; font-weight: 900; cursor: pointer; padding: 0; }
-    .ae-tab { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-top: 6px; }
-    .ae-tab thead th { text-align: left; font-size: .7rem; letter-spacing: 1.2px; text-transform: uppercase; color: #8fa3c7; font-weight: 800; padding: 4px 9px; }
-    .ae-tab tbody tr { background: #10213f; }
-    .ae-tab tbody tr:nth-child(even) { background: #0d1c37; }
-    .ae-tab td { padding: 8px 9px; font-size: .97rem; vertical-align: middle; color: #e8eefc; }
-    .ae-tab td:first-child { border-radius: 10px 0 0 10px; } .ae-tab td:last-child { border-radius: 0 10px 10px 0; }
-    .ae-tab .ora { font-weight: 900; font-size: 1.1rem; color: #ffd23f; white-space: nowrap; }
-    .ae-tab .ora s { color: #8fa3c7; font-weight: 700; font-size: .85rem; margin-right: 6px; }
+    .ae-orologio { font-size: 1.6rem; font-weight: 900; color: var(--primary-dark); letter-spacing: 1px; }
+    .ae-opz { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none; }
+    .ae-opz input { width: 18px; height: 18px; accent-color: var(--primary-dark); margin: 0; }
+    .ae-tondo { appearance: none; border: 2px solid var(--primary-dark); background: #ffffff; color: var(--primary-dark); width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; font-weight: 900; cursor: pointer; padding: 0; }
+    .ae-tab { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 6px; }
+    .ae-tab thead th { text-align: left; font-size: .72rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); font-weight: 800; padding: 4px 10px; }
+    .ae-tab tbody tr { background: #f9fafc; }
+    .ae-tab td { padding: 9px 10px; font-size: .98rem; vertical-align: middle; color: var(--text); border-top: 2px solid var(--border); border-bottom: 2px solid var(--border); }
+    .ae-tab td:first-child { border-left: 2px solid var(--border); border-radius: 12px 0 0 12px; } .ae-tab td:last-child { border-right: 2px solid var(--border); border-radius: 0 12px 12px 0; }
+    .ae-tab .ora { font-weight: 900; font-size: 1.12rem; color: var(--primary-dark); white-space: nowrap; }
+    .ae-tab .ora s { color: #64748b; font-weight: 700; font-size: .85rem; margin-right: 6px; }
     .ae-tab .volo { white-space: nowrap; font-weight: 800; }
-    .ae-tab .volo img { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; margin-right: 7px; background: #fff; border-radius: 6px; padding: 2px; }
-    .ae-tab .volo small, .ae-tab .citta small { display: block; color: #8fa3c7; font-weight: 600; font-size: .74rem; margin-top: 1px; }
+    .ae-tab .volo img { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; margin-right: 7px; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+    .ae-tab .volo small, .ae-tab .citta small { display: block; color: #64748b; font-weight: 600; font-size: .76rem; margin-top: 1px; }
     .ae-tab .citta { font-weight: 900; text-transform: uppercase; letter-spacing: .4px; }
     .ae-tab .cen { text-align: center; font-weight: 800; }
     .ae-tab .stato { font-weight: 900; white-space: nowrap; }
-    .ae-tab .st-ok { color: #22c55e; } .ae-tab .st-att { color: #f59e0b; } .ae-tab .st-no { color: #ef4444; } .ae-tab .st-prog { color: #60a5fa; } .ae-tab .st-fatto { color: #8fa3c7; }
-    .ae-tab .st-imbarco { color: #22c55e; animation: ae-lampeggia 1.2s steps(2, start) infinite; }
+    .ae-tab .st-ok { color: var(--success); } .ae-tab .st-att { color: #b45309; } .ae-tab .st-no { color: var(--danger); } .ae-tab .st-prog { color: var(--primary); } .ae-tab .st-fatto { color: #64748b; }
+    .ae-tab .st-imbarco { color: var(--success); animation: ae-lampeggia 1.2s steps(2, start) infinite; }
     @keyframes ae-lampeggia { to { visibility: hidden; } }
-    .ae-tab tr.passato { opacity: .5; }
-    .ae-tab tr.giorno td { background: #0b1730; color: #ffd23f; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; font-size: .78rem; padding: 10px 9px 2px; }
-    .ae-tab .messaggio { text-align: center; padding: 34px 10px; color: #8fa3c7; font-weight: 700; }
-    .ae-tab .messaggio a { color: #ffd23f; }
-    .ae-piede { font-size: .74rem; color: #8fa3c7; display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 4px 2px 0; }
-    .ae-piede a { color: #8fa3c7; }
+    .ae-tab tr.passato td { opacity: .55; }
+    .ae-tab tr.giorno, .ae-tab tr.giorno td { background: transparent; border: 0; }
+    .ae-tab tr.giorno td { color: var(--primary-dark); font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; font-size: .8rem; padding: 12px 4px 0; }
+    .ae-tab .messaggio { text-align: center; padding: 30px 10px; color: var(--muted); font-weight: 700; border: 2px solid var(--border) !important; border-radius: 12px !important; }
+    .ae-tab .messaggio a { color: var(--primary); }
+    .ae-piede { font-size: .76rem; color: #64748b; display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 4px 2px 0; }
+    .ae-piede a { color: var(--primary); }
     @container (min-width: 641px) { .ae-tab .citta small.solo-tel { display: none; } }
-    /* riquadro stretto (telefono): ogni volo è una scheda, ora a sinistra e città / volo / stato uno sotto l'altro */
+    /* riquadro stretto (telefono): ogni volo/treno è una scheda, ora a sinistra e città / numero / stato uno sotto l'altro */
     @container (max-width: 640px) {
       .ae-tab thead { display: none; }
       .ae-tab, .ae-tab tbody { display: block; }
-      .ae-tab tbody tr { display: grid; grid-template-columns: 74px 1fr; border-radius: 12px; margin-bottom: 6px; overflow: hidden; }
-      .ae-tab tbody tr.giorno { display: block; margin: 0; }
-      .ae-tab td { padding: 2px 10px; font-size: .95rem; border-radius: 0 !important; }
-      .ae-tab td.ora { grid-row: 1 / span 3; align-self: center; padding: 10px 0 10px 12px; font-size: 1.12rem; }
+      .ae-tab tbody tr { display: grid; grid-template-columns: 76px 1fr; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+      .ae-tab tbody tr.giorno { display: block; margin: 0; border: 0; }
+      .ae-tab td { padding: 2px 10px; font-size: .96rem; border: 0 !important; border-radius: 0 !important; }
+      .ae-tab td.ora { grid-row: 1 / span 3; align-self: center; padding: 10px 0 10px 12px; font-size: 1.14rem; }
       .ae-tab td.ora s { display: block; margin: 0; font-size: .76rem; }
       .ae-tab td.citta { grid-column: 2; grid-row: 1; padding-top: 10px; }
-      .ae-tab td.volo { grid-column: 2; grid-row: 2; font-size: .85rem; white-space: normal; }
+      .ae-tab td.volo { grid-column: 2; grid-row: 2; font-size: .86rem; white-space: normal; }
       .ae-tab td.volo small { display: inline; margin-left: 6px; }
-      .ae-tab td.stato { grid-column: 2; grid-row: 3; padding-bottom: 10px; font-size: .9rem; white-space: normal; }
+      .ae-tab td.stato { grid-column: 2; grid-row: 3; padding-bottom: 10px; font-size: .92rem; white-space: normal; }
       .ae-tab .volo img { width: 20px; height: 20px; margin-right: 6px; }
       .ae-tab .solo-pc { display: none; }
       .ae-tab .messaggio { display: block; }
@@ -682,63 +682,80 @@
       .ae-barra { gap: 6px; }
     }
     .tr-filtri { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .tr-filtro { appearance: none; border: 1.5px solid #2b4a85; background: transparent; color: #c9d6f0; font: inherit; font-weight: 800; font-size: .8rem;
-                 padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-    .tr-filtro.attiva { background: #e8eefc; border-color: #e8eefc; color: #0b1730; }
-    .ae-tab .linea { font-weight: 800; color: #c9d6f0; white-space: nowrap; }
-    .ae-avviso { margin-top: 6px; background: #3b2a06; color: #fcd34d; border-radius: 10px; padding: 6px 10px; font-size: .8rem; font-weight: 700; }
-    @container (max-width: 640px) { .ae-tab td.linea { display: none; } }
-    .tb-bin { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 6px; background: #1d3463; color: #e8eefc; font-weight: 900; text-align: center; }
-    .tb-bin.cambiato { background: #ffd23f; color: #0b1730; }
-    .ae-tab small .tb-bin { min-width: 0; padding: 0 5px; font-size: .74rem; }
-    .tb-stazione { font-weight: 900; color: #8fa3c7; letter-spacing: 1px; text-transform: uppercase; font-size: .78rem; }
+    .tr-filtro { appearance: none; border: 2px solid var(--border); background: #ffffff; color: var(--primary-dark); font: inherit; font-weight: 800; font-size: .82rem;
+                 padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+    .tr-filtro.attiva { background: var(--primary-soft); border-color: var(--primary-dark); }
+    .ae-tab .linea { font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .ae-avviso { margin-top: 6px; background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; border-radius: 10px; padding: 6px 10px; font-size: .82rem; font-weight: 700; }
+    @container (max-width: 640px) {
+      .ae-tab td.linea { display: none; }
+      /* telefono: filtri su una sola riga, da scorrere col dito; ricerca in una riga */
+      .tr-filtri { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+      .tr-filtri::-webkit-scrollbar { display: none; }
+      .tr-filtro { flex: none; white-space: nowrap; }
+      .tr-cerca { flex-wrap: nowrap; font-size: .8rem; }
+      .tr-cerca label { white-space: nowrap; }
+      .tr-cerca input { width: 0; flex: 1; min-width: 70px; max-width: 120px; }
+      .tr-cerca-nota, .tb-stazione { display: none; }
+    }
+    .tb-bin { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 6px; background: var(--primary-soft); border: 1.5px solid var(--primary-dark); color: var(--primary-dark); font-weight: 900; text-align: center; }
+    .tb-bin.cambiato { background: #facc15; border-color: #eab308; color: #0f172a; }
+    .ae-tab small .tb-bin { min-width: 0; padding: 0 5px; font-size: .76rem; }
+    .tb-stazione { font-weight: 900; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; font-size: .8rem; }
     .ae-tab tr.tr-seguibile { cursor: pointer; }
-    .ae-tab tr.tr-seguibile:hover td { background: #17305c; }
-    .tr-cerca { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: .82rem; font-weight: 700; color: #c9d6f0; }
-    .tr-cerca input { width: 96px; font: inherit; font-weight: 900; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #2b4a85; background: #10213f; color: #fff; }
-    .tr-cerca button { appearance: none; font: inherit; font-weight: 900; padding: 6px 12px; border-radius: 8px; border: 0; background: #ffd23f; color: #0b1730; cursor: pointer; }
-    .tr-cerca-nota { color: #8fa3c7; font-weight: 600; }
-    .segui-ov { position: fixed; inset: 0; z-index: 900; background: rgba(2, 8, 23, .55); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .ae-tab tr.tr-seguibile:hover td { background: var(--primary-soft); }
+    .tr-cerca { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: .85rem; font-weight: 800; color: var(--primary-dark); }
+    .tr-cerca input { width: 100px; font: inherit; font-weight: 900; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--border); background: #ffffff; color: var(--text); }
+    .tr-cerca button { appearance: none; font: inherit; font-weight: 900; padding: 6px 14px; border-radius: 8px; border: 2px solid var(--primary-dark); background: var(--primary-dark); color: #ffffff; cursor: pointer; }
+    .tr-cerca-nota { color: #64748b; font-weight: 600; }
+    .segui-ov { position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .segui-ov[hidden] { display: none; }
-    .segui-box { background: #0b1730; color: #e8eefc; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.45); overflow: hidden; }
-    .segui-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 6px; }
-    .segui-titolo { font-size: 1.3rem; font-weight: 900; color: #ffd23f; }
-    .segui-sotto { font-weight: 800; color: #c9d6f0; text-transform: uppercase; font-size: .85rem; letter-spacing: .4px; }
-    .segui-chiudi { appearance: none; border: 2px solid #2b4a85; background: transparent; color: #e8eefc; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: none; }
-    .segui-stato { padding: 4px 14px 10px; font-size: .9rem; color: #c9d6f0; border-bottom: 1px solid #1d3463; }
-    .segui-stato b { color: #fff; }
-    .segui-stato .st-ok { color: #22c55e; } .segui-stato .st-att { color: #f59e0b; } .segui-stato .st-no { color: #ef4444; }
+    .segui-box { background: #ffffff; color: var(--text); width: 100%; max-width: 560px; max-height: 92vh; border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(15,23,42,.35); overflow: hidden; }
+    .segui-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 10px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #ffffff; }
+    .segui-titolo { font-size: 1.3rem; font-weight: 900; color: #ffffff; }
+    .segui-sotto { font-weight: 800; color: #dbeafe; text-transform: uppercase; font-size: .85rem; letter-spacing: .4px; }
+    .segui-chiudi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; font-weight: 900; cursor: pointer; flex: none; }
+    .segui-stato { padding: 10px 14px; font-size: .92rem; color: var(--muted); border-bottom: 2px solid var(--border); background: #f9fafc; }
+    .segui-stato b { color: var(--text); }
+    .segui-stato .st-ok { color: var(--success); } .segui-stato .st-att { color: #b45309; } .segui-stato .st-no { color: var(--danger); }
     .segui-fermate { list-style: none; margin: 0; padding: 8px 14px; overflow: auto; flex: 1; }
     .segui-fermate li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 7px 0 7px 26px; font-variant-numeric: tabular-nums; }
-    .segui-fermate li::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 3px; background: #2b4a85; }
-    .segui-fermate li.passata::before { background: #22c55e; }
-    .segui-punto { position: absolute; left: 3px; top: 50%; width: 13px; height: 13px; margin-top: -7px; border-radius: 50%; background: #0b1730; border: 3px solid #2b4a85; box-sizing: border-box; }
-    .segui-fermate li.passata .segui-punto { background: #22c55e; border-color: #22c55e; }
-    .segui-fermate li.passata { color: #8fa3c7; }
-    .segui-fermate li.soppressa { color: #ef4444; text-decoration: line-through; }
-    .segui-fermate li.qui .segui-nome { color: #ffd23f; font-weight: 900; }
-    .segui-nome { font-weight: 800; } .segui-nome small { color: #8fa3c7; font-weight: 700; text-decoration: none; }
-    .segui-ore { font-weight: 900; white-space: nowrap; } .segui-ore s { color: #8fa3c7; font-weight: 600; margin-right: 4px; }
-    .segui-fermate li.segui-treno { color: #ffd23f; font-weight: 900; padding-left: 26px; }
-    .segui-fermate li.segui-treno::before { background: #22c55e; }
+    .segui-fermate li::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 3px; background: var(--border); }
+    .segui-fermate li.passata::before { background: var(--success); }
+    .segui-punto { position: absolute; left: 3px; top: 50%; width: 13px; height: 13px; margin-top: -7px; border-radius: 50%; background: #ffffff; border: 3px solid #94a3b8; box-sizing: border-box; }
+    .segui-fermate li.passata .segui-punto { background: var(--success); border-color: var(--success); }
+    .segui-fermate li.passata { color: #64748b; }
+    .segui-fermate li.soppressa { color: var(--danger); text-decoration: line-through; }
+    .segui-fermate li.qui .segui-nome { color: var(--primary-dark); font-weight: 900; }
+    .segui-nome { font-weight: 800; } .segui-nome small { color: #64748b; font-weight: 700; text-decoration: none; }
+    .segui-ore { font-weight: 900; white-space: nowrap; } .segui-ore s { color: #94a3b8; font-weight: 600; margin-right: 4px; }
+    .segui-fermate li.segui-treno { color: var(--primary-dark); font-weight: 900; padding-left: 26px; background: #fef9c3; border-radius: 8px; }
+    .segui-fermate li.segui-treno::before { background: var(--success); }
     .segui-icona { position: absolute; left: -2px; top: 50%; margin-top: -12px; font-size: 1.2rem; animation: segui-pulsa 1.4s ease-in-out infinite; }
     @keyframes segui-pulsa { 50% { transform: translateY(3px); } }
-    .segui-piede { padding: 8px 14px 12px; font-size: .75rem; color: #8fa3c7; border-top: 1px solid #1d3463; }
-    .segui-piede a { color: #ffd23f; }
+    .segui-piede { padding: 8px 14px 12px; font-size: .76rem; color: #64748b; border-top: 2px solid var(--border); }
+    .segui-piede a { color: var(--primary); }
+    @media (max-width: 600px) {
+      .segui-ov { padding: 0; align-items: stretch; }
+      .segui-box { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+      .segui-testa { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+      .segui-piede { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+      .volo-mappa { height: 220px; }
+    }
     .volo-corpo { overflow: auto; flex: 1; }
     .volo-dati { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; padding: 10px 14px 4px; }
-    .volo-dati div { background: #10213f; border-radius: 10px; padding: 6px 9px; }
-    .volo-dati span { display: block; font-size: .7rem; color: #8fa3c7; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; }
-    .volo-dati b { font-size: .95rem; color: #fff; }
-    .volo-mappa { height: 240px; margin: 8px 14px; border-radius: 12px; overflow: hidden; background: #10213f; }
+    .volo-dati div { background: #f9fafc; border: 2px solid var(--border); border-radius: 10px; padding: 6px 9px; }
+    .volo-dati span { display: block; font-size: .7rem; color: #64748b; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; }
+    .volo-dati b { font-size: .96rem; color: var(--text); }
+    .volo-mappa { height: 240px; margin: 8px 14px; border-radius: 12px; overflow: hidden; background: #e2e8f0; border: 2px solid var(--border); }
     .volo-mappa[hidden] { display: none; }
     .volo-aereo { background: none; border: 0; font-size: 24px; line-height: 28px; text-align: center; }
-    .volo-aereo span { display: inline-block; filter: drop-shadow(0 0 3px #000); }
+    .volo-aereo span { display: inline-block; filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 1px #ffffff); }
     .volo-eventi { list-style: none; margin: 0; padding: 4px 14px 10px; }
-    .volo-eventi li { padding: 6px 0; border-bottom: 1px solid #1d3463; font-size: .9rem; color: #e8eefc; }
-    .volo-eventi li:first-child { color: #ffd23f; font-weight: 800; }
-    .volo-eventi li span { display: inline-block; min-width: 50px; color: #8fa3c7; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .volo-eventi li:first-child span { color: #ffd23f; }
+    .volo-eventi li { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .92rem; color: var(--text); }
+    .volo-eventi li:first-child { color: var(--primary-dark); font-weight: 900; }
+    .volo-eventi li span { display: inline-block; min-width: 50px; color: #64748b; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .volo-eventi li:first-child span { color: var(--primary-dark); }
     /* PDF: tabellone chiaro (poco toner) */
     #foglio-sez .fs-ae table { width: 100%; border-collapse: collapse; font-size: 17px; }
     #foglio-sez .fs-ae th { text-align: left; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #475569; border-bottom: 2px solid #0f172a; padding: 6px 8px; }
@@ -1834,7 +1851,7 @@
           <span class="ae-orologio" id="ae-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="ae-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
-        <form class="tr-cerca" id="ae-cerca"><label for="ae-numero">🔎 Segui il volo</label><input id="ae-numero" autocomplete="off" placeholder="es. FR 4131"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un volo</span></form>
+        <form class="tr-cerca" id="ae-cerca"><label for="ae-numero">🔎 Segui il volo</label><input id="ae-numero" autocomplete="off" placeholder="FR 4131"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un volo</span></form>
         <table class="ae-tab">
           <thead id="ae-intestazione"></thead>
           <tbody id="ae-voli"><tr><td class="messaggio" colspan="7">Caricamento dei voli…</td></tr></tbody>
@@ -1869,7 +1886,7 @@
           <span class="ae-orologio" id="tr-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="tr-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
-        <form class="tr-cerca" id="tr-cerca"><label for="tr-numero">🔎 Segui il treno n°</label><input id="tr-numero" inputmode="numeric" autocomplete="off" placeholder="es. 92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
+        <form class="tr-cerca" id="tr-cerca"><label for="tr-numero">🔎 Segui il treno n°</label><input id="tr-numero" inputmode="numeric" autocomplete="off" placeholder="92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
         <div class="ae-avviso" id="tr-avviso" hidden></div>
         <table class="ae-tab">
           <thead id="tr-intestazione"></thead>
@@ -1908,7 +1925,7 @@
           <span class="ae-orologio" id="tb-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="tb-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
-        <form class="tr-cerca" id="tb-cerca"><label for="tb-numero">🔎 Segui il treno n°</label><input id="tb-numero" inputmode="numeric" autocomplete="off" placeholder="es. 92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
+        <form class="tr-cerca" id="tb-cerca"><label for="tb-numero">🔎 Segui il treno n°</label><input id="tb-numero" inputmode="numeric" autocomplete="off" placeholder="92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
         <div class="ae-avviso" id="tb-avviso" hidden></div>
         <table class="ae-tab">
           <thead id="tb-intestazione"></thead>
@@ -3408,15 +3425,15 @@
       caricaLeaflet().then(() => {
         if (!mappa) {
           mappa = L.map(box, { zoomControl: true, attributionControl: true });
-          L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: "© OpenStreetMap · © CARTO" }).addTo(mappa);
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: "© OpenStreetMap · © CARTO" }).addTo(mappa);
         }
         if (strati) strati.remove();
         strati = L.layerGroup().addTo(mappa);
         const punti = tr.map(q => [q[0], q[1]]);
         if (p) punti.push([p.lat, p.lon]);
-        if (v.daPos && v.aPos) L.polyline([v.daPos, v.aPos], { color: "#8fa3c7", weight: 1.5, dashArray: "5 6" }).addTo(strati);
-        [v.daPos, v.aPos].forEach((c, i) => { if (c) L.circleMarker(c, { radius: 5, color: "#ffd23f", fillColor: "#ffd23f", fillOpacity: 1 }).bindTooltip(i ? v.a : v.da).addTo(strati); });
-        if (punti.length > 1) L.polyline(punti, { color: "#22c55e", weight: 3 }).addTo(strati);
+        if (v.daPos && v.aPos) L.polyline([v.daPos, v.aPos], { color: "#64748b", weight: 1.5, dashArray: "5 6" }).addTo(strati);
+        [v.daPos, v.aPos].forEach((c, i) => { if (c) L.circleMarker(c, { radius: 6, color: "#1e3a8a", fillColor: "#ffffff", fillOpacity: 1, weight: 3 }).bindTooltip(i ? v.a : v.da).addTo(strati); });
+        if (punti.length > 1) L.polyline(punti, { color: "#1d4ed8", weight: 3 }).addTo(strati);
         if (p) L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "volo-aereo", html: "<span style='transform:rotate(" + ((p.rotta || 0) - 45) + "deg)'>✈️</span>", iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(strati);
         setTimeout(() => {
           mappa.invalidateSize();
