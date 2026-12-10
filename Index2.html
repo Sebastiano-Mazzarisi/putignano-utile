@@ -154,6 +154,11 @@
     #btn-pdf:has(img), #vs-pdf:has(img) { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; min-width: 0; line-height: 0; }
     #btn-pdf img, #vs-pdf img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
 
+    /* testata: una sola riga di pulsanti, tutti alti 40 px */
+    .riga-testata.riga-nascosta { display: none !important; }
+    header #btn-qr { height: 40px; min-height: 40px; padding: 0 16px; font-size: 0.9rem; box-sizing: border-box; }
+    header .btn-facebook, header .btn-condividi { width: 40px; height: 40px; box-sizing: border-box; }
+    header .btn-condividi svg { width: 24px; height: 24px; }
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
@@ -1389,18 +1394,19 @@
 
 <header>
   <div id="avviso-copia" class="avviso-copia" aria-live="polite"></div>
-  <h1 class="pu-titolo">Putignano <span style="color:#f5a314">Utile</span></h1>
+  <h1 class="pu-titolo"><span id="tit-putignano">Putignano</span> <span id="tit-utile" style="color:#f5a314">Utile</span></h1>
   <div class="header-bar">
-    <div class="riga-testata">
+    <!-- riga nascosta (per ora): data e dimensione del testo restano nel codice ma non si vedono -->
+    <div class="riga-testata riga-nascosta">
       <div id="last-update"><span id="data-agg"></span> <span id="contatore-utenti" title="Collegati adesso - visitatori di oggi - dispositivi che hanno usato l'app"></span></div>
       <button type="button" id="btn-font" class="btn-tondo" title="Dimensione del testo: tocca per cambiarla" aria-label="Dimensione del testo">A*</button>
-      <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
-      </a>
     </div>
     <div class="riga-testata">
       <button type="button" id="btn-pdf" class="btn-pdf" title="Crea il volantino di Putignano Utile (un foglio con l'elenco dei servizi)" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
       <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
+      <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
+      </a>
       <button type="button" id="btn-condividi" class="btn-condividi" title="Condividi / Salva sulla Home" aria-label="Condividi o salva sulla Home">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
@@ -4638,9 +4644,19 @@
     // clic sul titolo "Putignano Utile": un unico PDF con tutti i PDF del programma
     // (riepilogo della prima videata + un foglio per ogni servizio), salvato in Download e aperto alla fine
     const titolo = document.querySelector("header h1.pu-titolo") || document.querySelector("h1.pu-titolo");
-    if (titolo) {
+    // solo per il gestore: "Putignano" apre le statistiche (Leggi.html), "Utile" crea il PDF completo
+    const titPut = document.getElementById("tit-putignano"), titUti = document.getElementById("tit-utile");
+    if (titPut) {
+      titPut.style.cursor = "pointer";
+      titPut.title = "Statistiche dei tempi (Leggi.html)";
+      titPut.addEventListener("click", () => window.open("Leggi.html?v=" + Date.now(), "_blank"));
+    }
+    if (titUti) {
+      titUti.style.cursor = "pointer";
+      titUti.title = "Crea il PDF completo con tutti i fogli";
+      titUti.addEventListener("click", creaPdfCompleto);
+    } else if (titolo) {
       titolo.style.cursor = "pointer";
-      titolo.title = "Crea il PDF completo con tutti i fogli";
       titolo.addEventListener("click", creaPdfCompleto);
     }
     // finestra con la barra percentuale del PDF completo
