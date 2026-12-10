@@ -1424,7 +1424,7 @@
       <button type="button" id="btn-font" class="btn-tondo" title="Dimensione del testo: tocca per cambiarla" aria-label="Dimensione del testo">A*</button>
     </div>
     <div class="riga-testata">
-      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea e scarica i volantini: Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
+      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea e scarica i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png)" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
       <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
       <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
@@ -3836,7 +3836,9 @@
     const gruppi = AREE.map(a => ({ a, sez: servizi.filter(x => x.area === a.k) })).filter(g => g.sez.length);
     const restanti = servizi.filter(x => !gruppi.some(g => g.sez.includes(x)));
     if (restanti.length) gruppi.push({ a: { k: "altro", nome: "Altri servizi", ico: "📌", colore: "#475569", chiaro: "#f1f5f9", scuro: "#1e293b" }, sez: restanti });
-    if (orizzontale) return costruisciVolantinoOrizzontale(gruppi, dettagli, esc);
+    if (orizzontale === "copertina") return costruisciCopertina(gruppi, esc);
+    // stesso disegno per i due volantini: orizzontale (colonna a sinistra) e verticale (fascia in alto)
+    return costruisciVolantinoOrizzontale(gruppi, dettagli, esc, !orizzontale);
     const COLONNE = 3;
     const righe = gruppi.reduce((t, g) => t + Math.ceil(g.sez.length / COLONNE), 0);
     // spazio utile per i gruppi: A4 1123 px meno i margini (42 sopra e 42 sotto, come ai lati) e la testata (170 + 22)
@@ -3868,14 +3870,14 @@
       '<style>' +
       '#foglio-pdf { position:fixed;left:-10000px;top:0;width:794px;height:1123px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:42px;overflow:hidden; }' +
       '#foglio-pdf * { box-sizing:border-box; }' +
-      '#foglio-pdf .p-testa { height:170px;border-radius:22px;background:linear-gradient(135deg,#17335e 0%,#1e40af 55%,#2563eb 100%);box-shadow:0 6px 16px rgba(23,51,94,.28);display:flex;align-items:center;padding:16px 20px;gap:20px;margin-bottom:22px;position:relative;overflow:hidden; }' +
-      '#foglio-pdf .p-testa::after { content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07); }' +
-      '#foglio-pdf .p-logo { width:132px;height:132px;object-fit:contain;background:#fff;border-radius:22px;padding:10px;box-shadow:0 3px 10px rgba(0,0,0,.18); }' +
+      '#foglio-pdf .p-testa { height:170px;border-radius:22px;background:#eff6ff;border:1.5px solid #17335e;border-left:10px solid #1e40af;display:flex;align-items:center;padding:16px 20px;gap:20px;margin-bottom:22px;position:relative;overflow:hidden; }' +
+      '#foglio-pdf .p-testa::after { content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(37,99,235,.06); }' +
+      '#foglio-pdf .p-logo { width:132px;height:132px;object-fit:contain;background:#fff;border-radius:22px;padding:10px;border:1px solid #cbd5e1; }' +
       '#foglio-pdf .p-titoli { flex:1;position:relative;z-index:1; }' +
-      '#foglio-pdf .p-titoli h1 { margin:0;color:#ffffff;font-size:36px;letter-spacing:.6px;line-height:1; }' +
-      '#foglio-pdf .p-titoli div { font-size:18px;line-height:1.3;margin-top:6px;color:#dbeafe;font-weight:600; }' +
-      '#foglio-pdf .p-titoli .p-firma { font-size:14px;font-style:italic;font-weight:400;color:#bfdbfe;margin-top:8px; }' +
-      '#foglio-pdf .p-qr { width:138px;height:138px;background:#fff;border-radius:18px;padding:8px;position:relative;z-index:1;box-shadow:0 3px 10px rgba(0,0,0,.18); }' +
+      '#foglio-pdf .p-titoli h1 { margin:0;color:#17335e;font-size:36px;letter-spacing:.6px;line-height:1; }' +
+      '#foglio-pdf .p-titoli div { font-size:18px;line-height:1.3;margin-top:6px;color:#27364f;font-weight:600; }' +
+      '#foglio-pdf .p-titoli .p-firma { font-size:14px;font-style:italic;font-weight:400;color:#475569;margin-top:8px; }' +
+      '#foglio-pdf .p-qr { width:138px;height:138px;background:#fff;border-radius:18px;padding:8px;position:relative;z-index:1;border:1px solid #cbd5e1; }' +
       '#foglio-pdf .p-qr img { width:122px;height:122px;display:block;margin:0 auto; }' +
       '#foglio-pdf .p-gruppi { display:flex;flex-direction:column;justify-content:space-between;gap:' + GAP_GRUPPI + 'px;height:' + (1123 - 84 - 192) + 'px; }' +   // l'ultimo gruppo finisce sul margine inferiore
       '#foglio-pdf .p-gruppo { background:var(--a-chiaro);border:1.5px solid #0f172a;border-left:9px solid var(--a-colore);border-radius:14px;padding:0 10px ' + PAD_GRUPPO + 'px 10px;box-shadow:0 3px 8px rgba(15,23,42,.10); }' +
@@ -3903,12 +3905,22 @@
   // Volantino ORIZZONTALE (A4 orizzontale, foglio 1100x778 px = proporzioni A4): a sinistra una colonna blu con logo,
   // titolo e QR code grande; a destra i gruppi della prima videata in riquadri (3 per riga), ognuno con i suoi servizi.
   // Se avanza un posto nella griglia, lo occupa un riquadro "Perché usarla".
-  function costruisciVolantinoOrizzontale(gruppi, dettagli, esc) {
-    const W = 1100, H = 778, M = 30, SX = 300, GAP = 16, COL = 3;
+  // motivi per usare l'app (riquadro "Perché usarla" del volantino orizzontale): icona, parola, spiegazione
+  const PERCHE = [
+    ["🎁", "Gratis", "Nessuna registrazione"],
+    ["📱", "Ovunque", "iPhone, Android e computer"],
+    ["🔄", "Aggiornata", "Dati nuovi ogni giorno"],
+    ["🏠", "Come un'app", "Si installa sulla Home"],
+    ["📄", "Stampabile", "Ogni servizio diventa un PDF"]
+  ];
+  // verticale = true: stesso disegno su A4 verticale (794x1123): la colonna blu diventa una fascia in alto
+  // (logo, titolo e motto a sinistra, QR a destra) e sotto ci sono i gruppi, sempre 3 per riga.
+  function costruisciVolantinoOrizzontale(gruppi, dettagli, esc, verticale) {
+    const W = verticale ? 794 : 1100, H = verticale ? 1123 : 778, M = verticale ? 34 : 30, SX = verticale ? 210 : 300, GAP = 16, COL = 3;
     const righeG = Math.ceil((gruppi.length + 1) / COL);   // +1: posto per il riquadro informativo
     const conInfo = gruppi.length % COL !== 0;
-    const altG = Math.floor((H - 2 * M - (righeG - 1) * GAP) / righeG);
-    const maxServ = Math.max(...gruppi.map(g => g.sez.length), 1);
+    const altG = Math.floor((H - 2 * M - (verticale ? SX + GAP + 6 : 0) - (righeG - 1) * GAP) / righeG);
+    const maxServ = Math.max(...gruppi.map(g => g.sez.length), conInfo ? PERCHE.length : 1, 1);
     const rigaS = Math.max(26, Math.min(46, Math.floor((altG - 46 - 12) / maxServ)));
     const k = Math.min(1, rigaS / 46), px = v => (v * k).toFixed(1) + "px";
     const schede = gruppi.map(({ a, sez }) =>
@@ -3917,42 +3929,101 @@
         sez.map(x => '<div class="o-serv"><span class="o-icona">' + esc(x.icona) + '</span><div><b>' + esc(x.nome) + '</b><small>' +
           esc(dettagli[x.nome] || "") + '</small></div></div>').join("") +
       '</div>').join("") +
-      (conInfo ? '<div class="o-info"><h3>Perché usarla</h3><ul><li>✅ Gratis, senza registrazione</li><li>📱 iPhone, Android e computer</li>' +
-        '<li>🔄 Dati aggiornati ogni giorno</li><li>🏠 Si installa sulla Home come un\'app</li><li>📄 Ogni servizio diventa un PDF</li></ul></div>' : "");
+      (conInfo ? '<div class="o-gruppo o-info" style="--a-colore:#f5a314;--a-chiaro:#fffbeb;--a-scuro:#b45309">' +
+        '<div class="o-gtesta"><span class="o-gico">⭐</span><span>Perché usarla</span></div>' +
+        PERCHE.map(([i, t, d]) => '<div class="o-serv"><span class="o-icona">' + i + '</span><div><b>' + esc(t) + '</b><small>' + esc(d) + '</small></div></div>').join("") +
+        '</div>' : "");
     const foglio = document.createElement("div");
     foglio.id = "foglio-pdf";
     foglio.innerHTML = '<style>' +
-      '#foglio-pdf { position:fixed;left:-10000px;top:0;width:' + W + 'px;height:' + H + 'px;background:#fff;color:#0f172a;box-sizing:border-box;padding:' + M + 'px;overflow:hidden;display:flex;gap:' + (GAP + 6) + 'px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }' +
+      '#foglio-pdf { position:fixed;left:-10000px;top:0;width:' + W + 'px;height:' + H + 'px;background:#fff;color:#0f172a;box-sizing:border-box;padding:' + M + 'px;overflow:hidden;display:flex;' + (verticale ? 'flex-direction:column;' : '') + 'gap:' + (GAP + 6) + 'px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }' +
       '#foglio-pdf * { box-sizing:border-box; }' +
-      '#foglio-pdf .o-sx { flex:0 0 ' + SX + 'px;border-radius:24px;background:linear-gradient(165deg,#17335e 0%,#1e40af 55%,#2563eb 100%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px 20px;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(23,51,94,.28); }' +
-      '#foglio-pdf .o-sx::after { content:"";position:absolute;left:-90px;bottom:-110px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.07); }' +
-      '#foglio-pdf .o-logo { width:120px;height:120px;object-fit:contain;background:#fff;border-radius:22px;padding:10px;box-shadow:0 3px 10px rgba(0,0,0,.2); }' +
-      '#foglio-pdf .o-sx h1 { margin:18px 0 0;font-size:34px;line-height:1;letter-spacing:.6px;color:#fff; }' +
-      '#foglio-pdf .o-motto { font-size:17px;font-weight:600;color:#dbeafe;line-height:1.35;margin-top:10px; }' +
-      '#foglio-pdf .o-qr { margin-top:auto;background:#fff;border-radius:20px;padding:10px;box-shadow:0 3px 10px rgba(0,0,0,.2);position:relative;z-index:1; }' +
+      '#foglio-pdf .o-sx { flex:0 0 ' + SX + 'px;border-radius:24px;background:#eff6ff;border:1.5px solid #17335e;border-top:10px solid #1e40af;color:#17335e;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px 20px;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(23,51,94,.28); }' +
+      '#foglio-pdf .o-sx::after { content:"";position:absolute;left:-90px;bottom:-110px;width:300px;height:300px;border-radius:50%;background:rgba(37,99,235,.06); }' +
+      '#foglio-pdf .o-logo { width:120px;height:120px;object-fit:contain;background:#fff;border-radius:22px;padding:10px;border:1px solid #cbd5e1; }' +
+      '#foglio-pdf .o-sx h1 { margin:18px 0 0;font-size:34px;line-height:1;letter-spacing:.6px;color:#17335e; }' +
+      '#foglio-pdf .o-motto { font-size:17px;font-weight:600;color:#27364f;line-height:1.35;margin-top:10px; }' +
+      '#foglio-pdf .o-qrbox { margin-top:auto;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1; }' +
+      '#foglio-pdf .o-qr { background:#fff;border-radius:20px;padding:10px;border:1px solid #cbd5e1;position:relative;z-index:1; }' +
       '#foglio-pdf .o-qr img { width:170px;height:170px;display:block; }' +
       '#foglio-pdf .o-inquadra { font-size:15px;font-weight:800;margin-top:10px;position:relative;z-index:1; }' +
-      '#foglio-pdf .o-firma { font-size:13px;font-style:italic;color:#bfdbfe;margin-top:8px;position:relative;z-index:1; }' +
+      '#foglio-pdf .o-firma { font-size:13px;font-style:italic;color:#475569;margin-top:8px;position:relative;z-index:1; }' +
       '#foglio-pdf .o-dx { flex:1;min-width:0;display:grid;grid-template-columns:repeat(' + COL + ',minmax(0,1fr));grid-auto-rows:' + altG + 'px;gap:' + GAP + 'px; }' +
       '#foglio-pdf .o-gruppo { background:var(--a-chiaro);border:1.5px solid #0f172a;border-top:8px solid var(--a-colore);border-radius:16px;padding:6px 12px 10px;overflow:hidden;box-shadow:0 3px 8px rgba(15,23,42,.10); }' +
-      '#foglio-pdf .o-gtesta { height:40px;display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:900;color:var(--a-scuro);line-height:1.1;border-bottom:1px solid rgba(15,23,42,.15);margin-bottom:4px; }' +
+      '#foglio-pdf .o-gtesta { height:40px;display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:900;color:var(--a-scuro);line-height:1.1;border-bottom:1.5px dashed rgba(15,23,42,.35);margin-bottom:4px; }' +
       '#foglio-pdf .o-gico { font-size:21px; }' +
       '#foglio-pdf .o-serv { height:' + rigaS + 'px;display:flex;align-items:center;gap:' + px(9) + '; }' +
       '#foglio-pdf .o-serv > div { min-width:0; }' +
       '#foglio-pdf .o-icona { flex:0 0 ' + px(28) + ';font-size:' + px(22) + ';text-align:center; }' +
       '#foglio-pdf .o-serv b { display:block;font-size:' + px(15.5) + ';line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }' +
       '#foglio-pdf .o-serv small { display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:' + px(10.5) + ';line-height:1.2;color:#475569;overflow:hidden; }' +
-      '#foglio-pdf .o-info { border-radius:16px;background:#0f172a;color:#fff;padding:16px 18px;display:flex;flex-direction:column;justify-content:center; }' +
-      '#foglio-pdf .o-info h3 { margin:0 0 10px;font-size:20px;color:#f5a314; }' +
-      '#foglio-pdf .o-info ul { margin:0;padding:0;list-style:none; }' +
-      '#foglio-pdf .o-info li { font-size:14.5px;line-height:1.3;margin:7px 0;font-weight:600; }' +
+
+      (verticale ?   // fascia in alto: logo | titolo e motto | QR
+        '#foglio-pdf .o-sx { flex-direction:row;text-align:left;align-items:center;gap:22px;padding:16px 22px;border-top:1.5px solid #17335e;border-left:10px solid #1e40af; }' +
+        '#foglio-pdf .o-sx::after { left:auto;right:-80px;bottom:-140px; }' +
+        '#foglio-pdf .o-logo { width:140px;height:140px; }' +
+        '#foglio-pdf .o-tit { flex:1;min-width:0;position:relative;z-index:1; }' +
+        '#foglio-pdf .o-sx h1 { margin:0;font-size:38px; }' +
+        '#foglio-pdf .o-motto { font-size:18px;margin-top:10px; }' +
+        '#foglio-pdf .o-firma.sotto { text-align:left;margin-top:10px; }' +
+        '#foglio-pdf .o-qrbox { margin-top:0; }' +
+        '#foglio-pdf .o-qr { padding:8px;border-radius:16px; }' +
+        '#foglio-pdf .o-qr img { width:128px;height:128px; }' +
+        '#foglio-pdf .o-inquadra { font-size:13px;margin-top:6px; }' : '') +
       '</style>' +
       '<div class="o-sx"><img id="pdf-logo" class="o-logo" src="logo-marchio.png" alt="Putignano Utile">' +
-        '<h1 class="pu-titolo">PUTIGNANO<br><span style="color:#f5a314">UTILE</span></h1>' +
+        '<div class="o-tit"><h1 class="pu-titolo">PUTIGNANO' + (verticale ? ' ' : '<br>') + '<span style="color:#f5a314">UTILE</span></h1>' +
         '<div class="o-motto">Servizi a portata di clic<br>Il tuo Comune in un’app</div>' +
-        '<div class="o-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div>' +
-        '<div class="o-inquadra">Inquadra e apri l’app</div><div class="o-firma">by Mazzarisi</div></div>' +
+        (verticale ? '<div class="o-firma sotto">by Mazzarisi</div>' : '') + '</div>' +
+        '<div class="o-qrbox"><div class="o-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div>' +
+        '<div class="o-inquadra">Inquadra e apri l’app</div>' + (verticale ? '' : '<div class="o-firma">by Mazzarisi</div>') + '</div></div>' +
       '<div class="o-dx">' + schede + '</div>';
+    document.body.appendChild(foglio);
+    return foglio;
+  }
+
+
+  // COPERTINA della pagina Facebook (Copertina.png, 1640x624 = foglio 820x312 fotografato a doppia risoluzione).
+  // Su telefono Facebook mostra solo la parte centrale (circa 555 px su 820): titolo e gruppi stanno lì dentro,
+  // ai lati solo decorazioni. Le aree e le icone dei servizi sono prese dalla prima videata.
+  function costruisciCopertina(gruppi, esc) {
+    const W = 820, H = 312;
+    const strisce = gruppi.map(g => '<i style="background:' + g.a.colore + '"></i>').join("");
+    const aree = gruppi.map(({ a, sez }) =>
+      '<div class="c-area" style="--a-colore:' + a.colore + ';--a-chiaro:' + a.chiaro + ';--a-scuro:' + a.scuro + '">' +
+        '<div class="c-aico">' + esc(a.ico) + '</div><div class="c-anome">' + esc(a.nome.split(/,| e /)[0]) + '</div>' +
+        '<div class="c-serv">' + sez.map(x => esc(x.icona)).join("") + '</div></div>').join("");
+    const foglio = document.createElement("div");
+    foglio.id = "foglio-pdf";
+    foglio.innerHTML = '<style>' +
+      '#foglio-pdf { position:fixed;left:-10000px;top:0;width:' + W + 'px;height:' + H + 'px;box-sizing:border-box;overflow:hidden;color:#17335e;background:linear-gradient(180deg,#f8fbff 0%,#e8f1ff 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }' +
+      '#foglio-pdf * { box-sizing:border-box; }' +
+      '#foglio-pdf .c-strisce { position:absolute;left:0;right:0;top:0;height:8px;display:flex; } #foglio-pdf .c-strisce i { flex:1; }' +
+      '#foglio-pdf .c-strisce.giu { top:auto;bottom:0; }' +
+      '#foglio-pdf .c-cerchio { position:absolute;border-radius:50%;background:rgba(37,99,235,.07); }' +
+      '#foglio-pdf .c-centro { position:absolute;left:50%;top:22px;width:560px;margin-left:-280px;text-align:center; }' +
+      '#foglio-pdf .c-testa { display:flex;align-items:center;justify-content:center;gap:14px; }' +
+      '#foglio-pdf .c-logo { width:66px;height:66px;object-fit:contain;background:#fff;border-radius:14px;padding:6px;border:1px solid #cbd5e1; }' +
+      '#foglio-pdf .c-testa h1 { margin:0;font-size:40px;line-height:1;letter-spacing:.5px;color:#17335e; }' +
+      '#foglio-pdf .c-motto { font-size:15px;font-weight:700;color:#27364f;margin-top:8px; }' +
+      '#foglio-pdf .c-aree { display:flex;gap:8px;margin-top:16px; }' +
+      '#foglio-pdf .c-area { flex:1;min-width:0;background:var(--a-chiaro);border:1px solid #0f172a;border-top:5px solid var(--a-colore);border-radius:12px;padding:6px 4px 7px; }' +
+      '#foglio-pdf .c-aico { font-size:22px;line-height:1.1; }' +
+      '#foglio-pdf .c-anome { font-size:11.5px;font-weight:900;color:var(--a-scuro);line-height:1.15;margin-top:3px;min-height:27px;display:flex;align-items:center;justify-content:center; }' +
+      '#foglio-pdf .c-serv { font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:1px; }' +
+      '#foglio-pdf .c-piede { font-size:12.5px;font-weight:700;color:#334155;margin-top:12px; }' +
+      '#foglio-pdf .c-piede b { color:#b45309; }' +
+      '</style>' +
+      '<div class="c-strisce">' + strisce + '</div><div class="c-strisce giu">' + strisce + '</div>' +
+      '<div class="c-cerchio" style="width:260px;height:260px;left:-80px;top:-90px"></div>' +
+      '<div class="c-cerchio" style="width:220px;height:220px;right:-60px;bottom:-100px"></div>' +
+      '<div class="c-cerchio" style="width:90px;height:90px;left:70px;bottom:30px;background:rgba(245,163,20,.10)"></div>' +
+      '<div class="c-cerchio" style="width:70px;height:70px;right:80px;top:40px;background:rgba(245,163,20,.10)"></div>' +
+      '<div class="c-centro"><div class="c-testa"><img class="c-logo" src="logo-marchio.png" alt="">' +
+        '<h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1></div>' +
+        '<div class="c-motto">Servizi a portata di clic · Il tuo Comune in un’app</div>' +
+        '<div class="c-aree">' + aree + '</div>' +
+        '<div class="c-piede"><b>Gratis</b> · iPhone, Android e computer · dati aggiornati ogni giorno</div></div>';
     document.body.appendChild(foglio);
     return foglio;
   }
@@ -4011,7 +4082,7 @@
       cornice = await apriCornice();
       cornice.doc.body.appendChild(foglio);
       await new Promise(r => setTimeout(r, 300));
-      const W = orizzontale ? 1100 : 794, H = orizzontale ? 778 : 1123;
+      const W = orizzontale === "copertina" ? 820 : orizzontale ? 1100 : 794, H = orizzontale === "copertina" ? 312 : orizzontale ? 778 : 1123;
       const tela = await fotografaFoglio(cornice, foglio, W, H);
       if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
       const jpeg = tela.toDataURL("image/jpeg", qualitaJpeg());
@@ -4019,7 +4090,9 @@
       tela.width = 0; tela.height = 0;   // libera subito la memoria (iPhone)
       const base = foglio.getBoundingClientRect(), zone = [];
       for (const id of ["pdf-logo", "pdf-qr"]) {
-        const r = cornice.doc.getElementById(id).getBoundingClientRect();
+        const el = cornice.doc.getElementById(id);
+        if (!el) continue;   // la copertina non ha collegamenti
+        const r = el.getBoundingClientRect();
         zone.push({ x: (r.left - base.left) / W, y: (r.top - base.top) / H, w: r.width / W, h: r.height / H });
       }
       return { jpeg, png, zone };
@@ -4059,8 +4132,9 @@
     if (ms) avvisoCentro.t = setTimeout(() => av.classList.remove("visibile"), ms);
   }
 
-  // Bottone PDF della prima videata: crea e scarica i 4 file del volantino
-  //   Volantino-v.pdf (A4 verticale), Volantino-v.png, Volantino-o.pdf (A4 orizzontale), Volantino-o.png.
+  // Bottone PDF della prima videata: crea e scarica i 5 file
+  //   Volantino-v.pdf (A4 verticale), Volantino-v.png, Volantino-o.pdf (A4 orizzontale), Volantino-o.png
+  //   e Copertina.png (copertina della pagina Facebook, 1640x624).
   // Dentro il PDF completo (solo gestore) serve invece il solo foglio verticale, come copertina.
   async function creaPDF() {
     const btn = document.getElementById("btn-pdf");
@@ -4076,18 +4150,21 @@
         mostraPDF(v.jpeg, pdfVolantino(v, false), nome, v.zone);
         return;
       }
-      avvisoCentro("Creo i volantini… 1/2", 0);
+      avvisoCentro("Creo i volantini… 1/3", 0);
       const v = await fotoVolantino(false, true);
-      avvisoCentro("Creo i volantini… 2/2", 0);
+      avvisoCentro("Creo i volantini… 2/3", 0);
       const o = await fotoVolantino(true, true);
+      avvisoCentro("Creo i volantini… 3/3", 0);
+      const c = await fotoVolantino("copertina", true);
       const files = [
         new File([pdfVolantino(v, false).output("blob")], "Volantino-v.pdf", { type: "application/pdf" }),
         new File([v.png], "Volantino-v.png", { type: "image/png" }),
         new File([pdfVolantino(o, true).output("blob")], "Volantino-o.pdf", { type: "application/pdf" }),
-        new File([o.png], "Volantino-o.png", { type: "image/png" })
+        new File([o.png], "Volantino-o.png", { type: "image/png" }),
+        new File([c.png], "Copertina.png", { type: "image/png" })   // copertina della pagina Facebook (1640x624)
       ];
       const esito = await scaricaFile(files);
-      avvisoCentro(esito === "scaricati" ? "4 volantini scaricati!" : esito === "condivisi" ? "Volantini pronti!" : "Operazione annullata", 2500);
+      avvisoCentro(esito === "scaricati" ? "5 file scaricati!" : esito === "condivisi" ? "Volantini pronti!" : "Operazione annullata", 2500);
     } catch (e) {
       avvisoCentro("", 1);
       if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
