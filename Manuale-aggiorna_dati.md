@@ -7,9 +7,8 @@ Scarica i dati "variabili" della web app **Putignano Utile** e li salva in `dati
 - **Turni delle farmacie** dal calendario ufficiale del Comune ("Turnazione Farmacie - anno AAAA", PDF pubblicato sul sito del Comune). Lo script trova da solo il PDF dell'anno in corso e, quando il Comune lo pubblica, quello dell'anno successivo. I turni riguardano sabati, domeniche e festivi; nei giorni feriali la pagina indica che tutte le farmacie sono aperte e quale farmacia è reperibile a battenti chiusi (dal lunedì pomeriggio della settimana prima del suo turno fino alle 8:30 del lunedì dopo, solo con ricetta urgente).
 - **Elenco di tutte le farmacie** di Putignano con indirizzo, telefono e orari, da farmaciediturno.org (usato anche per correggere indirizzi e telefoni del calendario).
 - **Allerte meteo** per Putignano (zona "Puglia Centrale Adriatica") di oggi e domani, dai bollettini ufficiali della Protezione Civile pubblicati su GitHub (pcm-dpc): verde = nessuna allerta, poi gialla, arancione, rossa.
-- **Orari dei corsi della palestra Joy Fit**, letti dal PDF "Palestra-orari.pdf" sul Google Drive di Nino (deve restare condiviso con link). Quando il PDF viene aggiornato su Drive, l'app mostra da sola i nuovi orari. La pagina evidenzia le attività del giorno (in corso, prossima, già passate).
+- **Orari dei corsi della palestra Joy Fit**, letti dal PDF "Palestra-orari.pdf" sul Google Drive di Nino (deve restare condiviso con link). Quando il PDF viene aggiornato su Drive, l'app mostra da sola i nuovi orari. La pagina evidenzia le attività del giorno (in corso, prossima, già passate). Lo stesso PDF viene copiato nella cartella del sito come `joyfit-settimana.pdf` (solo quando cambia): è il PDF che l'app mostra con Palestra → PDF → **Settimana**.
 - **Ultime notizie locali** dal feed RSS di Informatissimo (le prime 10).
-- **Guida TV** di oggi e domani (Rai 1, Rai 2, Rai 3, Rete 4, Canale 5, Italia 1, La7, Sky Cinema 1 e 2) in un file a parte, `tv.json` (vedi la sezione "Guida TV").
 - **Controllo dei defibrillatori (DAE)**, una volta al giorno: verifica che le fonti delle postazioni di `defibrillatori.json` siano ancora consultabili e cerca nuovi DAE su OpenStreetMap entro 4 km dal centro di Putignano (vedi la sezione "Defibrillatori").
 
 Meteo e calendario della raccolta rifiuti NON passano da qui: il meteo è letto in tempo reale dalla pagina (Open-Meteo), la differenziata è calcolata dal giorno della settimana.
@@ -124,12 +123,3 @@ Il servizio **Defibrillatori** del sito mostra le postazioni DAE di Putignano co
 - **Limite**: il controllo verifica le fonti, non l'apparecchio. Batteria, piastre e accessibilità reale si accertano solo sul posto o con il Comune (che ha la manutenzione della rete).
 - **Per aggiungere una postazione** confermata: aggiungi una voce in `defibrillatori.json` (copiando una esistente) e lancia Pubblica.bat.
 - **Per controllare le segnalazioni nuove**: apri `dati.json` e guarda `defibrillatori` → `candidati_da_verificare`.
-
-## Guida TV (tv.json)
-Il servizio **Guida TV** del sito legge `tv.json`, che questo script scrive a ogni giro (la logica viene da `C:\Dropbox\Prog\TV\TV.py`).
-
-- **Fonti**: feed XMLTV pubblici `epgshare01.online` (principale) ed `epg.lat` (di riserva); gli orari vengono portati all'ora italiana.
-- **Contenuto**: per ognuno dei 9 canali, i programmi di **oggi e domani** (ora di inizio e fine, titolo, trama accorciata a ~320 caratteri). Domani serve perché dopo mezzanotte la pagina passa da sola al nuovo giorno.
-- **Quando si aggiorna**: si riscarica solo se `tv.json` non ha i programmi di oggi e domani o ha più di 6 ore; il workflow GitHub gira anche alle 00:11 (ora italiana) per avere subito la guida del nuovo giorno, e salva `tv.json` insieme a `dati.json`.
-- **Se le fonti non rispondono** resta la guida precedente e il problema finisce in `errori` di `dati.json`.
-- **Per aggiungere un canale**: una riga in `CANALI_TV` (nome e colore) e l'identificativo del canale nelle mappe di `FONTI_EPG`.
