@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video del volo · Putignano Utile</title>
+<link rel="icon" href="favicon-pu-32.png">
+<!--
+  Video del volo — Putignano Utile
+  Ricostruisce un volo dell'aeroporto di Bari (seguito dal ponte Treni-Putignano.py) in un video MP4 16:9 Full HD per la TV:
+  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), aereo di linea 3D (aereo3d.glb),
+  camera che insegue l'aereo, cruscotto con ora, quota, velocità e distanza.
+  Il video si registra fotogramma per fotogramma (WebCodecs H.264 + mp4-muxer): resta fluido anche su un PC lento.
+  Dati: Firebase putignano-utile/treni/dati/aerei/<volo> (in corso) o .../archivio/<volo> (ultimi 7 giorni).
+  Le parti non registrate dal transponder (rullaggio, decollo, tratti fuori copertura, atterraggio) sono ricostruite.
+  Uso: volo-video.html?k=<chiave del volo>  oppure  volo-video.html  (elenco dei voli degli ultimi 7 giorni)
+-->
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<style>
+  :root { --text:#0f172a; --muted:#334155; --primary:#1d4ed8; --primary-dark:#1e3a8a; --primary-soft:#eff6ff; --border:#cbd5e1; --bg:#edf1f7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 14px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+  header a { color: #fff; font-weight: 800; text-decoration: none; font-size: .9rem; opacity: .9; }
+  main { max-width: 1040px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .titolo { font-size: 1.25rem; font-weight: 900; color: var(--primary-dark); }
+  .sotto { color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .schermo { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0f172a; border-radius: 12px; overflow: hidden; }
+  .schermo canvas { width: 100%; height: 100%; display: block; }
+  #cesium { position: fixed; left: -4000px; top: 0; width: 1920px; height: 1080px; }
+  .pulsanti { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  button, .pulsante { appearance: none; border: 2px solid var(--primary-dark); background: var(--primary-dark); color: #fff; font: inherit; font-weight: 900;
+    padding: 10px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button.chiaro, .pulsante.chiaro { background: #fff; color: var(--primary-dark); }
+  button:disabled { opacity: .5; cursor: default; }
+  .barra { height: 12px; background: var(--primary-soft); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .barra div { height: 100%; width: 0; background: var(--primary); transition: width .3s; }
+  .nota { color: var(--muted); font-size: .88rem; margin-top: 8px; line-height: 1.45; }
+  .elenco { list-style: none; margin: 0; padding: 0; }
+  .elenco li { border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #f9fafc; cursor: pointer; }
+  .elenco li:hover { background: var(--primary-soft); }
+  .elenco b { color: var(--primary-dark); }
+  .giorno { font-weight: 900; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 1px; font-size: .8rem; margin: 12px 2px 6px; }
+</style>
+</head>
+<body>
+<header><h1>🎬 Video del volo</h1><a href="./#aeroporto">‹ Torna a Putignano Utile</a></header>
+<main>
+  <div class="card" id="scheda-volo" hidden>
+    <div class="titolo" id="v-titolo"></div>
+    <div class="sotto" id="v-sotto"></div>
+    <div class="schermo" style="margin-top:12px"><canvas id="video" width="1920" height="1080"></canvas></div>
+    <div class="barra"><div id="avanzamento"></div></div>
+    <div class="nota" id="stato">Preparazione…</div>
+    <div class="pulsanti">
+      <button id="crea" disabled>🎬 Crea il video per la TV</button>
+      <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
+      <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
+    </div>
+    <div class="nota">Video MP4 16:9 Full HD (1920×1080), circa un minuto e mezzo, adatto alla TV: copialo su una chiavetta USB o invialo al telefono.
+      La creazione richiede qualche minuto: tieni la pagina aperta. Le parti del volo che il transponder non ha registrato (rullaggio, decollo,
+      tratti fuori copertura, atterraggio) sono ricostruite.</div>
+  </div>
+  <div class="card" id="scheda-elenco" hidden>
+    <div class="titolo">Voli degli ultimi 7 giorni</div>
+    <div class="nota">Tocca un volo per crearne il video.</div>
+    <div id="elenco"></div>
+  </div>
+</main>
+<div id="cesium"></div>
+
+<script>
+(function () {
+  "use strict";
+  const BASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati";
+  const W = 1920, H = 1080, FPS = 30;
+  const DURATA = { intro: 4, decollo: 20, centro: 52, atterraggio: 20, finale: 6 };   // secondi del video
+  const MODELLI = { B738: "Boeing 737-800", B38M: "Boeing 737 MAX 8", A319: "Airbus A319", A320: "Airbus A320", A20N: "Airbus A320neo",
+    A321: "Airbus A321", A21N: "Airbus A321neo", BCS3: "Airbus A220-300", E195: "Embraer 195", E190: "Embraer 190", AT76: "ATR 72-600" };
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hhmm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const R = 6371000, rad = Math.PI / 180;
+
+  // ------------------------------------------------------------- geometria
+  function distanza(a, b) {
+    const dLa = (b[0] - a[0]) * rad, dLo = (b[1] - a[1]) * rad;
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function rotta(a, b) {
+    const la1 = a[0] * rad, la2 = b[0] * rad, dLo = (b[1] - a[1]) * rad;
+    return (Math.atan2(Math.sin(dLo) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLo)) / rad + 360) % 360;
+  }
+  function sposta(p, gradi, metri) {
+    const d = metri / R, b = gradi * rad, la1 = p[0] * rad, lo1 = p[1] * rad;
+    const la2 = Math.asin(Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(b));
+    const lo2 = lo1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
+    return [la2 / rad, lo2 / rad];
+  }
+  function intermedio(a, b, f) { return sposta(a, rotta(a, b), distanza(a, b) * f); }
+  const scarto = (a, b) => { const d = Math.abs(((a - b) % 360 + 360) % 360); return Math.min(d, 360 - d); };
+
+  // piste di riserva, se il ponte non ha mandato quelle dell'aeroporto (OurAirports): testate [lat1, lon1, lat2, lon2]
+  const PISTE = { BRI: [[41.13286, 16.74063, 41.14233, 16.77408]] };
+
+  // ------------------------------------------------------------- traiettoria completa (registrata + ricostruita)
+  // punti: {lat, lon, alt (m), t (ms), ric (true se ricostruito)}
+  function traiettoria(v, quota0, quota1) {
+    const da = v.daPos, a = v.aPos;
+    let tr = (v.traccia || []).filter(p => p && p[0] != null).map(p => ({ lat: p[0], lon: p[1], alt: Math.max(0, (p[2] || 0) * 0.3048), t: p[3] || null }));
+    // tracce vecchie senza ora: un punto al minuto, l'ultimo all'ora dell'ultima posizione
+    if (tr.length && tr.some(p => !p.t)) {
+      const fine = (v.pos && v.pos.t) || v.atterrato || Date.now();
+      tr.forEach((p, i) => { p.t = fine - (tr.length - 1 - i) * 60000; });
+    }
+    tr = tr.filter((p, i) => i === 0 || p.t > tr[i - 1].t);
+    if (!da || !a) throw new Error("mancano le coordinate degli aeroporti");
+    // pista vera dell'aeroporto, percorsa nel senso più vicino alla direzione dell'aereo ([inizio, fine] nel senso di marcia);
+    // se non è nota: 3 km orientati come la rotta
+    const pista = (piste, pos, dir) => {
+      let c = [];
+      (piste || []).forEach(p => { if (p && p.length === 4) c.push([[p[0], p[1]], [p[2], p[3]]], [[p[2], p[3]], [p[0], p[1]]]); });
+      if (!c.length) return [sposta(pos, (dir + 180) % 360, 1500), sposta(pos, dir, 1500)];
+      c.sort((x, y) => scarto(rotta(x[0], x[1]), dir) - scarto(rotta(y[0], y[1]), dir));
+      return c[0];
+    };
+    const out = [];
+    const VEL_CROCIERA = 230, QUOTA_CROCIERA = 11000;
+    // --- decollo
+    const primo = tr[0] || { lat: a[0], lon: a[1], alt: QUOTA_CROCIERA, t: Date.now() };
+    const versoDecollo = tr.length && distanza(da, [primo.lat, primo.lon]) > 3000 ? rotta(da, [primo.lat, primo.lon]) : rotta(da, a);
+    const [p0, p1] = pista(v.daPiste || PISTE[v.daIata], da, versoDecollo);
+    const dirPista = rotta(p0, p1), lungPista = distanza(p0, p1);
+    let t = (v.tipo === "partenza" && v.at ? v.at : primo.t - 30 * 60000);
+    // rullaggio in accelerazione fino a 80 m/s (circa 2/3 della pista), poi stacco e salita
+    const corsa = Math.min(2200, lungPista * 0.75);
+    for (let s = 0; s <= 1.0001; s += 0.05) {
+      const d = corsa * s * s;                    // moto uniformemente accelerato
+      const q = sposta(p0, dirPista, d);
+      out.push({ lat: q[0], lon: q[1], alt: quota0, t: t + 50000 * s, ric: true, terra: true });
+    }
+    t += 50000;
+    // salita iniziale lungo l'asse pista fino a 600 m, poi raccordo con il primo punto registrato
+    let pos = sposta(p0, dirPista, corsa), alt = quota0;
+    for (let i = 1; i <= 12; i++) {
+      pos = sposta(pos, dirPista, 600); alt = quota0 + i * 50; t += 600 / 85 * 1000;
+      out.push({ lat: pos[0], lon: pos[1], alt, t, ric: true });
+    }
+    if (tr.length) {
+      const dRacc = distanza(pos, [primo.lat, primo.lon]);
+      const tRacc = primo.t - t;
+      const n = Math.max(2, Math.ceil(dRacc / 4000));
+      // raccordo morbido (curva di Bézier) dalla fine della salita al primo punto registrato
+      const c1 = sposta(pos, dirPista, dRacc * 0.35), c2p = tr[1] ? sposta([primo.lat, primo.lon], rotta([tr[1].lat, tr[1].lon], [primo.lat, primo.lon]), dRacc * 0.35) : [primo.lat, primo.lon];
+      const durata = tRacc > dRacc / 250 * 1000 ? tRacc : dRacc / 160 * 1000;
+      const t0 = t;
+      for (let i = 1; i < n; i++) {
+        const f = i / n, g = 1 - f;
+        const lat = g * g * g * pos[0] + 3 * g * g * f * c1[0] + 3 * g * f * f * c2p[0] + f * f * f * primo.lat;
+        const lon = g * g * g * pos[1] + 3 * g * g * f * c1[1] + 3 * g * f * f * c2p[1] + f * f * f * primo.lon;
+        out.push({ lat, lon, alt: alt + (primo.alt - alt) * f, t: t0 + durata * f, ric: true });
+      }
+      t = t0 + durata;
+      // se il raccordo ha richiesto più tempo, si spostano in avanti i punti registrati
+      const ritardo = Math.max(0, t - primo.t);
+      tr.forEach(p => { p.t += ritardo; out.push({ lat: p.lat, lon: p.lon, alt: p.alt, t: p.t, ric: false }); });
+      t = tr[tr.length - 1].t;
+      pos = [tr[tr.length - 1].lat, tr[tr.length - 1].lon]; alt = tr[tr.length - 1].alt;
+    }
+    // --- dall'ultimo punto registrato alla pista di arrivo: crociera (se serve), discesa, avvicinamento, atterraggio
+    const versoArrivo = distanza(pos, a) > 20000 ? rotta(pos, a) : (tr.length > 1 ? rotta([tr[tr.length - 2].lat, tr[tr.length - 2].lon], pos) : rotta(da, a));
+    const [q0, q1] = pista(v.aPiste || PISTE[v.aIata], a, versoArrivo);
+    const dirArr = rotta(q0, q1);
+    const soglia = q0;                                              // punto di contatto
+    const finale = sposta(soglia, (dirArr + 180) % 360, 18000);     // inizio dell'avvicinamento finale, 18 km prima
+    const dFin = distanza(pos, finale);
+    if (dFin > 2000) {
+      const n = Math.max(2, Math.ceil(dFin / 8000));
+      for (let i = 1; i <= n; i++) {
+        const f = i / n, q = intermedio(pos, finale, f);
+        const resta = distanza(q, finale);
+        // discesa a 3 gradi: quota massima consentita in funzione della distanza dall'avvicinamento finale
+        const qMax = 950 + resta * 0.055;
+        const qAlt = Math.min(Math.max(alt, alt > 3000 ? alt : 950), qMax);
+        const vel = qAlt > 6000 ? VEL_CROCIERA : qAlt > 3000 ? 180 : 125;
+        t += distanza(out.length ? [out[out.length - 1].lat, out[out.length - 1].lon] : pos, q) / vel * 1000;
+        out.push({ lat: q[0], lon: q[1], alt: qAlt, t, ric: true });
+        alt = qAlt;
+      }
+    }
+    // avvicinamento finale sull'asse pista a 3 gradi, contatto e frenata
+    for (let i = 1; i <= 18; i++) {
+      const d = 18000 - i * 1000, q = sposta(soglia, (dirArr + 180) % 360, d);
+      t += 1000 / 72 * 1000;
+      out.push({ lat: q[0], lon: q[1], alt: quota1 + Math.max(0, d * 0.0524), t, ric: true });
+    }
+    for (let s = 0.05; s <= 1.0001; s += 0.05) {
+      const d = 1600 * (1 - (1 - s) * (1 - s)), q = sposta(soglia, dirArr, d);
+      out.push({ lat: q[0], lon: q[1], alt: quota1, t: t + 40000 * s, ric: true, terra: true });
+    }
+    // tempi strettamente crescenti
+    for (let i = 1; i < out.length; i++) if (out[i].t <= out[i - 1].t) out[i].t = out[i - 1].t + 1000;
+    return out;
+  }
+
+  // posizione interpolata (Catmull-Rom su lat/lon/quota) all'istante t
+  function campiona(pt, t) {
+    let i = pt.findIndex(p => p.t > t);
+    if (i <= 0) i = i === 0 ? 1 : pt.length - 1;
+    const p1 = pt[i - 1], p2 = pt[i], p0 = pt[i - 2] || p1, p3 = pt[i + 1] || p2;
+    const f = Math.min(1, Math.max(0, (t - p1.t) / (p2.t - p1.t)));
+    const cr = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f * f * f);
+    return { lat: cr(p0.lat, p1.lat, p2.lat, p3.lat), lon: cr(p0.lon, p1.lon, p2.lon, p3.lon),
+             alt: Math.max(Math.min(p1.alt, p2.alt), Math.min(Math.max(p1.alt, p2.alt), cr(p0.alt, p1.alt, p2.alt, p3.alt))),
+             ric: p1.ric || p2.ric, terra: p1.terra && p2.terra };
+  }
+
+  // interpolazione monotona (Fritsch–Carlson): secondi del video -> istante reale, senza strappi tra le fasi
+  function mappaTempo(xs, ys) {
+    const n = xs.length, d = [], m = new Array(n);
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+      if (s > 9) { const tau = 3 / Math.sqrt(s); m[i] = tau * a * d[i]; m[i + 1] = tau * b * d[i]; }
+    }
+    return (x) => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0; while (x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+
+  // ------------------------------------------------------------- terreno: AWS Terrain Tiles (Terrarium), gratuito, senza chiave
+  function terreno() {
+    return new Cesium.CustomHeightmapTerrainProvider({
+      width: 65, height: 65, tilingScheme: new Cesium.WebMercatorTilingScheme(),
+      callback: async (x, y, livello) => {
+        const z = Math.min(livello, 13);
+        const scala = 1 << (livello - z), tx = Math.floor(x / scala), ty = Math.floor(y / scala);
+        const img = await caricaImmagine(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${tx}/${ty}.png`);
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, 256, 256).data, out = new Float32Array(65 * 65);
+        const ox = (x % scala) * 256 / scala, oy = (y % scala) * 256 / scala, passo = 256 / scala / 64;
+        for (let j = 0; j < 65; j++) for (let i = 0; i < 65; i++) {
+          const u = Math.min(255, Math.round(ox + i * passo)), w = Math.min(255, Math.round(oy + j * passo)), k = (w * 256 + u) * 4;
+          out[j * 65 + i] = Math.max(-50, px[k] * 256 + px[k + 1] + px[k + 2] / 256 - 32768);
+        }
+        return out;
+      }
+    });
+  }
+  const cacheImg = new Map();
+  function caricaImmagine(url) {
+    if (cacheImg.has(url)) return cacheImg.get(url);
+    const p = new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    cacheImg.set(url, p);
+    if (cacheImg.size > 400) cacheImg.delete(cacheImg.keys().next().value);
+    return p;
+  }
+  async function quotaSuolo(pos) {
+    try {
+      const z = 12, n = 1 << z, x = Math.floor((pos[1] + 180) / 360 * n);
+      const la = pos[0] * rad, yf = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n, y = Math.floor(yf);
+      const img = await caricaImmagine(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`);
+      const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const u = Math.floor(((pos[1] + 180) / 360 * n - x) * 256), w = Math.floor((yf - y) * 256), k = g.getImageData(u, w, 1, 1).data;
+      return Math.max(0, k[0] * 256 + k[1] + k[2] / 256 - 32768);
+    } catch (e) { return 0; }
+  }
+
+  // ------------------------------------------------------------- scena 3D
+  let viewer = null, aereo = null, scia = null;
+  function creaScena() {
+    Cesium.Ion.defaultAccessToken = "";
+    viewer = new Cesium.Viewer("cesium", {
+      baseLayer: false, terrainProvider: terreno(), animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
+      homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
+      selectionIndicator: false, useDefaultRenderLoop: false, requestRenderMode: false, msaaSamples: 4,
+      contextOptions: { webgl: { preserveDrawingBuffer: true, alpha: false } }
+    });
+    viewer.resolutionScale = 1 / (window.devicePixelRatio || 1);
+    viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", maximumLevel: 18,
+      credit: "Esri, Maxar, Earthstar Geographics"
+    }));
+    const s = viewer.scene;
+    s.globe.enableLighting = false;                 // sempre giorno: il paesaggio si vede anche nei voli serali
+    s.globe.maximumScreenSpaceError = 1.5;           // più dettaglio
+    s.globe.tileCacheSize = 600;
+    s.globe.depthTestAgainstTerrain = true;
+    s.globe.showGroundAtmosphere = true;
+    s.skyAtmosphere.show = true;
+    s.fog.enabled = true; s.fog.density = 1.4e-4;
+    s.postProcessStages.fxaa.enabled = true;
+    viewer.cesiumWidget.creditContainer.style.display = "none";
+  }
+
+  // ------------------------------------------------------------- cruscotto (disegnato sopra ogni fotogramma)
+  function testo(g, t, x, y, dim, peso, colore, allinea) {
+    g.font = `${peso} ${dim}px "Segoe UI", Roboto, Arial, sans-serif`; g.fillStyle = colore; g.textAlign = allinea || "left"; g.fillText(t, x, y);
+  }
+  function riquadro(g, x, y, w, h, r, colore) { g.fillStyle = colore; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+  function cruscotto(g, v, st, sv, info) {
+    // in alto a sinistra: volo; in alto a destra: tratta e data
+    riquadro(g, 40, 36, 620, 110, 18, "rgba(15,23,42,.55)");
+    testo(g, (v.volo || "") + (v.compagnia ? " · " + v.compagnia : ""), 64, 88, 40, 900, "#fff");
+    testo(g, info.aereo, 64, 126, 26, 600, "#dbeafe");
+    riquadro(g, W - 660, 36, 620, 110, 18, "rgba(15,23,42,.55)");
+    testo(g, (v.da || "") + " → " + (v.a || ""), W - 64, 88, 36, 900, "#fff", "right");
+    testo(g, info.data, W - 64, 126, 26, 600, "#dbeafe", "right");
+    // in basso: strumenti
+    const y0 = H - 170;
+    riquadro(g, 40, y0, W - 80, 130, 20, "rgba(15,23,42,.62)");
+    const caselle = [["ORA", hhmm(st.t)], ["QUOTA", Math.round(st.alt).toLocaleString("it-IT") + " m"],
+      ["VELOCITÀ", Math.round(st.vel * 3.6).toLocaleString("it-IT") + " km/h"], ["MANCANO", Math.max(0, Math.round(st.resta / 1000)).toLocaleString("it-IT") + " km"],
+      ["FASE", st.fase]];
+    caselle.forEach((c, i) => {
+      const x = 80 + i * 330;
+      testo(g, c[0], x, y0 + 42, 22, 800, "#93c5fd");
+      testo(g, c[1], x, y0 + 92, 44, 900, "#fff");
+    });
+    testo(g, "×" + Math.max(1, Math.round(sv)), W - 80, y0 + 92, 44, 900, "#facc15", "right");
+    testo(g, "velocità del video", W - 80, y0 + 42, 22, 800, "#93c5fd", "right");
+    // avanzamento lungo la rotta
+    const bx = 80, bw = W - 160, by = y0 - 26;
+    riquadro(g, bx, by, bw, 8, 4, "rgba(255,255,255,.35)");
+    riquadro(g, bx, by, bw * st.frazione, 8, 4, "#facc15");
+    g.beginPath(); g.arc(bx + bw * st.frazione, by + 4, 12, 0, 7); g.fillStyle = "#facc15"; g.fill();
+    if (st.ric) testo(g, "tratto ricostruito", W - 80, by - 14, 22, 700, "rgba(255,255,255,.85)", "right");
+    testo(g, "Putignano Utile", 64, by - 14, 22, 900, "rgba(255,255,255,.9)");
+  }
+  function cartello(g, righe, alfa) {
+    g.save(); g.globalAlpha = alfa;
+    riquadro(g, W / 2 - 700, H / 2 - 190, 1400, 380, 28, "rgba(15,23,42,.72)");
+    righe.forEach((r, i) => testo(g, r[0], W / 2, H / 2 - 110 + i * 78 + (i ? 20 : 0), r[1], r[2] || 800, r[3] || "#fff", "center"));
+    g.restore();
+  }
+
+  // ------------------------------------------------------------- creazione del video
+  async function creaVideo(v, prova) {
+    // prova: elenco di secondi del video da disegnare soltanto (controllo veloce, senza creare il file)
+    const pulsante = $("crea"); pulsante.disabled = true;
+    $("scarica").hidden = true; $("condividi").hidden = true;
+    const stato = (t) => { $("stato").textContent = t; };
+    stato("Preparo la traiettoria…");
+    const [q0, q1] = await Promise.all([quotaSuolo(v.daPos), quotaSuolo(v.aPos)]);
+    const pt = traiettoria(v, q0 + 2, q1 + 2);
+    // distanza percorsa progressiva
+    const cum = [0]; for (let i = 1; i < pt.length; i++) cum.push(cum[i - 1] + distanza([pt[i - 1].lat, pt[i - 1].lon], [pt[i].lat, pt[i].lon]));
+    const totale = cum[cum.length - 1];
+    const tInizio = pt[0].t, tFine = pt[pt.length - 1].t;
+    // fasi reali: fine del decollo (1500 m dopo il decollo) e inizio dell'atterraggio (sotto i 1500 m in discesa)
+    let iSu = pt.findIndex(p => p.alt > q0 + 1500); if (iSu < 0) iSu = Math.floor(pt.length * 0.2);
+    let iGiu = pt.length - 1; while (iGiu > iSu && pt[iGiu].alt < q1 + 1500) iGiu--;
+    const tSu = pt[iSu].t, tGiu = Math.max(tSu + 60000, pt[iGiu].t);
+    const v0 = DURATA.intro, v1 = v0 + DURATA.decollo, v2 = v1 + DURATA.centro, v3 = v2 + DURATA.atterraggio, vTot = v3 + DURATA.finale;
+    const reale = mappaTempo([v0, v1, v2, v3], [tInizio, tSu, tGiu, tFine]);
+    const info = {
+      aereo: v.aereo ? ((MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")) : "",
+      data: new Date(tInizio).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    };
+    const quotaMax = Math.max(...pt.map(p => p.alt));
+    if (!viewer) creaScena();
+    if (!aereo) {
+      aereo = viewer.entities.add({ model: { uri: "aereo3d.glb", minimumPixelSize: 0, maximumScale: 40000, runAnimations: false,
+        silhouetteColor: Cesium.Color.WHITE.withAlpha(0.0) } });
+    }
+    // scia: la parte di rotta già percorsa
+    if (scia) viewer.entities.remove(scia);
+    const fatti = [];
+    scia = viewer.entities.add({ polyline: { positions: new Cesium.CallbackProperty(() => fatti, false), width: 5,
+      material: new Cesium.PolylineGlowMaterialProperty({ glowPower: 0.18, color: Cesium.Color.fromCssColorString("#facc15").withAlpha(0.85) }) } });
+
+    // encoder MP4 (H.264 Full HD)
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+    const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+    encoder.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 16000000, framerate: FPS });
+
+    const tela = $("video"), g = tela.getContext("2d");
+    const nFot = Math.round(vTot * FPS);
+    const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
+    let stato3d = null, angolo = 0;
+    const scena = viewer.scene;
+    const cartesiano = (p) => Cesium.Cartesian3.fromDegrees(p.lon, p.lat, p.alt);
+    for (let ii = 0; ii < (fotogrammi ? fotogrammi.length : nFot); ii++) {
+      const f = fotogrammi ? fotogrammi[ii] : ii;
+      const sec = f / FPS;
+      const t = reale(Math.min(Math.max(sec, v0), v3));
+      const p = campiona(pt, t), pp = campiona(pt, t + 2000);
+      const dist = distanza([p.lat, p.lon], [pp.lat, pp.lon]);
+      const vel = dist / 2;
+      const prua = dist > 0.5 ? rotta([p.lat, p.lon], [pp.lat, pp.lon]) : (stato3d ? stato3d.prua : 0);
+      const beccheggio = Math.atan2(pp.alt - p.alt, Math.max(dist, 1));
+      // inclinazione in virata, proporzionale alla velocità di cambio di rotta
+      const pPrima = campiona(pt, t - 4000);
+      const pruaPrima = rotta([pPrima.lat, pPrima.lon], [p.lat, p.lon]);
+      let dPrua = ((prua - pruaPrima + 540) % 360) - 180;
+      const rollio = p.terra ? 0 : Math.max(-25, Math.min(25, dPrua * 1.6)) * rad;
+      let pos = cartesiano(p);
+      // scia (un punto ogni 2 secondi di video)
+      const indiceScia = (f % 6 === 0 && sec >= v0) ? fatti.push(pos) - 1 : -1;
+      // fase e distanza
+      let k = pt.findIndex(q => q.t > t); if (k < 0) k = pt.length - 1;
+      const percorsi = cum[Math.max(0, k - 1)] + distanza([pt[Math.max(0, k - 1)].lat, pt[Math.max(0, k - 1)].lon], [p.lat, p.lon]);
+      const quotaSuoloQui = sec < (v1 + v2) / 2 ? q0 : q1, sopra = p.alt - quotaSuoloQui;
+      const fase = p.terra ? (sec < (v1 + v2) / 2 ? "Decollo" : "Atterraggio") : sopra < 1500 ? (sec < (v1 + v2) / 2 ? "Salita" : "Avvicinamento") :
+        beccheggio > 0.01 ? "Salita" : beccheggio < -0.01 ? "Discesa" : "Crociera";
+      stato3d = { t, alt: Math.max(0, sopra < 5 ? 0 : p.alt), vel, resta: totale - percorsi, frazione: Math.min(1, percorsi / totale), fase, ric: p.ric, prua };
+      // camera: dietro l'aereo, abbastanza vicina da vederlo bene sul televisore, in lento giro durante la crociera
+      const lontano = Math.min(1, Math.max(0, (sopra - 300) / 6000));
+      angolo = sec < v1 ? 0 : sec < v2 ? Math.sin((sec - v1) / (v2 - v1) * Math.PI) * 70 : 0;
+      const distCam = 110 + lontano * 240;
+      const pitchCam = (-9 - lontano * 9) * rad;
+      const dirCam = (prua + 180 + 25 + angolo) * rad;
+      const posiziona = () => {
+        aereo.position = pos;
+        aereo.orientation = Cesium.Transforms.headingPitchRollQuaternion(pos, new Cesium.HeadingPitchRoll((prua - 90) * rad, beccheggio, rollio));
+        if (sec < v0) {
+          // introduzione: dall'alto sopra l'aeroporto di partenza, poi discesa verso l'aereo
+          const x = sec / v0, e = x * x * (3 - 2 * x);
+          const range = 60000 * (1 - e) + distCam * e;
+          scena.camera.lookAt(pos, new Cesium.HeadingPitchRange(dirCam - Math.PI, (-60 + 51 * e) * rad, range));
+        } else {
+          scena.camera.lookAt(pos, new Cesium.HeadingPitchRange(dirCam - Math.PI, pitchCam, distCam));
+        }
+      };
+      posiziona();
+      // render, aspettando le immagini satellitari e il terreno (massimo ~7 secondi per fotogramma)
+      const aspetta = async () => {
+        viewer.render();
+        for (let tent = 0; tent < 200 && !scena.globe.tilesLoaded; tent++) { await new Promise(r => setTimeout(r, 35)); viewer.render(); }
+      };
+      await aspetta();
+      // l'aereo non deve mai finire sotto il terreno vero: a terra sta appoggiato sulla pista
+      const suolo = scena.globe.getHeight(Cesium.Cartographic.fromDegrees(p.lon, p.lat));
+      if (suolo !== undefined && (p.terra ? Math.abs(p.alt - (suolo + 3.5)) > 0.3 : p.alt < suolo + 3.5)) {
+        pos = cartesiano({ lat: p.lat, lon: p.lon, alt: suolo + 3.5 });
+        if (indiceScia >= 0) fatti[indiceScia] = pos;
+        posiziona();
+        await aspetta();
+      }
+      g.drawImage(viewer.canvas, 0, 0, W, H);
+      // cruscotto, titoli e finale
+      if (sec >= v0 && sec < v3 + 0.5) cruscotto(g, v, stato3d, (reale(sec + 0.5) - reale(sec - 0.5)) / 1000, info);
+      if (sec < v0 + 1.5) {
+        const a = sec < v0 - 0.5 ? 1 : Math.max(0, 1 - (sec - v0 + 0.5) / 2);
+        cartello(g, [[(v.volo || "") + (v.compagnia ? " · " + v.compagnia : ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"],
+          [info.data, 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], a);
+      }
+      if (sec > v3) {
+        const a = Math.min(1, (sec - v3) / 1.2);
+        const durata = Math.round((tFine - tInizio) / 60000), oreMin = durata >= 60 ? Math.floor(durata / 60) + " h " + (durata % 60) + " min" : durata + " min";
+        cartello(g, [["Atterrato a " + (v.a || ""), 64, 900], ["alle " + hhmm(tFine) + " · durata " + oreMin, 44, 800, "#dbeafe"],
+          [Math.round(totale / 1000).toLocaleString("it-IT") + " km · quota massima " + Math.round(quotaMax).toLocaleString("it-IT") + " m", 40, 700, "#cbd5e1"],
+          ["Putignano Utile", 34, 900, "#facc15"]], a);
+      }
+      if (fotogrammi) { immagini.push(tela.toDataURL("image/jpeg", 0.8)); continue; }
+      // fotogramma -> encoder
+      const fot = new VideoFrame(tela, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      encoder.encode(fot, { keyFrame: f % (FPS * 2) === 0 });
+      fot.close();
+      while (encoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 10));
+      $("avanzamento").style.width = (100 * (f + 1) / nFot).toFixed(1) + "%";
+      if (f % 15 === 0) stato("Creazione del video: " + Math.round(100 * (f + 1) / nFot) + "% (fotogramma " + (f + 1) + " di " + nFot + ")");
+    }
+    if (fotogrammi) { encoder.close(); pulsante.disabled = false; return immagini; }
+    stato("Completo il file…");
+    await encoder.flush(); muxer.finalize();
+    const blob = new Blob([target.buffer], { type: "video/mp4" });
+    const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-"))
+      .replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g, "").replace(/\s+/g, " ").trim() + ".mp4";
+    const url = URL.createObjectURL(blob);
+    const a = $("scarica"); a.href = url; a.download = nome; a.hidden = false;
+    a.click();
+    if (navigator.canShare && navigator.canShare({ files: [new File([blob], nome, { type: "video/mp4" })] })) {
+      $("condividi").hidden = false;
+      $("condividi").onclick = () => navigator.share({ files: [new File([blob], nome, { type: "video/mp4" })], title: nome }).catch(() => {});
+    }
+    stato("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
+    pulsante.disabled = false; pulsante.textContent = "🎬 Crea di nuovo il video";
+  }
+
+  // ------------------------------------------------------------- avvio
+  async function leggi(perc) { const r = await fetch(BASE + perc, { cache: "no-store" }); return r.ok ? r.json() : null; }
+  async function apriVolo(k) {
+    $("scheda-elenco").hidden = true; $("scheda-volo").hidden = false;
+    let v = await leggi("/aerei/" + encodeURIComponent(k) + ".json");
+    if (!v || !(v.traccia || []).length) v = (await leggi("/archivio/" + encodeURIComponent(k) + ".json")) || v;
+    if (!v) { $("stato").textContent = "Volo non trovato: i voli restano disponibili per 7 giorni."; return; }
+    $("v-titolo").textContent = (v.volo || "") + (v.compagnia ? " · " + v.compagnia : "");
+    $("v-sotto").textContent = (v.da || "") + " → " + (v.a || "") + (v.st ? " · " + new Date(v.st).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) : "");
+    const g = $("video").getContext("2d"); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
+    cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea il video per la TV\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
+    if (typeof VideoEncoder === "undefined") { $("stato").textContent = "Questo browser non sa creare video: usa Chrome o Edge sul PC."; return; }
+    if ((v.traccia || []).length < 3) { $("stato").textContent = "Di questo volo il transponder non ha registrato abbastanza posizioni per ricostruirlo."; return; }
+    $("stato").textContent = "Pronto. Il video dura circa " + Object.values(DURATA).reduce((a, b) => a + b, 0) + " secondi.";
+    $("crea").disabled = false;
+    $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; $("crea").disabled = false; });
+  }
+  async function elenco() {
+    $("scheda-elenco").hidden = false;
+    const [a, b] = await Promise.all([leggi("/archivio_indice.json"), leggi("/aerei.json?shallow=true")]);
+    const voci = Object.entries(a || {}).map(([k, x]) => ({ k, ...x }));
+    const box = $("elenco");
+    if (!voci.length) { box.innerHTML = "<p class='nota'>Ancora nessun volo in archivio.</p>"; return; }
+    voci.sort((x, y) => y.st - x.st);
+    let giorno = "", html = "";
+    voci.forEach(x => {
+      const g = new Date(x.st).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      if (g !== giorno) { if (giorno) html += "</ul>"; html += "<div class='giorno'>" + esc(g) + "</div><ul class='elenco'>"; giorno = g; }
+      html += "<li data-k='" + esc(x.k) + "'><b>" + hhmm(x.st) + " · " + esc(x.volo) + "</b> " + esc(x.da) + " → " + esc(x.a) + (x.traccia ? "" : " <small>(senza traccia)</small>") + "</li>";
+    });
+    box.innerHTML = html + "</ul>";
+    box.onclick = (e) => { const li = e.target.closest("li[data-k]"); if (li) { history.replaceState(null, "", "?k=" + encodeURIComponent(li.dataset.k)); apriVolo(li.dataset.k); } };
+  }
+  const k = new URLSearchParams(location.search).get("k");
+  if (k) apriVolo(k); else elenco();
+  window.__videoVolo = { traiettoria, campiona, apriVolo, creaVideo };
+})();
+</script>
+</body>
+</html>
