@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "10/12/2026 19:56",
-  "carburanti_aggiornati": "10/12/2026 19:56",
-  "notizie_aggiornate": "10/12/2026 19:56",
+  "ultimo_aggiornamento": "10/12/2026 22:20",
+  "carburanti_aggiornati": "10/12/2026 22:20",
+  "notizie_aggiornate": "10/12/2026 22:20",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Ospedale di Putignano - Prima protesi d'anca robot-assistita in Puglia",
+      "link": "https://www.informatissimo.net/attualita/19435-prima-protesi-d-anca-robot-assistita-in-puglia-all-ospedale-di-putignano.html",
+      "data": "Thu, 10 Dec 2026 21:46:43 +0100",
+      "estratto": "L'innovazione robotica entra nella chirurgia ortopedica pubblica del Mezzogiorno, con l'obiettivo di migliorare la precisione degli interventi e ridurre la mobilità sanitaria ve...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Taranto, anziana trovata morta: fermato il fidanzato della nipote minorenne indagata",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19433-taranto-anziana-trovata-morta-fermato-il-fidanzato-della-nipote-minorenne-indagata.html",
       "data": "Thu, 10 Dec 2026 15:26:41 +0100",
@@ -373,16 +380,9 @@
       "data": "Wed, 09 Dec 2026 09:16:30 +0100",
       "estratto": "L'operazione dei carabinieri del Nucleo Operativo e Radiomobile della Compagnia di Triggiano rientra in un servizio di contrasto allo spaccio nel territorio di Noicattaro. Il co...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Minacce e incendi per estorcere denaro, gli ordini partivano dal carcere",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19406-minacce-e-incendi-per-estorcere-denaro-gli-ordini-partivano-dal-carcere.html",
-      "data": "Mon, 07 Dec 2026 09:31:31 +0100",
-      "estratto": "L'inchiesta della Polizia di Nardò ha fatto luce su un sistema di intimidazioni e violenze finalizzato alla riscossione forzata di denaro, con un detenuto che avrebbe continuato...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "10/12/2026 19:56",
+  "farmacie_aggiornate": "10/12/2026 22:20",
   "farmacie": {
     "turni": {
       "2026-12-10": [
@@ -406,15 +406,15 @@
     },
     "elenco": [
       {
-        "nome": "Laera",
-        "indirizzo": "Via Carlo Rosselli, 2",
-        "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Laera",
+        "indirizzo": "Via Carlo Rosselli, 2",
+        "telefono": "0804911151",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "10/12/2026 19:56",
+  "joyfit_aggiornata": "10/12/2026 22:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "10/12/2026 19:56",
+    "ultimo_controllo": "10/12/2026 22:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {

@@ -1,23 +1,28 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "10/12/2026 19:13",
+  "aggiornato_alle": "10/12/2026 21:10",
   "dal_data_it": "11/11/2026",
   "dal_data_iso": "2026-11-11",
   "al_data_it": "10/12/2026",
   "giorni": 30,
   "totale": 10,
-  "errori_fonti": [],
+  "errori_fonti": [
+    {
+      "fonte": "Giornali",
+      "messaggio": "Expecting value: line 1 column 1 (char 0)"
+    }
+  ],
   "decessi": [
     {
       "nome": "Rosaria Bianco",
       "titolo": "Rosaria Bianco",
       "eta": 95,
-      "familiari": "",
-      "dettaglio": "Età: 95 anni",
+      "familiari": "il figlio Vincenzo con Anna, i diletti nipoti Emanuele con Monica, Ivano con Gianna, i pronipoti Vincenzo, Federico e Alessandro, la sorella, i nipoti e i parenti tutti",
+      "dettaglio": "Età: 95 anni. Familiari: il figlio Vincenzo con Anna, i diletti nipoti Emanuele con Monica, Ivano con Gianna, i pronipoti Vincenzo, Federico e Alessandro, la sorella, i nipoti e i parenti tutti",
       "agenzia": "Servizi Funebri Denovellis",
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/rosaria-bianco-putignano-10-12-2026-112981",
-      "manifesto": "",
+      "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a26093-41d3-7218-8e9c-0ac77f91c09d-foto_pagina_necrologio_desktop.jpg",
       "foto": "foto-decessi/e2739fff285da145.jpg",
       "altre_fonti": []
     },
@@ -31,7 +36,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02FfyYpds63Jwf2t8ajgNLhFRAmZRvjVKHMGA3gjrFLjQF1hiV5ouECXec1r3Yu2Kgl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zZwWYajrxyYQ7kNvwGTeVZd&_nc_oc=AdqKZ7Yzy0CpIlBTsjgEy8fFaArOKCunLod2nZmOe6mCe1yQhkkdEQkvF3z9yzE0mIA&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=ONS9hwEwMRkE_VcM78nxsw&_nc_ss=7f389&oh=00_AQWUGpEpT94nAEEgPajqej3lWa9uS7xaD1jwv1k78GeDEg&oe=6B20B567",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zZwWYajrxyYQ7kNvwGTeVZd&_nc_oc=AdqKZ7Yzy0CpIlBTsjgEy8fFaArOKCunLod2nZmOe6mCe1yQhkkdEQkvF3z9yzE0mIA&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=AXh6LF8gzL1EebX-MOAE0Q&_nc_ss=7f389&oh=00_AQUbh70OX1FWYyp4ZS2kh61JxIgHEwmZV6a66DeOR0DPyg&oe=6B20EDA7",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
       "altre_fonti": []
     },
@@ -59,7 +64,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid034QTk5tGf5ti55FAhPdZG11jAFqintGaZGhaeNGeikY99mJdvaamwteYZRTd3CkAYl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=NJi6HB5qpYIQ7kNvwF3xfRe&_nc_oc=AdrjnVtrkXx8WfEHQkSyVjcXss5avae9Ziv1ICl4zDedQLTT7go3RpwrfxD8NmNuRsU&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=cIJdTCipXQh065uYrTlbWQ&_nc_ss=7f389&oh=00_AQVyjmoH5UkFM-0T-VzlE2aS-9YKpAt6EdypSsrFca5baQ&oe=6B20B2EB",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=NJi6HB5qpYIQ7kNvwF3xfRe&_nc_oc=AdrjnVtrkXx8WfEHQkSyVjcXss5avae9Ziv1ICl4zDedQLTT7go3RpwrfxD8NmNuRsU&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=EOpzYBSDJE9YHo22EzNHLw&_nc_ss=7f389&oh=00_AQX8KG5SadVwvRWWKYb3jakCA_xkVs7fRW5-v3BNhHbFQA&oe=6B20EB2B",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
       "altre_fonti": []
     },
@@ -86,10 +91,12 @@ window.DATI_DECESSI = {
       "agenzia": "La Flora di Fanigliuolo",
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid091hbK2GPq9CZU23ugxwmvZAsmZ9bcshNhvcF23UfysE833mMasXdWoaDym4C5dh5l&id=61553841729881",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7_DQV9IN52EQ7kNvwHKv9K0&_nc_oc=AdoP1qMO_pDOf6CSGZx_aVKhxb58Ia4SzDRDhtrxm2AkeVylLZGf7K4cF51stUTahcA&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=bQ1xoUZC1fuUStnRWi5R9Q&_nc_ss=7f389&oh=00_AQWzR7qQjcSyFF_1b0OCAiFzLXQ2OoZomxxcm98XML120A&oe=6B20AD2A",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02Cs9JVhCDgTqTQ7e6GkXSkYBS1Jsye9wj2xFqRkcDBUtp2tmUQvtLcDLow7WxfAdhl&id=61553841729881",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7_DQV9IN52EQ7kNvwHKv9K0&_nc_oc=AdoP1qMO_pDOf6CSGZx_aVKhxb58Ia4SzDRDhtrxm2AkeVylLZGf7K4cF51stUTahcA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=8NpzRUejVJcjWM5nReY-Pw&_nc_ss=7f389&oh=00_AQV4Z0LMNPdcSSIwHK68uyR1HJCeERIIJObbCb7lNXZu6Q&oe=6B20E56A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid091hbK2GPq9CZU23ugxwmvZAsmZ9bcshNhvcF23UfysE833mMasXdWoaDym4C5dh5l&id=61553841729881"
+      ]
     },
     {
       "nome": "Anna Bianco",

@@ -513,6 +513,7 @@
 
     .news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: #f9fafc; border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; }
     .news-meta { font-size: 0.78rem; font-weight: 800; color: var(--muted); letter-spacing: 0.2px; }
+    .news-item.news-oggi { border-color: #eab308; box-shadow: inset 0 0 0 3px #facc15, 0 2px 8px rgba(234, 179, 8, 0.35); background: #fffdf0; }
     .news-item .news-titolo { color: var(--text); text-decoration: none; font-weight: 900; font-size: 1.04rem; line-height: 1.3; display: block; }
     .news-item p { font-size: 0.92rem; color: var(--text); margin: 0; line-height: 1.45; }
     .news-item .news-leggi { margin-top: 4px; text-decoration: none; background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); font-weight: 900; font-size: 0.9rem; padding: 7px 14px; border-radius: 10px; white-space: nowrap; }
@@ -691,6 +692,39 @@
     .tb-bin.cambiato { background: #ffd23f; color: #0b1730; }
     .ae-tab small .tb-bin { min-width: 0; padding: 0 5px; font-size: .74rem; }
     .tb-stazione { font-weight: 900; color: #8fa3c7; letter-spacing: 1px; text-transform: uppercase; font-size: .78rem; }
+    .ae-tab tr.tr-seguibile { cursor: pointer; }
+    .ae-tab tr.tr-seguibile:hover td { background: #17305c; }
+    .tr-cerca { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: .82rem; font-weight: 700; color: #c9d6f0; }
+    .tr-cerca input { width: 96px; font: inherit; font-weight: 900; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #2b4a85; background: #10213f; color: #fff; }
+    .tr-cerca button { appearance: none; font: inherit; font-weight: 900; padding: 6px 12px; border-radius: 8px; border: 0; background: #ffd23f; color: #0b1730; cursor: pointer; }
+    .tr-cerca-nota { color: #8fa3c7; font-weight: 600; }
+    .segui-ov { position: fixed; inset: 0; z-index: 900; background: rgba(2, 8, 23, .55); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .segui-ov[hidden] { display: none; }
+    .segui-box { background: #0b1730; color: #e8eefc; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.45); overflow: hidden; }
+    .segui-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 6px; }
+    .segui-titolo { font-size: 1.3rem; font-weight: 900; color: #ffd23f; }
+    .segui-sotto { font-weight: 800; color: #c9d6f0; text-transform: uppercase; font-size: .85rem; letter-spacing: .4px; }
+    .segui-chiudi { appearance: none; border: 2px solid #2b4a85; background: transparent; color: #e8eefc; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: none; }
+    .segui-stato { padding: 4px 14px 10px; font-size: .9rem; color: #c9d6f0; border-bottom: 1px solid #1d3463; }
+    .segui-stato b { color: #fff; }
+    .segui-stato .st-ok { color: #22c55e; } .segui-stato .st-att { color: #f59e0b; } .segui-stato .st-no { color: #ef4444; }
+    .segui-fermate { list-style: none; margin: 0; padding: 8px 14px; overflow: auto; flex: 1; }
+    .segui-fermate li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 7px 0 7px 26px; font-variant-numeric: tabular-nums; }
+    .segui-fermate li::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 3px; background: #2b4a85; }
+    .segui-fermate li.passata::before { background: #22c55e; }
+    .segui-punto { position: absolute; left: 3px; top: 50%; width: 13px; height: 13px; margin-top: -7px; border-radius: 50%; background: #0b1730; border: 3px solid #2b4a85; box-sizing: border-box; }
+    .segui-fermate li.passata .segui-punto { background: #22c55e; border-color: #22c55e; }
+    .segui-fermate li.passata { color: #8fa3c7; }
+    .segui-fermate li.soppressa { color: #ef4444; text-decoration: line-through; }
+    .segui-fermate li.qui .segui-nome { color: #ffd23f; font-weight: 900; }
+    .segui-nome { font-weight: 800; } .segui-nome small { color: #8fa3c7; font-weight: 700; text-decoration: none; }
+    .segui-ore { font-weight: 900; white-space: nowrap; } .segui-ore s { color: #8fa3c7; font-weight: 600; margin-right: 4px; }
+    .segui-fermate li.segui-treno { color: #ffd23f; font-weight: 900; padding-left: 26px; }
+    .segui-fermate li.segui-treno::before { background: #22c55e; }
+    .segui-icona { position: absolute; left: -2px; top: 50%; margin-top: -12px; font-size: 1.2rem; animation: segui-pulsa 1.4s ease-in-out infinite; }
+    @keyframes segui-pulsa { 50% { transform: translateY(3px); } }
+    .segui-piede { padding: 8px 14px 12px; font-size: .75rem; color: #8fa3c7; border-top: 1px solid #1d3463; }
+    .segui-piede a { color: #ffd23f; }
     /* PDF: tabellone chiaro (poco toner) */
     #foglio-sez .fs-ae table { width: 100%; border-collapse: collapse; font-size: 17px; }
     #foglio-sez .fs-ae th { text-align: left; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #475569; border-bottom: 2px solid #0f172a; padding: 6px 8px; }
@@ -1798,7 +1832,7 @@
     </div>
   </details>
 
-  <!-- TRENI: tabellone FSE della stazione di Putignano (partenze e arrivi per Bari via Conversano / via Casamassima e per Martina Franca).
+  <!-- TRENI: tabellone FSE della stazione di Putignano (partenze e arrivi per Bari via Castellana / via Casamassima e per Martina Franca).
        I dati arrivano da ViaggiaTreno tramite Treni-Putignano.py, che gira sul PC e li scrive su Firebase ogni minuto. -->
   <details class="card sez" id="sez-treni" data-area="mobilita" data-tempo="Treni">
     <summary><span class="ico" data-icona="🚆">🚆</span><span class="sez-testo"><span class="sez-nome">Treni</span></span></summary>
@@ -1810,7 +1844,7 @@
         </div>
         <div class="tr-filtri">
           <button type="button" class="tr-filtro" data-linea="">Tutti</button>
-          <button type="button" class="tr-filtro" data-linea="Conversano">Bari via Conversano</button>
+          <button type="button" class="tr-filtro" data-linea="Castellana">Bari via Castellana</button>
           <button type="button" class="tr-filtro" data-linea="Casamassima">Bari via Casamassima</button>
           <button type="button" class="tr-filtro" data-linea="martina">Martina Franca</button>
         </div>
@@ -1820,6 +1854,7 @@
           <span class="ae-orologio" id="tr-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="tr-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
+        <form class="tr-cerca" id="tr-cerca"><label for="tr-numero">🔎 Segui il treno n°</label><input id="tr-numero" inputmode="numeric" autocomplete="off" placeholder="es. 92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
         <div class="ae-avviso" id="tr-avviso" hidden></div>
         <table class="ae-tab">
           <thead id="tr-intestazione"></thead>
@@ -1858,6 +1893,7 @@
           <span class="ae-orologio" id="tb-orologio">--:--</span>
           <button type="button" class="ae-tondo" id="tb-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
         </div>
+        <form class="tr-cerca" id="tb-cerca"><label for="tb-numero">🔎 Segui il treno n°</label><input id="tb-numero" inputmode="numeric" autocomplete="off" placeholder="es. 92030"><button type="submit">Segui</button><span class="tr-cerca-nota">oppure tocca un treno</span></form>
         <div class="ae-avviso" id="tb-avviso" hidden></div>
         <table class="ae-tab">
           <thead id="tb-intestazione"></thead>
@@ -2350,10 +2386,13 @@
       const g = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
       return g.charAt(0).toUpperCase() + g.slice(1) + ", " + d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
     };
+    // le notizie di oggi hanno la cornice gialla "evidenziatore", come i servizi da guardare
+    const oggi = isoLocale(new Date());
     container.innerHTML = datiGlobali.notizie.slice(0, 6).map(n => {
       const meta = [quando(n.data), n.fonte].filter(Boolean).join(" · ");
+      const d = new Date(n.data), diOggi = !!n.data && !isNaN(d) && isoLocale(d) === oggi;
       return `
-      <div class="news-item">
+      <div class="news-item${diOggi ? " news-oggi" : ""}">
         ${meta ? `<div class="news-meta">📰 ${meta}</div>` : ""}
         <a class="news-titolo" href="${n.link}" target="_blank" rel="noopener">${n.titolo}</a>
         <p>${n.estratto}</p>
@@ -3023,7 +3062,7 @@
   // --- Treni: tabelloni "Treni" (Putignano, FSE) e "Treni Bari" (Bari Centrale, Trenitalia + FSE) ---
   // I dati li scrive su Firebase (putignano-utile/treni/dati/<tabellone>) il programma Treni-Putignano.py che gira sul PC:
   // ViaggiaTreno non si lascia leggere direttamente dalle pagine web. Ogni treno ha: n, ora (programmata, ms), rit (minuti o null),
-  // citta, canc, fatto; Putignano anche linea ("bari"/"martina") e via ("Conversano"/"Casamassima"); Bari anche cat (FR, IC, REG...),
+  // citta, canc, fatto; Putignano anche linea ("bari"/"martina") e via ("Castellana"/"Casamassima"); Bari anche cat (FR, IC, REG...),
   // fse, bin e binCambiato. Si legge solo mentre il servizio è aperto: all'apertura, poi ogni minuto e quando si torna sull'app.
   (function () {
     const BASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati";
@@ -3032,12 +3071,99 @@
     const titoloGiorno = (d) => d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
     const FRECCE = /^(FR|FA|FB|ES|EC|EN)/i, IC = /^(IC|ICN)$/i;
 
+    // ---- Segui il treno: pannello con le fermate, gli orari previsti e reali e il punto in cui si trova il treno.
+    // Dati in treni/dati/viaggi/<numero_data>, preparati dal ponte per i treni vicini al passaggio nelle nostre stazioni.
+    let seguiK = "", seguiT = null;
+    function pannelloSegui() {
+      let ov = document.getElementById("segui-ov");
+      if (ov) return ov;
+      ov = document.createElement("div");
+      ov.id = "segui-ov"; ov.className = "segui-ov"; ov.hidden = true;
+      ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il treno'><div class='segui-testa'><div><div class='segui-titolo' id='segui-titolo'></div>" +
+        "<div class='segui-sotto' id='segui-sotto'></div></div><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div>" +
+        "<div class='segui-stato' id='segui-stato'></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi")) chiudiSegui(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) chiudiSegui(); });
+      return ov;
+    }
+    function chiudiSegui() { const ov = document.getElementById("segui-ov"); if (ov) ov.hidden = true; clearTimeout(seguiT); seguiK = ""; }
+    async function cercaTreno(testo) {
+      const n = String(testo || "").replace(/\D/g, "");
+      if (!n) return;
+      try {
+        const chiavi = await fetch(BASE + "/viaggi.json?shallow=true", { cache: "no-store" }).then(r => r.json()) || {};
+        const k = Object.keys(chiavi).find(c => c.split("_")[0] === n);
+        if (k) return seguiTreno(k);
+      } catch (e) {}
+      const ov = pannelloSegui(); ov.hidden = false;
+      document.getElementById("segui-titolo").textContent = "Treno " + n;
+      document.getElementById("segui-sotto").textContent = "";
+      document.getElementById("segui-stato").innerHTML = "Questo treno non si può seguire adesso.";
+      document.getElementById("segui-fermate").innerHTML = "";
+      document.getElementById("segui-piede").innerHTML = "Si possono seguire i treni che passano da Putignano o da Bari Centrale, a partire da poco prima del loro passaggio. Per tutti gli altri c'è <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a>.";
+    }
+    async function seguiTreno(k) {
+      seguiK = k; clearTimeout(seguiT);
+      const ov = pannelloSegui(); ov.hidden = false;
+      if (!document.getElementById("segui-fermate").dataset.k || document.getElementById("segui-fermate").dataset.k !== k) {
+        document.getElementById("segui-titolo").textContent = "Treno " + k.split("_")[0];
+        document.getElementById("segui-sotto").textContent = "";
+        document.getElementById("segui-stato").textContent = "Caricamento…";
+        document.getElementById("segui-fermate").innerHTML = "";
+        delete document.getElementById("segui-fermate").dataset.scorso;
+        document.getElementById("segui-piede").textContent = "";
+      }
+      let v = null;
+      try { v = await fetch(BASE + "/viaggi/" + encodeURIComponent(k) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+      if (seguiK !== k) return;
+      disegnaSegui(k, v);
+      seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, 30000);
+    }
+    function disegnaSegui(k, v) {
+      const lista = document.getElementById("segui-fermate");
+      lista.dataset.k = k;
+      if (!v || !Array.isArray(v.fermate)) {
+        document.getElementById("segui-stato").innerHTML = "Questo treno si potrà seguire da circa un'ora prima del suo passaggio in stazione.";
+        lista.innerHTML = ""; document.getElementById("segui-piede").textContent = "";
+        return;
+      }
+      document.getElementById("segui-titolo").textContent = v.n || ("Treno " + k.split("_")[0]);
+      document.getElementById("segui-sotto").textContent = (v.origine || "") + " → " + (v.destinazione || "");
+      // dove si trova: dopo l'ultima fermata raggiunta, prima della prossima
+      let ultima = -1;
+      v.fermate.forEach((f, i) => { if (f.t === 1) ultima = i; });
+      const rit = v.rit || 0, prossima = v.fermate.findIndex((f, i) => i > ultima && f.t !== 3);
+      let stato;
+      if (v.canc) stato = "<b class='st-no'>Treno cancellato</b>";
+      else if (v.arrivato || (ultima === v.fermate.length - 1)) stato = "<b>Arrivato a " + esc(v.destinazione) + "</b>" + (rit ? " con " + rit + "' di ritardo" : "");
+      else if (v.nonPartito || ultima < 0) stato = "<b>Non ancora partito</b> da " + esc(v.origine) + (v.fermate[0] && v.fermate[0].p ? " (partenza prevista alle " + hhmm(v.fermate[0].p) + ")" : "");
+      else stato = "<b>In viaggio verso " + esc(prossima >= 0 ? v.fermate[prossima].s : v.destinazione) + "</b>" +
+        (v.ultimo ? " · ultimo rilevamento: " + esc(v.ultimo) + (v.oraUltimo ? " alle " + hhmm(v.oraUltimo) : "") : "") +
+        " · <span class='" + (rit >= 15 ? "st-no" : rit >= 5 ? "st-att" : "st-ok") + "'>" + (rit > 0 ? "ritardo " + rit + "'" : rit < 0 ? "in anticipo di " + (-rit) + "'" : "in orario") + "</span>";
+      document.getElementById("segui-stato").innerHTML = stato;
+      const qui = /^(putignano|bari centrale)$/i;
+      lista.innerHTML = v.fermate.map((f, i) => {
+        const prev = f.a || f.p, reale = f.t === 1 ? (f.ar || f.pr) : null;
+        const stima = f.t !== 1 && prev && rit > 0 ? prev + rit * 60000 : null;
+        const cls = f.t === 3 ? "soppressa" : f.t === 1 ? "passata" : "futura";
+        const treno = (!v.arrivato && !v.canc && ultima >= 0 && i === prossima) ? "<li class='segui-treno'><span class='segui-icona'>🚆</span> in viaggio</li>" : "";
+        return treno + "<li class='" + cls + (qui.test(f.s) ? " qui" : "") + (i === ultima && !v.arrivato ? " ultima" : "") + "'><span class='segui-punto'></span>" +
+          "<span class='segui-nome'>" + esc(f.s) + (f.bin ? " <small>bin. " + esc(f.bin) + "</small>" : "") + (f.t === 3 ? " <small>fermata soppressa</small>" : "") + "</span>" +
+          "<span class='segui-ore'>" + (prev ? (reale || stima ? "<s>" + hhmm(prev) + "</s> " + hhmm(reale || stima) : hhmm(prev)) : "") + "</span></li>";
+      }).join("");
+      document.getElementById("segui-piede").textContent = "Aggiornato alle " + hhmm(v.aggiornato || Date.now()) + " · si aggiorna da solo · dati ViaggiaTreno";
+      const segno = lista.querySelector(".segui-treno") || lista.querySelector(".ultima");
+      if (segno && !lista.dataset.scorso) { segno.scrollIntoView({ block: "center" }); lista.dataset.scorso = k; }
+    }
+
     function tabellone(cfg) {
       const $ = (id) => document.getElementById(cfg.pre + "-" + id);
       if (!$("voli")) return;
       const OGNI_MS = 60000, PASSATI_MIN = 20, VECCHIO_MIN = 10;
       let tipo = "partenze", filtro = "", dati = null, timer = null, orologioT = null;
       try { $("passati").checked = localStorage.getItem(cfg.pre + "-passati") === "1"; filtro = localStorage.getItem(cfg.pre + "-linea") || ""; } catch (e) {}
+      if (filtro === "Conversano") filtro = "Castellana";              // nome della prima versione
       const aperto = () => !!document.querySelector("#vs-corpo #" + cfg.pre + "-voli") && document.visibilityState === "visible";
       const scatola = $("voli").closest(".ae-box");            // tutto il tabellone: pulsanti cercati solo qui dentro
       const schede = () => scatola.querySelectorAll(".tr-scheda"), filtri = () => scatola.querySelectorAll(".tr-filtro");
@@ -3077,7 +3203,8 @@
           const d = new Date(v.ora), g = d.toDateString();
           if (g !== giorno) { if (giorno || g !== oggi) html += "<tr class='giorno'><td colspan='7'>" + esc(titoloGiorno(d)) + "</td></tr>"; giorno = g; }
           const ore = v.rit >= 5 && !v.canc ? "<s>" + hhmm(v.ora) + "</s>" + hhmm(v.ora + v.rit * 60000) : hhmm(v.ora);
-          html += "<tr class='" + (s.fatto && !v.canc ? "passato" : "") + "'><td class='ora'>" + ore + "</td>" + cfg.riga(v, tipo, esc) +
+          html += "<tr class='" + (s.fatto && !v.canc ? "passato" : "") + (v.k ? " tr-seguibile" : "") + "'" + (v.k ? " data-k='" + esc(v.k) + "' title='Segui il treno'" : "") +
+            "><td class='ora'>" + ore + "</td>" + cfg.riga(v, tipo, esc) +
             "<td class='stato " + s.cls + "'>" + esc(s.testo) + "</td></tr>";
         });
         box.innerHTML = html;
@@ -3088,6 +3215,7 @@
           let j = await fetch(BASE + "/" + cfg.chiave + ".json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
           if (!j && cfg.vecchio) j = await fetch(BASE + ".json", { cache: "no-store" }).then(r => r.json());   // formato della prima versione
           if (!j || !Array.isArray(j.partenze)) throw new Error("vuoto");
+          ["partenze", "arrivi"].forEach(t => (j[t] || []).forEach(v => { if (v.via === "Conversano") v.via = "Castellana"; }));   // prima versione
           dati = j;
           $("aggiornato").textContent = "Dati aggiornati alle " + hhmm(j.aggiornato || Date.now()) + " · si aggiornano da soli ogni minuto";
         } catch (e) {
@@ -3101,6 +3229,9 @@
       schede().forEach(b => b.addEventListener("click", () => { tipo = b.dataset.tipo; disegna(); }));
       filtri().forEach(b => b.addEventListener("click", () => { filtro = b.dataset.linea; try { localStorage.setItem(cfg.pre + "-linea", filtro); } catch (e) {} disegna(); }));
       $("aggiorna").addEventListener("click", carica);
+      // tocco su un treno: si apre "Segui il treno"
+      $("voli").addEventListener("click", (e) => { const r = e.target.closest("tr[data-k]"); if (r) seguiTreno(r.dataset.k); });
+      $("cerca").addEventListener("submit", (e) => { e.preventDefault(); cercaTreno($("numero").value); });
       $("passati").addEventListener("change", (e) => { try { localStorage.setItem(cfg.pre + "-passati", e.target.checked ? "1" : "0"); } catch (x) {} disegna(); });
       document.addEventListener("pu:sezione-aperta", (ev) => {
         if (!ev.detail || ev.detail.id !== cfg.sez) { clearTimeout(timer); clearInterval(orologioT); return; }
@@ -3131,7 +3262,7 @@
       };
     }
 
-    // Putignano (FSE): linee per Bari via Conversano / via Casamassima e per Martina Franca
+    // Putignano (FSE): linee per Bari via Castellana / via Casamassima e per Martina Franca
     const nomeLinea = (v, tipo) => v.linea === "martina" ? (tipo === "partenze" ? "per Martina Franca" : "da Martina Franca") : v.via ? "via " + v.via : "";
     tabellone({
       pre: "tr", sez: "sez-treni", chiave: "putignano", vecchio: true, titolo: "Treni",
