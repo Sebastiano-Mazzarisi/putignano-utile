@@ -573,12 +573,11 @@
     #avviso-centro { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5000; background: #15803d; color: #ffffff; font-weight: 900; font-size: 1.4rem; padding: 18px 30px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90vw; text-align: center; overflow-wrap: anywhere; }
     #avviso-centro.visibile { opacity: 1; }
     /* Esatto!: il gioco dentro la videata del servizio */
-    #sez-esatto { background: #fffbe6; }
     .es-box { display: flex; flex-direction: column; gap: 8px; }
-    .es-gioco { width: 100%; height: 72vh; border: 2px solid #f5c400; border-radius: 14px; background: #ffcf1a; display: block; }
+    .es-gioco { width: 100%; height: 72vh; border: 0; border-radius: 14px; background: #ffffff; display: block; }
     /* nella videata del servizio il gioco occupa tutto lo spazio sotto la barra: niente cornici, niente scorrimento */
     #vs-corpo:has(.es-gioco) { padding: 0; max-width: none; overflow: hidden; display: flex; flex-direction: column; }
-    #vs-corpo:has(.es-gioco) > .vs-card { flex: 1; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #ffcf1a; min-height: 0; }
+    #vs-corpo:has(.es-gioco) > .vs-card { flex: 1; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #ffffff; min-height: 0; }
     #vs-corpo .vs-card > .sez-corpo:has(.es-gioco), #vs-corpo .es-box { flex: 1; display: flex !important; flex-direction: column; min-height: 0; gap: 0; }
     #vs-corpo .es-gioco { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
     #vs-corpo .es-apri { display: none; }
@@ -1688,13 +1687,12 @@
     </div>
   </details>
 
-  <!-- ESATTO!: il gioco di precisione di Nino (C:\Dropbox\Prog\Esatto, online su esatto.pages.dev), giocabile qui dentro -->
+  <!-- ESATTO!: versione semplificata del gioco di Nino (esatto.html, ricavata da C:\Dropbox\Prog\Esatto): si gioca contro se stessi -->
   <details class="card sez" id="sez-esatto" data-area="tempo" data-tempo="Esatto!">
     <summary><span class="ico">🎯</span><span class="sez-testo"><span class="sez-nome">Esatto!</span></span></summary>
     <div class="sez-corpo">
       <div class="es-box">
-        <iframe class="es-gioco" title="Esatto! - il gioco" data-src="https://esatto.pages.dev/?provenienza=PutignanoUtile" allow="clipboard-write; web-share; fullscreen" loading="lazy"></iframe>
-        <a class="es-apri" href="https://esatto.pages.dev/?provenienza=PutignanoUtile" target="_blank" rel="noopener">Apri Esatto! a tutto schermo ↗</a>
+        <iframe class="es-gioco" title="Esatto! - il gioco" data-src="esatto.html" loading="lazy"></iframe>
       </div>
     </div>
   </details>
@@ -3817,7 +3815,7 @@
       "Notizie": "Aggiornate durante la giornata",
       "Rosticcerie": "Rosticcerie e gastronomia",
       "Guida TV": "Programmi in onda, mattina, pomeriggio e sera",
-      "Esatto!": "Il gioco di precisione del giorno, con classifica",
+      "Esatto!": "Il gioco di precisione del giorno, contro te stesso",
       "Impostazioni": "Condivisioni sui dispositivi"
     };
     const colori = {
@@ -5682,10 +5680,10 @@
             '<div class="fs-es-testa"><img src="esatto-icona.png" alt=""><div><h2>ESATTO!</h2><p>Quanto sei preciso, davvero?</p></div></div>' +
             '<p>Ogni giorno <b>5 piccole prove di precisione</b>, uguali per tutti: fermare il cronometro, disegnare un cerchio, ' +
             'toccare un punto della linea, rifare un colore, contare i puntini, aprire un angolo, fermare una barra.</p>' +
-            '<p>Ogni prova vale da 0 a 100 punti, il risultato è la media. Si può tentare <b>3 volte al giorno</b> e vale il migliore. ' +
-            'C\'è la <b>classifica del giorno</b>, anche per Comune, e un titolo finale da condividere su WhatsApp.</p>' +
-            '<p>Si gioca da telefono o computer, gratis, senza registrarsi. C\'è anche l\'allenamento libero.</p>' +
-            '<div class="fs-es-qr"><img src="esatto-qr.png" alt=""><div><b>Inquadra per giocare</b><br>esatto.pages.dev<br>oppure in Putignano Utile → Tempo libero → Esatto!</div></div>';
+            '<p>Ogni prova vale da 0 a 100 punti, il risultato è la media. Si può tentare <b>3 volte al giorno</b> e vale il migliore.</p>' +
+            '<p><b>Si gioca contro se stessi</b>: niente nomi né classifiche. Dopo ogni sfida si vede la cronologia dei propri giorni, ' +
+            'con il miglior risultato di ciascuno e il record. C\'è anche l\'allenamento libero.</p>' +
+            '<div class="fs-es-qr"><img src="esatto-qr.png" alt=""><div><b>Inquadra per giocare</b><br>Putignano Utile → Tempo libero → Esatto!</div></div>';
           const st = document.createElement("style");
           st.textContent = '#foglio-sez .fs-es { width:' + AW + 'px; font-size:19px; line-height:1.45; color:#0f172a; }' +
             '#foglio-sez .fs-es-testa { display:flex; align-items:center; gap:22px; background:#ffcf1a; border-radius:20px; padding:20px 24px; margin:10px 0 22px; }' +
