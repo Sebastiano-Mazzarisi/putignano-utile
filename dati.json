@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "10/12/2026 15:17",
-  "carburanti_aggiornati": "10/12/2026 15:17",
-  "notizie_aggiornate": "10/12/2026 15:17",
+  "ultimo_aggiornamento": "10/12/2026 15:28",
+  "carburanti_aggiornati": "10/12/2026 15:28",
+  "notizie_aggiornate": "10/12/2026 15:28",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Taranto, anziana trovata morta: fermato il fidanzato della nipote minorenne indagata",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19433-taranto-anziana-trovata-morta-fermato-il-fidanzato-della-nipote-minorenne-indagata.html",
+      "data": "Thu, 10 Dec 2026 15:26:41 +0100",
+      "estratto": "L'inchiesta sulla morte di Antonia Prete, 79 anni, ruota attorno alle dichiarazioni del diciottenne fermato e della nipote minorenne, indagata a piede libero. Disposta l'autopsi...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Collepasso, riesumata la salma del 20enne trovato impiccato: disposta l'autopsia",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19432-collepasso-riesumata-la-salma-del-20enne-trovato-impiccato-disposta-l-autopsia.html",
+      "data": "Thu, 10 Dec 2026 15:21:50 +0100",
+      "estratto": "La morte di Daniele Bonatesta, avvenuta il 20 settembre, è al centro di un'inchiesta della Procura di Lecce per istigazione al suicidio. L'autopsia, eseguita dopo la riesumazion...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Bari tra le città più digitali d'Italia: 12esima nell'ICity Rank 2026",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19431-bari-tra-le-citt-pi-digitali-d-italia-12esima-nell-icity-rank-2026.html",
       "data": "Thu, 10 Dec 2026 11:07:16 +0100",
@@ -366,23 +380,9 @@
       "data": "Mon, 07 Dec 2026 09:31:31 +0100",
       "estratto": "L'inchiesta della Polizia di Nardò ha fatto luce su un sistema di intimidazioni e violenze finalizzato alla riscossione forzata di denaro, con un detenuto che avrebbe continuato...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Tragedia durante battuta di caccia sul Gargano: muore medico di 61 anni",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19405-tragedia-durante-battuta-di-caccia-sul-gargano-muore-medico-di-61-anni.html",
-      "data": "Mon, 07 Dec 2026 09:26:29 +0100",
-      "estratto": "La Foresta Umbra, area protetta del Gargano, è teatro di frequenti battute di caccia. L'incidente riaccende l'attenzione sulla sicurezza durante queste attività, mentre le autor...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Alberobello, cinque tappe tra i trulli illuminati per i 30 anni UNESCO",
-      "link": "https://www.informatissimo.net/appuntamenti/19404-alberobello-cinque-tappe-tra-i-trulli-illuminati-per-i-30-anni-unesco.html",
-      "data": "Mon, 07 Dec 2026 03:07:29 +0100",
-      "estratto": "Il festival Arboris è iniziato il 6 dicembre e prosegue fino all’Epifania. Dal Trullo Sovrano a via Monte Pasubio, un itinerario a piedi fra le installazioni.&nbsp; Alberobello...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "10/12/2026 15:17",
+  "farmacie_aggiornate": "10/12/2026 15:28",
   "farmacie": {
     "turni": {
       "2026-12-10": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "10/12/2026 15:17",
+  "joyfit_aggiornata": "10/12/2026 15:28",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "10/12/2026 15:17",
+    "ultimo_controllo": "10/12/2026 15:28",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {

@@ -2499,7 +2499,7 @@
           (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
           '<form id="sg-risposta" class="sg-followup"><textarea id="sg-testo3" rows="2" maxlength="' + MAX_TESTO + '" required placeholder="Scrivi la risposta…"></textarea><button type="submit">Rispondi</button></form>';
         const b = box.querySelector("#sg-bolle"); b.scrollTop = b.scrollHeight;
-        box.querySelector("#sg-indietro").addEventListener("click", () => { scelta = null; disegnaGestore(); });
+        box.querySelector("#sg-indietro").addEventListener("click", () => { scelta = null; disegnaGestore(); aggiornaGestore(true); });
         box.querySelector("#sg-elimina").addEventListener("click", async () => {
           if (!confirm("Eliminare questa conversazione? Sparirà anche dal dispositivo dell'utente.")) return;
           try { await scrivi(c.id, { id: c.id, deleted: true, updatedAtMs: Date.now() }); tutte = tutte.filter(x => x.id !== c.id); scelta = null; disegnaGestore(); conta(); }
@@ -2510,7 +2510,7 @@
           const ta = box.querySelector("#sg-testo3"), testo = (ta.value || "").trim().slice(0, MAX_TESTO);
           if (!testo) return;
           box.querySelector("#sg-risposta button").disabled = true;
-          try { const nuovo = await aggiungi(c.id, { sender: "manager", text: testo, timestampMs: Date.now() }, c, false); Object.assign(c, nuovo); disegnaGestore(); }
+          try { const nuovo = await aggiungi(c.id, { sender: "manager", text: testo, timestampMs: Date.now() }, c, false); Object.assign(c, nuovo); disegnaGestore(); aggiornaGestore(true); }
           catch (err) { disegnaGestore("Risposta non inviata (" + err.message + ")."); const t = box.querySelector("#sg-testo3"); if (t) t.value = testo; }
         });
         if (c.unread) {   // letta: si riparte dalla versione online, così non si perde un messaggio appena arrivato
@@ -2534,16 +2534,18 @@
       box.querySelectorAll(".sg-voce").forEach(b => b.addEventListener("click", () => { scelta = b.dataset.id; disegnaGestore(); }));
     }
     const conta = () => contatore(tutte.filter(x => x.unread).length);
+    // i dati si rileggono SEMPRE (elenco e numero sul riquadro restano aggiornati); la videata si ridisegna
+    // solo se qualcosa è cambiato e non mentre si sta scrivendo una risposta
     async function aggiornaGestore(forza) {
-      const ta = box.querySelector("#sg-testo3");
-      if (!forza && ta && (document.activeElement === ta || ta.value.trim())) return;
       try {
         const dati = await leggi("");
         const nuove = Object.values(dati || {}).filter(x => x && x.id && !x.deleted && lista(x.messages).length)
           .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
         const cambiato = JSON.stringify(nuove) !== JSON.stringify(tutte);
         tutte = nuove; conta();
-        if (aperto() && (cambiato || forza)) disegnaGestore();
+        const ta = box.querySelector("#sg-testo3");
+        const scrive = ta && (document.activeElement === ta || ta.value.trim());
+        if (aperto() && (cambiato || forza) && !scrive) disegnaGestore();
       } catch (e) { if (aperto()) disegnaGestore("Non riesco a leggere i suggerimenti (" + e.message + ")."); }
     }
 
@@ -2559,7 +2561,8 @@
     });
     if (GESTORE) disegnaGestore(); else disegnaUtente();
     aggiorna(false);                                  // all'apertura dell'app: c'è una risposta (utente) o un messaggio nuovo (gestore)?
-    setInterval(() => { if (!aperto() && document.visibilityState === "visible") aggiorna(false); }, 120000);   // ogni 2 minuti
+    setInterval(() => { if (!aperto() && document.visibilityState === "visible") aggiorna(false); }, GESTORE ? 30000 : 120000);   // gestore ogni 30 s, utenti ogni 2 minuti
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") aggiorna(false); });   // al ritorno sull'app
   })();
 
   // --- Esatto!: il gioco si carica solo quando si apre il servizio (la prima videata resta leggera) ---
