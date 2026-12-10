@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="300">
+    <title>Tabellone Voli Bari Palese</title>
+    <style>
+        :root {
+            --bg: #05080f;
+            --panel: #0b1220;
+            --row-even: #0f172a;
+            --row-odd: #131d33;
+            --border: #24324d;
+            --amber: #fbbf24;
+            --white: #f8fafc;
+            --muted: #94a3b8;
+            --ok: #4ade80;
+            --warn: #fb923c;
+            --err: #f87171;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 14px;
+        }
+        .board-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #090e1a;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+        }
+        .station-title h1 {
+            font-size: 1.65rem;
+            letter-spacing: 1px;
+            color: var(--amber);
+            text-transform: uppercase;
+        }
+        .station-sub {
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+        .clock-box {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .live-clock {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--amber);
+        }
+        .last-sync {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .errore-banner {
+            background: #2b1808;
+            border: 1px solid var(--warn);
+            color: #fed7aa;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            font-size: 0.92rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .btn-demo {
+            background: var(--amber);
+            color: #090e1a;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .stack-verticale {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .pannello {
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .pannello-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #162238;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        .pannello-header h2 {
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+        .conteggio {
+            color: var(--amber);
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #0a101d;
+            color: var(--amber);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+        th.c-ora, td.orario { text-align: center; width: 96px; }
+        th.c-rit, td.ritardo-col { text-align: right; width: 128px; }
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #1c2840;
+            font-size: 1.05rem;
+        }
+        tr.pari { background: var(--row-even); }
+        tr.dispari { background: var(--row-odd); }
+        .orario {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .luogo {
+            font-weight: 700;
+        }
+        .ritardo-col {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .regolare { color: var(--ok); }
+        .ritardo { color: var(--warn); }
+        .neutro { color: var(--muted); }
+        .vuoto {
+            text-align: center;
+            color: var(--muted);
+            padding: 22px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="board-header">
+        <div class="station-title">
+            <h1>Aeroporto di Bari Palese (BRI / LIBD)</h1>
+            <span class="station-sub">Arrivi: ultime 5 ore fino ad ora • Partenze: da 2 ore fa a fine giornata</span>
+        </div>
+        <div class="clock-box">
+            <div class="live-clock" id="orologio">--:--:--</div>
+            <div class="last-sync">Dati aggiornati: 10/12/2026 18:41:52</div>
+        </div>
+    </header>
+
+    <div class="errore-banner">Avviso dati: Arrivi: 429 Client Error:  for url: https://opensky-network.org/api/flights/arrival?airport=LIBD&amp;begin=1796907419&amp;end=1796925419 | Partenze: 429 Client Error:  for url: https://opensky-network.org/api/flights/departure?airport=LIBD&amp;begin=1796918221&amp;end=1796943599 <button type="button" class="btn-demo" onclick="caricaEsempio()">Carica dati di esempio</button></div>
+
+    <main class="stack-verticale">
+        
+    <section class="pannello">
+        <div class="pannello-header">
+            <h2>ARRIVI (ULTIME 5 ORE FINO AD ORA)</h2>
+            <span class="conteggio">0 voli</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="c-ora">Orario</th>
+                        <th>Arrivo da</th>
+                        <th class="c-rit">Ritardo</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyArrivi">
+                    <tr><td colspan="3" class="vuoto">NESSUN VOLO DISPONIBILE NELLA FASCIA ORARIA</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+        
+    <section class="pannello">
+        <div class="pannello-header">
+            <h2>PARTENZE (DA 2 ORE FA A FINE GIORNATA)</h2>
+            <span class="conteggio">0 voli</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="c-ora">Orario</th>
+                        <th>Partenza per</th>
+                        <th class="c-rit">Ritardo</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyPartenze">
+                    <tr><td colspan="3" class="vuoto">NESSUN VOLO DISPONIBILE NELLA FASCIA ORARIA</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+    </main>
+
+    <script>
+        const DATI_ESEMPIO = {"arrivi": [{"orario": "14:10", "luogo": "FCO - Roma Fiumicino (AZ1603)", "ritardo": "IN ORARIO", "classe_ritardo": "regolare"}, {"orario": "16:25", "luogo": "MXP - Milano Malpensa (FR4120)", "ritardo": "+15'", "classe_ritardo": "ritardo"}, {"orario": "18:15", "luogo": "BLQ - Bologna (FR8810)", "ritardo": "IN ORARIO", "classe_ritardo": "regolare"}], "partenze": [{"orario": "17:10", "luogo": "LIN - Milano Linate (AZ1612)", "ritardo": "IN ORARIO", "classe_ritardo": "regolare"}, {"orario": "19:40", "luogo": "TRN - Torino (FR5541)", "ritardo": "+8'", "classe_ritardo": "ritardo"}, {"orario": "21:50", "luogo": "VCE - Venezia (FR2190)", "ritardo": "IN ORARIO", "classe_ritardo": "regolare"}]};
+
+        function aggiornaOrologio() {
+            const now = new Date();
+            document.getElementById("orologio").textContent = now.toLocaleTimeString("it-IT");
+        }
+        aggiornaOrologio();
+        setInterval(aggiornaOrologio, 1000);
+
+        function caricaEsempio() {
+            renderRighe("bodyArrivi", DATI_ESEMPIO.arrivi);
+            renderRighe("bodyPartenze", DATI_ESEMPIO.partenze);
+        }
+
+        function renderRighe(tbodyId, elenco) {
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) return;
+            if (!elenco || !elenco.length) {
+                tbody.innerHTML = '<tr><td colspan="3" class="vuoto">NESSUN VOLO DISPONIBILE NELLA FASCIA ORARIA</td></tr>';
+                return;
+            }
+            tbody.innerHTML = elenco.map((v, i) => {
+                const cls = i % 2 === 0 ? "pari" : "dispari";
+                return `<tr class="${cls}"><td class="orario">${v.orario}</td><td class="luogo">${v.luogo}</td><td class="ritardo-col ${v.classe_ritardo}">${v.ritardo}</td></tr>`;
+            }).join("");
+        }
+    </script>
+</body>
+</html>

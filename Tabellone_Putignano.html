@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="60">
+    <title>Tabellone Stazione di Putignano</title>
+    <style>
+        :root {
+            --bg: #05080f;
+            --panel: #0b1220;
+            --row-even: #0f172a;
+            --row-odd: #131d33;
+            --border: #24324d;
+            --amber: #fbbf24;
+            --white: #f8fafc;
+            --muted: #94a3b8;
+            --ok: #4ade80;
+            --warn: #fb923c;
+            --err: #f87171;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 12px;
+        }
+        .board-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #090e1a;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+        }
+        .station-title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+        .station-title h1 {
+            font-size: 1.65rem;
+            letter-spacing: 1px;
+            color: var(--amber);
+            text-transform: uppercase;
+        }
+        .station-sub {
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+        .clock-box {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .live-clock {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--amber);
+            letter-spacing: 1px;
+        }
+        .last-sync {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .errore-banner {
+            background: #3b0d0c;
+            border: 1px solid var(--err);
+            color: #fecaca;
+            padding: 8px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+        .grid-due-colonne {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 980px) {
+            .grid-due-colonne { grid-template-columns: 1fr; }
+        }
+        .colonna {
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .col-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #162238;
+            padding: 10px 14px;
+            border-bottom: 2px solid var(--border);
+        }
+        .col-header h2 {
+            font-size: 1.25rem;
+            letter-spacing: 1.5px;
+            color: var(--white);
+        }
+        .conteggio {
+            font-size: 0.9rem;
+            color: var(--amber);
+            font-weight: 700;
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #0a101d;
+            color: var(--amber);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 10px 10px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+        th.c-ora, td.orario { text-align: center; width: 92px; }
+        th.c-rit, td.ritardo-col { text-align: right; width: 124px; }
+        td {
+            padding: 11px 10px;
+            border-bottom: 1px solid #1c2840;
+            font-size: 1.05rem;
+        }
+        tr.pari { background: var(--row-even); }
+        tr.dispari { background: var(--row-odd); }
+        .luogo {
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .num-treno {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .orario {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--white);
+        }
+        .ritardo-col {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .regolare { color: var(--ok); }
+        .ritardo { color: var(--warn); }
+        .soppresso { color: var(--err); }
+        .vuoto {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="board-header">
+        <div class="station-title">
+            <h1>Stazione di Putignano</h1>
+            <span class="station-sub">Dalle ultime 2 ore fino a fine giornata</span>
+        </div>
+        <div class="clock-box">
+            <div class="live-clock" id="orologio">--:--:--</div>
+            <div class="last-sync">Dati aggiornati: 10/12/2026 18:30:50</div>
+        </div>
+    </header>
+
+    
+
+    <main class="grid-due-colonne">
+        
+    <section class="colonna">
+        <div class="col-header">
+            <h2>ARRIVI</h2>
+            <span class="conteggio">9 treni</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Arrivo da</th>
+                        <th class="c-ora">Orario</th>
+                        <th class="c-rit">Ritardo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92317)</span></td><td class='orario'>17:56</td><td class='ritardo-col ritardo'>+22&#x27;</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92023)</span></td><td class='orario'>18:17</td><td class='ritardo-col ritardo'>+23&#x27;</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92321)</span></td><td class='orario'>18:56</td><td class='ritardo-col ritardo'>+2&#x27;</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92025)</span></td><td class='orario'>19:17</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92325)</span></td><td class='orario'>19:56</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92027)</span></td><td class='orario'>20:17</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92329)</span></td><td class='orario'>20:56</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92029)</span></td><td class='orario'>21:17</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92031)</span></td><td class='orario'>22:13</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+        
+    <section class="colonna">
+        <div class="col-header">
+            <h2>PARTENZE</h2>
+            <span class="conteggio">7 treni</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Partenza per</th>
+                        <th class="c-ora">Orario</th>
+                        <th class="c-rit">Ritardo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92320)</span></td><td class='orario'>18:05</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92028)</span></td><td class='orario'>18:35</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92324)</span></td><td class='orario'>19:05</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92030)</span></td><td class='orario'>19:35</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92328)</span></td><td class='orario'>20:05</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='dispari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92032)</span></td><td class='orario'>20:35</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+<tr class='pari'><td class='luogo'>BARI CENTRALE (FC) <span class='num-treno'>(REG 92396)</span></td><td class='orario'>21:05</td><td class='ritardo-col regolare'>IN ORARIO</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+    </main>
+
+    <script>
+        function aggiornaOrologio() {
+            const now = new Date();
+            document.getElementById("orologio").textContent = now.toLocaleTimeString("it-IT");
+        }
+        aggiornaOrologio();
+        setInterval(aggiornaOrologio, 1000);
+    </script>
+</body>
+</html>

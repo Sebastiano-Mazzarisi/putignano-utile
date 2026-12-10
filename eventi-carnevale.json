@@ -1,0 +1,22 @@
+{
+  "titolo": "Carnevale di Putignano 2027",
+  "tema": "Smascherata! Liberate le maschere",
+  "edizione": "633ª edizione",
+  "fonte": "Fondazione Carnevale di Putignano",
+  "link": "https://www.carnevalediputignano.it/",
+  "aggiornato": "30/11/2026",
+  "nota": "Orari, biglietti e attività collaterali saranno comunicati dalla Fondazione nelle prossime settimane.",
+  "eventi": [
+    { "data": "2026-12-26", "ora": "", "titolo": "Festa delle Propaggini", "dettaglio": "Apertura del Carnevale" },
+    { "data": "2027-01-17", "ora": "", "titolo": "Festa di Sant'Antonio Abate", "dettaglio": "Con i propaggini protagonisti" },
+    { "data": "2027-01-21", "ora": "", "titolo": "Giovedì dei Pazzi", "dettaglio": "" },
+    { "data": "2027-01-28", "ora": "", "titolo": "Giovedì delle Donne sposate", "dettaglio": "" },
+    { "data": "2027-01-31", "ora": "mattina", "titolo": "1ª sfilata dei carri allegorici", "dettaglio": "", "sfilata": true },
+    { "data": "2027-02-02", "ora": "", "titolo": "Festa dell'Orso", "dettaglio": "" },
+    { "data": "2027-02-04", "ora": "", "titolo": "Giovedì dei Cornuti", "dettaglio": "" },
+    { "data": "2027-02-07", "ora": "mattina", "titolo": "2ª sfilata dei carri allegorici", "dettaglio": "", "sfilata": true },
+    { "data": "2027-02-08", "ora": "", "titolo": "Estrema Unzione", "dettaglio": "" },
+    { "data": "2027-02-09", "ora": "sera", "titolo": "Martedì Grasso: 3ª sfilata dei carri", "dettaglio": "E Campana dei Maccheroni", "sfilata": true },
+    { "data": "2027-02-13", "ora": "sera", "titolo": "4ª sfilata dei carri allegorici", "dettaglio": "Ultima sfilata", "sfilata": true }
+  ]
+}

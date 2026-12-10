@@ -1,0 +1,42 @@
+name: Aggiorna Dati Putignano
+
+on:
+  schedule:
+    - cron: "17 7 * * *"   # ogni giorno verso le 8:17/9:17 ora italiana (dopo il CSV MIMIT delle 8)
+    - cron: "43 15 * * *"  # aggiornamento pomeridiano delle notizie
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna-dati
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa librerie
+        run: python -m pip install --quiet pypdf
+
+      - name: Scarica dati aggiornati
+        run: python aggiorna_dati.py
+
+      - name: Salva dati.json se cambiato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dati.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica a dati.json"
+          else
+            git commit -m "Aggiornamento automatico dati $(TZ=Europe/Rome date '+%d/%m/%Y %H:%M')"
+            git push
+          fi

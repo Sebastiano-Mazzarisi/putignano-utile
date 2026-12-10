@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1730">
+<title>Aeroporto di Bari-Palese — Arrivi e Partenze</title>
+<!--
+  Aeroporto-Bari.html — tabellone pulito dei voli in ARRIVO e in PARTENZA dell'aeroporto di Bari-Palese (BRI).
+  Un solo file, nessun programma da lanciare: si apre con un doppio clic o si pubblica sul sito.
+
+  Dati: quelli ufficiali di Aeroporti di Puglia, gli stessi delle loro pagine "Partenze/Arrivi real time"
+        (https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/). Si leggono da
+        https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php con action=getVoliPartenze / getVoliArrivi:
+        l'elenco contiene Bari, Brindisi e Foggia, qui si tengono solo i voli di Bari (I_KEY che inizia con "BRI_").
+        Campi usati: ST orario previsto, ET stimato, AT effettivo, VOLO, nome (compagnia), ID (codice compagnia),
+        PROVDESTITA (città), CHECK_IN, GATE, BELT (nastro bagagli), NOTE_ITA / NOTEAGG_ITA (stato), CODESHARE_1..4.
+  Aggiornamento: da solo ogni minuto e ogni volta che si torna sulla pagina; il tasto ↻ aggiorna subito.
+  Indirizzo diretto: Aeroporto-Bari.html#arrivi oppure Aeroporto-Bari.html#partenze
+-->
+<style>
+  :root { --notte: #0b1730; --riga: #10213f; --riga2: #0d1c37; --giallo: #ffd23f; --testo: #e8eefc; --tenue: #8fa3c7;
+          --verde: #22c55e; --arancio: #f59e0b; --rosso: #ef4444; --azzurro: #60a5fa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--notte); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--testo); }
+  header { position: sticky; top: 0; z-index: 5; background: linear-gradient(180deg, #0f2550 0%, var(--notte) 100%); padding: 12px 14px 10px;
+           padding-top: max(12px, env(safe-area-inset-top)); border-bottom: 2px solid #1d3463; }
+  .testa { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: clamp(1.15rem, 4vw, 1.7rem); font-weight: 900; letter-spacing: .5px; }
+  h1 small { display: block; font-size: .72rem; font-weight: 700; color: var(--tenue); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+  .orologio { font-variant-numeric: tabular-nums; font-size: clamp(1.4rem, 5vw, 2.1rem); font-weight: 900; color: var(--giallo); letter-spacing: 1px; }
+  .barra { max-width: 1100px; margin: 10px auto 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .scheda { appearance: none; border: 2px solid #2b4a85; background: transparent; color: var(--testo); font: inherit; font-weight: 900; letter-spacing: 1px;
+            padding: 8px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; font-size: .95rem; }
+  .scheda.attiva { background: var(--giallo); border-color: var(--giallo); color: var(--notte); }
+  .spazio { flex: 1; }
+  .opz { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--tenue); cursor: pointer; user-select: none; }
+  .opz input { width: 18px; height: 18px; accent-color: var(--giallo); }
+  .tondo { appearance: none; border: 2px solid #2b4a85; background: transparent; color: var(--giallo); width: 42px; height: 42px; border-radius: 50%; font-size: 1.3rem; font-weight: 900; cursor: pointer; }
+  main { max-width: 1100px; margin: 0 auto; padding: 10px 10px 18px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-variant-numeric: tabular-nums; }
+  thead th { text-align: left; font-size: .72rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--tenue); font-weight: 800; padding: 4px 10px; }
+  tbody tr { background: var(--riga); }
+  tbody tr:nth-child(even) { background: var(--riga2); }
+  td { padding: 9px 10px; font-size: 1rem; vertical-align: middle; }
+  td:first-child { border-radius: 10px 0 0 10px; } td:last-child { border-radius: 0 10px 10px 0; }
+  .ora { font-weight: 900; font-size: 1.15rem; color: var(--giallo); white-space: nowrap; }
+  .ora s { color: var(--tenue); font-weight: 700; font-size: .9rem; margin-right: 6px; }
+  .volo { white-space: nowrap; font-weight: 800; }
+  .volo img { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; margin-right: 8px; background: #fff; border-radius: 6px; padding: 2px; }
+  .volo small, .citta small { display: block; color: var(--tenue); font-weight: 600; font-size: .75rem; margin-top: 1px; }
+  .citta { font-weight: 900; text-transform: uppercase; letter-spacing: .4px; }
+  .cen { text-align: center; font-weight: 800; }
+  .stato { font-weight: 900; white-space: nowrap; }
+  .st-ok { color: var(--verde); } .st-att { color: var(--arancio); } .st-no { color: var(--rosso); } .st-prog { color: var(--azzurro); } .st-fatto { color: var(--tenue); }
+  .st-imbarco { color: var(--verde); animation: lampeggia 1.2s steps(2, start) infinite; }
+  @keyframes lampeggia { to { visibility: hidden; } }
+  tr.passato { opacity: .5; }
+  tr.giorno td { background: transparent; color: var(--giallo); font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; font-size: .8rem; padding: 12px 10px 2px; }
+  .messaggio { text-align: center; padding: 40px 10px; color: var(--tenue); font-weight: 700; }
+  .messaggio a { color: var(--giallo); }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 12px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); font-size: .75rem; color: var(--tenue); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  footer a { color: var(--tenue); }
+  /* telefono: ogni volo è una scheda: a sinistra l'ora, a destra città (con gate/nastro), volo e stato uno sotto l'altro */
+  @media (max-width: 700px) {
+    thead { display: none; }
+    table, tbody { display: block; }
+    tbody tr { display: grid; grid-template-columns: 76px 1fr; border-radius: 12px; margin-bottom: 6px; overflow: hidden; }
+    tbody tr.giorno { display: block; margin: 0; }
+    td { padding: 2px 10px; font-size: .95rem; border-radius: 0 !important; }
+    td.ora { grid-row: 1 / span 3; align-self: center; padding: 10px 0 10px 12px; font-size: 1.15rem; }
+    td.ora s { display: block; margin: 0; font-size: .78rem; }
+    td.citta { grid-column: 2; grid-row: 1; padding-top: 10px; font-size: .98rem; }
+    td.volo { grid-column: 2; grid-row: 2; }
+    td.stato { grid-column: 2; grid-row: 3; }
+    td.volo { font-size: .85rem; white-space: normal; }
+    td.volo small { display: inline; margin-left: 6px; }
+    td.stato { padding-bottom: 10px; font-size: .9rem; white-space: normal; }
+    .volo img { width: 20px; height: 20px; margin-right: 6px; }
+    .solo-pc { display: none; }
+    .messaggio { display: block; }
+  }
+  @media (min-width: 701px) { .citta small.solo-tel { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="testa">
+    <h1>✈️ Aeroporto di Bari-Palese<small>Karol Wojtyła · BRI</small></h1>
+    <div class="orologio" id="orologio">--:--</div>
+  </div>
+  <div class="barra">
+    <button type="button" class="scheda" data-tipo="partenze">🛫 PARTENZE</button>
+    <button type="button" class="scheda" data-tipo="arrivi">🛬 ARRIVI</button>
+    <span class="spazio"></span>
+    <label class="opz"><input type="checkbox" id="mostra-passati"> già partiti / arrivati</label>
+    <button type="button" class="tondo" id="aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
+  </div>
+</header>
+<main>
+  <table>
+    <thead id="intestazione"></thead>
+    <tbody id="voli"><tr><td class="messaggio" colspan="7">Caricamento dei voli…</td></tr></tbody>
+  </table>
+</main>
+<footer>
+  <span id="aggiornato"></span>
+  <span>Dati ufficiali: <a id="fonte" href="https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/" target="_blank" rel="noopener">Aeroporti di Puglia</a> · per il proprio volo fa fede la compagnia aerea</span>
+</footer>
+
+<script>
+  (function () {
+    const URL_DATI = "https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php";
+    const URL_PAGINA = { partenze: "https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/", arrivi: "https://bari.airports.aeroportidipuglia.it/volare/type/arrivi-real-time/" };
+    const AZIONE = { partenze: "getVoliPartenze", arrivi: "getVoliArrivi" };
+    const OGNI_MS = 60000;              // aggiornamento automatico ogni minuto
+    const PASSATI_MIN = 60;             // senza la spunta si nascondono i voli già partiti/arrivati da più di 60 minuti
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let tipo = location.hash === "#arrivi" ? "arrivi" : "partenze", dati = { partenze: null, arrivi: null }, timer = null;
+    try { $("mostra-passati").checked = localStorage.getItem("bri-passati") === "1"; } catch (e) {}
+
+    // "10/12/2026 06:55:00" -> Date
+    const data = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/.exec(s || ""); return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) : null; };
+    const hhmm = (d) => d ? String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : "";
+    const titoloGiorno = (d) => { const g = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }); return g; };
+
+    function statoVolo(v) {
+      const n = (v.NOTE_ITA || "").trim(), extra = (v.NOTEAGG_ITA || "").trim();
+      const st = data(v.ST), et = data(v.ET), at = data(v.AT);
+      const ritardo = st && et ? Math.round((et - st) / 60000) : 0;
+      let testo = n, cls = "st-prog";
+      if (/cancell/i.test(n)) cls = "st-no";
+      else if (/decoll|atterr/i.test(n)) { cls = "st-fatto"; if (at) testo += " " + hhmm(at); }
+      else if (/imbarco|boarding/i.test(n)) cls = "st-imbarco";
+      else if (/gate chiuso|ultima chiamata/i.test(n)) cls = "st-att";
+      else if (/ritard|deviat/i.test(n)) cls = "st-no";
+      else if (!n) { testo = et && ritardo >= 10 ? "Previsto " + hhmm(et) : tipo === "partenze" ? "In orario" : "Previsto"; cls = et && ritardo >= 10 ? "st-att" : "st-ok"; }
+      if (extra) testo += " · " + extra;
+      return { testo, cls, fatto: /decoll|atterr|cancell/i.test(n) };
+    }
+
+    function intestazione() {
+      $("intestazione").innerHTML = "<tr><th>Ora</th><th>Volo</th><th>" + (tipo === "partenze" ? "Destinazione" : "Provenienza") + "</th>" +
+        (tipo === "partenze" ? "<th class='solo-pc cen'>Check-in</th><th class='solo-pc cen'>Gate</th>" : "<th class='solo-pc cen'>Nastro</th>") + "<th>Stato</th></tr>";
+    }
+
+    function disegna() {
+      intestazione();
+      const box = $("voli"), lista = dati[tipo];
+      if (lista === null) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Caricamento dei voli…</td></tr>"; return; }
+      if (lista === "errore") {
+        box.innerHTML = "<tr><td class='messaggio' colspan='7'>Non riesco a leggere i voli in questo momento.<br>Riprovo tra un minuto, oppure apri il <a href='" + URL_PAGINA[tipo] + "' target='_blank' rel='noopener'>tabellone di Aeroporti di Puglia</a>.</td></tr>";
+        return;
+      }
+      const ora = Date.now(), tutti = $("mostra-passati").checked;
+      const voli = lista.map(v => ({ v, st: data(v.ST), s: statoVolo(v) }))
+        .filter(x => x.st && (tutti || !x.s.fatto || (ora - (data(x.v.AT) || x.st)) < PASSATI_MIN * 60000))
+        .sort((a, b) => a.st - b.st);
+      if (!voli.length) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Nessun volo da mostrare.</td></tr>"; return; }
+      const oggi = new Date().toDateString();
+      let giorno = "", html = "";
+      voli.forEach(({ v, st, s }) => {
+        const g = st.toDateString();
+        if (g !== giorno) { if (giorno || g !== oggi) html += "<tr class='giorno'><td colspan='7'>" + esc(titoloGiorno(st)) + "</td></tr>"; giorno = g; }
+        const et = data(v.ET), cambiato = et && Math.abs(et - st) >= 5 * 60000 && !s.fatto;
+        const cs = [v.CODESHARE_1, v.CODESHARE_2, v.CODESHARE_3, v.CODESHARE_4].filter(Boolean).join(" · ");
+        const logo = "https://info.aeroportidipuglia.it/loghi_compagnie/" + encodeURIComponent(v.ID || "") + "_100.png";
+        const gate = tipo === "partenze" ? (v.GATE || "") : (v.BELT || "");
+        html += "<tr class='" + (s.fatto && !/cancell/i.test(v.NOTE_ITA) ? "passato" : "") + "'>" +
+          "<td class='ora'>" + (cambiato ? "<s>" + hhmm(st) + "</s>" + hhmm(et) : hhmm(st)) + "</td>" +
+          "<td class='volo'><img src='" + logo + "' alt='' loading='lazy' onerror='this.remove()'>" + esc(v.VOLO) +
+            "<small>" + esc(v.nome || v.descrizione || "") + (cs ? " · " + esc(cs) : "") + "</small></td>" +
+          "<td class='citta'>" + esc(v.PROVDESTITA || v.PROVDEST) +
+            "<small class='solo-tel'>" + (tipo === "partenze" ? (v.GATE ? "Gate " + esc(v.GATE) : "") + (v.CHECK_IN ? (v.GATE ? " · " : "") + "Check-in " + esc(v.CHECK_IN) : "") : (v.BELT ? "Nastro " + esc(v.BELT) : "")) + "</small></td>" +
+          (tipo === "partenze" ? "<td class='solo-pc cen'>" + esc(v.CHECK_IN) + "</td><td class='solo-pc cen'>" + esc(v.GATE) + "</td>" : "<td class='solo-pc cen'>" + esc(gate) + "</td>") +
+          "<td class='stato " + s.cls + "'>" + esc(s.testo) + "</td></tr>";
+      });
+      box.innerHTML = html;
+    }
+
+    async function carica() {
+      clearTimeout(timer);
+      try {
+        const r = await fetch(URL_DATI, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + AZIONE[tipo], cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        dati[tipo] = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));   // solo Bari (l'elenco ha anche Brindisi e Foggia)
+        const agg = (dati[tipo][0] && dati[tipo][0].ULTIMO_AGGIORNAMENTO) || "";
+        $("aggiornato").textContent = "Dati aggiornati alle " + (agg ? agg.slice(11, 16) : hhmm(new Date())) + " · si aggiornano da soli ogni minuto";
+      } catch (e) {
+        if (!Array.isArray(dati[tipo])) dati[tipo] = "errore";
+        $("aggiornato").textContent = "Collegamento non riuscito, nuovo tentativo tra un minuto";
+      }
+      disegna();
+      timer = setTimeout(carica, OGNI_MS);
+    }
+
+    function scegli(t) {
+      tipo = t;
+      document.querySelectorAll(".scheda").forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo));
+      $("fonte").href = URL_PAGINA[tipo];
+      document.title = (tipo === "arrivi" ? "Arrivi" : "Partenze") + " — Aeroporto di Bari-Palese";
+      history.replaceState(null, "", "#" + tipo);
+      disegna(); carica();
+    }
+    document.querySelectorAll(".scheda").forEach(b => b.addEventListener("click", () => scegli(b.dataset.tipo)));
+    $("aggiorna").addEventListener("click", carica);
+    $("mostra-passati").addEventListener("change", (e) => { try { localStorage.setItem("bri-passati", e.target.checked ? "1" : "0"); } catch (x) {} disegna(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") carica(); });
+    const orologio = () => { $("orologio").textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
+    orologio(); setInterval(orologio, 10000);
+    scegli(tipo);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Putignano Utile",
+  "short_name": "Putignano Utile",
+  "description": "Farmacia di turno, raccolta rifiuti, meteo, carburanti e numeri utili di Putignano.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icona-pu-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icona-pu-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://sebastiano-mazzarisi.github.io/putignano-utile/manifest.json"
+    }
+  ]
+}

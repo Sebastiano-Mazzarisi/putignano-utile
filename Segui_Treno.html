@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Individua e Segui Treno</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-2: #0b1120;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+            --accent: #38bdf8;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --err: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 18px;
+            line-height: 1.45;
+        }
+        .app {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        h1 {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        .meta {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .box h2 {
+            font-size: 1.15rem;
+            margin-bottom: 14px;
+        }
+        .filtri {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        select, input, button {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-2);
+            color: var(--text);
+            font-size: 1rem;
+        }
+        button {
+            cursor: pointer;
+            font-weight: 700;
+            background: var(--accent);
+            color: #061320;
+            border: none;
+        }
+        button.secondario {
+            background: var(--card-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-weight: 600;
+        }
+        .avviso {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--card-2);
+            border-left: 4px solid var(--warn);
+            color: #fde68a;
+            font-size: 0.95rem;
+        }
+        .candidati {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .treno-card {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: var(--card-2);
+            border: 1px solid var(--border);
+        }
+        .treno-info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 12px;
+        }
+        .ora-grande {
+            font-size: 1.3rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+        }
+        .sigla {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .dest {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        .stato {
+            font-weight: 700;
+        }
+        .regolare { color: var(--ok); }
+        .ritardo { color: var(--warn); }
+        .soppresso { color: var(--err); }
+        .btn-segui {
+            width: auto;
+            min-width: 140px;
+            padding: 10px 16px;
+        }
+        .tracking-box {
+            border: 2px solid var(--accent);
+        }
+        .tracking-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .riga-dettaglio {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-top: 1px solid var(--border);
+        }
+        .etichetta { color: var(--muted); }
+        .valore { font-weight: 700; text-align: right; }
+        .vuoto {
+            color: var(--muted);
+            padding: 12px 0;
+        }
+        .nascosto { display: none; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>Trova e Segui Treno</h1>
+            <div class="meta" id="ultimoAgg">Aggiornato il 10/12/2026 17:46:41</div>
+        </header>
+
+        <section id="pannelloTracking" class="box tracking-box nascosto">
+            <div class="tracking-header">
+                <div>
+                    <div class="meta">TRENO SEGUITO IN TEMPO REALE</div>
+                    <h2 id="trkTitolo" style="margin: 2px 0 0 0; font-size: 1.35rem; color: var(--accent);"></h2>
+                </div>
+                <button type="button" class="secondario btn-segui" onclick="fermaTracking()">Cambia treno</button>
+            </div>
+            <div class="riga-dettaglio">
+                <span class="etichetta">Tratta</span>
+                <span class="valore" id="trkTratta"></span>
+            </div>
+            <div class="riga-dettaglio">
+                <span class="etichetta">Stato</span>
+                <span class="valore" id="trkStato"></span>
+            </div>
+            <div class="riga-dettaglio">
+                <span class="etichetta">Ultimo rilevamento</span>
+                <span class="valore" id="trkUltimo"></span>
+            </div>
+            <div class="riga-dettaglio">
+                <span class="etichetta">Arrivo previsto / stimato</span>
+                <span class="valore" id="trkArrivo"></span>
+            </div>
+        </section>
+
+        <section class="box">
+            <h2>1. Individua il treno dall'orario indicativo</h2>
+            <div class="filtri">
+                <div>
+                    <label for="stazioneSelect">Stazione</label>
+                    <select id="stazioneSelect" onchange="aggiornaRisultati()">
+                        <option value="S13103">Putignano (S13103)</option>
+                        <option value="S11119">Bari Centrale (S11119)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tipoSelect">Tipo movimento</label>
+                    <select id="tipoSelect" onchange="aggiornaRisultati()">
+                        <option value="partenze">Partenze</option>
+                        <option value="arrivi">Arrivi</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="oraIndicativa">Orario indicativo</label>
+                    <input type="time" id="oraIndicativa" onchange="aggiornaRisultati()">
+                </div>
+                <div>
+                    <label for="tolleranzaSelect">Margine (+/-)</label>
+                    <select id="tolleranzaSelect" onchange="aggiornaRisultati()">
+                        <option value="30">± 30 minuti</option>
+                        <option value="60" selected>± 60 minuti</option>
+                        <option value="120">± 2 ore</option>
+                        <option value="1440">Tutta la giornata</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" class="secondario" style="width: auto;" onclick="impostaOraAdesso()">Usa ora attuale</button>
+                <button type="button" class="secondario" style="width: auto;" onclick="caricaDatiProva()">Carica dati di prova</button>
+            </div>
+            <div id="avvisoStato" class="avviso nascosto"></div>
+        </section>
+
+        <section class="box">
+            <h2>2. Scegli il treno da seguire</h2>
+            <div id="listaCandidati" class="candidati"></div>
+        </section>
+    </div>
+
+    <script>
+        let datiApp = {"stazioni": {"S13103": {"partenze": [{"numero": "92026", "sigla": "REG 92026", "orario": "17:35", "minuti": 1055, "localita": "BARI CENTRALE (FC)", "origine": "N/D", "destinazione": "BARI CENTRALE (FC)", "binario": "2", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:35", "ora_arrivo_stimata": "17:37"}, {"numero": "92320", "sigla": "REG 92320", "orario": "18:05", "minuti": 1085, "localita": "BARI CENTRALE (FC)", "origine": "N/D", "destinazione": "BARI CENTRALE (FC)", "binario": "-", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:05", "ora_arrivo_stimata": "18:05"}, {"numero": "92028", "sigla": "REG 92028", "orario": "18:35", "minuti": 1115, "localita": "BARI CENTRALE (FC)", "origine": "N/D", "destinazione": "BARI CENTRALE (FC)", "binario": "-", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:35", "ora_arrivo_stimata": "18:35"}, {"numero": "92324", "sigla": "REG 92324", "orario": "19:05", "minuti": 1145, "localita": "BARI CENTRALE (FC)", "origine": "N/D", "destinazione": "BARI CENTRALE (FC)", "binario": "-", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:05", "ora_arrivo_stimata": "19:05"}], "arrivi": [{"numero": "92317", "sigla": "REG 92317", "orario": "17:56", "minuti": 1076, "localita": "BARI CENTRALE (FC)", "origine": "BARI CENTRALE (FC)", "destinazione": "N/D", "binario": "-", "ritardo": 7, "stato_testo": "+7 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:56", "ora_arrivo_stimata": "18:03"}, {"numero": "92023", "sigla": "REG 92023", "orario": "18:17", "minuti": 1097, "localita": "BARI CENTRALE (FC)", "origine": "BARI CENTRALE (FC)", "destinazione": "N/D", "binario": "-", "ritardo": 12, "stato_testo": "+12 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:17", "ora_arrivo_stimata": "18:29"}, {"numero": "92321", "sigla": "REG 92321", "orario": "18:56", "minuti": 1136, "localita": "BARI CENTRALE (FC)", "origine": "BARI CENTRALE (FC)", "destinazione": "N/D", "binario": "-", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:56", "ora_arrivo_stimata": "18:56"}, {"numero": "92025", "sigla": "REG 92025", "orario": "19:17", "minuti": 1157, "localita": "BARI CENTRALE (FC)", "origine": "BARI CENTRALE (FC)", "destinazione": "N/D", "binario": "-", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:17", "ora_arrivo_stimata": "19:17"}]}, "S11119": {"partenze": [{"numero": "9805", "sigla": "FR 9805", "orario": "17:31", "minuti": 1051, "localita": "LECCE", "origine": "N/D", "destinazione": "LECCE", "binario": "1", "ritardo": 4, "stato_testo": "+4 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:31", "ora_arrivo_stimata": "17:35"}, {"numero": "4348", "sigla": "REG 4348", "orario": "17:35", "minuti": 1055, "localita": "S.SEVERO", "origine": "N/D", "destinazione": "S.SEVERO", "binario": "4", "ritardo": 10, "stato_testo": "+10 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:35", "ora_arrivo_stimata": "17:45"}, {"numero": "23546", "sigla": "REG 23546", "orario": "17:40", "minuti": 1060, "localita": "BARLETTA", "origine": "N/D", "destinazione": "BARLETTA", "binario": "3", "ritardo": 1, "stato_testo": "+1 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:40", "ora_arrivo_stimata": "17:41"}, {"numero": "23617", "sigla": "REG 23617", "orario": "17:45", "minuti": 1065, "localita": "GIOIA DEL COLLE", "origine": "N/D", "destinazione": "GIOIA DEL COLLE", "binario": "9", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:45", "ora_arrivo_stimata": "17:47"}, {"numero": "4451", "sigla": "REG 4451", "orario": "17:45", "minuti": 1065, "localita": "LECCE", "origine": "N/D", "destinazione": "LECCE", "binario": "6", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:45", "ora_arrivo_stimata": "17:45"}, {"numero": "23555", "sigla": "REG 23555", "orario": "17:50", "minuti": 1070, "localita": "FASANO", "origine": "N/D", "destinazione": "FASANO", "binario": "1", "ritardo": 6, "stato_testo": "+6 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:50", "ora_arrivo_stimata": "17:56"}, {"numero": "4427", "sigla": "REG 4427", "orario": "18:02", "minuti": 1082, "localita": "LECCE", "origine": "N/D", "destinazione": "LECCE", "binario": "1", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:02", "ora_arrivo_stimata": "18:02"}, {"numero": "19965", "sigla": "REG 19965", "orario": "18:04", "minuti": 1084, "localita": "BITRITTO", "origine": "N/D", "destinazione": "BITRITTO", "binario": "11", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:04", "ora_arrivo_stimata": "18:04"}, {"numero": "4354", "sigla": "REG 4354", "orario": "18:05", "minuti": 1085, "localita": "FOGGIA", "origine": "N/D", "destinazione": "FOGGIA", "binario": "3", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:05", "ora_arrivo_stimata": "18:05"}, {"numero": "23568", "sigla": "REG 23568", "orario": "18:10", "minuti": 1090, "localita": "BARLETTA", "origine": "N/D", "destinazione": "BARLETTA", "binario": "3", "ritardo": 3, "stato_testo": "+3 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:10", "ora_arrivo_stimata": "18:13"}, {"numero": "19843", "sigla": "REG 19843", "orario": "18:10", "minuti": 1090, "localita": "TARANTO", "origine": "N/D", "destinazione": "TARANTO", "binario": "9", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:10", "ora_arrivo_stimata": "18:10"}, {"numero": "23557", "sigla": "REG 23557", "orario": "18:20", "minuti": 1100, "localita": "FASANO", "origine": "N/D", "destinazione": "FASANO", "binario": "1", "ritardo": 5, "stato_testo": "+5 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:20", "ora_arrivo_stimata": "18:25"}, {"numero": "8326", "sigla": "FR 8326", "orario": "18:30", "minuti": 1110, "localita": "ROMA TERMINI", "origine": "N/D", "destinazione": "ROMA TERMINI", "binario": "3", "ritardo": -2, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:30", "ora_arrivo_stimata": "18:28"}, {"numero": "4429", "sigla": "REG 4429", "orario": "18:32", "minuti": 1112, "localita": "LECCE", "origine": "N/D", "destinazione": "LECCE", "binario": "5", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:32", "ora_arrivo_stimata": "18:32"}, {"numero": "23548", "sigla": "REG 23548", "orario": "18:40", "minuti": 1120, "localita": "BARLETTA", "origine": "N/D", "destinazione": "BARLETTA", "binario": "3", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:40", "ora_arrivo_stimata": "18:42"}, {"numero": "8807", "sigla": "FR 8807", "orario": "18:40", "minuti": 1120, "localita": "TARANTO", "origine": "N/D", "destinazione": "TARANTO", "binario": "4", "ritardo": 32, "stato_testo": "+32 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:40", "ora_arrivo_stimata": "19:12"}, {"numero": "23619", "sigla": "REG 23619", "orario": "18:45", "minuti": 1125, "localita": "GIOIA DEL COLLE", "origine": "N/D", "destinazione": "GIOIA DEL COLLE", "binario": "9", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:45", "ora_arrivo_stimata": "18:45"}, {"numero": "607", "sigla": "IC 607", "orario": "19:02", "minuti": 1142, "localita": "LECCE", "origine": "N/D", "destinazione": "LECCE", "binario": "1", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:02", "ora_arrivo_stimata": "19:04"}, {"numero": "19967", "sigla": "REG 19967", "orario": "19:04", "minuti": 1144, "localita": "BITRITTO", "origine": "N/D", "destinazione": "BITRITTO", "binario": "11 TR", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:04", "ora_arrivo_stimata": "19:04"}, {"numero": "4356", "sigla": "REG 4356", "orario": "19:05", "minuti": 1145, "localita": "FOGGIA", "origine": "N/D", "destinazione": "FOGGIA", "binario": "3", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:05", "ora_arrivo_stimata": "19:05"}, {"numero": "19845", "sigla": "REG 19845", "orario": "19:10", "minuti": 1150, "localita": "TARANTO", "origine": "N/D", "destinazione": "TARANTO", "binario": "9", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:10", "ora_arrivo_stimata": "19:10"}, {"numero": "23552", "sigla": "REG 23552", "orario": "19:10", "minuti": 1150, "localita": "BARLETTA", "origine": "N/D", "destinazione": "BARLETTA", "binario": "3", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:10", "ora_arrivo_stimata": "19:10"}, {"numero": "8315", "sigla": "FR 8315", "orario": "19:24", "minuti": 1164, "localita": "LECCE", "origine": "N/D", "destinazione": "LECCE", "binario": "1", "ritardo": -2, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:24", "ora_arrivo_stimata": "19:22"}], "arrivi": [{"numero": "23546", "sigla": "REG 23546", "orario": "17:38", "minuti": 1058, "localita": "FASANO", "origine": "FASANO", "destinazione": "N/D", "binario": "3", "ritardo": 1, "stato_testo": "+1 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:38", "ora_arrivo_stimata": "17:39"}, {"numero": "8311", "sigla": "FR 8311", "orario": "17:43", "minuti": 1063, "localita": "ROMA TERMINI", "origine": "ROMA TERMINI", "destinazione": "N/D", "binario": "10", "ritardo": -2, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:43", "ora_arrivo_stimata": "17:41"}, {"numero": "23555", "sigla": "REG 23555", "orario": "17:48", "minuti": 1068, "localita": "BARLETTA", "origine": "BARLETTA", "destinazione": "N/D", "binario": "1", "ritardo": 6, "stato_testo": "+6 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:48", "ora_arrivo_stimata": "17:54"}, {"numero": "19846", "sigla": "REG 19846", "orario": "17:50", "minuti": 1070, "localita": "TARANTO", "origine": "TARANTO", "destinazione": "N/D", "binario": "9", "ritardo": -3, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:50", "ora_arrivo_stimata": "17:47"}, {"numero": "4355", "sigla": "REG 4355", "orario": "17:57", "minuti": 1077, "localita": "S.SEVERO", "origine": "S.SEVERO", "destinazione": "N/D", "binario": "1", "ritardo": 12, "stato_testo": "+12 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:57", "ora_arrivo_stimata": "18:09"}, {"numero": "4428", "sigla": "REG 4428", "orario": "17:58", "minuti": 1078, "localita": "LECCE", "origine": "LECCE", "destinazione": "N/D", "binario": "3", "ritardo": 3, "stato_testo": "+3 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "17:58", "ora_arrivo_stimata": "18:01"}, {"numero": "23568", "sigla": "REG 23568", "orario": "18:08", "minuti": 1088, "localita": "FASANO", "origine": "FASANO", "destinazione": "N/D", "binario": "3", "ritardo": 3, "stato_testo": "+3 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:08", "ora_arrivo_stimata": "18:11"}, {"numero": "23614", "sigla": "REG 23614", "orario": "18:15", "minuti": 1095, "localita": "GIOIA DEL COLLE", "origine": "GIOIA DEL COLLE", "destinazione": "N/D", "binario": "9", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:15", "ora_arrivo_stimata": "18:15"}, {"numero": "23557", "sigla": "REG 23557", "orario": "18:18", "minuti": 1098, "localita": "BARLETTA", "origine": "BARLETTA", "destinazione": "N/D", "binario": "1", "ritardo": 5, "stato_testo": "+5 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:18", "ora_arrivo_stimata": "18:23"}, {"numero": "8326", "sigla": "FR 8326", "orario": "18:26", "minuti": 1106, "localita": "LECCE", "origine": "LECCE", "destinazione": "N/D", "binario": "3", "ritardo": -2, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:26", "ora_arrivo_stimata": "18:24"}, {"numero": "8807", "sigla": "FR 8807", "orario": "18:27", "minuti": 1107, "localita": "MILANO CENTRALE", "origine": "MILANO CENTRALE", "destinazione": "N/D", "binario": "4", "ritardo": 32, "stato_testo": "+32 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:27", "ora_arrivo_stimata": "18:59"}, {"numero": "19962", "sigla": "REG 19962", "orario": "18:27", "minuti": 1107, "localita": "BITRITTO", "origine": "BITRITTO", "destinazione": "N/D", "binario": "11 TR", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:27", "ora_arrivo_stimata": "18:27"}, {"numero": "23548", "sigla": "REG 23548", "orario": "18:38", "minuti": 1118, "localita": "FASANO", "origine": "FASANO", "destinazione": "N/D", "binario": "3", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:38", "ora_arrivo_stimata": "18:40"}, {"numero": "23559", "sigla": "REG 23559", "orario": "18:48", "minuti": 1128, "localita": "BARLETTA", "origine": "BARLETTA", "destinazione": "N/D", "binario": "-", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:48", "ora_arrivo_stimata": "18:48"}, {"numero": "19848", "sigla": "REG 19848", "orario": "18:50", "minuti": 1130, "localita": "TARANTO", "origine": "TARANTO", "destinazione": "N/D", "binario": "9", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:50", "ora_arrivo_stimata": "18:52"}, {"numero": "4435", "sigla": "REG 4435", "orario": "18:55", "minuti": 1135, "localita": "FOGGIA", "origine": "FOGGIA", "destinazione": "N/D", "binario": "3 Ovest", "ritardo": 3, "stato_testo": "+3 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:55", "ora_arrivo_stimata": "18:58"}, {"numero": "4432", "sigla": "REG 4432", "orario": "18:58", "minuti": 1138, "localita": "LECCE", "origine": "LECCE", "destinazione": "N/D", "binario": "3", "ritardo": -1, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:58", "ora_arrivo_stimata": "18:57"}, {"numero": "607", "sigla": "IC 607", "orario": "18:58", "minuti": 1138, "localita": "MILANO PORTA GARIBALDI", "origine": "MILANO PORTA GARIBALDI", "destinazione": "N/D", "binario": "1", "ritardo": 2, "stato_testo": "+2 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "18:58", "ora_arrivo_stimata": "19:00"}, {"numero": "23552", "sigla": "REG 23552", "orario": "19:08", "minuti": 1148, "localita": "FASANO", "origine": "FASANO", "destinazione": "N/D", "binario": "3", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:08", "ora_arrivo_stimata": "19:08"}, {"numero": "23616", "sigla": "REG 23616", "orario": "19:15", "minuti": 1155, "localita": "GIOIA DEL COLLE", "origine": "GIOIA DEL COLLE", "destinazione": "N/D", "binario": "9", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:15", "ora_arrivo_stimata": "19:15"}, {"numero": "8315", "sigla": "FR 8315", "orario": "19:20", "minuti": 1160, "localita": "ROMA TERMINI", "origine": "ROMA TERMINI", "destinazione": "N/D", "binario": "1", "ritardo": -2, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:20", "ora_arrivo_stimata": "19:18"}, {"numero": "23556", "sigla": "REG 23556", "orario": "19:26", "minuti": 1166, "localita": "FASANO", "origine": "FASANO", "destinazione": "N/D", "binario": "5", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:26", "ora_arrivo_stimata": "19:26"}, {"numero": "8809", "sigla": "FR 8809", "orario": "19:27", "minuti": 1167, "localita": "MILANO CENTRALE", "origine": "MILANO CENTRALE", "destinazione": "N/D", "binario": "1", "ritardo": 19, "stato_testo": "+19 min", "stato_tipo": "ritardo", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:27", "ora_arrivo_stimata": "19:46"}, {"numero": "19964", "sigla": "REG 19964", "orario": "19:27", "minuti": 1167, "localita": "BITRITTO", "origine": "BITRITTO", "destinazione": "N/D", "binario": "11 TR", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "In attesa di rilevamento", "ora_arrivo_teorica": "19:27", "ora_arrivo_stimata": "19:27"}]}}, "errore": ""};
+        let trenoSeguito = null;
+
+        const DATI_PROVA = {
+            "S13103": {
+                "partenze": [
+                    {"numero": "4021", "sigla": "REG 4021", "orario": "17:15", "minuti": 1035, "localita": "Bari Centrale", "origine": "Putignano", "destinazione": "Bari Centrale", "binario": "1", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "Putignano", "ora_arrivo_teorica": "18:35", "ora_arrivo_stimata": "18:35"},
+                    {"numero": "4023", "sigla": "REG 4023", "orario": "17:55", "minuti": 1075, "localita": "Martina Franca", "origine": "Putignano", "destinazione": "Martina Franca", "binario": "2", "ritardo": 5, "stato_testo": "+5 min", "stato_tipo": "ritardo", "ultima_stazione": "Putignano", "ora_arrivo_teorica": "18:30", "ora_arrivo_stimata": "18:35"},
+                    {"numero": "4025", "sigla": "REG 4025", "orario": "18:30", "minuti": 1110, "localita": "Bari Centrale", "origine": "Putignano", "destinazione": "Bari Centrale", "binario": "1", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "Putignano", "ora_arrivo_teorica": "19:50", "ora_arrivo_stimata": "19:50"}
+                ],
+                "arrivi": [
+                    {"numero": "4020", "sigla": "REG 4020", "orario": "17:42", "minuti": 1062, "localita": "Bari Centrale", "origine": "Bari Centrale", "destinazione": "Putignano", "binario": "1", "ritardo": 3, "stato_testo": "+3 min", "stato_tipo": "ritardo", "ultima_stazione": "Casamassima", "ora_arrivo_teorica": "17:42", "ora_arrivo_stimata": "17:45"}
+                ]
+            },
+            "S11119": {
+                "partenze": [
+                    {"numero": "9418", "sigla": "FR 9418", "orario": "18:05", "minuti": 1085, "localita": "Milano Centrale", "origine": "Bari Centrale", "destinazione": "Milano Centrale", "binario": "6", "ritardo": 0, "stato_testo": "In orario", "stato_tipo": "regolare", "ultima_stazione": "Bari Centrale", "ora_arrivo_teorica": "01:10", "ora_arrivo_stimata": "01:10"}
+                ],
+                "arrivi": []
+            }
+        };
+
+        function parseMinuti(oraStr) {
+            if (!oraStr || !oraStr.includes(":")) return null;
+            const [h, m] = oraStr.split(":").map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return null;
+            return h * 60 + m;
+        }
+
+        function impostaOraAdesso() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            document.getElementById("oraIndicativa").value = `${hh}:${mm}`;
+            aggiornaRisultati();
+        }
+
+        function caricaDatiProva() {
+            datiApp.stazioni = DATI_PROVA;
+            mostraAvviso("Stai visualizzando dati di esempio per testare il filtro orario e il tracking del singolo treno.");
+            aggiornaRisultati();
+        }
+
+        function mostraAvviso(msg) {
+            const el = document.getElementById("avvisoStato");
+            if (!msg) {
+                el.classList.add("nascosto");
+                el.textContent = "";
+                return;
+            }
+            el.textContent = msg;
+            el.classList.remove("nascosto");
+        }
+
+        function aggiornaRisultati() {
+            const stazione = document.getElementById("stazioneSelect").value;
+            const tipo = document.getElementById("tipoSelect").value;
+            const oraInput = document.getElementById("oraIndicativa").value;
+            const toll = Number(document.getElementById("tolleranzaSelect").value);
+
+            const elenco = ((datiApp.stazioni || {})[stazione] || {})[tipo] || [];
+            const targetMin = parseMinuti(oraInput);
+
+            let filtrati = elenco.slice();
+            if (targetMin !== null) {
+                filtrati = filtrati.filter(t => {
+                    if (typeof t.minuti !== "number") return true;
+                    const diff = Math.abs(t.minuti - targetMin);
+                    return diff <= toll;
+                });
+                filtrati.sort((a, b) => {
+                    const da = typeof a.minuti === "number" ? Math.abs(a.minuti - targetMin) : 9999;
+                    const db = typeof b.minuti === "number" ? Math.abs(b.minuti - targetMin) : 9999;
+                    return da - db;
+                });
+            }
+
+            const contenitore = document.getElementById("listaCandidati");
+            if (!filtrati.length) {
+                contenitore.innerHTML = '<div class="vuoto">Nessun treno trovato nell\'intervallo selezionato. Prova ad aumentare il margine o a caricare i dati di prova.</div>';
+                return;
+            }
+
+            contenitore.innerHTML = filtrati.map((t, idx) => `
+                <div class="treno-card">
+                    <div class="treno-info">
+                        <span class="ora-grande">${t.orario}</span>
+                        <span class="sigla">${t.sigla}</span>
+                        <span class="dest">${tipo === "partenze" ? "→" : "←"} ${t.localita}</span>
+                        <span class="meta">Bin. ${t.binario}</span>
+                        <span class="stato ${t.stato_tipo}">${t.stato_testo}</span>
+                    </div>
+                    <button type="button" class="btn-segui" onclick='avviaTracking(${JSON.stringify(t)})'>Segui questo treno</button>
+                </div>
+            `).join("");
+        }
+
+        function avviaTracking(treno) {
+            trenoSeguito = treno;
+            renderTracking();
+            document.getElementById("pannelloTracking").classList.remove("nascosto");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function fermaTracking() {
+            trenoSeguito = null;
+            document.getElementById("pannelloTracking").classList.add("nascosto");
+        }
+
+        function renderTracking() {
+            if (!trenoSeguito) return;
+            const t = trenoSeguito;
+            document.getElementById("trkTitolo").textContent = `${t.sigla} (ore ${t.orario})`;
+            document.getElementById("trkTratta").textContent = `${t.origine} → ${t.destinazione}`;
+            const elStato = document.getElementById("trkStato");
+            elStato.textContent = t.stato_testo;
+            elStato.className = `valore ${t.stato_tipo}`;
+            document.getElementById("trkUltimo").textContent = t.ultima_stazione;
+            document.getElementById("trkArrivo").textContent = `Previsto ${t.ora_arrivo_teorica} | Stimato ${t.ora_arrivo_stimata}`;
+        }
+
+        (function init() {
+            impostaOraAdesso();
+            if (datiApp.errore) {
+                mostraAvviso(`Avviso recupero live: ${datiApp.errore}. Puoi usare "Carica dati di prova" o riprovare più tardi.`);
+            } else {
+                mostraAvviso("");
+            }
+            aggiornaRisultati();
+        })();
+    </script>
+</body>
+</html>
