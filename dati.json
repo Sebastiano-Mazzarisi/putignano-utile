@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "10/12/2026 16:43",
-  "carburanti_aggiornati": "10/12/2026 16:43",
-  "notizie_aggiornate": "10/12/2026 16:43",
+  "ultimo_aggiornamento": "10/12/2026 16:48",
+  "carburanti_aggiornati": "10/12/2026 16:48",
+  "notizie_aggiornate": "10/12/2026 16:48",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "10/12/2026 16:43",
+  "farmacie_aggiornate": "10/12/2026 16:48",
   "farmacie": {
     "turni": {
       "2026-12-10": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "10/12/2026 16:43",
+  "joyfit_aggiornata": "10/12/2026 16:48",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1460,6 +1460,7 @@
     }
   },
   "errori": [
+    "Errore allerte Protezione Civile: HTTP Error 503: Service Unavailable (mantenuti i dati precedenti)",
     "Fonte DAE Rassegna stampa CSV San Nicola (da putignanoweb.it): <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
     "Fonte DAE Rassegna stampa CSV San Nicola: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>",
     "Ricerca DAE OpenStreetMap: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>"
@@ -1490,7 +1491,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "10/12/2026 16:43",
+    "ultimo_controllo": "10/12/2026 16:48",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
