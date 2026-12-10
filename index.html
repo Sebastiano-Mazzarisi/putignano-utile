@@ -613,6 +613,8 @@
     .sg-voce.nuova { border: 2px solid #b91c1c; background: #fff5f5; }
     .sg-num { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; }
     .sg-voce.nuova .sg-num { background: #b91c1c; color: #ffffff; }
+    .sg-voce.attesa { border: 2px solid #eab308; background: #fefce8; }
+    .sg-voce.attesa .sg-num { background: #facc15; color: #713f12; }
     .sg-voce .sg-testo { min-width: 0; flex: 1; }
     .sg-voce .sg-testo b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sg-voce.nuova .sg-testo b { font-weight: 900; }
@@ -2563,18 +2565,20 @@
         (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
         (tutte.length ? '<div class="sg-elenco">' + tutte.map((c, i) => {
           const msgs = lista(c.messages), u = msgs[msgs.length - 1] || {};
-          return '<button type="button" class="sg-voce' + (c.unread ? ' nuova' : '') + '" data-id="' + esc(c.id) + '">' +
+          return '<button type="button" class="sg-voce' + (c.unread ? ' nuova' : inSospeso(c) ? ' attesa' : '') + '" data-id="' + esc(c.id) + '">' +
             '<span class="sg-num">#' + (tutte.length - i) + '</span><span class="sg-testo"><b>Utente #' + (tutte.length - i) + ' · ' + (u.sender === "manager" ? "Tu: " : "") + esc(u.text || "") + '</b>' +
-            '<small>' + msgs.length + (msgs.length === 1 ? ' messaggio' : ' messaggi') + ' · ' + quando(c.updatedAtMs) + '</small></span></button>';
+            '<small>' + (inSospeso(c) && !c.unread ? '⏳ da rispondere · ' : '') + msgs.length + (msgs.length === 1 ? ' messaggio' : ' messaggi') + ' · ' + quando(c.updatedAtMs) + '</small></span></button>';
         }).join("") + '</div>' : '<div class="sg-wait">Nessun suggerimento ricevuto.</div>');
       box.querySelector("#sg-ricarica").addEventListener("click", () => aggiornaGestore(true));
       box.querySelectorAll(".sg-voce").forEach(b => b.addEventListener("click", () => { scelta = b.dataset.id; disegnaGestore(); }));
     }
+    const inSospeso = (c) => { const m = lista(c.messages); return !!c.unread || (m.length > 0 && m[m.length - 1].sender === "user"); };
     const conta = () => {
       const n = tutte.filter(x => x.unread).length;
       contatore(n);
-      // solo per il gestore: con messaggi da leggere il riquadro (e il suo confetto in prima pagina) si evidenzia in giallo
-      det.classList.toggle("pu-attenzione", n > 0);
+      // solo per il gestore: con almeno un suggerimento IN SOSPESO (da leggere, oppure letto ma con l'ultimo messaggio
+      // dell'utente, cioè ancora senza risposta) il riquadro e il suo confetto in prima pagina si evidenziano in giallo
+      det.classList.toggle("pu-attenzione", tutte.some(inSospeso));
       if (window.__puAttenzione) window.__puAttenzione();
     };
     // i dati si rileggono SEMPRE (elenco e numero sul riquadro restano aggiornati); la videata si ridisegna
