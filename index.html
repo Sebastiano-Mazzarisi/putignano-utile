@@ -586,6 +586,18 @@
     .sg-new.sg-elimina { border-color: #b91c1c; color: #b91c1c; }
     .sg-rosso { color: #b91c1c; }
     .sg-bubbles { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; }
+    /* bolle: gestore azzurro chiaro, utente giallo chiaro; i propri messaggi a destra */
+    .sg-msg { max-width: 85%; color: #0f172a; padding: 9px 13px; font-size: 0.98rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; text-align: left; border: 1px solid; }
+    .sg-msg b { display: block; font-size: 0.74rem; font-weight: 900; margin-bottom: 2px; }
+    .sg-msg .sg-time { color: #475569; text-align: right; }
+    .sg-gestore { background: #dbeafe; border-color: #93c5fd; } .sg-gestore b { color: #1e40af; }
+    .sg-utente { background: #fef9c3; border-color: #fde047; } .sg-utente b { color: #854d0e; }
+    .sg-dx { align-self: flex-end; border-radius: 14px 14px 4px 14px; }
+    .sg-sx { align-self: flex-start; border-radius: 14px 14px 14px 4px; }
+    .sg-tu { display: inline-flex; align-items: center; gap: 7px; font-weight: 900; font-size: 0.95rem; }
+    .sg-stato { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px #ffffff; vertical-align: middle; }
+    .sg-stato.ok { background: #16a34a; } .sg-stato.prova { background: #f59e0b; } .sg-stato.no { background: #dc2626; }
+    .sg-aiuto { color: var(--muted); font-weight: 700; font-size: 0.75rem; }
     .sg-msg-user { align-self: flex-end; max-width: 85%; background: var(--primary-dark); color: #ffffff; border-radius: 14px 14px 4px 14px; padding: 10px 14px; font-size: 0.98rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; text-align: left; }
     .sg-msg-mgr { align-self: flex-start; max-width: 85%; background: #ffffff; color: var(--text); border: 2px solid #93c5fd; border-radius: 14px 14px 14px 4px; padding: 10px 14px; font-size: 0.98rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; text-align: left; }
     .sg-msg-mgr b { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary-dark); margin-bottom: 3px; }
@@ -1434,6 +1446,9 @@
     .area-testo { flex: 1 1 auto; min-width: 0; }
     .area-nome { display: block; font-size: 1.12rem; font-weight: 900; line-height: 1.2; color: var(--a-scuro); }
     .area-servizi { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 8px; }
+    .area-servizi span.area-sez { cursor: pointer; transition: background .12s, border-color .12s; }
+    .area-servizi span.area-sez:hover { background: var(--a-chiaro); border-color: var(--a-colore); }
+    .area-servizi span.area-sez:active { transform: scale(0.95); }
     .area-servizi span { font-size: 0.8rem; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 9px; color: #334155; white-space: nowrap; }
     .area-freccia { flex: 0 0 auto; width: 26px; height: 26px; }
     .area-testa { grid-column: 1 / -1; display: none; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius);
@@ -2364,7 +2379,15 @@
       lista(a).concat(lista(b)).forEach(m => { const k = m.sender + "|" + m.timestampMs + "|" + m.text; if (!visti.has(k)) { visti.add(k); out.push(m); } });
       return out.sort((x, y) => x.timestampMs - y.timestampMs).slice(-MAX_MSG);
     };
+    // stato della comunicazione col database: "ok" verde, "prova" arancione, "no" rosso (pallino accanto a "Tu")
+    let stato = "prova";
+    const statoRete = (st) => { stato = st; box.querySelectorAll(".sg-stato").forEach(p => { p.className = "sg-stato " + st; p.title = st === "ok" ? "Collegato" : st === "prova" ? "Collegamento in corso…" : "Nessun collegamento"; }); };
+    const pallino = () => '<span class="sg-stato ' + stato + '"></span>';
     async function leggi(id) {
+      statoRete("prova");
+      try { const v = await leggiDb(id); statoRete("ok"); return v; } catch (e) { statoRete("no"); throw e; }
+    }
+    async function leggiDb(id) {
       const ctrl = window.AbortController ? new AbortController() : null, t = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
       try {
         const r = await fetch(URL_DB + (id ? "/" + encodeURIComponent(id) : "") + ".json?t=" + Date.now(), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
@@ -2373,6 +2396,10 @@
       } finally { if (t) clearTimeout(t); }
     }
     async function scrivi(id, val) {
+      statoRete("prova");
+      try { await scriviDb(id, val); statoRete("ok"); } catch (e) { statoRete("no"); throw e; }
+    }
+    async function scriviDb(id, val) {
       const r = await fetch(URL_DB + "/" + encodeURIComponent(id) + ".json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(val) });
       if (!r.ok) throw new Error(r.status === 401 ? "permesso negato dal database" : "errore " + r.status);
     }
@@ -2401,6 +2428,12 @@
       segna(det.querySelector("summary"));
       segna(document.querySelector('.area-card[data-area="' + (det.dataset.area || "") + '"]'));
     }
+    box.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || !e.target.matches("textarea")) return;
+      e.preventDefault();
+      const f = e.target.closest("form");
+      if (f && e.target.value.trim()) (f.requestSubmit ? f.requestSubmit() : f.querySelector("[type=submit], button").click());
+    });
     const aperto = () => !!document.querySelector("#vs-corpo #suggerimenti-content") && !document.getElementById("vista-sezione").classList.contains("nascosto");
 
     // ================= UTENTE =================
@@ -2422,6 +2455,7 @@
         box.innerHTML =
           '<div class="sg-intro">Hai un\'idea per un nuovo servizio o hai trovato un errore? Scrivilo qui: il messaggio arriva solo al gestore di Putignano Utile, che ti risponderà in questa pagina.</div>' +
           '<div class="sg-privacy">🛡️ Conversazione privata e anonima: non scrivere nome, telefono, email o altri dati personali.</div>' +
+          '<div class="sg-bar"><span class="sg-tu">Tu ' + pallino() + '</span><small class="sg-aiuto">Invio = manda · Maiuscolo+Invio = a capo</small></div>' +
           '<form class="sg-wrap" id="sg-primo"><textarea id="sg-testo" class="sg-textarea" maxlength="' + MAX_TESTO + '" required placeholder="Scrivi qui il tuo suggerimento o la segnalazione…"></textarea>' +
           (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
           '<button type="submit" class="sg-btn">Invia</button></form>';
@@ -2432,10 +2466,10 @@
       }
       const risposto = msgs.some(m => m.sender === "manager");
       box.innerHTML =
-        '<div class="sg-bar"><span>🛡️ La tua conversazione privata</span><button type="button" class="sg-new" id="sg-nuova">+ Nuova</button></div>' +
+        '<div class="sg-bar"><span class="sg-tu">Tu ' + pallino() + '</span><button type="button" class="sg-new" id="sg-nuova">+ Nuova</button></div>' +
         '<div class="sg-bubbles" id="sg-bolle">' + msgs.map(m => m.sender === "manager"
-          ? '<div class="sg-msg-mgr"><b>Putignano Utile</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>'
-          : '<div class="sg-msg-user">' + esc(m.text) + '<div class="sg-time sg-time-tu">Tu · ' + quando(m.timestampMs) + '</div></div>').join("") +
+          ? '<div class="sg-msg sg-gestore sg-sx"><b>Putignano Utile</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>'
+          : '<div class="sg-msg sg-utente sg-dx"><b>Tu</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>').join("") +
         (risposto ? '' : '<div class="sg-wait">Messaggio ricevuto. La risposta comparirà qui: quando arriva, sul riquadro "Suggerimenti" vedrai un pallino rosso.</div>') +
         '</div>' +
         (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
@@ -2491,11 +2525,11 @@
         if (!c) { scelta = null; return disegnaGestore(); }
         const msgs = lista(c.messages), n = tutte.length - tutte.indexOf(c);
         box.innerHTML =
-          '<div class="sg-bar"><button type="button" class="sg-new" id="sg-indietro">‹ Elenco</button><span>Utente anonimo #' + n + '</span>' +
+          '<div class="sg-bar"><button type="button" class="sg-new" id="sg-indietro">‹ Elenco</button><span class="sg-tu">Utente #' + n + ' ' + pallino() + '</span>' +
           '<button type="button" class="sg-new sg-elimina" id="sg-elimina">🗑️ Elimina</button></div>' +
           '<div class="sg-bubbles" id="sg-bolle">' + msgs.map(m => m.sender === "manager"
-            ? '<div class="sg-msg-user">' + esc(m.text) + '<div class="sg-time sg-time-tu">Tu · ' + quando(m.timestampMs) + '</div></div>'
-            : '<div class="sg-msg-mgr"><b>Utente</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>').join("") + '</div>' +
+            ? '<div class="sg-msg sg-gestore sg-dx"><b>Tu</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>'
+            : '<div class="sg-msg sg-utente sg-sx"><b>Utente #' + n + '</b>' + esc(m.text) + '<div class="sg-time">' + quando(m.timestampMs) + '</div></div>').join("") + '</div>' +
           (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
           '<form id="sg-risposta" class="sg-followup"><textarea id="sg-testo3" rows="2" maxlength="' + MAX_TESTO + '" required placeholder="Scrivi la risposta…"></textarea><button type="submit">Rispondi</button></form>';
         const b = box.querySelector("#sg-bolle"); b.scrollTop = b.scrollHeight;
@@ -2521,13 +2555,13 @@
       }
       const daLeggere = tutte.filter(x => x.unread).length;
       box.innerHTML =
-        '<div class="sg-bar"><span>📥 Suggerimenti ricevuti: ' + tutte.length + (daLeggere ? ' · <b class="sg-rosso">' + daLeggere + ' da leggere</b>' : '') + '</span>' +
+        '<div class="sg-bar"><span>' + pallino() + ' 📥 Suggerimenti ricevuti: ' + tutte.length + (daLeggere ? ' · <b class="sg-rosso">' + daLeggere + ' da leggere</b>' : '') + '</span>' +
         '<button type="button" class="sg-new" id="sg-ricarica">↻</button></div>' +
         (errore ? '<div class="sg-errore">' + esc(errore) + '</div>' : '') +
         (tutte.length ? '<div class="sg-elenco">' + tutte.map((c, i) => {
           const msgs = lista(c.messages), u = msgs[msgs.length - 1] || {};
           return '<button type="button" class="sg-voce' + (c.unread ? ' nuova' : '') + '" data-id="' + esc(c.id) + '">' +
-            '<span class="sg-num">#' + (tutte.length - i) + '</span><span class="sg-testo"><b>' + (u.sender === "manager" ? "Tu: " : "") + esc(u.text || "") + '</b>' +
+            '<span class="sg-num">#' + (tutte.length - i) + '</span><span class="sg-testo"><b>Utente #' + (tutte.length - i) + ' · ' + (u.sender === "manager" ? "Tu: " : "") + esc(u.text || "") + '</b>' +
             '<small>' + msgs.length + (msgs.length === 1 ? ' messaggio' : ' messaggi') + ' · ' + quando(c.updatedAtMs) + '</small></span></button>';
         }).join("") + '</div>' : '<div class="sg-wait">Nessun suggerimento ricevuto.</div>');
       box.querySelector("#sg-ricarica").addEventListener("click", () => aggiornaGestore(true));
@@ -7298,9 +7332,15 @@
       colori(b, a);
       b.innerHTML = '<span class="area-ico" aria-hidden="true">' + a.ico + '</span>' +
         '<span class="area-testo"><span class="area-nome">' + esc(a.nome) + '</span>' +
-        '<span class="area-servizi">' + sez.map(d => '<span>' + esc(nomeSez(d)) + '</span>').join("") + '</span></span>' +
+        '<span class="area-servizi">' + sez.map(d => '<span class="area-sez" role="button" tabindex="0" data-sez="' + d.id + '" title="Apri ' + esc(nomeSez(d)) + '">' + esc(nomeSez(d)) + '</span>').join("") + '</span></span>' +
         '<svg class="area-freccia" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="' + a.colore + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      b.addEventListener("click", () => entra(a.k, true));
+      b.addEventListener("click", (e) => {
+        // tocco sul nome di un servizio: si apre direttamente quel servizio (dentro la sua area)
+        const voce = e.target.closest(".area-sez");
+        entra(a.k, true);
+        if (voce) { const d = document.getElementById(voce.dataset.sez); const sm = d && d.querySelector("summary"); if (sm) sm.click(); }
+      });
+      b.addEventListener("keydown", (e) => { const voce = e.target.closest(".area-sez"); if (voce && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); voce.click(); } });
       griglia.appendChild(b);
     });
 
