@@ -649,7 +649,8 @@
     .ae-tab .volo small, .ae-tab .citta small { display: block; color: #64748b; font-weight: 600; font-size: .76rem; margin-top: 1px; }
     .ae-tab .citta { font-weight: 900; text-transform: uppercase; letter-spacing: .4px; }
     .ae-tab .cen { text-align: center; font-weight: 800; }
-    .ae-tab .stato { font-weight: 900; white-space: nowrap; }
+    .ae-tab { table-layout: auto; }
+    .ae-tab .stato { font-weight: 900; white-space: normal; min-width: 7.5em; }
     .ae-tab .st-ok { color: var(--success); } .ae-tab .st-att { color: #b45309; } .ae-tab .st-no { color: var(--danger); } .ae-tab .st-prog { color: var(--primary); } .ae-tab .st-fatto { color: #64748b; }
     .ae-tab .st-imbarco { color: var(--success); animation: ae-lampeggia 1.2s steps(2, start) infinite; }
     @keyframes ae-lampeggia { to { visibility: hidden; } }
@@ -660,9 +661,9 @@
     .ae-tab .messaggio a { color: var(--primary); }
     .ae-piede { font-size: .76rem; color: #64748b; display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 4px 2px 0; }
     .ae-piede a { color: var(--primary); }
-    @container (min-width: 641px) { .ae-tab .citta small.solo-tel { display: none; } }
+    @container (min-width: 761px) { .ae-tab .citta small.solo-tel { display: none; } }
     /* riquadro stretto (telefono): ogni volo/treno è una scheda, ora a sinistra e città / numero / stato uno sotto l'altro */
-    @container (max-width: 640px) {
+    @container (max-width: 760px) {
       .ae-tab thead { display: none; }
       .ae-tab, .ae-tab tbody { display: block; }
       .ae-tab tbody tr { display: grid; grid-template-columns: 76px 1fr; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
@@ -687,7 +688,7 @@
     .tr-filtro.attiva { background: var(--primary-soft); border-color: var(--primary-dark); }
     .ae-tab .linea { font-weight: 800; color: var(--muted); white-space: nowrap; }
     .ae-avviso { margin-top: 6px; background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; border-radius: 10px; padding: 6px 10px; font-size: .82rem; font-weight: 700; }
-    @container (max-width: 640px) {
+    @container (max-width: 760px) {
       .ae-tab td.linea { display: none; }
       /* telefono: filtri su una sola riga, da scorrere col dito; ricerca in una riga */
       .tr-filtri { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
@@ -747,6 +748,7 @@
     .volo-dati div { background: #f9fafc; border: 2px solid var(--border); border-radius: 10px; padding: 6px 9px; }
     .volo-dati span { display: block; font-size: .7rem; color: #64748b; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; }
     .volo-dati b { font-size: .96rem; color: var(--text); }
+    .volo-dati div.largo { grid-column: span 2; }
     .volo-mappa { height: 240px; margin: 8px 14px; border-radius: 12px; overflow: hidden; background: #e2e8f0; border: 2px solid var(--border); }
     .volo-mappa[hidden] { display: none; }
     .volo-aereo { background: none; border: 0; font-size: 24px; line-height: 28px; text-align: center; }
@@ -754,7 +756,8 @@
     .volo-eventi { list-style: none; margin: 0; padding: 4px 14px 10px; }
     .volo-eventi li { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .92rem; color: var(--text); }
     .volo-eventi li:first-child { color: var(--primary-dark); font-weight: 900; }
-    .volo-eventi li span { display: inline-block; min-width: 50px; color: #64748b; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .volo-eventi li { display: flex; gap: 12px; align-items: baseline; }
+    .volo-eventi li span { flex: none; min-width: 3.2em; color: #64748b; font-weight: 800; font-variant-numeric: tabular-nums; }
     .volo-eventi li:first-child span { color: var(--primary-dark); }
     /* PDF: tabellone chiaro (poco toner) */
     #foglio-sez .fs-ae table { width: 100%; border-collapse: collapse; font-size: 17px; }
@@ -3413,7 +3416,7 @@
         if (p.restano != null) caselle.push(["Mancano", p.restano.toLocaleString("it-IT") + " km"]);
       }
       if (v.aereo) caselle.push(["Aereo", (MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")]);
-      document.getElementById("volo-dati").innerHTML = caselle.map(c => "<div><span>" + esc(c[0]) + "</span><b>" + esc(c[1]) + "</b></div>").join("");
+      document.getElementById("volo-dati").innerHTML = caselle.map(c => "<div" + (c[0] === "Aereo" ? " class='largo'" : "") + "><span>" + esc(c[0]) + "</span><b>" + esc(c[1]) + "</b></div>").join("");
       const nomi = (t) => String(t || "").replace(/\b[A-Z][A-Z0-9]{3}\b/g, (m) => MODELLI[m] || m);        // B738 -> Boeing 737-800
       document.getElementById("volo-eventi").innerHTML = (v.eventi || []).slice().reverse().map(e => "<li><span>" + hhmm(e.t) + "</span>" + esc(nomi(e.x)) + "</li>").join("");
       document.getElementById("volo-piede").textContent = "Aggiornato alle " + hhmm(v.aggiornato || adesso) + " · si aggiorna da solo · dati Aeroporti di Puglia e ADS-B (adsb.lol)" +
@@ -3425,7 +3428,7 @@
       caricaLeaflet().then(() => {
         if (!mappa) {
           mappa = L.map(box, { zoomControl: true, attributionControl: true });
-          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: "© OpenStreetMap · © CARTO" }).addTo(mappa);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 12, attribution: "© OpenStreetMap" }).addTo(mappa);
         }
         if (strati) strati.remove();
         strati = L.layerGroup().addTo(mappa);
