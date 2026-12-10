@@ -67,3 +67,8 @@ gestore_chat_esterno_solo_pc_collegato_a_putignano_utile.html
 Index-test.html
 putignano_utile_index_html_con_suggerimenti_1.html
 Regole.Firebase.Suggerimenti.txt
+
+# Treni: il "ponte" ViaggiaTreno -> Firebase gira solo sul PC; la chiave di scrittura non va mai online
+Treni-Putignano.py
+Manuale-Treni-Putignano.md
+treni-firma.txt

@@ -100,6 +100,8 @@ rem cosi' gli orari cambiati in Pianifica-Pubblica.ps1 entrano subito in vigore
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1
 echo [7] Campanello visitatori (avvio automatico + avvio) >> "%LOG%"
 python Campanello.py --installa >> "%LOG%" 2>&1
+echo [8] Tabellone treni (avvio automatico + avvio) >> "%LOG%"
+python Treni-Putignano.py --installa >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"
 exit /b
 

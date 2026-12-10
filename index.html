@@ -680,6 +680,13 @@
       .ae-scheda { padding: 6px 9px; font-size: .82rem; letter-spacing: .5px; }
       .ae-barra { gap: 6px; }
     }
+    .tr-filtri { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .tr-filtro { appearance: none; border: 1.5px solid #2b4a85; background: transparent; color: #c9d6f0; font: inherit; font-weight: 800; font-size: .8rem;
+                 padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .tr-filtro.attiva { background: #e8eefc; border-color: #e8eefc; color: #0b1730; }
+    .ae-tab .linea { font-weight: 800; color: #c9d6f0; white-space: nowrap; }
+    .ae-avviso { margin-top: 6px; background: #3b2a06; color: #fcd34d; border-radius: 10px; padding: 6px 10px; font-size: .8rem; font-weight: 700; }
+    @container (max-width: 640px) { .ae-tab td.linea { display: none; } }
     /* PDF: tabellone chiaro (poco toner) */
     #foglio-sez .fs-ae table { width: 100%; border-collapse: collapse; font-size: 17px; }
     #foglio-sez .fs-ae th { text-align: left; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #475569; border-bottom: 2px solid #0f172a; padding: 6px 8px; }
@@ -1782,6 +1789,41 @@
         <div class="ae-piede">
           <span id="ae-aggiornato"></span>
           <span>Dati ufficiali: <a id="ae-fonte" href="https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/" target="_blank" rel="noopener">Aeroporti di Puglia</a> · per il proprio volo fa fede la compagnia aerea</span>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- TRENI: tabellone FSE della stazione di Putignano (partenze e arrivi per Bari via Conversano / via Casamassima e per Martina Franca).
+       I dati arrivano da ViaggiaTreno tramite Treni-Putignano.py, che gira sul PC e li scrive su Firebase ogni minuto. -->
+  <details class="card sez" id="sez-treni" data-area="mobilita" data-tempo="Treni">
+    <summary><span class="ico" data-icona="🚆">🚆</span><span class="sez-testo"><span class="sez-nome">Treni</span></span></summary>
+    <div class="sez-corpo">
+      <div class="ae-box">
+        <div class="ae-barra">
+          <button type="button" class="ae-scheda tr-scheda" data-tipo="partenze">PARTENZE</button>
+          <button type="button" class="ae-scheda tr-scheda" data-tipo="arrivi">ARRIVI</button>
+        </div>
+        <div class="tr-filtri">
+          <button type="button" class="tr-filtro" data-linea="">Tutti</button>
+          <button type="button" class="tr-filtro" data-linea="Conversano">Bari via Conversano</button>
+          <button type="button" class="tr-filtro" data-linea="Casamassima">Bari via Casamassima</button>
+          <button type="button" class="tr-filtro" data-linea="martina">Martina Franca</button>
+        </div>
+        <div class="ae-barra" style="margin-top:6px">
+          <label class="ae-opz"><input type="checkbox" id="tr-passati"> già partiti / arrivati</label>
+          <span class="ae-spazio"></span>
+          <span class="ae-orologio" id="tr-orologio">--:--</span>
+          <button type="button" class="ae-tondo" id="tr-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
+        </div>
+        <div class="ae-avviso" id="tr-avviso" hidden></div>
+        <table class="ae-tab">
+          <thead id="tr-intestazione"></thead>
+          <tbody id="tr-voli"><tr><td class="messaggio" colspan="7">Caricamento dei treni…</td></tr></tbody>
+        </table>
+        <div class="ae-piede">
+          <span id="tr-aggiornato"></span>
+          <span>Dati: <a href="http://www.viaggiatreno.it/infomobilita/index.jsp" target="_blank" rel="noopener">ViaggiaTreno</a> · Ferrovie del Sud Est · stazione di Putignano</span>
         </div>
       </div>
     </div>
@@ -2932,6 +2974,116 @@
         html: "<table><thead><tr><th>Ora</th><th>Volo</th><th>" + (tipo === "partenze" ? "Destinazione" : "Provenienza") + "</th>" +
           (tipo === "partenze" ? "<th>Check-in</th><th>Gate</th>" : "<th>Nastro</th>") + "<th>Stato</th></tr></thead><tbody>" + righe + "</tbody></table>" +
           "<div class='fs-ae-fonte'>" + esc($("ae-aggiornato").textContent.split(" · ")[0]) + " · dati ufficiali Aeroporti di Puglia · per il proprio volo fa fede la compagnia aerea</div>"
+      };
+    };
+  })();
+
+  // --- Treni: tabellone FSE della stazione di Putignano ---
+  // I dati li scrive su Firebase (putignano-utile/treni/dati) il programma Treni-Putignano.py che gira sul PC:
+  // ViaggiaTreno non si lascia leggere direttamente dalle pagine web. Ogni treno ha: n, ora (programmata, ms),
+  // rit (minuti o null), citta, linea ("bari" / "martina"), via ("Conversano" / "Casamassima" / ""), canc, fatto.
+  // Si legge solo mentre il servizio è aperto: all'apertura, poi ogni minuto e quando si torna sull'app. Link diretto: #treni
+  (function () {
+    const URL_DATI = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati.json";
+    const OGNI_MS = 60000, PASSATI_MIN = 20, VECCHIO_MIN = 10;
+    const $ = (id) => document.getElementById(id);
+    if (!$("tr-voli")) return;
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let tipo = "partenze", linea = "", dati = null, timer = null, orologioT = null;
+    try { $("tr-passati").checked = localStorage.getItem("tr-passati") === "1"; linea = localStorage.getItem("tr-linea") || ""; } catch (e) {}
+    const aperto = () => { const v = document.querySelector("#vs-corpo #tr-voli"); return !!v && document.visibilityState === "visible"; };
+    const hhmm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const titoloGiorno = (d) => d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+    const nomeLinea = (v) => v.linea === "martina" ? (tipo === "partenze" ? "per Martina Franca" : "da Martina Franca") : v.via ? "via " + v.via : "";
+
+    function stato(v, vecchi) {
+      const effettivo = v.ora + (v.rit || 0) * 60000, ora = Date.now();
+      if (v.canc) return { testo: "Cancellato", cls: "st-no", fatto: true };
+      if (v.fatto || (vecchi && effettivo < ora - 60000)) return { testo: tipo === "partenze" ? "Partito" : "Arrivato", cls: "st-fatto", fatto: true };
+      if (vecchi) return { testo: "Programmato", cls: "st-prog", fatto: false };
+      if (v.rit >= 1) return { testo: "Ritardo " + v.rit + "'", cls: v.rit >= 15 ? "st-no" : "st-att", fatto: false };
+      return { testo: v.rit === 0 || tipo === "partenze" ? "In orario" : "Previsto", cls: "st-ok", fatto: false };
+    }
+    function visibili() {
+      if (!dati || !Array.isArray(dati[tipo])) return null;
+      const ora = Date.now(), tutti = $("tr-passati").checked, vecchi = ora - (dati.aggiornato || 0) > VECCHIO_MIN * 60000;
+      return dati[tipo].map(v => ({ v, s: stato(v, vecchi) }))
+        .filter(x => !linea || (linea === "martina" ? x.v.linea === "martina" : x.v.linea === "bari" && x.v.via === linea))
+        // senza la spunta: i treni già partiti/arrivati restano 20 minuti, i cancellati fino a 30 minuti dopo l'orario
+        .filter(x => tutti || !x.s.fatto || (x.v.canc ? x.v.ora > ora - 30 * 60000 : ora - (x.v.ora + (x.v.rit || 0) * 60000) < PASSATI_MIN * 60000));
+    }
+    function disegna() {
+      document.querySelectorAll(".tr-scheda").forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo));
+      document.querySelectorAll(".tr-filtro").forEach(b => b.classList.toggle("attiva", b.dataset.linea === linea));
+      $("tr-intestazione").innerHTML = "<tr><th>Ora</th><th>Treno</th><th>" + (tipo === "partenze" ? "Destinazione" : "Provenienza") + "</th><th>Linea</th><th>Stato</th></tr>";
+      const box = $("tr-voli");
+      if (dati === null) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Caricamento dei treni…</td></tr>"; return; }
+      if (dati === "errore") { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Non riesco a leggere i treni in questo momento.<br>Riprovo tra un minuto, oppure apri <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a> (stazione Putignano).</td></tr>"; return; }
+      const vecchi = Date.now() - (dati.aggiornato || 0) > VECCHIO_MIN * 60000;
+      $("tr-avviso").hidden = !vecchi;
+      if (vecchi) $("tr-avviso").textContent = "Ritardi non aggiornati dalle " + hhmm(dati.aggiornato || 0) + ": gli orari sono quelli programmati.";
+      const lista = visibili() || [];
+      if (!lista.length) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Nessun treno da mostrare.</td></tr>"; return; }
+      const oggi = new Date().toDateString();
+      let giorno = "", html = "";
+      lista.forEach(({ v, s }) => {
+        const d = new Date(v.ora), g = d.toDateString();
+        if (g !== giorno) { if (giorno || g !== oggi) html += "<tr class='giorno'><td colspan='7'>" + esc(titoloGiorno(d)) + "</td></tr>"; giorno = g; }
+        const nuova = v.rit >= 5 && !v.canc ? "<s>" + hhmm(v.ora) + "</s>" + hhmm(v.ora + v.rit * 60000) : hhmm(v.ora);
+        const lin = nomeLinea(v);
+        html += "<tr class='" + (s.fatto && !v.canc ? "passato" : "") + "'>" +
+          "<td class='ora'>" + nuova + "</td>" +
+          "<td class='volo'>" + esc(v.n) + "<small>" + esc(v.cat || "REG") + " · FSE</small></td>" +
+          "<td class='citta'>" + esc(v.citta) + "<small class='solo-tel'>" + esc(lin) + "</small></td>" +
+          "<td class='linea'>" + esc(lin) + "</td>" +
+          "<td class='stato " + s.cls + "'>" + esc(s.testo) + "</td></tr>";
+      });
+      box.innerHTML = html;
+    }
+    async function carica() {
+      clearTimeout(timer);
+      try {
+        const r = await fetch(URL_DATI, { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        if (!j || !Array.isArray(j.partenze)) throw new Error("vuoto");
+        dati = j;
+        $("tr-aggiornato").textContent = "Dati aggiornati alle " + hhmm(j.aggiornato || Date.now()) + " · si aggiornano da soli ogni minuto";
+      } catch (e) {
+        if (!dati || dati === "errore") dati = "errore";
+        $("tr-aggiornato").textContent = "Collegamento non riuscito, nuovo tentativo tra un minuto";
+      }
+      disegna();
+      if (aperto()) timer = setTimeout(carica, OGNI_MS);
+    }
+    const orologio = () => { $("tr-orologio").textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
+    document.querySelectorAll(".tr-scheda").forEach(b => b.addEventListener("click", () => { tipo = b.dataset.tipo; disegna(); }));
+    document.querySelectorAll(".tr-filtro").forEach(b => b.addEventListener("click", () => { linea = b.dataset.linea; try { localStorage.setItem("tr-linea", linea); } catch (e) {} disegna(); }));
+    $("tr-aggiorna").addEventListener("click", carica);
+    $("tr-passati").addEventListener("change", (e) => { try { localStorage.setItem("tr-passati", e.target.checked ? "1" : "0"); } catch (x) {} disegna(); });
+    document.addEventListener("pu:sezione-aperta", (ev) => {
+      if (!ev.detail || ev.detail.id !== "sez-treni") { clearTimeout(timer); clearInterval(orologioT); return; }
+      orologio(); clearInterval(orologioT); orologioT = setInterval(() => { orologio(); if (dati && dati !== "errore") disegna(); }, 20000);
+      disegna(); carica();
+    });
+    document.addEventListener("visibilitychange", () => { if (aperto()) carica(); });
+    window.__puTreniPronto = () => new Promise(ok => { const fine = Date.now() + 8000; (function g() { if (dati !== null || Date.now() > fine) ok(); else setTimeout(g, 200); })(); });
+    window.__puTreni = function () {
+      const lista = visibili();
+      if (!lista || !lista.length) return null;
+      const oggi = new Date().toDateString();
+      let giorno = "", righe = "";
+      lista.forEach(({ v, s }) => {
+        const d = new Date(v.ora), g = d.toDateString();
+        if (g !== giorno) { if (giorno || g !== oggi) righe += "<tr class='g'><td colspan='5'>" + esc(titoloGiorno(d)) + "</td></tr>"; giorno = g; }
+        righe += "<tr><td class='o'>" + (v.rit >= 5 && !v.canc ? "<s>" + hhmm(v.ora) + "</s>" + hhmm(v.ora + v.rit * 60000) : hhmm(v.ora)) + "</td><td><b>" + esc(v.n) + "</b></td><td class='c'>" +
+          esc(v.citta) + "</td><td>" + esc(nomeLinea(v)) + "</td><td class='s'>" + esc(s.testo) + "</td></tr>";
+      });
+      const filtro = linea ? " · " + (linea === "martina" ? "Martina F." : "via " + linea) : "";
+      return {
+        titolo: "Treni · " + (tipo === "partenze" ? "Partenze" : "Arrivi") + filtro,
+        html: "<table><thead><tr><th>Ora</th><th>Treno</th><th>" + (tipo === "partenze" ? "Destinazione" : "Provenienza") + "</th><th>Linea</th><th>Stato</th></tr></thead><tbody>" + righe + "</tbody></table>" +
+          "<div class='fs-ae-fonte'>" + esc(($("tr-aggiornato").textContent || "").split(" · ")[0]) + " · dati ViaggiaTreno · Ferrovie del Sud Est</div>"
       };
     };
   })();
@@ -6337,6 +6489,7 @@
 
         // Aeroporto: si aspettano i voli appena chiesti (PDF completo: il servizio è stato aperto un attimo prima)
         if (sezAttiva.id === "sez-aeroporto" && window.__puAeroportoPronto) await window.__puAeroportoPronto();
+        if (sezAttiva.id === "sez-treni" && window.__puTreniPronto) await window.__puTreniPronto();
         // copia del contenuto mostrato a video (le immagini disegnate, come il menu delle rosticcerie, diventano foto)
         const sorgente = corpoEl.querySelector(".vs-card") || corpoEl;
         let copia = sorgente.cloneNode(true), soloImmagine = false;
@@ -6500,6 +6653,12 @@
             `<div class="fs-tv-can"><h3 style="background:${es(c.colore)} !important">${es(c.nome)}</h3>` +
             (c.prog.length ? c.prog.map(p => `<div class="fs-tv-r${p.ora ? " in-onda" : ""}"><b>${es(p.i)}</b><span>${es(p.t)}</span></div>`).join("") : `<div class="fs-tv-r"><span></span><span>Nessun dato</span></div>`) +
             `</div>`).join("");
+          impaginato = true;
+        } else if (sezAttiva.id === "sez-treni" && window.__puTreni && window.__puTreni()) {
+          const tr = window.__puTreni();
+          copia = document.createElement("div"); copia.className = "fs-ae";
+          copia.innerHTML = tr.html;
+          foglio.querySelector(".fs-sez").textContent = tr.titolo;
           impaginato = true;
         } else if (sezAttiva.id === "sez-aeroporto" && window.__puAeroporto && window.__puAeroporto()) {
           const ae = window.__puAeroporto();
@@ -6780,7 +6939,7 @@
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
         auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
-        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treni: "servizi", impostazione: "impostazioni"
+        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", impostazione: "impostazioni"
       };
       const q = pulisci(chiesto);
       if (q === "test") return;   // modalità test, non un servizio
