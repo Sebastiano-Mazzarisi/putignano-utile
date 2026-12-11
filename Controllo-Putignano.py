@@ -49,6 +49,7 @@ ALTRE = [Path(r"C:\Dropbox\Prog\TV")]
 CONTROLLI = SERVIZI / "Controlli"
 SITO = "https://sebastiano-mazzarisi.github.io/putignano-utile/"
 FIREBASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile"
+DOPO_PUBBLICA = False      # lanciato da Pubblica.bat subito dopo l'invio a GitHub
 RISERVATI = ["treni-firma.txt", "Tempi.csv", "Tempi.html", "Decessi.html", "Backup-log.txt", "Controlli/ultimo.html", "Backup/"]   # non devono essere online
 TESTI_SOSPETTI = ["NaN", "undefined", "[object Object]", "Invalid Date", "null null", "Infinity"]
 # servizi che dipendono da siti esterni lenti: un loro errore di caricamento è un avviso, non un errore
@@ -168,6 +169,27 @@ def a6():
     esito("A File", "A6", "Versione della cache del service worker", "OK" if m else "ERRORE", m.group(1) if m else "CACHE non trovata")
 
 
+@prova("A File", "A7", "Immagini per Facebook: una scheda aggiornata per ogni servizio")
+def a7():
+    import importlib.util
+    script = SERVIZI / "Facebook" / "Crea_Materiale.py"
+    spec = importlib.util.spec_from_file_location("crea_materiale", script)
+    cm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cm)
+    mancano, vecchie = cm.servizi_senza_scheda(), cm.schede_mancanti_o_vecchie()
+    attuali = {cm.nome_file(x) for x in cm.SCHEDE + cm.NOVITA}
+    superate = sorted(f.name for f in cm.IMMAGINI.glob("[0-9][0-9]-*.png") if f.name not in attuali)
+    det = []
+    if mancano:
+        det.append("servizi senza scheda (aggiungerli in NOVITA di Crea_Materiale.py): " + ", ".join(mancano))
+    if vecchie:
+        det.append("immagini da rifare (si rifanno da sole con Pubblica.bat): " + ", ".join(vecchie[:8]) + (" ..." if len(vecchie) > 8 else ""))
+    if superate:
+        det.append("immagini con numero o nome superato: " + ", ".join(superate[:8]))
+    esito("A File", "A7", "Immagini per Facebook: una scheda aggiornata per ogni servizio",
+          "ERRORE" if mancano else ("AVVISO" if vecchie or superate else "OK"), " ; ".join(det))
+
+
 # ------------------------------------------------------------------ B. dati
 @prova("B Dati", "B1", "dati.json aggiornato e senza errori delle fonti")
 def b1():
@@ -217,12 +239,72 @@ def b3():
     esito("B Dati", "B3c", "Fermate dei treni con posizione (per la cartina)", "OK" if perc >= 90 else "AVVISO", f"{con}/{tot} ({perc:.0f}%)")
 
 
+@prova("B Dati", "B4", "Contatori e statistiche")
+def b4():
+    G = "B Dati"
+    leggi = lambda p, q="": json.loads(scarica(f"{FIREBASE}/{p}.json{q}")[1])
+    # B4a: il totale dei visitatori corrisponde ai dispositivi registrati
+    totale = leggi("totale") or 0
+    utenti = len(leggi("utenti", "?shallow=true") or {})
+    esito(G, "B4a", "Contatore visitatori: totale uguale ai dispositivi registrati", "OK" if totale == utenti else "AVVISO",
+          f"totale {totale}, dispositivi registrati {utenti}")
+    # B4b: visitatori nelle ultime 24 ore (oggi o ieri)
+    from datetime import timedelta
+    oggi = datetime.now()
+    n = sum(len(leggi(f"giorni/{(oggi - timedelta(days=d)):%Y-%m-%d}", "?shallow=true") or {}) for d in (0, 1))
+    esito(G, "B4b", "Contatore visitatori: registrati oggi o ieri", "OK" if n else "ERRORE", f"{n} visitatori tra oggi e ieri")
+    # B4c: tempi di permanenza: l'ultima sessione salvata è recente
+    tempi = leggi("tempi") or {}
+    sessioni = [x for x in tempi.values() if isinstance(x, dict)]
+    ultima = max((x.get("t") or 0 for x in sessioni), default=0)
+    ore = (time.time() * 1000 - ultima) / 3600000 if ultima else 999
+    esito(G, "B4c", "Tempi di permanenza: sessioni salvate nelle ultime 48 ore", "OK" if ore < 48 else "ERRORE",
+          f"ultima sessione {ore:.0f} ore fa, {len(sessioni)} sessioni in tutto")
+    # B4d: i nomi dei servizi nel sito, nelle colonne delle statistiche e nei nomi vecchi da sommare
+    index = (SERVIZI / "index.html").read_text(encoding="utf-8")
+    nomi_sito = []
+    for m in re.finditer(r'<details class="card sez[^"]*" id="sez-[a-z0-9-]+"([^>]*)>(.*?)</summary>', index, re.S):
+        t = re.search(r'data-tempo="([^"]+)"', m.group(1))
+        n_ = re.search(r'class="sez-nome">([^<]+)<', m.group(2))
+        nomi_sito.append((t.group(1) if t else (n_.group(1) if n_ else "")).strip())
+    import html as _html
+    nomi_sito = [_html.unescape(x) for x in nomi_sito if x]
+    colonne = leggi("tempi_colonne") or []
+    mancano = [x for x in nomi_sito if x not in colonne]
+    esito(G, "B4d", "Statistiche: ogni servizio del sito ha la sua colonna", "OK" if not mancano else "AVVISO",
+          ("non ancora nelle colonne (si aggiungono alla prima visita dopo la pubblicazione): " + ", ".join(mancano)) if mancano else f"{len(colonne)} colonne")
+    # B4e: i nomi vecchi (servizi rinominati) devono essere sommati ai nuovi in Tempi.py, Leggi.html e nell'app
+    def rinominati(testo):
+        m = re.search(r"RINOMINATI\s*=\s*(\{[^}]*\})", testo)
+        return json.loads(m.group(1).replace("'", '"')) if m else {}
+    fonti = {"Tempi.py": (SERVIZI / "Tempi.py").read_text(encoding="utf-8"),
+             "Leggi.html": (SERVIZI / "Leggi.html").read_text(encoding="utf-8"), "index.html": index}
+    tabelle = {k: rinominati(v) for k, v in fonti.items()}
+    usati = {k for x in sessioni for k in (x.get("durate") or {})}
+    noti = set(nomi_sito) | {"Inizio"}
+    problemi = []
+    for nome_file, tab in tabelle.items():
+        orfani = sorted(n for n in usati if n not in noti and n not in tab)
+        if orfani:
+            problemi.append(f"{nome_file} non somma: {', '.join(orfani)}")
+    diversi = len({json.dumps(t, sort_keys=True) for t in tabelle.values()}) > 1
+    if diversi:
+        problemi.append("le tabelle dei nomi vecchi (RINOMINATI) sono diverse tra Tempi.py, Leggi.html e index.html")
+    esito(G, "B4e", "Statistiche: i tempi dei servizi rinominati si sommano ai nomi nuovi", "ERRORE" if problemi else "OK", " ; ".join(problemi))
+
+
 # ------------------------------------------------------------------ C. sito online
 @prova("C Online", "C1", "Sito online raggiungibile e uguale alla copia del PC")
 def c1():
     stato, b = scarica(SITO + "index.html")
     locale = (SERVIZI / "index.html").read_bytes()
     norm = lambda x: x.replace(b"\r\n", b"\n").strip()
+    # subito dopo la pubblicazione GitHub Pages impiega 1-2 minuti: si riprova fino a 4 minuti
+    for _ in range(8 if DOPO_PUBBLICA else 0):
+        if norm(b) == norm(locale):
+            break
+        time.sleep(30)
+        stato, b = scarica(SITO + "index.html?v=" + str(int(time.time())))
     esito("C Online", "C1a", "Sito online raggiungibile", "OK" if stato == 200 else "ERRORE", stato)
     esito("C Online", "C1b", "Pagina online uguale a quella del PC (tutto pubblicato)", "OK" if norm(b) == norm(locale) else "AVVISO",
           "" if norm(b) == norm(locale) else "la copia del PC ha modifiche non ancora pubblicate (lanciare Pubblica.bat)")
@@ -577,11 +659,15 @@ def main():
     ap.add_argument("--online", action="store_true", help="prova il sito pubblicato invece della copia del PC")
     ap.add_argument("--solo-file", action="store_true", help="solo controlli su file, dati e sito (senza browser)")
     ap.add_argument("--veloce", action="store_true", help="senza i PDF dei servizi")
+    ap.add_argument("--dopo-pubblica", action="store_true",
+                    help="lanciato da Pubblica.bat: aspetta che il sito online si aggiorni e non apre il rapporto")
     opz = ap.parse_args()
+    global DOPO_PUBBLICA
+    DOPO_PUBBLICA = opz.dopo_pubblica
     inizio = time.time()
     CONTROLLI.mkdir(exist_ok=True)
     print(f"Controllo di Putignano Utile - {datetime.now():%d/%m/%Y %H:%M}\n" + "=" * 50, flush=True)
-    for f in (a1, a2, a3, a4, a5, a6, b1, b2, b3, c1, c2):
+    for f in (a1, a2, a3, a4, a5, a6, a7, b1, b2, b3, b4, c1, c2):
         f()
     base = None
     if not opz.solo_file:
@@ -616,10 +702,11 @@ def main():
         for r in pegg:
             print(f"  REGRESSIONE {r['codice']}: {r['descrizione']} -> {r['stato']}")
     print(f"Rapporto: {CONTROLLI / 'ultimo.html'}")
-    try:
-        os.startfile(str(CONTROLLI / "ultimo.html"))
-    except Exception:
-        pass
+    if not opz.dopo_pubblica:
+        try:
+            os.startfile(str(CONTROLLI / "ultimo.html"))
+        except Exception:
+            pass
     return 0
 
 

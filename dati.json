@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "11/12/2026 16:45",
-  "carburanti_aggiornati": "11/12/2026 16:45",
-  "notizie_aggiornate": "11/12/2026 16:45",
+  "ultimo_aggiornamento": "11/12/2026 19:23",
+  "carburanti_aggiornati": "11/12/2026 19:23",
+  "notizie_aggiornate": "11/12/2026 19:23",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Droga e ordini dal carcere: condanne fino a 30 anni per i clan di Noicattaro",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19443-droga-e-ordini-dal-carcere-condanne-fino-a-30-anni-per-i-clan-di-noicattaro.html",
+      "data": "Fri, 11 Dec 2026 17:01:34 +0100",
+      "estratto": "Il processo con rito abbreviato ha coinvolto 52 persone e ha fatto emergere un sistema di ordini impartiti dal carcere tramite telefoni criptati. Le indagini hanno anche ricostr...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Fuga contromano e aggressione ai poliziotti: tre arresti a Taranto",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19442-fuga-contromano-e-aggressione-ai-poliziotti-tre-arresti-a-taranto.html",
+      "data": "Fri, 11 Dec 2026 16:11:32 +0100",
+      "estratto": "Un inseguimento notturno tra le vie del centro storico si è concluso con l'arresto di tre giovani. Gli agenti delle Volanti hanno fermato un Suv dopo un incidente; per il conduc...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Bisceglie, carabinieri fermano un'auto e scortano la coppia in ospedale: nasce Vittoria",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19441-bisceglie-carabinieri-fermano-un-auto-e-scortano-la-coppia-in-ospedale-nasce-vittoria.html",
       "data": "Fri, 11 Dec 2026 16:06:30 +0100",
@@ -366,23 +380,9 @@
       "data": "Thu, 10 Dec 2026 15:21:50 +0100",
       "estratto": "La morte di Daniele Bonatesta, avvenuta il 20 settembre, è al centro di un'inchiesta della Procura di Lecce per istigazione al suicidio. L'autopsia, eseguita dopo la riesumazion...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Bari tra le città più digitali d'Italia: 12esima nell'ICity Rank 2026",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19431-bari-tra-le-citt-pi-digitali-d-italia-12esima-nell-icity-rank-2026.html",
-      "data": "Thu, 10 Dec 2026 11:07:16 +0100",
-      "estratto": "La classifica ICity Rank 2026 fotografa una città in crescita sul fronte dei servizi digitali e del monitoraggio urbano, con un impianto metodologico rinnovato che premia gli sf...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Olio evo non tracciato: sequestrati 1.200 litri nel Tarantino",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19430-olio-evo-non-tracciato-sequestrati-1-200-litri-nel-tarantino.html",
-      "data": "Thu, 10 Dec 2026 11:02:25 +0100",
-      "estratto": "Con l'avvio della campagna olearia 2026/2027, i controlli sulla filiera dell'olio di oliva si intensificano per garantire il rispetto delle normative europee su commercializzazi...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "11/12/2026 16:45",
+  "farmacie_aggiornate": "11/12/2026 19:23",
   "farmacie": {
     "turni": {
       "2026-12-11": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "11/12/2026 16:45",
+  "joyfit_aggiornata": "11/12/2026 19:23",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

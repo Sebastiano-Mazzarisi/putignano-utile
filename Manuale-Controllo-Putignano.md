@@ -21,7 +21,12 @@ PC) e se ne crea il PDF. Alla fine si apre il rapporto nel browser.
 | `python Controllo-Putignano.py` | controllo completo della copia del PC (prima di pubblicare) |
 | `python Controllo-Putignano.py --online` | prova il sito pubblicato invece della copia del PC |
 | `python Controllo-Putignano.py --veloce` | senza i PDF dei servizi (circa la metà del tempo) |
-| `python Controllo-Putignano.py --solo-file` | solo file, dati e sito online, senza browser (pochi secondi) |
+| `python Controllo-Putignano.py --solo-file` | solo file, dati, contatori e sito online, senza browser (pochi secondi) |
+| `python Controllo-Putignano.py --solo-file --dopo-pubblica` | come lo lancia `Pubblica.bat`: aspetta che il sito online si aggiorni e non apre il rapporto |
+
+**In automatico a ogni pubblicazione:** `Pubblica.bat` (passo 10) lancia il controllo senza browser
+(`--solo-file --dopo-pubblica`). L'esito ("OK n · avvisi n · errori n") compare nella finestra alla fine della
+pubblicazione e i dettagli sono in `Pubblica-log.txt` e nel rapporto della cartella `Controlli`.
 
 ## Cosa controlla
 **A. File della cartella Servizi**
@@ -31,6 +36,8 @@ PC) e se ne crea il PDF. Alla fine si apre il rapporto nel browser.
 - A4: i file citati dalla pagina, dal service worker e dal manifest esistono davvero.
 - A5: la chiave `treni-firma.txt`, le copie di sicurezza e i controlli sono esclusi da GitHub (`.gitignore`).
 - A6: il service worker ha la sua versione della cache.
+- A7: le immagini per Facebook (`Facebook\immagini`) sono allineate ai servizi: ogni servizio del sito ha la sua scheda
+  (errore se manca), nessuna immagine è da creare o da aggiornare, nessuna ha un nome o un numero superato (avvisi).
 
 **B. Freschezza dei dati**
 - B1: `dati.json` (carburanti, farmacie, notizie, palestra) è aggiornato e le fonti si sono scaricate senza
@@ -38,6 +45,15 @@ PC) e se ne crea il PDF. Alla fine si apre il rapporto nel browser.
 - B2: necrologi (`decessi.json`) e Guida TV (`tv.json`) sono aggiornati nelle ultime 26 ore.
 - B3: il ponte dei treni e dei voli sul PC è acceso (ultimo segnale da meno di 10 minuti) e i rami di
   Firebase non sono vuoti. Viene contata anche la percentuale di fermate con la posizione per la cartina.
+
+- B4: **contatori e statistiche**:
+  - B4a: il contatore dei visitatori (totale) è uguale ai dispositivi registrati;
+  - B4b: ci sono visitatori registrati oggi o ieri, quindi il contatore sta contando;
+  - B4c: l'ultima sessione dei tempi di permanenza è di meno di 48 ore fa;
+  - B4d: ogni servizio del sito ha la sua colonna nelle statistiche;
+  - B4e: i tempi dei servizi rinominati (per esempio "Treni" diventato "Treni-Putignano") si sommano ai
+    nomi nuovi in `Tempi.py`, `Leggi.html` e nel servizio Statistiche, e le tre tabelle dei nomi vecchi
+    (`RINOMINATI`) sono uguali. Quando si rinomina un servizio, il nome vecchio va aggiunto in tutte e tre.
 
 **C. Sito online**
 - C1: il sito risponde ed è uguale alla copia del PC. Se non lo è, ci sono modifiche non ancora pubblicate.

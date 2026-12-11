@@ -103,9 +103,20 @@ python Campanello.py --installa >> "%LOG%" 2>&1
 echo [8] Tabellone treni (avvio automatico + avvio) >> "%LOG%"
 python -m pip install --quiet --disable-pip-version-check truststore edge-tts >> "%LOG%" 2>&1
 python Treni-Putignano.py --installa >> "%LOG%" 2>&1
+echo [9] Immagini Facebook (si rifanno solo se mancano schede o sono cambiati i servizi) >> "%LOG%"
+rem Facebook\Crea_Materiale.py --verifica: uscita 0 = tutto aggiornato; altrimenti si rifanno immagini e testi
+if exist "Facebook\Crea_Materiale.py" (
+  pushd Facebook
+  python Crea_Materiale.py --verifica >> "%LOG%" 2>&1 || python Crea_Materiale.py >> "%LOG%" 2>&1
+  popd
+)
+echo [10] Controllo di file, dati, contatori e statistiche (Controllo-Putignano.py, senza browser) >> "%LOG%"
+if exist "Controllo-Putignano.py" python Controllo-Putignano.py --solo-file --dopo-pubblica >> "%LOG%" 2>&1
 echo ===== FINE ===== >> "%LOG%"
 exit /b
 
 :chiudi
 findstr /C:"PUSH OK" "%LOG%" >nul && (echo Pubblicazione completata. Il sito si aggiorna entro 1-2 minuti.) || (echo ATTENZIONE: invio a GitHub non riuscito, vedi Pubblica-log.txt)
+rem esito del controllo automatico (passo 10): "OK n · avvisi n · errori n"
+for /f "delims=" %%r in ('findstr /C:" avvisi " "%LOG%"') do echo Controllo: %%r
 timeout /t 5 >nul 2>&1

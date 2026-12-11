@@ -6207,6 +6207,9 @@
   }
 
   async function contatoreFb(percorso, metodo, dati, query) {
+    // modalità test (?test / #test, anche il controllo automatico Controllo-Putignano.py): si legge ma non si
+    // scrive mai nulla nel database delle statistiche (visitatori, dispositivi, giorni, sessioni, provenienze, mi piace)
+    if (window.PU_TEST && (metodo || "GET") !== "GET") return null;
     const opzioni = { method: metodo || "GET", cache: "no-store" };
     if (dati !== undefined) opzioni.body = JSON.stringify(dati);
     // tempo massimo 8 secondi: una richiesta rimasta appesa non deve bloccare il contatore
@@ -6238,7 +6241,7 @@
         contatoreRegistrato = true;
         try { localStorage.setItem("putignano-utile-registrato", contatoreId); } catch (e) {}
       }
-      const adesso = await contatoreFb("online/" + contatoreId, "PUT", { ".sv": "timestamp" });
+      const adesso = (await contatoreFb("online/" + contatoreId, "PUT", { ".sv": "timestamp" })) || Date.now();
       // tipo di dispositivo (iOS, Android, Windows, Mac, Altro): scritto una volta, o quando cambia
       try {
         const tipo = tipoDispositivo();
@@ -6741,7 +6744,7 @@
   // solo i valori diversi da zero, con la barra della media (e la sua linea tratteggiata).
   (function () {
     const CODICI_ESCLUSI = ["e4c0e612"];            // come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
-    const RINOMINATI = { "Decessi": "Necrologi" };  // nomi vecchi dei servizi
+    const RINOMINATI = { "Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": "Treni-Bari" };  // nomi vecchi dei servizi
     const NON_SERVIZI = ["Inizio", "Impostazioni"]; // videate che non sono servizi
     const det = document.getElementById("sez-statistiche");
     const griglia = document.getElementById("stat-griglia");
