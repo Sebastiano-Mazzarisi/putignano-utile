@@ -221,13 +221,17 @@
   async function luoghiLungo(punti) {
     const coord = punti.map(p => p[0].toFixed(4) + "," + p[1].toFixed(4)).join(",");
     const q = `[out:json][timeout:90];node(around:6000,${coord})["place"~"^(city|town|village)$"]["name"];out body;`;
+    const inizio = Date.now();
     for (const url of OVERPASS) {
+      if (Date.now() - inizio > 30000 || interrompi) break;            // al massimo mezzo minuto in tutto: poi il video si fa senza riquadri
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
       try {
-        const r = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q) });
+        const r = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), signal: ctrl.signal });
+        clearTimeout(timer);
         if (!r.ok) continue;
         const j = await r.json();
         return (j.elements || []).map(e => ({ lat: e.lat, lon: e.lon, nome: e.tags["name:it"] || e.tags.name, tipo: e.tags.place }));
-      } catch (e) {}
+      } catch (e) { clearTimeout(timer); }
     }
     return [];
   }
@@ -604,10 +608,15 @@
       for (let j = 1; j <= n; j++) campioni.push([a[0] + (pt[i].lat - a[0]) * j * 8000 / d, a[1] + (pt[i].lon - a[1]) * j * 8000 / d]);
       if (distanza(campioni[campioni.length - 1], [pt[i].lat, pt[i].lon]) > 2000) campioni.push([pt[i].lat, pt[i].lon]);
     }
-    // prima l'elenco calcolato dal programma del PC (GeoNames, nell'archivio del volo), altrimenti OpenStreetMap
+    // prima l'elenco calcolato dal programma del PC (GeoNames): nell'archivio del volo o, per i voli in corso, in luoghi/<volo>;
+    // solo se manca si chiede a OpenStreetMap (al massimo mezzo minuto)
+    if (!(v.luoghi || []).length && v.__k) {
+      try { v.luoghi = await fetch(BASE + "/luoghi/" + encodeURIComponent(v.__k) + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : null); } catch (e) {}
+    }
     const luoghi = (v.luoghi || []).length
       ? v.luoghi.map(l => ({ lat: l[0], lon: l[1], nome: nomeLuogo(l[2], l[3], l[4]), raggio: l[5] >= 100000 ? 7000 : l[5] >= 10000 ? 4000 : 2500 }))
       : await luoghiLungo(campioni);
+    if (interrompi && !prova) { blocca(false); stato("Creazione interrotta."); return; }
     const sorvolo = new Array(nFot).fill(null);
     if (luoghi.length) {
       let cur = null, da = 0, visto = -1;
@@ -761,6 +770,7 @@
     let v = await leggi("/archivio/" + encodeURIComponent(k) + ".json");
     if (!v || !(v.traccia || []).length) v = (await leggi("/aerei/" + encodeURIComponent(k) + ".json")) || v;
     if (!v) { $("stato").textContent = "Volo non trovato: i voli restano disponibili per 7 giorni."; return; }
+    v.__k = k;
     $("v-titolo").textContent = (v.volo || "") + (v.compagnia ? " · " + v.compagnia : "");
     $("v-sotto").textContent = (v.da || "") + " → " + (v.a || "") + (v.st ? " · " + new Date(v.st).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) : "");
     const sel = $("formato");
