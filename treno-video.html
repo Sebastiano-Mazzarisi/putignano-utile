@@ -261,12 +261,15 @@
     g.beginPath(); g.arc(0, 0, dim * 1.9, 0, 7); g.fillStyle = "rgba(26,115,232,.20)"; g.fill();
     g.lineWidth = dim * .08; g.strokeStyle = "rgba(26,115,232,.45)"; g.stroke();
     if (emoji) {
-      // emoji dell'aereo (il muso dell'emoji guarda in alto a destra, cioè -45°): ruotata nella direzione di volo
-      g.rotate(ang + Math.PI / 4);
-      g.font = `${Math.round(dim * 2.3)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-      g.textAlign = "center"; g.textBaseline = "middle";
-      g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = dim * .4; g.shadowOffsetY = dim * .1;
-      g.fillText(emoji, 0, 0);
+      // aereo come l'emoji ✈️, disegnato a mano (uguale su ogni computer, non dipende dai caratteri installati):
+      // visto dall'alto, bianco con bordo blu scuro, muso nella direzione di volo
+      g.rotate(ang + Math.PI / 2);
+      const s = dim * 1.35, mezzo = [[0, -1], [.11, -.86], [.11, -.26], [1, .18], [1, .32], [.11, .1], [.11, .6], [.38, .82], [.38, .95], [0, .86]];
+      const sagoma = mezzo.concat(mezzo.slice(1, -1).reverse().map(p => [-p[0], p[1]]));
+      g.beginPath(); sagoma.forEach((p, i) => i ? g.lineTo(p[0] * s, p[1] * s) : g.moveTo(p[0] * s, p[1] * s)); g.closePath();
+      g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = dim * .45; g.shadowOffsetY = dim * .12;
+      g.lineWidth = dim * .16; g.strokeStyle = "#1e3a8a"; g.stroke();
+      g.shadowColor = "transparent"; g.fillStyle = "#ffffff"; g.fill();
       g.restore(); return;
     }
     g.rotate(ang + Math.PI / 2);

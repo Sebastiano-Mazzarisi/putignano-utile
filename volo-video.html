@@ -8,7 +8,7 @@
 <!--
   Video del volo — Putignano Utile
   Ricostruisce un volo dell'aeroporto di Bari (seguito dal ponte Treni-Putignano.py) in un video MP4 16:9 Full HD per la TV:
-  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), emoji ✈️ orientata nella direzione di volo, riquadri con i Comuni sorvolati (OpenStreetMap), musica di sottofondo (istruttori/colonna-sonora.mp3), durata a scelta,
+  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), aereo stile emoji ✈️ (disegnato) orientato nella direzione di volo, riquadri con i Comuni sorvolati (OpenStreetMap), musica di sottofondo (istruttori/colonna-sonora.mp3), durata a scelta,
   camera che insegue l'aereo, cruscotto con ora, quota, velocità e distanza.
   Il video si registra fotogramma per fotogramma (WebCodecs H.264 + mp4-muxer): resta fluido anche su un PC lento.
   Dati: Firebase putignano-utile/treni/dati/aerei/<volo> (in corso) o .../archivio/<volo> (ultimi 7 giorni).
@@ -137,12 +137,15 @@
     g.beginPath(); g.arc(0, 0, dim * 1.9, 0, 7); g.fillStyle = "rgba(26,115,232,.20)"; g.fill();
     g.lineWidth = dim * .08; g.strokeStyle = "rgba(26,115,232,.45)"; g.stroke();
     if (emoji) {
-      // emoji dell'aereo (il muso dell'emoji guarda in alto a destra, cioè -45°): ruotata nella direzione di volo
-      g.rotate(ang + Math.PI / 4);
-      g.font = `${Math.round(dim * 2.3)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-      g.textAlign = "center"; g.textBaseline = "middle";
-      g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = dim * .4; g.shadowOffsetY = dim * .1;
-      g.fillText(emoji, 0, 0);
+      // aereo come l'emoji ✈️, disegnato a mano (uguale su ogni computer, non dipende dai caratteri installati):
+      // visto dall'alto, bianco con bordo blu scuro, muso nella direzione di volo
+      g.rotate(ang + Math.PI / 2);
+      const s = dim * 1.35, mezzo = [[0, -1], [.11, -.86], [.11, -.26], [1, .18], [1, .32], [.11, .1], [.11, .6], [.38, .82], [.38, .95], [0, .86]];
+      const sagoma = mezzo.concat(mezzo.slice(1, -1).reverse().map(p => [-p[0], p[1]]));
+      g.beginPath(); sagoma.forEach((p, i) => i ? g.lineTo(p[0] * s, p[1] * s) : g.moveTo(p[0] * s, p[1] * s)); g.closePath();
+      g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = dim * .45; g.shadowOffsetY = dim * .12;
+      g.lineWidth = dim * .16; g.strokeStyle = "#1e3a8a"; g.stroke();
+      g.shadowColor = "transparent"; g.fillStyle = "#ffffff"; g.fill();
       g.restore(); return;
     }
     g.rotate(ang + Math.PI / 2);
@@ -694,7 +697,7 @@
         const pend = Math.tan(beccheggio) * 300;
         const a1 = sposta([p.lat, p.lon], (prua + 180) % 360, 300), a2 = sposta([p.lat, p.lon], prua, 300);
         const altP = Cesium.Cartographic.fromCartesian(pos).height;
-        freccia(g, viewer, formato, pos, Cesium.Cartesian3.fromDegrees(a1[1], a1[0], altP - pend), Cesium.Cartesian3.fromDegrees(a2[1], a2[0], altP + pend), 34, "\u2708\uFE0F");
+        freccia(g, viewer, formato, pos, Cesium.Cartesian3.fromDegrees(a1[1], a1[0], altP - pend), Cesium.Cartesian3.fromDegrees(a2[1], a2[0], altP + pend), 44, "\u2708\uFE0F");
       }
       // cruscotto, titoli e finale
       if (sec >= v0 && sec < v3 + 0.5) cruscotto(g, v, stato3d, (reale(sec + 0.5) - reale(sec - 0.5)) / 1000, info);
