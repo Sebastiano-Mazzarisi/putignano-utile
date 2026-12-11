@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "11/12/2026 13:06",
-  "carburanti_aggiornati": "11/12/2026 13:06",
-  "notizie_aggiornate": "11/12/2026 13:06",
+  "ultimo_aggiornamento": "11/12/2026 13:49",
+  "carburanti_aggiornati": "11/12/2026 13:49",
+  "notizie_aggiornate": "11/12/2026 13:49",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Pronto Soccorso Di Venere, decesso comunicato per errore: ASL Bari avvia istruttoria",
+      "link": "https://www.informatissimo.net/cronaca/19436-pronto-soccorso-di-venere-decesso-comunicato-per-errore-asl-bari-avvia-istruttoria.html",
+      "data": "Fri, 11 Dec 2026 13:06:32 +0100",
+      "estratto": "L'episodio ha coinvolto due famiglie: una ha ricevuto la notizia sbagliata, l'altra quella corretta solo in un secondo momento. La ASL promette trasparenza e misure correttive p...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Ospedale di Putignano - Prima protesi d'anca robot-assistita in Puglia",
       "link": "https://www.informatissimo.net/attualita/19435-prima-protesi-d-anca-robot-assistita-in-puglia-all-ospedale-di-putignano.html",
       "data": "Thu, 10 Dec 2026 21:46:43 +0100",
@@ -373,16 +380,9 @@
       "data": "Wed, 09 Dec 2026 09:36:31 +0100",
       "estratto": "L'iniziativa della Guardia di Finanza mira a favorire l'inclusione sociale e la conoscenza delle attività operative tra i giovani, offrendo loro un'esperienza diretta presso la...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Triggiano, droga e drone in un magazzino: arrestato un 19enne",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19424-triggiano-droga-e-drone-in-un-magazzino-arrestato-un-19enne.html",
-      "data": "Wed, 09 Dec 2026 09:16:30 +0100",
-      "estratto": "L'operazione dei carabinieri del Nucleo Operativo e Radiomobile della Compagnia di Triggiano rientra in un servizio di contrasto allo spaccio nel territorio di Noicattaro. Il co...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "11/12/2026 13:06",
+  "farmacie_aggiornate": "11/12/2026 13:49",
   "farmacie": {
     "turni": {
       "2026-12-11": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "11/12/2026 13:06",
+  "joyfit_aggiornata": "11/12/2026 13:49",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "11/12/2026 13:06",
+    "ultimo_controllo": "11/12/2026 13:50",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
