@@ -673,8 +673,8 @@
       .ae-tab thead th:first-child { width: 8.6em; }
       .ae-tab thead th.cen { width: 5.4em; }
       .ae-tab thead th:last-child { width: 9.5em; }
-      .ae-tab td { overflow-wrap: anywhere; }
-      .ae-tab .volo, .ae-tab .stato { white-space: normal; }
+      .ae-tab td { overflow-wrap: break-word; }
+      .ae-tab .volo, .ae-tab .stato, .ae-tab .linea { white-space: normal; }
       .ae-tab .stato { min-width: 0; }
     }
     /* riquadro stretto (telefono): ogni volo/treno è una scheda, ora a sinistra e città / numero / stato uno sotto l'altro */
@@ -3464,6 +3464,20 @@
       if (segno && !lista.dataset.scorso) { segno.scrollIntoView({ block: "center" }); lista.dataset.scorso = k; }
     }
 
+    // le righe "messaggio" e "giorno" devono occupare esattamente le colonne dell'intestazione: con table-layout fixed
+    // un colspan più grande crea colonne vuote e stringe tutte le altre, che così si sovrappongono
+    (function () {
+      const sistema = (tab) => {
+        const n = tab.querySelectorAll("thead tr:first-child th").length;
+        if (!n) return;
+        tab.querySelectorAll("tbody td[colspan]").forEach(td => { if (td.colSpan !== n) td.colSpan = n; });
+      };
+      const osserva = () => document.querySelectorAll("table.ae-tab").forEach(tab => {
+        sistema(tab);
+        new MutationObserver(() => sistema(tab)).observe(tab, { childList: true, subtree: true });
+      });
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", osserva); else osserva();
+    })();
     function tabellone(cfg) {
       const $ = (id) => document.getElementById(cfg.pre + "-" + id);
       if (!$("voli")) return;
