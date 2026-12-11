@@ -312,6 +312,16 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('esatto_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('esatto_' + k, JSON.stringify(v)); } catch (e) {} }
 };
+/* AZZERAMENTO DEI RISULTATI: cambiando questa data, all'apertura successiva ogni dispositivo cancella una volta sola
+   tutti i suoi dati di Esatto! (giorni di fila, record, media, cronologia, tentativi del giorno). Si toccano solo
+   le chiavi "esatto_...": gli altri dati di Putignano Utile restano. */
+const AZZERA_DAL = '2026-12-11';
+try {
+  if (localStorage.getItem('esatto_azzerato') !== AZZERA_DAL) {
+    Object.keys(localStorage).filter(k => k.startsWith('esatto_')).forEach(k => localStorage.removeItem(k));
+    localStorage.setItem('esatto_azzerato', AZZERA_DAL);
+  }
+} catch (e) {}
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function dayNum() { const d = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 864e5) + 1; }
 function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
