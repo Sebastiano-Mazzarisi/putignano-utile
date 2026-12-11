@@ -245,7 +245,7 @@
           heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
         label: { text: st.nome, font: "800 34px 'Segoe UI', Roboto, Arial, sans-serif", scale: f.w / W, fillColor: Cesium.Color.WHITE,
           showBackground: true, backgroundColor: Cesium.Color.fromCssColorString("#0f172a").withAlpha(0.72), backgroundPadding: new Cesium.Cartesian2(14, 8),
-          verticalOrigin: Cesium.VerticalOrigin.BOTTOM, pixelOffset: new Cesium.Cartesian2(0, -18 * f.w / W),
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM, pixelOffset: new Cesium.Cartesian2(0, -80 * f.w / W),
           heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
           distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 9000) }
       }));
@@ -335,9 +335,9 @@
         // camera da elicottero: dietro e di lato, con la direzione media del binario (niente scatti nelle curve)
         const dirMedia = rotta(punto(L, st.s - 200), punto(L, st.s + 300));
         const lato = 32 * Math.sin(2 * Math.PI * sec / 45);
-        let range = 400, pitch = -30;
-        if (sec < v0) { const x = sec / v0, e = x * x * (3 - 2 * x); range = 9000 * (1 - e) + 400 * e; pitch = -78 + 48 * e; }
-        else if (sec > v1) { const x = Math.min(1, (sec - v1) / DURATA.finale), e = x * x * (3 - 2 * x); range = 400 + 4200 * e; pitch = -30 - 28 * e; }
+        let range = 310, pitch = -30;
+        if (sec < v0) { const x = sec / v0, e = x * x * (3 - 2 * x); range = 9000 * (1 - e) + 310 * e; pitch = -78 + 48 * e; }
+        else if (sec > v1) { const x = Math.min(1, (sec - v1) / DURATA.finale), e = x * x * (3 - 2 * x); range = 310 + 4300 * e; pitch = -30 - 28 * e; }
         const bersaglio = () => Cesium.Cartesian3.fromDegrees(p[1], p[0], quota + 2);
         const camera = () => scena.camera.lookAt(bersaglio(), new Cesium.HeadingPitchRange((dirMedia + lato) * rad, pitch * rad, range));
         camera();
