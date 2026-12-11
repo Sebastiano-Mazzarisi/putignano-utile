@@ -51,7 +51,7 @@
 </style>
 </head>
 <body>
-<header><h1>🎬 Video del volo</h1><a href="./#aeroporto">‹ Torna a Putignano Utile</a></header>
+<header><h1>🎬 Video del volo</h1><a href="https://sebastiano-mazzarisi.github.io/putignano-utile/#aeroporto">‹ Torna a Putignano Utile</a></header>
 <main>
   <div class="card" id="scheda-volo" hidden>
     <div class="titolo" id="v-titolo"></div>
@@ -82,17 +82,19 @@
           <option value="240">4 minuti</option>
           <option value="300">5 minuti</option>
         </select></label>
-      <label class="formato">🎵 Musica
+      <label class="formato">🔊 Audio
         <select id="musica">
-          <option value="si" selected>Sì</option>
-          <option value="no">No</option>
+          <option value="no">Nessun audio</option>
+          <option value="si" selected>Sottofondo musicale</option>
+          <option value="voce">Descrizione a voce (il comandante)</option>
         </select></label>
       <button id="crea" disabled>🎬 Crea video</button>
       <button class="chiaro" id="interrompi" hidden>⏹ Interrompi</button>
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
     </div>
-    <div class="nota">Video MP4 16:9 della durata scelta, con o senza musica, adatto alla TV: <b>Cartina geografica</b> mostra il volo su una cartina ferma con l'aereo che si muove e il luogo sorvolato momento per momento; <b>Vista 3D</b> lo segue dall'alto sulle foto satellitari: copialo su una chiavetta USB o invialo al telefono.
+    <div class="nota">Video MP4 16:9 della durata scelta, adatto alla TV, senza audio, con la musica oppure con la voce del comandante che racconta il volo
+      (la voce funziona sul computer dove è acceso il programma Treni-Putignano): <b>Cartina geografica</b> mostra il volo su una cartina ferma con l'aereo che si muove e il luogo sorvolato momento per momento; <b>Vista 3D</b> lo segue dall'alto sulle foto satellitari: copialo su una chiavetta USB o invialo al telefono.
       Scegli la dimensione in base al computer: <b>Leggera</b> è la più veloce da creare, <b>Alta</b> è la più nitida ma chiede un PC potente.
       La creazione richiede qualche minuto: tieni la pagina aperta. Con <b>Interrompi</b> il video si chiude e si salva fino al punto raggiunto. Le parti del volo che il transponder non ha registrato (rullaggio, decollo,
       tratti fuori copertura, atterraggio) sono ricostruite.</div>
@@ -283,6 +285,130 @@
     g.font = `900 ${dim}px "Segoe UI", Roboto, Arial, sans-serif`; g.fillStyle = "#fff"; g.fillText(nome, W / 2, 258);
     g.restore();
   }
+
+  // ============================================================= audio: nessuno, sottofondo musicale o voce (comandante / capotreno)
+  // La voce la produce il programma Treni-Putignano.py su questo PC (http://127.0.0.1:47615, voce neurale edge-tts):
+  // funziona quindi solo sul computer dove gira quel programma.
+  // se la pagina è aperta dal programma del PC (http://127.0.0.1:47615/...) la voce è sulla stessa origine;
+  // dal sito invece il browser blocca le richieste al PC, e si offre di riaprire la pagina da lì
+  const LOCALE = "http://127.0.0.1:47615";
+  const SERVIZIO_VOCE = location.origin === LOCALE ? "" : LOCALE;
+  function offriPaginaLocale() {
+    let a = document.getElementById("apri-locale");
+    if (!a) {
+      a = document.createElement("a"); a.id = "apri-locale"; a.className = "pulsante"; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "🎙️ Apri la pagina con la voce (dal programma del PC)";
+      document.getElementById("stato").after(a);
+    }
+    a.href = LOCALE + location.pathname.replace(/^.*\//, "/") + location.search;
+    a.hidden = false;
+  }
+  async function configAudio() {
+    if (typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") return null;
+    for (const c of [{ codec: "mp4a.40.2", muxer: "aac" }, { codec: "opus", muxer: "opus" }]) {
+      const cfg = { codec: c.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+      const s = await AudioEncoder.isConfigSupported(cfg).catch(() => ({ supported: false }));
+      if (s.supported) return { sr: 48000, ch: 2, cfg, muxer: c.muxer };
+    }
+    return null;
+  }
+  async function voceDisponibile() {
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 2500);
+    try { const r = await fetch(SERVIZIO_VOCE + "/stato", { signal: ctrl.signal }); clearTimeout(t); return r.ok; } catch (e) { clearTimeout(t); return false; }
+  }
+  // "ding-dong" degli annunci di bordo
+  function campanello(sr) {
+    const n = Math.round(1.4 * sr), d = new Float32Array(n);
+    [[0, 880], [0.55, 660]].forEach(([t0, fr]) => {
+      for (let i = Math.round(t0 * sr); i < n; i++) {
+        const t = i / sr - t0;
+        d[i] += 0.22 * Math.exp(-t * 3.2) * (Math.sin(2 * Math.PI * fr * t) + 0.3 * Math.sin(2 * Math.PI * fr * 2 * t));
+      }
+    });
+    return d;
+  }
+  // scarica le frasi, le passa da un "altoparlante di bordo" e le mette in fila nel tempo: [{sec, testo, importante, campanello}]
+  async function preparaVoce(frasi, durata, scrivi) {
+    const sr = 48000, n = Math.max(1, Math.round(durata * sr)), mix = new Float32Array(n);
+    const uniche = [...new Set(frasi.map(f => f.testo))], suoni = new Map();
+    let fatte = 0;
+    const scarica = async (testo) => {
+      const buf = await fetch(SERVIZIO_VOCE + "/voce?t=" + encodeURIComponent(testo)).then(r => { if (!r.ok) throw new Error("voce"); return r.arrayBuffer(); });
+      const a = await new OfflineAudioContext(1, sr, sr).decodeAudioData(buf);
+      const off = new OfflineAudioContext(1, a.length, sr), src = off.createBufferSource(); src.buffer = a;
+      const hp = off.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 220;
+      const lp = off.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200;
+      const gain = off.createGain(); gain.gain.value = 1.5;
+      src.connect(hp); hp.connect(lp); lp.connect(gain); gain.connect(off.destination); src.start();
+      suoni.set(testo, (await off.startRendering()).getChannelData(0));
+      fatte++; scrivi("Preparo la voce: " + fatte + " di " + uniche.length + " frasi…");
+    };
+    for (let i = 0; i < uniche.length; i += 3) await Promise.all(uniche.slice(i, i + 3).map(t => scarica(t).catch(() => {})));
+    const ding = campanello(sr);
+    let libero = 0;
+    for (const fr of frasi.slice().sort((a, b) => a.sec - b.sec)) {
+      const s = suoni.get(fr.testo); if (!s) continue;
+      let t = Math.max(fr.sec, libero + 0.3);
+      if (t - fr.sec > 3 && !fr.importante) continue;              // frase ormai vecchia: si salta
+      const parti = fr.campanello ? [ding, s] : [s];
+      for (const p of parti) {
+        const i0 = Math.round(t * sr);
+        for (let i = 0; i < p.length && i0 + i < n; i++) mix[i0 + i] += p[i];
+        t += p.length / sr + (p === ding ? 0.1 : 0);
+      }
+      libero = t;
+    }
+    for (let i = 0; i < n; i++) mix[i] = Math.max(-1, Math.min(1, mix[i]));
+    return { getChannelData: () => mix, numberOfChannels: 1, length: n };
+  }
+  // codifica l'audio (musica ripetuta con dissolvenze, oppure voce già messa in fila) per "durata" secondi
+  async function codificaAudio(cfgAudio, sorgente, muxer, durata, dissolvenze) {
+    const enc = new AudioEncoder({ output: (c, meta) => muxer.addAudioChunk(c, meta), error: (e) => { throw e; } });
+    enc.configure(cfgAudio.cfg);
+    const sr = cfgAudio.sr, chOut = cfgAudio.ch, n = Math.round(durata * sr), blocco = 4800, canali = [];
+    for (let c = 0; c < chOut; c++) canali.push(sorgente.getChannelData(Math.min(c, sorgente.numberOfChannels - 1)));
+    for (let i = 0; i < n; i += blocco) {
+      const k = Math.min(blocco, n - i), d = new Float32Array(k * chOut);
+      for (let c = 0; c < chOut; c++) {
+        const src = canali[c];
+        for (let j = 0; j < k; j++) {
+          const q = i + j, t = q / sr;
+          const g = dissolvenze ? 0.9 * Math.max(0, Math.min(1, t / 1.5, (durata - t) / 2.5)) : 1;
+          d[c * k + j] = (dissolvenze ? src[q % src.length] : (q < src.length ? src[q] : 0)) * g;
+        }
+      }
+      const ad = new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: k, numberOfChannels: chOut, timestamp: Math.round(i * 1e6 / sr), data: d });
+      enc.encode(ad); ad.close();
+      while (enc.encodeQueueSize > 20) await new Promise(r => setTimeout(r, 5));
+    }
+    await enc.flush(); enc.close();
+  }
+  // all'inizio della creazione: che audio serve e se è possibile
+  async function preparaAudio(prova, scrivi) {
+    const scelta = $("musica").value;
+    if (prova || scelta === "no") return null;
+    const cfg = await configAudio();
+    if (!cfg) return null;
+    if (scelta === "voce") {
+      if (!(await voceDisponibile())) {
+        if (location.origin !== LOCALE) { offriPaginaLocale(); throw new Error("per la voce apri la pagina con il pulsante qui sotto (funziona sul computer dove è acceso il programma Treni-Putignano)."); }
+        throw new Error("il programma Treni-Putignano non risponde: la voce non è disponibile. Scegli un altro audio.");
+      }
+      return Object.assign({ tipo: "voce" }, cfg);
+    }
+    scrivi("Preparo la musica…");
+    const m = await preparaMusica();
+    return m ? Object.assign({ tipo: "musica", audio: m.audio }, cfg) : null;
+  }
+  async function chiudiAudio(a, muxer, durata, frasi, scrivi) {
+    if (!a) return;
+    if (a.tipo === "musica") return codificaAudio(a, a.audio, muxer, durata, true);
+    scrivi("Preparo la voce…");
+    const voce = await preparaVoce(frasi.filter(f => f.sec < durata - 0.5), durata, scrivi);
+    return codificaAudio(a, voce, muxer, durata, false);
+  }
+  const saluto = (ms) => { const h = new Date(ms).getHours(); return h < 13 ? "buongiorno" : h < 18 ? "buon pomeriggio" : "buonasera"; };
+  // ============================================================= fine audio
 
   // pulsante "Interrompi": il video si chiude e si salva fino al punto raggiunto
   let interrompi = false;
@@ -629,6 +755,22 @@
     if (n2) return { nome: n2, tipo: "natura" };
     return paeseFn ? paeseFn(lat, lon) : null;
   }
+  // la voce del comandante: dalla scritta del riquadro alla frase detta
+  const pulisciNome = (t) => String(t).replace(/\s*\([A-Z]{2}\)/g, "").replace(/ · .*$/, "");
+  function voceComandante(riga, tipo, v) {
+    if (riga === "Pronti al decollo") return "Equipaggio, prepararsi al decollo.";
+    if (riga.startsWith("Decollo da ")) return "Decolliamo da " + pulisciNome(riga.slice(11)) + ".";
+    if (riga.startsWith("Atterraggio a ")) return "Stiamo atterrando a " + pulisciNome(riga.slice(14)) + ".";
+    if (riga.startsWith("Atterrati a ")) return "Signore e signori, benvenuti a " + pulisciNome(riga.slice(12)) + ". Grazie per aver volato con noi, e arrivederci.";
+    if (riga.startsWith("Sopra ")) {
+      const n = pulisciNome(riga.slice(6));
+      if (tipo === "natura") return "Sotto di noi potete vedere " + n + ".";
+      if (tipo === "mare") return "Stiamo volando sopra " + n + ".";
+      if (tipo === "paese") return "Siamo ora sopra " + n + ".";
+      return "Stiamo sorvolando " + n + ".";
+    }
+    return null;
+  }
   // racconto del volo, come se qualcuno lo descrivesse a chi non può vedere
   const plurale = (nome) => /^(i|gli|le) /.test(nome);
   const senzaArticolo = (nome) => nome.replace(/^(il|lo|la|i|gli|le) /, "").replace(/^l'/, "");
@@ -881,9 +1023,7 @@
       let iGiu = pt.length - 1; while (iGiu > iSu && pt[iGiu].alt < q1 + 1500) iGiu--;
       const tSu = pt[iSu].t, tGiu = Math.max(tSu + 60000, pt[iGiu].t);
       const v0 = DURATA.intro, v1 = v0 + DURATA.decollo, v2 = v1 + DURATA.centro, v3 = v2 + DURATA.atterraggio, vTot = v3 + DURATA.finale;
-      // all'inizio l'aereo resta fermo sulla pista qualche secondo e si "posiziona" girando su se stesso
-      const POS = Math.min(3, DURATA.decollo * 0.3);
-      const reale = mappaTempo([v0, v0 + POS, v1, v2, v3], [tInizio, tInizio, tSu, tGiu, tFine]);
+      const reale = mappaTempo([v0, v1, v2, v3], [tInizio, tSu, tGiu, tFine]);
       const info = {
         aereo: v.aereo ? ((MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")) : "",
         data: new Date(tInizio).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -906,11 +1046,12 @@
       // per ogni fotogramma: che cosa c'è sotto l'aereo (Comune, altrimenti Paese o mare); ogni nome resta almeno 2 secondi
       const nFot = Math.round(vTot * FPS);
       const sotto = new Array(nFot).fill(null);
-      let cur = null, da = -1e9, curChiave = "", ultimoPaese = null;
+      let cur = null, da = -1e9, curChiave = "", ultimoPaese = null, curTipo = null;
+      const sottoTipo = new Array(nFot).fill(null);
       for (let f = 0; f < nFot; f++) {
         const sec = f / FPS;
-        if (sec < v0 || sec > v3) { sotto[f] = cur; continue; }
-        if (cur && f - da < 3 * FPS) { sotto[f] = cur; continue; }
+        if (sec < v0 || sec > v3) { sotto[f] = cur; sottoTipo[f] = curTipo; continue; }
+        if (cur && f - da < 3 * FPS) { sotto[f] = cur; sottoTipo[f] = curTipo; continue; }
         const t = reale(sec), p = campiona(pt, t), pp = campiona(pt, t + 20000);
         const sopraQ = p.alt - (sec < (v1 + v2) / 2 ? q0 : q1), dalt = pp.alt - p.alt;
         const fase = sopraQ < 1500 ? (sec < (v1 + v2) / 2 ? "Salita" : "Avvicinamento") : dalt > 60 ? "Salita" : dalt < -60 ? "Discesa" : "Crociera";
@@ -925,16 +1066,16 @@
         const chiave = x ? x.nome : "";
         if (chiave !== curChiave) {
           const testoF = frase(x, fase, v, x && (x.tipo === "paese" || x.tipo === "mare") ? ultimoPaese : null);
-          if (testoF !== cur) { cur = testoF; da = f; curChiave = chiave; }
+          if (testoF !== cur) { cur = testoF; da = f; curChiave = chiave; curTipo = x ? x.tipo : null; }
         }
         if (paeseOra) ultimoPaese = paeseOra; else if (x && x.tipo === "mare") ultimoPaese = null;
-        sotto[f] = cur;
+        sotto[f] = cur; sottoTipo[f] = curTipo;
       }
       // video
-      const musica = (!prova && $("musica").value === "si") ? await preparaMusica() : null;
+      const audio = await preparaAudio(prova, stato), frasi = [];
       const target = new Mp4Muxer.ArrayBufferTarget();
       const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
-        audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
+        audio: audio ? { codec: audio.muxer, numberOfChannels: audio.ch, sampleRate: audio.sr } : undefined, fastStart: "in-memory" });
       const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
       const conf = prova ? { cfg: { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS }, hw: false } : await configuraVideo(formato);
       encoder.configure(conf.cfg);
@@ -942,6 +1083,9 @@
       const tela = $("video"), g = preparaTela(formato);
       const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
       const daP = v.daPos ? carta.proietta(v.daPos[0], v.daPos[1]) : null, aP = v.aPos ? carta.proietta(v.aPos[0], v.aPos[1]) : null;
+      let ultimaRiga = "", detto = {};
+      frasi.push({ sec: 0.4, testo: "Signore e signori, " + saluto(tInizio) + ", qui è il comandante che vi parla. Benvenuti a bordo del volo " +
+        (v.volo || "") + " da " + pulisciNome(v.da || "") + " a " + pulisciNome(v.a || "") + ".", importante: true, campanello: true });
       let fatti = 0, angAereo = daP && aP ? Math.atan2(aP[1] - daP[1], aP[0] - daP[0]) : -Math.PI / 2;
       for (let ii = 0; ii < (fotogrammi ? fotogrammi.length : nFot); ii++) {
         const f = fotogrammi ? fotogrammi[ii] : ii, sec = f / FPS;
@@ -970,13 +1114,7 @@
         // aereo, orientato come la rotta sullo schermo
         // l'aereo punta sempre verso la destinazione (quando è arrivato resta com'era)
         if (aP && Math.hypot(aP[0] - xy[0], aP[1] - xy[1]) > 6) angAereo = Math.atan2(aP[1] - xy[1], aP[0] - xy[0]);
-        let ang = angAereo;
-        // durante il decollo l'aereo gira un po' a destra e un po' a sinistra, come per posizionarsi; poi si raddrizza
-        // ferma sulla pista: gira su se stessa a destra e a sinistra; dopo il decollo l'oscillazione cala fino a 600 m di quota
-        if (sec < v1) {
-          const forza = sec < v0 + POS || st.alt < 5 ? 1 : Math.max(0, 1 - (st.alt - (sec < (v1 + v2) / 2 ? q0 : q1)) / 600);
-          ang += 15 * rad * forza * Math.sin(sec * 2 * Math.PI * 0.25);      // lente: al massimo 15° per parte, un giro ogni 4 secondi
-        }
+        const ang = angAereo;
         aereoDisegnato(g, xy[0], xy[1], ang, 40);
         if (sec >= v0 && sec <= v3 + 0.3) {
           const nome = sotto[f];
@@ -985,6 +1123,15 @@
             (vel > 15 ? "Atterraggio a " + (v.a || "") : "Atterrati a " + (v.a || ""))) : (nome || "Verso " + (v.a || ""));
           const riga2 = st.alt < 5 ? Math.round(vel * 3.6) + " km/h" : Math.round(st.alt).toLocaleString("it-IT") + " m · " + Math.round(vel * 3.6).toLocaleString("it-IT") + " km/h";
           cartellinoAereo(g, xy, riga1, riga2);
+          if (riga1 !== ultimaRiga) { const tv = voceComandante(riga1, sottoTipo[f], v); if (tv) frasi.push({ sec, testo: tv, importante: /^(Decolliamo|Signore)/.test(tv) }); ultimaRiga = riga1; }
+          if (st.fase === "Crociera" && !detto.crociera && st.alt > 3000) {
+            detto.crociera = true;
+            frasi.push({ sec, testo: "Abbiamo raggiunto la quota di crociera di " + (Math.round(st.alt / 100) * 100).toLocaleString("it-IT") + " metri. Rilassatevi e godetevi il volo.", importante: true });
+          }
+          if (st.fase === "Discesa" && detto.crociera && !detto.discesa) {
+            detto.discesa = true;
+            frasi.push({ sec, testo: "Signore e signori, abbiamo iniziato la discesa verso " + pulisciNome(v.a || "") + ". Allacciate le cinture di sicurezza.", importante: true, campanello: true });
+          }
         }
         if (sec >= v0 && sec < v3 + 0.5) cruscotto(g, v, st, (reale(sec + 0.5) - reale(sec - 0.5)) / 1000, info);
         if (sec < v0 + 1.5) {
@@ -1016,7 +1163,7 @@
       const parziale = fatti < nFot;
       stato("Completo il file…");
       await encoder.flush();
-      if (musica) await codificaMusica(musica, muxer, fatti / FPS);
+      await chiudiAudio(audio, muxer, fatti / FPS, frasi, stato);
       muxer.finalize();
       $("avanzamento").style.width = "100%";
       const blob = new Blob([target.buffer], { type: "video/mp4" });
@@ -1077,10 +1224,12 @@
       material: new Cesium.PolylineGlowMaterialProperty({ glowPower: 0.18, color: Cesium.Color.fromCssColorString("#facc15").withAlpha(0.85) }) } });
 
     // encoder MP4 (H.264 Full HD)
-    const musica = (!prova && $("musica").value === "si") ? await preparaMusica() : null;
+    const audio = await preparaAudio(prova, stato), frasi = [];
+    frasi.push({ sec: 0.4, testo: "Signore e signori, " + saluto(tInizio) + ", qui è il comandante che vi parla. Benvenuti a bordo del volo " +
+      (v.volo || "") + " da " + pulisciNome(v.da || "") + " a " + pulisciNome(v.a || "") + ".", importante: true, campanello: true });
     const target = new Mp4Muxer.ArrayBufferTarget();
     const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
-      audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
+      audio: audio ? { codec: audio.muxer, numberOfChannels: audio.ch, sampleRate: audio.sr } : undefined, fastStart: "in-memory" });
     const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
     const conf = prova ? { cfg: { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS }, hw: false } : await configuraVideo(formato);
     encoder.configure(conf.cfg);
@@ -1225,7 +1374,15 @@
     const parziale = fatti_ < nFot;
     stato("Completo il file…");
     await encoder.flush();
-    if (musica) await codificaMusica(musica, muxer, fatti_ / FPS);
+    // annunci del comandante dai luoghi sorvolati
+    let ultimo = null;
+    for (let f = 0; f < fatti_; f++) {
+      const n = sorvolo[f] && sorvolo[f].nome;
+      if (n && n !== ultimo) frasi.push({ sec: f / FPS, testo: "Stiamo sorvolando " + pulisciNome(n) + "." });
+      ultimo = n || ultimo;
+    }
+    if (fatti_ / FPS > v3) frasi.push({ sec: v3, testo: "Signore e signori, benvenuti a " + pulisciNome(v.a || "") + ". Grazie per aver volato con noi, e arrivederci.", importante: true });
+    await chiudiAudio(audio, muxer, fatti_ / FPS, frasi, stato);
     muxer.finalize();
     const blob = new Blob([target.buffer], { type: "video/mp4" });
     const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-") + " " + formato.nome + (parziale ? " parziale" : ""))
