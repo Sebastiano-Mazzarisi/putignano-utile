@@ -62,6 +62,9 @@ rem (che il bot aggiorna ogni giorno) senza fondere i file, poi si pubblicano i 
 git fetch origin main >> "%LOG%" 2>&1 && git reset --mixed origin/main >> "%LOG%" 2>&1
 rem si tolgono dal sito i file elencati in .gitignore (restano sul PC), poi si aggiunge il resto
 rem (fino a 3 tentativi: Dropbox o l'antivirus possono tenere occupato per un attimo l'archivio di Git)
+rem pubblicato.txt: data e ora di questa pubblicazione. Il controllo del passo 10 lo confronta con quello online
+rem per essere sicuro che GitHub Pages abbia davvero pubblicato l'ultima versione (a volte resta indietro).
+echo %date% %time%> pubblicato.txt
 set PROVA=0
 :aggiungi
 set /a PROVA+=1

@@ -265,7 +265,7 @@ def b4():
     nomi_sito = []
     for m in re.finditer(r'<details class="card sez[^"]*" id="sez-[a-z0-9-]+"([^>]*)>(.*?)</summary>', index, re.S):
         t = re.search(r'data-tempo="([^"]+)"', m.group(1))
-        n_ = re.search(r'class="sez-nome">([^<]+)<', m.group(2))
+        n_ = re.search(r'class="sez-nome"[^>]*>([^<]+)<', m.group(2))
         nomi_sito.append((t.group(1) if t else (n_.group(1) if n_ else "")).strip())
     import html as _html
     nomi_sito = [_html.unescape(x) for x in nomi_sito if x]
@@ -308,6 +308,43 @@ def c1():
     esito("C Online", "C1a", "Sito online raggiungibile", "OK" if stato == 200 else "ERRORE", stato)
     esito("C Online", "C1b", "Pagina online uguale a quella del PC (tutto pubblicato)", "OK" if norm(b) == norm(locale) else "AVVISO",
           "" if norm(b) == norm(locale) else "la copia del PC ha modifiche non ancora pubblicate (lanciare Pubblica.bat)")
+
+
+@prova("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione")
+def c1c():
+    """pubblicato.txt (scritto da Pubblica.bat a ogni pubblicazione) deve essere uguale online e sul PC.
+    A volte GitHub Pages pubblica la versione precedente invece dell'ultima: dopo una pubblicazione (--dopo-pubblica)
+    si aspetta fino a 4 minuti e, se serve, si chiede a GitHub di ripubblicare (un invio vuoto) e si riaspetta."""
+    import subprocess
+    f = SERVIZI / "pubblicato.txt"
+    if not f.exists():
+        esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "AVVISO", "pubblicato.txt non c'è ancora (si crea alla prossima pubblicazione)")
+        return
+    locale = f.read_text(encoding="utf-8", errors="replace").strip()
+    def online():
+        try:
+            return scarica(SITO + "pubblicato.txt?v=" + str(int(time.time())))[1].decode("utf-8", "replace").strip()
+        except Exception:
+            return ""
+    def aspetta(minuti):
+        for _ in range(int(minuti * 2)):
+            if online() == locale:
+                return True
+            time.sleep(30)
+        return online() == locale
+    if online() == locale or (DOPO_PUBBLICA and aspetta(4)):
+        esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "OK", locale)
+        return
+    if not DOPO_PUBBLICA:
+        esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "AVVISO", f"online {online() or '?'}, sul PC {locale}: rilanciare Pubblica.bat")
+        return
+    # ripubblicazione automatica: un invio vuoto fa ripartire GitHub Pages
+    nascosto = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    subprocess.run(["git", "commit", "--allow-empty", "-m", "Ripubblicazione: GitHub Pages era rimasto indietro"], cwd=str(SERVIZI), capture_output=True, creationflags=nascosto)
+    r = subprocess.run(["git", "push", "origin", "main"], cwd=str(SERVIZI), capture_output=True, text=True, creationflags=nascosto)
+    ok = r.returncode == 0 and aspetta(5)
+    esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "OK" if ok else "ERRORE",
+          ("ripubblicato in automatico: " if ok else "anche dopo la ripubblicazione automatica il sito online è vecchio: ") + f"online {online() or '?'}, sul PC {locale}")
 
 
 @prova("C Online", "C2", "File riservati NON pubblicati")
@@ -667,7 +704,7 @@ def main():
     inizio = time.time()
     CONTROLLI.mkdir(exist_ok=True)
     print(f"Controllo di Putignano Utile - {datetime.now():%d/%m/%Y %H:%M}\n" + "=" * 50, flush=True)
-    for f in (a1, a2, a3, a4, a5, a6, a7, b1, b2, b3, b4, c1, c2):
+    for f in (a1, a2, a3, a4, a5, a6, a7, b1, b2, b3, b4, c1, c1c, c2):
         f()
     base = None
     if not opz.solo_file:

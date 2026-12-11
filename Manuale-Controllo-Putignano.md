@@ -57,6 +57,10 @@ pubblicazione e i dettagli sono in `Pubblica-log.txt` e nel rapporto della carte
 
 **C. Sito online**
 - C1: il sito risponde ed è uguale alla copia del PC. Se non lo è, ci sono modifiche non ancora pubblicate.
+- C1c: GitHub Pages ha pubblicato davvero l'ultima versione: `pubblicato.txt` (data e ora scritte da `Pubblica.bat`)
+  deve essere uguale online e sul PC. Ogni tanto GitHub Pages pubblica la versione precedente: subito dopo una
+  pubblicazione il controllo aspetta fino a 4 minuti e, se il sito è ancora vecchio, **ripubblica da solo** (un invio
+  vuoto a GitHub) e riaspetta.
 - C2: i file riservati **non** sono scaricabili dal sito (chiave dei treni, registri, copie di sicurezza).
 
 **D. L'app vera, in Chrome senza finestra, come telefono (390×844) e come PC (1366×900)**
