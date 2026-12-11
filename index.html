@@ -759,6 +759,7 @@
     .volo-video a.btn-video { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; background: var(--primary); color: #fff;
       font-weight: 800; font-size: .9rem; text-decoration: none; }
     .volo-video a.altri { color: var(--primary); }
+    .volo-video[hidden] { display: none; }
     .volo-eventi { list-style: none; margin: 0; padding: 4px 14px 10px; }
     .volo-eventi li { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .92rem; color: var(--text); }
     .volo-eventi li:first-child { color: var(--primary-dark); font-weight: 900; }
@@ -1906,7 +1907,8 @@
           <span id="tr-aggiornato"></span>
           <span>Dati: <a href="http://www.viaggiatreno.it/infomobilita/index.jsp" target="_blank" rel="noopener">ViaggiaTreno</a> · Ferrovie del Sud Est · stazione di Putignano</span>
         </div>
-        <div class="volo-video"><a class="btn-video" href="treno-video.html" target="_blank" rel="noopener">🎬 Video: in treno da Putignano a Bari, visto dall'alto</a><span>si crea al computer con Chrome o Edge</span></div>
+        <!-- video del treno: disattivato temporaneamente (per riattivarlo togliere "hidden") -->
+        <div class="volo-video" hidden><a class="btn-video" href="treno-video.html" target="_blank" rel="noopener">🎬 Video: in treno da Putignano a Bari, visto dall'alto</a><span>si crea al computer con Chrome o Edge</span></div>
       </div>
     </div>
   </details>
@@ -3436,7 +3438,9 @@
         (v.aereo ? "" : " · l'aereo viene riconosciuto quando decolla da Bari o si avvicina a Bari");
       const tr = v.traccia || [];
       // video del volo (decollo, volo e atterraggio ricostruiti in 3D), da vedere sul televisore
-      document.getElementById("volo-video").innerHTML = tr.length >= 3 ?
+      // video del volo: disattivato temporaneamente (per riattivarlo: VIDEO_ATTIVI = true; le pagine dei video restano al loro posto)
+      const VIDEO_ATTIVI = false;
+      document.getElementById("volo-video").innerHTML = VIDEO_ATTIVI && tr.length >= 3 ?
         "<a class='btn-video' href='volo-video.html?k=" + encodeURIComponent(k) + "' target='_blank' rel='noopener'>🎬 Video del volo</a>" +
         "<span>si crea al computer con Chrome o Edge · <a class='altri' href='volo-video.html' target='_blank' rel='noopener'>voli degli ultimi 7 giorni</a></span>" : "";
       const box = document.getElementById("volo-mappa");
