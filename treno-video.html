@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video del treno Putignano – Bari · Putignano Utile</title>
+<link rel="icon" href="favicon-pu-32.png">
+<!--
+  Video del treno — Putignano Utile
+  Video MP4 16:9 di circa due minuti del viaggio in treno (Ferrovie del Sud Est) da Putignano a Bari Centrale, visto dall'alto
+  come da un elicottero: globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), treno 3D
+  (treno3d.glb) che corre sul tracciato reale dei binari, nomi delle stazioni, cruscotto con tempo di viaggio, velocità,
+  chilometri e prossima fermata.
+  Due linee: via Casamassima (relazione OpenStreetMap 2204417) e via Castellana Grotte e Conversano (relazione 2204418).
+  Tracciato e stazioni ricavati una volta da OpenStreetMap (© OpenStreetMap contributors, ODbL) e scritti qui sotto in PERCORSI.
+  Orari e velocità sono indicativi: velocità massima 90 km/h, sosta di 40 secondi in ogni stazione.
+  Il video si registra fotogramma per fotogramma (WebCodecs H.264 + mp4-muxer) nella dimensione scelta (480p, 720p, 1080p).
+-->
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<style>
+  :root { --text:#0f172a; --muted:#334155; --primary:#1d4ed8; --primary-dark:#1e3a8a; --primary-soft:#eff6ff; --border:#cbd5e1; --bg:#edf1f7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 14px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+  header a { color: #fff; font-weight: 800; text-decoration: none; font-size: .9rem; opacity: .9; }
+  main { max-width: 1040px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .titolo { font-size: 1.25rem; font-weight: 900; color: var(--primary-dark); }
+  .sotto { color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .schermo { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0f172a; border-radius: 12px; overflow: hidden; margin-top: 12px; }
+  .schermo canvas { width: 100%; height: 100%; display: block; }
+  #cesium { position: fixed; left: -4000px; top: 0; width: 1280px; height: 720px; }
+  .scelte { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .scelta { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--primary-dark); }
+  .scelta select { font: inherit; font-weight: 700; padding: 9px 10px; border: 2px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); max-width: 100%; }
+  .pulsanti { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  button, .pulsante { appearance: none; border: 2px solid var(--primary-dark); background: var(--primary-dark); color: #fff; font: inherit; font-weight: 900;
+    padding: 10px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button.chiaro, .pulsante.chiaro { background: #fff; color: var(--primary-dark); }
+  button:disabled, select:disabled { opacity: .5; cursor: default; }
+  .barra { height: 12px; background: var(--primary-soft); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .barra div { height: 100%; width: 0; background: var(--primary); transition: width .3s; }
+  .nota { color: var(--muted); font-size: .88rem; margin-top: 8px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<header><h1>🚆 Video del treno Putignano – Bari</h1><a href="./">‹ Torna a Putignano Utile</a></header>
+<main>
+  <div class="card">
+    <div class="titolo">In treno da Putignano a Bari, visto dall'alto</div>
+    <div class="sotto" id="sotto"></div>
+    <div class="scelte">
+      <label class="scelta">Linea
+        <select id="linea">
+          <option value="casamassima">via Casamassima (Turi, Sammichele, Adelfia, Valenzano)</option>
+          <option value="castellana">via Castellana Grotte e Conversano (Rutigliano, Noicattaro, Triggiano)</option>
+        </select></label>
+      <label class="scelta">Dimensione
+        <select id="formato">
+          <option value="480">Leggera · 854×480 (PC poco potenti)</option>
+          <option value="720" selected>Media · 1280×720 HD</option>
+          <option value="1080">Alta · 1920×1080 Full HD (PC potenti)</option>
+        </select></label>
+    </div>
+    <div class="schermo"><canvas id="video" width="1280" height="720"></canvas></div>
+    <div class="barra"><div id="avanzamento"></div></div>
+    <div class="nota" id="stato">Preparazione…</div>
+    <div class="pulsanti">
+      <button id="crea" disabled>🎬 Crea il video</button>
+      <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
+      <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
+    </div>
+    <div class="nota">Video MP4 16:9 di circa due minuti: il treno corre sul tracciato vero dei binari, sopra le foto satellitari e il rilievo
+      del terreno. Orari e velocità sono indicativi (massimo 90 km/h, 40 secondi di sosta in ogni stazione). Il video si crea su questo
+      computer con Chrome o Edge e richiede alcuni minuti: tieni la pagina aperta. <b>Leggera</b> è la più veloce da creare.
+      Tracciato e stazioni © OpenStreetMap, foto satellitari Esri.</div>
+  </div>
+</main>
+<div id="cesium"></div>
+
+<script>
+(function () {
+  "use strict";
+  const PERCORSI = {"casamassima":{"km":47.52,"fermate":[{"nome":"Putignano","km":0},{"nome":"Putignano San Pietro Piturno","km":3.45},{"nome":"Turi","km":11.31},{"nome":"Sammichele","km":17.58},{"nome":"Casamassima","km":25.27},{"nome":"Adelfia","km":32.37},{"nome":"Valenzano Lamie","km":35.28},{"nome":"Valenzano","km":36.51},{"nome":"Bari La Fitta","km":38.64},{"nome":"Bari Ceglie-Carbonara","km":39.47},{"nome":"Mungivacca","km":43.23},{"nome":"Bari Sud-Est","km":46.72},{"nome":"Bari Centrale","km":47.52}],"linea":[[40.85647,17.12163],[40.85645,17.12112],[40.85649,17.12064],[40.85663,17.12004],[40.85698,17.11902],[40.85713,17.11844],[40.8572,17.118],[40.85723,17.11737],[40.8572,17.11682],[40.85708,17.11615],[40.8565,17.1141],[40.85631,17.11328],[40.85624,17.11241],[40.8563,17.11163],[40.85655,17.11055],[40.85825,17.10647],[40.85888,17.10525],[40.8646,17.09525],[40.86497,17.09472],[40.86544,17.09419],[40.86784,17.09199],[40.86832,17.0915],[40.8687,17.09101],[40.86912,17.09022],[40.87,17.08805],[40.87023,17.08756],[40.87062,17.08697],[40.87325,17.08332],[40.87359,17.08274],[40.87583,17.07842],[40.87778,17.07546],[40.87826,17.07444],[40.881,17.06764],[40.88883,17.05262],[40.88922,17.05201],[40.88972,17.05143],[40.89613,17.04548],[40.89901,17.04273],[40.89946,17.0421],[40.89963,17.0418],[40.90129,17.03831],[40.90153,17.03786],[40.90204,17.03712],[40.91231,17.02636],[40.91285,17.0256],[40.91319,17.02493],[40.9135,17.02408],[40.91375,17.0231],[40.91391,17.02203],[40.91488,17.01119],[40.91491,17.01048],[40.91488,17.00971],[40.91471,17.00871],[40.91453,17.00808],[40.91408,17.00691],[40.89409,16.95731],[40.89381,16.9565],[40.89352,16.95508],[40.89331,16.95339],[40.89307,16.94828],[40.8931,16.94737],[40.89331,16.94628],[40.89363,16.94542],[40.89381,16.94505],[40.89424,16.94437],[40.89486,16.94365],[40.89554,16.94308],[40.89599,16.94282],[40.89642,16.94264],[40.91347,16.93743],[40.91405,16.93722],[40.93841,16.92642],[40.93895,16.92612],[40.93948,16.92572],[40.95035,16.91697],[40.95119,16.91636],[40.95255,16.91561],[40.97566,16.90367],[40.97621,16.90324],[40.97683,16.90254],[40.97929,16.89863],[40.97966,16.89807],[40.98001,16.89766],[40.98558,16.89253],[40.98608,16.892],[40.98636,16.89165],[40.98711,16.8904],[40.99485,16.87637],[40.99542,16.87545],[40.9959,16.87489],[40.99656,16.87433],[40.99916,16.87258],[40.99982,16.87225],[41.0001,16.87217],[41.00068,16.8721],[41.0079,16.87192],[41.00884,16.87198],[41.01286,16.87315],[41.02929,16.8774],[41.03092,16.87795],[41.03461,16.87948],[41.03523,16.87962],[41.03575,16.87964],[41.04415,16.87885],[41.04556,16.87865],[41.04645,16.87827],[41.05063,16.87614],[41.06469,16.87035],[41.06518,16.87018],[41.06567,16.87009],[41.06622,16.87009],[41.06679,16.87023],[41.06709,16.87034],[41.06755,16.8706],[41.0712,16.87293],[41.07217,16.8736],[41.0764,16.8768],[41.07676,16.87712],[41.0773,16.87774],[41.07777,16.87852],[41.07811,16.87931],[41.08496,16.89858],[41.08521,16.89918],[41.08564,16.89987],[41.08625,16.90049],[41.08657,16.90071],[41.08701,16.90092],[41.08748,16.90104],[41.08788,16.90107],[41.08857,16.90099],[41.08917,16.90077],[41.10825,16.88884],[41.10895,16.88824],[41.11401,16.88333],[41.11635,16.88113],[41.11724,16.88004],[41.1177,16.87931],[41.11801,16.8786],[41.11811,16.87803],[41.1181,16.87726],[41.11791,16.87424],[41.11783,16.87349],[41.11755,16.87224],[41.11735,16.87159],[41.1172,16.87072]]},"castellana":{"km":43.72,"fermate":[{"nome":"Putignano","km":0},{"nome":"Grotte di Castellana","km":3.35},{"nome":"Castellana Grotte","km":5.23},{"nome":"Conversano","km":15.79},{"nome":"Rutigliano","km":25.87},{"nome":"Noicattaro","km":28.57},{"nome":"Capurso","km":34.34},{"nome":"Triggiano","km":36.33},{"nome":"Mungivacca","km":39.43},{"nome":"Bari Sud-Est","km":42.93},{"nome":"Bari Centrale","km":43.72}],"linea":[[40.85641,17.12157],[40.85646,17.12197],[40.85743,17.12713],[40.85766,17.13008],[40.85784,17.13101],[40.85802,17.13157],[40.85826,17.1321],[40.85992,17.13485],[40.86053,17.13558],[40.86627,17.14177],[40.87307,17.15126],[40.87371,17.15209],[40.87842,17.15669],[40.88044,17.1582],[40.88291,17.16052],[40.88335,17.16104],[40.88369,17.16154],[40.88404,17.16216],[40.88485,17.16385],[40.88508,17.16421],[40.88529,17.16446],[40.88762,17.16641],[40.88811,17.16663],[40.88873,17.16673],[40.88945,17.16664],[40.89489,17.16532],[40.8979,17.16486],[40.89861,17.16465],[40.89941,17.16424],[40.90017,17.16367],[40.90102,17.16279],[40.90145,17.16228],[40.90203,17.16137],[40.90296,17.15932],[40.90342,17.15853],[40.90417,17.15761],[40.90676,17.15484],[40.90745,17.15431],[40.91283,17.15089],[40.91386,17.15019],[40.91449,17.14963],[40.91553,17.14852],[40.91637,17.14783],[40.91858,17.14667],[40.91918,17.14626],[40.91958,17.1459],[40.92273,17.14271],[40.92354,17.14206],[40.92488,17.14125],[40.92555,17.14095],[40.92604,17.14083],[40.92898,17.14035],[40.92982,17.14013],[40.94871,17.13295],[40.95229,17.13156],[40.9529,17.13129],[40.9539,17.1306],[40.95963,17.12625],[40.96117,17.12507],[40.96251,17.12396],[40.96508,17.122],[40.96714,17.12001],[40.9695,17.11793],[40.97008,17.11725],[40.97171,17.11486],[40.97484,17.11021],[40.9754,17.10925],[40.97573,17.10848],[40.97678,17.1058],[40.98259,17.09069],[40.98312,17.08925],[40.9877,17.07609],[40.98823,17.07478],[40.98903,17.07335],[40.98929,17.07272],[40.98948,17.07207],[40.9899,17.06995],[40.99028,17.06868],[41.01056,17.01022],[41.01146,17.00871],[41.01342,17.00588],[41.01617,17.00152],[41.01679,17.00071],[41.01997,16.99765],[41.02512,16.99356],[41.02557,16.99308],[41.02596,16.99257],[41.02639,16.99181],[41.02694,16.99066],[41.03035,16.98287],[41.03069,16.98222],[41.0328,16.97876],[41.0331,16.97819],[41.03755,16.96826],[41.03793,16.96721],[41.03824,16.96593],[41.0439,16.93623],[41.04425,16.9347],[41.04457,16.93376],[41.0449,16.933],[41.04979,16.92252],[41.05021,16.9217],[41.05085,16.92078],[41.05169,16.91991],[41.05211,16.91958],[41.05255,16.91932],[41.05345,16.9189],[41.05378,16.91878],[41.05496,16.91853],[41.06139,16.91773],[41.06191,16.91759],[41.06249,16.91732],[41.06487,16.91592],[41.06715,16.91446],[41.09019,16.90019],[41.092,16.89905],[41.09244,16.89872],[41.10825,16.88884],[41.10895,16.88824],[41.11401,16.88333],[41.11635,16.88113],[41.11724,16.88004],[41.11777,16.87918],[41.11801,16.8786],[41.11809,16.87823],[41.11812,16.87783],[41.11791,16.87424],[41.11783,16.87349],[41.11755,16.87224],[41.11735,16.87159],[41.1172,16.87072]]}};
+  const NOMI_LINEA = { casamassima: "via Casamassima", castellana: "via Castellana Grotte e Conversano" };
+  const W = 1920, H = 1080, FPS = 30;
+  const DURATA = { intro: 5, viaggio: 108, finale: 7 };
+  const VMAX = 25, VCITTA = 16, ACC = 0.5, FRE = 0.6, SOSTA = 40;    // m/s, m/s², secondi
+  const FORMATI = {
+    "480": { w: 854, h: 480, br: 4000000, codec: "avc1.64001f", msaa: 1, dettaglio: 2.5, nome: "480p" },
+    "720": { w: 1280, h: 720, br: 8000000, codec: "avc1.64001f", msaa: 2, dettaglio: 2, nome: "720p" },
+    "1080": { w: 1920, h: 1080, br: 16000000, codec: "avc1.640028", msaa: 4, dettaglio: 1.5, nome: "1080p" }
+  };
+  const $ = (id) => document.getElementById(id);
+  const rad = Math.PI / 180;
+  const fmtKm = (m) => (m / 1000).toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " km";
+
+  // ------------------------------------------------------------- geometria del percorso
+  function distanza(a, b) {
+    const x = (b[1] - a[1]) * rad * Math.cos((a[0] + b[0]) / 2 * rad), y = (b[0] - a[0]) * rad;
+    return 6371000 * Math.hypot(x, y);
+  }
+  function rotta(a, b) {
+    const y = Math.sin((b[1] - a[1]) * rad) * Math.cos(b[0] * rad);
+    const x = Math.cos(a[0] * rad) * Math.sin(b[0] * rad) - Math.sin(a[0] * rad) * Math.cos(b[0] * rad) * Math.cos((b[1] - a[1]) * rad);
+    return (Math.atan2(y, x) / rad + 360) % 360;
+  }
+  // curve morbide (Chaikin, due passaggi) e punti ogni ~10 metri
+  function prepara(nome) {
+    const P = PERCORSI[nome];
+    let p = P.linea.map(q => [q[0], q[1]]);
+    for (let it = 0; it < 2; it++) {
+      const n = [p[0]];
+      for (let i = 0; i < p.length - 1; i++) {
+        const a = p[i], b = p[i + 1];
+        if (distanza(a, b) < 15) { n.push(b); continue; }
+        n.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]);
+      }
+      n.push(p[p.length - 1]); p = n;
+    }
+    const pts = [p[0]];
+    for (let i = 1; i < p.length; i++) {
+      const d = distanza(p[i - 1], p[i]), k = Math.max(1, Math.round(d / 10));
+      for (let j = 1; j <= k; j++) pts.push([p[i - 1][0] + (p[i][0] - p[i - 1][0]) * j / k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * j / k]);
+    }
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distanza(pts[i - 1], pts[i]));
+    const tot = cum[cum.length - 1], scala = tot / (P.km * 1000);
+    const fermate = P.fermate.map((f, i) => ({ nome: f.nome, s: i === P.fermate.length - 1 ? tot : f.km * 1000 * scala }));
+    return { nome, pts, cum, tot, fermate };
+  }
+  function punto(L, s) {
+    s = Math.max(0, Math.min(L.tot, s));
+    let a = 0, b = L.cum.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (L.cum[m] <= s) a = m; else b = m; }
+    const f = (s - L.cum[a]) / Math.max(1e-6, L.cum[b] - L.cum[a]);
+    return [L.pts[a][0] + (L.pts[b][0] - L.pts[a][0]) * f, L.pts[a][1] + (L.pts[b][1] - L.pts[a][1]) * f];
+  }
+
+  // ------------------------------------------------------------- orario indicativo: accelerazione, velocità massima, frenata, sosta
+  function orario(L) {
+    const tratte = []; let t = 0;
+    for (let i = 0; i < L.fermate.length - 1; i++) {
+      const s0 = L.fermate[i].s, d = L.fermate[i + 1].s - s0;
+      const vm0 = (d < 1800 || L.tot - s0 < 5000) ? VCITTA : VMAX;
+      // velocità massima raggiungibile nella tratta (triangolo se la tratta è corta)
+      const vm = Math.min(vm0, Math.sqrt(2 * d * ACC * FRE / (ACC + FRE)));
+      const da = vm * vm / (2 * ACC), df = vm * vm / (2 * FRE), dc = Math.max(0, d - da - df);
+      const ta = vm / ACC, tc = dc / vm, tf = vm / FRE;
+      if (i > 0) t += SOSTA;
+      tratte.push({ s0, d, vm, da, dc, df, ta, tc, tf, t0: t, durata: ta + tc + tf, sosta0: i > 0 ? t - SOSTA : t });
+      t += ta + tc + tf;
+    }
+    return { tratte, totale: t };
+  }
+  // posizione e velocità all'istante t (secondi dalla partenza)
+  function stato(O, t) {
+    for (let i = 0; i < O.tratte.length; i++) {
+      const r = O.tratte[i];
+      if (t < r.t0) return { s: r.s0, v: 0, ferma: i };                  // in sosta alla stazione i
+      const u = t - r.t0;
+      if (u <= r.durata) {
+        if (u < r.ta) return { s: r.s0 + 0.5 * ACC * u * u, v: ACC * u };
+        if (u < r.ta + r.tc) return { s: r.s0 + r.da + r.vm * (u - r.ta), v: r.vm };
+        const w = u - r.ta - r.tc, v = Math.max(0, r.vm - FRE * w);
+        return { s: r.s0 + r.da + r.dc + r.vm * w - 0.5 * FRE * w * w, v };
+      }
+    }
+    const ult = O.tratte[O.tratte.length - 1];
+    return { s: ult.s0 + ult.d, v: 0, ferma: O.tratte.length };
+  }
+
+  // ------------------------------------------------------------- terreno e immagini
+  function terreno() {
+    return new Cesium.CustomHeightmapTerrainProvider({
+      width: 65, height: 65, tilingScheme: new Cesium.WebMercatorTilingScheme(),
+      callback: async (x, y, livello) => {
+        const z = Math.min(livello, 13);
+        const sc = 1 << (livello - z), tx = Math.floor(x / sc), ty = Math.floor(y / sc);
+        const img = await caricaImmagine(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${tx}/${ty}.png`);
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, 256, 256).data, out = new Float32Array(65 * 65);
+        const ox = (x % sc) * 256 / sc, oy = (y % sc) * 256 / sc, passo = 256 / sc / 64;
+        for (let j = 0; j < 65; j++) for (let i = 0; i < 65; i++) {
+          const u = Math.min(255, Math.round(ox + i * passo)), w = Math.min(255, Math.round(oy + j * passo)), k = (w * 256 + u) * 4;
+          out[j * 65 + i] = Math.max(-50, px[k] * 256 + px[k + 1] + px[k + 2] / 256 - 32768);
+        }
+        return out;
+      }
+    });
+  }
+  const cacheImg = new Map();
+  function caricaImmagine(url) {
+    if (cacheImg.has(url)) return cacheImg.get(url);
+    const p = new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    cacheImg.set(url, p);
+    if (cacheImg.size > 400) cacheImg.delete(cacheImg.keys().next().value);
+    return p;
+  }
+
+  // ------------------------------------------------------------- scena 3D
+  let viewer = null, treno = null, extra = [];
+  function creaScena() {
+    Cesium.Ion.defaultAccessToken = "";
+    viewer = new Cesium.Viewer("cesium", {
+      baseLayer: false, terrainProvider: terreno(), animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
+      homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
+      selectionIndicator: false, useDefaultRenderLoop: false, requestRenderMode: false, msaaSamples: 2,
+      contextOptions: { webgl: { preserveDrawingBuffer: true, alpha: false } }
+    });
+    viewer.resolutionScale = 1 / (window.devicePixelRatio || 1);
+    viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", maximumLevel: 18,
+      credit: "Esri, Maxar, Earthstar Geographics"
+    }));
+    const s = viewer.scene;
+    s.globe.enableLighting = false; s.globe.tileCacheSize = 800; s.globe.depthTestAgainstTerrain = true;
+    s.globe.showGroundAtmosphere = true; s.skyAtmosphere.show = true;
+    s.fog.enabled = true; s.fog.density = 2.2e-4;
+    s.postProcessStages.fxaa.enabled = true;
+    viewer.cesiumWidget.creditContainer.style.display = "none";
+  }
+  function formatoScelto() { return FORMATI[$("formato").value] || FORMATI["720"]; }
+  function preparaTela(f) {
+    const tela = $("video");
+    if (tela.width !== f.w) { tela.width = f.w; tela.height = f.h; }
+    const box = $("cesium"); box.style.width = f.w + "px"; box.style.height = f.h + "px";
+    if (viewer) { viewer.resize(); viewer.scene.msaaSamples = f.msaa; viewer.scene.globe.maximumScreenSpaceError = f.dettaglio; }
+    const g = tela.getContext("2d"); g.setTransform(f.w / W, 0, 0, f.h / H, 0, 0); return g;
+  }
+  // linea dei binari, nomi delle stazioni e treno
+  function preparaScena(L, f) {
+    extra.forEach(e => viewer.entities.remove(e)); extra = [];
+    const giallo = Cesium.Color.fromCssColorString("#facc15");
+    extra.push(viewer.entities.add({ polyline: { positions: Cesium.Cartesian3.fromDegreesArray(L.pts.filter((p, i) => i % 3 === 0 || i === L.pts.length - 1).flatMap(p => [p[1], p[0]])),
+      width: 4, clampToGround: true, material: giallo.withAlpha(0.55) } }));
+    L.fermate.forEach(st => {
+      const p = punto(L, st.s);
+      extra.push(viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(p[1], p[0], 0),
+        point: { pixelSize: 12 * f.w / W, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#1e3a8a"), outlineWidth: 3 * f.w / W,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        label: { text: st.nome, font: "800 34px 'Segoe UI', Roboto, Arial, sans-serif", scale: f.w / W, fillColor: Cesium.Color.WHITE,
+          showBackground: true, backgroundColor: Cesium.Color.fromCssColorString("#0f172a").withAlpha(0.72), backgroundPadding: new Cesium.Cartesian2(14, 8),
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM, pixelOffset: new Cesium.Cartesian2(0, -18 * f.w / W),
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 9000) }
+      }));
+    });
+    if (!treno) treno = viewer.entities.add({ model: { uri: window.__GLB_TRENO || "treno3d.glb", minimumPixelSize: 0, maximumScale: 1000, runAnimations: false,
+      heightReference: Cesium.HeightReference.CLAMP_TO_GROUND } });
+  }
+
+  // ------------------------------------------------------------- disegno sopra il fotogramma
+  function testo(g, t, x, y, dim, peso, colore, allinea) {
+    g.font = `${peso} ${dim}px "Segoe UI", Roboto, Arial, sans-serif`; g.fillStyle = colore; g.textAlign = allinea || "left"; g.fillText(t, x, y);
+  }
+  function riquadro(g, x, y, w, h, r, colore) { g.fillStyle = colore; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+  function cartello(g, righe, alfa) {
+    g.save(); g.globalAlpha = alfa;
+    riquadro(g, W / 2 - 720, H / 2 - 200, 1440, 400, 28, "rgba(15,23,42,.74)");
+    righe.forEach((r, i) => testo(g, r[0], W / 2, H / 2 - 115 + i * 78 + (i ? 20 : 0), r[1], r[2] || 800, r[3] || "#fff", "center"));
+    g.restore();
+  }
+  function cruscotto(g, L, st, info) {
+    riquadro(g, 40, 36, 700, 110, 18, "rgba(15,23,42,.58)");
+    testo(g, "Putignano → Bari Centrale", 64, 88, 40, 900, "#fff");
+    testo(g, NOMI_LINEA[L.nome] + " · Ferrovie del Sud Est", 64, 126, 26, 600, "#dbeafe");
+    const y0 = H - 170;
+    riquadro(g, 40, y0, W - 80, 130, 20, "rgba(15,23,42,.64)");
+    const caselle = [["IN VIAGGIO DA", Math.floor(st.t / 60) + " min"], ["VELOCITÀ", Math.round(st.v * 3.6) + " km/h"],
+      ["PERCORSI", fmtKm(st.s)], ["MANCANO", fmtKm(L.tot - st.s)]];
+    caselle.forEach((c, i) => { const x = 80 + i * 300; testo(g, c[0], x, y0 + 42, 22, 800, "#93c5fd"); testo(g, c[1], x, y0 + 92, 44, 900, "#fff"); });
+    testo(g, st.ferma ? "FERMATA" : "PROSSIMA FERMATA", 1290, y0 + 42, 22, 800, "#93c5fd");
+    let nome = st.prossima; g.font = `900 44px "Segoe UI", Roboto, Arial, sans-serif`;
+    while (g.measureText(nome).width > W - 80 - 1290 - 30 && nome.length > 4) nome = nome.slice(0, -2) + "…";
+    testo(g, nome, 1290, y0 + 92, 44, 900, st.ferma ? "#facc15" : "#fff");
+    // avanzamento con le stazioni
+    const bx = 80, bw = W - 160, by = y0 - 26;
+    riquadro(g, bx, by, bw, 8, 4, "rgba(255,255,255,.35)");
+    riquadro(g, bx, by, bw * st.s / L.tot, 8, 4, "#facc15");
+    L.fermate.forEach(f => { g.beginPath(); g.arc(bx + bw * f.s / L.tot, by + 4, 6, 0, 7); g.fillStyle = f.s <= st.s + 1 ? "#facc15" : "#e2e8f0"; g.fill(); });
+    g.beginPath(); g.arc(bx + bw * st.s / L.tot, by + 4, 12, 0, 7); g.fillStyle = "#facc15"; g.fill();
+    testo(g, "Putignano Utile", 64, by - 14, 22, 900, "rgba(255,255,255,.9)");
+    testo(g, "video ×" + Math.round(info.acc) + " · orari indicativi", W - 80, by - 14, 22, 700, "rgba(255,255,255,.85)", "right");
+    if (st.ferma) {                                          // stazione in evidenza
+      riquadro(g, W / 2 - 420, 180, 840, 96, 20, "rgba(15,23,42,.7)");
+      testo(g, "Stazione di " + st.prossima, W / 2, 244, 46, 900, "#facc15", "center");
+    }
+  }
+
+  // ------------------------------------------------------------- creazione del video
+  async function creaVideo(prova) {
+    const nomeLinea = $("linea").value, L = prepara(nomeLinea), O = orario(L), formato = formatoScelto();
+    ["crea", "linea", "formato"].forEach(id => $(id).disabled = true);
+    $("scarica").hidden = true; $("condividi").hidden = true;
+    const scrivi = (t) => { $("stato").textContent = t; };
+    try {
+      preparaTela(formato);
+      if (!viewer) { creaScena(); preparaTela(formato); }
+      preparaScena(L, formato);
+      const v0 = DURATA.intro, v1 = v0 + DURATA.viaggio, vTot = v1 + DURATA.finale;
+      const info = { acc: O.totale / DURATA.viaggio };
+      const minuti = Math.round(O.totale / 60);
+      let encoder = null, muxer = null, target = null;
+      if (!prova) {
+        target = new Mp4Muxer.ArrayBufferTarget();
+        muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h }, fastStart: "in-memory" });
+        const config = { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS };
+        const sup = await VideoEncoder.isConfigSupported(config).catch(() => ({ supported: false }));
+        if (!sup.supported) throw new Error("questo computer non sa creare video " + formato.nome + ": scegli un'altra dimensione.");
+        encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+        encoder.configure(config);
+      }
+      const tela = $("video"), g = preparaTela(formato), scena = viewer.scene;
+      const nFot = Math.round(vTot * FPS);
+      const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
+      let quota = 300;
+      for (let ii = 0; ii < (fotogrammi ? fotogrammi.length : nFot); ii++) {
+        const f = fotogrammi ? fotogrammi[ii] : ii, sec = f / FPS;
+        const t = Math.min(O.totale, Math.max(0, (sec - v0) / DURATA.viaggio * O.totale));
+        const st = stato(O, t); st.t = t;
+        const p = punto(L, st.s), avanti = punto(L, st.s + 15), dietro = punto(L, st.s - 15);
+        const prua = rotta(dietro, avanti);
+        // prossima fermata (o quella in cui il treno è fermo)
+        if (st.ferma !== undefined) { st.prossima = L.fermate[st.ferma].nome; st.ferma = st.ferma > 0 && st.ferma < L.fermate.length - 1 || (st.ferma === L.fermate.length - 1); }
+        else { const k = L.fermate.findIndex(x => x.s > st.s + 1); st.prossima = L.fermate[k < 0 ? L.fermate.length - 1 : k].nome; st.ferma = false; }
+        if (sec < v0) { st.prossima = L.fermate[1].nome; st.ferma = false; }
+        const pos = Cesium.Cartesian3.fromDegrees(p[1], p[0], 0);
+        treno.position = pos;
+        treno.orientation = Cesium.Transforms.headingPitchRollQuaternion(pos, new Cesium.HeadingPitchRoll((prua - 90) * rad, 0, 0));
+        // camera da elicottero: dietro e di lato, con la direzione media del binario (niente scatti nelle curve)
+        const dirMedia = rotta(punto(L, st.s - 200), punto(L, st.s + 300));
+        const lato = 32 * Math.sin(2 * Math.PI * sec / 45);
+        let range = 400, pitch = -30;
+        if (sec < v0) { const x = sec / v0, e = x * x * (3 - 2 * x); range = 9000 * (1 - e) + 400 * e; pitch = -78 + 48 * e; }
+        else if (sec > v1) { const x = Math.min(1, (sec - v1) / DURATA.finale), e = x * x * (3 - 2 * x); range = 400 + 4200 * e; pitch = -30 - 28 * e; }
+        const bersaglio = () => Cesium.Cartesian3.fromDegrees(p[1], p[0], quota + 2);
+        const camera = () => scena.camera.lookAt(bersaglio(), new Cesium.HeadingPitchRange((dirMedia + lato) * rad, pitch * rad, range));
+        camera();
+        viewer.render();
+        for (let k = 0; k < 200 && !scena.globe.tilesLoaded; k++) { await new Promise(r => setTimeout(r, 35)); viewer.render(); }
+        const h = scena.globe.getHeight(Cesium.Cartographic.fromDegrees(p[1], p[0]));
+        if (h !== undefined && Math.abs(h - quota) > 1) { quota = h; camera(); viewer.render(); }
+        g.drawImage(viewer.canvas, 0, 0, W, H);
+        if (sec >= v0 - 0.5 && sec <= v1 + 1) cruscotto(g, L, st, info);
+        if (sec < v0 + 1.2) {
+          const a = sec < v0 - 0.6 ? 1 : Math.max(0, 1 - (sec - v0 + 0.6) / 1.8);
+          cartello(g, [["In treno da Putignano a Bari", 70, 900], [NOMI_LINEA[nomeLinea], 50, 800, "#dbeafe"],
+            [fmtKm(L.tot) + " · " + (L.fermate.length - 2) + " fermate intermedie · circa " + minuti + " minuti", 36, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], a);
+        }
+        if (sec > v1 + 1) {
+          const a = Math.min(1, (sec - v1 - 1) / 1.2);
+          cartello(g, [["Arrivati a Bari Centrale", 66, 900], [fmtKm(L.tot) + " in circa " + minuti + " minuti " + NOMI_LINEA[nomeLinea], 40, 800, "#dbeafe"],
+            ["percorso reale dei binari · orari indicativi", 32, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], a);
+        }
+        if (fotogrammi) { immagini.push(tela.toDataURL("image/jpeg", 0.8)); continue; }
+        const fot = new VideoFrame(tela, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+        encoder.encode(fot, { keyFrame: f % 60 === 0 }); fot.close();
+        while (encoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 10));
+        $("avanzamento").style.width = (100 * (f + 1) / nFot).toFixed(1) + "%";
+        if (f % 15 === 0) scrivi("Creazione del video: " + Math.round(100 * (f + 1) / nFot) + "% (fotogramma " + (f + 1) + " di " + nFot + ")");
+      }
+      if (fotogrammi) return immagini;
+      scrivi("Completo il file…");
+      await encoder.flush(); muxer.finalize();
+      const blob = new Blob([target.buffer], { type: "video/mp4" });
+      const nome = "Treno Putignano-Bari " + NOMI_LINEA[nomeLinea] + " " + formato.nome + ".mp4";
+      const url = URL.createObjectURL(blob);
+      const a = $("scarica"); a.href = url; a.download = nome; a.hidden = false; a.click();
+      const file = new File([blob], nome, { type: "video/mp4" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        $("condividi").hidden = false;
+        $("condividi").onclick = () => navigator.share({ files: [file], title: nome }).catch(() => {});
+      }
+      scrivi("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
+      $("crea").textContent = "🎬 Crea di nuovo il video";
+    } finally {
+      ["crea", "linea", "formato"].forEach(id => $(id).disabled = false);
+    }
+  }
+
+  // ------------------------------------------------------------- avvio
+  function anteprima() {
+    const nomeLinea = $("linea").value, L = prepara(nomeLinea), O = orario(L);
+    $("sotto").textContent = NOMI_LINEA[nomeLinea] + " · " + fmtKm(L.tot) + " · " + (L.fermate.length - 2) + " fermate intermedie · circa " + Math.round(O.totale / 60) + " minuti di viaggio";
+    const g = preparaTela(formatoScelto()); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
+    cartello(g, [["In treno da Putignano a Bari", 70, 900], [NOMI_LINEA[nomeLinea], 50, 800, "#dbeafe"], ["Premi \"Crea il video\"", 36, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
+  }
+  try {
+    const f = localStorage.getItem("pu-video-formato"); if (f && FORMATI[f]) $("formato").value = f;
+    const l = localStorage.getItem("pu-video-treno-linea"); if (l && PERCORSI[l]) $("linea").value = l;
+  } catch (e) {}
+  $("formato").onchange = () => { try { localStorage.setItem("pu-video-formato", $("formato").value); } catch (e) {} anteprima(); };
+  $("linea").onchange = () => { try { localStorage.setItem("pu-video-treno-linea", $("linea").value); } catch (e) {} anteprima(); };
+  anteprima();
+  if (typeof VideoEncoder === "undefined") { $("stato").textContent = "Questo browser non sa creare video: usa Chrome o Edge sul computer."; }
+  else {
+    $("stato").textContent = "Pronto. Il video dura circa " + (DURATA.intro + DURATA.viaggio + DURATA.finale) + " secondi.";
+    $("crea").disabled = false;
+    $("crea").onclick = () => creaVideo().catch(e => { $("stato").textContent = "Errore: " + e.message; });
+  }
+  window.__videoTreno = { prepara, orario, stato, creaVideo };
+})();
+</script>
+</body>
+</html>
