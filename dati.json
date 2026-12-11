@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "11/12/2026 12:48",
-  "carburanti_aggiornati": "11/12/2026 12:48",
-  "notizie_aggiornate": "11/12/2026 12:48",
+  "ultimo_aggiornamento": "11/12/2026 13:06",
+  "carburanti_aggiornati": "11/12/2026 13:06",
+  "notizie_aggiornate": "11/12/2026 13:06",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "11/12/2026 12:48",
+  "farmacie_aggiornate": "11/12/2026 13:06",
   "farmacie": {
     "turni": {
       "2026-12-11": [
@@ -409,12 +409,6 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -446,6 +440,12 @@
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
         "apertura": ""
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "11/12/2026 12:48",
+  "joyfit_aggiornata": "11/12/2026 13:06",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1490,7 +1490,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "11/12/2026 12:48",
+    "ultimo_controllo": "11/12/2026 13:06",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
