@@ -775,7 +775,7 @@
     }
     await Promise.all(attese);
     // velo chiaro per far risaltare aereo e scritte
-    g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(0, 0, W, H);
+    if (!politica) { g.fillStyle = "rgba(255,255,255,.38)"; g.fillRect(0, 0, W, H); }      // velo chiaro: meno dettagli, più leggibile
     // confini
     g.lineJoin = "round"; g.lineCap = "round";
     const linea = (coords) => { g.beginPath(); coords.forEach((c, i) => { const p = proietta(c[1], c[0]); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); };
@@ -814,21 +814,9 @@
       }
       if (meglio && area / 2 > 25000 && meglio[0] > 0 && meglio[0] < W && meglio[1] > 0 && meglio[1] < H) daPaesi.push([nomePaese(f).toUpperCase(), meglio, area]);
     }
-    daPaesi.sort((a, b) => b[2] - a[2]).forEach(p => scritta(p[0], p[1][0], p[1][1], Math.min(44, 24 + Math.sqrt(p[2]) / 60), 900,
-      politica ? "rgba(30,41,59,.85)" : "rgba(90,60,90,.75)", "rgba(255,255,255,.75)", "", 6));
-    MARI.forEach(m => { const p = proietta(m[1], m[2]); scritta(m[0], p[0], p[1], 30, 700, "#1e4f8a", "rgba(255,255,255,.7)", "italic"); });
-    const ordinate = CITTA.slice().sort((a, b) => a[3] - b[3]);
-    let messe = 0;
-    for (const c of ordinate) {
-      if (messe >= 22) break;
-      const p = proietta(c[1], c[2]);
-      if (p[0] < 20 || p[0] > W - 20 || p[1] < 20 || p[1] > H - 20) continue;
-      const dim = c[3] === 1 ? 30 : 25;
-      if (scritta(c[0], p[0], p[1] - 14, dim, c[3] === 1 ? 800 : 700, "#0f172a", "rgba(255,255,255,.95)")) {
-        g.beginPath(); g.arc(p[0], p[1], c[3] === 1 ? 7 : 5.5, 0, 7); g.fillStyle = "#0f172a"; g.fill();
-        g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); messe++;
-      }
-    }
+    // cartina essenziale: solo i nomi dei Paesi (non troppo grandi); partenza e arrivo si disegnano a parte
+    daPaesi.sort((a, b) => b[2] - a[2]).forEach(p => scritta(p[0], p[1][0], p[1][1], Math.min(28, 20 + Math.sqrt(p[2]) / 90), 800,
+      politica ? "rgba(30,41,59,.8)" : "rgba(70,50,70,.7)", "rgba(255,255,255,.75)", "", 3));
     // percorso previsto (tratteggio grigio) e aeroporti
     const tracciato = pt.map(p => proietta(p.lat, p.lon));
     g.setLineDash([16, 14]); g.lineWidth = 5; g.strokeStyle = "rgba(30,41,59,.45)";
@@ -953,11 +941,11 @@
       const tela = $("video"), g = preparaTela(formato);
       const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
       const daP = v.daPos ? carta.proietta(v.daPos[0], v.daPos[1]) : null, aP = v.aPos ? carta.proietta(v.aPos[0], v.aPos[1]) : null;
-      let fatti = 0;
+      let fatti = 0, angAereo = daP && aP ? Math.atan2(aP[1] - daP[1], aP[0] - daP[0]) : -Math.PI / 2;
       for (let ii = 0; ii < (fotogrammi ? fotogrammi.length : nFot); ii++) {
         const f = fotogrammi ? fotogrammi[ii] : ii, sec = f / FPS;
         const t = reale(Math.min(Math.max(sec, v0), v3));
-        const p = campiona(pt, t), pp = campiona(pt, t + 2000), pv = campiona(pt, t - 30000), pa = campiona(pt, t + 30000);
+        const p = campiona(pt, t), pp = campiona(pt, t + 2000);
         const dist = distanza([p.lat, p.lon], [pp.lat, pp.lon]), vel = dist / 2;
         const beccheggio = Math.atan2(pp.alt - p.alt, Math.max(dist, 1));
         let k = pt.findIndex(q => q.t > t); if (k < 0) k = pt.length - 1;
@@ -979,8 +967,9 @@
         if (daP) etichettaAeroporto(g, v.da || "", daP);
         if (aP) etichettaAeroporto(g, v.a || "", aP);
         // aereo, orientato come la rotta sullo schermo
-        const q1p = carta.proietta(pv.lat, pv.lon), q2p = carta.proietta(pa.lat, pa.lon);
-        const ang = Math.hypot(q2p[0] - q1p[0], q2p[1] - q1p[1]) > 1 ? Math.atan2(q2p[1] - q1p[1], q2p[0] - q1p[0]) : -Math.PI / 2;
+        // l'aereo punta sempre verso la destinazione (quando è arrivato resta com'era)
+        if (aP && Math.hypot(aP[0] - xy[0], aP[1] - xy[1]) > 6) angAereo = Math.atan2(aP[1] - xy[1], aP[0] - xy[0]);
+        const ang = angAereo;
         aereoDisegnato(g, xy[0], xy[1], ang, 40);
         if (sec >= v0 && sec <= v3 + 0.3) {
           const nome = sotto[f];

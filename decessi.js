@@ -1,5 +1,5 @@
 window.DATI_DECESSI = {
-  "aggiornato_alle": "11/12/2026 09:10",
+  "aggiornato_alle": "11/12/2026 11:10",
   "dal_data_it": "12/11/2026",
   "dal_data_iso": "2026-11-12",
   "al_data_it": "11/12/2026",
@@ -31,7 +31,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0BeNqLpfXNNx6xGo3h6AZV9v4BoByz8raEuV99xpFSvMysuRJ6K4fn2GxjSPdB3jGl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zZwWYajrxyYQ7kNvwGTeVZd&_nc_oc=AdqKZ7Yzy0CpIlBTsjgEy8fFaArOKCunLod2nZmOe6mCe1yQhkkdEQkvF3z9yzE0mIA&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=9r0O1kdT50fAE6W8g8qO8Q&_nc_ss=7f389&oh=00_AQUdRjxLYN_2Zi-wK2fjWo8PDVx1mB1lAMa-TduRPH6xGg&oe=6B219667",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=zZwWYajrxyYQ7kNvwGTeVZd&_nc_oc=AdqKZ7Yzy0CpIlBTsjgEy8fFaArOKCunLod2nZmOe6mCe1yQhkkdEQkvF3z9yzE0mIA&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=mwaXy545FY15U2aBuboYug&_nc_ss=7f389&oh=00_AQXH1dkBd6mShRPJuMIbCeP_mbpwssYgFHgk7eMQIiWTBA&oe=6B219667",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
       "altre_fonti": []
     },
@@ -59,7 +59,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid034QTk5tGf5ti55FAhPdZG11jAFqintGaZGhaeNGeikY99mJdvaamwteYZRTd3CkAYl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=NJi6HB5qpYIQ7kNvwF3xfRe&_nc_oc=AdrjnVtrkXx8WfEHQkSyVjcXss5avae9Ziv1ICl4zDedQLTT7go3RpwrfxD8NmNuRsU&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=3jx1BJT18isyBxfWc0ueVA&_nc_ss=7f389&oh=00_AQVhs9qK5dQI4PoXDmONQrEV4vzimVAzHzsZ3pY_fPUPBQ&oe=6B2193EB",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=NJi6HB5qpYIQ7kNvwF3xfRe&_nc_oc=AdrjnVtrkXx8WfEHQkSyVjcXss5avae9Ziv1ICl4zDedQLTT7go3RpwrfxD8NmNuRsU&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=rezoYvS5SiJ5tgeJyBZy6g&_nc_ss=7f389&oh=00_AQWDnWFICGMsLTOOz-n1tSfSNA3HC9RD-7_vXFqoO7s1wQ&oe=6B2193EB",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
       "altre_fonti": []
     },
@@ -87,7 +87,7 @@ window.DATI_DECESSI = {
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02Cs9JVhCDgTqTQ7e6GkXSkYBS1Jsye9wj2xFqRkcDBUtp2tmUQvtLcDLow7WxfAdhl&id=61553841729881",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7_DQV9IN52EQ7kNvwHKv9K0&_nc_oc=AdoP1qMO_pDOf6CSGZx_aVKhxb58Ia4SzDRDhtrxm2AkeVylLZGf7K4cF51stUTahcA&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=sDfoZcmGY_V5fuSRMR6_5Q&_nc_ss=7f389&oh=00_AQXcx5yO8W16MYi3DbTYYyF_U_kaCC5UETaIWwaW7PGP2A&oe=6B218E2A",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7_DQV9IN52EQ7kNvwHKv9K0&_nc_oc=AdoP1qMO_pDOf6CSGZx_aVKhxb58Ia4SzDRDhtrxm2AkeVylLZGf7K4cF51stUTahcA&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=23xojTQp0zkFJJM3PCp3vQ&_nc_ss=7f389&oh=00_AQVV6mEaIp0X5Ifzn1GTkUsF9LmXT_IbATeEsjUADiaJtA&oe=6B218E2A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
