@@ -3326,6 +3326,18 @@
         testo((v.origine || "") + " → " + (v.destinazione || ""), x0, 140, 34, 800, "#0f172a");
         const prima = fm[0], ultima = fm[fm.length - 1];
         testo(new Date(prima.p || prima.a || Date.now()).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), PW - M, 140, 26, 600, "#475569", "right");
+        // in alto a destra: tempo di percorrenza (effettivo se il treno è arrivato, altrimenti quello normale da orario)
+        {
+          const ultimaF = fm[fm.length - 1], arrivato = v.arrivato || ultimaF.t === 1;
+          const p0 = prima.p || prima.a, p1 = ultimaF.a || ultimaF.p;
+          const e0 = prima.pr || prima.ar || p0, e1 = ultimaF.ar || ultimaF.pr;
+          const min = arrivato && e0 && e1 ? Math.round((e1 - e0) / 60000) : (p0 && p1 ? Math.round((p1 - p0) / 60000) : null);
+          if (min !== null && min > 0) {
+            const durata = min >= 60 ? Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0") + " min" : min + " min";
+            testo((arrivato && e1 ? "Tempo di percorrenza effettivo" : "Tempo di percorrenza previsto").toUpperCase(), PW - M, 58, 18, 800, "#475569", "right");
+            testo(durata, PW - M, 104, 44, 900, "#1e3a8a", "right");
+          }
+        }
         g.fillStyle = "#1e3a8a"; g.fillRect(M, 172, PW - 2 * M, 5);
         const oP = oreFermata(prima, rit), oA = oreFermata(ultima, rit);
         const stato = v.canc ? "Cancellato" : v.arrivato ? "Arrivato" : v.nonPartito ? "Non partito" : "In viaggio";
@@ -3436,7 +3448,7 @@
       const rit = v.rit || 0, prossima = v.fermate.findIndex((f, i) => i > ultima && f.t !== 3);
       let stato;
       if (v.canc) stato = "<b class='st-no'>Treno cancellato</b>";
-      else if (v.arrivato || (ultima === v.fermate.length - 1)) stato = "<b>Arrivato a " + esc(v.destinazione) + "</b>" + (rit ? " con " + rit + "' di ritardo" : "");
+      else if (v.arrivato || (ultima === v.fermate.length - 1)) stato = "<b>Arrivato a " + esc(v.destinazione) + "</b>" + (rit > 0 ? " con " + rit + "' di ritardo" : rit < 0 ? " in anticipo di " + (-rit) + "'" : " in orario");
       else if (v.nonPartito || ultima < 0) stato = "<b>Non ancora partito</b> da " + esc(v.origine) + (v.fermate[0] && v.fermate[0].p ? " (partenza prevista alle " + hhmm(v.fermate[0].p) + ")" : "");
       else stato = "<b>In viaggio verso " + esc(prossima >= 0 ? v.fermate[prossima].s : v.destinazione) + "</b>" +
         (v.ultimo ? " · ultimo rilevamento: " + esc(v.ultimo) + (v.oraUltimo ? " alle " + hhmm(v.oraUltimo) : "") : "") +
