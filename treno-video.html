@@ -77,7 +77,7 @@
     <div class="barra"><div id="avanzamento"></div></div>
     <div class="nota" id="stato">Preparazione…</div>
     <div class="pulsanti">
-      <button id="crea" disabled>🎬 Crea il video</button>
+      <button id="crea" disabled>🎬 Crea video</button>
       <button class="chiaro" id="interrompi" hidden>⏹ Interrompi</button>
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
@@ -497,7 +497,7 @@
         $("condividi").onclick = () => navigator.share({ files: [file], title: nome }).catch(() => {});
       }
       scrivi("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
-      $("crea").textContent = "🎬 Crea di nuovo il video";
+      $("crea").textContent = "🎬 Crea video";
     } finally {
       blocca(false);
     }
@@ -515,7 +515,7 @@
     const nomeLinea = $("linea").value, L = prepara(nomeLinea), O = orario(L);
     $("sotto").textContent = NOMI_LINEA[nomeLinea] + " · " + fmtKm(L.tot) + " · " + (L.fermate.length - 2) + " fermate intermedie · circa " + Math.round(O.totale / 60) + " minuti di viaggio";
     const g = preparaTela(formatoScelto()); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
-    cartello(g, [["In treno da Putignano a Bari", 70, 900], [NOMI_LINEA[nomeLinea], 50, 800, "#dbeafe"], ["Premi \"Crea il video\"", 36, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
+    cartello(g, [["In treno da Putignano a Bari", 70, 900], [NOMI_LINEA[nomeLinea], 50, 800, "#dbeafe"], ["Premi \"Crea video\"", 36, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
   }
   try {
     const f = localStorage.getItem("pu-video-formato"); if (f && FORMATI[f]) $("formato").value = f;
@@ -528,7 +528,7 @@
   anteprima();
   if (typeof VideoEncoder === "undefined") { $("stato").textContent = "Questo browser non sa creare video: usa Chrome o Edge sul computer."; }
   else {
-    $("stato").textContent = "Pronto. Scegli linea, dimensione e durata e premi \"Crea il video\".";
+    $("stato").textContent = "Pronto. Scegli linea, dimensione e durata e premi \"Crea video\".";
     $("crea").disabled = false;
     $("crea").onclick = () => creaVideo().catch(e => { $("stato").textContent = "Errore: " + e.message; });
   }

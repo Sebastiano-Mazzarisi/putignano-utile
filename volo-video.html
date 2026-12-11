@@ -73,7 +73,7 @@
           <option value="120">2 minuti</option>
         </select></label>
       <label class="formato"><input type="checkbox" id="musica" checked> 🎵 Musica</label>
-      <button id="crea" disabled>🎬 Crea il video per la TV</button>
+      <button id="crea" disabled>🎬 Crea video</button>
       <button class="chiaro" id="interrompi" hidden>⏹ Interrompi</button>
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
@@ -743,7 +743,7 @@
       $("condividi").onclick = () => navigator.share({ files: [new File([blob], nome, { type: "video/mp4" })], title: nome }).catch(() => {});
     }
     stato("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
-    blocca(false); pulsante.textContent = "🎬 Crea di nuovo il video";
+    blocca(false); pulsante.textContent = "🎬 Crea video";
   }
   // durante la creazione: scelte bloccate e pulsante Interrompi visibile
   function blocca(si, conInterrompi) {
@@ -767,16 +767,16 @@
     try { const f = localStorage.getItem("pu-video-formato"); if (f && FORMATI[f]) sel.value = f; } catch (e) {}
     const anteprima = () => {
       const g = preparaTela(formatoScelto()); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
-      cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea il video per la TV\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
+      cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea video\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
     };
     sel.onchange = () => { try { localStorage.setItem("pu-video-formato", sel.value); } catch (e) {} if (!$("crea").disabled) anteprima(); };
     const g = preparaTela(formatoScelto()); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, W, H);
-    cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea il video per la TV\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
+    cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea video\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
     if (typeof VideoEncoder === "undefined") { $("stato").textContent = "Questo browser non sa creare video: usa Chrome o Edge sul PC."; return; }
     if ((v.traccia || []).length < 3) { $("stato").textContent = "Di questo volo il transponder non ha registrato abbastanza posizioni per ricostruirlo."; return; }
     try { const d = localStorage.getItem("pu-video-durata"); if (d && $("durata").querySelector("option[value='" + d + "']")) $("durata").value = d; } catch (e) {}
     $("durata").onchange = () => { try { localStorage.setItem("pu-video-durata", $("durata").value); } catch (e) {} };
-    $("stato").textContent = "Pronto. Scegli dimensione e durata e premi \"Crea il video per la TV\".";
+    $("stato").textContent = "Pronto. Scegli dimensione e durata e premi \"Crea video\".";
     $("crea").disabled = false;
     $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; blocca(false); });
   }
