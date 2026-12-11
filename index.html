@@ -652,6 +652,7 @@
     .ae-tab { table-layout: auto; }
     .ae-tab .stato { font-weight: 900; white-space: normal; min-width: 7.5em; }
     .ae-tab .st-ok { color: var(--success); } .ae-tab .st-att { color: #b45309; } .ae-tab .st-no { color: var(--danger); } .ae-tab .st-prog { color: var(--primary); } .ae-tab .st-fatto { color: #64748b; }
+    .ae-tab .ae-atterrato { display: block; color: var(--success); font-weight: 900; }
     .ae-tab .st-imbarco { color: var(--success); animation: ae-lampeggia 1.2s steps(2, start) infinite; }
     @keyframes ae-lampeggia { to { visibility: hidden; } }
     .ae-tab tr.passato td { opacity: .55; }
@@ -2987,7 +2988,8 @@
   (function () {
     const URL_DATI = "https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php";
     const URL_IN_VOLO = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/in_volo.json";
-    let inVolo = new Set();
+    const URL_ATTERRATI = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/atterrati.json";
+    let inVolo = new Set(), atterrati = {};
     const scatolaAe = document.getElementById("ae-voli") && document.getElementById("ae-voli").closest(".ae-box");
     const URL_PAGINA = { partenze: "https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/", arrivi: "https://bari.airports.aeroportidipuglia.it/volare/type/arrivi-real-time/" };
     const AZIONE = { partenze: "getVoliPartenze", arrivi: "getVoliArrivi" };
@@ -3056,7 +3058,8 @@
           "<td class='citta'>" + esc(v.PROVDESTITA || v.PROVDEST) +
             "<small class='solo-tel'>" + (tipo === "partenze" ? (v.GATE ? "Gate " + esc(v.GATE) : "") + (v.CHECK_IN ? (v.GATE ? " · " : "") + "Check-in " + esc(v.CHECK_IN) : "") : (v.BELT ? "Nastro " + esc(v.BELT) : "")) + "</small></td>" +
           (tipo === "partenze" ? "<td class='solo-pc cen'>" + esc(v.CHECK_IN) + "</td><td class='solo-pc cen'>" + esc(v.GATE) + "</td>" : "<td class='solo-pc cen'>" + esc(v.BELT) + "</td>") +
-          "<td class='stato " + s.cls + "'>" + esc(s.testo) + "</td></tr>";
+          "<td class='stato " + s.cls + "'>" + esc(s.testo) +
+            (tipo === "partenze" && atterrati[kv] && !volando ? "<span class='ae-atterrato'>Atterrato " + hhmm(new Date(atterrati[kv])) + "</span>" : "") + "</td></tr>";
       });
       box.innerHTML = html;
     }
@@ -3071,6 +3074,8 @@
         dati[t] = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));
         // voli di cui si conosce la posizione in volo (scritti dal programma del PC in treni/dati/in_volo)
         try { inVolo = new Set(Object.keys(await fetch(URL_IN_VOLO, { cache: "no-store" }).then(x => x.json()) || {})); } catch (e) {}
+        // ora di atterraggio dei voli partiti da Bari (rilevata dal programma del PC con l'ADS-B): treni/dati/atterrati
+        if (t === "partenze") try { atterrati = await fetch(URL_ATTERRATI, { cache: "no-store" }).then(x => x.json()) || {}; } catch (e) {}
         const agg = (dati[t][0] && dati[t][0].ULTIMO_AGGIORNAMENTO) || "";
         $("ae-aggiornato").textContent = "Dati aggiornati alle " + (agg ? agg.slice(11, 16) : hhmm(new Date())) + " · si aggiornano da soli ogni minuto";
       } catch (e) {
@@ -3154,7 +3159,7 @@
         "<div class='segui-stato' id='segui-stato'></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi")) chiudiSegui(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) chiudiSegui(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
     }
     function chiudiSegui() { const ov = document.getElementById("segui-ov"); if (ov) ov.hidden = true; clearTimeout(seguiT); seguiK = ""; }
@@ -3392,7 +3397,7 @@
         "<div class='volo-video' id='volo-video'></div><ol class='volo-eventi' id='volo-eventi'></ol></div><div class='segui-piede' id='volo-piede'></div></div>";
       document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi")) chiudi(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) chiudi(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
       return ov;
     }
     function chiudi() { const ov = document.getElementById("volo-ov"); if (ov) ov.hidden = true; clearTimeout(timer); k = ""; }
