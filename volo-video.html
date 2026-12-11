@@ -8,7 +8,7 @@
 <!--
   Video del volo — Putignano Utile
   Ricostruisce un volo dell'aeroporto di Bari (seguito dal ponte Treni-Putignano.py) in un video MP4 16:9 Full HD per la TV:
-  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), freccia blu di navigazione (come Google Maps) al posto dell'aereo, musica di sottofondo (istruttori/colonna-sonora.mp3), durata a scelta,
+  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), emoji ✈️ orientata nella direzione di volo, riquadri con i Comuni sorvolati (OpenStreetMap), musica di sottofondo (istruttori/colonna-sonora.mp3), durata a scelta,
   camera che insegue l'aereo, cruscotto con ora, quota, velocità e distanza.
   Il video si registra fotogramma per fotogramma (WebCodecs H.264 + mp4-muxer): resta fluido anche su un PC lento.
   Dati: Firebase putignano-utile/treni/dati/aerei/<volo> (in corso) o .../archivio/<volo> (ultimi 7 giorni).
@@ -126,7 +126,7 @@
   // ============================================================= parti comuni ai video (volo e treno)
   // freccia di navigazione (come Google Maps / Mappe di Apple), disegnata sopra il fotogramma nel punto del veicolo
   // e orientata come il suo movimento sullo schermo. prima/dopo: due punti 3D poco prima e poco dopo, sulla rotta.
-  function freccia(g, viewer, f, pos, prima, dopo, dim) {
+  function freccia(g, viewer, f, pos, prima, dopo, dim, emoji) {
     const sc = viewer.scene, a = sc.cartesianToCanvasCoordinates(pos);
     if (!a) return;
     const kx = W / f.w, ky = H / f.h, x = a.x * kx, y = a.y * ky;
@@ -136,6 +136,15 @@
     g.save(); g.translate(x, y);
     g.beginPath(); g.arc(0, 0, dim * 1.9, 0, 7); g.fillStyle = "rgba(26,115,232,.20)"; g.fill();
     g.lineWidth = dim * .08; g.strokeStyle = "rgba(26,115,232,.45)"; g.stroke();
+    if (emoji) {
+      // emoji dell'aereo (il muso dell'emoji guarda in alto a destra, cioè -45°): ruotata nella direzione di volo
+      g.rotate(ang + Math.PI / 4);
+      g.font = `${Math.round(dim * 2.3)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = dim * .4; g.shadowOffsetY = dim * .1;
+      g.fillText(emoji, 0, 0);
+      g.restore(); return;
+    }
     g.rotate(ang + Math.PI / 2);
     g.beginPath(); g.moveTo(0, -dim); g.lineTo(dim * .78, dim * .85); g.lineTo(0, dim * .42); g.lineTo(-dim * .78, dim * .85); g.closePath();
     g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = dim * .5; g.shadowOffsetY = dim * .12;
@@ -203,6 +212,57 @@
     }
     await enc.flush(); enc.close();
   }
+  // Comuni sorvolati: città, paesi e villaggi di OpenStreetMap entro qualche km dalla traiettoria (una sola richiesta Overpass)
+  const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+  const RAGGIO_LUOGO = { city: 6000, town: 3500, village: 2200 };
+  async function luoghiLungo(punti) {
+    const coord = punti.map(p => p[0].toFixed(4) + "," + p[1].toFixed(4)).join(",");
+    const q = `[out:json][timeout:90];node(around:6000,${coord})["place"~"^(city|town|village)$"]["name"];out body;`;
+    for (const url of OVERPASS) {
+      try {
+        const r = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q) });
+        if (!r.ok) continue;
+        const j = await r.json();
+        return (j.elements || []).map(e => ({ lat: e.lat, lon: e.lon, nome: e.tags["name:it"] || e.tags.name, tipo: e.tags.place }));
+      } catch (e) {}
+    }
+    return [];
+  }
+  // nome da mostrare: "Putignano (BA)" in Italia, "Tirana · Albania" all'estero
+  const PAESI = { AL: "Albania", AT: "Austria", BA: "Bosnia ed Erzegovina", BE: "Belgio", BG: "Bulgaria", CH: "Svizzera", CY: "Cipro", CZ: "Cechia",
+    DE: "Germania", DK: "Danimarca", EE: "Estonia", EG: "Egitto", ES: "Spagna", FI: "Finlandia", FR: "Francia", GB: "Regno Unito", GE: "Georgia",
+    GR: "Grecia", HR: "Croazia", HU: "Ungheria", IE: "Irlanda", IL: "Israele", LT: "Lituania", LU: "Lussemburgo", LV: "Lettonia", MA: "Marocco",
+    MD: "Moldavia", ME: "Montenegro", MK: "Macedonia del Nord", MT: "Malta", NL: "Paesi Bassi", NO: "Norvegia", PL: "Polonia", PT: "Portogallo",
+    RO: "Romania", RS: "Serbia", SE: "Svezia", SI: "Slovenia", SK: "Slovacchia", SM: "San Marino", TN: "Tunisia", TR: "Turchia", UA: "Ucraina",
+    VA: "Città del Vaticano", XK: "Kosovo", AE: "Emirati Arabi Uniti", JO: "Giordania", LB: "Libano", DZ: "Algeria", LY: "Libia" };
+  // GeoNames usa il nome inglese per alcune città: qui il nome italiano
+  const NOMI_IT = { Milan: "Milano", Rome: "Roma", Naples: "Napoli", Turin: "Torino", Florence: "Firenze", Venice: "Venezia", Genoa: "Genova",
+    Padua: "Padova", Mantua: "Mantova", Syracuse: "Siracusa", Leghorn: "Livorno", Barcelona: "Barcellona", Munich: "Monaco di Baviera",
+    Cologne: "Colonia", Lisbon: "Lisbona", Brussels: "Bruxelles", Athens: "Atene", Belgrade: "Belgrado", Bucharest: "Bucarest",
+    Warsaw: "Varsavia", Prague: "Praga", Geneva: "Ginevra", Zurich: "Zurigo", Seville: "Siviglia", Zaragoza: "Saragozza", Marseille: "Marsiglia",
+    Nice: "Nizza", Lyon: "Lione", Toulouse: "Tolosa", Copenhagen: "Copenaghen", Stockholm: "Stoccolma", Krakow: "Cracovia", Kraków: "Cracovia",
+    Thessaloniki: "Salonicco", Split: "Spalato", Zadar: "Zara", Rijeka: "Fiume", Ljubljana: "Lubiana", Durrës: "Durazzo", Vlorë: "Valona",
+    Shkodër: "Scutari", London: "Londra", Paris: "Parigi", Berlin: "Berlino", "Frankfurt am Main": "Francoforte", Hamburg: "Amburgo",
+    Nuremberg: "Norimberga", Strasbourg: "Strasburgo", Corfu: "Corfù", Vienna: "Vienna", Bern: "Berna",
+    Basel: "Basilea", Lucerne: "Lucerna", Salzburg: "Salisburgo", Innsbruck: "Innsbruck", Valletta: "La Valletta", Moscow: "Mosca",
+    Edinburgh: "Edimburgo", Antwerp: "Anversa", "The Hague": "L'Aia", Seville: "Siviglia", Cadiz: "Cadice", Majorca: "Maiorca" };
+  function nomeLuogo(nome, paese, prov) {
+    nome = NOMI_IT[nome] || nome;
+    if (paese === "IT") return prov ? nome + " (" + prov + ")" : nome;
+    return PAESI[paese] ? nome + " · " + PAESI[paese] : nome;
+  }
+  // riquadro in alto al centro con il Comune sorvolato
+  function riquadroLuogo(g, nome, alfa) {
+    g.save(); g.globalAlpha = alfa;
+    let dim = 46; g.font = `900 ${dim}px "Segoe UI", Roboto, Arial, sans-serif`;
+    while (g.measureText(nome).width > 640 && dim > 26) { dim -= 2; g.font = `900 ${dim}px "Segoe UI", Roboto, Arial, sans-serif`; }
+    const w = Math.max(360, g.measureText(nome).width + 80);
+    g.fillStyle = "rgba(15,23,42,.62)"; g.beginPath(); g.roundRect(W / 2 - w / 2, 170, w, 110, 18); g.fill();
+    g.font = `800 22px "Segoe UI", Roboto, Arial, sans-serif`; g.fillStyle = "#facc15"; g.textAlign = "center"; g.fillText("STAI SORVOLANDO", W / 2, 206);
+    g.font = `900 ${dim}px "Segoe UI", Roboto, Arial, sans-serif`; g.fillStyle = "#fff"; g.fillText(nome, W / 2, 258);
+    g.restore();
+  }
+
   // pulsante "Interrompi": il video si chiude e si salva fino al punto raggiunto
   let interrompi = false;
   // ============================================================= fine parti comuni
@@ -533,6 +593,41 @@
 
     const tela = $("video"), g = preparaTela(formato);
     const nFot = Math.round(vTot * FPS);
+    // Comuni sorvolati: per ogni fotogramma il luogo sotto l'aereo; ogni nome resta almeno 2,5 secondi
+    stato("Cerco i Comuni sorvolati…");
+    const campioni = [[pt[0].lat, pt[0].lon]];
+    for (let i = 1; i < pt.length; i++) {
+      const a = campioni[campioni.length - 1], d = distanza(a, [pt[i].lat, pt[i].lon]), n = Math.floor(d / 8000);
+      for (let j = 1; j <= n; j++) campioni.push([a[0] + (pt[i].lat - a[0]) * j * 8000 / d, a[1] + (pt[i].lon - a[1]) * j * 8000 / d]);
+      if (distanza(campioni[campioni.length - 1], [pt[i].lat, pt[i].lon]) > 2000) campioni.push([pt[i].lat, pt[i].lon]);
+    }
+    // prima l'elenco calcolato dal programma del PC (GeoNames, nell'archivio del volo), altrimenti OpenStreetMap
+    const luoghi = (v.luoghi || []).length
+      ? v.luoghi.map(l => ({ lat: l[0], lon: l[1], nome: nomeLuogo(l[2], l[3], l[4]), raggio: l[5] >= 100000 ? 7000 : l[5] >= 10000 ? 4000 : 2500 }))
+      : await luoghiLungo(campioni);
+    const sorvolo = new Array(nFot).fill(null);
+    if (luoghi.length) {
+      let cur = null, da = 0, visto = -1;
+      for (let f = 0; f < nFot; f++) {
+        const sec = f / FPS;
+        let c = null;
+        if (sec >= v0 && sec <= v3) {
+          const p = campiona(pt, reale(sec));
+          let meglio = 1;
+          for (const l of luoghi) {
+            if (Math.abs(l.lat - p.lat) > 0.06 || Math.abs(l.lon - p.lon) > 0.08) continue;
+            const r = distanza([p.lat, p.lon], [l.lat, l.lon]) / (l.raggio || RAGGIO_LUOGO[l.tipo] || 2000);
+            if (r < meglio) { meglio = r; c = l; }
+          }
+        }
+        if (c && cur && c.nome === cur.nome) visto = f;
+        const minimo = f - da >= 2.5 * FPS;
+        if (c && (!cur || c.nome !== cur.nome) && (!cur || minimo)) { cur = c; da = f; visto = f; }
+        else if (cur && !c && minimo && f - visto > FPS) cur = null;
+        if (sec > v3) cur = null;
+        sorvolo[f] = cur ? { nome: cur.nome, da } : null;
+      }
+    }
     const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
     let stato3d = null, angolo = 0;
     const scena = viewer.scene;
@@ -594,15 +689,16 @@
         await aspetta();
       }
       g.drawImage(viewer.canvas, 0, 0, W, H);
-      // freccia di navigazione al posto dell'aereo
+      // emoji dell'aereo, orientata nella direzione di volo
       {
         const pend = Math.tan(beccheggio) * 300;
         const a1 = sposta([p.lat, p.lon], (prua + 180) % 360, 300), a2 = sposta([p.lat, p.lon], prua, 300);
         const altP = Cesium.Cartographic.fromCartesian(pos).height;
-        freccia(g, viewer, formato, pos, Cesium.Cartesian3.fromDegrees(a1[1], a1[0], altP - pend), Cesium.Cartesian3.fromDegrees(a2[1], a2[0], altP + pend), 34);
+        freccia(g, viewer, formato, pos, Cesium.Cartesian3.fromDegrees(a1[1], a1[0], altP - pend), Cesium.Cartesian3.fromDegrees(a2[1], a2[0], altP + pend), 34, "\u2708\uFE0F");
       }
       // cruscotto, titoli e finale
       if (sec >= v0 && sec < v3 + 0.5) cruscotto(g, v, stato3d, (reale(sec + 0.5) - reale(sec - 0.5)) / 1000, info);
+      if (sorvolo[f]) riquadroLuogo(g, sorvolo[f].nome, Math.min(1, (f - sorvolo[f].da) / (0.4 * FPS)));
       if (sec < v0 + 1.5) {
         const a = sec < v0 - 0.5 ? 1 : Math.max(0, 1 - (sec - v0 + 0.5) / 2);
         cartello(g, [[(v.volo || "") + (v.compagnia ? " · " + v.compagnia : ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"],
@@ -658,8 +754,9 @@
   async function leggi(perc) { const r = await fetch(BASE + perc, { cache: "no-store" }); return r.ok ? r.json() : null; }
   async function apriVolo(k) {
     $("scheda-elenco").hidden = true; $("scheda-volo").hidden = false;
-    let v = await leggi("/aerei/" + encodeURIComponent(k) + ".json");
-    if (!v || !(v.traccia || []).length) v = (await leggi("/archivio/" + encodeURIComponent(k) + ".json")) || v;
+    // prima l'archivio (volo concluso, con i Comuni sorvolati), poi il volo in corso
+    let v = await leggi("/archivio/" + encodeURIComponent(k) + ".json");
+    if (!v || !(v.traccia || []).length) v = (await leggi("/aerei/" + encodeURIComponent(k) + ".json")) || v;
     if (!v) { $("stato").textContent = "Volo non trovato: i voli restano disponibili per 7 giorni."; return; }
     $("v-titolo").textContent = (v.volo || "") + (v.compagnia ? " · " + v.compagnia : "");
     $("v-sotto").textContent = (v.da || "") + " → " + (v.a || "") + (v.st ? " · " + new Date(v.st).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) : "");

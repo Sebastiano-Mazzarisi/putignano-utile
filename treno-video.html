@@ -250,7 +250,7 @@
   // ============================================================= parti comuni ai video (volo e treno)
   // freccia di navigazione (come Google Maps / Mappe di Apple), disegnata sopra il fotogramma nel punto del veicolo
   // e orientata come il suo movimento sullo schermo. prima/dopo: due punti 3D poco prima e poco dopo, sulla rotta.
-  function freccia(g, viewer, f, pos, prima, dopo, dim) {
+  function freccia(g, viewer, f, pos, prima, dopo, dim, emoji) {
     const sc = viewer.scene, a = sc.cartesianToCanvasCoordinates(pos);
     if (!a) return;
     const kx = W / f.w, ky = H / f.h, x = a.x * kx, y = a.y * ky;
@@ -260,6 +260,15 @@
     g.save(); g.translate(x, y);
     g.beginPath(); g.arc(0, 0, dim * 1.9, 0, 7); g.fillStyle = "rgba(26,115,232,.20)"; g.fill();
     g.lineWidth = dim * .08; g.strokeStyle = "rgba(26,115,232,.45)"; g.stroke();
+    if (emoji) {
+      // emoji dell'aereo (il muso dell'emoji guarda in alto a destra, cioè -45°): ruotata nella direzione di volo
+      g.rotate(ang + Math.PI / 4);
+      g.font = `${Math.round(dim * 2.3)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = dim * .4; g.shadowOffsetY = dim * .1;
+      g.fillText(emoji, 0, 0);
+      g.restore(); return;
+    }
     g.rotate(ang + Math.PI / 2);
     g.beginPath(); g.moveTo(0, -dim); g.lineTo(dim * .78, dim * .85); g.lineTo(0, dim * .42); g.lineTo(-dim * .78, dim * .85); g.closePath();
     g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = dim * .5; g.shadowOffsetY = dim * .12;
