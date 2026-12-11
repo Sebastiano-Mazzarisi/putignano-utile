@@ -71,7 +71,11 @@
           <option value="90">1 minuto e mezzo</option>
           <option value="120" selected>2 minuti</option>
         </select></label>
-      <label class="scelta"><input type="checkbox" id="musica" checked> 🎵 Musica</label>
+      <label class="scelta">🎵 Musica
+        <select id="musica">
+          <option value="si" selected>Sì</option>
+          <option value="no">No</option>
+        </select></label>
     </div>
     <div class="schermo"><canvas id="video" width="1280" height="720"></canvas></div>
     <div class="barra"><div id="avanzamento"></div></div>
@@ -82,7 +86,7 @@
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
     </div>
-    <div class="nota">Video MP4 16:9 della durata scelta, con musica di sottofondo: la freccia blu segue il tracciato vero dei binari, sopra le foto satellitari e il rilievo
+    <div class="nota">Video MP4 16:9 della durata scelta, con o senza musica: la freccia blu segue il tracciato vero dei binari, sopra le foto satellitari e il rilievo
       del terreno. Orari e velocità sono indicativi (massimo 90 km/h, 40 secondi di sosta in ogni stazione). Il video si crea su questo
       computer con Chrome o Edge e richiede alcuni minuti: tieni la pagina aperta. <b>Leggera</b> è la più veloce da creare.
       Con <b>Interrompi</b> il video si chiude e si salva fino al punto raggiunto.
@@ -417,7 +421,7 @@
       const minuti = Math.round(O.totale / 60);
       let encoder = null, muxer = null, target = null, musica = null, aiuto = "";
       if (!prova) {
-        musica = $("musica").checked ? await preparaMusica() : null;
+        musica = $("musica").value === "si" ? await preparaMusica() : null;
         target = new Mp4Muxer.ArrayBufferTarget();
         muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
           audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
@@ -523,6 +527,8 @@
     const d = localStorage.getItem("pu-video-durata-treno"); if (d && $("durata").querySelector("option[value='" + d + "']")) $("durata").value = d;
   } catch (e) {}
   $("formato").onchange = () => { try { localStorage.setItem("pu-video-formato", $("formato").value); } catch (e) {} anteprima(); };
+  try { const x = localStorage.getItem("pu-video-musica"); if (x === "si" || x === "no") $("musica").value = x; } catch (e) {}
+  $("musica").onchange = () => { try { localStorage.setItem("pu-video-musica", $("musica").value); } catch (e) {} };
   $("durata").onchange = () => { try { localStorage.setItem("pu-video-durata-treno", $("durata").value); } catch (e) {} };
   $("linea").onchange = () => { try { localStorage.setItem("pu-video-treno-linea", $("linea").value); } catch (e) {} anteprima(); };
   anteprima();

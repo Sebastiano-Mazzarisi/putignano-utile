@@ -18,6 +18,7 @@
 <link href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <style>
   :root { --text:#0f172a; --muted:#334155; --primary:#1d4ed8; --primary-dark:#1e3a8a; --primary-soft:#eff6ff; --border:#cbd5e1; --bg:#edf1f7; }
   * { box-sizing: border-box; }
@@ -59,6 +60,11 @@
     <div class="barra"><div id="avanzamento"></div></div>
     <div class="nota" id="stato">Preparazione…</div>
     <div class="pulsanti">
+      <label class="formato">Stile
+        <select id="stile">
+          <option value="cartina" selected>Cartina geografica</option>
+          <option value="3d">Vista 3D dal satellite</option>
+        </select></label>
       <label class="formato">Dimensione
         <select id="formato">
           <option value="480">Leggera · 854×480 (PC poco potenti)</option>
@@ -72,13 +78,17 @@
           <option value="90">1 minuto e mezzo</option>
           <option value="120">2 minuti</option>
         </select></label>
-      <label class="formato"><input type="checkbox" id="musica" checked> 🎵 Musica</label>
+      <label class="formato">🎵 Musica
+        <select id="musica">
+          <option value="si" selected>Sì</option>
+          <option value="no">No</option>
+        </select></label>
       <button id="crea" disabled>🎬 Crea video</button>
       <button class="chiaro" id="interrompi" hidden>⏹ Interrompi</button>
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
     </div>
-    <div class="nota">Video MP4 16:9 della durata scelta, con musica di sottofondo, adatto alla TV: copialo su una chiavetta USB o invialo al telefono.
+    <div class="nota">Video MP4 16:9 della durata scelta, con o senza musica, adatto alla TV: <b>Cartina geografica</b> mostra il volo su una cartina ferma con l'aereo che si muove e il luogo sorvolato momento per momento; <b>Vista 3D</b> lo segue dall'alto sulle foto satellitari: copialo su una chiavetta USB o invialo al telefono.
       Scegli la dimensione in base al computer: <b>Leggera</b> è la più veloce da creare, <b>Alta</b> è la più nitida ma chiede un PC potente.
       La creazione richiede qualche minuto: tieni la pagina aperta. Con <b>Interrompi</b> il video si chiude e si salva fino al punto raggiunto. Le parti del volo che il transponder non ha registrato (rullaggio, decollo,
       tratti fuori copertura, atterraggio) sono ricostruite.</div>
@@ -547,8 +557,472 @@
     g.restore();
   }
 
+  // luoghi naturali (laghi, isole, monti, pianure, stretti) come cerchi [lat, lon, raggio km]; prio 1 = precisi (vincono sui Comuni)
+  const NATURA = [
+    ["il Lago di Bracciano", 1, [[42.12, 12.23, 5]]], ["il Lago di Bolsena", 1, [[42.6, 11.93, 6.5]]], ["il Lago Trasimeno", 1, [[43.13, 12.1, 7]]],
+    ["il Lago di Vico", 1, [[42.32, 12.17, 2.5]]], ["il Lago di Garda", 1, [[45.47, 10.65, 7], [45.65, 10.72, 4], [45.8, 10.8, 3]]],
+    ["il Lago Maggiore", 1, [[45.85, 8.6, 4], [46.02, 8.7, 3.5], [45.95, 8.55, 3]]], ["il Lago di Como", 1, [[45.88, 9.13, 3], [46.0, 9.27, 3], [46.12, 9.33, 2.5]]],
+    ["il Lago d'Iseo", 1, [[45.72, 10.07, 3]]], ["il Lago di Lugano", 1, [[45.98, 9.0, 3]]], ["il Lago di Lesina", 1, [[41.88, 15.43, 4]]],
+    ["il Lago di Varano", 1, [[41.88, 15.75, 5]]], ["il Lago di Scutari", 1, [[42.2, 19.3, 10]]], ["il Lago di Ocrida", 1, [[41.0, 20.75, 10]]],
+    ["il Lago di Prespa", 1, [[40.9, 21.05, 8]]], ["il Lago Balaton", 1, [[46.75, 17.6, 7], [46.9, 17.9, 7]]], ["il Lago di Ginevra", 1, [[46.45, 6.55, 10]]],
+    ["il Lago di Costanza", 1, [[47.6, 9.4, 10]]], ["il Lago di Neusiedl", 1, [[47.83, 16.75, 7]]], ["la Laguna di Venezia", 1, [[45.42, 12.33, 8]]],
+    ["il Delta del Po", 1, [[44.95, 12.4, 14]]], ["il Vesuvio", 1, [[40.82, 14.43, 4]]], ["l'Etna", 1, [[37.75, 15.0, 12]]], ["lo Stromboli", 1, [[38.79, 15.21, 3]]],
+    ["il Monte Bianco", 1, [[45.83, 6.86, 10]]], ["il Monte Rosa", 1, [[45.94, 7.87, 8]]], ["il Cervino", 1, [[45.98, 7.66, 5]]], ["il Monte Olimpo", 1, [[40.08, 22.36, 8]]],
+    ["il Gran Sasso", 1, [[42.45, 13.6, 12]]], ["la Majella", 1, [[42.1, 14.1, 12]]], ["i Monti Sibillini", 1, [[42.85, 13.25, 12]]],
+    ["lo Stretto di Messina", 1, [[38.2, 15.62, 6]]], ["il Bosforo", 1, [[41.1, 29.05, 10]]], ["lo Stretto di Gibilterra", 1, [[35.95, -5.6, 15]]],
+    ["l'Isola d'Elba", 1, [[42.78, 10.25, 11]]], ["Capri", 1, [[40.55, 14.24, 3]]], ["Ischia", 1, [[40.73, 13.9, 4]]], ["le Isole Tremiti", 1, [[42.12, 15.5, 4]]],
+    ["le Isole Eolie", 1, [[38.55, 14.9, 16]]], ["Pantelleria", 1, [[36.78, 11.99, 7]]], ["Lampedusa", 1, [[35.51, 12.6, 5]]], ["Malta", 1, [[35.9, 14.42, 12]]],
+    ["Corfù", 1, [[39.6, 19.85, 16]]], ["Cefalonia", 1, [[38.25, 20.55, 16]]], ["Zante", 1, [[37.8, 20.8, 11]]], ["Rodi", 1, [[36.2, 28.0, 16]]],
+    ["Maiorca", 1, [[39.6, 2.95, 32]]], ["Minorca", 1, [[39.95, 4.1, 15]]], ["Ibiza", 1, [[38.98, 1.43, 12]]], ["Creta", 1, [[35.25, 24.0, 30], [35.15, 25.3, 30], [35.1, 26.0, 20]]],
+    ["la Corsica", 1, [[42.2, 9.1, 45], [42.8, 9.4, 20]]], ["Cipro", 1, [[35.0, 33.2, 55]]],
+    ["il Golfo di Napoli", 1, [[40.72, 14.2, 12]]], ["il Golfo di Manfredonia", 1, [[41.5, 16.05, 18]]], ["il Golfo di Trieste", 1, [[45.65, 13.6, 12]]],
+    ["la Sardegna", 2, [[40.1, 9.0, 80], [39.3, 8.9, 50], [40.9, 9.2, 40]]], ["la Sicilia", 2, [[37.6, 14.2, 80], [37.9, 13.0, 50], [37.3, 15.0, 40]]],
+    ["la Sila", 2, [[39.3, 16.5, 25]]], ["il Pollino", 2, [[39.9, 16.2, 15]]], ["l'Aspromonte", 2, [[38.15, 15.9, 15]]], ["il Gargano", 2, [[41.8, 15.9, 26]]],
+    ["le Murge", 2, [[40.95, 16.55, 25], [40.8, 17.05, 20]]], ["il Tavoliere delle Puglie", 2, [[41.45, 15.6, 25]]], ["il Salento", 2, [[40.25, 18.1, 30], [39.95, 18.35, 20]]],
+    ["le Dolomiti", 2, [[46.45, 11.9, 25]]], ["la Pianura Padana", 3, [[45.15, 8.6, 40], [45.1, 9.6, 40], [45.0, 10.6, 40], [44.9, 11.5, 40], [45.0, 12.1, 30]]],
+    ["gli Appennini", 3, [[44.4, 9.5, 25], [44.2, 10.5, 25], [44.0, 11.4, 25], [43.6, 12.2, 25], [43.1, 12.9, 25], [42.6, 13.3, 25], [42.1, 13.8, 25],
+      [41.6, 14.3, 25], [41.2, 14.9, 25], [40.8, 15.3, 25], [40.4, 15.8, 25], [40.0, 16.0, 25], [39.6, 16.2, 25]]],
+    ["le Alpi", 3, [[45.0, 7.0, 35], [45.9, 7.2, 40], [46.2, 8.2, 40], [46.4, 9.2, 40], [46.5, 10.2, 40], [46.6, 11.2, 40], [46.6, 12.3, 40], [46.45, 13.3, 35],
+      [47.2, 10.6, 40], [47.3, 12.6, 40], [47.4, 14.5, 40], [44.3, 6.8, 35]]],
+    ["i Pirenei", 3, [[42.7, -0.5, 40], [42.7, 0.6, 40], [42.6, 1.7, 40], [42.5, 2.5, 30]]], ["il Massiccio Centrale", 3, [[45.3, 2.9, 70]]],
+    ["le Alpi Dinariche", 3, [[44.4, 16.2, 55], [43.8, 17.4, 55], [43.0, 18.7, 50]]], ["i Monti Balcani", 3, [[42.75, 24.5, 60]]], ["il Pindo", 3, [[39.8, 21.2, 40]]],
+    ["i Carpazi", 3, [[49.0, 22.0, 70], [47.6, 24.6, 75], [45.5, 25.1, 60]]], ["i Monti Tatra", 2, [[49.2, 20.0, 25]]], ["la Sierra Nevada", 2, [[37.05, -3.3, 25]]],
+    ["lo Stretto di Otranto", 3, [[40.2, 19.0, 35]]]];
+  function luogoNatura(lat, lon, prio) {
+    let meglio = null, r = 1;
+    for (const n of NATURA) {
+      if (n[1] !== prio) continue;
+      for (const c of n[2]) {
+        if (Math.abs(c[0] - lat) > 1.2 || Math.abs(c[1] - lon) > 1.6) continue;
+        const x = distanza([lat, lon], [c[0], c[1]]) / (c[2] * 1000);
+        if (x < r) { r = x; meglio = n[0]; }
+      }
+    }
+    return meglio;
+  }
+  // articolo davanti al nome di un Paese o di un mare ("l'Albania", "il Mar Adriatico")
+  function conArticolo(nome) {
+    if (!nome) return nome;
+    if (/^(Cipro|Malta|Israele|Cuba|San Marino|Monaco|Andorra)$/.test(nome)) return nome;
+    if (/^(Mar|Mare|Golfo|Canale|Oceano)\b/.test(nome)) return (/^Oceano/.test(nome) ? "l'" : "il ") + nome;
+    if (/^[AEIOUÀÈÉ]/i.test(nome)) return "l'" + nome;
+    if (/^(Paesi Bassi)$/.test(nome)) return "i " + nome;
+    if (/^(Emirati)/.test(nome)) return "gli " + nome;
+    return (/a$/.test(nome) ? "la " : "il ") + nome;
+  }
+  // che cosa c'è sotto l'aereo: luogo naturale preciso > Comune > catena, pianura o isola grande > Paese o mare
+  function sottoAereo(lat, lon, luoghi, paeseFn) {
+    const n1 = luogoNatura(lat, lon, 1);
+    if (n1) return { nome: n1, tipo: "natura" };
+    let c = null, meglio = 1;
+    for (const l of luoghi) {
+      if (Math.abs(l.lat - lat) > 0.08 || Math.abs(l.lon - lon) > 0.1) continue;
+      const r = distanza([lat, lon], [l.lat, l.lon]) / (l.raggio || 2000);
+      if (r < meglio) { meglio = r; c = l.nome; }
+    }
+    if (c) return { nome: c, tipo: "comune" };
+    const n2 = luogoNatura(lat, lon, 2) || luogoNatura(lat, lon, 3);
+    if (n2) return { nome: n2, tipo: "natura" };
+    return paeseFn ? paeseFn(lat, lon) : null;
+  }
+  // racconto del volo, come se qualcuno lo descrivesse a chi non può vedere
+  const plurale = (nome) => /^(i|gli|le) /.test(nome);
+  const senzaArticolo = (nome) => nome.replace(/^(il|lo|la|i|gli|le) /, "").replace(/^l'/, "");
+  function frase(x, fase, v, paesePrima) {
+    if (!x) return fase === "Discesa" ? "Iniziamo la discesa verso " + (v.a || "") : "Continuiamo il volo verso " + (v.a || "");
+    const n = x.nome;
+    if (fase === "Avvicinamento") return x.tipo === "comune" ? "Ci avviciniamo a " + (v.a || "") + ", passando sopra " + n : "Ci avviciniamo a " + (v.a || "") + ": sotto di noi " + (plurale(n) ? "ci sono " : "c'è ") + n;
+    if (fase === "Salita" && x.tipo === "comune") return "Stiamo salendo sopra " + n;
+    if (x.tipo === "comune") return (fase === "Discesa" ? "Scendendo, passiamo sopra " : "Stiamo sorvolando ") + n;
+    if (x.tipo === "natura") return "Sotto di noi " + (plurale(n) ? "ci sono " : "c'è ") + n;
+    if (x.tipo === "mare") return (paesePrima ? "Lasciamo la costa: ora voliamo sopra " : "Voliamo sopra ") + n;
+    if (x.tipo === "paese") return (paesePrima && paesePrima !== n ? "Entriamo in " : "Siamo sopra ") + (paesePrima && paesePrima !== n ? senzaArticolo(n) : n);
+    return "Stiamo sorvolando " + n;
+  }
+
+  // ============================================================= VIDEO "CARTINA": cartina geografica 16:9 ferma, si muove solo l'aereo
+  // Fondo: Esri Ocean Base (mare, terre, rilievo, senza scritte) + confini (world-atlas, Natural Earth) + nomi in italiano scelti da noi.
+  const NOMI_PAESI = { "008": "Albania", "040": "Austria", "056": "Belgio", "070": "Bosnia ed Erzegovina", "100": "Bulgaria", "191": "Croazia",
+    "196": "Cipro", "203": "Cechia", "208": "Danimarca", "233": "Estonia", "246": "Finlandia", "250": "Francia", "276": "Germania", "300": "Grecia",
+    "348": "Ungheria", "352": "Islanda", "372": "Irlanda", "380": "Italia", "428": "Lettonia", "440": "Lituania", "442": "Lussemburgo", "470": "Malta",
+    "498": "Moldavia", "499": "Montenegro", "528": "Paesi Bassi", "578": "Norvegia", "616": "Polonia", "620": "Portogallo", "642": "Romania",
+    "688": "Serbia", "703": "Slovacchia", "705": "Slovenia", "724": "Spagna", "752": "Svezia", "756": "Svizzera", "792": "Turchia", "804": "Ucraina",
+    "807": "Macedonia del Nord", "826": "Regno Unito", "012": "Algeria", "788": "Tunisia", "434": "Libia", "818": "Egitto", "504": "Marocco",
+    "376": "Israele", "400": "Giordania", "422": "Libano", "760": "Siria", "268": "Georgia", "112": "Bielorussia", "643": "Russia", "051": "Armenia",
+    "031": "Azerbaigian", "784": "Emirati Arabi Uniti", "682": "Arabia Saudita", "364": "Iran", "368": "Iraq", "020": "Andorra", "438": "Liechtenstein",
+    "492": "Monaco", "674": "San Marino" };
+  const MARI = [["Mar Adriatico", 42.6, 15.4], ["Mar Ionio", 38.3, 18.6], ["Mar Tirreno", 39.9, 12.3], ["Mar Ligure", 43.6, 8.9], ["Mar Egeo", 38.6, 25.0],
+    ["Mar Mediterraneo", 34.8, 17.5], ["Canale di Sicilia", 37.0, 12.3], ["Mar di Sardegna", 40.2, 6.8], ["Mar delle Baleari", 40.4, 2.6],
+    ["Mar di Alborán", 36.1, -3.6], ["Mar Nero", 43.3, 34.0], ["Mar di Marmara", 40.75, 28.2], ["Mare del Nord", 56.0, 3.5], ["Mar Baltico", 56.5, 18.5],
+    ["Canale della Manica", 50.2, -1.8], ["Golfo di Biscaglia", 45.3, -4.5], ["Oceano Atlantico", 44.0, -13.0], ["Mar Libico", 33.6, 22.5],
+    ["Mar di Levante", 34.0, 31.5], ["Golfo di Taranto", 39.85, 17.0], ["Golfo di Venezia", 45.2, 13.1]];
+  // città di riferimento (nome italiano, importanza 1 = grande)
+  const CITTA = [["Putignano", 40.851, 17.122, 1], ["Bari", 41.117, 16.872, 1], ["Roma", 41.893, 12.483, 1], ["Milano", 45.464, 9.19, 1], ["Napoli", 40.852, 14.268, 1],
+    ["Torino", 45.07, 7.686, 1], ["Palermo", 38.116, 13.361, 1], ["Genova", 44.407, 8.934, 2], ["Bologna", 44.494, 11.343, 1], ["Firenze", 43.77, 11.255, 1],
+    ["Venezia", 45.441, 12.316, 1], ["Verona", 45.438, 10.992, 2], ["Catania", 37.502, 15.087, 1], ["Cagliari", 39.223, 9.122, 1], ["Pescara", 42.464, 14.214, 2],
+    ["Ancona", 43.616, 13.519, 2], ["Perugia", 43.11, 12.39, 2], ["Reggio Calabria", 38.111, 15.647, 2], ["Brindisi", 40.632, 17.936, 2], ["Lecce", 40.352, 18.17, 2],
+    ["Taranto", 40.464, 17.247, 2], ["Foggia", 41.462, 15.545, 2], ["Matera", 40.666, 16.604, 2], ["Potenza", 40.64, 15.806, 2], ["Trieste", 45.65, 13.776, 2],
+    ["Bolzano", 46.498, 11.354, 2], ["Trento", 46.067, 11.121, 2], ["Catanzaro", 38.906, 16.594, 2], ["L'Aquila", 42.35, 13.4, 2], ["Campobasso", 41.56, 14.66, 2],
+    ["Salerno", 40.68, 14.77, 2], ["Pisa", 43.716, 10.4, 2], ["Bergamo", 45.698, 9.677, 2], ["Treviso", 45.666, 12.243, 2], ["Olbia", 40.923, 9.498, 2],
+    ["Trapani", 38.017, 12.537, 2], ["Lamezia Terme", 38.966, 16.31, 2], ["Crotone", 39.08, 17.127, 2],
+    ["Tirana", 41.328, 19.818, 1], ["Atene", 37.984, 23.728, 1], ["Istanbul", 41.008, 28.978, 1], ["Vienna", 48.208, 16.372, 1], ["Monaco di Baviera", 48.137, 11.575, 1],
+    ["Barcellona", 41.385, 2.173, 1], ["Madrid", 40.417, -3.704, 1], ["Parigi", 48.857, 2.352, 1], ["Londra", 51.507, -0.128, 1], ["Bruxelles", 50.85, 4.352, 1],
+    ["Amsterdam", 52.368, 4.904, 1], ["Berlino", 52.52, 13.405, 1], ["Francoforte", 50.11, 8.682, 1], ["Zurigo", 47.377, 8.541, 1], ["Ginevra", 46.204, 6.143, 2],
+    ["Praga", 50.075, 14.438, 1], ["Budapest", 47.498, 19.04, 1], ["Varsavia", 52.23, 21.012, 1], ["Cracovia", 50.065, 19.945, 2], ["Bucarest", 44.427, 26.103, 1],
+    ["Sofia", 42.698, 23.322, 1], ["Belgrado", 44.787, 20.457, 1], ["Zagabria", 45.815, 15.982, 1], ["Lubiana", 46.057, 14.506, 2], ["Sarajevo", 43.856, 18.413, 2],
+    ["Podgorica", 42.441, 19.263, 2], ["Skopje", 41.998, 21.425, 2], ["Salonicco", 40.64, 22.944, 2], ["Valencia", 39.47, -0.376, 2], ["Malaga", 36.721, -4.421, 2],
+    ["Siviglia", 37.389, -5.984, 2], ["Lisbona", 38.722, -9.139, 1], ["Porto", 41.158, -8.629, 2], ["Marsiglia", 43.296, 5.37, 2], ["Nizza", 43.71, 7.262, 2],
+    ["Lione", 45.764, 4.836, 2], ["Düsseldorf", 51.228, 6.774, 2], ["Colonia", 50.938, 6.96, 2], ["Amburgo", 53.551, 9.994, 2], ["Copenaghen", 55.676, 12.568, 1],
+    ["Stoccolma", 59.329, 18.069, 1], ["Oslo", 59.914, 10.752, 1], ["Dublino", 53.35, -6.26, 1], ["Edimburgo", 55.953, -3.189, 2], ["Manchester", 53.48, -2.242, 2],
+    ["La Valletta", 35.899, 14.514, 2], ["Tunisi", 36.806, 10.181, 1], ["Il Cairo", 30.044, 31.236, 1], ["Tel Aviv", 32.085, 34.782, 2], ["Larnaca", 34.917, 33.636, 2],
+    ["Katowice", 50.264, 19.024, 2], ["Breslavia", 51.108, 17.039, 2], ["Danzica", 54.352, 18.646, 2], ["Bratislava", 48.149, 17.107, 2], ["Chișinău", 47.011, 28.863, 2],
+    ["Timișoara", 45.749, 21.209, 2], ["Cluj-Napoca", 46.771, 23.624, 2], ["Iași", 47.158, 27.601, 2], ["Spalato", 43.508, 16.44, 2], ["Ragusa (Dubrovnik)", 42.65, 18.094, 2],
+    ["Corfù", 39.624, 19.922, 2], ["Valona", 40.466, 19.489, 2], ["Durazzo", 41.323, 19.441, 2], ["Algeri", 36.754, 3.059, 1], ["Rabat", 34.02, -6.84, 2],
+    ["Kiev", 50.45, 30.523, 1], ["Riga", 56.949, 24.105, 2], ["Vilnius", 54.687, 25.28, 2], ["Eindhoven", 51.441, 5.47, 2], ["Charleroi", 50.411, 4.444, 2],
+    ["Stoccarda", 48.776, 9.183, 2], ["Norimberga", 49.452, 11.077, 2], ["Salisburgo", 47.81, 13.055, 2], ["Innsbruck", 47.27, 11.393, 2], ["Basilea", 47.56, 7.59, 2],
+    ["Ankara", 39.934, 32.86, 1], ["Smirne", 38.42, 27.143, 2], ["Antalya", 36.897, 30.713, 2], ["Creta (Heraklion)", 35.339, 25.144, 2], ["Rodi", 36.434, 28.217, 2]];
+
+  // proiezione di Mercatore (come le mappe web): pixel del mondo a zoom 0 (256 di lato)
+  const merc = (lat, lon) => {
+    const s = Math.sin(Math.max(-85, Math.min(85, lat)) * rad);
+    return [(lon + 180) / 360 * 256, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256];
+  };
+  let mondo = null;
+  async function caricaMondo() {
+    if (mondo) return mondo;
+    const topo = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(r => r.json());
+    const paesi = topojson.feature(topo, topo.objects.countries).features;
+    const confini = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
+    mondo = { paesi, confini };
+    return mondo;
+  }
+  // il punto è dentro il paese? (lon/lat, raggio uscente; anelli esterni meno buchi)
+  function dentro(geom, lon, lat) {
+    const poli = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
+    for (const poly of poli) {
+      let ok = false;
+      poly.forEach((ring, ri) => {
+        let c = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i], [xj, yj] = ring[j];
+          if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) c = !c;
+        }
+        if (ri === 0) ok = c; else if (c) ok = false;
+      });
+      if (ok) return true;
+    }
+    return false;
+  }
+  function paeseDi(lon, lat) {
+    for (const f of mondo.paesi) {
+      const b = f.__b || (f.__b = bbox(f.geometry));
+      if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+      if (dentro(f.geometry, lon, lat)) return f;
+    }
+    return null;
+  }
+  function bbox(geom) {
+    const b = [180, 90, -180, -90];
+    const giro = (c) => { if (typeof c[0] === "number") { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); } else c.forEach(giro); };
+    giro(geom.coordinates); return b;
+  }
+  const nomePaese = (f) => f ? (NOMI_PAESI[f.id] || (f.properties && f.properties.name) || "") : "";
+
+  // prepara il fondo fisso (cartina + confini + nomi) a 1920×1080, inquadrando tutto il volo
+  async function preparaCartina(v, pt, scrivi) {
+    await caricaMondo();
+    const punti = pt.map(p => merc(p.lat, p.lon));
+    if (v.daPos) punti.push(merc(v.daPos[0], v.daPos[1]));
+    if (v.aPos) punti.push(merc(v.aPos[0], v.aPos[1]));
+    let x0 = Math.min(...punti.map(p => p[0])), x1 = Math.max(...punti.map(p => p[0]));
+    let y0 = Math.min(...punti.map(p => p[1])), y1 = Math.max(...punti.map(p => p[1]));
+    // zona libera dalle scritte: tra le caselle in alto e il cruscotto in basso
+    const zona = { x: 160, y: 230, w: W - 320, h: H - 230 - 300 };
+    let zoom = Math.log2(Math.min(zona.w / Math.max(1e-6, x1 - x0), zona.h / Math.max(1e-6, y1 - y0)));
+    zoom = Math.max(3, Math.min(9, zoom));
+    const k = Math.pow(2, zoom), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const ox = zona.x + zona.w / 2 - cx * k, oy = zona.y + zona.h / 2 - cy * k;
+    const proietta = (lat, lon) => { const m = merc(lat, lon); return [m[0] * k + ox, m[1] * k + oy]; };
+    const fondo = document.createElement("canvas"); fondo.width = W; fondo.height = H;
+    const g = fondo.getContext("2d");
+    g.fillStyle = "#a9cbe6"; g.fillRect(0, 0, W, H);
+    // piastrelle Esri Ocean Base (fino a zoom 10)
+    scrivi("Preparo la cartina…");
+    const zt = Math.max(1, Math.min(10, Math.ceil(zoom))), sc = Math.pow(2, zoom - zt), lato = 256 * sc, n = 1 << zt;
+    const tx0 = Math.floor(-ox / k * Math.pow(2, zt) / 256), ty0 = Math.floor(-oy / k * Math.pow(2, zt) / 256);
+    const tx1 = Math.floor((W - ox) / k * Math.pow(2, zt) / 256), ty1 = Math.floor((H - oy) / k * Math.pow(2, zt) / 256);
+    const attese = [];
+    for (let tx = tx0; tx <= tx1; tx++) for (let ty = Math.max(0, ty0); ty <= Math.min(n - 1, ty1); ty++) {
+      const xx = ((tx % n) + n) % n;
+      attese.push(caricaImmagine(`https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/${zt}/${ty}/${xx}`)
+        .then(img => g.drawImage(img, tx * lato + ox * 1, ty * lato + oy * 1, lato + 0.5, lato + 0.5)).catch(() => {}));
+    }
+    await Promise.all(attese);
+    // velo chiaro per far risaltare aereo e scritte
+    g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(0, 0, W, H);
+    // confini
+    g.lineJoin = "round"; g.lineCap = "round";
+    const linea = (coords) => { g.beginPath(); coords.forEach((c, i) => { const p = proietta(c[1], c[0]); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); };
+    const tutte = mondo.confini.type === "MultiLineString" ? mondo.confini.coordinates : [mondo.confini.coordinates];
+    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 6; tutte.forEach(linea);
+    g.strokeStyle = "rgba(120,72,120,.85)"; g.lineWidth = 2.4; g.setLineDash([10, 6]); tutte.forEach(linea); g.setLineDash([]);
+    // nomi: prima i paesi, poi i mari, poi le città; niente scritte sovrapposte
+    const occupati = [{ x: 0, y: 0, w: W, h: 160 }, { x: 0, y: H - 250, w: W, h: 250 }];
+    const libero = (r) => !occupati.some(o => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
+    const scritta = (t, x, y, dim, peso, colore, alone, stile, spazio) => {
+      g.font = `${stile || ""} ${peso} ${dim}px "Segoe UI", Roboto, Arial, sans-serif`;
+      if (spazio) g.letterSpacing = spazio + "px";
+      const w = g.measureText(t).width, r = { x: x - w / 2 - 6, y: y - dim - 4, w: w + 12, h: dim + 12 };
+      if (x - w / 2 < 10 || x + w / 2 > W - 10 || !libero(r)) { g.letterSpacing = "0px"; return false; }
+      occupati.push(r);
+      g.textAlign = "center"; g.lineJoin = "round";
+      g.strokeStyle = alone; g.lineWidth = dim * .28; g.strokeText(t, x, y);
+      g.fillStyle = colore; g.fillText(t, x, y); g.letterSpacing = "0px";
+      return true;
+    };
+    // aeroporti di partenza e di arrivo: posto riservato (le etichette vere si disegnano a ogni fotogramma)
+    [v.daPos, v.aPos].forEach(c => { if (c) { const p = proietta(c[0], c[1]); occupati.push({ x: p[0] - 230, y: p[1] - 40, w: 460, h: 80 }); } });
+    // paesi: al centro dell'anello più grande (in pixel), se si vede bene
+    const daPaesi = [];
+    for (const f of mondo.paesi) {
+      const poli = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [];
+      let meglio = null, area = 0;
+      for (const poly of poli) {
+        const pp = poly[0].map(c => proietta(c[1], c[0]));
+        let a = 0, sx = 0, sy = 0;
+        for (let i = 0, j = pp.length - 1; i < pp.length; j = i++) { const cr = pp[j][0] * pp[i][1] - pp[i][0] * pp[j][1]; a += cr; sx += (pp[j][0] + pp[i][0]) * cr; sy += (pp[j][1] + pp[i][1]) * cr; }
+        if (Math.abs(a) > area) { area = Math.abs(a); meglio = [sx / (3 * a), sy / (3 * a)]; }
+      }
+      if (meglio && area / 2 > 25000 && meglio[0] > 0 && meglio[0] < W && meglio[1] > 0 && meglio[1] < H) daPaesi.push([nomePaese(f).toUpperCase(), meglio, area]);
+    }
+    daPaesi.sort((a, b) => b[2] - a[2]).forEach(p => scritta(p[0], p[1][0], p[1][1], Math.min(44, 24 + Math.sqrt(p[2]) / 60), 900, "rgba(90,60,90,.75)", "rgba(255,255,255,.75)", "", 6));
+    MARI.forEach(m => { const p = proietta(m[1], m[2]); scritta(m[0], p[0], p[1], 30, 700, "#1e4f8a", "rgba(255,255,255,.7)", "italic"); });
+    const ordinate = CITTA.slice().sort((a, b) => a[3] - b[3]);
+    let messe = 0;
+    for (const c of ordinate) {
+      if (messe >= 22) break;
+      const p = proietta(c[1], c[2]);
+      if (p[0] < 20 || p[0] > W - 20 || p[1] < 20 || p[1] > H - 20) continue;
+      const dim = c[3] === 1 ? 30 : 25;
+      if (scritta(c[0], p[0], p[1] - 14, dim, c[3] === 1 ? 800 : 700, "#0f172a", "rgba(255,255,255,.95)")) {
+        g.beginPath(); g.arc(p[0], p[1], c[3] === 1 ? 7 : 5.5, 0, 7); g.fillStyle = "#0f172a"; g.fill();
+        g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); messe++;
+      }
+    }
+    // percorso previsto (tratteggio grigio) e aeroporti
+    const tracciato = pt.map(p => proietta(p.lat, p.lon));
+    g.setLineDash([16, 14]); g.lineWidth = 5; g.strokeStyle = "rgba(30,41,59,.45)";
+    g.beginPath(); tracciato.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.setLineDash([]);
+    return { fondo, proietta, tracciato, zoom };
+  }
+  // etichetta di un aeroporto (partenza / arrivo), sempre dentro lo schermo
+  function etichettaAeroporto(g, testoE, p) {
+    g.font = `900 34px "Segoe UI", Roboto, Arial, sans-serif`;
+    const w = g.measureText(testoE).width + 36, h = 56;
+    let x = p[0] + 22, y = p[1] - h / 2;
+    if (x + w > W - 20) x = p[0] - 22 - w;
+    y = Math.max(170, Math.min(H - 260 - h, y));
+    g.beginPath(); g.arc(p[0], p[1], 13, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#1e3a8a"; g.stroke();
+    g.fillStyle = "#1e3a8a"; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); g.lineWidth = 4; g.strokeStyle = "#fff"; g.stroke();
+    g.fillStyle = "#fff"; g.textAlign = "left"; g.fillText(testoE, x + 18, y + 40);
+  }
+  // cartellino che segue l'aereo: che cosa sta sorvolando, quota e velocità
+  function cartellinoAereo(g, p, riga1, riga2) {
+    let dim1 = 34; g.font = `900 ${dim1}px "Segoe UI", Roboto, Arial, sans-serif`;
+    while (g.measureText(riga1).width > 820 && dim1 > 22) { dim1 -= 2; g.font = `900 ${dim1}px "Segoe UI", Roboto, Arial, sans-serif`; }
+    const w1 = g.measureText(riga1).width;
+    g.font = `700 26px "Segoe UI", Roboto, Arial, sans-serif`; const w2 = g.measureText(riga2).width;
+    const w = Math.max(w1, w2) + 40, h = 96;
+    let x = p[0] + 60, y = p[1] - h - 30;
+    if (x + w > W - 20) x = p[0] - 60 - w;
+    if (y < 170) y = p[1] + 40;
+    if (y + h > H - 270) y = H - 270 - h;
+    g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 14; g.shadowOffsetY = 4;
+    g.fillStyle = "rgba(255,255,255,.96)"; g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill(); g.restore();
+    g.lineWidth = 3; g.strokeStyle = "#1d4ed8"; g.beginPath(); g.roundRect(x, y, w, h, 16); g.stroke();
+    g.textAlign = "left"; g.fillStyle = "#0f172a"; g.font = `900 ${dim1}px "Segoe UI", Roboto, Arial, sans-serif`; g.fillText(riga1, x + 20, y + 44);
+    g.fillStyle = "#334155"; g.font = `700 26px "Segoe UI", Roboto, Arial, sans-serif`; g.fillText(riga2, x + 20, y + 80);
+  }
+  // aereo disegnato (come l'emoji ✈️), muso verso l'angolo "ang" (radianti, schermo)
+  function aereoDisegnato(g, x, y, ang, dim) {
+    g.save(); g.translate(x, y);
+    g.beginPath(); g.arc(0, 0, dim * 1.6, 0, 7); g.fillStyle = "rgba(29,78,216,.18)"; g.fill();
+    g.rotate(ang + Math.PI / 2);
+    const s = dim * 1.35, mezzo = [[0, -1], [.11, -.86], [.11, -.26], [1, .18], [1, .32], [.11, .1], [.11, .6], [.38, .82], [.38, .95], [0, .86]];
+    const sagoma = mezzo.concat(mezzo.slice(1, -1).reverse().map(p => [-p[0], p[1]]));
+    g.beginPath(); sagoma.forEach((p, i) => i ? g.lineTo(p[0] * s, p[1] * s) : g.moveTo(p[0] * s, p[1] * s)); g.closePath();
+    g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = dim * .45; g.shadowOffsetY = dim * .12;
+    g.lineWidth = dim * .16; g.strokeStyle = "#1e3a8a"; g.stroke();
+    g.shadowColor = "transparent"; g.fillStyle = "#ffffff"; g.fill();
+    g.restore();
+  }
+
+  async function creaVideoCartina(v, prova) {
+    const pulsante = $("crea");
+    DURATA = durateVideo(+$("durata").value || 60);
+    blocca(true, !prova);
+    $("scarica").hidden = true; $("condividi").hidden = true;
+    const stato = (t) => { $("stato").textContent = t; };
+    try {
+      stato("Preparo la traiettoria…");
+      const [q0, q1] = await Promise.all([quotaSuolo(v.daPos), quotaSuolo(v.aPos)]);
+      const pt = traiettoria(v, q0 + 2, q1 + 2);
+      const cum = [0]; for (let i = 1; i < pt.length; i++) cum.push(cum[i - 1] + distanza([pt[i - 1].lat, pt[i - 1].lon], [pt[i].lat, pt[i].lon]));
+      const totale = cum[cum.length - 1];
+      const tInizio = pt[0].t, tFine = pt[pt.length - 1].t;
+      let iSu = pt.findIndex(p => p.alt > q0 + 1500); if (iSu < 0) iSu = Math.floor(pt.length * 0.2);
+      let iGiu = pt.length - 1; while (iGiu > iSu && pt[iGiu].alt < q1 + 1500) iGiu--;
+      const tSu = pt[iSu].t, tGiu = Math.max(tSu + 60000, pt[iGiu].t);
+      const v0 = DURATA.intro, v1 = v0 + DURATA.decollo, v2 = v1 + DURATA.centro, v3 = v2 + DURATA.atterraggio, vTot = v3 + DURATA.finale;
+      const reale = mappaTempo([v0, v1, v2, v3], [tInizio, tSu, tGiu, tFine]);
+      const info = {
+        aereo: v.aereo ? ((MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")) : "",
+        data: new Date(tInizio).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      };
+      const quotaMax = Math.max(...pt.map(p => p.alt));
+      const formato = formatoScelto();
+      const carta = await preparaCartina(v, pt, stato);
+      if (interrompi && !prova) { stato("Creazione interrotta."); return; }
+      // luoghi vicini alla rotta (calcolati dal programma del PC; se mancano, OpenStreetMap)
+      stato("Cerco i luoghi sorvolati…");
+      if (!(v.luoghi || []).length && v.__k) {
+        try { v.luoghi = await fetch(BASE + "/luoghi/" + encodeURIComponent(v.__k) + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : null); } catch (e) {}
+      }
+      let luoghi = (v.luoghi || []).map(l => ({ lat: l[0], lon: l[1], nome: nomeLuogo(l[2], l[3], l[4]), raggio: l[5] >= 100000 ? 7000 : l[5] >= 10000 ? 4000 : 2500 }));
+      if (!luoghi.length) {
+        const campioni = []; for (let i = 0; i < pt.length; i += Math.max(1, Math.floor(pt.length / 120))) campioni.push([pt[i].lat, pt[i].lon]);
+        luoghi = (await luoghiLungo(campioni)).map(l => Object.assign(l, { raggio: RAGGIO_LUOGO[l.tipo] || 2000 }));
+      }
+      if (interrompi && !prova) { stato("Creazione interrotta."); return; }
+      // per ogni fotogramma: che cosa c'è sotto l'aereo (Comune, altrimenti Paese o mare); ogni nome resta almeno 2 secondi
+      const nFot = Math.round(vTot * FPS);
+      const sotto = new Array(nFot).fill(null);
+      let cur = null, da = -1e9, curChiave = "", ultimoPaese = null;
+      for (let f = 0; f < nFot; f++) {
+        const sec = f / FPS;
+        if (sec < v0 || sec > v3) { sotto[f] = cur; continue; }
+        if (cur && f - da < 3 * FPS) { sotto[f] = cur; continue; }
+        const t = reale(sec), p = campiona(pt, t), pp = campiona(pt, t + 20000);
+        const sopraQ = p.alt - (sec < (v1 + v2) / 2 ? q0 : q1), dalt = pp.alt - p.alt;
+        const fase = sopraQ < 1500 ? (sec < (v1 + v2) / 2 ? "Salita" : "Avvicinamento") : dalt > 60 ? "Salita" : dalt < -60 ? "Discesa" : "Crociera";
+        const x = sottoAereo(p.lat, p.lon, luoghi, (la, lo) => {
+          const paese = paeseDi(lo, la);
+          if (paese) return { nome: conArticolo(nomePaese(paese)), tipo: "paese" };
+          let dm = 1e12, m0 = null; MARI.forEach(m => { const d = distanza([la, lo], [m[1], m[2]]); if (d < dm) { dm = d; m0 = m[0]; } });
+          return { nome: conArticolo(m0), tipo: "mare" };
+        });
+        // il Paese sotto l'aereo serve per dire "Entriamo in Albania" o "Lasciamo la costa"
+        const paeseOra = (() => { const pa = paeseDi(p.lon, p.lat); return pa ? conArticolo(nomePaese(pa)) : null; })();
+        const chiave = (x ? x.nome : "") + "|" + (fase === "Avvicinamento" ? "A" : fase === "Discesa" ? "D" : "");
+        if (chiave !== curChiave) {
+          const testoF = frase(x, fase, v, x && (x.tipo === "paese" || x.tipo === "mare") ? ultimoPaese : null);
+          if (testoF !== cur) { cur = testoF; da = f; curChiave = chiave; }
+        }
+        if (paeseOra) ultimoPaese = paeseOra; else if (x && x.tipo === "mare") ultimoPaese = null;
+        sotto[f] = cur;
+      }
+      // video
+      const musica = (!prova && $("musica").checked) ? await preparaMusica() : null;
+      const target = new Mp4Muxer.ArrayBufferTarget();
+      const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
+        audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
+      const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+      const conf = prova ? { cfg: { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS }, hw: false } : await configuraVideo(formato);
+      encoder.configure(conf.cfg);
+      const aiuto = conf.hw ? "codifica con la scheda grafica" : "";
+      const tela = $("video"), g = preparaTela(formato);
+      const fotogrammi = prova ? prova.map(s => Math.round(s * FPS)) : null, immagini = [];
+      const daP = v.daPos ? carta.proietta(v.daPos[0], v.daPos[1]) : null, aP = v.aPos ? carta.proietta(v.aPos[0], v.aPos[1]) : null;
+      let fatti = 0;
+      for (let ii = 0; ii < (fotogrammi ? fotogrammi.length : nFot); ii++) {
+        const f = fotogrammi ? fotogrammi[ii] : ii, sec = f / FPS;
+        const t = reale(Math.min(Math.max(sec, v0), v3));
+        const p = campiona(pt, t), pp = campiona(pt, t + 2000), pv = campiona(pt, t - 30000), pa = campiona(pt, t + 30000);
+        const dist = distanza([p.lat, p.lon], [pp.lat, pp.lon]), vel = dist / 2;
+        const beccheggio = Math.atan2(pp.alt - p.alt, Math.max(dist, 1));
+        let k = pt.findIndex(q => q.t > t); if (k < 0) k = pt.length - 1;
+        const percorsi = cum[Math.max(0, k - 1)] + distanza([pt[Math.max(0, k - 1)].lat, pt[Math.max(0, k - 1)].lon], [p.lat, p.lon]);
+        const sopra = p.alt - (sec < (v1 + v2) / 2 ? q0 : q1);
+        const fase = p.terra ? (sec < (v1 + v2) / 2 ? "Decollo" : "Atterraggio") : sopra < 1500 ? (sec < (v1 + v2) / 2 ? "Salita" : "Avvicinamento") :
+          beccheggio > 0.01 ? "Salita" : beccheggio < -0.01 ? "Discesa" : "Crociera";
+        const st = { t, alt: Math.max(0, sopra < 5 ? 0 : p.alt), vel, resta: totale - percorsi, frazione: Math.min(1, percorsi / totale), fase, ric: p.ric };
+        // fondo fisso
+        g.drawImage(carta.fondo, 0, 0, W, H);
+        // tratto già percorso (blu, con bordo bianco)
+        const xy = carta.proietta(p.lat, p.lon);
+        const fatto = carta.tracciato.slice(0, k).concat([xy]);
+        if (sec >= v0) {
+          g.lineJoin = "round"; g.lineCap = "round";
+          g.beginPath(); fatto.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
+          g.strokeStyle = "#fff"; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#1d4ed8"; g.lineWidth = 7; g.stroke();
+        }
+        if (daP) etichettaAeroporto(g, v.da || "", daP);
+        if (aP) etichettaAeroporto(g, v.a || "", aP);
+        // aereo, orientato come la rotta sullo schermo
+        const q1p = carta.proietta(pv.lat, pv.lon), q2p = carta.proietta(pa.lat, pa.lon);
+        const ang = Math.hypot(q2p[0] - q1p[0], q2p[1] - q1p[1]) > 1 ? Math.atan2(q2p[1] - q1p[1], q2p[0] - q1p[0]) : -Math.PI / 2;
+        aereoDisegnato(g, xy[0], xy[1], ang, 40);
+        if (sec >= v0 && sec <= v3 + 0.3) {
+          const nome = sotto[f];
+          const prima = sec < (v1 + v2) / 2;
+          const riga1 = st.alt < 5 ? (prima ? (vel > 15 ? "Decolliamo da " + (v.da || "") + "!" : "Siamo sulla pista di " + (v.da || "") + ", pronti al decollo") :
+            (vel > 15 ? "Atterriamo a " + (v.a || "") + ": stiamo frenando sulla pista" : "Siamo atterrati a " + (v.a || ""))) : (nome || "In volo verso " + (v.a || ""));
+          const riga2 = st.alt < 5 ? Math.round(vel * 3.6) + " km/h" : Math.round(st.alt).toLocaleString("it-IT") + " m · " + Math.round(vel * 3.6).toLocaleString("it-IT") + " km/h";
+          cartellinoAereo(g, xy, riga1, riga2);
+        }
+        if (sec >= v0 && sec < v3 + 0.5) cruscotto(g, v, st, (reale(sec + 0.5) - reale(sec - 0.5)) / 1000, info);
+        if (sec < v0 + 1.5) {
+          const a = sec < v0 - 0.5 ? 1 : Math.max(0, 1 - (sec - v0 + 0.5) / 2);
+          cartello(g, [[(v.volo || "") + (v.compagnia ? " · " + v.compagnia : ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"],
+            [info.data, 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], a);
+        }
+        if (sec > v3) {
+          const a = Math.min(1, (sec - v3) / 1.2);
+          const durata = Math.round((tFine - tInizio) / 60000), oreMin = durata >= 60 ? Math.floor(durata / 60) + " h " + (durata % 60) + " min" : durata + " min";
+          cartello(g, [["Atterrato a " + (v.a || ""), 64, 900], ["alle " + hhmm(tFine) + " · durata " + oreMin, 44, 800, "#dbeafe"],
+            [Math.round(totale / 1000).toLocaleString("it-IT") + " km · quota massima " + Math.round(quotaMax).toLocaleString("it-IT") + " m", 40, 700, "#cbd5e1"],
+            ["Putignano Utile", 34, 900, "#facc15"]], a);
+        }
+        if (fotogrammi) { immagini.push(tela.toDataURL("image/jpeg", 0.8)); continue; }
+        const fot = new VideoFrame(tela, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+        encoder.encode(fot, { keyFrame: f % (FPS * 2) === 0 }); fot.close();
+        while (encoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+        fatti = f + 1;
+        if (f % 15 === 0) {
+          $("avanzamento").style.width = (100 * (f + 1) / nFot).toFixed(1) + "%";
+          stato("Creazione del video: " + Math.round(100 * (f + 1) / nFot) + "% (fotogramma " + (f + 1) + " di " + nFot + ")" + (aiuto ? " · " + aiuto : ""));
+          await new Promise(r => setTimeout(r, 0));       // lascia rispondere la pagina (pulsante Interrompi)
+        }
+        if (interrompi) break;
+      }
+      if (fotogrammi) { encoder.close(); return immagini; }
+      if (!fatti) { encoder.close(); stato("Creazione interrotta."); return; }
+      const parziale = fatti < nFot;
+      stato("Completo il file…");
+      await encoder.flush();
+      if (musica) await codificaMusica(musica, muxer, fatti / FPS);
+      muxer.finalize();
+      $("avanzamento").style.width = "100%";
+      const blob = new Blob([target.buffer], { type: "video/mp4" });
+      const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-") + " " + formato.nome + (parziale ? " parziale" : ""))
+        .replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g, "").replace(/\s+/g, " ").trim() + ".mp4";
+      const a = $("scarica"); a.href = URL.createObjectURL(blob); a.download = nome; a.hidden = false; a.click();
+      const file = new File([blob], nome, { type: "video/mp4" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        $("condividi").hidden = false;
+        $("condividi").onclick = () => navigator.share({ files: [file], title: nome }).catch(() => {});
+      }
+      stato("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
+    } finally {
+      blocca(false);
+    }
+  }
+  // ============================================================= fine video "cartina"
+
   // ------------------------------------------------------------- creazione del video
-  async function creaVideo(v, prova) {
+  // stile scelto: cartina geografica ferma (predefinito) oppure vista 3D dal satellite
+  function creaVideo(v, prova) { return $("stile").value === "3d" ? creaVideo3D(v, prova) : creaVideoCartina(v, prova); }
+  async function creaVideo3D(v, prova) {
     // prova: elenco di secondi del video da disegnare soltanto (controllo veloce, senza creare il file)
     const pulsante = $("crea");
     DURATA = durateVideo(+$("durata").value || 60);
@@ -587,7 +1061,7 @@
       material: new Cesium.PolylineGlowMaterialProperty({ glowPower: 0.18, color: Cesium.Color.fromCssColorString("#facc15").withAlpha(0.85) }) } });
 
     // encoder MP4 (H.264 Full HD)
-    const musica = (!prova && $("musica").checked) ? await preparaMusica() : null;
+    const musica = (!prova && $("musica").value === "si") ? await preparaMusica() : null;
     const target = new Mp4Muxer.ArrayBufferTarget();
     const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
       audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
@@ -618,19 +1092,15 @@
       : await luoghiLungo(campioni);
     if (interrompi && !prova) { blocca(false); stato("Creazione interrotta."); return; }
     const sorvolo = new Array(nFot).fill(null);
-    if (luoghi.length) {
+    {
       let cur = null, da = 0, visto = -1;
       for (let f = 0; f < nFot; f++) {
         const sec = f / FPS;
         let c = null;
         if (sec >= v0 && sec <= v3) {
           const p = campiona(pt, reale(sec));
-          let meglio = 1;
-          for (const l of luoghi) {
-            if (Math.abs(l.lat - p.lat) > 0.06 || Math.abs(l.lon - p.lon) > 0.08) continue;
-            const r = distanza([p.lat, p.lon], [l.lat, l.lon]) / (l.raggio || RAGGIO_LUOGO[l.tipo] || 2000);
-            if (r < meglio) { meglio = r; c = l; }
-          }
+          const x = sottoAereo(p.lat, p.lon, luoghi.map(l => Object.assign({ raggio: RAGGIO_LUOGO[l.tipo] || 2000 }, l)), null);
+          if (x) c = { nome: x.nome };
         }
         if (c && cur && c.nome === cur.nome) visto = f;
         const minimo = f - da >= 2.5 * FPS;
@@ -756,7 +1226,7 @@
   }
   // durante la creazione: scelte bloccate e pulsante Interrompi visibile
   function blocca(si, conInterrompi) {
-    ["crea", "formato", "durata", "musica"].forEach(id => $(id).disabled = si);
+    ["crea", "stile", "formato", "durata", "musica"].forEach(id => $(id).disabled = si);
     interrompi = false;
     const b = $("interrompi"); b.hidden = !(si && conInterrompi); b.disabled = false;
     b.onclick = () => { interrompi = true; b.disabled = true; $("stato").textContent = "Interrompo e salvo il video fin qui…"; };
@@ -786,6 +1256,10 @@
     if ((v.traccia || []).length < 3) { $("stato").textContent = "Di questo volo il transponder non ha registrato abbastanza posizioni per ricostruirlo."; return; }
     try { const d = localStorage.getItem("pu-video-durata"); if (d && $("durata").querySelector("option[value='" + d + "']")) $("durata").value = d; } catch (e) {}
     $("durata").onchange = () => { try { localStorage.setItem("pu-video-durata", $("durata").value); } catch (e) {} };
+    for (const id of ["stile", "musica"]) {
+      try { const x = localStorage.getItem("pu-video-" + id); if (x && $(id).querySelector("option[value='" + x + "']")) $(id).value = x; } catch (e) {}
+      $(id).onchange = () => { try { localStorage.setItem("pu-video-" + id, $(id).value); } catch (e) {} };
+    }
     $("stato").textContent = "Pronto. Scegli dimensione e durata e premi \"Crea video\".";
     $("crea").disabled = false;
     $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; blocca(false); });
