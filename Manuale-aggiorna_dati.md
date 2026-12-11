@@ -10,6 +10,7 @@ Scarica i dati "variabili" della web app **Putignano Utile** e li salva in `dati
 - **Orari dei corsi della palestra Joy Fit**, letti dal PDF "Palestra-orari.pdf" sul Google Drive di Nino (deve restare condiviso con link). Quando il PDF viene aggiornato su Drive, l'app mostra da sola i nuovi orari. La pagina evidenzia le attività del giorno (in corso, prossima, già passate). Lo stesso PDF viene copiato nella cartella del sito come `joyfit-settimana.pdf` (solo quando cambia): è il PDF che l'app mostra con Palestra → PDF → **Settimana**.
 - **Ultime notizie locali** dal feed RSS di Informatissimo (le prime 10).
 - **Controllo dei defibrillatori (DAE)**, una volta al giorno: verifica che le fonti delle postazioni di `defibrillatori.json` siano ancora consultabili e cerca nuovi DAE su OpenStreetMap entro 4 km dal centro di Putignano (vedi la sezione "Defibrillatori").
+- **Guida TV** (file a parte `tv.json`, per non appesantire `dati.json`): palinsesti di oggi e domani di Rai 1, Rai 2, Rai 3, Rete 4, Canale 5, Italia 1, La7, Sky Cinema 1 e Sky Cinema 2, da un feed XMLTV pubblico (epgshare01, e se non risponde epg.lat). Stessa logica di `C:\Dropbox\Prog\TV\TV.py`. Si riscarica solo se `tv.json` non ha i programmi di oggi e domani o ha più di 6 ore; se nessuna fonte risponde resta la guida precedente e l'avviso va in `errori`. `Pubblica.bat` (ogni mattina) pubblica il nuovo `tv.json`.
 
 Meteo e calendario della raccolta rifiuti NON passano da qui: il meteo è letto in tempo reale dalla pagina (Open-Meteo), la differenziata è calcolata dal giorno della settimana.
 
@@ -69,6 +70,8 @@ L'anagrafica del Ministero ha alcuni indirizzi sbagliati o poco chiari (per esem
 - L'elenco `BANDIERE_CORRETTE` corregge i nomi delle bandiere scritti male (es. "Dill s" → "Dill's").
 
 ## Problemi frequenti
+- **Errori "certificate has expired" / "CERTIFICATE_VERIFY_FAILED"** in `errori`: lo script usa i certificati di Windows tramite il pacchetto **truststore** (come fa Chrome), che `Pubblica.bat` installa da solo. Se compaiono, installarlo a mano: `python -m pip install truststore`.
+- **Guida TV ferma** (nell'app i programmi di ieri): guardare in `errori` la riga "Guida TV". Il controllo automatico `Controllo-Putignano.bat` la segnala se `tv.json` ha più di 26 ore.
 - **Prezzi carburanti non aggiornati online**: il sito MIMIT non risponde ai server di GitHub (che sono all'estero), quindi il workflow automatico aggiorna solo le notizie e conserva i prezzi precedenti. I prezzi si aggiornano quando lo script gira dal PC: basta un doppio clic su `Pubblica.bat`.
 - **`carburanti` vuoto**: guardare il campo `errori`. Lo script riconosce da solo il separatore (`|` o `;`) e riallinea le righe in cui l'indirizzo contiene il separatore.
 - **"Calendario turni non disponibile"**: il sito del Comune non ha risposto o il PDF ha cambiato impaginazione (va adattata la funzione `leggi_turni_comune`). A inizio anno, se il Comune non ha ancora pubblicato il nuovo calendario, i turni del nuovo anno mancano finché non esce il PDF. La pagina mostra comunque l'elenco di tutte le farmacie con il pulsante per chiamarle.

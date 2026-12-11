@@ -29,9 +29,14 @@ Claude outputs/
 
 # Copie di sicurezza: restano solo sul PC
 Backup/
+Backup-log.txt
+
+# Controlli automatici (Controllo-Putignano.py): restano solo sul PC
+Controlli/
 
 # Decessi: pagina di controllo, correzioni e registro restano solo sul PC
 Decessi.html
+decessi.js
 decessi-correzioni.json
 Pubblica-Decessi-log.txt
 Pubblica-Palestra-log.txt

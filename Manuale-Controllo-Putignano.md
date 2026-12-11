@@ -1,0 +1,82 @@
+# Manuale d'uso — Controllo-Putignano.py (controllo completo di Putignano Utile)
+
+**Cartella:** `C:\Dropbox\Prog\Servizi`
+**Ultima modifica:** 11/12/2026
+
+## A cosa serve
+Fa un **controllo completo e automatico** di Putignano Utile e ne salva gli esiti. Rilanciato dopo una
+correzione, li confronta con il controllo precedente e mostra le **regressioni**, cioè le cose che prima
+andavano e ora no, e i **miglioramenti**.
+
+Non scrive nulla sul database e non conta nelle statistiche: l'app viene aperta in modalità test (`?test`).
+Non invia suggerimenti, non salva contatti né parcheggi.
+
+## Come si usa
+Doppio clic su **`Controllo-Putignano.bat`**. La prima volta installa da solo Playwright, il pacchetto che
+comanda Chrome. Ci vogliono circa **10-20 minuti**, perché ogni servizio viene aperto due volte (telefono e
+PC) e se ne crea il PDF. Alla fine si apre il rapporto nel browser.
+
+| Comando | Effetto |
+|---|---|
+| `python Controllo-Putignano.py` | controllo completo della copia del PC (prima di pubblicare) |
+| `python Controllo-Putignano.py --online` | prova il sito pubblicato invece della copia del PC |
+| `python Controllo-Putignano.py --veloce` | senza i PDF dei servizi (circa la metà del tempo) |
+| `python Controllo-Putignano.py --solo-file` | solo file, dati e sito online, senza browser (pochi secondi) |
+
+## Cosa controlla
+**A. File della cartella Servizi**
+- A1: tutti i file JSON si leggono senza errori.
+- A2: tutti i programmi Python (anche quello della Guida TV) sono senza errori di scrittura.
+- A3: ogni programma Python ha il suo `Manuale-*.md`.
+- A4: i file citati dalla pagina, dal service worker e dal manifest esistono davvero.
+- A5: la chiave `treni-firma.txt`, le copie di sicurezza e i controlli sono esclusi da GitHub (`.gitignore`).
+- A6: il service worker ha la sua versione della cache.
+
+**B. Freschezza dei dati**
+- B1: `dati.json` (carburanti, farmacie, notizie, palestra) è aggiornato e le fonti si sono scaricate senza
+  errori.
+- B2: necrologi (`decessi.json`) e Guida TV (`tv.json`) sono aggiornati nelle ultime 26 ore.
+- B3: il ponte dei treni e dei voli sul PC è acceso (ultimo segnale da meno di 10 minuti) e i rami di
+  Firebase non sono vuoti. Viene contata anche la percentuale di fermate con la posizione per la cartina.
+
+**C. Sito online**
+- C1: il sito risponde ed è uguale alla copia del PC. Se non lo è, ci sono modifiche non ancora pubblicate.
+- C2: i file riservati **non** sono scaricabili dal sito (chiave dei treni, registri, copie di sicurezza).
+
+**D. L'app vera, in Chrome senza finestra, come telefono (390×844) e come PC (1366×900)**
+- D1: la prima videata si carica senza errori JavaScript e senza file mancanti.
+- D2: ci sono tutti i servizi e i riquadri delle 5 aree.
+- D3: per **ogni servizio** controlla:
+  - errori JavaScript;
+  - testi sospetti nella videata (`NaN`, `undefined`, `Invalid Date`, …);
+  - immagini rotte;
+  - tabelle con colonne sbagliate;
+  - videata vuota;
+  - contenuto che esce dallo schermo;
+  - messaggi tipo "non riesco a leggere…".
+- D4: per ogni servizio crea il **PDF** della videata e controlla che si apra entro 60 secondi.
+- D5: in ogni area, con la freccia › si passa per tutti i suoi servizi.
+- D6: i link diretti (`?m=farmacie`, `?m=meteo`) aprono il servizio giusto.
+- D7: Treni-Putignano e Treni-Bari: dal primo treno si apre "Segui il treno" con fermate, cartina e PDF, e
+  ESC lo chiude.
+- D8: Aeroporto: si apre il dettaglio del primo volo, con il PDF, e ESC lo chiude.
+
+I servizi che dipendono da siti esterni lenti (Rosticcerie, Meteo, Notizie, Guida TV) danno un avviso
+invece di un errore quando quel sito non risponde.
+
+## Esiti e rapporto
+Ogni controllo ha uno di tre esiti: **OK**, **AVVISO** (da guardare) o **ERRORE** (da correggere).
+
+I risultati vanno nella cartella **`Controlli`**, che non va su GitHub:
+- `controllo_AAAA-MM-GG_HHMM.json`: tutti gli esiti, servono per il confronto;
+- `controllo_AAAA-MM-GG_HHMM.html`: il rapporto da leggere, con gli errori in cima;
+- `ultimo.html`: copia dell'ultimo rapporto.
+
+In cima al rapporto c'è il confronto con il controllo precedente:
+- **Regressioni**: controlli che sono peggiorati (OK → AVVISO/ERRORE, AVVISO → ERRORE);
+- **Migliorati**: controlli che sono passati a un esito migliore.
+
+## Requisiti
+- Python 3 e il pacchetto `playwright` (il .bat lo installa se manca).
+- Google Chrome installato. Se manca, si usa il Chromium di Playwright: `python -m playwright install chromium`.
+- Per C e B3 serve la connessione a Internet.
