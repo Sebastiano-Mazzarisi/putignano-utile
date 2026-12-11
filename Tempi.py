@@ -30,7 +30,7 @@ COLONNE_DEFAULT = ["Inizio", "Emergenze", "Farmacie", "Ambulanze", "Veterinari",
                    "Necrologi", "Notizie", "Impostazioni"]
 
 # servizi rinominati: i tempi registrati con il nome di prima si sommano a quelli con il nome nuovo
-RINOMINATI = {"Decessi": "Necrologi"}
+RINOMINATI = {"Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": "Treni-Bari"}
 
 
 # codici dei dispositivi da non considerare nella tabella (basta l'inizio del codice):
@@ -215,7 +215,7 @@ function tabellaDispositivi(utenti, disp) {
 function mostra(sessioni, colonne, fonte, utenti, dispReg, mipiace, nomiCuori) {
   const escluso = c => CFG.esclusi.some(e => (c || "").toLowerCase().startsWith(e.toLowerCase()));
   // servizi rinominati: i tempi registrati col nome di prima si sommano a quelli col nome nuovo
-  const RINOMINATI = {"Decessi": "Necrologi"};
+  const RINOMINATI = {"Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": "Treni-Bari"};
   sessioni.forEach(s => { const d = s.durate || {}; Object.keys(RINOMINATI).forEach(v => { if (v in d) { const n = RINOMINATI[v]; d[n] = (+d[n] || 0) + (+d[v] || 0); delete d[v]; } }); });
   colonne = colonne.map(c => RINOMINATI[c] || c).filter((c, i, a) => a.indexOf(c) === i);
   const validi = sessioni.filter(s => !escluso(s.codice) && !s.gestore);   // gestore = PC e iPhone di Nino

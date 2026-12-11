@@ -626,7 +626,7 @@
     .area-card { position: relative; }
     /* Esatto!: il gioco dentro la videata del servizio */
     .es-box { display: flex; flex-direction: column; gap: 8px; }
-    /* --- AEROPORTO, TRENI, TRENI BARI e pannelli "Segui": stile chiaro, come gli altri servizi di Putignano Utile --- */
+    /* --- AEROPORTO, TRENI-PUTIGNANO, TRENI-BARI e pannelli "Segui": stile chiaro, come gli altri servizi di Putignano Utile --- */
     .ae-box { container-type: inline-size; color: var(--text); font-variant-numeric: tabular-nums; }
     .ae-barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .ae-scheda { appearance: none; border: 2px solid var(--primary-dark); background: #ffffff; color: var(--primary-dark); font: inherit; font-weight: 900; letter-spacing: 1px;
@@ -1903,10 +1903,10 @@
     </div>
   </details>
 
-  <!-- TRENI: tabellone FSE della stazione di Putignano (partenze e arrivi per Bari via Castellana / via Casamassima e per Martina Franca).
+  <!-- TRENI-PUTIGNANO: tabellone FSE della stazione di Putignano (partenze e arrivi per Bari via Castellana / via Casamassima e per Martina Franca).
        I dati arrivano da ViaggiaTreno tramite Treni-Putignano.py, che gira sul PC e li scrive su Firebase ogni minuto. -->
-  <details class="card sez" id="sez-treni" data-area="mobilita" data-tempo="Treni">
-    <summary><span class="ico" data-icona="🚆">🚆</span><span class="sez-testo"><span class="sez-nome">Treni</span></span></summary>
+  <details class="card sez" id="sez-treni" data-area="mobilita" data-tempo="Treni-Putignano">
+    <summary><span class="ico" data-icona="🚆">🚆</span><span class="sez-testo"><span class="sez-nome">Treni-Putignano</span></span></summary>
     <div class="sez-corpo">
       <div class="ae-box">
         <div class="ae-barra">
@@ -1941,10 +1941,10 @@
     </div>
   </details>
 
-  <!-- TRENI BARI: tabellone di Bari Centrale, tutte le destinazioni (Trenitalia S11119 + Ferrovie del Sud Est S13201),
+  <!-- TRENI-BARI: tabellone di Bari Centrale, tutte le destinazioni (Trenitalia S11119 + Ferrovie del Sud Est S13201),
        con binario e tipo di treno. Dati ViaggiaTreno scritti su Firebase da Treni-Putignano.py (PC). -->
-  <details class="card sez" id="sez-trenibari" data-area="mobilita" data-tempo="Treni Bari">
-    <summary><span class="ico" data-icona="🚉">🚉</span><span class="sez-testo"><span class="sez-nome">Treni Bari</span></span></summary>
+  <details class="card sez" id="sez-trenibari" data-area="mobilita" data-tempo="Treni-Bari">
+    <summary><span class="ico" data-icona="🚉">🚉</span><span class="sez-testo"><span class="sez-nome">Treni-Bari</span></span></summary>
     <div class="sez-corpo">
       <div class="ae-box">
         <div class="ae-barra">
@@ -3146,7 +3146,7 @@
     };
   })();
 
-  // --- Treni: tabelloni "Treni" (Putignano, FSE) e "Treni Bari" (Bari Centrale, Trenitalia + FSE) ---
+  // --- Treni: tabelloni "Treni-Putignano" (Putignano, FSE) e "Treni-Bari" (Bari Centrale, Trenitalia + FSE) ---
   // I dati li scrive su Firebase (putignano-utile/treni/dati/<tabellone>) il programma Treni-Putignano.py che gira sul PC:
   // ViaggiaTreno non si lascia leggere direttamente dalle pagine web. Ogni treno ha: n, ora (programmata, ms), rit (minuti o null),
   // citta, canc, fatto; Putignano anche linea ("bari"/"martina") e via ("Castellana"/"Casamassima"); Bari anche cat (FR, IC, REG...),
@@ -3598,7 +3598,7 @@
     // Putignano (FSE): linee per Bari via Castellana / via Casamassima e per Martina Franca
     const nomeLinea = (v, tipo) => v.linea === "martina" ? (tipo === "partenze" ? "per Martina Franca" : "da Martina Franca") : v.via ? "via " + v.via : "";
     tabellone({
-      pre: "tr", sez: "sez-treni", chiave: "putignano", vecchio: true, titolo: "Treni",
+      pre: "tr", sez: "sez-treni", chiave: "putignano", vecchio: true, titolo: "Treni-Putignano",
       passa: (v, f) => f === "martina" ? v.linea === "martina" : v.linea === "bari" && v.via === f,
       nomeFiltro: (f) => f === "martina" ? "Martina F." : "via " + f,
       colonne: (t) => [["Ora"], ["Treno"], [t === "partenze" ? "Destinazione" : "Provenienza"], ["Linea"], ["Stato"]],
@@ -3612,7 +3612,7 @@
     const NOMI_GRUPPO = { frecce: "Frecce", ic: "Intercity", reg: "Regionali", fse: "FSE" };
     const binario = (v, esc) => v.bin ? "<span class='tb-bin" + (v.binCambiato ? " cambiato" : "") + "'>" + esc(v.bin) + "</span>" : "";
     tabellone({
-      pre: "tb", sez: "sez-trenibari", chiave: "bari", titolo: "Treni Bari C.le",
+      pre: "tb", sez: "sez-trenibari", chiave: "bari", titolo: "Treni-Bari",
       passa: (v, f) => gruppo(v) === f,
       nomeFiltro: (f) => NOMI_GRUPPO[f] || f,
       colonne: (t) => [["Ora"], ["Treno"], [t === "partenze" ? "Destinazione" : "Provenienza"], ["Binario", "cen"], ["Stato"]],
@@ -3699,7 +3699,7 @@
     }
     // ---- foglio riepilogativo del volo (PDF A4): dati, cartina geografica con la rotta, cronologia.
     // Solo per i voli atterrati con la traccia ADS-B (cartina disponibile).
-    function pdfDisponibile(v) { return !!(v && v.atterrato && (v.traccia || []).length >= 3 && v.daPos && v.aPos); }
+    function pdfDisponibile(v) { return !!(v && (v.volo || v.da || v.a)); }
     async function pdfVolo(v) {
       const btn = document.getElementById("volo-pdf");
       btn.disabled = true;
@@ -3720,34 +3720,61 @@
         const giorno = new Date(v.at || v.st).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
         testo(giorno, PW - M, 140, 26, 600, "#475569", "right");
         g.fillStyle = "#1e3a8a"; g.fillRect(M, 172, PW - 2 * M, 5);
-        // numeri del volo
-        const tr = v.traccia.map(p => [p[0], p[1], p[2] || 0, p[3]]);
+        // numeri del volo: quelli che ci sono, a seconda che sia programmato, in volo o atterrato
+        const tr = (v.traccia || []).map(p => [p[0], p[1], p[2] || 0, p[3]]);
+        const pos = v.pos, fresca = pos && Date.now() - pos.t < 5 * 60000, inVolo = !v.atterrato && fresca && !pos.terra;
         const km = (a, b) => { const r = Math.PI / 180, h = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
-        const punti = [v.daPos].concat(tr.map(p => [p[0], p[1]]), [v.aPos]);
-        let dist = 0; for (let i = 1; i < punti.length; i++) dist += km(punti[i - 1], punti[i]);
-        const partenza = v.tipo === "partenza" ? (v.at || v.st) : (tr[0] ? tr[0][3] : v.st);
-        const durata = Math.max(1, Math.round((v.atterrato - partenza) / 60000));
-        const quotaMax = Math.round(Math.max(...tr.map(p => p[2])) * 0.3048);
-        const caselle = [["Decollo", hhmm(partenza)], ["Atterraggio", hhmm(v.atterrato)],
-          ["Durata", durata >= 60 ? Math.floor(durata / 60) + " h " + (durata % 60) + " min" : durata + " min"],
-          ["Distanza", Math.round(dist).toLocaleString("it-IT") + " km"], ["Quota massima", quotaMax.toLocaleString("it-IT") + " m"],
-          ["Velocità media", Math.round(dist / (durata / 60)).toLocaleString("it-IT") + " km/h"]];
-        if (v.aereo) caselle.push(["Aereo", ((MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")).trim()]);
+        const punti = [];
+        if (v.daPos && (tr.length || v.atterrato || inVolo)) punti.push(v.daPos);
+        tr.forEach(p => punti.push([p[0], p[1]]));
+        if (inVolo && pos.lat != null) punti.push([pos.lat, pos.lon]);
+        if (v.atterrato && v.aPos) punti.push(v.aPos);
+        let percorsi = 0; for (let i = 1; i < punti.length; i++) percorsi += km(punti[i - 1], punti[i]);
+        const diretta = v.daPos && v.aPos ? km(v.daPos, v.aPos) : null;
+        const decollo = tr.length ? (v.tipo === "partenza" && v.at ? v.at : tr[0][3]) : (v.tipo === "partenza" ? v.at : null);
+        const fmtDurata = (m) => m >= 60 ? Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min" : m + " min";
+        const caselle = [];
+        caselle.push([v.tipo === "partenza" ? "Partenza prevista" : "Arrivo previsto", hhmm(v.st)]);
+        if (v.et && Math.abs(v.et - v.st) >= 60000 && !v.atterrato) caselle.push([v.tipo === "partenza" ? "Partenza stimata" : "Arrivo stimato", hhmm(v.et)]);
+        if (decollo) caselle.push(["Decollo", hhmm(decollo)]);
+        if (v.atterrato) caselle.push(["Atterraggio", hhmm(v.atterrato)]);
+        else if (inVolo && pos.eta) caselle.push(["Arrivo stimato", hhmm(pos.eta)]);
+        if (decollo && v.atterrato) caselle.push(["Durata del volo", fmtDurata(Math.max(1, Math.round((v.atterrato - decollo) / 60000)))]);
+        else if (decollo && inVolo) caselle.push(["In volo da", fmtDurata(Math.max(1, Math.round((Date.now() - decollo) / 60000)))]);
+        if (v.atterrato && percorsi > 0) caselle.push(["Distanza percorsa", Math.round(percorsi).toLocaleString("it-IT") + " km"]);
+        else if (diretta) caselle.push(["Distanza in linea d'aria", Math.round(diretta).toLocaleString("it-IT") + " km"]);
+        if (inVolo) {
+          caselle.push(["Quota", Math.round(pos.alt * 0.3048).toLocaleString("it-IT") + " m"], ["Velocità", pos.vel + " km/h"]);
+          if (pos.restano != null) caselle.push(["Mancano", pos.restano.toLocaleString("it-IT") + " km"]);
+        } else if (tr.length >= 3) {
+          caselle.push(["Quota massima", Math.round(Math.max(...tr.map(p => p[2])) * 0.3048).toLocaleString("it-IT") + " m"]);
+          if (v.atterrato && decollo && percorsi > 0) caselle.push(["Velocità media", Math.round(percorsi / Math.max(1, (v.atterrato - decollo) / 3600000)).toLocaleString("it-IT") + " km/h"]);
+        }
+        if (v.tipo === "partenza" && v.checkin) caselle.push(["Check-in", v.checkin]);
         if (v.tipo === "partenza" && v.gate) caselle.push(["Gate", v.gate]);
         if (v.tipo === "arrivo" && v.nastro) caselle.push(["Nastro bagagli", v.nastro]);
-        const cw = (PW - 2 * M - 3 * 18) / 4, ch = 104;
-        caselle.slice(0, 8).forEach((cs, i) => {
+        if (v.aereo) caselle.push(["Aereo", ((MODELLI[v.aereo.modello] || v.aereo.modello || "") + (v.aereo.reg ? " · " + v.aereo.reg : "")).trim()]);
+        const cw = (PW - 2 * M - 3 * 18) / 4, ch = 104, righeC = Math.ceil(Math.min(12, caselle.length) / 4);
+        caselle.slice(0, 12).forEach((cs, i) => {
           const x = M + (i % 4) * (cw + 18), y = 205 + Math.floor(i / 4) * (ch + 16);
           g.fillStyle = "#eff6ff"; g.strokeStyle = "#cbd5e1"; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, cw, ch, 16); g.fill(); g.stroke();
-          testo(cs[0].toUpperCase(), x + 20, y + 38, 20, 800, "#475569");
+          let e = 20; g.font = `800 ${e}px "Segoe UI", Roboto, Arial, sans-serif`;
+          while (g.measureText(cs[0].toUpperCase()).width > cw - 40 && e > 14) { e -= 1; g.font = `800 ${e}px "Segoe UI", Roboto, Arial, sans-serif`; }
+          testo(cs[0].toUpperCase(), x + 20, y + 38, e, 800, "#475569");
           let d = 36; g.font = `900 ${d}px "Segoe UI", Roboto, Arial, sans-serif`;
           while (g.measureText(cs[1]).width > cw - 40 && d > 20) { d -= 2; g.font = `900 ${d}px "Segoe UI", Roboto, Arial, sans-serif`; }
           testo(cs[1], x + 20, y + 84, d, 900, "#0f172a");
         });
-        // cartina geografica (Esri Ocean Base) con la rotta
-        const MX = M, MY = 205 + 2 * (ch + 16) + 14, MW = PW - 2 * M, MH = 760;
+        // situazione come a video
+        let yS = 205 + righeC * (ch + 16) + 6;
+        const statoTxt = ((document.getElementById("volo-stato") || {}).textContent || "").trim();
+        if (statoTxt) { testo(statoTxt.length > 95 ? statoTxt.slice(0, 94) + "…" : statoTxt, M, yS + 26, 26, 700, "#334155"); yS += 46; }
+        // cartina geografica (Esri Ocean Base): linea diretta, rotta registrata e posizione dell'aereo
+        const conMappa = !!(v.daPos && v.aPos);
+        const MX = M, MY = yS + 4, MW = PW - 2 * M, MH = conMappa ? Math.min(720, PH - MY - 420) : 0;
+        if (conMappa) {
         const merc = (lat, lon) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * 256, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256]; };
-        const mp = punti.map(p => merc(p[0], p[1]));
+        const mp = punti.concat([v.daPos, v.aPos]).map(p => merc(p[0], p[1]));
         const bx0 = Math.min(...mp.map(p => p[0])), bx1 = Math.max(...mp.map(p => p[0])), by0 = Math.min(...mp.map(p => p[1])), by1 = Math.max(...mp.map(p => p[1]));
         let zoom = Math.log2(Math.min((MW - 260) / Math.max(1e-6, bx1 - bx0), (MH - 160) / Math.max(1e-6, by1 - by0)));
         zoom = Math.max(3, Math.min(10, zoom));
@@ -3764,14 +3791,14 @@
         }
         await Promise.all(attese);
         g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(MX, MY, MW, MH);
-        // linea diretta tratteggiata e rotta vera
         const a0 = pr(v.daPos[0], v.daPos[1]), a1 = pr(v.aPos[0], v.aPos[1]);
         g.setLineDash([14, 12]); g.lineWidth = 4; g.strokeStyle = "rgba(30,41,59,.5)"; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke(); g.setLineDash([]);
-        const rt = punti.map(p => pr(p[0], p[1]));
-        g.lineJoin = "round"; g.lineCap = "round";
-        g.beginPath(); rt.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-        g.strokeStyle = "#ffffff"; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#1d4ed8"; g.lineWidth = 8; g.stroke();
-        // aeroporti
+        if (punti.length > 1) {
+          const rt = punti.map(p => pr(p[0], p[1]));
+          g.lineJoin = "round"; g.lineCap = "round";
+          g.beginPath(); rt.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+          g.strokeStyle = "#ffffff"; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#1d4ed8"; g.lineWidth = 8; g.stroke();
+        }
         const etichetta = (t, p) => {
           g.font = '900 30px "Segoe UI", Roboto, Arial, sans-serif';
           const w = g.measureText(t).width + 32; let x = p[0] + 20, y = p[1] - 26;
@@ -3782,19 +3809,30 @@
           g.fillStyle = "#fff"; g.textAlign = "left"; g.fillText(t, x + 16, y + 37);
         };
         etichetta(v.da || "", a0); etichetta(v.a || "", a1);
+        if (inVolo && pos.lat != null) {          // aereo disegnato, orientato secondo la rotta
+          const q = pr(pos.lat, pos.lon);
+          g.save(); g.translate(q[0], q[1]); g.rotate(((pos.rotta || 0) - 90) * Math.PI / 180);
+          g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fillStyle = "#fef9c3"; g.fill(); g.lineWidth = 4; g.strokeStyle = "#ca8a04"; g.stroke();
+          g.fillStyle = "#1e3a8a"; g.beginPath();
+          g.moveTo(20, 0); g.lineTo(6, -4); g.lineTo(-4, -18); g.lineTo(-9, -18); g.lineTo(-3, -4); g.lineTo(-14, -3); g.lineTo(-19, -9); g.lineTo(-22, -9);
+          g.lineTo(-19, 0); g.lineTo(-22, 9); g.lineTo(-19, 9); g.lineTo(-14, 3); g.lineTo(-3, 4); g.lineTo(-9, 18); g.lineTo(-4, 18); g.lineTo(6, 4); g.closePath(); g.fill();
+          g.restore();
+        }
         g.restore();
         g.lineWidth = 3; g.strokeStyle = "#cbd5e1"; g.beginPath(); g.roundRect(MX, MY, MW, MH, 18); g.stroke();
-        testo("Rotta registrata dal transponder (ADS-B) · cartina © Esri", MX + MW, MY + MH + 30, 18, 600, "#64748b", "right");
-        // cronologia
-        let y = MY + MH + 80;
-        testo("Cronologia del volo", M, y, 30, 900, "#1e3a8a"); y += 16;
-        const ev = (v.eventi || []).slice(-14);
+        testo((punti.length > 1 ? "Rotta registrata dal transponder (ADS-B) · " : "Linea tratteggiata: percorso in linea d'aria · ") + "cartina © Esri", MX + MW, MY + MH + 30, 18, 600, "#64748b", "right");
+        }
+        // cronologia (quanto ne entra nel foglio)
+        let y = conMappa ? MY + MH + 80 : MY + 40;
+        const ev = (v.eventi || []).slice(-Math.max(3, Math.floor((PH - y - 40) / 44)));
+        if (ev.length) { testo("Cronologia del volo", M, y, 30, 900, "#1e3a8a"); y += 16; }
         ev.forEach(e => {
           y += 44; if (y > PH - 40) return;
           testo(hhmm(e.t), M, y, 26, 900, "#1e3a8a");
-          let t = e.x; g.font = '600 26px "Segoe UI", Roboto, Arial, sans-serif';
+          const x = String(e.x || "").replace(/\b[A-Z][A-Z0-9]{3}\b/g, (m) => MODELLI[m] || m);      // BCS1 -> Airbus A220-100
+          let t = x; g.font = '600 26px "Segoe UI", Roboto, Arial, sans-serif';
           while (g.measureText(t).width > PW - 2 * M - 110 && t.length > 10) t = t.slice(0, -2);
-          testo(t === e.x ? t : t + "…", M + 100, y, 26, 600, "#0f172a");
+          testo(t === x ? t : t + "…", M + 100, y, 26, 600, "#0f172a");
           g.fillStyle = "#e2e8f0"; g.fillRect(M, y + 14, PW - 2 * M, 2);
         });
         const immagine = c.toDataURL("image/jpeg", 0.9);
