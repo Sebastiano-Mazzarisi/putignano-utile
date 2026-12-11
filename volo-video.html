@@ -63,6 +63,7 @@
       <label class="formato">Stile
         <select id="stile">
           <option value="cartina" selected>Cartina geografica</option>
+          <option value="politica">Cartina politica</option>
           <option value="3d">Vista 3D dal satellite</option>
         </select></label>
       <label class="formato">Dimensione
@@ -77,6 +78,9 @@
           <option value="60" selected>1 minuto</option>
           <option value="90">1 minuto e mezzo</option>
           <option value="120">2 minuti</option>
+          <option value="180">3 minuti</option>
+          <option value="240">4 minuti</option>
+          <option value="300">5 minuti</option>
         </select></label>
       <label class="formato">🎵 Musica
         <select id="musica">
@@ -629,16 +633,11 @@
   const plurale = (nome) => /^(i|gli|le) /.test(nome);
   const senzaArticolo = (nome) => nome.replace(/^(il|lo|la|i|gli|le) /, "").replace(/^l'/, "");
   function frase(x, fase, v, paesePrima) {
-    if (!x) return fase === "Discesa" ? "Iniziamo la discesa verso " + (v.a || "") : "Continuiamo il volo verso " + (v.a || "");
-    const n = x.nome;
-    if (fase === "Avvicinamento") return x.tipo === "comune" ? "Ci avviciniamo a " + (v.a || "") + ", passando sopra " + n : "Ci avviciniamo a " + (v.a || "") + ": sotto di noi " + (plurale(n) ? "ci sono " : "c'è ") + n;
-    if (fase === "Salita" && x.tipo === "comune") return "Stiamo salendo sopra " + n;
-    if (x.tipo === "comune") return (fase === "Discesa" ? "Scendendo, passiamo sopra " : "Stiamo sorvolando ") + n;
-    if (x.tipo === "natura") return "Sotto di noi " + (plurale(n) ? "ci sono " : "c'è ") + n;
-    if (x.tipo === "mare") return (paesePrima ? "Lasciamo la costa: ora voliamo sopra " : "Voliamo sopra ") + n;
-    if (x.tipo === "paese") return (paesePrima && paesePrima !== n ? "Entriamo in " : "Siamo sopra ") + (paesePrima && paesePrima !== n ? senzaArticolo(n) : n);
-    return "Stiamo sorvolando " + n;
+    if (!x) return "Verso " + (v.a || "");
+    if (x.tipo === "paese" && paesePrima && paesePrima !== x.nome) return "Entriamo in " + senzaArticolo(x.nome);
+    return "Sopra " + x.nome;
   }
+
 
   // ============================================================= VIDEO "CARTINA": cartina geografica 16:9 ferma, si muove solo l'aereo
   // Fondo: Esri Ocean Base (mare, terre, rilievo, senza scritte) + confini (world-atlas, Natural Earth) + nomi in italiano scelti da noi.
@@ -693,6 +692,11 @@
     const topo = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(r => r.json());
     const paesi = topojson.feature(topo, topo.objects.countries).features;
     const confini = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
+    // cartina politica: ogni Paese un colore tenue, diverso da quello dei vicini
+    const vicini = topojson.neighbors(topo.objects.countries.geometries), colori = [];
+    const ordine = paesi.map((_, i) => i).sort((a, b) => vicini[b].length - vicini[a].length);
+    for (const i of ordine) { const usati = new Set(vicini[i].map(j => colori[j])); let c = 0; while (usati.has(c)) c++; colori[i] = c; }
+    paesi.forEach((f, i) => f.__colore = colori[i]);
     mondo = { paesi, confini };
     return mondo;
   }
@@ -729,7 +733,7 @@
   const nomePaese = (f) => f ? (NOMI_PAESI[f.id] || (f.properties && f.properties.name) || "") : "";
 
   // prepara il fondo fisso (cartina + confini + nomi) a 1920×1080, inquadrando tutto il volo
-  async function preparaCartina(v, pt, scrivi) {
+  async function preparaCartina(v, pt, scrivi, politica) {
     await caricaMondo();
     const punti = pt.map(p => merc(p.lat, p.lon));
     if (v.daPos) punti.push(merc(v.daPos[0], v.daPos[1]));
@@ -746,13 +750,25 @@
     const fondo = document.createElement("canvas"); fondo.width = W; fondo.height = H;
     const g = fondo.getContext("2d");
     g.fillStyle = "#a9cbe6"; g.fillRect(0, 0, W, H);
-    // piastrelle Esri Ocean Base (fino a zoom 10)
     scrivi("Preparo la cartina…");
+    if (politica) {
+      // cartina politica: mare azzurro, Paesi a tinte tenute diverse, confini netti
+      const TINTE = ["#fde6b8", "#d4ecc6", "#f8cfd2", "#ddd3f2", "#cfe7f2", "#fff1a8", "#f3d9c4"];
+      g.fillStyle = "#bcdcf2"; g.fillRect(0, 0, W, H);
+      for (const f of mondo.paesi) {
+        const poli = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [];
+        g.beginPath();
+        for (const poly of poli) for (const ring of poly) ring.forEach((c, i) => { const q = proietta(c[1], c[0]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); });
+        g.fillStyle = TINTE[f.__colore % TINTE.length]; g.fill("evenodd");
+        g.strokeStyle = "rgba(60,80,110,.55)"; g.lineWidth = 1.5; g.stroke();
+      }
+    }
+    // piastrelle Esri Ocean Base (fino a zoom 10)
     const zt = Math.max(1, Math.min(10, Math.ceil(zoom))), sc = Math.pow(2, zoom - zt), lato = 256 * sc, n = 1 << zt;
     const tx0 = Math.floor(-ox / k * Math.pow(2, zt) / 256), ty0 = Math.floor(-oy / k * Math.pow(2, zt) / 256);
     const tx1 = Math.floor((W - ox) / k * Math.pow(2, zt) / 256), ty1 = Math.floor((H - oy) / k * Math.pow(2, zt) / 256);
     const attese = [];
-    for (let tx = tx0; tx <= tx1; tx++) for (let ty = Math.max(0, ty0); ty <= Math.min(n - 1, ty1); ty++) {
+    if (!politica) for (let tx = tx0; tx <= tx1; tx++) for (let ty = Math.max(0, ty0); ty <= Math.min(n - 1, ty1); ty++) {
       const xx = ((tx % n) + n) % n;
       attese.push(caricaImmagine(`https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/${zt}/${ty}/${xx}`)
         .then(img => g.drawImage(img, tx * lato + ox * 1, ty * lato + oy * 1, lato + 0.5, lato + 0.5)).catch(() => {}));
@@ -764,8 +780,11 @@
     g.lineJoin = "round"; g.lineCap = "round";
     const linea = (coords) => { g.beginPath(); coords.forEach((c, i) => { const p = proietta(c[1], c[0]); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); };
     const tutte = mondo.confini.type === "MultiLineString" ? mondo.confini.coordinates : [mondo.confini.coordinates];
-    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 6; tutte.forEach(linea);
-    g.strokeStyle = "rgba(120,72,120,.85)"; g.lineWidth = 2.4; g.setLineDash([10, 6]); tutte.forEach(linea); g.setLineDash([]);
+    if (politica) { g.strokeStyle = "#334155"; g.lineWidth = 3; tutte.forEach(linea); }
+    else {
+      g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 6; tutte.forEach(linea);
+      g.strokeStyle = "rgba(120,72,120,.85)"; g.lineWidth = 2.4; g.setLineDash([10, 6]); tutte.forEach(linea); g.setLineDash([]);
+    }
     // nomi: prima i paesi, poi i mari, poi le città; niente scritte sovrapposte
     const occupati = [{ x: 0, y: 0, w: W, h: 160 }, { x: 0, y: H - 250, w: W, h: 250 }];
     const libero = (r) => !occupati.some(o => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
@@ -795,7 +814,8 @@
       }
       if (meglio && area / 2 > 25000 && meglio[0] > 0 && meglio[0] < W && meglio[1] > 0 && meglio[1] < H) daPaesi.push([nomePaese(f).toUpperCase(), meglio, area]);
     }
-    daPaesi.sort((a, b) => b[2] - a[2]).forEach(p => scritta(p[0], p[1][0], p[1][1], Math.min(44, 24 + Math.sqrt(p[2]) / 60), 900, "rgba(90,60,90,.75)", "rgba(255,255,255,.75)", "", 6));
+    daPaesi.sort((a, b) => b[2] - a[2]).forEach(p => scritta(p[0], p[1][0], p[1][1], Math.min(44, 24 + Math.sqrt(p[2]) / 60), 900,
+      politica ? "rgba(30,41,59,.85)" : "rgba(90,60,90,.75)", "rgba(255,255,255,.75)", "", 6));
     MARI.forEach(m => { const p = proietta(m[1], m[2]); scritta(m[0], p[0], p[1], 30, 700, "#1e4f8a", "rgba(255,255,255,.7)", "italic"); });
     const ordinate = CITTA.slice().sort((a, b) => a[3] - b[3]);
     let messe = 0;
@@ -857,7 +877,7 @@
     g.restore();
   }
 
-  async function creaVideoCartina(v, prova) {
+  async function creaVideoCartina(v, prova, politica) {
     const pulsante = $("crea");
     DURATA = durateVideo(+$("durata").value || 60);
     blocca(true, !prova);
@@ -881,7 +901,7 @@
       };
       const quotaMax = Math.max(...pt.map(p => p.alt));
       const formato = formatoScelto();
-      const carta = await preparaCartina(v, pt, stato);
+      const carta = await preparaCartina(v, pt, stato, politica);
       if (interrompi && !prova) { stato("Creazione interrotta."); return; }
       // luoghi vicini alla rotta (calcolati dal programma del PC; se mancano, OpenStreetMap)
       stato("Cerco i luoghi sorvolati…");
@@ -913,7 +933,7 @@
         });
         // il Paese sotto l'aereo serve per dire "Entriamo in Albania" o "Lasciamo la costa"
         const paeseOra = (() => { const pa = paeseDi(p.lon, p.lat); return pa ? conArticolo(nomePaese(pa)) : null; })();
-        const chiave = (x ? x.nome : "") + "|" + (fase === "Avvicinamento" ? "A" : fase === "Discesa" ? "D" : "");
+        const chiave = x ? x.nome : "";
         if (chiave !== curChiave) {
           const testoF = frase(x, fase, v, x && (x.tipo === "paese" || x.tipo === "mare") ? ultimoPaese : null);
           if (testoF !== cur) { cur = testoF; da = f; curChiave = chiave; }
@@ -922,7 +942,7 @@
         sotto[f] = cur;
       }
       // video
-      const musica = (!prova && $("musica").checked) ? await preparaMusica() : null;
+      const musica = (!prova && $("musica").value === "si") ? await preparaMusica() : null;
       const target = new Mp4Muxer.ArrayBufferTarget();
       const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
         audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
@@ -965,8 +985,8 @@
         if (sec >= v0 && sec <= v3 + 0.3) {
           const nome = sotto[f];
           const prima = sec < (v1 + v2) / 2;
-          const riga1 = st.alt < 5 ? (prima ? (vel > 15 ? "Decolliamo da " + (v.da || "") + "!" : "Siamo sulla pista di " + (v.da || "") + ", pronti al decollo") :
-            (vel > 15 ? "Atterriamo a " + (v.a || "") + ": stiamo frenando sulla pista" : "Siamo atterrati a " + (v.a || ""))) : (nome || "In volo verso " + (v.a || ""));
+          const riga1 = st.alt < 5 ? (prima ? (vel > 15 ? "Decollo da " + (v.da || "") : "Pronti al decollo") :
+            (vel > 15 ? "Atterraggio a " + (v.a || "") : "Atterrati a " + (v.a || ""))) : (nome || "Verso " + (v.a || ""));
           const riga2 = st.alt < 5 ? Math.round(vel * 3.6) + " km/h" : Math.round(st.alt).toLocaleString("it-IT") + " m · " + Math.round(vel * 3.6).toLocaleString("it-IT") + " km/h";
           cartellinoAereo(g, xy, riga1, riga2);
         }
@@ -1021,7 +1041,7 @@
 
   // ------------------------------------------------------------- creazione del video
   // stile scelto: cartina geografica ferma (predefinito) oppure vista 3D dal satellite
-  function creaVideo(v, prova) { return $("stile").value === "3d" ? creaVideo3D(v, prova) : creaVideoCartina(v, prova); }
+  function creaVideo(v, prova) { return $("stile").value === "3d" ? creaVideo3D(v, prova) : creaVideoCartina(v, prova, $("stile").value === "politica"); }
   async function creaVideo3D(v, prova) {
     // prova: elenco di secondi del video da disegnare soltanto (controllo veloce, senza creare il file)
     const pulsante = $("crea");
