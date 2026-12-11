@@ -634,8 +634,7 @@
   const senzaArticolo = (nome) => nome.replace(/^(il|lo|la|i|gli|le) /, "").replace(/^l'/, "");
   function frase(x, fase, v, paesePrima) {
     if (!x) return "Verso " + (v.a || "");
-    if (x.tipo === "paese" && paesePrima && paesePrima !== x.nome) return "Entriamo in " + senzaArticolo(x.nome);
-    return "Sopra " + x.nome;
+    return "Sopra " + x.nome;                     // "Sopra la Francia", "Sopra l'Italia", "Sopra Matera (MT)"…
   }
 
 
@@ -969,7 +968,12 @@
         // aereo, orientato come la rotta sullo schermo
         // l'aereo punta sempre verso la destinazione (quando è arrivato resta com'era)
         if (aP && Math.hypot(aP[0] - xy[0], aP[1] - xy[1]) > 6) angAereo = Math.atan2(aP[1] - xy[1], aP[0] - xy[0]);
-        const ang = angAereo;
+        let ang = angAereo;
+        // durante il decollo l'aereo gira un po' a destra e un po' a sinistra, come per posizionarsi; poi si raddrizza
+        if (sec < v1) {
+          const k = Math.max(0, (sec - v0) / (v1 - v0)), forza = sec < v0 ? 1 : Math.max(0, 1 - k / 0.7);
+          ang += 0.42 * forza * Math.sin(sec * 2 * Math.PI * 0.55);
+        }
         aereoDisegnato(g, xy[0], xy[1], ang, 40);
         if (sec >= v0 && sec <= v3 + 0.3) {
           const nome = sotto[f];
