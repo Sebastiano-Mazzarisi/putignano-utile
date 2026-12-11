@@ -8,7 +8,7 @@
 <!--
   Video del volo — Putignano Utile
   Ricostruisce un volo dell'aeroporto di Bari (seguito dal ponte Treni-Putignano.py) in un video MP4 16:9 Full HD per la TV:
-  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), aereo di linea 3D (aereo3d.glb),
+  globo 3D CesiumJS con foto satellitari Esri e rilievo del terreno (AWS Terrain Tiles), freccia blu di navigazione (come Google Maps) al posto dell'aereo, musica di sottofondo (istruttori/colonna-sonora.mp3), durata a scelta,
   camera che insegue l'aereo, cruscotto con ora, quota, velocità e distanza.
   Il video si registra fotogramma per fotogramma (WebCodecs H.264 + mp4-muxer): resta fluido anche su un PC lento.
   Dati: Firebase putignano-utile/treni/dati/aerei/<volo> (in corso) o .../archivio/<volo> (ultimi 7 giorni).
@@ -65,13 +65,22 @@
           <option value="720" selected>Media · 1280×720 HD</option>
           <option value="1080">Alta · 1920×1080 Full HD (PC potenti)</option>
         </select></label>
+      <label class="formato">Durata
+        <select id="durata">
+          <option value="30">30 secondi</option>
+          <option value="60" selected>1 minuto</option>
+          <option value="90">1 minuto e mezzo</option>
+          <option value="120">2 minuti</option>
+        </select></label>
+      <label class="formato"><input type="checkbox" id="musica" checked> 🎵 Musica</label>
       <button id="crea" disabled>🎬 Crea il video per la TV</button>
+      <button class="chiaro" id="interrompi" hidden>⏹ Interrompi</button>
       <a class="pulsante chiaro" id="scarica" hidden>⬇️ Scarica il video</a>
       <button class="chiaro" id="condividi" hidden>📤 Condividi</button>
     </div>
-    <div class="nota">Video MP4 16:9, circa un minuto e mezzo, adatto alla TV: copialo su una chiavetta USB o invialo al telefono.
+    <div class="nota">Video MP4 16:9 della durata scelta, con musica di sottofondo, adatto alla TV: copialo su una chiavetta USB o invialo al telefono.
       Scegli la dimensione in base al computer: <b>Leggera</b> è la più veloce da creare, <b>Alta</b> è la più nitida ma chiede un PC potente.
-      La creazione richiede qualche minuto: tieni la pagina aperta. Le parti del volo che il transponder non ha registrato (rullaggio, decollo,
+      La creazione richiede qualche minuto: tieni la pagina aperta. Con <b>Interrompi</b> il video si chiude e si salva fino al punto raggiunto. Le parti del volo che il transponder non ha registrato (rullaggio, decollo,
       tratti fuori copertura, atterraggio) sono ricostruite.</div>
   </div>
   <div class="card" id="scheda-elenco" hidden>
@@ -113,7 +122,96 @@
     g.setTransform(f.w / W, 0, 0, f.h / H, 0, 0);
     return g;
   }
-  const DURATA = { intro: 4, decollo: 20, centro: 52, atterraggio: 20, finale: 6 };   // secondi del video
+
+  // ============================================================= parti comuni ai video (volo e treno)
+  // freccia di navigazione (come Google Maps / Mappe di Apple), disegnata sopra il fotogramma nel punto del veicolo
+  // e orientata come il suo movimento sullo schermo. prima/dopo: due punti 3D poco prima e poco dopo, sulla rotta.
+  function freccia(g, viewer, f, pos, prima, dopo, dim) {
+    const sc = viewer.scene, a = sc.cartesianToCanvasCoordinates(pos);
+    if (!a) return;
+    const kx = W / f.w, ky = H / f.h, x = a.x * kx, y = a.y * ky;
+    let ang = -Math.PI / 2;
+    const p1 = sc.cartesianToCanvasCoordinates(prima), p2 = sc.cartesianToCanvasCoordinates(dopo);
+    if (p1 && p2) { const dx = (p2.x - p1.x) * kx, dy = (p2.y - p1.y) * ky; if (Math.hypot(dx, dy) > 1) ang = Math.atan2(dy, dx); }
+    g.save(); g.translate(x, y);
+    g.beginPath(); g.arc(0, 0, dim * 1.9, 0, 7); g.fillStyle = "rgba(26,115,232,.20)"; g.fill();
+    g.lineWidth = dim * .08; g.strokeStyle = "rgba(26,115,232,.45)"; g.stroke();
+    g.rotate(ang + Math.PI / 2);
+    g.beginPath(); g.moveTo(0, -dim); g.lineTo(dim * .78, dim * .85); g.lineTo(0, dim * .42); g.lineTo(-dim * .78, dim * .85); g.closePath();
+    g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = dim * .5; g.shadowOffsetY = dim * .12;
+    g.lineWidth = dim * .24; g.strokeStyle = "#ffffff"; g.stroke();
+    g.shadowColor = "transparent"; g.fillStyle = "#1a73e8"; g.fill();
+    g.restore();
+  }
+
+  // scheda grafica usata da WebGL (per dirlo all'utente)
+  function schedaGrafica(viewer) {
+    try {
+      const gl = viewer.scene.context._gl, ext = gl.getExtension("WEBGL_debug_renderer_info");
+      const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const t = String(r || "").replace(/\((R|TM)\)/gi, ""), m = t.match(/(GeForce|Radeon|Quadro|Intel|Arc|Apple)[^,(]*/i);
+      return m ? m[0].replace(/\s+/g, " ").trim() : "";
+    } catch (e) { return ""; }
+  }
+
+  // configurazione dell'encoder video: prima con la scheda grafica (più veloce), altrimenti con il processore
+  async function configuraVideo(formato) {
+    const base = { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS };
+    for (const hw of ["prefer-hardware", "no-preference"]) {
+      const cfg = Object.assign({ hardwareAcceleration: hw }, base);
+      const s = await VideoEncoder.isConfigSupported(cfg).catch(() => ({ supported: false }));
+      if (s.supported) return { cfg, hw: hw === "prefer-hardware" };
+    }
+    throw new Error("questo computer non sa creare video " + formato.nome + ": scegli un'altra dimensione.");
+  }
+
+  // colonna sonora: la stessa del servizio Palestra (istruttori/colonna-sonora.mp3)
+  const MUSICA = "istruttori/colonna-sonora.mp3";
+  async function preparaMusica() {
+    if (typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") return null;
+    try {
+      const sr = 48000;
+      const buf = await fetch(MUSICA).then(r => { if (!r.ok) throw new Error("musica"); return r.arrayBuffer(); });
+      const audio = await new OfflineAudioContext(2, sr, sr).decodeAudioData(buf);
+      const ch = Math.min(2, audio.numberOfChannels);
+      for (const c of [{ codec: "mp4a.40.2", muxer: "aac" }, { codec: "opus", muxer: "opus" }]) {
+        const cfg = { codec: c.codec, sampleRate: sr, numberOfChannels: ch, bitrate: 160000 };
+        const s = await AudioEncoder.isConfigSupported(cfg).catch(() => ({ supported: false }));
+        if (s.supported) return { audio, sr, ch, cfg, muxer: c.muxer };
+      }
+    } catch (e) {}
+    return null;
+  }
+  // codifica la musica per "durata" secondi (ripetuta se serve), con dissolvenza all'inizio e alla fine
+  async function codificaMusica(m, muxer, durata) {
+    const enc = new AudioEncoder({ output: (c, meta) => muxer.addAudioChunk(c, meta), error: (e) => { throw e; } });
+    enc.configure(m.cfg);
+    const n = Math.round(durata * m.sr), blocco = 4800, canali = [];
+    for (let c = 0; c < m.ch; c++) canali.push(m.audio.getChannelData(c));
+    for (let i = 0; i < n; i += blocco) {
+      const k = Math.min(blocco, n - i), d = new Float32Array(k * m.ch);
+      for (let c = 0; c < m.ch; c++) {
+        const src = canali[c];
+        for (let j = 0; j < k; j++) {
+          const q = i + j, t = q / m.sr;
+          d[c * k + j] = src[q % src.length] * 0.9 * Math.max(0, Math.min(1, t / 1.5, (durata - t) / 2.5));
+        }
+      }
+      const ad = new AudioData({ format: "f32-planar", sampleRate: m.sr, numberOfFrames: k, numberOfChannels: m.ch, timestamp: Math.round(i * 1e6 / m.sr), data: d });
+      enc.encode(ad); ad.close();
+      while (enc.encodeQueueSize > 20) await new Promise(r => setTimeout(r, 5));
+    }
+    await enc.flush(); enc.close();
+  }
+  // pulsante "Interrompi": il video si chiude e si salva fino al punto raggiunto
+  let interrompi = false;
+  // ============================================================= fine parti comuni
+  // secondi del video per ogni fase, in base alla durata scelta (30, 60, 90 o 120 secondi)
+  function durateVideo(T) {
+    const intro = Math.min(4, Math.max(2.5, T * 0.04)), finale = Math.min(6, Math.max(3.5, T * 0.06)), resto = T - intro - finale;
+    return { intro, decollo: resto * 0.217, centro: resto * 0.566, atterraggio: resto * 0.217, finale };
+  }
+  let DURATA = durateVideo(60);
   const MODELLI = { B738: "Boeing 737-800", B38M: "Boeing 737 MAX 8", A319: "Airbus A319", A320: "Airbus A320", A20N: "Airbus A320neo",
     A321: "Airbus A321", A21N: "Airbus A321neo", BCS3: "Airbus A220-300", E195: "Embraer 195", E190: "Embraer 190", AT76: "ATR 72-600" };
   const $ = (id) => document.getElementById(id);
@@ -322,7 +420,7 @@
       baseLayer: false, terrainProvider: terreno(), animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
       homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
       selectionIndicator: false, useDefaultRenderLoop: false, requestRenderMode: false, msaaSamples: 4,
-      contextOptions: { webgl: { preserveDrawingBuffer: true, alpha: false } }
+      contextOptions: { webgl: { preserveDrawingBuffer: true, alpha: false, powerPreference: "high-performance" } }
     });
     viewer.resolutionScale = 1 / (window.devicePixelRatio || 1);
     viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
@@ -385,7 +483,9 @@
   // ------------------------------------------------------------- creazione del video
   async function creaVideo(v, prova) {
     // prova: elenco di secondi del video da disegnare soltanto (controllo veloce, senza creare il file)
-    const pulsante = $("crea"); pulsante.disabled = true; $("formato").disabled = true;
+    const pulsante = $("crea");
+    DURATA = durateVideo(+$("durata").value || 60);
+    blocca(true, !prova);
     $("scarica").hidden = true; $("condividi").hidden = true;
     const stato = (t) => { $("stato").textContent = t; };
     stato("Preparo la traiettoria…");
@@ -410,8 +510,8 @@
     preparaTela(formato);
     if (!viewer) { creaScena(); preparaTela(formato); }
     if (!aereo) {
-      aereo = viewer.entities.add({ model: { uri: "aereo3d.glb", minimumPixelSize: 0, maximumScale: 40000, runAnimations: false,
-        silhouetteColor: Cesium.Color.WHITE.withAlpha(0.0) } });
+      // l'aereo non si disegna: al suo posto la freccia blu di navigazione (entità vuota, tiene solo la posizione)
+      aereo = viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(0, 0, 0) });
     }
     // scia: la parte di rotta già percorsa
     if (scia) viewer.entities.remove(scia);
@@ -420,15 +520,16 @@
       material: new Cesium.PolylineGlowMaterialProperty({ glowPower: 0.18, color: Cesium.Color.fromCssColorString("#facc15").withAlpha(0.85) }) } });
 
     // encoder MP4 (H.264 Full HD)
+    const musica = (!prova && $("musica").checked) ? await preparaMusica() : null;
     const target = new Mp4Muxer.ArrayBufferTarget();
-    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h }, fastStart: "in-memory" });
+    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: formato.w, height: formato.h },
+      audio: musica ? { codec: musica.muxer, numberOfChannels: musica.ch, sampleRate: musica.sr } : undefined, fastStart: "in-memory" });
     const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
-    const config = { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS };
-    if (!prova) {
-      const sup = await VideoEncoder.isConfigSupported(config).catch(() => ({ supported: false }));
-      if (!sup.supported) throw new Error("questo computer non sa creare video " + formato.nome + ": scegli un'altra dimensione.");
-    }
-    encoder.configure(config);
+    const conf = prova ? { cfg: { codec: formato.codec, width: formato.w, height: formato.h, bitrate: formato.br, framerate: FPS }, hw: false } : await configuraVideo(formato);
+    encoder.configure(conf.cfg);
+    const scheda = schedaGrafica(viewer);
+    const aiuto = (scheda ? "scheda grafica: " + scheda : "") + (conf.hw ? " · codifica con la scheda grafica" : "");
+    let fatti_ = 0;
 
     const tela = $("video"), g = preparaTela(formato);
     const nFot = Math.round(vTot * FPS);
@@ -463,12 +564,11 @@
       // camera: dietro l'aereo, abbastanza vicina da vederlo bene sul televisore, in lento giro durante la crociera
       const lontano = Math.min(1, Math.max(0, (sopra - 300) / 6000));
       angolo = sec < v1 ? 0 : sec < v2 ? Math.sin((sec - v1) / (v2 - v1) * Math.PI) * 70 : 0;
-      const distCam = 110 + lontano * 240;
-      const pitchCam = (-9 - lontano * 9) * rad;
+      const distCam = 700 + lontano * 4300;
+      const pitchCam = (-24 - lontano * 14) * rad;
       const dirCam = (prua + 180 + 25 + angolo) * rad;
       const posiziona = () => {
         aereo.position = pos;
-        aereo.orientation = Cesium.Transforms.headingPitchRollQuaternion(pos, new Cesium.HeadingPitchRoll((prua - 90) * rad, beccheggio, rollio));
         if (sec < v0) {
           // introduzione: dall'alto sopra l'aeroporto di partenza, poi discesa verso l'aereo
           const x = sec / v0, e = x * x * (3 - 2 * x);
@@ -494,6 +594,13 @@
         await aspetta();
       }
       g.drawImage(viewer.canvas, 0, 0, W, H);
+      // freccia di navigazione al posto dell'aereo
+      {
+        const pend = Math.tan(beccheggio) * 300;
+        const a1 = sposta([p.lat, p.lon], (prua + 180) % 360, 300), a2 = sposta([p.lat, p.lon], prua, 300);
+        const altP = Cesium.Cartographic.fromCartesian(pos).height;
+        freccia(g, viewer, formato, pos, Cesium.Cartesian3.fromDegrees(a1[1], a1[0], altP - pend), Cesium.Cartesian3.fromDegrees(a2[1], a2[0], altP + pend), 34);
+      }
       // cruscotto, titoli e finale
       if (sec >= v0 && sec < v3 + 0.5) cruscotto(g, v, stato3d, (reale(sec + 0.5) - reale(sec - 0.5)) / 1000, info);
       if (sec < v0 + 1.5) {
@@ -515,13 +622,19 @@
       fot.close();
       while (encoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 10));
       $("avanzamento").style.width = (100 * (f + 1) / nFot).toFixed(1) + "%";
-      if (f % 15 === 0) stato("Creazione del video: " + Math.round(100 * (f + 1) / nFot) + "% (fotogramma " + (f + 1) + " di " + nFot + ")");
+      fatti_ = f + 1;
+      if (f % 15 === 0) stato("Creazione del video: " + Math.round(100 * (f + 1) / nFot) + "% (fotogramma " + (f + 1) + " di " + nFot + ")" + (aiuto ? " · " + aiuto : ""));
+      if (interrompi) break;
     }
-    if (fotogrammi) { encoder.close(); pulsante.disabled = false; $("formato").disabled = false; return immagini; }
+    if (fotogrammi) { encoder.close(); blocca(false); return immagini; }
+    if (!fatti_) { encoder.close(); blocca(false); stato("Creazione interrotta."); return; }
+    const parziale = fatti_ < nFot;
     stato("Completo il file…");
-    await encoder.flush(); muxer.finalize();
+    await encoder.flush();
+    if (musica) await codificaMusica(musica, muxer, fatti_ / FPS);
+    muxer.finalize();
     const blob = new Blob([target.buffer], { type: "video/mp4" });
-    const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-") + " " + formato.nome)
+    const nome = ("Volo " + (v.volo || "") + " " + (v.da || "") + "-" + (v.a || "") + " " + new Date(tInizio).toLocaleDateString("it-IT").replace(/\//g, "-") + " " + formato.nome + (parziale ? " parziale" : ""))
       .replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g, "").replace(/\s+/g, " ").trim() + ".mp4";
     const url = URL.createObjectURL(blob);
     const a = $("scarica"); a.href = url; a.download = nome; a.hidden = false;
@@ -531,7 +644,14 @@
       $("condividi").onclick = () => navigator.share({ files: [new File([blob], nome, { type: "video/mp4" })], title: nome }).catch(() => {});
     }
     stato("Video pronto: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB). Se il download non parte da solo, usa \"Scarica il video\".");
-    pulsante.disabled = false; $("formato").disabled = false; pulsante.textContent = "🎬 Crea di nuovo il video";
+    blocca(false); pulsante.textContent = "🎬 Crea di nuovo il video";
+  }
+  // durante la creazione: scelte bloccate e pulsante Interrompi visibile
+  function blocca(si, conInterrompi) {
+    ["crea", "formato", "durata", "musica"].forEach(id => $(id).disabled = si);
+    interrompi = false;
+    const b = $("interrompi"); b.hidden = !(si && conInterrompi); b.disabled = false;
+    b.onclick = () => { interrompi = true; b.disabled = true; $("stato").textContent = "Interrompo e salvo il video fin qui…"; };
   }
 
   // ------------------------------------------------------------- avvio
@@ -554,9 +674,11 @@
     cartello(g, [[(v.volo || ""), 76, 900], [(v.da || "") + " → " + (v.a || ""), 54, 800, "#dbeafe"], ["Premi \"Crea il video per la TV\"", 38, 600, "#cbd5e1"], ["Putignano Utile", 34, 900, "#facc15"]], 1);
     if (typeof VideoEncoder === "undefined") { $("stato").textContent = "Questo browser non sa creare video: usa Chrome o Edge sul PC."; return; }
     if ((v.traccia || []).length < 3) { $("stato").textContent = "Di questo volo il transponder non ha registrato abbastanza posizioni per ricostruirlo."; return; }
-    $("stato").textContent = "Pronto. Il video dura circa " + Object.values(DURATA).reduce((a, b) => a + b, 0) + " secondi.";
+    try { const d = localStorage.getItem("pu-video-durata"); if (d && $("durata").querySelector("option[value='" + d + "']")) $("durata").value = d; } catch (e) {}
+    $("durata").onchange = () => { try { localStorage.setItem("pu-video-durata", $("durata").value); } catch (e) {} };
+    $("stato").textContent = "Pronto. Scegli dimensione e durata e premi \"Crea il video per la TV\".";
     $("crea").disabled = false;
-    $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; $("crea").disabled = false; $("formato").disabled = false; });
+    $("crea").onclick = () => creaVideo(v).catch(e => { $("stato").textContent = "Errore: " + e.message; blocca(false); });
   }
   async function elenco() {
     $("scheda-elenco").hidden = false;
