@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "11/12/2026 16:24",
-  "carburanti_aggiornati": "11/12/2026 16:24",
-  "notizie_aggiornate": "11/12/2026 16:24",
+  "ultimo_aggiornamento": "11/12/2026 16:45",
+  "carburanti_aggiornati": "11/12/2026 16:45",
+  "notizie_aggiornate": "11/12/2026 16:45",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "11/12/2026 16:24",
+  "farmacie_aggiornate": "11/12/2026 16:45",
   "farmacie": {
     "turni": {
       "2026-12-11": [
@@ -409,6 +409,12 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -440,12 +446,6 @@
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
         "apertura": ""
-      },
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "11/12/2026 16:24",
+  "joyfit_aggiornata": "11/12/2026 16:45",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,9 +1459,7 @@
       ]
     }
   },
-  "errori": [
-    "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261211_1454",
     "giorni": {
@@ -1488,9 +1486,9 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "11/12/2026 16:24",
+    "ultimo_controllo": "11/12/2026 16:45",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
-    "stato_controllo": "parziale",
+    "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
         "fonte_verificata": "11/12/2026",
@@ -1516,9 +1514,9 @@
       "parini": {
         "fonte_verificata": "11/12/2026",
         "fonte_non_trovata": "",
-        "riscontro_osm": "",
-        "lat": null,
-        "lon": null
+        "riscontro_osm": "11/12/2026",
+        "lat": 40.8531456,
+        "lon": 17.1207279
       },
       "agherbino": {
         "fonte_verificata": "11/12/2026",
@@ -1544,8 +1542,6 @@
     },
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
-    "errori_controllo": [
-      "Ricerca DAE OpenStreetMap: HTTP Error 406: Not Acceptable"
-    ]
+    "errori_controllo": []
   }
 }

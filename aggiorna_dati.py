@@ -59,7 +59,8 @@ URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&doma
 # gli altri restano in "candidati_da_verificare" (in dati.json) per un controllo umano.
 FILE_DAE = os.path.join(BASE_DIR, "defibrillatori.json")
 FILE_PDF_JOYFIT = os.path.join(BASE_DIR, "joyfit-settimana.pdf")   # copia del PDF orari Joy Fit per il sito
-URL_DAE_OVERPASS = "https://overpass-api.de/api/interpreter"
+URL_DAE_OVERPASS = ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                    "https://overpass.kumi.systems/api/interpreter")
 DOMINI_DAE_ISTITUZIONALI = (
     "comune.putignano.ba.it", "halleyweb.com", "hseweb.it", "asl.bari.it",
     "sanita.puglia.it", "salute.gov.it", "istruzione.it",
@@ -581,10 +582,20 @@ def _cerca_dae_osm():
     """Cerca DAE entro 4 km dal centro di Putignano (solo il territorio cittadino) tramite Overpass/OSM."""
     query = '[out:json][timeout:25];nwr["emergency"="defibrillator"](around:4000,40.8527,17.1214);out center tags;'
     dati = urllib.parse.urlencode({"data": query}).encode("ascii")
-    req = urllib.request.Request(URL_DAE_OVERPASS, data=dati, headers=HEADERS, method="POST")
-    with urllib.request.urlopen(req, timeout=50) as resp:
-        risposta = json.loads(resp.read().decode("utf-8"))
-    return [_elemento_dae_osm(x) for x in risposta.get("elements", [])]
+    # Overpass rifiuta (errore 406) le richieste che si presentano come un browser: ci si presenta con il nome
+    # dell'app, come chiedono le sue regole d'uso. Se un server non risponde si prova il successivo.
+    intestazioni = {"User-Agent": "Putignano-Utile/1.0 (https://sebastiano-mazzarisi.github.io/putignano-utile/)",
+                    "Accept": "application/json"}
+    ultimo_errore = None
+    for server in URL_DAE_OVERPASS:
+        try:
+            req = urllib.request.Request(server, data=dati, headers=intestazioni, method="POST")
+            with urllib.request.urlopen(req, timeout=50) as resp:
+                risposta = json.loads(resp.read().decode("utf-8"))
+            return [_elemento_dae_osm(x) for x in risposta.get("elements", [])]
+        except Exception as e:
+            ultimo_errore = e
+    raise ultimo_errore
 
 
 def _verifica_fonte_dae(url, atteso):

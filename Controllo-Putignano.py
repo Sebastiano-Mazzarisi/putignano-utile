@@ -49,7 +49,7 @@ ALTRE = [Path(r"C:\Dropbox\Prog\TV")]
 CONTROLLI = SERVIZI / "Controlli"
 SITO = "https://sebastiano-mazzarisi.github.io/putignano-utile/"
 FIREBASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile"
-RISERVATI = ["treni-firma.txt", "Backup-Putignano.py", "Tempi.csv", "Decessi.html", "Backup/"]   # non devono essere online
+RISERVATI = ["treni-firma.txt", "Tempi.csv", "Tempi.html", "Decessi.html", "Backup-log.txt", "Controlli/ultimo.html", "Backup/"]   # non devono essere online
 TESTI_SOSPETTI = ["NaN", "undefined", "[object Object]", "Invalid Date", "null null", "Infinity"]
 # servizi che dipendono da siti esterni lenti: un loro errore di caricamento è un avviso, non un errore
 ESTERNI = {"sez-rosticcerie", "sez-meteo", "sez-notizie", "sez-tv"}
@@ -333,8 +333,9 @@ def prova_pdf(page, G, cod, descr, pulsante, errori_js, console_err, scelta=None
         page.wait_for_selector("#vista-pdf", timeout=60000)
         pagine = 0
         for _ in range(30):                       # le pagine (immagini) possono arrivare qualche secondo dopo
-            pagine = page.eval_on_selector_all("#vista-pdf img, #vista-pdf canvas",
-                                               "els => els.filter(i => i.tagName === 'CANVAS' ? i.width > 0 : (i.complete && i.naturalWidth > 0)).length")
+            # sul PC i PDF di più fogli si vedono nel visore PDF del browser (iframe): conta come anteprima riuscita
+            pagine = page.eval_on_selector_all("#vista-pdf img, #vista-pdf canvas, #vista-pdf iframe.vp-iframe",
+                                               "els => els.filter(i => i.tagName === 'IFRAME' ? !!i.src : i.tagName === 'CANVAS' ? i.width > 0 : (i.complete && i.naturalWidth > 0)).length")
             if pagine:
                 break
             page.wait_for_timeout(500)
@@ -504,7 +505,14 @@ def prova_dispositivo(ctx, base, disp, veloce):
         page.wait_for_timeout(2000)
         errori_js.clear()
         page.evaluate("() => window.__puVista.apri(document.getElementById('sez-aeroporto'))")
-        page.wait_for_selector("#ae-voli tr:not(.giorno) td.ora", timeout=30000)
+        try:
+            page.wait_for_selector("#ae-voli tr:not(.giorno) td.ora", timeout=45000)
+        except Exception:
+            testo = page.inner_text("#ae-voli")[:160]
+            esterno = "non riesco" in testo.lower()
+            esito(G, f"D8-{disp}", "Aeroporto: dettaglio del volo", "AVVISO" if esterno else "ERRORE",
+                  ("il sito di Aeroporti di Puglia non ha risposto: " if esterno else "nessun volo nel tabellone: ") + testo)
+            raise StopIteration
         page.click("#ae-voli tr:not(.giorno)", timeout=5000)
         page.wait_for_selector("#volo-ov:not([hidden])", timeout=20000)
         page.wait_for_timeout(3000)
@@ -518,6 +526,8 @@ def prova_dispositivo(ctx, base, disp, veloce):
         page.wait_for_timeout(500)
         aperto = page.evaluate("() => !document.getElementById('volo-ov').hidden")
         esito(G, f"D8e-{disp}", "Aeroporto: ESC chiude il dettaglio del volo", "ERRORE" if aperto else "OK")
+    except StopIteration:
+        pass
     except Exception as e:
         esito(G, f"D8-{disp}", "Aeroporto: dettaglio del volo", "ERRORE", f"{type(e).__name__}: {str(e)[:300]}")
     page.close()
