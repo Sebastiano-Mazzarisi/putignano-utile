@@ -655,6 +655,10 @@
     .ae-tab .st-imbarco { color: var(--success); animation: ae-lampeggia 1.2s steps(2, start) infinite; }
     @keyframes ae-lampeggia { to { visibility: hidden; } }
     .ae-tab tr.passato td { opacity: .55; }
+    /* voli in volo, di cui si vede la posizione: cornice gialla spessa */
+    .ae-tab tbody tr.in-volo td { border-color: #facc15; border-top-width: 4px; border-bottom-width: 4px; background: #fffbeb; }
+    .ae-tab tbody tr.in-volo td:first-child { border-left-width: 4px; } .ae-tab tbody tr.in-volo td:last-child { border-right-width: 4px; }
+    .ae-tab tbody tr.in-volo td.ora::after { content: " ✈️"; font-size: .9rem; }
     .ae-tab tr.giorno, .ae-tab tr.giorno td { background: transparent; border: 0; }
     .ae-tab tr.giorno td { color: var(--primary-dark); font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; font-size: .8rem; padding: 12px 4px 0; }
     .ae-tab .messaggio { text-align: center; padding: 30px 10px; color: var(--muted); font-weight: 700; border: 2px solid var(--border) !important; border-radius: 12px !important; }
@@ -662,12 +666,23 @@
     .ae-piede { font-size: .76rem; color: #64748b; display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 4px 2px 0; }
     .ae-piede a { color: var(--primary); }
     @container (min-width: 761px) { .ae-tab .citta small.solo-tel { display: none; } }
+    /* PC: la tabella non deve mai uscire dal riquadro: larghezze fisse per ora, colonne piccole e stato; il resto va a capo */
+    @container (min-width: 761px) {
+      .ae-tab { table-layout: fixed; }
+      .ae-tab thead th:first-child { width: 8.6em; }
+      .ae-tab thead th.cen { width: 5.4em; }
+      .ae-tab thead th:last-child { width: 9.5em; }
+      .ae-tab td { overflow-wrap: anywhere; }
+      .ae-tab .volo, .ae-tab .stato { white-space: normal; }
+      .ae-tab .stato { min-width: 0; }
+    }
     /* riquadro stretto (telefono): ogni volo/treno è una scheda, ora a sinistra e città / numero / stato uno sotto l'altro */
     @container (max-width: 760px) {
       .ae-tab thead { display: none; }
       .ae-tab, .ae-tab tbody { display: block; }
       .ae-tab tbody tr { display: grid; grid-template-columns: 76px 1fr; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
       .ae-tab tbody tr.giorno { display: block; margin: 0; border: 0; }
+      .ae-tab tbody tr.in-volo { border: 4px solid #facc15; background: #fffbeb; }
       .ae-tab td { padding: 2px 10px; font-size: .96rem; border: 0 !important; border-radius: 0 !important; }
       .ae-tab td.ora { grid-row: 1 / span 3; align-self: center; padding: 10px 0 10px 12px; font-size: 1.14rem; }
       .ae-tab td.ora s { display: block; margin: 0; font-size: .76rem; }
@@ -2971,6 +2986,8 @@
   // Link diretto: #aeroporto (partenze) oppure #arrivi.
   (function () {
     const URL_DATI = "https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php";
+    const URL_IN_VOLO = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/in_volo.json";
+    let inVolo = new Set();
     const scatolaAe = document.getElementById("ae-voli") && document.getElementById("ae-voli").closest(".ae-box");
     const URL_PAGINA = { partenze: "https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/", arrivi: "https://bari.airports.aeroportidipuglia.it/volare/type/arrivi-real-time/" };
     const AZIONE = { partenze: "getVoliPartenze", arrivi: "getVoliArrivi" };
@@ -3031,7 +3048,8 @@
         const cs = [v.CODESHARE_1, v.CODESHARE_2, v.CODESHARE_3, v.CODESHARE_4].filter(Boolean).join(" · ");
         const logo = "https://info.aeroportidipuglia.it/loghi_compagnie/" + encodeURIComponent(v.ID || "") + "_100.png";
         const kv = String(v.I_KEY || "").replace(/[^A-Za-z0-9]/g, "_");
-        html += "<tr class='" + (s.fatto && !/cancell/i.test(v.NOTE_ITA) ? "passato" : "") + " tr-seguibile' data-k='" + esc(kv) + "' title='Segui il volo'>" +
+        const volando = inVolo.has(kv);
+        html += "<tr class='" + (s.fatto && !/cancell/i.test(v.NOTE_ITA) && !volando ? "passato" : "") + " tr-seguibile" + (volando ? " in-volo" : "") + "' data-k='" + esc(kv) + "' title='" + (volando ? "In volo: tocca per vedere dove si trova" : "Segui il volo") + "'>" +
           "<td class='ora'>" + (cambiato ? "<s>" + hhmm(st) + "</s>" + hhmm(et) : hhmm(st)) + "</td>" +
           "<td class='volo'><img src='" + logo + "' alt='' loading='lazy' onerror='this.remove()'>" + esc(v.VOLO) +
             "<small>" + esc(v.nome || v.descrizione || "") + (cs ? " · " + esc(cs) : "") + "</small></td>" +
@@ -3051,6 +3069,8 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         const j = await r.json();
         dati[t] = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));
+        // voli di cui si conosce la posizione in volo (scritti dal programma del PC in treni/dati/in_volo)
+        try { inVolo = new Set(Object.keys(await fetch(URL_IN_VOLO, { cache: "no-store" }).then(x => x.json()) || {})); } catch (e) {}
         const agg = (dati[t][0] && dati[t][0].ULTIMO_AGGIORNAMENTO) || "";
         $("ae-aggiornato").textContent = "Dati aggiornati alle " + (agg ? agg.slice(11, 16) : hhmm(new Date())) + " · si aggiornano da soli ogni minuto";
       } catch (e) {
