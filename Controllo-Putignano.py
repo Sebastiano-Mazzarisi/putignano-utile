@@ -180,6 +180,35 @@ def a8():
           "FONTI non trovato in index.html" if not m else ("da aggiungere a FONTI: " + ", ".join(mancano) if mancano else f"{len(fonti)} file"))
 
 
+@prova("A File", "A9", "Copertura della chat: ogni parola di Utile-db.txt trovabile dalla ricerca")
+def a9():
+    """Crea-Utile-db.py raccoglie TUTTO il testo di ogni servizio (Utile-db.txt) e misura quante di quelle parole la chat
+    sa trovare (Utile-db-copertura.json). Si rifà se il resoconto manca o ha più di 6 ore."""
+    import subprocess
+    script, cop = SERVIZI / "Crea-Utile-db.py", SERVIZI / "Utile-db-copertura.json"
+    nome = "Copertura della chat: ogni parola di Utile-db.txt trovabile dalla ricerca"
+    if not script.exists():
+        esito("A File", "A9", nome, "AVVISO", "Crea-Utile-db.py non trovato")
+        return
+    if not cop.exists() or time.time() - cop.stat().st_mtime > 6 * 3600:
+        try:
+            subprocess.run([sys.executable, str(script)], cwd=str(SERVIZI), capture_output=True, timeout=600,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except Exception as e:
+            esito("A File", "A9", nome, "AVVISO", f"Crea-Utile-db.py non completato: {e}")
+            return
+    if not cop.exists():
+        esito("A File", "A9", nome, "AVVISO", "Utile-db-copertura.json non creato (manca Playwright?)")
+        return
+    dati = json.loads(cop.read_text(encoding="utf-8"))
+    servizi = [x for x in dati.get("servizi", []) if not x.get("strumento")]
+    bassi = [x for x in servizi if x["percentuale"] < 90]
+    media = sum(x["percentuale"] for x in servizi) / len(servizi) if servizi else 0
+    esito("A File", "A9", nome, "AVVISO" if bassi else "OK",
+          (" | ".join(f"{x['nome']} {x['percentuale']}% (mancano: {', '.join(x['mancano'][:8])})" for x in bassi) + " | " if bassi else "")
+          + f"media {media:.1f}% su {len(servizi)} servizi — dettaglio in Utile-db-copertura.txt")
+
+
 @prova("A File", "A7", "Immagini per Facebook: una scheda aggiornata per ogni servizio")
 def a7():
     import importlib.util
@@ -763,7 +792,7 @@ def main():
     inizio = time.time()
     CONTROLLI.mkdir(exist_ok=True)
     print(f"Controllo di Putignano Utile - {datetime.now():%d/%m/%Y %H:%M}\n" + "=" * 50, flush=True)
-    for f in (a1, a2, a3, a4, a5, a6, a7, a8, b1, b2, b3, b4, c1, c1c, c2):
+    for f in (a1, a2, a3, a4, a5, a6, a7, a8, a9, b1, b2, b3, b4, c1, c1c, c2):
         f()
     base = None
     if not opz.solo_file:

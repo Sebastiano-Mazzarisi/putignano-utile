@@ -79,3 +79,8 @@ Manuale-Treni-Putignano.md
 treni-firma.txt
 # Segui il volo: coordinate degli aeroporti usate dal ponte sul PC
 aeroporti.json
+
+# Archivio testuale di tutti i servizi e copertura della chat (Crea-Utile-db.py): restano solo sul PC
+Utile-db.txt
+Utile-db-copertura.txt
+Utile-db-copertura.json

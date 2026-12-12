@@ -43,6 +43,11 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 - A8: la chat della ricerca legge **tutti** i file dati (`.json`) usati dalla pagina: se un servizio nuovo ne usa uno non
   ancora elencato in `FONTI` (in `index.html`), compare un avviso con il nome del file da aggiungere.
 
+- A9: **copertura della chat**. `Crea-Utile-db.py` raccoglie tutto il testo di ogni servizio in `Utile-db.txt` e misura
+  quante di quelle parole la chat della ricerca sa trovare (`Utile-db-copertura.txt`, leggibile, e `.json`). Il controllo
+  lo rilancia se il resoconto manca o ha più di 6 ore e segnala i servizi sotto il 90%, con le prime parole mancanti.
+  Gli strumenti (Parcheggio, Esatto!, Contatti, Suggerimenti, Impostazioni, Statistiche) non contano.
+
 **B. Freschezza dei dati**
 - B1: `dati.json` (carburanti, farmacie, notizie, palestra) è aggiornato e le fonti si sono scaricate senza
   errori.

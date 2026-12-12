@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "12/12/2026 17:41",
-  "carburanti_aggiornati": "12/12/2026 17:41",
-  "notizie_aggiornate": "12/12/2026 17:41",
+  "ultimo_aggiornamento": "12/12/2026 18:13",
+  "carburanti_aggiornati": "12/12/2026 18:13",
+  "notizie_aggiornate": "12/12/2026 18:13",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Falò di Santa Lucia a Putignano: la mappa delle 13 postazioni e gli orari",
+      "link": "https://www.informatissimo.net/appuntamenti/19445-fal-di-santa-lucia-a-putignano-la-mappa-delle-13-postazioni-e-gli-orari.html",
+      "data": "Sat, 12 Dec 2026 18:06:56 +0100",
+      "estratto": "Sabato 12 dicembre i falò si accendono dalle 19 tra centro e quartieri, con la Banda musicale di Putignano. All’Ex Macello fuoco alle 20 e concerto di Dellera e Gianluca De Rube...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Droga e ordini dal carcere: condanne fino a 30 anni per i clan di Noicattaro",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19443-droga-e-ordini-dal-carcere-condanne-fino-a-30-anni-per-i-clan-di-noicattaro.html",
       "data": "Fri, 11 Dec 2026 17:01:34 +0100",
@@ -373,16 +380,9 @@
       "data": "Thu, 10 Dec 2026 15:26:41 +0100",
       "estratto": "L'inchiesta sulla morte di Antonia Prete, 79 anni, ruota attorno alle dichiarazioni del diciottenne fermato e della nipote minorenne, indagata a piede libero. Disposta l'autopsi...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Collepasso, riesumata la salma del 20enne trovato impiccato: disposta l'autopsia",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19432-collepasso-riesumata-la-salma-del-20enne-trovato-impiccato-disposta-l-autopsia.html",
-      "data": "Thu, 10 Dec 2026 15:21:50 +0100",
-      "estratto": "La morte di Daniele Bonatesta, avvenuta il 20 settembre, è al centro di un'inchiesta della Procura di Lecce per istigazione al suicidio. L'autopsia, eseguita dopo la riesumazion...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "12/12/2026 17:41",
+  "farmacie_aggiornate": "12/12/2026 18:13",
   "farmacie": {
     "turni": {
       "2026-12-12": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "12/12/2026 17:41",
+  "joyfit_aggiornata": "12/12/2026 18:13",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

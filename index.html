@@ -8834,11 +8834,11 @@
       "sez-decessi": "necrologi necrologio decessi defunti defunto morto morti morta lutto lutti funerale funerali manifesto agenzia funebre onoranze funebri",
       "sez-carburanti": "carburanti benzina gasolio diesel gpl metano distributore distributori pompa rifornimento prezzi elettrico colonnina ricarica auto elettrica",
       "sez-parcheggio": "parcheggio parcheggiato dove ho lasciato auto macchina posteggio sosta",
-      "sez-aeroporto": "aeroporto aereo aerei volo voli partenze arrivi bari palese karol wojtyla",
-      "sez-treni": "treno treni stazione fse ferrovie sud est partenze arrivi binario orari treni putignano",
-      "sez-trenibari": "treno treni bari centrale trenitalia frecciarossa intercity regionale binario",
+      "sez-aeroporto": "aeroporto aereo aerei volo voli partenze arrivi bari palese karol wojtyla destinazione provenienza gate check in nastro bagagli stato imbarco decollato atterrato segui il volo tabellone",
+      "sez-treni": "treno treni stazione fse ferrovie sud est partenze arrivi binario orari treni putignano destinazione provenienza stato linea via castellana casamassima martina franca segui il treno",
+      "sez-trenibari": "treno treni bari centrale trenitalia frecciarossa frecce intercity regionale regionali binario destinazione provenienza stato partenze arrivi segui il treno",
       "sez-supermercati": "supermercato supermercati spesa discount alimentari negozi negozio",
-      "sez-rosticcerie": "rosticceria rosticcerie menu pranzo cena mangiare gastronomia cibo",
+      "sez-rosticcerie": "rosticceria rosticcerie menu pranzo cena mangiare gastronomia cibo menu del giorno piatti primi secondi asporto",
       "sez-carnevale": "carnevale sfilata sfilate carri propaggini giovedi eventi festa feste",
       "sez-joyfit": "palestra joyfit joy fit corsi corso istruttore istruttori fitness pilates zumba allenamento",
       "sez-notizie": "notizie news giornale cronaca informazione articoli",
@@ -8950,6 +8950,26 @@
             cifre,
             campi: [[parole(tit), 2.2], [parole(resto), 1], [parole(contesto), 0.55]], txtPieno: tit + " " + resto
           });
+        });
+      });
+      // tutto il resto del testo di ogni videata (spiegazioni, avvisi, note, indirizzi scritti nei paragrafi...):
+      // un documento per ogni blocco di testo che non sta già in una voce
+      sezioni.forEach(d => {
+        if (d.id === "sez-statistiche") return;
+        const corpo = d.querySelector(".sez-corpo");
+        if (!corpo) return;
+        const giaVoci = Array.from(corpo.querySelectorAll('[class*="-voce"], ' + VOCI));
+        const BLOCCO = /^(P|LI|H2|H3|H4|H5|SMALL|DT|DD|TD|TH|FIGCAPTION|LABEL|SUMMARY|SPAN|DIV|A|STRONG|EM|B)$/;
+        corpo.querySelectorAll("*").forEach(el => {
+          if (!BLOCCO.test(el.tagName) || el.closest("button, script, style, svg, select")) return;
+          if (giaVoci.some(v => v === el || v.contains(el) || el.contains(v))) return;
+          // blocco "foglia": nessun figlio che sia a sua volta un blocco con testo proprio
+          if (Array.from(el.children).some(c => /^(P|LI|DIV|H2|H3|H4|TABLE|UL|OL)$/.test(c.tagName) && c.textContent.trim())) return;
+          const t = testoPulito(el).join(" ").replace(/\s+/g, " ").trim();
+          if (t.length < 12 || /^[\d\s:.,·–-]+$/.test(t)) return;
+          if (el.parentElement && el.parentElement !== corpo && testoPulito(el.parentElement).join(" ").replace(/\s+/g, " ").trim() === t) return;   // stesso testo del contenitore
+          docs.push({ tipo: "voce", det: d, el, tit: t.length > 90 ? t.slice(0, 90).replace(/\s+\S*$/, "") + " …" : t, txt: t.length > 90 ? t : "", tel: [], mappa: "", cifre: [],
+            testoLibero: true, campi: [[parole(t), 1], [parole(nomeSez(d) + " " + (PAROLE[d.id] || "")), 0.4]] });
         });
       });
       // Contatti personali: solo su questo dispositivo, nessuno li vede
@@ -9462,7 +9482,7 @@
       { file: "elettrico.json", parti: { "colonnine": "sez-carburanti" } },
       { file: "decessi.json", parti: { "decessi": "sez-decessi" } },
       { file: "eventi-carnevale.json", parti: { "eventi": "sez-carnevale" } },
-      { file: "dati.json", parti: { "carburanti": "sez-carburanti", "notizie": "sez-notizie", "farmacie/elenco": "sez-farmacia", "farmacie/turni_comune": "sez-farmacia", "joyfit/corsi": "sez-joyfit" } },
+      { file: "dati.json", parti: { "carburanti": "sez-carburanti", "notizie": "sez-notizie", "farmacie/elenco": "sez-farmacia", "farmacie/turni_comune": "sez-farmacia", "joyfit/corsi": "sez-joyfit", "allerta": "sez-meteo" } },
       { file: "tv.json", parti: { "canali/giorni": "sez-tv" } }
     ];
     // come si chiama, in parole comuni, una voce di ciascun elenco ("telefono ambulanze", "indirizzo colonnine")
@@ -9472,7 +9492,7 @@
       "supermercati": "supermercato supermercati", "postazioni": "defibrillatore defibrillatori dae", "colonnine": "colonnina colonnine ricarica auto elettrica elettrico",
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
       "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione", "fermate": "fermata fermate treno treni stazione passa", "menu": "menu piatto piatti rosticceria mangiare pranzo", "rosticcerie": "rosticceria rosticcerie gastronomia menu",
-      "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni",
+      "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni", "allerta": "allerta meteo protezione civile",
       "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
@@ -9609,12 +9629,49 @@
           } else if (o && typeof o === "object") Object.entries(o).forEach(([k, v]) => visita(v, percorso.concat(k), contesto));
         };
         visita(j, [], []);
+        // testi "sciolti" del file (note, avvisi, spiegazioni) che non stanno in una voce con nome: anche questi
+        // un oggetto con testi propri (es. l'allerta di un giorno: zona, livello "verde", testo) diventa una scheda intera,
+        // con tutti i suoi valori anche corti; i testi lunghi dentro gli elenchi (note, avvisi) una scheda ciascuno
+        const parolaVera = (v) => typeof v === "string" && /[a-zà-ú]{3}/i.test(v) && !/^https?:/.test(v);
+        const sezDi = (percorso) => {
+          const p = percorso.filter(x => !/^\d{4}-\d{2}-\d{2}$/.test(x)).join("/");
+          const k = Object.keys(f.parti).find(x => p === x || p.startsWith(x + "/"));
+          const unico = new Set(Object.values(f.parti)).size === 1 ? Object.values(f.parti)[0] : "";   // file di un solo servizio
+          return f.parti[k] || unico;
+        };
+        const sciolti = (o, percorso, inVoce) => {
+          if (inVoce) return;
+          if (typeof o === "string") {
+            if (o.length < 12 || !parolaVera(o)) return;
+            const sez = sezDi(percorso); if (!sez) return;
+            tutte.push({ o: { testo: o }, tit: o.length > 90 ? o.slice(0, 90).replace(/\s+\S*$/, "") + " …" : o, sez, parte: "note", contesto: [], giorno: percorso.find(z => /^\d{4}-\d{2}-\d{2}$/.test(z)) || "", gsett: "" });
+          } else if (Array.isArray(o)) o.forEach(x => sciolti(x, percorso, x && typeof x === "object" && !Array.isArray(x) && CAMPI_TITOLO.some(c => typeof x[c] === "string")));
+          else if (o && typeof o === "object") {
+            const propri = Object.entries(o).filter(([k, v]) => parolaVera(v) && !/^(foto|logo|link|url|id|fonte)$/i.test(k));
+            if (propri.length) {
+              const sez = sezDi(percorso); if (!sez) return;
+              const tit = propri.map(([, v]) => v).sort((a, b) => b.length - a.length)[0];
+              tutte.push({ o, tit: tit.length > 90 ? tit.slice(0, 90).replace(/\s+\S*$/, "") + " …" : tit, sez, parte: "note", contesto: [], giorno: percorso.find(z => /^\d{4}-\d{2}-\d{2}$/.test(z)) || "", gsett: "" });
+              return;
+            }
+            Object.entries(o).forEach(([k, v]) => { if (!/^(foto|logo|link|url|id|fonte|aggiornato|generato)$/i.test(k)) sciolti(v, percorso.concat(k), false); });
+          }
+        };
+        if (f.file !== "tv.json") sciolti(j, [], false);
       }));
       (await vivi).forEach(l => l.forEach(x => tutte.push(x)));
       schedeCalcolate().forEach(x => tutte.push(x));
       tutte.forEach(s => {
         const testi = [];
-        Object.entries(s.o || {}).forEach(([k, v]) => { if (typeof v === "string" && !/^(https?:|foto|logo|link|url|id$)/.test(k) && !/^https?:/.test(v) && v.length < 5000) testi.push(v); if (typeof v === "number" && k !== "a" && k !== "b") testi.push(String(v)); });
+        // tutti i testi della scheda, anche quelli annidati (es. prese e corrente delle colonnine, familiari, sezioni)
+        const raccogli = (v, k, liv) => {
+          if (liv > 4 || /^(foto|logo|link|url|id|img|immagine|icona|colore|v)$/i.test(k || "")) return;
+          if (typeof v === "string") { if (!/^https?:/.test(v) && v.length < 5000) testi.push(v); }
+          else if (typeof v === "number") { if (k !== "a" && k !== "b") testi.push(String(v)); }
+          else if (Array.isArray(v)) v.forEach(x => raccogli(x, k, liv + 1));
+          else if (v && typeof v === "object") Object.entries(v).forEach(([k2, v2]) => raccogli(v2, k2, liv + 1));
+        };
+        Object.entries(s.o || {}).forEach(([k, v]) => raccogli(v, k, 0));
         s.pTit = parole(s.tit);
         s.pCat = parole(ETICHETTE[s.parte] || s.parte.replace(/\//g, " "));
         s.pAltro = parole(testi.concat(s.contesto, s.gsett, ETICHETTE[s.parte] || "").join(" "));
@@ -10213,6 +10270,15 @@
       (await caricaSchede()).forEach(x => { if (conta[x.sez]) conta[x.sez].schede++; });
       documenti().forEach(x => { if (x.tipo === "voce" && x.det && conta[x.det.id]) conta[x.det.id].voci++; });
       return conta;
+    };
+    // per il controllo: le parole che la chat conosce, servizio per servizio (schede + voci della pagina + nome e sinonimi)
+    window.__puVocabolario = async () => {
+      const voc = {};
+      const add = (sez, lista) => { if (!sez) return; const v = voc[sez] || (voc[sez] = new Set()); lista.forEach(w => v.add(w)); };
+      (await caricaSchede()).forEach(x => { add(x.sez, x.pTit); add(x.sez, x.pAltro); });
+      documenti().forEach(x => { if (x.det) x.campi.forEach(([l]) => add(x.det.id, l)); });
+      const out = {}; Object.keys(voc).forEach(k => { out[k] = Array.from(voc[k]); });
+      return out;
     };
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
     window.__puCerca = (t) => { const r = cerca(t); return r ? r.ris.slice(0, 8).map(x => (x.doc.tipo === "serv" ? "[S] " : "") + nomeSez(x.doc.det) + " | " + x.doc.tit) : []; };
