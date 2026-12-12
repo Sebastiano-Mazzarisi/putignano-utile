@@ -494,6 +494,25 @@ def prova_dispositivo(ctx, base, disp, veloce):
     esito(G, f"D2-{disp}", "Servizi presenti nella pagina", "OK" if len(sezioni) >= 20 else "ERRORE", f"{len(sezioni)} servizi")
     aree = page.eval_on_selector_all(".area-card", "els => els.length")
     esito(G, f"D2b-{disp}", "Riquadri delle aree presenti", "OK" if aree >= 5 else "AVVISO", f"{aree} riquadri")
+    # ricerca furba (per ora visibile solo al gestore con il tasto QRCode): si provano alcune ricerche tipiche
+    try:
+        prove_cerca = {"farmcia di turno": "Farmacie", "defribillatore": "Defibrillatori", "dottore": "Medici", "benzina": "Carburanti", "carabinieri": "Emergenze"}
+        mancano = []
+        for q, atteso in prove_cerca.items():
+            r = page.evaluate("q => window.__puCerca ? window.__puCerca(q) : null", q)
+            if r is None:
+                mancano.append("funzione __puCerca assente"); break
+            if not any(atteso in x for x in r[:3]):
+                mancano.append(f"'{q}' non trova {atteso}")
+        esito(G, f"D2c-{disp}", "Ricerca furba: trova i servizi giusti (anche con errori di battitura)", "ERRORE" if mancano else "OK", " | ".join(mancano))
+        # chat della ricerca: domande con risposta stringata (farmacia e raccolta si leggono dalla pagina, sempre disponibili)
+        risp = {q: page.evaluate("q => window.__puChiedi ? window.__puChiedi(q) : 'ASSENTE'", q) for q in ["farmacia di turno?", "stasera che butto?", "Prossimo treno per Bari", "Domani piove?", "il dottor Belviso riceve lunedì?",
+                                                                                                   "dove costa meno il gasolio?", "corsi di lunedì", "cosa c'è stasera su Rai 1?", "prossima sfilata", "dove trovo un defibrillatore?", "volo per Milano", "è aperto Lidl?"]}
+        male = [f"'{q}': {r}" for q, r in risp.items() if not r or r == "ASSENTE" or "Non riesco" in r or "non disponibile" in r]
+        esito(G, f"D2d-{disp}", "Chat della ricerca: risponde alle domande su tutti i servizi", "AVVISO" if male else "OK",
+              " | ".join(male) if male else " · ".join(f"{q} → {r}" for q, r in risp.items()))
+    except Exception as e:
+        esito(G, f"D2c-{disp}", "Ricerca furba: trova i servizi giusti (anche con errori di battitura)", "ERRORE", str(e)[:200])
 
     for sid, nome in sezioni:
         errori_js.clear(); console_err.clear(); richieste_ko.clear()

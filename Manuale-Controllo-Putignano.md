@@ -1,7 +1,7 @@
 # Manuale d'uso — Controllo-Putignano.py (controllo completo di Putignano Utile)
 
 **Cartella:** `C:\Dropbox\Prog\Servizi`
-**Ultima modifica:** 11/12/2026
+**Ultima modifica:** 12/12/2026
 
 ## A cosa serve
 Fa un **controllo completo e automatico** di Putignano Utile e ne salva gli esiti. Rilanciato dopo una
@@ -67,6 +67,14 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 **D. L'app vera, in Chrome senza finestra, come telefono (390×844) e come PC (1366×900)**
 - D1: la prima videata si carica senza errori JavaScript e senza file mancanti.
 - D2: ci sono tutti i servizi e i riquadri delle 5 aree.
+- D2c: la **ricerca furba** (per ora solo per il gestore, si apre con il tasto QRCode) trova i servizi giusti anche con
+  errori di battitura e sinonimi: "farmcia di turno" → Farmacie, "defribillatore" → Defibrillatori, "dottore" → Medici,
+  "benzina" → Carburanti, "carabinieri" → Emergenze.
+- D2d: la **chat** della ricerca risponde in modo stringato alle domande su tutti i servizi: "farmacia di turno?",
+  "stasera che butto?", "Prossimo treno per Bari", "Domani piove?", "il dottor Belviso riceve lunedì?",
+  "dove costa meno il gasolio?", "corsi di lunedì", "cosa c'è stasera su Rai 1?", "prossima sfilata",
+  "dove trovo un defibrillatore?", "volo per Milano", "è aperto Lidl?" (avviso, non errore, se treni, voli o meteo
+  in quel momento non rispondono).
 - D3: per **ogni servizio** controlla:
   - errori JavaScript;
   - testi sospetti nella videata (`NaN`, `undefined`, `Invalid Date`, …);

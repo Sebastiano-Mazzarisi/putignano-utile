@@ -1646,6 +1646,64 @@
     .area-titolo .area-ico { font-size: 1.9rem; }
     body:not(.pu-in-area) #sez-griglia { display: none; }
     body.pu-in-area #aree-griglia { display: none; }
+    /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
+    .cerca-box { grid-column: 1 / -1; margin: 0 0 12px; min-width: 0; max-width: 100%; }
+    .cerca-box[hidden] { display: none; }
+    body.pu-in-area .cerca-box { display: none; }
+    .cerca-campo { position: relative; display: flex; align-items: center; background: #ffffff; border: 2px solid #94a3b8;
+      border-radius: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+    .cerca-campo:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+    .cerca-lente { flex: 0 0 auto; width: 22px; height: 22px; margin: 0 4px 0 14px; color: #475569; }
+    .cerca-input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1.08rem;
+      color: var(--text); padding: 14px 8px; -webkit-appearance: none; appearance: none; }
+    .cerca-input::placeholder { color: #64748b; }
+    .cerca-input::-webkit-search-cancel-button { display: none; }
+    .cerca-pulisci { flex: 0 0 auto; border: 0; background: #e2e8f0; color: #334155; width: 32px; height: 32px; border-radius: 50%;
+      margin-right: 10px; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+    .cerca-pulisci[hidden] { display: none; }
+    .cerca-risultati { margin-top: 10px; }
+    .cerca-risultati:empty { display: none; }
+    body.pu-cerca-attiva #aree-griglia { display: none; }
+    .cerca-titolo { font-size: 0.8rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 4px 6px; }
+    .cerca-titolo:first-child { margin-top: 4px; }
+    .cerca-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cerca-chip { border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; border-radius: 999px; padding: 8px 14px;
+      font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+    .cerca-chip.serv { border-color: var(--a-colore, #2563eb); color: var(--a-scuro, #1e3a8a); background: var(--a-chiaro, #eff6ff); }
+    .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
+      border-radius: 14px; padding: 11px 12px 11px 13px; margin-bottom: 8px; cursor: pointer; text-align: left; color: var(--text); }
+    .cerca-ris:active { background: #f8fafc; }
+    .cerca-ris-serv { font-size: 0.78rem; font-weight: 800; color: var(--a-scuro, #1e3a8a); margin-bottom: 2px; }
+    .cerca-ris-tit { font-size: 1.02rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+    .cerca-ris-txt { font-size: 0.88rem; color: #334155; line-height: 1.35; margin-top: 3px; overflow-wrap: anywhere; }
+    .cerca-ris mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .cerca-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .cerca-azioni a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      border-radius: 10px; padding: 8px 12px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    .cerca-azioni a.tel { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .cerca-ris.serv-card { display: flex; align-items: center; gap: 12px; background: var(--a-chiaro, #eff6ff); }
+    .cerca-ris.serv-card .cerca-ico { font-size: 1.7rem; flex: 0 0 auto; }
+    .cerca-ris.serv-card .cerca-ris-tit { color: var(--a-scuro, #1e3a8a); }
+    .cerca-vuoto { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 14px; padding: 14px; color: #334155; font-size: 0.95rem; }
+    .cerca-vuoto b { color: #0f172a; }
+    .cerca-altri { display: block; width: 100%; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e3a8a; font: inherit;
+      font-weight: 700; border-radius: 12px; padding: 10px; cursor: pointer; }
+    .ch-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+    .ch-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; margin: 6px 0; font-size: 0.95rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .ch-tu { margin-left: auto; background: #fef9c3; border: 1px solid #fde047; border-bottom-right-radius: 4px; width: fit-content; }
+    .ch-pu { margin-right: auto; background: #eff6ff; border: 1px solid #bfdbfe; border-bottom-left-radius: 4px; color: var(--text); }
+    .ch-pu s { color: #64748b; }
+    .ch-pu .ch-poi { color: #334155; font-size: 0.88rem; }
+    .ch-pu .cerca-azioni { margin-top: 6px; }
+    .ch-pu .cerca-azioni a { padding: 5px 10px; font-size: 0.82rem; }
+    .ch-pu .ch-vai { cursor: pointer; display: block; }
+    .ch-pu .ch-vai > b:first-child { font-size: 1.15rem; }
+    .ch-anteprima .ch-msg { max-width: 100%; }
+    .ch-invio { font-size: 0.8rem; color: #475569; margin: 0 4px 8px; }
+    .ch-piede { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 0.78rem; color: #475569; }
+    .ch-nuova { flex: 0 0 auto; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e3a8a; font: inherit; font-weight: 700; font-size: 0.85rem; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+    .cerca-lampo { animation: cerca-lampo 2.6s ease-out 1; border-radius: 12px; }
+    @keyframes cerca-lampo { 0%, 45% { box-shadow: 0 0 0 4px #f59e0b; background-color: #fffbeb; } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
     body.pu-in-area .area-testa { display: flex; }
     details.sez.area-fuori { display: none; }
   </style>
@@ -1677,6 +1735,15 @@
 <main class="container">
 
   <!-- AREE: primo livello (5 aree tematiche). I riquadri vengono creati dal programma leggendo data-area dei servizi -->
+  <!-- CERCA: ricerca furba (per ora solo per il gestore: si apre con il tasto QRCode sul PC e sull'iPhone di Nino) -->
+  <div class="cerca-box" id="cerca-box" hidden>
+    <div class="cerca-campo">
+      <svg class="cerca-lente" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <input type="search" id="cerca-input" class="cerca-input" placeholder="Cerca: farmacia, medico…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca in Putignano Utile">
+      <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella" hidden>✕</button>
+    </div>
+    <div class="cerca-risultati" id="cerca-risultati" aria-live="polite"></div>
+  </div>
   <div class="aree-griglia" id="aree-griglia"></div>
   <div class="area-testa" id="area-testa">
     <button type="button" class="area-indietro" id="area-indietro" title="Torna alle aree" aria-label="Torna alle aree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#1e3a8a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -5912,7 +5979,9 @@
   }
   // uscendo dallo schermo intero con il tasto del telefono o con Esc si chiude anche il QR
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) chiudiQr(); });
-  document.getElementById("btn-qr").addEventListener("click", apriQr);
+  // sul PC e sull'iPhone di Nino (gestore) il tasto QRCode apre la ricerca furba; per tutti gli altri mostra il QR
+  window.__puApriQr = apriQr;
+  document.getElementById("btn-qr").addEventListener("click", () => { if (window.__puCercaGestore && window.__puCercaGestore()) return; apriQr(); });
   document.getElementById("qr-esci").addEventListener("click", chiudiQr);
 
   const ISTRUZIONI_HOME = {
@@ -8725,6 +8794,974 @@
       if (document.getElementById("vista-pdf") || document.getElementById("foto-grande")) return;
       esci(false);
     });
+  })();
+</script>
+<script>
+  // --- CERCA: ricerca "furba" nella prima videata ---
+  // Tutto avviene nel telefono, senza internet e senza costi: si cerca in quello che l'app ha già caricato
+  // (nomi dei servizi e loro contenuto: farmacie, medici, defibrillatori, numeri utili, necrologi, carburanti, ...)
+  // e nei Contatti personali, che restano sul dispositivo.
+  // Capisce: maiuscole/accenti indifferenti, singolare/plurale (farmacia/farmacie), errori di battitura
+  // (farmcia, defribillatore), parole iniziate (defib...), sinonimi (dottore -> Medici, benzina -> Carburanti,
+  // morto -> Necrologi), parole superflue ("dov'è la", "numero dei"), numeri di telefono anche parziali.
+  // NUOVO SERVIZIO: viene trovato da solo per nome; per farne cercare anche le singole voci basta che ogni voce
+  // abbia una classe che finisce con "-voce" (es. class="xyz-voce"). Sinonimi del servizio: tabella PAROLE qui sotto.
+  (function () {
+    const input = document.getElementById("cerca-input");
+    const box = document.getElementById("cerca-risultati");
+    const btnX = document.getElementById("cerca-pulisci");
+    if (!input || !box) return;
+
+    // parole in più per trovare i servizi (sinonimi, cose che la gente scrive)
+    const PAROLE = {
+      "sez-emergenze": "emergenza sos aiuto soccorso pronto soccorso carabinieri polizia vigili fuoco pompieri 112 113 115 118 guardia finanza costiera antiviolenza numeri utili incidente",
+      "sez-defibrillatori": "defibrillatore dae cuore infarto arresto cardiaco massaggio cardiaco rianimazione",
+      "sez-farmacia": "farmacia farmacie turno di turno notturna notte medicine medicinali farmaco farmaci guardia medica continuita assistenziale ricetta",
+      "sez-medici": "medico medici dottore dottori dottoressa medico di base medico di famiglia studio medico ambulatorio visita",
+      "sez-pediatri": "pediatra pediatri bambino bambini neonato figlio dottore bambini scap",
+      "sez-ambulanze": "ambulanza ambulanze trasporto infermi barella dializzati 118 croce misericordia",
+      "sez-veterinari": "veterinario veterinari cane gatto animali animale",
+      "sez-servizi": "comune municipio acqua aqp luce corrente elettricita guasto guasti enel fse bus autobus numero verde uffici",
+      "sez-rifiuti": "rifiuti spazzatura immondizia differenziata raccolta che butto organico umido plastica carta cartone vetro indifferenziato secco metalli pannolini esporre mastello",
+      "sez-meteo": "meteo tempo previsioni pioggia piove sole neve vento temperatura caldo freddo ombrello allerta",
+      "sez-decessi": "necrologi necrologio decessi defunti defunto morto morti morta lutto lutti funerale funerali manifesto agenzia funebre onoranze funebri",
+      "sez-carburanti": "carburanti benzina gasolio diesel gpl metano distributore distributori pompa rifornimento prezzi elettrico colonnina ricarica auto elettrica",
+      "sez-parcheggio": "parcheggio parcheggiato dove ho lasciato auto macchina posteggio sosta",
+      "sez-aeroporto": "aeroporto aereo aerei volo voli partenze arrivi bari palese karol wojtyla",
+      "sez-treni": "treno treni stazione fse ferrovie sud est partenze arrivi binario orari treni putignano",
+      "sez-trenibari": "treno treni bari centrale trenitalia frecciarossa intercity regionale binario",
+      "sez-supermercati": "supermercato supermercati spesa discount alimentari negozi negozio",
+      "sez-rosticcerie": "rosticceria rosticcerie menu pranzo cena mangiare gastronomia cibo",
+      "sez-carnevale": "carnevale sfilata sfilate carri propaggini giovedi eventi festa feste",
+      "sez-joyfit": "palestra joyfit joy fit corsi corso istruttore istruttori fitness pilates zumba allenamento",
+      "sez-notizie": "notizie news giornale cronaca informazione articoli",
+      "sez-tv": "tv televisione guida tv programmi stasera film canale canali rai mediaset",
+      "sez-esatto": "esatto gioco giochi giocare",
+      "sez-contatti": "contatti rubrica numeri miei telefono",
+      "sez-suggerimenti": "suggerimenti suggerimento idea segnala segnalazione errore scrivi gestore contatta",
+      "sez-impostazioni": "impostazioni icona installa home schermata app",
+      "sez-statistiche": "statistiche visite utenti uso"
+    };
+    // voci di ogni servizio (in più la regola generale: classe che finisce con "-voce")
+    const VOCI = ".call-btn, .farm-row, .ft-box, .fuel-item, .news-item, .servizio, .cv-evento, .jf-corso, .diff-box";
+    const SENZA_VOCI = ["sez-statistiche", "sez-esatto", "sez-suggerimenti", "sez-parcheggio", "sez-impostazioni", "sez-contatti"];
+    // parole che non servono a trovare (non contano)
+    const VUOTE = new Set(("di a da in con su per tra fra il lo la i gli le l un uno una un e ed o od che chi dove come quando quale quali qual cosa " +
+      "c ce ci e sono mi ti si vi ne del dello della dei degli delle dell al allo alla ai agli alle all dal dallo dalla dai dagli dalle dall " +
+      "nel nello nella nei negli nelle nell sul sullo sulla sui sugli sulle sull mio mia miei mie suo sua vorrei voglio devo posso " +
+      "trovo trovare cerco cerca cercare sapere dimmi mostra mostrami fammi vedere c'e quanto quanti quanta quante piu meno qui li la su").split(" "));
+    // parole utili ma non obbligatorie: se ci sono, aiutano; se mancano, il risultato vale lo stesso
+    const MORBIDE = new Set("oggi domani adesso ora ore stasera stanotte notte subito aperto aperta aperti aperte vicino vicina putignano numero numeri telefono tel chiamare chiama orari orario".split(" "));
+
+    const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`]/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+    const radice = (w) => (/^\d+$/.test(w) || w.length <= 4) ? w : w.replace(/[aeiou]+$/, "");
+    const parole = (t) => norm(t).split(" ").filter(Boolean);
+    const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // distanza fra due parole (errori di battitura: lettera sbagliata, mancante, in più o scambiata)
+    function distanza(a, b, max) {
+      if (Math.abs(a.length - b.length) > max) return max + 1;
+      let prec2 = null, prec = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i]; let minRiga = i;
+        for (let j = 1; j <= b.length; j++) {
+          const c = a[i - 1] === b[j - 1] ? 0 : 1;
+          let v = Math.min(prec[j] + 1, cur[j - 1] + 1, prec[j - 1] + c);
+          if (prec2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prec2[j - 2] + 1);
+          cur.push(v); if (v < minRiga) minRiga = v;
+        }
+        if (minRiga > max) return max + 1;
+        prec2 = prec; prec = cur;
+      }
+      return prec[b.length];
+    }
+    const tolleranza = (w) => w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0;
+    const stessoInizio = (q, w) => q.length >= 8 || q[0] === w[0];   // parole corte: con un errore la prima lettera deve essere giusta
+
+    // testo di un elemento, anche delle parti nascoste (schede non aperte) e dei campi compilati
+    function testoDi(el) {
+      const parti = [];
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      let n;
+      while ((n = w.nextNode())) {
+        if (n.nodeType === 3) { const t = n.nodeValue.replace(/\s+/g, " ").trim(); if (t) parti.push(t); }
+        else if (/^(SCRIPT|STYLE|BUTTON|SVG)$/i.test(n.tagName) && n !== el) { /* i loro testi sono comandi, non contenuto */ }
+        else if (n.tagName === "INPUT" && n.value && n.type !== "button") parti.push(n.value);
+      }
+      return parti;
+    }
+    // il testo dentro bottoni e svg va saltato del tutto: il TreeWalker non salta i figli, quindi si filtra qui
+    function testoPulito(el) {
+      const copia = el.cloneNode(true);
+      copia.querySelectorAll("script, style, button, svg, .sez-cuore").forEach(x => x.remove());
+      copia.querySelectorAll("input").forEach((x, i) => { const s = document.createElement("span"); s.textContent = " " + (el.querySelectorAll("input")[i] || {}).value + " "; x.replaceWith(s); });
+      return testoDi(copia);
+    }
+
+    const nomeSez = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
+    const icoSez = (d) => { const i = d.querySelector("summary .ico"); return i ? (i.dataset.icona || i.textContent || "").trim() : ""; };
+    function coloriArea(d) {
+      const c = document.querySelector('.area-card[data-area="' + d.dataset.area + '"]');
+      return c ? ["--a-colore", "--a-chiaro", "--a-scuro"].map(k => k + ":" + c.style.getPropertyValue(k)).join(";") : "";
+    }
+
+    // costruisce l'elenco di tutto ciò che si può trovare (rifatto a ogni ricerca: i dati cambiano durante il giorno)
+    function documenti() {
+      const docs = [];
+      const sezioni = Array.from(document.querySelectorAll("main details.sez[id^='sez-']"));
+      sezioni.forEach(d => {
+        const nome = nomeSez(d);
+        const contesto = nome + " " + (PAROLE[d.id] || "") + " " + (d.dataset.tempo || "");
+        docs.push({ tipo: "serv", det: d, tit: nome, campi: [[parole(nome + " " + d.id.slice(4)), 3], [parole(PAROLE[d.id] || ""), 1.6]] });
+        if (SENZA_VOCI.includes(d.id)) return;
+        const corpo = d.querySelector(".sez-corpo") || (document.querySelector(".vs-card .sez-corpo") && d === window.__puSezAttiva ? document.querySelector(".vs-card .sez-corpo") : null);
+        if (!corpo) return;
+        let voci = Array.from(corpo.querySelectorAll('[class*="-voce"], ' + VOCI))
+          .filter(e => !/(^|\s)[a-z]+-voce[a-z-]+/.test(e.className) || /(^|\s)[a-z]+-voce(\s|$)/.test(e.className));
+        voci = voci.filter(e => !voci.some(a => a !== e && a.contains(e) && !/call-btn/.test(e.className)) || /call-btn/.test(e.className));
+        voci = voci.filter(e => !voci.some(a => a !== e && e.contains(a)));   // se una voce ne contiene altre, valgono quelle interne
+        voci.forEach(el => {
+          const parti = testoPulito(el).filter(t => !/^[📍🗺️↗️➜›]+$/u.test(t));
+          if (!parti.length) return;
+          const titEl = el.querySelector('[class$="-nome"], [class*="-nome "], .ft-titolo, .news-titolo, .cv-tit, .jf-att, strong, b');
+          // titolo: il nome della voce; il resto del testo va sotto (senza ripetere il titolo)
+          let nTit = 1, tit;
+          if (el.matches(".call-btn")) nTit = parti.length;
+          else if (el.matches(".ft-box")) nTit = 2;
+          else if (titEl) { const tp = testoPulito(titEl); const i = parti.indexOf(tp[0]); if (i === 0) nTit = tp.length; else { tit = tp.join(" "); nTit = 0; parti.splice(0, parti.length, ...parti.filter(x => !tp.includes(x))); } }
+          if (nTit && parti.slice(0, nTit).join(" ").length < 6 && parti.length > nTit) nTit++;   // titolo troppo corto (es. solo la città): si aggiunge la parte dopo
+          if (nTit) tit = parti.slice(0, nTit).join(" · ");
+          tit = String(tit || "").replace(/[\s·•,;:-]+$/, "");
+          const resto = (nTit ? parti.slice(nTit) : parti).join(" ");
+          const tel = Array.from(el.querySelectorAll('a[href^="tel:"]')).concat(el.matches('a[href^="tel:"]') ? [el] : []);
+          const cifre = tel.map(a => a.getAttribute("href").replace(/\D/g, ""));
+          docs.push({
+            tipo: "voce", det: d, el, tit, txt: resto,
+            tel: tel.map(a => [a.getAttribute("href"), a.textContent.trim().replace(/^[^\d+]*(?=[\d+])/, "") || a.textContent.trim()]).filter((x, i, arr) => arr.findIndex(y => y[0] === x[0]) === i),
+            mappa: (el.querySelector('a.mappa, a[href*="maps"], a[href*="waze"]') || {}).href || "",
+            cifre,
+            campi: [[parole(tit), 2.2], [parole(resto), 1], [parole(contesto), 0.55]], txtPieno: tit + " " + resto
+          });
+        });
+      });
+      // Contatti personali: solo su questo dispositivo, nessuno li vede
+      try {
+        const ct = JSON.parse(localStorage.getItem("putignano-utile-contatti") || "[]") || [];
+        const det = document.getElementById("sez-contatti");
+        ct.filter(x => x && (x.n || x.t)).forEach(x => {
+          const t = String(x.t || "").trim();
+          docs.push({ tipo: "voce", det, el: null, tit: x.n || t, txt: t, tel: t ? [["tel:" + t.replace(/[^\d+]/g, ""), t]] : [], mappa: "",
+            cifre: [t.replace(/\D/g, "").replace(/^39(?=\d{9,})/, "")], campi: [[parole(x.n), 2.6], [parole("contatti rubrica miei"), 0.55]] });
+        });
+      } catch (e) {}
+      return docs;
+    }
+
+    // confronto di una parola cercata con le parole di un campo: 1 = uguale, poi via via meno
+    function somiglia(q, qr, lista, ultima) {
+      let best = 0;
+      const tol = tolleranza(q);
+      for (const w of lista) {
+        if (w === q) return 1;
+        if (radice(w) === qr && qr.length >= 3) { best = Math.max(best, 0.95); continue; }
+        if (q.length >= 3 && w.startsWith(q)) { best = Math.max(best, ultima ? 0.85 : 0.7); continue; }
+        if (tol && best < 0.6 && stessoInizio(q, w)) {
+          const dd = distanza(q, w, tol);
+          if (dd <= tol) best = Math.max(best, dd === 1 ? 0.65 : 0.5);
+          else if (w.length > q.length && distanza(q, w.slice(0, q.length), 1) <= 1 && q.length >= 5) best = Math.max(best, 0.45);
+        }
+      }
+      return best;
+    }
+
+    function cerca(testo) {
+      const tutte = parole(testo);
+      const cifreQ = tutte.filter(w => /^\d{3,}$/.test(w)).join("");
+      const ultima = /[a-z0-9]$/i.test(testo) ? tutte[tutte.length - 1] : null;
+      const obblig = tutte.filter(w => !VUOTE.has(w) && !MORBIDE.has(w));
+      const morbide = tutte.filter(w => MORBIDE.has(w));
+      const chiave = obblig.length ? obblig : morbide;
+      if (!chiave.length && !cifreQ) return null;
+      const docs = documenti();
+      const ris = [];
+      for (const doc of docs) {
+        let punti = 0, trovate = 0;
+        const segnate = [];
+        for (const q of chiave) {
+          if (/^\d+$/.test(q) && cifreQ && doc.cifre && doc.cifre.some(c => c.includes(cifreQ))) { punti += 3; trovate++; segnate.push(q); continue; }
+          const qr = radice(q);
+          let best = 0;
+          for (const [lista, peso] of doc.campi) { const s = somiglia(q, qr, lista, q === ultima); if (s * peso > best) best = s * peso; }
+          if (best > 0) { punti += best; trovate++; segnate.push(q); }
+        }
+        if (obblig.length) for (const q of morbide) {
+          const qr = radice(q);
+          for (const [lista, peso] of doc.campi) { if (somiglia(q, qr, lista, false) >= 0.95) { punti += 0.3 * Math.min(peso, 1); break; } }
+        }
+        if ((morbide.includes("numero") || morbide.includes("telefono") || morbide.includes("chiamare") || morbide.includes("chiama")) && doc.tel && doc.tel.length) punti += 0.3;
+        const copertura = chiave.length ? trovate / chiave.length : 0;
+        const minimo = chiave.length <= 2 ? 1 : 0.66;
+        if (copertura >= minimo && punti > 0) ris.push({ doc, punti: punti / Math.max(1, chiave.length), copertura, segnate });
+      }
+      ris.sort((a, b) => b.copertura - a.copertura || b.punti - a.punti);
+      // un servizio trovato chiaramente porta in alto le sue voci a parità di altre parole
+      return { ris, chiave, docs };
+    }
+
+    // "Forse cercavi": la parola più vicina fra quelle conosciute
+    function forseCercavi(chiave, docs) {
+      const voc = new Set();
+      docs.forEach(d => d.campi.forEach(([l]) => l.forEach(w => { if (w.length >= 4 && !/^\d+$/.test(w)) voc.add(w); })));
+      const fuori = chiave.map(q => {
+        let best = null, bd = 9;
+        voc.forEach(w => { const dd = distanza(q, w, 3); if (dd < bd) { bd = dd; best = w; } });
+        return bd <= 3 ? best : q;
+      });
+      return fuori.join(" ") !== chiave.join(" ") ? fuori.join(" ") : "";
+    }
+
+    function evidenzia(testo, segnate) {
+      if (!segnate.length) return esc(testo);
+      const qs = segnate.map(q => [q, radice(q)]);
+      return testo.split(/(\s+)/).map(pezzo => {
+        const w = norm(pezzo).split(" ")[0] || "";
+        const ok = w && qs.some(([q, qr]) => w === q || (qr.length >= 3 && radice(w) === qr) || (q.length >= 3 && w.startsWith(q)) || (tolleranza(q) && distanza(q, w, tolleranza(q)) <= tolleranza(q)));
+        return ok ? "<mark>" + esc(pezzo) + "</mark>" : esc(pezzo);
+      }).join("");
+    }
+    function estratto(doc, segnate) {
+      let t = doc.txt || "";
+      if (t.length > 170) {
+        const n = norm(t);
+        let pos = -1;
+        segnate.forEach(q => { const p = n.indexOf(q.slice(0, 4)); if (p > 0 && (pos < 0 || p < pos)) pos = p; });
+        if (pos > 110) t = "… " + t.slice(Math.max(0, pos - 50));
+        if (t.length > 170) t = t.slice(0, 165).replace(/\s+\S*$/, "") + " …";
+      }
+      return t;
+    }
+
+
+    // ===================== CHAT: risposte alle domande, con memoria della conversazione =====================
+    // Scrivendo una domanda ("Prossimo treno per Bari", "farmacia di turno domani", "stasera che butto?")
+    // sopra i risultati compare la risposta; con Invio la domanda entra nella chat e si può continuare
+    // ("e quello dopo?", "e per Martina?", "dopo le 18", "domani"): la chat ricorda di cosa si sta parlando.
+    // Tutto nel telefono: i treni si leggono dallo stesso database del servizio Treni, il resto da ciò che l'app mostra.
+    // NUOVA DOMANDA: aggiungere un oggetto a CAPISCE (riconosce, rispondi). rispondi riceve il contesto della chat.
+    const DB_TRENI = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati";
+    const hm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const GIORNI_SETT = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+    const treniCache = {};
+    async function leggiTreni(chiave) {
+      const c = treniCache[chiave];
+      if (c && Date.now() - c.t < 60000) return c.dati;
+      const r = await fetch(DB_TRENI + "/" + chiave + ".json", { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (!j || !Array.isArray(j.partenze)) throw new Error("vuoto");
+      ["partenze", "arrivi"].forEach(t => (j[t] || []).forEach(v => { if (v.via === "Conversano") v.via = "Castellana"; }));
+      treniCache[chiave] = { t: Date.now(), dati: j };
+      return j;
+    }
+    // fermate delle linee FSE da Putignano (per "treno per Conversano", "per Turi", ...)
+    const FERMATE = {
+      castellana: ["castellana", "conversano", "rutigliano", "noicattaro", "triggiano"],
+      casamassima: ["casamassima", "turi", "sammichele", "capurso", "valenzano", "adelfia"],
+      martina: ["martina", "martina franca", "noci", "alberobello", "locorotondo"]
+    };
+    const VERSO_PUTIGNANO = /putignano|martina|alberobello|locorotondo|noci/i;
+
+    // orario chiesto: "dopo le 18", "alle 18:30", "stasera", "domani", "domani mattina"
+    function quando(t, base) {
+      let da = base ? base.da : Date.now(), giorno = base ? base.giorno : 0;
+      if (/\bdomani\b/.test(t)) { giorno = 1; }
+      if (/\boggi\b/.test(t)) { giorno = 0; }
+      const ora = /(?:dopo le|dalle|alle|verso le|per le|ore)\s*(\d{1,2})(?:[:. ](\d{2}))?/.exec(t);
+      const g0 = new Date(); g0.setHours(0, 0, 0, 0); g0.setDate(g0.getDate() + giorno);
+      if (ora) { const d = new Date(g0); d.setHours(+ora[1], +(ora[2] || 0)); da = d.getTime(); }
+      else if (/\bstasera\b/.test(t)) { const d = new Date(g0); d.setHours(18, 0); da = Math.max(Date.now(), d.getTime()); }
+      else if (/\bmattina\b/.test(t)) { const d = new Date(g0); d.setHours(5, 0); da = d.getTime(); }
+      else if (/\bpomeriggio\b/.test(t)) { const d = new Date(g0); d.setHours(13, 0); da = d.getTime(); }
+      else if (giorno !== (base ? base.giorno : 0)) da = giorno ? g0.getTime() : Date.now();
+      return { da, giorno };
+    }
+    const tra = (ms) => { const m = Math.round((ms - Date.now()) / 60000); return m < 1 ? "sta per partire" : m < 60 ? "tra " + m + " minut" + (m === 1 ? "o" : "i") : m < 180 ? "tra " + Math.floor(m / 60) + " h " + (m % 60) + " min" : ""; };
+    const giornoDi = (ms) => { const d = new Date(ms), o = new Date(); const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(o).setHours(0, 0, 0, 0)) / 86400000); return diff === 0 ? "" : diff === 1 ? "domani " : GIORNI_SETT[d.getDay()] + " "; };
+
+    // dove vuole andare (o da dove arriva) chi scrive
+    // dove vuole andare (o da dove arriva) chi scrive: l'ultima preposizione seguita da un luogo vero
+    const NON_LUOGHI = /^(che|ora|ore|quale|quando|le|il|lo|la|i|gli|un|una|domani|oggi|stasera|mattina|pomeriggio|dopo|prima|putignano utile|\d+)\b/;
+    function meta(t) {
+      const re = /\b(per|verso|fino a|da|dal|dalla|a)\s+([a-z]+(?:\s+(?!dopo|alle|dalle|verso|domani|oggi|stasera|mattina|pomeriggio|ore|che|il|la|e)[a-z]+)?)/g;
+      let m, trovato = null;
+      while ((m = re.exec(t))) {
+        const luogo = m[2].replace(/\b(stazione|centrale)\b/g, " ").replace(/\s+/g, " ").trim();
+        if (!luogo || NON_LUOGHI.test(luogo) || /\b(tren[oi]|prossim|primo|ultimo|parte|arriva|partono|arrivano)\b/.test(luogo)) continue;
+        trovato = { verso: /^(da|dal|dalla)$/.test(m[1]) ? "da" : "per", luogo };
+      }
+      return trovato;
+    }
+
+    function etichettaTreno(v, daBari) {
+      return (v.cat || "REG") + " " + v.n + (daBari ? (v.fse ? " · FSE" : " · Trenitalia") : " · FSE");
+    }
+    function statoTreno(v) {
+      if (v.canc) return "❌ cancellato";
+      if (v.rit >= 1) return "⚠️ ritardo " + v.rit + "'";
+      return "in orario";
+    }
+
+    async function rispostaTreni(ctx) {
+      // ctx: { verso: "per"|"da", luogo, da (ms), giorno, salta (quanti treni saltare) }
+      const luogo = ctx.luogo;
+      const daPutignano = !/putignano/.test(luogo);
+      let lista = [], fonte = "", dati;
+      const filtroLinea = (v) => {
+        if (/^bari/.test(luogo)) return v.linea === "bari";
+        for (const [k, nomi] of Object.entries(FERMATE)) if (nomi.some(n => luogo.startsWith(n) || n.startsWith(luogo))) return k === "martina" ? v.linea === "martina" : v.linea === "bari" && v.via && v.via.toLowerCase() === k;
+        return norm(v.citta).includes(luogo);
+      };
+      if (ctx.verso === "per" && daPutignano) {
+        dati = await leggiTreni("putignano");
+        lista = dati.partenze.filter(filtroLinea).map(v => ({ v, ora: v.ora, dove: "da Putignano" }));
+        fonte = "sez-treni";
+        if (!lista.length) {   // non ci va un treno FSE da Putignano: si cerca fra le partenze di Bari Centrale
+          dati = await leggiTreni("bari");
+          lista = dati.partenze.filter(v => norm(v.citta).includes(luogo)).map(v => ({ v, ora: v.ora, dove: "da Bari Centrale", bari: true }));
+          fonte = "sez-trenibari";
+        }
+      } else if (ctx.verso === "da") {
+        // treni che arrivano a Putignano da quel luogo
+        dati = await leggiTreni("putignano");
+        lista = (dati.arrivi || []).filter(filtroLinea).map(v => ({ v, ora: v.ora, arrivo: true }));
+        fonte = "sez-treni";
+      } else {
+        // "per Putignano": dall'elenco delle partenze di Bari Centrale (treni FSE verso Putignano e oltre)
+        dati = await leggiTreni("bari");
+        lista = dati.partenze.filter(v => v.fse && VERSO_PUTIGNANO.test(v.citta)).map(v => ({ v, ora: v.ora, dove: "da Bari Centrale", bari: true }));
+        fonte = "sez-trenibari";
+      }
+      const effettivo = (x) => x.ora + (x.v.rit || 0) * 60000;
+      const futuri = lista.filter(x => !x.v.canc || x.ora >= ctx.da).filter(x => effettivo(x) >= ctx.da - 60000 && !(x.v.fatto && ctx.da <= Date.now() + 60000)).sort((a, b) => a.ora - b.ora);
+      const nomeLuogo = luogo.replace(/\b\w/g, c => c.toUpperCase());
+      if (!futuri.length) {
+        return { testo: lista.length ? "Nessun altro treno" + (ctx.giorno ? " domani" : " oggi") + "." : "Nessun treno " + (ctx.verso === "da" ? "da " : "per ") + esc(nomeLuogo) + ".", apri: fonte };
+      }
+      if ((ctx.salta || 0) >= futuri.length) return { testo: "Nessun altro treno" + (ctx.giorno ? " domani." : " oggi."), apri: fonte, ctx: Object.assign({}, ctx, { salta: futuri.length - 1 }) };
+      const i = ctx.salta || 0;
+      const x = futuri[i], v = x.v;
+      // risposta stringata: solo l'ora (quella vera, se c'è ritardo); il giorno solo se non è oggi; il binario a Bari
+      let testo = v.canc ? "<b>" + hm(v.ora) + "</b> cancellato" : "<b>" + giornoDi(v.ora) + hm(effettivo(x)) + "</b>" + (v.rit >= 1 ? " (ritardo " + v.rit + "')" : "");
+      if (!v.canc && x.bari && v.bin) testo += " · bin. " + esc(v.bin);
+      if (!v.canc && !x.bari && !x.arrivo && ctx.luogo !== "bari" && v.via && /^bari/.test(norm(v.citta))) testo += " · via " + esc(v.via);
+      return { testo, apri: fonte, ctx: Object.assign({}, ctx, { salta: i }) };
+    }
+
+    // giorno chiesto per il meteo: 0 = oggi, 1 = domani, 2 = dopodomani, oppure il nome del giorno
+    function giornoMeteo(t) {
+      if (/dopodomani/.test(t)) return 2;
+      if (/\bdomani\b/.test(t)) return 1;
+      const gs = ["domenica", "lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato"];
+      const i = gs.findIndex(x => new RegExp("\\b" + x + "\\b").test(t));
+      if (i >= 0) { const diff = (i - new Date().getDay() + 7) % 7; return diff; }
+      return 0;
+    }
+    const nomiSuper = () => [...new Set(Array.from(document.querySelectorAll("#sez-supermercati .sm-nome")).map(e => norm(e.textContent)).filter(Boolean))];
+    // cosa sa riconoscere la chat (in ordine: vince la prima che riconosce)
+
+    // ---------- dati dei servizi letti dai file dell'app (stessi file delle videate, tenuti 5 minuti) ----------
+    const fileCache = {};
+    async function leggiJson(nome) {
+      const c = fileCache[nome];
+      if (c && Date.now() - c.t < 300000) return c.dati;
+      const r = await fetch(nome + "?t=" + Date.now());
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      fileCache[nome] = { t: Date.now(), dati: j };
+      return j;
+    }
+    const GG_CORTI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+    const GG_LUNGHI = ["domenica", "lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato"];
+    // giorno chiesto: conta l'ULTIMA parola di giorno scritta (così "... oggi" + "e domani?" vale domani)
+    function giornoDa(t) {
+      const re = /\b(oggi|stasera|stamattina|stanotte|adesso|ora|dopodomani|domani|domenica|lunedi|martedi|mercoledi|giovedi|venerdi|sabato)\b/g;
+      let m, ult = null;
+      while ((m = re.exec(t))) ult = m[1];
+      if (!ult || /^(oggi|stasera|stamattina|stanotte|adesso|ora)$/.test(ult)) return { off: 0, adesso: !ult || /^(adesso|ora)$/.test(ult), parola: ult || "" };
+      if (ult === "domani") return { off: 1, parola: ult };
+      if (ult === "dopodomani") return { off: 2, parola: ult };
+      return { off: (GG_LUNGHI.indexOf(ult) - new Date().getDay() + 7) % 7, parola: ult };
+    }
+    const dataOff = (off) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
+    const isoDi = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const minuti = (s) => { const m = /(\d{1,2})[:.](\d{2})/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null; };
+    const oraMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+    // l'ultima fra più alternative che compare nel testo (per i seguiti: "rai 1" e poi "e canale 5?" -> canale 5)
+    function ultimaFra(t, lista, chiave) {
+      let best = null, pos = -1;
+      lista.forEach(x => { const k = chiave(x); if (!k) return; const re = new RegExp("\\b" + k.replace(/\s+/g, "\\s*") + "\\b", "g"); let m; while ((m = re.exec(t))) if (m.index >= pos) { pos = m.index; best = x; } });
+      return best;
+    }
+
+    // ---------- medici, pediatri: "il dottor Belviso riceve oggi?", "orari della dottoressa Caputo domani", "quale medico riceve adesso?" ----------
+    function cercaDottore(t, md) {
+      const tutti = [].concat((md.medici || []).map(x => Object.assign({ tipo: "medici" }, x)), (md.pediatri || []).map(x => Object.assign({ tipo: "pediatri" }, x)));
+      // vale il cognome (o il nome completo) scritto; si tollera un errore di battitura
+      const parole_t = t.split(" ").filter(w => w.length >= 4);
+      let best = null, bestPos = -1;
+      tutti.forEach(x => norm(x.nome).split(" ").filter(w => w.length >= 4).forEach(w => {
+        parole_t.forEach((q, i) => { if ((q === w || (q.length >= 5 && distanza(q, w, 1) <= 1)) && i >= bestPos) { bestPos = i; best = x; } });
+      }));
+      return best;
+    }
+    const fasceTxt = (f) => (f || []).map(x => x.replace("-", "–")).join(" · ");
+    const DOTTORI = {
+      nome: "dottori", generico: true,
+      riconosce: (t) => /\b(dott|dottor|dottore|dottoressa|dr|dott ssa|medic[oi]|medico di base|pediatr[ai]|riceve|ambulatorio|studio)\b/.test(t) && !/\bveterinar/.test(t) && !/guardia medica/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const md = await leggiJson("medici.json");
+        const g = giornoDa(ctx.t), d = dataOff(g.off), k = GG_CORTI[d.getDay()];
+        const doc = cercaDottore(ctx.t, md);
+        const tel = (x) => x.telefono ? [["tel:" + x.telefono.replace(/[^\d+]/g, ""), x.telefono]] : [];
+        if (doc) {
+          const f = (doc.orari || {})[k];
+          const quando = g.off === 0 ? "" : g.off === 1 ? "domani " : GG_LUNGHI[d.getDay()].replace(/i$/, "ì") + " ";
+          if (/\b(telefono|numero|chiamare)\b/.test(ctx.t)) return { testo: "<b>" + esc(doc.telefono || "numero non disponibile") + "</b>", tel: tel(doc), apri: "sez-" + doc.tipo };
+          if (/\b(dove|indirizzo|studio)\b/.test(ctx.t) && !/\briceve\b/.test(ctx.t)) return { testo: "<b>" + esc(doc.indirizzo) + "</b>", tel: tel(doc), apri: "sez-" + doc.tipo };
+          if (!f || !f.length) {
+            // prossimo giorno in cui riceve
+            for (let i = 1; i <= 7; i++) { const d2 = dataOff(g.off + i), f2 = (doc.orari || {})[GG_CORTI[d2.getDay()]]; if (f2 && f2.length) return { testo: "<b>No</b> · " + (g.off + i === 1 ? "domani" : GG_LUNGHI[d2.getDay()].replace(/i$/, "ì")) + " " + esc(fasceTxt(f2)), tel: tel(doc), apri: "sez-" + doc.tipo }; }
+            return { testo: "<b>No</b>", tel: tel(doc), apri: "sez-" + doc.tipo };
+          }
+          if (g.off === 0 && g.adesso && /\b(adesso|ora|aperto|c e)\b/.test(ctx.t)) {
+            const ora = oraMin(), dentro = f.some(x => { const [a, b] = x.split("-").map(minuti); return ora >= a && ora < b; });
+            return { testo: (dentro ? "<b>Sì</b> · " : "<b>No</b> · oggi ") + esc(fasceTxt(f)), tel: tel(doc), apri: "sez-" + doc.tipo };
+          }
+          return { testo: (/\b(riceve|c e|aperto|e aperto)\b/.test(ctx.t) ? "<b>Sì</b> · " : quando) + "<b>" + esc(fasceTxt(f)) + "</b>", tel: tel(doc), apri: "sez-" + doc.tipo };
+        }
+        // nessun nome: chi riceve (adesso, oppure nel giorno chiesto)
+        const tipo = /pediatr/.test(ctx.t) ? "pediatri" : "medici";
+        const ora = oraMin();
+        const lista = (md[tipo] || []).map(x => ({ x, f: (x.orari || {})[k] || [] })).filter(y => y.f.length);
+        const ora_ = g.off === 0 && g.adesso ? lista.filter(y => y.f.some(z => { const [a, b] = z.split("-").map(minuti); return ora >= a && ora < b; })) : lista;
+        if (!ora_.length) return { testo: g.off === 0 && g.adesso ? "Nessuno adesso." : "Nessuno.", apri: "sez-" + tipo };
+        const cogn = (n) => n.split(" ").slice(-1)[0];
+        return { testo: ora_.slice(0, 8).map(y => "<b>" + esc(cogn(y.x.nome)) + "</b> " + esc(fasceTxt(y.f))).join("<br>") + (ora_.length > 8 ? "<br>…" : ""), apri: "sez-" + tipo };
+      }
+    };
+
+    // ---------- carburanti: "dove costa meno il gasolio?", "prezzo benzina Q8" ----------
+    const CARBURANTI = {
+      nome: "carburanti", generico: true,
+      riconosce: (t) => /\b(benzina|gasolio|diesel|gpl|metano|carburant[ei]|distributor[ei]|rifornimento|pieno)\b/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const d = await leggiJson("dati.json");
+        const tipi = [["benzina", "Benzina"], ["gasolio", "Gasolio"], ["diesel", "Gasolio"], ["gpl", "GPL"], ["metano", "Metano"]];
+        const scelto = (ultimaFra(ctx.t, tipi, x => x[0]) || tipi[0])[1];
+        const servito = /\bservit/.test(ctx.t);
+        let righe = [];
+        (d.carburanti || []).forEach(c => (c.prezzi || []).forEach(p => { if (p.carburante === scelto && (servito ? !p.self : p.self || /gpl|metano/i.test(scelto))) righe.push({ c, p }); }));
+        const marca = ultimaFra(ctx.t, righe, x => norm(x.c.bandiera).split(" ")[0]);
+        if (marca) righe = righe.filter(x => x.c.bandiera === marca.c.bandiera);
+        if (!righe.length) return { testo: "Nessun prezzo per " + esc(scelto) + ".", apri: "sez-carburanti" };
+        righe.sort((a, b) => a.p.prezzo - b.p.prezzo);
+        const r = righe[0], eur = (n) => n.toFixed(3).replace(".", ",");
+        return { testo: "<b>" + esc(r.c.bandiera) + "</b> · " + esc(r.c.indirizzo.split(",")[0]) + " · <b>" + eur(r.p.prezzo) + "</b>" + (righe[1] && !marca ? "<br><small>poi " + esc(righe[1].c.bandiera) + " " + eur(righe[1].p.prezzo) + "</small>" : ""), apri: "sez-carburanti" };
+      }
+    };
+
+    // ---------- voli da Bari: "a che ora parte il volo per Milano?", "prossimo volo da Roma" ----------
+    const VOLI = {
+      nome: "voli",
+      riconosce: (t) => /\b(vol[oi]|aere[oi]|aeroporto|decolla|atterra|gate)\b/.test(t),
+      prepara: (t) => Object.assign({ salta: 0 }, meta(t) || { verso: /\barriv|atterr/.test(t) ? "da" : "per", luogo: "" }),
+      rispondi: async (ctx) => {
+        const tipo = ctx.verso === "da" ? "arrivi" : "partenze";
+        const r = await fetch("https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + (tipo === "arrivi" ? "getVoliArrivi" : "getVoliPartenze"), cache: "no-store" });
+        const j = await r.json();
+        const data = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/.exec(s || ""); return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]).getTime() : null; };
+        let lista = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || "") && !/decoll|atterr|cancell/i.test(v.NOTE_ITA || ""))
+          .map(v => ({ v, st: data(v.ST), et: data(v.ET) })).filter(x => x.st && (x.et || x.st) >= Date.now() - 60000).sort((a, b) => a.st - b.st);
+        if (ctx.luogo) lista = lista.filter(x => norm(x.v.PROVDESTITA || x.v.PROVDEST).includes(ctx.luogo));
+        if (!lista.length) return { testo: "Nessun volo" + (ctx.luogo ? (tipo === "arrivi" ? " da " : " per ") + esc(ctx.luogo.replace(/\b\w/g, c => c.toUpperCase())) : "") + ".", apri: "sez-aeroporto" };
+        if ((ctx.salta || 0) >= lista.length) return { testo: "Nessun altro volo.", apri: "sez-aeroporto", ctx: Object.assign({}, ctx, { salta: lista.length - 1 }) };
+        const x = lista[ctx.salta || 0], v = x.v, quando = x.et && Math.abs(x.et - x.st) >= 5 * 60000 ? x.et : x.st;
+        let testo = "<b>" + giornoDi(quando) + hm(quando) + "</b>" + (ctx.luogo ? "" : " · " + esc(v.PROVDESTITA || v.PROVDEST)) + " · " + esc(v.VOLO);
+        if (tipo === "partenze" && v.GATE) testo += " · gate " + esc(v.GATE);
+        if (tipo === "arrivi" && v.BELT) testo += " · nastro " + esc(v.BELT);
+        return { testo, apri: "sez-aeroporto", ctx };
+      }
+    };
+
+    // ---------- necrologi: "è morto qualcuno oggi?", "è morta Rosa Maggipinto?" ----------
+    const NECROLOGI = {
+      nome: "necrologi", generico: true,
+      riconosce: (t) => /\b(mort[oaie]|decedut[oaie]|defunt[oaie]|deceduto|necrolog|lutt[oi]|funeral[ei]|manifest[oi] funebr)/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const d = await leggiJson("decessi.json");
+        const lista = d.decessi || [];
+        const chi = lista.find(x => { const ws = norm(x.nome).split(" ").filter(w => w.length >= 3); return ws.length && ws.filter(w => new RegExp("\\b" + w + "\\b").test(ctx.t)).length >= Math.min(2, ws.length); }) ||
+          lista.find(x => norm(x.nome).split(" ").some(w => w.length >= 5 && new RegExp("\\b" + w + "\\b").test(ctx.t)));
+        if (chi) return { testo: "<b>Sì</b> · " + esc(chi.data_it.slice(0, 5)) + (chi.eta ? " · " + chi.eta + " anni" : "") + (chi.agenzia ? "<br><small>" + esc(chi.agenzia) + "</small>" : ""), apri: "sez-decessi" };
+        const g = giornoDa(ctx.t.replace(/\bieri\b/, "ieri"));
+        let scelti, giorno = "";
+        if (/\bieri\b/.test(ctx.t)) { giorno = isoDi(dataOff(-1)); scelti = lista.filter(x => x.data_iso === giorno); }
+        else if (/\boggi\b/.test(ctx.t)) { giorno = isoDi(dataOff(0)); scelti = lista.filter(x => x.data_iso === giorno); }
+        else scelti = lista.filter(x => x.data_iso >= isoDi(dataOff(-4)));
+        if (!scelti.length) return { testo: giorno ? "<b>No</b>" : "Nessuno negli ultimi 5 giorni.", apri: "sez-decessi" };
+        return { testo: scelti.map(x => "<b>" + esc(x.nome) + "</b>" + (x.eta ? " (" + x.eta + ")" : "") + (giorno ? "" : " · " + esc(x.data_it.slice(0, 5)))).join("<br>"), apri: "sez-decessi" };
+      }
+    };
+
+    // ---------- palestra: "che corsi ci sono stasera?", "quando c'è pilates?", "corsi di domani" ----------
+    const PALESTRA = {
+      nome: "palestra", generico: true,
+      riconosce: (t) => /\b(palestra|joy ?fit|cors[oi]|lezion[ei]|istruttor[ei]|pilates|zumba|reformer|funzionale|body ?sculpt|spinning|yoga|gag|total body|step|crossfit)\b/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const d = await leggiJson("dati.json");
+        const corsi = (d.joyfit || {}).corsi || {};
+        const giorniN = Object.keys(corsi);
+        const perGiorno = (dt) => { const n = GG_LUNGHI[dt.getDay()]; const k = giorniN.find(x => norm(x) === n); return k ? corsi[k] : []; };
+        const attivita = [...new Set(giorniN.flatMap(k => corsi[k].map(c => c.attivita)))];
+        const att = ultimaFra(ctx.t, attivita, a => norm(a));
+        const g = giornoDa(ctx.t);
+        if (att && !g.parola) {
+          // prossime volte di quell'attività, da adesso
+          const fuori = [];
+          for (let i = 0; i < 7 && fuori.length < 3; i++) {
+            const dt = dataOff(i), l = perGiorno(dt).filter(c => c.attivita === att && (i > 0 || minuti(c.ora) >= oraMin()));
+            if (l.length) fuori.push((i === 0 ? "oggi" : i === 1 ? "domani" : GG_LUNGHI[dt.getDay()].replace(/i$/, "ì")) + " <b>" + l.map(c => c.ora).join(" · ") + "</b>");
+          }
+          return { testo: fuori.length ? fuori.join("<br>") : "Non in programma.", apri: "sez-joyfit" };
+        }
+        const dt = dataOff(g.off);
+        let l = perGiorno(dt);
+        if (g.off === 0) l = l.filter(c => minuti(c.ora) >= (/stasera/.test(ctx.t) ? Math.max(oraMin(), 17 * 60) : oraMin()));
+        if (att) l = l.filter(c => c.attivita === att);
+        return { testo: l.length ? l.map(c => "<b>" + esc(c.ora) + "</b> " + esc(c.attivita)).join("<br>") : "Nessun corso" + (g.off === 0 ? (/stasera/.test(ctx.t) ? " stasera." : " oggi da adesso.") : "."), apri: "sez-joyfit" };
+      }
+    };
+
+    // ---------- Guida TV: "cosa c'è stasera su Rai 1?", "cosa danno adesso su Canale 5?", "film stasera" ----------
+    const TV = {
+      nome: "tv", generico: true,
+      riconosce: (t) => /\b(tv|televisione|in onda|danno|trasmett|programm[ai]|film|rai ?\d|rete ?4|canale ?5|italia ?1|la ?7|sky)\b/.test(t) && !/\bprogramm[ai] (di|del|della) (palestra|carnevale)\b/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const d = await leggiJson("tv.json");
+        const canali = d.canali || [];
+        const can = ultimaFra(ctx.t.replace(/\b(rai|rete|canale|italia|la|sky cinema) (\d)\b/g, "$1$2"), canali, c => norm(c.nome).replace(/\s+/g, ""));
+        const g = giornoDa(ctx.t), iso = isoDi(dataOff(g.off));
+        const sera = /\b(stasera|sera|prima serata|stanotte)\b/.test(ctx.t) || g.off > 0;
+        const a = sera ? 21 * 60 + 30 : oraMin();
+        // a, b = minuti dall'inizio del giorno (b può andare oltre mezzanotte)
+        // se più programmi coprono l'orario (dati con una fine sbagliata) vale quello iniziato per ultimo
+        const inOnda = (c) => (((c.giorni || {})[iso]) || []).filter(p => typeof p.a === "number" && typeof p.b === "number" && a >= p.a && a < p.b).sort((x, y) => y.a - x.a)[0];
+        const film = /\bfilm\b/.test(ctx.t);
+        if (can) { const p = inOnda(can); return { testo: p ? "<b>" + esc(p.t) + "</b> · " + esc(p.i) : "Non lo trovo.", apri: "sez-tv" }; }
+        const righe = canali.filter(c => !film || /cinema/i.test(c.nome) || true).map(c => ({ c, p: inOnda(c) })).filter(x => x.p && (!film || /film/i.test(x.p.d || "") || /cinema/i.test(x.c.nome)));
+        return { testo: righe.length ? righe.slice(0, 7).map(x => esc(x.c.nome) + ": <b>" + esc(x.p.t) + "</b>").join("<br>") : "Non lo trovo.", apri: "sez-tv" };
+      }
+    };
+
+    // ---------- carnevale: "quando è la prossima sfilata?", "quando è il giovedì dei pazzi?" ----------
+    const CARNEVALE = {
+      nome: "carnevale", generico: true,
+      riconosce: (t) => /\b(carneval[ei]|sfilat[ae]|carri|propaggin[ei]|giovedi dei|giovedi delle|martedi grasso|festa dell orso|estrema unzione)\b/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const d = await leggiJson("eventi-carnevale.json");
+        const oggi = isoDi(dataOff(0));
+        let ev = (d.eventi || []).filter(e => e.data >= oggi).sort((a, b) => a.data < b.data ? -1 : 1);
+        const parole_ = ctx.t.split(" ").filter(w => w.length >= 4 && !/^(quando|prossim[ao]|carnevale|evento|eventi|festa|quale)$/.test(w));
+        const mirati = ev.filter(e => parole_.some(w => norm(e.titolo).split(" ").some(x => x.startsWith(w.slice(0, 5)))));
+        if (mirati.length) ev = mirati;
+        if (!ev.length) return { testo: "Nessun evento in programma.", apri: "sez-carnevale" };
+        const e = ev[0], dt = new Date(e.data + "T12:00:00");
+        const gg = Math.round((dt - dataOff(0)) / 86400000);
+        return { testo: "<b>" + dt.getDate() + " " + dt.toLocaleDateString("it-IT", { month: "short" }).replace(".", "") + "</b>" + (e.ora ? " " + esc(e.ora) : "") + " · " + esc(e.titolo) + (gg > 1 ? " <small>(tra " + gg + " giorni)</small>" : gg === 1 ? " <small>(domani)</small>" : " <small>(oggi)</small>"), apri: "sez-carnevale" };
+      }
+    };
+
+    // ---------- defibrillatori: "dove trovo un defibrillatore?" ----------
+    const DAE = {
+      nome: "dae",
+      riconosce: (t) => /\b(defibrillator[ei]|dae|arresto cardiaco|infarto)\b/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async () => {
+        const d = await leggiJson("defibrillatori.json");
+        const p = (d.postazioni || []).filter(x => x.categoria === "pubblico_24h");
+        return { testo: (p.length ? p.map(x => "<b>" + esc(x.nome) + "</b> · " + esc(x.indirizzo)).join("<br>") + "<br><small>sempre accessibili · emergenza: 112</small>" : "Apri il servizio per l'elenco."), apri: "sez-defibrillatori", tel: [["tel:112", "112"]] };
+      }
+    };
+
+    // ---------- notizie: "ultime notizie" ----------
+    const NOTIZIE = {
+      nome: "notizie",
+      riconosce: (t) => /\b(notizi[ae]|news|cronaca|successo|giornale)\b/.test(t),
+      prepara: (t) => ({ t }),
+      rispondi: async () => {
+        const d = await leggiJson("dati.json");
+        const n = (d.notizie || []).slice(0, 3);
+        return { testo: n.length ? n.map(x => "• " + esc(x.titolo)).join("<br>") : "Nessuna notizia.", apri: "sez-notizie" };
+      }
+    };
+    const AIUTO = "Chiedimi: «prossimo treno per Bari», «volo per Milano», «farmacia di turno?», «il dottor Belviso riceve oggi?», «dove costa meno il gasolio?», «domani piove?», «è aperto Conad?», «stasera che butto?», «corsi di stasera», «cosa c'è stasera su Rai 1?», «prossima sfilata», «numero dei carabinieri».";
+    const CHIACCHIERE = [
+      [/^(ciao|salve|buongiorno|buonasera|buonanotte|hey|ehi)\b/, () => (new Date().getHours() < 13 ? "Buongiorno!" : "Buonasera!") + " " + AIUTO],
+      [/^(grazie|grazie mille|ok grazie|perfetto|ottimo)\b/, () => "Prego!"],
+      [/\b(cosa sai fare|che sai fare|aiuto|help|come funzioni|cosa posso chiedere)\b/, () => AIUTO],
+      [/\b(chi sei|come ti chiami)\b/, () => "Sono l'assistente di Putignano Utile: rispondo con i dati dell'app. " + AIUTO]
+    ];
+    const CAPISCE = [
+      VOLI, DAE,
+      { nome: "treni",
+        riconosce: (t) => /\btren[oi]\b|\bpartenz|\bfse\b|\btrenitalia\b/.test(t) || (/\b(prossimo|primo|ultimo)\b/.test(t) && meta(t)),
+        prepara: (t, prima) => {
+          const m = meta(t) || { verso: /\barriv/.test(t) ? "da" : "per", luogo: "bari" };   // senza luogo: Bari (i seguiti "e per ...?" passano da seguito)
+          return Object.assign({ salta: 0 }, m, quando(t));
+        },
+        rispondi: rispostaTreni },
+      { nome: "farmacia",
+        riconosce: (t) => /\bfarmaci[ae]\b|\bdi turno\b/.test(t),
+        prepara: (t) => ({ domani: /\bdomani\b/.test(t) }),
+        rispondi: async (ctx) => {
+          const box = document.getElementById("farm-content");
+          const ft = box && box.querySelector(".ft-box");
+          if (!ft) return { testo: "Non riesco a leggere il turno delle farmacie in questo momento.", apri: "sez-farmacia" };
+          const nome = (ft.querySelector(".ft-nome") || {}).textContent || "", ind = (ft.querySelector(".ft-ind") || {}).textContent || "";
+          const periodo = (ft.querySelector(".ft-titolo") || {}).textContent || "";
+          const tel = ft.querySelector("a[href^='tel:']");
+          const fer = ft.querySelector(".ft-feriale");
+          const testo = "<b>" + esc(nome.replace(/^Farmacia\s+/, "")) + "</b> · " + esc(ind);
+          return { testo, apri: "sez-farmacia", tel: tel ? [[tel.getAttribute("href"), tel.textContent.trim()]] : [] };
+        } },
+      DOTTORI, CARBURANTI, NECROLOGI, PALESTRA, TV, CARNEVALE,
+      { nome: "rifiuti",
+        riconosce: (t) => /che butto|\bbutt|\bespo(rr|ngo|ni)|rifiut|spazzatura|immondizia|differenziata|mastell|\bumido\b|\borganico\b|\bplastica\b|\bvetro\b|\bcarta\b/.test(t),
+        prepara: (t) => ({ domani: /\bdomani\b/.test(t) }),
+        rispondi: async (ctx) => {
+          const b = Array.from(document.querySelectorAll("#diff-content .diff-box"));
+          if (!b.length) return { testo: "Non riesco a leggere il calendario della raccolta.", apri: "sez-rifiuti" };
+          const scegli = ctx.domani && b[1] ? b[1] : b[0];
+          const cosa = /esponi:\s*(.*?)\s*(?:Ritiro|Nessun|$)/.exec(scegli.textContent.replace(/\s+/g, " "));
+          return { testo: "<b>" + esc(cosa ? cosa[1] : scegli.textContent.replace(/\s+/g, " ").trim()) + "</b>", apri: "sez-rifiuti" };
+        } },
+      { nome: "meteo",
+        // "Domani piove?" -> "Sì · 70%"; "che tempo fa domenica?" -> "☀️ Sereno · 15°/8°"; "quanti gradi ci sono?" -> "12°"
+        riconosce: (t) => /\bpiov|\bpioggia|\bpiovera|\bnev|\bombrello|\bmeteo\b|\bche tempo\b|\btemperatura|\bgradi\b|\bcaldo\b|\bfreddo\b|\bvento\b|\bsole\b|\bprevision/.test(t),
+        prepara: (t) => ({ giorno: giornoMeteo(t), cosa: /\bpiov|\bpioggia|\bnev|\bombrello/.test(t) ? "pioggia" : /\btemperatura|\bgradi\b|\bcaldo\b|\bfreddo\b/.test(t) ? "gradi" : /\bvento\b/.test(t) ? "vento" : "tempo" }),
+        rispondi: async (ctx) => {
+          const m = typeof meteoDati !== "undefined" ? meteoDati : null;
+          if (!m || !m.daily) return { testo: "Meteo non disponibile adesso.", apri: "sez-meteo" };
+          const g = Math.min(ctx.giorno, m.daily.time.length - 1), d = m.daily, h = m.hourly;
+          const nomeG = g === 0 ? "" : g === 1 ? "" : GIORNI_SETT[new Date(d.time[g] + "T12:00:00").getDay()] + ": ";
+          let prob = d.precipitation_probability_max[g] ?? 0;
+          if (g === 0 && h) { const ora = new Date().getHours(); prob = Math.max(0, ...h.precipitation_probability.slice(ora, 24).map(x => x ?? 0)); }
+          const [ico, descr] = typeof meteoDi === "function" ? meteoDi(d.weather_code[g]) : ["", ""];
+          const mx = Math.round(d.temperature_2m_max[g]), mn = Math.round(d.temperature_2m_min[g]);
+          let testo;
+          if (ctx.cosa === "pioggia") testo = (prob >= 60 ? "<b>Sì</b>" : prob >= 30 ? "<b>Forse</b>" : "<b>No</b>") + " · " + prob + "%";
+          else if (ctx.cosa === "gradi") testo = g === 0 && m.current ? "<b>" + Math.round(m.current.temperature_2m) + "°</b> · max " + mx + "° · min " + mn + "°" : "<b>" + mx + "°</b> / " + mn + "°";
+          else if (ctx.cosa === "vento" && g === 0 && m.current) testo = "<b>" + Math.round(m.current.wind_speed_10m) + " km/h</b>";
+          else testo = ico + " <b>" + esc(descr) + "</b> · " + mx + "°/" + mn + "° · 💧" + prob + "%";
+          return { testo: nomeG + testo, apri: "sez-meteo" };
+        } },
+      NOTIZIE,
+      { nome: "supermercati",
+        // "sono aperti i supermercati Conad?" -> "Sì, fino alle 20:30"; "è aperto Lidl?"; "supermercati aperti?"
+        riconosce: (t) => (/supermercat|\bspesa\b|\bdiscount\b/.test(t) || nomiSuper().some(n => new RegExp("\\b" + n + "\\b").test(t))) && /apert|chius|orari|fino a|quando|chiude|apre/.test(t),
+        prepara: (t) => ({ nomi: nomiSuper().filter(n => new RegExp("\\b" + n + "\\b").test(t)), ora: /\b(a che ora|quando|fino a che ora)\b/.test(t) }),
+        rispondi: async (ctx) => {
+          let voci = Array.from(document.querySelectorAll("#sez-supermercati .sm-voce"));
+          if (!voci.length) return { testo: "Non riesco a leggere gli orari dei supermercati.", apri: "sez-supermercati" };
+          const nome = (el) => ((el.querySelector(".sm-nome") || {}).textContent || "").trim();
+          if (ctx.nomi && ctx.nomi.length) voci = voci.filter(el => ctx.nomi.includes(norm(nome(el))));
+          const fino = (el) => { const m = /fino alle\s+([\d:.]+)/i.exec(el.textContent); return m ? m[1] : ""; };
+          const riapre = (el) => { const m = /riapre\s+([^·\n]+?)(?:\s{2,}|·|$)/i.exec(el.textContent.replace(/\s+/g, " ") + "  "); return m ? m[1].trim() : ""; };
+          const dove = (el) => { const t = ((el.querySelector(".sm-ind") || {}).textContent || "").split("·").pop().split(",")[0].trim(); return t; };
+          const aperti = voci.filter(el => !el.classList.contains("chiuso") && !el.classList.contains("ignoto"));
+          const stessoNome = new Set(voci.map(nome)).size === 1;
+          const etich = (el) => stessoNome ? dove(el) : nome(el);
+          let testo;
+          if (aperti.length && aperti.length === voci.length) {
+            const ore = [...new Set(aperti.map(fino))];
+            if (ctx.ora && ore.length === 1) testo = "<b>" + esc(ore[0]) + "</b>";          // "a che ora chiude Lidl?" -> 21:30
+            else if (!(ctx.nomi && ctx.nomi.length) && voci.length > 1) testo = "Sì, tutti";   // "supermercati aperti?"
+            else testo = ore.length === 1 ? "Sì, fino alle <b>" + esc(ore[0]) + "</b>" : "Sì: " + aperti.map(el => esc(etich(el)) + " <b>" + esc(fino(el)) + "</b>").join(" · ");
+          } else if (!aperti.length) {
+            const r = [...new Set(voci.map(riapre).filter(Boolean))];
+            testo = "No" + (r.length === 1 ? ", riapre <b>" + esc(r[0]) + "</b>" : "");
+          } else {
+            testo = "Solo: " + aperti.map(el => esc(etich(el)) + " <b>" + esc(fino(el)) + "</b>").join(" · ");
+          }
+          return { testo, apri: "sez-supermercati" };
+        } }
+    ];
+    // domande di seguito ("e quello dopo?", "e per Martina?", "dopo le 18"): valgono solo se c'è una chat in corso
+    function seguito(t, prima) {
+      if (!prima) return null;
+      if (/^(e )?(il |quello |quella )?(successiv|dopo$|poi|prossimo$|altro|ancora|e dopo|quello dopo|un altro)/.test(t) || /^e (il|quello) (dopo|successivo)/.test(t) || /\b(successivo|quello dopo)\b/.test(t)) {
+        if (prima.ctx && "salta" in prima.ctx) return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, { salta: (prima.ctx.salta || 0) + 1 }) };
+      }
+      if (prima.nome === "voli" && /^e (per|da|a)\b/.test(t)) { const m = meta(t.replace(/^e /, "")); if (m) return { cap: prima.cap, ctx: Object.assign({ salta: 0 }, m) }; }
+      if (prima.cap.generico && prima.ctx && prima.ctx.t !== undefined && (/^e\b/.test(t) || (t.split(" ").length <= 3 && !CAPISCE.some(c => c.riconosce(t))))) return { cap: prima.cap, ctx: prima.cap.prepara(prima.ctx.t + " " + t) };
+      if (/^e (prima|quello prima|il precedente)/.test(t) && prima.nome === "treni") return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, { salta: Math.max(0, (prima.ctx.salta || 0) - 1) }) };
+      if (prima.nome === "treni" && (/^e (per|a|da|verso)\b/.test(t) || /^(dopo|dalle|alle|verso|domani|stasera|oggi|mattina)/.test(t))) {
+        const m = meta(t.replace(/^e /, ""));
+        return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, m || {}, quando(t, m ? null : prima.ctx), { salta: 0 }) };
+      }
+      if (prima.nome === "supermercati" && /^e /.test(t)) { const n = nomiSuper().filter(x => new RegExp("\\b" + x + "\\b").test(t)); if (n.length) return { cap: prima.cap, ctx: { nomi: n, ora: prima.ctx.ora } }; }
+      if (prima.nome === "meteo" && /^e\b/.test(t)) { const g = giornoMeteo(t); const c = /piov|pioggia|ombrello/.test(t) ? "pioggia" : /gradi|temperatura/.test(t) ? "gradi" : prima.ctx.cosa; return { cap: prima.cap, ctx: { giorno: g, cosa: c } }; }
+      if (/^e domani/.test(t) && prima.cap.prepara) return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, { domani: true }) };
+      return null;
+    }
+    function capisci(testo, prima) {
+      const t = norm(testo);
+      if (t.length < 3) return null;
+      // un argomento nuovo ("domani piove?" dopo i treni) vince sul seguito della conversazione
+      const nuovo = CAPISCE.find(c => c.riconosce(t));
+      const s = (!nuovo || (prima && nuovo === prima.cap)) ? seguito(t, prima) : null;
+      if (s) return s;
+      const ch = CHIACCHIERE.find(([re]) => re.test(t));
+      if (ch) return { cap: { nome: "chiacchiere", rispondi: async () => ({ testo: esc(ch[1]()), apri: "" }) }, ctx: {} };
+      const cap = CAPISCE.find(c => c.riconosce(t));
+      if (!cap) return null;
+      // una sola parola ("farmacia", "treni") resta una ricerca: la chat parte con una domanda vera
+      if (t.split(" ").length < 2 && !/\?$/.test(testo.trim())) return null;
+      return { cap, ctx: cap.prepara(t, prima) };
+    }
+
+    const chat = [];          // [{ chi: "tu"|"pu", html }]
+    let ultimo = null;        // { nome, cap, ctx } dell'ultima risposta: la memoria della conversazione
+    async function rispondi(c) {
+      try { return await c.cap.rispondi(c.ctx); }
+      catch (e) { return { testo: "Non riesco a leggere i dati in questo momento: riprova tra poco.", apri: "" }; }
+    }
+    function bollaPu(r) {
+      // risposta stringata: il tocco sulla risposta apre il servizio; restano solo i tasti per telefonare
+      const az = (r.tel || []).map(([h, t]) => '<a class="tel" href="' + esc(h) + '">' + esc(t) + '</a>').join("");
+      return (r.apri ? '<span class="ch-vai" data-apri="' + esc(r.apri) + '" title="Apri ' + esc(nomeSez(document.getElementById(r.apri)) || "") + '">' : "<span>") + r.testo + "</span>" + (az ? '<div class="cerca-azioni">' + az + '</div>' : "");
+    }
+    function disegnaChat() {
+      if (!chat.length) return "";
+      return '<div class="ch-box">' + chat.map((m, i) => '<div class="ch-msg ch-' + m.chi + '" data-m="' + i + '">' + m.html + '</div>').join("") +
+        '<div class="ch-piede"><span>«e dopo?» · «e per Martina?» · «dopo le 18»</span><button type="button" class="ch-nuova">Nuova chat</button></div></div>';
+    }
+    // Invio: la domanda entra nella chat (se è una domanda che la chat capisce)
+    // frase che la chat non conosce: risponde con il primo risultato della ricerca (stringato, con il tasto per chiamare)
+    function dallaRicerca(testo) {
+      const r = cerca(testo);
+      const ris = r ? r.ris : [];
+      const voce = ris.find(x => x.doc.tipo === "voce"), serv = ris.find(x => x.doc.tipo === "serv");
+      const migliore = voce && (!serv || voce.copertura >= serv.copertura) ? voce : serv;
+      if (!migliore) {
+        const f = r ? forseCercavi(r.chiave, r.docs) : "";
+        const vicino = f && distanza(r.chiave.join(" "), f, 2) <= 2;   // solo un errore di battitura evidente
+        return { testo: vicino ? "Non trovo nulla. Forse: «" + esc(f) + "»?" : "Non ho capito. " + esc(AIUTO), apri: "" };
+      }
+      const d = migliore.doc;
+      if (d.tipo === "serv") return { testo: esc(icoSez(d.det)) + " <b>" + esc(d.tit) + "</b>", apri: d.det.id };
+      return { testo: "<b>" + esc(d.tit) + "</b>", apri: d.det.id, tel: (d.tel || []).slice(0, 1), el: d.el };
+    }
+    async function invia() {
+      const testo = input.value.trim();
+      if (!testo) return false;
+      const c = capisci(testo, ultimo) || { cap: { nome: "ricerca", rispondi: async () => dallaRicerca(testo) }, ctx: {} };
+      chat.push({ chi: "tu", html: esc(testo) });
+      chat.push({ chi: "pu", html: "…" });
+      input.value = ""; btnX.hidden = true;
+      mostraChat();
+      const r = await rispondi(c);
+      chat[chat.length - 1].html = bollaPu(r);
+      if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx };
+      chat[chat.length - 1].el = r.el || null;
+      mostraChat();
+      return true;
+    }
+    function mostraChat() {
+      document.body.classList.toggle("pu-cerca-attiva", !!chat.length);
+      box.innerHTML = disegnaChat();
+      const b = box.querySelector(".ch-box");
+      if (b) { const ult = b.querySelectorAll(".ch-msg"); if (ult.length) ult[ult.length - 1].scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    }
+    // anteprima mentre si scrive: la risposta compare sopra i risultati della ricerca
+    let giro = 0;
+    async function anteprima(testo) {
+      const mio = ++giro;
+      const c = capisci(testo, ultimo);
+      const posto = box.querySelector(".ch-anteprima");
+      if (!c || !posto) return;
+      posto.innerHTML = '<div class="ch-msg ch-pu">…</div>';
+      const r = await rispondi(c);
+      if (mio !== giro || !box.contains(posto)) return;
+      posto.innerHTML = '<div class="ch-msg ch-pu">' + bollaPu(r) + '</div><div class="ch-invio">Invio = continua in chat</div>';
+    }
+
+    // --- ricerche recenti (solo su questo dispositivo) ---
+    const CHIAVE_REC = "putignano-utile-ricerche";
+    const recenti = () => { try { return JSON.parse(localStorage.getItem(CHIAVE_REC) || "[]"); } catch (e) { return []; } };
+    function ricorda(t) {
+      t = String(t || "").trim();
+      if (t.length < 3) return;
+      const l = [t].concat(recenti().filter(x => norm(x) !== norm(t))).slice(0, 6);
+      try { localStorage.setItem(CHIAVE_REC, JSON.stringify(l)); } catch (e) {}
+    }
+    const ESEMPI = ["Prossimo treno per Bari", "farmacia di turno", "defibrillatore", "guardia medica", "benzina", "medico", "carabinieri", "stasera che butto?", "necrologi"];
+
+    let ultimiRis = [], mostrati = 0;
+    function disegna() {
+      const testo = input.value;
+      btnX.hidden = !testo;
+      document.body.classList.toggle("pu-cerca-attiva", !!testo.trim());
+      if (!testo.trim()) { if (chat.length) mostraChat(); else box.innerHTML = ""; return; }
+      const domanda = !!capisci(testo, ultimo);
+      if (domanda) document.body.classList.add("pu-cerca-attiva");
+      const r = cerca(testo);
+      if (!r && domanda) { box.innerHTML = disegnaChat() + '<div class="ch-anteprima"></div>'; anteprima(testo); return; }
+      if (!r) {
+        box.innerHTML = '<div class="cerca-vuoto">Scrivi cosa cerchi, per esempio <b>farmacia di turno</b> o <b>defibrillatore</b>.</div>';
+        return;
+      }
+      const serv = r.ris.filter(x => x.doc.tipo === "serv").slice(0, 3);
+      const voci = r.ris.filter(x => x.doc.tipo === "voce");
+      // le voci dei servizi trovati per nome salgono un po'
+      // il servizio che corrisponde meglio porta in cima le sue voci (es. "medico" -> prima i medici di base)
+      const servMigliore = serv.length && serv[0].copertura === 1 ? serv[0].doc.det : null;
+      voci.forEach(x => { if (x.doc.det === servMigliore) x.punti += 1.8; });
+      voci.sort((a, b) => b.copertura - a.copertura || b.punti - a.punti);
+      ultimiRis = voci; mostrati = 0;
+      let html = "";
+      if (serv.length) {
+        html += '<div class="cerca-titolo">Servizi</div>' + serv.map((x, i) =>
+          '<div class="cerca-ris serv-card" role="button" tabindex="0" data-s="' + i + '" style="' + coloriArea(x.doc.det) + '">' +
+          '<span class="cerca-ico" aria-hidden="true">' + esc(icoSez(x.doc.det)) + '</span><span class="cerca-ris-tit">' + esc(x.doc.tit) + '</span></div>').join("");
+      }
+      box.__serv = serv;
+      if (voci.length) html += '<div class="cerca-titolo">Trovati (' + voci.length + ')</div><div class="cerca-voci"></div>';
+      if (!serv.length && !voci.length && domanda) html = "";
+      else if (!serv.length && !voci.length) {
+        const f = forseCercavi(r.chiave, r.docs);
+        html = '<div class="cerca-vuoto">Nessun risultato per <b>' + esc(testo.trim()) + '</b>.' +
+          (f ? ' Forse cercavi <button type="button" class="cerca-chip" data-q="' + esc(f) + '">' + esc(f) + '</button>' : "") +
+          '<br><br>Prova con un\'altra parola oppure scegli un\'area qui sotto.</div>';
+        document.body.classList.remove("pu-cerca-attiva");   // le aree restano visibili
+      }
+      box.innerHTML = disegnaChat() + (domanda ? '<div class="ch-anteprima"></div>' + (html ? '<div class="cerca-titolo">Nella ricerca</div>' : "") : "") + html;
+      altri();
+      if (domanda) anteprima(testo);
+    }
+    function altri() {
+      const cont = box.querySelector(".cerca-voci");
+      if (!cont) return;
+      const fino = Math.min(ultimiRis.length, mostrati + 12);
+      let html = "";
+      for (let i = mostrati; i < fino; i++) {
+        const x = ultimiRis[i], d = x.doc;
+        const az = (d.tel || []).slice(0, 2).map(([h, t]) => '<a class="tel" href="' + esc(h) + '">' + esc(t) + '</a>').join("") +
+          (d.mappa ? '<a href="' + esc(d.mappa) + '" target="_blank" rel="noopener">📍 Mappa</a>' : "");
+        html += '<div class="cerca-ris" role="button" tabindex="0" data-v="' + i + '" style="' + coloriArea(d.det) + '">' +
+          '<div class="cerca-ris-serv">' + esc(icoSez(d.det) + " " + nomeSez(d.det)) + '</div>' +
+          '<div class="cerca-ris-tit">' + evidenzia(d.tit, x.segnate) + '</div>' +
+          (estratto(d, x.segnate) ? '<div class="cerca-ris-txt">' + evidenzia(estratto(d, x.segnate), x.segnate) + '</div>' : "") +
+          (az ? '<div class="cerca-azioni">' + az + '</div>' : "") + '</div>';
+      }
+      const vecchio = cont.querySelector(".cerca-altri");
+      if (vecchio) vecchio.remove();
+      cont.insertAdjacentHTML("beforeend", html);
+      mostrati = fino;
+      if (mostrati < ultimiRis.length) cont.insertAdjacentHTML("beforeend", '<button type="button" class="cerca-altri">Mostra altri ' + (ultimiRis.length - mostrati) + '</button>');
+    }
+
+    let suggerimenti = function () {
+      if (input.value.trim()) return;
+      if (chat.length) { mostraChat(); return; }
+      const rec = recenti();
+      box.innerHTML = (rec.length ? '<div class="cerca-titolo">Ricerche recenti</div><div class="cerca-chips">' + rec.map(t => '<button type="button" class="cerca-chip" data-q="' + esc(t) + '">' + esc(t) + '</button>').join("") + '</div>' : "") +
+        '<div class="cerca-titolo">Prova a cercare</div><div class="cerca-chips">' + ESEMPI.map(t => '<button type="button" class="cerca-chip" data-q="' + esc(t) + '">' + esc(t) + '</button>').join("") + '</div>';
+    };
+
+    // apre il servizio e porta in vista la voce trovata (anche se sta in una scheda non aperta)
+    function apri(det, el) {
+      const sum = det && det.querySelector("summary");
+      if (!sum) return;
+      ricorda(input.value);
+      input.blur();
+      if (el) {
+        const dopo = (e) => {
+          if (e.detail !== det) return;
+          document.removeEventListener("pu:sezione-aperta", dopo);
+          setTimeout(() => {
+            const pannello = el.closest("[data-pannello]");
+            if (pannello && pannello.hidden) {
+              const b = det.querySelector('.filter-btn[data-scheda="' + pannello.dataset.pannello + '"]') || document.querySelector('.vs-card .filter-btn[data-scheda="' + pannello.dataset.pannello + '"]');
+              if (b) b.click();
+            }
+            let p = el.parentElement;
+            while (p) { if (p.tagName === "DETAILS" && !p.classList.contains("sez")) p.open = true; p = p.parentElement; }
+            setTimeout(() => {
+              el.scrollIntoView({ block: "center", behavior: "smooth" });
+              el.classList.remove("cerca-lampo"); void el.offsetWidth; el.classList.add("cerca-lampo");
+              setTimeout(() => el.classList.remove("cerca-lampo"), 2700);
+            }, 80);
+          }, 120);
+        };
+        document.addEventListener("pu:sezione-aperta", dopo);
+      }
+      sum.click();
+    }
+
+    let timer = null;
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { if (input.value.trim()) disegna(); else { disegna(); suggerimenti(); } }, 120); });
+    input.addEventListener("focus", () => { if (!input.value.trim()) suggerimenti(); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); const t = input.value; invia().then(ok => { ricorda(t); if (!ok) input.blur(); }); }
+      if (e.key === "Escape") { input.value = ""; disegna(); input.blur(); }
+    });
+    input.addEventListener("blur", () => setTimeout(() => { if (!input.value.trim() && !chat.length && !box.contains(document.activeElement)) box.innerHTML = ""; }, 200));
+    btnX.addEventListener("click", () => { input.value = ""; disegna(); input.focus(); suggerimenti(); });
+    box.addEventListener("mousedown", (e) => { if (e.target.closest(".cerca-chip, .cerca-altri, .ch-nuova")) e.preventDefault(); });   // il campo non perde il fuoco
+    box.addEventListener("click", (e) => {
+      if (e.target.closest(".cerca-azioni a")) { ricorda(input.value); return; }   // telefono e mappa: vanno da soli
+      if (e.target.closest(".ch-nuova")) { chat.length = 0; ultimo = null; input.value = ""; disegna(); input.focus(); suggerimenti(); return; }
+      const ap = e.target.closest("[data-apri]");
+      if (ap) { e.preventDefault(); const m = ap.closest("[data-m]"); const el = m ? (chat[+m.dataset.m] || {}).el : null; apri(document.getElementById(ap.dataset.apri), el || null); return; }
+      const chip = e.target.closest(".cerca-chip");
+      if (chip) { input.value = chip.dataset.q; disegna(); input.focus(); return; }
+      if (e.target.closest(".cerca-altri")) { altri(); return; }
+      const s = e.target.closest("[data-s]");
+      if (s) { const x = (box.__serv || [])[+s.dataset.s]; if (x) apri(x.doc.det, null); return; }
+      const v = e.target.closest("[data-v]");
+      if (v) { const x = ultimiRis[+v.dataset.v]; if (x) apri(x.doc.det, x.doc.el); }
+    });
+    box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".cerca-ris")) { e.preventDefault(); e.target.click(); } });
+
+    // --- per ora la ricerca la vede solo il gestore (PC e iPhone di Nino): si apre e si chiude con il tasto QRCode ---
+    // Con #test l'app si comporta come per un utente qualsiasi: il tasto mostra il QR.
+    const contenitore = document.getElementById("cerca-box");
+    const eGestore = () => { if (window.PU_TEST) return false; try { return localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) { return false; } };
+    window.__puCercaGestore = function () {
+      if (!eGestore()) return false;
+      const apri = contenitore.hidden;
+      contenitore.hidden = !apri;
+      if (apri) { window.scrollTo(0, 0); input.focus(); suggerimenti(); }
+      else { input.value = ""; disegna(); }
+      return true;
+    };
+    const suggOrig = suggerimenti;
+    suggerimenti = function () {   // al gestore, in fondo ai suggerimenti, anche il QR vero e proprio
+      suggOrig();
+      if (!input.value.trim() && !chat.length && eGestore()) box.insertAdjacentHTML("beforeend", '<div class="cerca-titolo">Altro</div><div class="cerca-chips"><button type="button" class="cerca-chip cerca-qr">🔳 Mostra il QR code</button></div>');
+    };
+    box.addEventListener("click", (e) => { if (e.target.closest(".cerca-qr") && window.__puApriQr) window.__puApriQr(); });
+
+    // per le prove automatiche (Controllo-Putignano.py)
+    window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: { nome: "ricerca", rispondi: async () => dallaRicerca(t) }, ctx: {} }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
+    window.__puCerca = (t) => { const r = cerca(t); return r ? r.ris.slice(0, 8).map(x => (x.doc.tipo === "serv" ? "[S] " : "") + nomeSez(x.doc.det) + " | " + x.doc.tit) : []; };
   })();
 </script>
 </body>
