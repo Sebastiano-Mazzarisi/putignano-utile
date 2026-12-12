@@ -28,7 +28,7 @@ echo ===== Pubblicazione %date% %time% ===== > "%LOG%"
 echo Putignano Utile - pubblicazione in corso, attendere...
 
 echo [1] Aggiornamento dati >> "%LOG%"
-echo  1/4 Aggiornamento dati (farmacie, carburanti, meteo, notizie)...
+echo  1/7 Aggiornamento dati (farmacie, carburanti, meteo, notizie, guida TV)...
 python -c "import pypdf" >nul 2>&1 || python -m pip install --quiet pypdf >> "%LOG%" 2>&1
 python aggiorna_dati.py >> "%LOG%" 2>&1
 if errorlevel 1 py aggiorna_dati.py >> "%LOG%" 2>&1
@@ -46,7 +46,7 @@ if exist "avvia.bat" del /Q "avvia.bat" >> "%LOG%" 2>&1
 if exist "__pycache__" rmdir /S /Q "__pycache__" >> "%LOG%" 2>&1
 
 echo [4] Git >> "%LOG%"
-echo  2/4 Preparazione dei file per GitHub...
+echo  2/7 Preparazione dei file per GitHub...
 if not exist ".git" git init >> "%LOG%" 2>&1
 git config user.name >nul 2>&1 || git config user.name "Sebastiano Mazzarisi"
 git config user.email >nul 2>&1 || git config user.email "s.mazzarisi@mazzarisi.it"
@@ -88,7 +88,7 @@ if %NFILE% LSS 30 (
   goto finegit
 )
 git commit -m "Pubblicazione Putignano Utile %date%" >> "%LOG%" 2>&1
-echo  3/4 Invio a GitHub (con file grandi o rete lenta può richiedere qualche minuto)...
+echo  3/7 Invio a GitHub (con file grandi o rete lenta può richiedere qualche minuto)...
 git push -u origin main >> "%LOG%" 2>&1
 if errorlevel 1 (echo PUSH FALLITO >> "%LOG%") else (echo PUSH OK >> "%LOG%")
 :finegit
@@ -97,15 +97,17 @@ echo [5] File nel repository: >> "%LOG%"
 git ls-files >> "%LOG%" 2>&1
 echo. >> "%LOG%"
 echo [6] Lancio automatico (ogni mattina + decessi ogni 2 ore) >> "%LOG%"
-echo  4/4 Controlli finali...
+echo  4/7 Attivita' pianificate di Windows (pubblicazione, necrologi, palestra)...
 rem attivita' pianificate: "Pubblica" ogni mattina e "Decessi" ogni 2 ore; si riscrivono a ogni pubblicazione,
 rem cosi' gli orari cambiati in Pianifica-Pubblica.ps1 entrano subito in vigore
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Pianifica-Pubblica.ps1" >> "%LOG%" 2>&1
+echo  5/7 Campanello visitatori e ponte dei treni e dei voli...
 echo [7] Campanello visitatori (avvio automatico + avvio) >> "%LOG%"
 python Campanello.py --installa >> "%LOG%" 2>&1
 echo [8] Tabellone treni (avvio automatico + avvio) >> "%LOG%"
 python -m pip install --quiet --disable-pip-version-check truststore edge-tts >> "%LOG%" 2>&1
 python Treni-Putignano.py --installa >> "%LOG%" 2>&1
+echo  6/7 Immagini e testi per Facebook (si rifanno solo se qualcosa e' cambiato)...
 echo [9] Immagini Facebook (si rifanno solo se mancano schede o sono cambiati i servizi) >> "%LOG%"
 rem Facebook\Crea_Materiale.py --verifica: uscita 0 = tutto aggiornato; altrimenti si rifanno immagini e testi
 if exist "Facebook\Crea_Materiale.py" (
@@ -113,13 +115,15 @@ if exist "Facebook\Crea_Materiale.py" (
   python Crea_Materiale.py --verifica >> "%LOG%" 2>&1 || python Crea_Materiale.py >> "%LOG%" 2>&1
   popd
 )
-echo [10] Controllo di file, dati, contatori e statistiche (Controllo-Putignano.py, senza browser) >> "%LOG%"
-if exist "Controllo-Putignano.py" python Controllo-Putignano.py --solo-file --dopo-pubblica >> "%LOG%" 2>&1
+echo  7/7 Controllo finale avviato in sottofondo (se trova errori apre da solo il rapporto)...
+echo [10] Controllo di file, dati, contatori e statistiche: avviato in sottofondo, esito in Controlli\ultimo.html >> "%LOG%"
+rem il controllo aspetta che GitHub metta online il sito (1-5 minuti): gira in sottofondo, cosi' la finestra si chiude
+rem subito; il suo registro e' Controlli\controllo-dopo-pubblica.txt e, se trova errori, apre il rapporto
+if not exist "Controlli" mkdir "Controlli"
+if exist "Controllo-Putignano.py" start "Controllo Putignano Utile" /min cmd /c "python Controllo-Putignano.py --solo-file --dopo-pubblica > Controlli\controllo-dopo-pubblica.txt 2>&1"
 echo ===== FINE ===== >> "%LOG%"
 exit /b
 
 :chiudi
 findstr /C:"PUSH OK" "%LOG%" >nul && (echo Pubblicazione completata. Il sito si aggiorna entro 1-2 minuti.) || (echo ATTENZIONE: invio a GitHub non riuscito, vedi Pubblica-log.txt)
-rem esito del controllo automatico (passo 10): "OK n · avvisi n · errori n"
-for /f "delims=" %%r in ('findstr /C:" avvisi " "%LOG%"') do echo Controllo: %%r
 timeout /t 5 >nul 2>&1

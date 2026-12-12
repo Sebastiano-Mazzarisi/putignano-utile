@@ -24,9 +24,10 @@ PC) e se ne crea il PDF. Alla fine si apre il rapporto nel browser.
 | `python Controllo-Putignano.py --solo-file` | solo file, dati, contatori e sito online, senza browser (pochi secondi) |
 | `python Controllo-Putignano.py --solo-file --dopo-pubblica` | come lo lancia `Pubblica.bat`: aspetta che il sito online si aggiorni e non apre il rapporto |
 
-**In automatico a ogni pubblicazione:** `Pubblica.bat` (passo 10) lancia il controllo senza browser
-(`--solo-file --dopo-pubblica`). L'esito ("OK n · avvisi n · errori n") compare nella finestra alla fine della
-pubblicazione e i dettagli sono in `Pubblica-log.txt` e nel rapporto della cartella `Controlli`.
+**In automatico a ogni pubblicazione:** `Pubblica.bat` (passo 7/7) lancia il controllo senza browser
+(`--solo-file --dopo-pubblica`) **in sottofondo**, così la finestra della pubblicazione si chiude subito. Il controllo
+aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori apre da solo il rapporto
+(`Controlli\ultimo.html`), altrimenti non disturba. Il suo registro è `Controlli\controllo-dopo-pubblica.txt`.
 
 ## Cosa controlla
 **A. File della cartella Servizi**

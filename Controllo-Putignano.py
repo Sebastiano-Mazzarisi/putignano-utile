@@ -739,7 +739,8 @@ def main():
         for r in pegg:
             print(f"  REGRESSIONE {r['codice']}: {r['descrizione']} -> {r['stato']}")
     print(f"Rapporto: {CONTROLLI / 'ultimo.html'}")
-    if not opz.dopo_pubblica:
+    # dopo una pubblicazione (in sottofondo) il rapporto si apre da solo solo se ci sono errori
+    if not opz.dopo_pubblica or conta["ERRORE"]:
         try:
             os.startfile(str(CONTROLLI / "ultimo.html"))
         except Exception:

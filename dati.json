@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "12/12/2026 01:29",
-  "carburanti_aggiornati": "12/12/2026 01:29",
-  "notizie_aggiornate": "12/12/2026 01:29",
+  "ultimo_aggiornamento": "12/12/2026 08:20",
+  "carburanti_aggiornati": "12/12/2026 08:20",
+  "notizie_aggiornate": "12/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "12/12/2026 01:29",
+  "farmacie_aggiornate": "12/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-12": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "12/12/2026 01:29",
+  "joyfit_aggiornata": "12/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,10 +1459,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Ricerca DAE OpenStreetMap: Expecting value: line 1 column 1 (char 0)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261211_1454",
     "giorni": {
@@ -1489,9 +1486,9 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "12/12/2026 01:29",
+    "ultimo_controllo": "12/12/2026 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
-    "stato_controllo": "parziale",
+    "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
         "fonte_verificata": "12/12/2026",
@@ -1517,7 +1514,7 @@
       "parini": {
         "fonte_verificata": "12/12/2026",
         "fonte_non_trovata": "",
-        "riscontro_osm": "11/12/2026",
+        "riscontro_osm": "12/12/2026",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
@@ -1545,8 +1542,6 @@
     },
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
-    "errori_controllo": [
-      "Ricerca DAE OpenStreetMap: Expecting value: line 1 column 1 (char 0)"
-    ]
+    "errori_controllo": []
   }
 }
