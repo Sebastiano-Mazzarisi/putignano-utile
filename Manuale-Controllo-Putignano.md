@@ -49,6 +49,8 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 - B2: necrologi (`decessi.json`) e Guida TV (`tv.json`) sono aggiornati nelle ultime 26 ore.
 - B3: il ponte dei treni e dei voli sul PC è acceso (ultimo segnale da meno di 10 minuti) e i rami di
   Firebase non sono vuoti. Viene contata anche la percentuale di fermate con la posizione per la cartina.
+  B3d: ci sono le **fermate e gli orari di tutti i treni di Putignano** che usa la chat della ricerca (almeno 10 treni,
+  aggiornati nelle ultime 3 ore).
 
 - B4: **contatori e statistiche**:
   - B4a: il contatore dei visitatori (totale) è uguale ai dispositivi registrati;
@@ -83,6 +85,11 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   e treni in diretta) e
   risponde a domande su voci qualsiasi: "telefono Rangers", "indirizzo farmacia Laera", "telefono agenzie funebri",
   "numero dei carabinieri".
+- D2f: **ogni servizio dà alla chat tutte le sue informazioni**: per ogni servizio si contano le schede (dati, menu delle
+  rosticcerie, fermate dei treni, voli, calendario della raccolta, previsioni del meteo…) e le voci della pagina.
+  Un servizio con zero informazioni compare nell'avviso (esclusi gli strumenti: Parcheggio, Esatto!, Contatti,
+  Suggerimenti, Impostazioni, Statistiche). Aeroporto e treni risultano a zero se in quel momento i loro server
+  non rispondono.
 - D3: per **ogni servizio** controlla:
   - errori JavaScript;
   - testi sospetti nella videata (`NaN`, `undefined`, `Invalid Date`, …);

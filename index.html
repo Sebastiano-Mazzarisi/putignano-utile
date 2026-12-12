@@ -9119,6 +9119,27 @@
       return "in orario";
     }
 
+    // fermate e orari di tutti i treni di Putignano della giornata (scritti da Treni-Putignano.py in treni/dati/fermate)
+    let fermateCache = null, fermateT = 0;
+    async function leggiFermate() {
+      if (fermateCache && Date.now() - fermateT < 120000) return fermateCache;
+      try {
+        const r = await fetch(DB_TRENI + "/fermate.json", { cache: "no-store" });
+        const j = r.ok ? await r.json() : null;
+        fermateCache = (j && j.treni) || {};
+      } catch (e) { fermateCache = fermateCache || {}; }
+      fermateT = Date.now();
+      return fermateCache;
+    }
+    // il treno v (del tabellone) passa da "luogo" dopo Putignano (partenze) o prima (arrivi)? -> ms a quella fermata
+    function passaDa(fer, v, luogo, dopo) {
+      const t = Object.values(fer).find(x => String(x.n) === String(v.n) && x.f && x.f.some(f => Math.abs(f[1] - v.ora) < 3 * 60000 && /putignano/i.test(f[0])));
+      if (!t) return undefined;                     // fermate non note: si usa la linea
+      const i = t.f.findIndex(f => /putignano/i.test(f[0]));
+      const tratto = dopo ? t.f.slice(i + 1) : t.f.slice(0, i);
+      const f = tratto.find(f => { const n = norm(f[0]); return n.includes(luogo) || luogo.includes(n.split(" ")[0]) && n.split(" ")[0].length >= 4; });
+      return f ? f[1] : null;
+    }
     async function rispostaTreni(ctx) {
       // ctx: { verso: "per"|"da", luogo, da (ms), giorno, salta (quanti treni saltare) }
       const luogo = ctx.luogo;
@@ -9129,9 +9150,12 @@
         for (const [k, nomi] of Object.entries(FERMATE)) if (nomi.some(n => luogo.startsWith(n) || n.startsWith(luogo))) return k === "martina" ? v.linea === "martina" : v.linea === "bari" && v.via && v.via.toLowerCase() === k;
         return norm(v.citta).includes(luogo);
       };
+      const fer = await leggiFermate();
+      // con le fermate vere: il treno ci passa davvero (e a che ora); senza: la linea
+      const conFermate = (v, dopo) => { const ms = passaDa(fer, v, luogo, dopo); return ms === undefined ? (filtroLinea(v) ? { ok: true } : null) : ms ? { ok: true, ms } : null; };
       if (ctx.verso === "per" && daPutignano) {
         dati = await leggiTreni("putignano");
-        lista = dati.partenze.filter(filtroLinea).map(v => ({ v, ora: v.ora, dove: "da Putignano" }));
+        lista = dati.partenze.map(v => ({ v, c: conFermate(v, true) })).filter(x => x.c).map(x => ({ v: x.v, ora: x.v.ora, dove: "da Putignano", la: x.c.ms }));
         fonte = "sez-treni";
         if (!lista.length) {   // non ci va un treno FSE da Putignano: si cerca fra le partenze di Bari Centrale
           dati = await leggiTreni("bari");
@@ -9141,7 +9165,7 @@
       } else if (ctx.verso === "da") {
         // treni che arrivano a Putignano da quel luogo
         dati = await leggiTreni("putignano");
-        lista = (dati.arrivi || []).filter(filtroLinea).map(v => ({ v, ora: v.ora, arrivo: true }));
+        lista = (dati.arrivi || []).map(v => ({ v, c: conFermate(v, false) })).filter(x => x.c).map(x => ({ v: x.v, ora: x.v.ora, arrivo: true, la: x.c.ms }));
         fonte = "sez-treni";
       } else {
         // "per Putignano": dall'elenco delle partenze di Bari Centrale (treni FSE verso Putignano e oltre)
@@ -9161,6 +9185,8 @@
       // risposta stringata: solo l'ora (quella vera, se c'è ritardo); il giorno solo se non è oggi; il binario a Bari
       let testo = v.canc ? "<b>" + hm(v.ora) + "</b> cancellato" : "<b>" + giornoDi(v.ora) + hm(effettivo(x)) + "</b>" + (v.rit >= 1 ? " (ritardo " + v.rit + "')" : "");
       if (!v.canc && x.bari && v.bin) testo += " · bin. " + esc(v.bin);
+      // orario alla fermata chiesta (se non è il capolinea già detto): "a Conversano 17:21" / "parte da Conversano 16:40"
+      if (!v.canc && x.la && norm(v.citta).indexOf(luogo) < 0) testo += " · " + (x.arrivo ? "da " : /^[aeiou]/.test(luogo) ? "ad " : "a ") + esc(luogo.replace(/\b\w/g, c => c.toUpperCase())) + " " + hm(x.la + (v.rit || 0) * 60000);
       if (!v.canc && !x.bari && !x.arrivo && ctx.luogo !== "bari" && v.via && /^bari/.test(norm(v.citta))) testo += " · via " + esc(v.via);
       return { testo, apri: fonte, ctx: Object.assign({}, ctx, { salta: i }) };
     }
@@ -9445,7 +9471,8 @@
       "veterinari": "veterinario veterinari", "associazioni": "ambulanza ambulanze trasporto", "agenzie": "agenzia agenzie funebre funebri onoranze",
       "supermercati": "supermercato supermercati", "postazioni": "defibrillatore defibrillatori dae", "colonnine": "colonnina colonnine ricarica auto elettrica elettrico",
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
-      "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione",
+      "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione", "fermate": "fermata fermate treno treni stazione passa", "menu": "menu piatto piatti rosticceria mangiare pranzo", "rosticcerie": "rosticceria rosticcerie gastronomia menu",
+      "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni",
       "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
@@ -9485,10 +9512,84 @@
         return out;
       } catch (e) { return []; }
     }
+    async function schedeFermate() {
+      try {
+        const fer = await leggiFermate(), out = [], adesso = Date.now();
+        Object.values(fer).forEach(t => (t.f || []).forEach(([nome, ms]) => {
+          if (!nome || ms < adesso - 3600000) return;
+          const d = new Date(ms + (t.rit || 0) * 60000);
+          out.push({ tit: nome, sez: "sez-treni", parte: "fermate", contesto: [], giorno: "", gsett: "",
+            o: { data: isoDi(d), ora: hm(d.getTime()), treno: (t.cat || "REG") + " " + t.n, tipo: "fermata", direzione: "per " + t.a, origine: "da " + t.da, stato: t.canc ? "cancellato" : t.rit ? "ritardo " + t.rit + "'" : "" } });
+        }));
+        return out;
+      } catch (e) { return []; }
+    }
+    // menu del giorno delle rosticcerie: la pagina dell'app Menu contiene "const DATA = {...}" con, per ogni rosticceria,
+    // il testo del menu letto dalla foto (testo) o dal post (sections/piatti), più nome, telefono e indirizzo.
+    // Una scheda per ogni riga del menu ("Spaghetti all'assassina") e una per ogni rosticceria.
+    const URL_MENU = "https://sebastiano-mazzarisi.github.io/Menu/index.html";
+    function estraiOggetto(testo, da) {
+      // l'oggetto JSON che comincia in "da" (si contano le graffe fuori dalle stringhe)
+      let liv = 0, inStr = false, esc_ = false;
+      for (let i = da; i < testo.length; i++) {
+        const c = testo[i];
+        if (inStr) { if (esc_) esc_ = false; else if (c === "\\") esc_ = true; else if (c === '"') inStr = false; continue; }
+        if (c === '"') inStr = true; else if (c === "{") liv++; else if (c === "}") { liv--; if (!liv) return testo.slice(da, i + 1); }
+      }
+      return null;
+    }
+    async function schedeMenu() {
+      try {
+        const r = await fetch(URL_MENU + "?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) return [];
+        const html = await r.text();
+        const i = html.search(/const DATA\s*=\s*\{/);
+        if (i < 0) return [];
+        const d = JSON.parse(estraiOggetto(html, html.indexOf("{", i)));
+        const out = [];
+        (d.results || []).forEach((res, k) => {
+          const shop = (d.shops || [])[k] || {};
+          const nome = shop.nome || res.id;
+          const base = { rosticceria: nome, telefono: shop.telefono || "", indirizzo: shop.indirizzo_breve || shop.indirizzo || "", data: res.menu_date || "" };
+          out.push({ tit: nome, sez: "sez-rosticcerie", parte: "rosticcerie", contesto: [], giorno: "", gsett: "", o: Object.assign({ tipo: "rosticceria" }, base, { data: "" }) });
+          const righe = [];
+          String(res.testo || "").split(/\n+/).forEach(x => righe.push(x));
+          (res.sections || []).forEach(sz => (sz.piatti || []).forEach(p => righe.push([p.nome, p.descrizione, p.prezzo].filter(Boolean).join(" "))));
+          righe.map(x => x.replace(/^[\s•●▪◦\-*·]+/, "").replace(/\s+/g, " ").trim()).filter(x => /[a-zà-ú]{3}/i.test(x) && x.length >= 4 && !/[@{}\\|<>]/.test(x) && (x.match(/[a-zà-ú ]/gi) || []).length / x.length >= 0.75).forEach(x => {
+            out.push({ tit: x.length > 80 ? x.slice(0, 80) + "…" : x, sez: "sez-rosticcerie", parte: "menu", contesto: [nome], giorno: "", gsett: "", o: Object.assign({ tipo: "piatto", piatto: x }, base) });
+          });
+        });
+        return out;
+      } catch (e) { return []; }
+    }
+    // dati che l'app calcola da sé: calendario della raccolta (prossimi 21 giorni) e previsioni del meteo (giorni)
+    function schedeCalcolate() {
+      const out = [];
+      try {
+        if (typeof ritiroDel === "function") for (let i = 0; i < 21; i++) {
+          const sera = dataOff(i), giorno = dataOff(i + 1), r = ritiroDel(giorno);
+          if (!r.voci.length) continue;
+          const nomeG = (d) => GG_LUNGHI[d.getDay()].replace(/i$/, "ì") + " " + d.getDate();
+          out.push({ tit: r.voci.join(" + "), sez: "sez-rifiuti", parte: "raccolta", contesto: [], giorno: "", gsett: "",
+            o: { data: isoDi(sera), ora: "20:00", tipo: "raccolta", nota: "esponi " + nomeG(sera) + " sera · ritiro " + nomeG(giorno) + " mattina" } });
+        }
+      } catch (e) {}
+      try {
+        const m = typeof meteoDati !== "undefined" ? meteoDati : null;
+        if (m && m.daily) m.daily.time.forEach((g, i) => {
+          const [ico, descr] = typeof meteoDi === "function" ? meteoDi(m.daily.weather_code[i]) : ["", ""];
+          const d = new Date(g + "T12:00:00");
+          const quando = i === 0 ? "oggi" : i === 1 ? "domani" : GG_LUNGHI[d.getDay()].replace(/i$/, "ì") + " " + d.getDate();
+          out.push({ tit: (ico ? ico + " " : "") + descr, sez: "sez-meteo", parte: "meteo", contesto: [GG_LUNGHI[d.getDay()]], giorno: "", gsett: "",
+            o: { data: g, ora: "23:59", tipo: "meteo", nota: quando + " · max " + Math.round(m.daily.temperature_2m_max[i]) + "° · min " + Math.round(m.daily.temperature_2m_min[i]) + "° · 💧" + (m.daily.precipitation_probability_max[i] || 0) + "%" } });
+        });
+      } catch (e) {}
+      return out;
+    }
     async function caricaSchede() {
       if (schede && Date.now() - schedeT < 120000) return schede;
       const tutte = [];
-      const vivi = Promise.all([schedeVoli("partenze"), schedeVoli("arrivi"), schedeTreni("putignano", "sez-treni"), schedeTreni("bari", "sez-trenibari")]);
+      const vivi = Promise.all([schedeVoli("partenze"), schedeVoli("arrivi"), schedeTreni("putignano", "sez-treni"), schedeTreni("bari", "sez-trenibari"), schedeFermate(), schedeMenu()]);
       await Promise.all(FONTI.map(async (f) => {
         let j;
         try { j = await leggiJson(f.file); } catch (e) { return; }
@@ -9510,9 +9611,10 @@
         visita(j, [], []);
       }));
       (await vivi).forEach(l => l.forEach(x => tutte.push(x)));
+      schedeCalcolate().forEach(x => tutte.push(x));
       tutte.forEach(s => {
         const testi = [];
-        Object.entries(s.o || {}).forEach(([k, v]) => { if (typeof v === "string" && !/^(https?:|foto|link|url|id$)/.test(k) && !/^https?:/.test(v) && v.length < 200) testi.push(v); if (typeof v === "number" && k !== "a" && k !== "b") testi.push(String(v)); });
+        Object.entries(s.o || {}).forEach(([k, v]) => { if (typeof v === "string" && !/^(https?:|foto|logo|link|url|id$)/.test(k) && !/^https?:/.test(v) && v.length < 5000) testi.push(v); if (typeof v === "number" && k !== "a" && k !== "b") testi.push(String(v)); });
         s.pTit = parole(s.tit);
         s.pCat = parole(ETICHETTE[s.parte] || s.parte.replace(/\//g, " "));
         s.pAltro = parole(testi.concat(s.contesto, s.gsett, ETICHETTE[s.parte] || "").join(" "));
@@ -9524,6 +9626,7 @@
     // quando "succede" una scheda (programmi TV, corsi, turni, eventi, necrologi): serve a scegliere la più vicina
     function momento(s) {
       const o = s.o;
+      if (o.tipo === "piatto" || o.tipo === "rosticceria") return null;   // il menu vale tutto il giorno: niente orario
       const m0 = minuti(o.ora || o.i || ""), ora = m0 != null ? m0 : (typeof o.a === "number" ? o.a : null);
       let giorno = s.giorno || (/^\d{4}-\d{2}-\d{2}$/.test(o.data || "") ? o.data : "") || o.data_iso || "";
       if (!giorno && s.gsett) { const diff = (GG_LUNGHI.indexOf(norm(s.gsett)) - new Date().getDay() + 7) % 7; giorno = isoDi(dataOff(diff)); }
@@ -9620,6 +9723,8 @@
         const ico = esc(icoSez(document.getElementById(sez)) || "•");
         if (bestS.has(sez)) {
           const s1 = bestS.get(sez), gruppo = tutte.filter(y => y.sez === sez && y.tit === s1.tit);
+          const momenti = gruppo.map(momento).filter(m => m != null);
+          if (momenti.length && momenti.every(m => m < Date.now() - (sez === "sez-tv" ? 3 * 3600000 : 5 * 60000)) && gruppo.every(y => y.o.ora || y.o.i)) continue;
           const r1 = rispostaScheda(gruppo, "", t);
           let testo = r1.testo.replace(/<br>/g, " · ");
           const puro = testo.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -9663,9 +9768,12 @@
       const conMomento = lista.map(s => ({ s, m: momento(s) })).filter(x => x.m != null);
       let s = lista[0], prossime = [];
       if (conMomento.length) {
-        const futuri = conMomento.filter(x => x.m >= Date.now() - 2 * 3600000 * (x.s.o.b ? 0 : 1)).sort((a, b) => a.m - b.m);
+        // programmi TV: vale anche quello in onda (iniziato fino a 2 ore fa); treni, voli, corsi, eventi: solo i prossimi
+        const margine = (x) => x.s.sez === "sez-tv" ? 2 * 3600000 : 5 * 60000;
+        const futuri = conMomento.filter(x => x.m >= Date.now() - margine(x)).sort((a, b) => a.m - b.m);
         const scelti = (futuri.length ? futuri : conMomento.sort((a, b) => b.m - a.m));
         s = scelti[0].s; prossime = scelti.slice(0, 3);
+        if (!futuri.length) prossime.forEach(x => { if (x.s.o.ora || x.s.o.i || typeof x.s.o.a === "number") x.passato = true; });   // ci sono solo orari già passati
       }
       const o = s.o, tel = telefoniDi(o);
       const telBtn = tel.slice(0, 2).map(([n, et]) => ["tel:" + n.replace(/[^\d+]/g, ""), (et ? et + " " : "") + n]);
@@ -9706,16 +9814,18 @@
       }
       // nessuna informazione precisa chiesta: la scheda in breve
       const pezzi = [];
-      if (prossime.length) pezzi.push("<b>" + quandoTxt(prossime[0].m) + "</b>" + (s.sez === "sez-tv" && s.contesto.length ? " · " + esc(s.contesto[s.contesto.length - 1]) : ""));
-      if (dove) pezzi.push(esc(dove));
+      if (prossime.length && !o.nota) pezzi.push((prossime[0].passato ? "già passato alle " : "") + "<b>" + quandoTxt(prossime[0].m) + "</b>" + (s.sez === "sez-tv" && s.contesto.length ? " · " + esc(s.contesto[s.contesto.length - 1]) : ""));
+      if (dove && o.tipo !== "piatto") pezzi.push(esc(dove));
       if (o.orari && typeof o.orari === "object" && (!Array.isArray(o.orari) || o.orari.length === 7)) { const f = Array.isArray(o.orari) ? o.orari[new Date().getDay()] : o.orari[GG_CORTI[new Date().getDay()]]; pezzi.push("oggi " + (Array.isArray(f) && f.length ? f.join(" · ").replace(/-/g, "–") : "chiuso")); }
       if (o.apertura) pezzi.push(esc(o.apertura));
       if (o.eta) pezzi.push(o.eta + " anni");
       if (o.istruttore) pezzi.push(esc(o.istruttore));
       if (o.accesso) pezzi.push(esc(o.accesso));
       if (o.kw) pezzi.push(esc(o.kw) + " kW");
+      if (o.nota) pezzi.push(esc(o.nota));
+      if (o.tipo === "piatto") pezzi.push("<b>" + esc(o.rosticceria) + "</b>" + (o.data && o.data !== isoDi(dataOff(0)) ? " · menu del " + esc(o.data.split("-").reverse().slice(0, 2).join("/")) : " · oggi"));
       if (o.volo) pezzi.push(esc(o.volo) + (o.gate ? " · gate " + esc(o.gate) : "") + (o.nastro ? " · nastro " + esc(o.nastro) : ""));
-      if (o.treno) pezzi.push(esc(o.treno) + (o.via ? " " + esc(o.via) : "") + (o.binario ? " · bin. " + esc(o.binario) : ""));
+      if (o.treno) pezzi.push(esc(o.treno) + (o.direzione ? " " + esc(o.direzione) : "") + (o.via ? " " + esc(o.via) : "") + (o.binario ? " · bin. " + esc(o.binario) : ""));
       if (o.stato && (o.volo || o.treno)) pezzi.push(esc(o.stato));
       const titoloNellaDomanda = s.pTit.every(w => parole(t).includes(w));
       return r(titoloNellaDomanda && pezzi.length ? pezzi.join(" · ").replace(/^([^<·]+)/, "<b>$1</b>") : "<b>" + esc(s.tit) + "</b>" + (pezzi.length ? "<br>" + pezzi.join(" · ") : ""));
@@ -9969,6 +10079,7 @@
       if (mio !== giroD) return;
       const posto = box.querySelector(".ch-anteprima");
       if (posto) { posto.innerHTML = '<div class="ch-msg ch-pu">' + bollaPu(r) + '</div><div class="ch-invio">Invio = continua in chat</div>'; anteprimaEl = r.el || null; }
+      if (r.apri && document.getElementById(r.apri) && !serv.some(x => x.sez === r.apri)) serv.unshift({ sez: r.apri, el: r.el || null });
       ultimiServ = serv;
       const zona = box.querySelector(".cerca-servizi");
       if (zona) zona.innerHTML = serv.length ? '<div class="cerca-titolo">Servizi coinvolti</div><div class="cerca-chips">' + serv.map((x, i) => {
@@ -10095,6 +10206,14 @@
 
     // per le prove automatiche (Controllo-Putignano.py)
     window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: RICERCA, ctx: RICERCA.prepara(norm(t)) }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
+    // per il controllo: quante informazioni dà alla chat ogni servizio (schede dai dati + voci della pagina)
+    window.__puCopertura = async () => {
+      const conta = {};
+      document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => { conta[d.id] = { nome: nomeSez(d), schede: 0, voci: 0 }; });
+      (await caricaSchede()).forEach(x => { if (conta[x.sez]) conta[x.sez].schede++; });
+      documenti().forEach(x => { if (x.tipo === "voce" && x.det && conta[x.det.id]) conta[x.det.id].voci++; });
+      return conta;
+    };
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
     window.__puCerca = (t) => { const r = cerca(t); return r ? r.ris.slice(0, 8).map(x => (x.doc.tipo === "serv" ? "[S] " : "") + nomeSez(x.doc.det) + " | " + x.doc.tit) : []; };
   })();

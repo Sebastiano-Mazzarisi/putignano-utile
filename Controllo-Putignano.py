@@ -248,6 +248,14 @@ def b3():
     con = sum(1 for v in viaggi.values() for f in (v.get("fermate") or []) if f.get("c"))
     perc = 100 * con / tot if tot else 0
     esito("B Dati", "B3c", "Fermate dei treni con posizione (per la cartina)", "OK" if perc >= 90 else "AVVISO", f"{con}/{tot} ({perc:.0f}%)")
+    # fermate e orari di tutti i treni di Putignano (per la chat della ricerca): quanti treni e quante fermate
+    _, b = scarica(f"{FIREBASE}/treni/dati/fermate.json")
+    fer = json.loads(b) or {}
+    treni = fer.get("treni") or {}
+    n_fer = sum(len(t.get("f") or []) for t in treni.values())
+    vecchie = (time.time() * 1000 - (fer.get("aggiornato") or 0)) / 3600000
+    esito("B Dati", "B3d", "Fermate e orari di tutti i treni di Putignano (per la chat)",
+          "OK" if len(treni) >= 10 and vecchie < 3 else "AVVISO", f"{len(treni)} treni, {n_fer} fermate, aggiornate {vecchie:.1f} ore fa")
 
 
 @prova("B Dati", "B4", "Contatori e statistiche")
@@ -526,6 +534,13 @@ def prova_dispositivo(ctx, base, disp, veloce):
         vuote = [f"'{q}': {r}" for q, r in prove_s.items() if not r or "non presente" in r or "Non ho capito" in r]
         esito(G, f"D2e-{disp}", "Chat: schede di tutti i servizi e domande su voci qualsiasi", "ERRORE" if n < 300 or vuote else "OK",
               f"{n} schede" + (" | " + " | ".join(vuote) if vuote else " · " + " · ".join(f"{q} → {r[:40]}" for q, r in prove_s.items())))
+        # ogni servizio deve dare alla chat tutte le sue informazioni: segnala quelli che non ne danno nessuna
+        cop = page.evaluate("async () => window.__puCopertura ? await window.__puCopertura() : null") or {}
+        strumenti = {"sez-parcheggio", "sez-esatto", "sez-contatti", "sez-suggerimenti", "sez-impostazioni", "sez-statistiche"}
+        vuoti = [v["nome"] for k, v in cop.items() if k not in strumenti and v["schede"] + v["voci"] == 0]
+        totale = sum(v["schede"] + v["voci"] for v in cop.values())
+        esito(G, f"D2f-{disp}", "Chat: ogni servizio dà le sue informazioni (schede e voci)", "ERRORE" if not cop else ("AVVISO" if vuoti else "OK"),
+              (f"senza informazioni: {', '.join(vuoti)} | " if vuoti else "") + f"{totale} informazioni da {len(cop) - len(vuoti)} servizi")
         esito(G, f"D2d-{disp}", "Chat della ricerca: risponde alle domande su tutti i servizi", "AVVISO" if male else "OK",
               " | ".join(male) if male else " · ".join(f"{q} → {r}" for q, r in risp.items()))
     except Exception as e:
