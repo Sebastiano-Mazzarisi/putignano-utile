@@ -80,7 +80,7 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 - D6: i link diretti (`?m=farmacie`, `?m=meteo`) aprono il servizio giusto.
 - D7: Treni-Putignano e Treni-Bari: dal primo treno si apre "Segui il treno" con fermate, cartina e PDF, e
   ESC lo chiude.
-- D8: Aeroporto: si apre il dettaglio del primo volo, con il PDF, e ESC lo chiude.
+- D8: Aeroporto: si apre il dettaglio del primo volo, con il PDF, e ESC lo chiude. Se il tabellone resta vuoto, il controllo preme una volta "Aggiorna" e aspetta ancora; se il sito di Aeroporti di Puglia continua a non rispondere è solo un avviso (problema esterno), se il tabellone resta "Nessun volo da mostrare" è un errore.
 
 I servizi che dipendono da siti esterni lenti (Rosticcerie, Meteo, Notizie, Guida TV) danno un avviso
 invece di un errore quando quel sito non risponde.

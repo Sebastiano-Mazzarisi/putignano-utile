@@ -3005,7 +3005,7 @@
     const scatolaAe = document.getElementById("ae-voli") && document.getElementById("ae-voli").closest(".ae-box");
     const URL_PAGINA = { partenze: "https://bari.airports.aeroportidipuglia.it/volare/type/partenze-real-time/", arrivi: "https://bari.airports.aeroportidipuglia.it/volare/type/arrivi-real-time/" };
     const AZIONE = { partenze: "getVoliPartenze", arrivi: "getVoliArrivi" };
-    const OGNI_MS = 60000, PASSATI_MIN = 60;
+    const OGNI_MS = 60000, RIPROVA_MS = 15000, PASSATI_MIN = 60;
     const $ = (id) => document.getElementById(id);
     if (!$("ae-voli")) return;
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -3048,7 +3048,7 @@
       const box = $("ae-voli"), lista = dati[tipo];
       if (lista === null) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Caricamento dei voli…</td></tr>"; return; }
       if (lista === "errore") {
-        box.innerHTML = "<tr><td class='messaggio' colspan='7'>Non riesco a leggere i voli in questo momento.<br>Riprovo tra un minuto, oppure apri il <a href='" + URL_PAGINA[tipo] + "' target='_blank' rel='noopener'>tabellone di Aeroporti di Puglia</a>.</td></tr>";
+        box.innerHTML = "<tr><td class='messaggio' colspan='7'>Non riesco a leggere i voli in questo momento.<br>Riprovo tra pochi secondi, oppure apri il <a href='" + URL_PAGINA[tipo] + "' target='_blank' rel='noopener'>tabellone di Aeroporti di Puglia</a>.</td></tr>";
         return;
       }
       const voli = voliVisibili(tipo);
@@ -3083,7 +3083,11 @@
         const r = await fetch(URL_DATI, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + AZIONE[t], cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const j = await r.json();
-        dati[t] = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));
+        const bri = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));
+        // risposta vuota: il sito di Aeroporti di Puglia a volte manda un elenco vuoto per qualche secondo
+        // (Bari ha sempre voli in tabellone): si tratta come lettura non riuscita, si tengono i voli di prima e si riprova presto
+        if (!bri.length) throw new Error("elenco vuoto");
+        dati[t] = bri;
         // voli di cui si conosce la posizione in volo (scritti dal programma del PC in treni/dati/in_volo)
         try { inVolo = new Set(Object.keys(await fetch(URL_IN_VOLO, { cache: "no-store" }).then(x => x.json()) || {})); } catch (e) {}
         // ora di atterraggio dei voli partiti da Bari (rilevata dal programma del PC con l'ADS-B): treni/dati/atterrati
@@ -3092,7 +3096,10 @@
         $("ae-aggiornato").textContent = "Dati aggiornati alle " + (agg ? agg.slice(11, 16) : hhmm(new Date())) + " · si aggiornano da soli ogni minuto";
       } catch (e) {
         if (!Array.isArray(dati[t])) dati[t] = "errore";
-        $("ae-aggiornato").textContent = "Collegamento non riuscito, nuovo tentativo tra un minuto";
+        $("ae-aggiornato").textContent = "Collegamento non riuscito, nuovo tentativo tra pochi secondi";
+        if (t === tipo) disegna();
+        if (aperto()) timer = setTimeout(carica, RIPROVA_MS);
+        return;
       }
       if (t === tipo) disegna();
       if (aperto()) timer = setTimeout(carica, OGNI_MS);

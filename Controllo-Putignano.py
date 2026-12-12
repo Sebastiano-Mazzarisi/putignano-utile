@@ -627,6 +627,14 @@ def prova_dispositivo(ctx, base, disp, veloce):
         try:
             page.wait_for_selector("#ae-voli tr:not(.giorno) td.ora", timeout=45000)
         except Exception:
+            # il sito di Aeroporti di Puglia a volte non risponde o manda un elenco vuoto per qualche secondo:
+            # prima di segnalare si riprova una volta con "Aggiorna" e si aspetta ancora
+            try:
+                page.evaluate("() => document.getElementById('ae-aggiorna').click()")
+                page.wait_for_selector("#ae-voli tr:not(.giorno) td.ora", timeout=40000)
+            except Exception:
+                pass
+        if not page.query_selector("#ae-voli tr:not(.giorno) td.ora"):
             testo = page.inner_text("#ae-voli")[:160]
             esterno = "non riesco" in testo.lower()
             esito(G, f"D8-{disp}", "Aeroporto: dettaglio del volo", "AVVISO" if esterno else "ERRORE",
