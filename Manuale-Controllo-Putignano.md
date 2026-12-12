@@ -40,6 +40,9 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 - A7: le immagini per Facebook (`Facebook\immagini`) sono allineate ai servizi: ogni servizio del sito ha la sua scheda
   (errore se manca), nessuna immagine è da creare o da aggiornare, nessuna ha un nome o un numero superato (avvisi).
 
+- A8: la chat della ricerca legge **tutti** i file dati (`.json`) usati dalla pagina: se un servizio nuovo ne usa uno non
+  ancora elencato in `FONTI` (in `index.html`), compare un avviso con il nome del file da aggiungere.
+
 **B. Freschezza dei dati**
 - B1: `dati.json` (carburanti, farmacie, notizie, palestra) è aggiornato e le fonti si sono scaricate senza
   errori.
@@ -75,6 +78,10 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   "dove costa meno il gasolio?", "corsi di lunedì", "cosa c'è stasera su Rai 1?", "prossima sfilata",
   "dove trovo un defibrillatore?", "volo per Milano", "è aperto Lidl?" (avviso, non errore, se treni, voli o meteo
   in quel momento non rispondono).
+- D2e: la chat ha le **schede di tutti i servizi** (oltre 300: medici, pediatri, veterinari, ambulanze, agenzie,
+  supermercati, defibrillatori, colonnine, necrologi, eventi, carburanti, notizie, farmacie, corsi, programmi TV) e
+  risponde a domande su voci qualsiasi: "telefono Rangers", "indirizzo farmacia Laera", "telefono agenzie funebri",
+  "numero dei carabinieri".
 - D3: per **ogni servizio** controlla:
   - errori JavaScript;
   - testi sospetti nella videata (`NaN`, `undefined`, `Invalid Date`, …);

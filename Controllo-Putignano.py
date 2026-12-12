@@ -169,6 +169,17 @@ def a6():
     esito("A File", "A6", "Versione della cache del service worker", "OK" if m else "ERRORE", m.group(1) if m else "CACHE non trovata")
 
 
+@prova("A File", "A8", "La chat legge tutti i file dati della pagina (elenco FONTI)")
+def a8():
+    pagina = (SERVIZI / "index.html").read_text(encoding="utf-8")
+    usati = set(re.findall(r'fetch\(\s*"([A-Za-z0-9_.-]+\.json)', pagina))
+    m = re.search(r"const FONTI = \[(.*?)\n    \];", pagina, re.S)
+    fonti = set(re.findall(r'file:\s*"([^"]+)"', m.group(1))) if m else set()
+    mancano = sorted(usati - fonti)
+    esito("A File", "A8", "La chat legge tutti i file dati della pagina (elenco FONTI)", "ERRORE" if not m else ("AVVISO" if mancano else "OK"),
+          "FONTI non trovato in index.html" if not m else ("da aggiungere a FONTI: " + ", ".join(mancano) if mancano else f"{len(fonti)} file"))
+
+
 @prova("A File", "A7", "Immagini per Facebook: una scheda aggiornata per ogni servizio")
 def a7():
     import importlib.util
@@ -509,6 +520,12 @@ def prova_dispositivo(ctx, base, disp, veloce):
         risp = {q: page.evaluate("q => window.__puChiedi ? window.__puChiedi(q) : 'ASSENTE'", q) for q in ["farmacia di turno?", "stasera che butto?", "Prossimo treno per Bari", "Domani piove?", "il dottor Belviso riceve lunedì?",
                                                                                                    "dove costa meno il gasolio?", "corsi di lunedì", "cosa c'è stasera su Rai 1?", "prossima sfilata", "dove trovo un defibrillatore?", "volo per Milano", "è aperto Lidl?"]}
         male = [f"'{q}': {r}" for q, r in risp.items() if not r or r == "ASSENTE" or "Non riesco" in r or "non disponibile" in r]
+        # schede: tutti i dati dei servizi letti dalla chat, e domande su voci qualsiasi
+        n = page.evaluate("async () => window.__puSchede ? await window.__puSchede() : 0")
+        prove_s = {q: page.evaluate("q => window.__puChiedi(q)", q) for q in ["telefono Rangers", "indirizzo farmacia Laera", "telefono agenzie funebri", "numero dei carabinieri"]}
+        vuote = [f"'{q}': {r}" for q, r in prove_s.items() if not r or "non presente" in r or "Non ho capito" in r]
+        esito(G, f"D2e-{disp}", "Chat: schede di tutti i servizi e domande su voci qualsiasi", "ERRORE" if n < 300 or vuote else "OK",
+              f"{n} schede" + (" | " + " | ".join(vuote) if vuote else " · " + " · ".join(f"{q} → {r[:40]}" for q, r in prove_s.items())))
         esito(G, f"D2d-{disp}", "Chat della ricerca: risponde alle domande su tutti i servizi", "AVVISO" if male else "OK",
               " | ".join(male) if male else " · ".join(f"{q} → {r}" for q, r in risp.items()))
     except Exception as e:
@@ -731,7 +748,7 @@ def main():
     inizio = time.time()
     CONTROLLI.mkdir(exist_ok=True)
     print(f"Controllo di Putignano Utile - {datetime.now():%d/%m/%Y %H:%M}\n" + "=" * 50, flush=True)
-    for f in (a1, a2, a3, a4, a5, a6, a7, b1, b2, b3, b4, c1, c1c, c2):
+    for f in (a1, a2, a3, a4, a5, a6, a7, a8, b1, b2, b3, b4, c1, c1c, c2):
         f()
     base = None
     if not opz.solo_file:

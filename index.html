@@ -8854,7 +8854,8 @@
     const MORBIDE = new Set("oggi domani adesso ora ore stasera stanotte notte subito aperto aperta aperti aperte vicino vicina putignano numero numeri telefono tel chiamare chiama orari orario".split(" "));
 
     const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`]/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
-    const radice = (w) => (/^\d+$/.test(w) || w.length <= 4) ? w : w.replace(/[aeiou]+$/, "");
+    // radice della parola: senza desinenze di verbi (ricaricare -> ricaric) e vocali finali (farmacie -> farmac)
+    const radice = (w) => (/^\d+$/.test(w) || w.length <= 4) ? w : (w.length >= 7 ? w.replace(/(are|ere|ire|ando|endo)$/, "") : w).replace(/[aeiou]+$/, "");
     const parole = (t) => norm(t).split(" ").filter(Boolean);
     const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -9378,8 +9379,9 @@
         const oggi = isoDi(dataOff(0));
         let ev = (d.eventi || []).filter(e => e.data >= oggi).sort((a, b) => a.data < b.data ? -1 : 1);
         const parole_ = ctx.t.split(" ").filter(w => w.length >= 4 && !/^(quando|prossim[ao]|carnevale|evento|eventi|festa|quale)$/.test(w));
-        const mirati = ev.filter(e => parole_.some(w => norm(e.titolo).split(" ").some(x => x.startsWith(w.slice(0, 5)))));
-        if (mirati.length) ev = mirati;
+        const quante = (e) => parole_.filter(w => norm(e.titolo).split(" ").some(x => x === w || (w.length >= 5 && x.startsWith(w.slice(0, 5))))).length;
+        const max = Math.max(0, ...ev.map(quante));
+        if (max) ev = ev.filter(e => quante(e) === max);
         if (!ev.length) return { testo: "Nessun evento in programma.", apri: "sez-carnevale" };
         const e = ev[0], dt = new Date(e.data + "T12:00:00");
         const gg = Math.round((dt - dataOff(0)) / 86400000);
@@ -9410,7 +9412,239 @@
         return { testo: n.length ? n.map(x => "• " + esc(x.titolo)).join("<br>") : "Nessuna notizia.", apri: "sez-notizie" };
       }
     };
-    const AIUTO = "Chiedimi: «prossimo treno per Bari», «volo per Milano», «farmacia di turno?», «il dottor Belviso riceve oggi?», «dove costa meno il gasolio?», «domani piove?», «è aperto Conad?», «stasera che butto?», «corsi di stasera», «cosa c'è stasera su Rai 1?», «prossima sfilata», «numero dei carabinieri».";
+
+    // ===================== SCHEDE: tutti i dati di tutti i servizi, per rispondere su qualsiasi voce =====================
+    // Si leggono TUTTI i file dati dell'app (FONTI) e ogni elenco diventa una serie di schede con campi riconosciuti
+    // dal nome (nome/titolo, telefono, indirizzo, orari, prezzo, data, ora, età, istruttore, ...).
+    // Così la chat risponde a "telefono di X", "indirizzo di X", "orari di X", "a che ora c'è X", "quanto costa X",
+    // "quanti anni aveva X", "chi fa X" su qualunque voce, anche su quelle aggiunte in futuro.
+    // NUOVO FILE DATI: aggiungerlo a FONTI (Controllo-Putignano.py segnala i file .json della pagina non elencati qui).
+    const FONTI = [
+      { file: "medici.json", parti: { "medici": "sez-medici", "pediatri": "sez-pediatri", "scap/sedi": "sez-pediatri" } },
+      { file: "veterinari.json", parti: { "veterinari": "sez-veterinari" } },
+      { file: "ambulanze.json", parti: { "associazioni": "sez-ambulanze" } },
+      { file: "agenzie-funebri.json", parti: { "agenzie": "sez-decessi" } },
+      { file: "supermercati.json", parti: { "supermercati": "sez-supermercati" } },
+      { file: "defibrillatori.json", parti: { "postazioni": "sez-defibrillatori" } },
+      { file: "elettrico.json", parti: { "colonnine": "sez-carburanti" } },
+      { file: "decessi.json", parti: { "decessi": "sez-decessi" } },
+      { file: "eventi-carnevale.json", parti: { "eventi": "sez-carnevale" } },
+      { file: "dati.json", parti: { "carburanti": "sez-carburanti", "notizie": "sez-notizie", "farmacie/elenco": "sez-farmacia", "farmacie/turni_comune": "sez-farmacia", "joyfit/corsi": "sez-joyfit" } },
+      { file: "tv.json", parti: { "canali/giorni": "sez-tv" } }
+    ];
+    // come si chiama, in parole comuni, una voce di ciascun elenco ("telefono ambulanze", "indirizzo colonnine")
+    const ETICHETTE = {
+      "medici": "medico medici dottore dottoressa medico di base", "pediatri": "pediatra pediatri", "scap/sedi": "guardia medica pediatrica scap ambulatorio",
+      "veterinari": "veterinario veterinari", "associazioni": "ambulanza ambulanze trasporto", "agenzie": "agenzia agenzie funebre funebri onoranze",
+      "supermercati": "supermercato supermercati", "postazioni": "defibrillatore defibrillatori dae", "colonnine": "colonnina colonnine ricarica auto elettrica elettrico",
+      "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
+      "notizie": "notizia notizie", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
+    };
+    window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
+    const CAMPI_TITOLO = ["nome", "titolo", "t", "attivita", "farmacia", "struttura", "bandiera", "operatore"];
+    let schede = null, schedeT = 0;
+
+    function telefoniDi(o) {
+      const out = [];
+      const add = (n, et) => { const s = String(n || "").trim(); if (/\d{3}/.test(s)) out.push([s, et || ""]); };
+      ["telefono", "cellulare", "tel"].forEach(k => { if (typeof o[k] === "string") o[k].split(/[\/,;]| - /).forEach(x => add(x)); });
+      if (Array.isArray(o.telefoni)) o.telefoni.forEach(x => typeof x === "string" ? add(x) : x && add(x.numero, x.etichetta));
+      return out;
+    }
+    async function caricaSchede() {
+      if (schede && Date.now() - schedeT < 300000) return schede;
+      const tutte = [];
+      await Promise.all(FONTI.map(async (f) => {
+        let j;
+        try { j = await leggiJson(f.file); } catch (e) { return; }
+        const visita = (o, percorso, contesto) => {
+          if (Array.isArray(o)) {
+            const p = percorso.filter(x => !/^\d{4}-\d{2}-\d{2}$/.test(x)).join("/");
+            const chiave = Object.keys(f.parti).find(k => p === k || p.startsWith(k + "/"));
+            o.forEach(x => {
+              if (!x || typeof x !== "object" || Array.isArray(x)) return;
+              if (chiave) {
+                const titoloK = CAMPI_TITOLO.find(k => typeof x[k] === "string" && x[k].trim());
+                if (titoloK) tutte.push({ o: x, tit: x[titoloK].trim(), sez: f.parti[chiave], parte: chiave, contesto: contesto.slice(), giorno: percorso.find(z => /^\d{4}-\d{2}-\d{2}$/.test(z)) || "", gsett: percorso.find(z => GG_LUNGHI.includes(norm(z))) || "" });
+              }
+              const tx = CAMPI_TITOLO.find(k => typeof x[k] === "string");
+              Object.entries(x).forEach(([k, v]) => { if (v && typeof v === "object") visita(v, percorso.concat(k), tx ? contesto.concat(x[tx]) : contesto); });
+            });
+          } else if (o && typeof o === "object") Object.entries(o).forEach(([k, v]) => visita(v, percorso.concat(k), contesto));
+        };
+        visita(j, [], []);
+      }));
+      tutte.forEach(s => {
+        const testi = [];
+        Object.entries(s.o).forEach(([k, v]) => { if (typeof v === "string" && !/^(https?:|foto|link|url|id$)/.test(k) && !/^https?:/.test(v) && v.length < 200) testi.push(v); if (typeof v === "number" && k !== "a" && k !== "b") testi.push(String(v)); });
+        s.pTit = parole(s.tit);
+        s.pCat = parole(ETICHETTE[s.parte] || s.parte.replace(/\//g, " "));
+        s.pAltro = parole(testi.concat(s.contesto, s.gsett, ETICHETTE[s.parte] || "").join(" "));
+      });
+      schede = tutte; schedeT = Date.now();
+      return schede;
+    }
+
+    // quando "succede" una scheda (programmi TV, corsi, turni, eventi, necrologi): serve a scegliere la più vicina
+    function momento(s) {
+      const o = s.o;
+      const ora = minuti(o.ora || o.i || "") ?? (typeof o.a === "number" ? o.a : null);
+      let giorno = s.giorno || (/^\d{4}-\d{2}-\d{2}$/.test(o.data || "") ? o.data : "") || o.data_iso || "";
+      if (!giorno && s.gsett) { const diff = (GG_LUNGHI.indexOf(norm(s.gsett)) - new Date().getDay() + 7) % 7; giorno = isoDi(dataOff(diff)); }
+      if (!giorno) return null;
+      const d = new Date(giorno + "T00:00:00"); if (ora != null) d.setMinutes(ora);
+      let t = d.getTime();
+      if (s.gsett && t < Date.now() - 30 * 60000) t += 7 * 86400000;   // corsi settimanali: la prossima settimana
+      return t;
+    }
+    const quandoTxt = (t) => { const d = new Date(t); const g = giornoDi(t); const conOra = d.getHours() || d.getMinutes(); return (g ? g : "") + (conOra ? hm(t) : (g ? "" : "oggi")) || "oggi"; };
+
+    // quale informazione chiede la domanda
+    const ATTRIBUTI = [
+      ["telefono", /\b(telefono|numero|numeri|chiamare|chiamo|cellulare|contatto|tel)\b/],
+      ["indirizzo", /\b(indirizzo|dove si trova|dove sta|dov e|dove e|in che via|che via|dove)\b/],
+      ["eta", /\b(quanti anni|eta|anni aveva|anni)\b/],
+      ["familiari", /\b(familiari|figli|moglie|marito|parenti)\b/],
+      ["agenzia", /\b(agenzia|onoranze|chi si occupa)\b/],
+      ["istruttore", /\b(istruttor[ei]|chi (fa|tiene|insegna|lo fa)|con chi)\b/],
+      ["sala", /\b(sala)\b/],
+      ["prezzo", /\b(prezzo|prezzi|costa|costo|quanto|tariffa)\b/],
+      ["canale", /\b(canale|su che canale|dove lo danno)\b/],
+      ["quando", /\b(quando|a che ora|che ora|orari|orario|apre|chiude|aperto|aperta|riceve|inizia|comincia|data)\b/],
+      ["accesso", /\b(accesso|accessibile|sempre disponibile)\b/],
+      ["sito", /\b(sito|internet|web)\b/]
+    ];
+    const PAROLE_DOMANDA = new Set(("telefono numero numeri chiamare chiamo cellulare contatto tel indirizzo dove si trova sta dov via quanti anni eta aveva familiari figli moglie marito parenti agenzia onoranze occupa " +
+      "istruttore istruttori fa tiene insegna sala prezzo prezzi costa costo quanto tariffa canale danno quando ora orari orario apre chiude aperto aperta riceve inizia comincia data accesso accessibile sempre disponibile sito internet web " +
+      "c e oggi domani stasera adesso dimmi qual quale e il lo la i gli le di del della dei degli delle da dal dalla a al alla in su che chi per con").split(" "));
+
+    const HA = {
+      telefono: (s) => telefoniDi(s.o).length > 0, indirizzo: (s) => !!(s.o.indirizzo || s.o.dove || s.o.citta), eta: (s) => !!s.o.eta,
+      istruttore: (s) => !!s.o.istruttore, prezzo: (s) => !!(s.o.prezzo || s.o.prezzi), familiari: (s) => !!s.o.familiari, agenzia: (s) => !!s.o.agenzia, sala: (s) => !!s.o.sala
+    };
+    function trovaScheda(t, tutte) {
+      const attr = (ATTRIBUTI.find(([, re]) => re.test(t)) || [""])[0];
+      if (HA[attr]) tutte = tutte.filter(HA[attr]);   // "numero dei ..." cerca solo fra le voci che hanno un numero
+      const q = parole(t).filter(w => !PAROLE_DOMANDA.has(w) && !VUOTE.has(w) && !MORBIDE.has(w) && !GG_LUNGHI.includes(w));
+      if (!q.length) return null;
+      let migliori = [], top = 0;
+      for (const s of tutte) {
+        let punti = 0, titolo = 0, trovate = 0;
+        for (const w of q) {
+          const wr = radice(w);
+          const cat = somiglia(w, wr, s.pCat, false) >= 0.9;
+          const a = cat ? 0 : somiglia(w, wr, s.pTit, false), b = somiglia(w, wr, s.pAltro, false);
+          if (a >= 0.65) { titolo++; }
+          const v = Math.max(a >= 0.65 ? a * 2 : 0, b >= 0.65 ? b : 0);
+          if (v > 0) { punti += v; trovate++; }
+        }
+        if (!titolo || trovate < Math.ceil(q.length * 0.6)) continue;
+        // titolo quasi tutto coperto dalla domanda: più forte
+        const copTit = s.pTit.filter(x => q.some(w => x === w || radice(x) === radice(w))).length / Math.max(1, s.pTit.length);
+        punti += copTit;
+        if (punti > top + 0.001) { top = punti; migliori = [s]; } else if (Math.abs(punti - top) <= 0.001) migliori.push(s);
+      }
+      if (migliori.length) return migliori;
+      // nessuna voce per nome: tutte quelle della categoria nominata (es. "indirizzo colonnine ricarica")
+      const cat = tutte.filter(s => q.some(w => somiglia(w, radice(w), s.pCat, false) >= 0.9) && q.every(w => somiglia(w, radice(w), s.pAltro, false) >= 0.65));
+      if (!cat.length) return null;
+      const parte = cat[0].parte, stessi = cat.filter(s => s.parte === parte);
+      stessi.categoria = true;
+      return stessi;
+    }
+
+    function rispostaScheda(gruppo, attr, t) {
+      if (gruppo.categoria) {
+        const visti = new Set(), righe = [];
+        for (const s of gruppo) {
+          if (righe.length >= 6) break;
+          const r1 = rispostaScheda([s], attr || "indirizzo", t);
+          const chiave = s.tit + "|" + r1.testo;   // voci uguali con la stessa risposta: una sola riga
+          if (visti.has(chiave)) continue; visti.add(chiave);
+          righe.push("<b>" + esc(s.tit) + "</b> · " + r1.testo.replace(/<\/?b>/g, "").replace(/<br>/g, " · "));
+        }
+        return { testo: righe.join("<br>") + (gruppo.length > righe.length && visti.size >= 6 ? "<br>…" : ""), apri: gruppo[0].sez };
+      }
+      // più schede con lo stesso titolo (programma in più giorni, corso in più giorni, turni): la prossima
+      let lista = gruppo.slice();
+      const conMomento = lista.map(s => ({ s, m: momento(s) })).filter(x => x.m != null);
+      let s = lista[0], prossime = [];
+      if (conMomento.length) {
+        const futuri = conMomento.filter(x => x.m >= Date.now() - 2 * 3600000 * (x.s.o.b ? 0 : 1)).sort((a, b) => a.m - b.m);
+        const scelti = (futuri.length ? futuri : conMomento.sort((a, b) => b.m - a.m));
+        s = scelti[0].s; prossime = scelti.slice(0, 3);
+      }
+      const o = s.o, tel = telefoniDi(o);
+      const telBtn = tel.slice(0, 2).map(([n, et]) => ["tel:" + n.replace(/[^\d+]/g, ""), (et ? et + " " : "") + n]);
+      const dove = o.indirizzo || o.dove || o.citta || "";
+      const r = (testo) => ({ testo, apri: s.sez, tel: telBtn, el: elementoDi(s) });
+      const g = giornoDa(t), k = GG_CORTI[dataOff(g.off).getDay()];
+      switch (attr) {
+        case "telefono": return r(tel.length ? tel.map(([n, et]) => (et ? esc(et) + " " : "") + "<b>" + esc(n) + "</b>").join("<br>") : "Numero non presente.");
+        case "indirizzo": return r(dove ? "<b>" + esc(dove) + "</b>" + (o.cap && !/\d{5}/.test(dove) ? " · " + esc(o.cap) : "") : "Indirizzo non presente.");
+        case "eta": return r(o.eta ? "<b>" + o.eta + " anni</b>" : "Età non indicata.");
+        case "familiari": return r(o.familiari ? esc(o.familiari) : "Non indicati.");
+        case "agenzia": return r(o.agenzia ? "<b>" + esc(o.agenzia) + "</b>" : "Non indicata.");
+        case "istruttore": return r(o.istruttore ? "<b>" + esc(o.istruttore) + "</b>" + (o.ora ? " · " + esc(o.ora) : "") : "Non indicato.");
+        case "sala": return r(o.sala ? "<b>Sala " + esc(o.sala) + "</b>" : "Non indicata.");
+        case "canale": return r(s.contesto.length ? "<b>" + esc(s.contesto[s.contesto.length - 1]) + "</b>" + (o.i ? " · " + quandoTxt(momento(s)) : "") : "Non indicato.");
+        case "accesso": return r(o.accesso ? esc(o.accesso) : "Non indicato.");
+        case "sito": { const u = o.sito || (Array.isArray(o.link) && o.link[0] && o.link[0].url) || o.link || o.fonte_url; return r(u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(String(u).replace(/^https?:\/\/(www\.)?/, "").slice(0, 40)) + "</a>" : "Sito non presente."); }
+        case "prezzo": {
+          if (Array.isArray(o.prezzi)) {
+            const tipi = ["benzina", "gasolio", "gpl", "metano"]; const tipo = tipi.find(x => new RegExp("\\b" + x).test(t));
+            const pp = o.prezzi.filter(p => p.self !== false || /gpl|metano/i.test(p.carburante)).filter(p => !tipo || norm(p.carburante) === tipo);
+            return r(pp.length ? pp.map(p => esc(p.carburante) + " <b>" + p.prezzo.toFixed(3).replace(".", ",") + "</b>").join(" · ") : "Prezzo non presente.");
+          }
+          return r(o.prezzo ? "<b>" + esc(o.prezzo) + "</b>" : "Prezzo non presente.");
+        }
+        case "quando": {
+          if (o.orari && typeof o.orari === "object" && (!Array.isArray(o.orari) || o.orari.length === 7)) {
+            const f = Array.isArray(o.orari) ? o.orari[dataOff(g.off).getDay()] : (o.orari[k] || o.orari[GG_LUNGHI[dataOff(g.off).getDay()]] || o.orari[String(dataOff(g.off).getDay())]);
+            const testo = Array.isArray(f) ? (f.length ? f.join(" · ").replace(/-/g, "–") : "chiuso") : f ? String(f) : "chiuso";
+            return r((g.off ? (g.off === 1 ? "domani " : GG_LUNGHI[dataOff(g.off).getDay()].replace(/i$/, "ì") + " ") : "oggi ") + "<b>" + esc(testo) + "</b>");
+          }
+          if (typeof o.orari === "string") return r("<b>" + esc(o.orari) + "</b>");
+          if (o.apertura) return r("<b>" + esc(o.apertura) + "</b>");
+          if (prossime.length) return r(prossime.slice(0, /\b(a che ora|che ora)\b/.test(t) ? 1 : 3).map(x => "<b>" + quandoTxt(x.m) + "</b>" + (x.s.contesto.length && x.s.sez === "sez-tv" ? " · " + esc(x.s.contesto[x.s.contesto.length - 1]) : "")).join("<br>"));
+          if (o.data_it) return r("<b>" + esc(o.data_it) + "</b>");
+          return r("Orario non presente.");
+        }
+      }
+      // nessuna informazione precisa chiesta: la scheda in breve
+      const pezzi = [];
+      if (prossime.length) pezzi.push("<b>" + quandoTxt(prossime[0].m) + "</b>" + (s.sez === "sez-tv" && s.contesto.length ? " · " + esc(s.contesto[s.contesto.length - 1]) : ""));
+      if (dove) pezzi.push(esc(dove));
+      if (o.orari && typeof o.orari === "object" && (!Array.isArray(o.orari) || o.orari.length === 7)) { const f = Array.isArray(o.orari) ? o.orari[new Date().getDay()] : o.orari[GG_CORTI[new Date().getDay()]]; pezzi.push("oggi " + (Array.isArray(f) && f.length ? f.join(" · ").replace(/-/g, "–") : "chiuso")); }
+      if (o.apertura) pezzi.push(esc(o.apertura));
+      if (o.eta) pezzi.push(o.eta + " anni");
+      if (o.istruttore) pezzi.push(esc(o.istruttore));
+      if (o.accesso) pezzi.push(esc(o.accesso));
+      if (o.kw) pezzi.push(esc(o.kw) + " kW");
+      const titoloNellaDomanda = s.pTit.every(w => parole(t).includes(w));
+      return r(titoloNellaDomanda && pezzi.length ? pezzi.join(" · ").replace(/^([^<·]+)/, "<b>$1</b>") : "<b>" + esc(s.tit) + "</b>" + (pezzi.length ? "<br>" + pezzi.join(" · ") : ""));
+    }
+    // la voce corrispondente nella pagina (per evidenziarla quando si apre il servizio)
+    function elementoDi(s) {
+      const det = document.getElementById(s.sez); if (!det) return null;
+      const n = norm(s.tit);
+      return Array.from(det.querySelectorAll('[class*="-voce"], .farm-row, .fuel-item, .news-item, .cv-evento, .jf-corso')).find(e => norm(e.textContent).includes(n)) || null;
+    }
+    const SCHEDE = {
+      nome: "schede",
+      riconosce: () => false,   // si usa solo quando nessun'altra domanda la riconosce (vedi capisci)
+      prepara: (t) => ({ t }),
+      rispondi: async (ctx) => {
+        const tutte = await caricaSchede();
+        const gruppo = ctx.gruppo || trovaScheda(ctx.t, tutte);
+        if (!gruppo) return dallaRicerca(ctx.t);
+        const attr = (ATTRIBUTI.find(([, re]) => re.test(ctx.t)) || [""])[0];
+        const r = rispostaScheda(gruppo, attr, ctx.t);
+        r.ctx = { t: ctx.t, gruppo };
+        return r;
+      }
+    };
+    const AIUTO = "Chiedimi: «prossimo treno per Bari», «volo per Milano», «farmacia di turno?», «il dottor Belviso riceve oggi?», «dove costa meno il gasolio?», «domani piove?», «è aperto Conad?», «stasera che butto?», «corsi di stasera», «cosa c'è stasera su Rai 1?», «prossima sfilata», «numero dei carabinieri», e telefono, indirizzo, orari o prezzo di qualsiasi voce («telefono Rangers», «a che ora c'è Affari tuoi?», «indirizzo agenzia Impedovo»).";
     const CHIACCHIERE = [
       [/^(ciao|salve|buongiorno|buonasera|buonanotte|hey|ehi)\b/, () => (new Date().getHours() < 13 ? "Buongiorno!" : "Buonasera!") + " " + AIUTO],
       [/^(grazie|grazie mille|ok grazie|perfetto|ottimo)\b/, () => "Prego!"],
@@ -9509,7 +9743,8 @@
         if (prima.ctx && "salta" in prima.ctx) return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, { salta: (prima.ctx.salta || 0) + 1 }) };
       }
       if (prima.nome === "voli" && /^e (per|da|a)\b/.test(t)) { const m = meta(t.replace(/^e /, "")); if (m) return { cap: prima.cap, ctx: Object.assign({ salta: 0 }, m) }; }
-      if (prima.cap.generico && prima.ctx && prima.ctx.t !== undefined && (/^e\b/.test(t) || (t.split(" ").length <= 3 && !CAPISCE.some(c => c.riconosce(t))))) return { cap: prima.cap, ctx: prima.cap.prepara(prima.ctx.t + " " + t) };
+      const soloDettagli = t.split(" ").every(w => PAROLE_DOMANDA.has(w) || VUOTE.has(w) || MORBIDE.has(w) || GG_LUNGHI.includes(w) || /^(dopodomani|ieri|benzina|gasolio|gpl|metano|diesel)$/.test(w));
+      if (prima.cap.generico && prima.ctx && prima.ctx.t !== undefined && (/^e\b/.test(t) || soloDettagli) && !CAPISCE.some(c => c !== prima.cap && c.riconosce(t))) return { cap: prima.cap, ctx: prima.cap.prepara(prima.ctx.t + " " + t) };
       if (/^e (prima|quello prima|il precedente)/.test(t) && prima.nome === "treni") return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, { salta: Math.max(0, (prima.ctx.salta || 0) - 1) }) };
       if (prima.nome === "treni" && (/^e (per|a|da|verso)\b/.test(t) || /^(dopo|dalle|alle|verso|domani|stasera|oggi|mattina)/.test(t))) {
         const m = meta(t.replace(/^e /, ""));
@@ -9517,6 +9752,7 @@
       }
       if (prima.nome === "supermercati" && /^e /.test(t)) { const n = nomiSuper().filter(x => new RegExp("\\b" + x + "\\b").test(t)); if (n.length) return { cap: prima.cap, ctx: { nomi: n, ora: prima.ctx.ora } }; }
       if (prima.nome === "meteo" && /^e\b/.test(t)) { const g = giornoMeteo(t); const c = /piov|pioggia|ombrello/.test(t) ? "pioggia" : /gradi|temperatura/.test(t) ? "gradi" : prima.ctx.cosa; return { cap: prima.cap, ctx: { giorno: g, cosa: c } }; }
+      if (prima.nome === "schede" && prima.ctx && prima.ctx.gruppo && ATTRIBUTI.some(([, re]) => re.test(t)) && (/^e\b/.test(t) || t.split(" ").every(w => PAROLE_DOMANDA.has(w) || VUOTE.has(w) || MORBIDE.has(w) || GG_LUNGHI.includes(w))) && !(schede && trovaScheda(t, schede))) return { cap: SCHEDE, ctx: { t, gruppo: prima.ctx.gruppo } };
       if (/^e domani/.test(t) && prima.cap.prepara) return { cap: prima.cap, ctx: Object.assign({}, prima.ctx, { domani: true }) };
       return null;
     }
@@ -9530,9 +9766,16 @@
       const ch = CHIACCHIERE.find(([re]) => re.test(t));
       if (ch) return { cap: { nome: "chiacchiere", rispondi: async () => ({ testo: esc(ch[1]()), apri: "" }) }, ctx: {} };
       const cap = CAPISCE.find(c => c.riconosce(t));
-      if (!cap) return null;
+      if (!cap) {
+        // domanda su una voce qualsiasi: "telefono Rangers", "a che ora c'è Affari tuoi?", "quanti anni aveva ..."
+        if (ATTRIBUTI.some(([, re]) => re.test(t)) || (/\?$/.test(testo.trim()) && t.split(" ").length >= 2)) return { cap: SCHEDE, ctx: SCHEDE.prepara(t) };
+        return null;
+      }
       // una sola parola ("farmacia", "treni") resta una ricerca: la chat parte con una domanda vera
       if (t.split(" ").length < 2 && !/\?$/.test(testo.trim())) return null;
+      const PRECISE = /\b(indirizzo|dove si trova|in che via|istruttor[ei]|chi fa|chi tiene|chi insegna|che canale|su che canale|sala|quanti anni|familiari|agenzia|sito)\b/;
+      const daSchede = schede && (PRECISE.test(t) || (cap.nome === "supermercati" && /\b(domani|domenica|lunedi|martedi|mercoledi|giovedi|venerdi|sabato)\b/.test(t)) || (cap.nome === "tv" && !/\b(rai ?\d|rete ?4|canale ?5|italia ?1|la ?7|sky)\b/.test(t))) ? trovaScheda(t, schede) : null;
+      if (daSchede && (cap.nome !== "tv" || daSchede.some(x => x.sez === "sez-tv"))) return { cap: SCHEDE, ctx: { t, gruppo: daSchede } };
       return { cap, ctx: cap.prepara(t, prima) };
     }
 
@@ -9571,7 +9814,7 @@
     async function invia() {
       const testo = input.value.trim();
       if (!testo) return false;
-      const c = capisci(testo, ultimo) || { cap: { nome: "ricerca", rispondi: async () => dallaRicerca(testo) }, ctx: {} };
+      const c = capisci(testo, ultimo) || { cap: SCHEDE, ctx: SCHEDE.prepara(norm(testo)) };
       chat.push({ chi: "tu", html: esc(testo) });
       chat.push({ chi: "pu", html: "…" });
       input.value = ""; btnX.hidden = true;
@@ -9717,7 +9960,7 @@
 
     let timer = null;
     input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { if (input.value.trim()) disegna(); else { disegna(); suggerimenti(); } }, 120); });
-    input.addEventListener("focus", () => { if (!input.value.trim()) suggerimenti(); });
+    input.addEventListener("focus", () => { if (!input.value.trim()) suggerimenti(); if (typeof caricaSchede === "function") caricaSchede().catch(() => {}); });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); const t = input.value; invia().then(ok => { ricorda(t); if (!ok) input.blur(); }); }
       if (e.key === "Escape") { input.value = ""; disegna(); input.blur(); }
@@ -9748,7 +9991,7 @@
       if (!eGestore()) return false;
       const apri = contenitore.hidden;
       contenitore.hidden = !apri;
-      if (apri) { window.scrollTo(0, 0); input.focus(); suggerimenti(); }
+      if (apri) { window.scrollTo(0, 0); input.focus(); suggerimenti(); caricaSchede().catch(() => {}); }
       else { input.value = ""; disegna(); }
       return true;
     };
@@ -9760,7 +10003,8 @@
     box.addEventListener("click", (e) => { if (e.target.closest(".cerca-qr") && window.__puApriQr) window.__puApriQr(); });
 
     // per le prove automatiche (Controllo-Putignano.py)
-    window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: { nome: "ricerca", rispondi: async () => dallaRicerca(t) }, ctx: {} }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
+    window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: SCHEDE, ctx: SCHEDE.prepara(norm(t)) }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
+    window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
     window.__puCerca = (t) => { const r = cerca(t); return r ? r.ris.slice(0, 8).map(x => (x.doc.tipo === "serv" ? "[S] " : "") + nomeSez(x.doc.det) + " | " + x.doc.tit) : []; };
   })();
 </script>
