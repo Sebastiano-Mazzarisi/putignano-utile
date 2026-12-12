@@ -6743,7 +6743,7 @@
   // Dati dal vivo dal ramo tempi/ (stesso database di Tempi.py). Istogrammi orizzontali in percentuale,
   // solo i valori diversi da zero, con la barra della media (e la sua linea tratteggiata).
   (function () {
-    const CODICI_ESCLUSI = ["e4c0e612"];            // come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
+    const CODICI_ESCLUSI = ["e4c0e612", "8bf5362a"];  // PC e iPhone di Nino, come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
     const RINOMINATI = { "Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": "Treni-Bari" };  // nomi vecchi dei servizi
     const NON_SERVIZI = ["Inizio", "Impostazioni"]; // videate che non sono servizi
     const det = document.getElementById("sez-statistiche");

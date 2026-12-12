@@ -35,7 +35,7 @@ RINOMINATI = {"Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": 
 
 # codici dei dispositivi da non considerare nella tabella (basta l'inizio del codice):
 # restano comunque in Tempi.csv
-CODICI_ESCLUSI = ["e4c0e612"]
+CODICI_ESCLUSI = ["e4c0e612", "8bf5362a"]   # PC e iPhone di Nino (gestore)
 
 # tipi di dispositivo, nell'ordine della seconda tabella di Tempi.html
 TIPI_DISPOSITIVO = ["Windows", "iOS", "Android", "Mac", "iPad", "Altro"]
