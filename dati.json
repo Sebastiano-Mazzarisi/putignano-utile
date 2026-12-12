@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "12/12/2026 08:20",
-  "carburanti_aggiornati": "12/12/2026 08:20",
-  "notizie_aggiornate": "12/12/2026 08:20",
+  "ultimo_aggiornamento": "12/12/2026 08:50",
+  "carburanti_aggiornati": "12/12/2026 08:50",
+  "notizie_aggiornate": "12/12/2026 08:50",
   "carburanti": [
     {
       "id": "27534",
@@ -59,27 +59,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.099,
+          "prezzo": 2.088,
           "self": false,
-          "aggiornamento": "09/12/2026 12:55:14"
+          "aggiornamento": "10/12/2026 09:34:12"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.899,
+          "prezzo": 1.888,
           "self": true,
-          "aggiornamento": "09/12/2026 12:55:14"
+          "aggiornamento": "10/12/2026 09:34:12"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.398,
+          "prezzo": 2.386,
           "self": false,
-          "aggiornamento": "09/12/2026 12:55:14"
+          "aggiornamento": "10/12/2026 09:34:12"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.198,
+          "prezzo": 2.186,
           "self": true,
-          "aggiornamento": "09/12/2026 12:55:14"
+          "aggiornamento": "10/12/2026 09:34:12"
         }
       ]
     },
@@ -141,7 +141,7 @@
           "carburante": "Benzina",
           "prezzo": 1.865,
           "self": true,
-          "aggiornamento": "07/12/2026 13:52:11"
+          "aggiornamento": "10/12/2026 21:47:14"
         },
         {
           "carburante": "Gasolio",
@@ -219,37 +219,37 @@
           "carburante": "Benzina",
           "prezzo": 2.109,
           "self": false,
-          "aggiornamento": "04/12/2026 08:44:04"
+          "aggiornamento": "10/12/2026 09:18:29"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.899,
           "self": true,
-          "aggiornamento": "04/12/2026 08:44:04"
+          "aggiornamento": "10/12/2026 09:18:29"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.409,
+          "prezzo": 2.399,
           "self": false,
-          "aggiornamento": "04/12/2026 08:44:04"
+          "aggiornamento": "10/12/2026 09:18:29"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.199,
+          "prezzo": 2.189,
           "self": true,
-          "aggiornamento": "04/12/2026 08:44:04"
+          "aggiornamento": "10/12/2026 09:18:29"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "04/12/2026 08:44:04"
+          "aggiornamento": "10/12/2026 09:18:29"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "04/12/2026 08:44:04"
+          "aggiornamento": "10/12/2026 09:18:29"
         }
       ]
     },
@@ -263,27 +263,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.109,
+          "prezzo": 2.099,
           "self": false,
-          "aggiornamento": "09/12/2026 12:55:26"
+          "aggiornamento": "10/12/2026 09:31:38"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.899,
+          "prezzo": 1.889,
           "self": true,
-          "aggiornamento": "09/12/2026 12:55:26"
+          "aggiornamento": "10/12/2026 09:31:38"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.409,
+          "prezzo": 2.399,
           "self": false,
-          "aggiornamento": "09/12/2026 12:55:26"
+          "aggiornamento": "10/12/2026 09:31:38"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.199,
+          "prezzo": 2.189,
           "self": true,
-          "aggiornamento": "09/12/2026 12:55:26"
+          "aggiornamento": "10/12/2026 09:31:38"
         }
       ]
     },
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "12/12/2026 08:20",
+  "farmacie_aggiornate": "12/12/2026 08:50",
   "farmacie": {
     "turni": {
       "2026-12-12": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "12/12/2026 08:20",
+  "joyfit_aggiornata": "12/12/2026 08:50",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1459,7 +1459,9 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
+  ],
   "allerta": {
     "bollettino": "20261211_1454",
     "giorni": {
