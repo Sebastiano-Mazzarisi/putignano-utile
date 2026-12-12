@@ -79,7 +79,8 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   "dove trovo un defibrillatore?", "volo per Milano", "è aperto Lidl?" (avviso, non errore, se treni, voli o meteo
   in quel momento non rispondono).
 - D2e: la chat ha le **schede di tutti i servizi** (oltre 300: medici, pediatri, veterinari, ambulanze, agenzie,
-  supermercati, defibrillatori, colonnine, necrologi, eventi, carburanti, notizie, farmacie, corsi, programmi TV) e
+  supermercati, defibrillatori, colonnine, necrologi, eventi, carburanti, notizie, farmacie, corsi, programmi TV, più voli
+  e treni in diretta) e
   risponde a domande su voci qualsiasi: "telefono Rangers", "indirizzo farmacia Laera", "telefono agenzie funebri",
   "numero dei carabinieri".
 - D3: per **ogni servizio** controlla:

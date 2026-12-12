@@ -1688,6 +1688,13 @@
     .cerca-vuoto b { color: #0f172a; }
     .cerca-altri { display: block; width: 100%; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e3a8a; font: inherit;
       font-weight: 700; border-radius: 12px; padding: 10px; cursor: pointer; }
+    .ch-zona { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px; min-height: 52vh; margin-bottom: 10px; display: flex; flex-direction: column; justify-content: flex-start; }
+    body.pu-cerca-aperta .firma-home { display: none; }
+    .ch-zona .ch-box { border: 0; padding: 0; margin: 0; }
+    .ch-zona .ch-anteprima .ch-msg { max-width: 100%; }
+    .ch-attesa { color: #64748b; }
+    .cerca-servizi .cerca-chip { font-size: 0.95rem; }
+    .cerca-risultati > .ch-box { min-height: 52vh; display: flex; flex-direction: column; justify-content: flex-start; }
     .ch-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 10px; margin-bottom: 10px; }
     .ch-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; margin: 6px 0; font-size: 0.95rem; line-height: 1.4; overflow-wrap: anywhere; }
     .ch-tu { margin-left: auto; background: #fef9c3; border: 1px solid #fde047; border-bottom-right-radius: 4px; width: fit-content; }
@@ -9438,7 +9445,8 @@
       "veterinari": "veterinario veterinari", "associazioni": "ambulanza ambulanze trasporto", "agenzie": "agenzia agenzie funebre funebri onoranze",
       "supermercati": "supermercato supermercati", "postazioni": "defibrillatore defibrillatori dae", "colonnine": "colonnina colonnine ricarica auto elettrica elettrico",
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
-      "notizie": "notizia notizie", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
+      "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione",
+      "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
     const CAMPI_TITOLO = ["nome", "titolo", "t", "attivita", "farmacia", "struttura", "bandiera", "operatore"];
@@ -9451,9 +9459,36 @@
       if (Array.isArray(o.telefoni)) o.telefoni.forEach(x => typeof x === "string" ? add(x) : x && add(x.numero, x.etichetta));
       return out;
     }
+    // dati in diretta: voli dell'aeroporto di Bari e treni di Putignano e Bari Centrale (gli stessi dei servizi)
+    async function schedeVoli(tipo) {
+      try {
+        const r = await fetch("https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + (tipo === "arrivi" ? "getVoliArrivi" : "getVoliPartenze"), cache: "no-store" });
+        const j = await r.json();
+        return (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || "")).map(v => {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})/.exec(v.ET || v.ST || "");
+          if (!m) return null;
+          return { tit: (v.PROVDESTITA || v.PROVDEST || "").trim(), sez: "sez-aeroporto", parte: "voli", contesto: [], giorno: "", gsett: "",
+            o: { data: m[3] + "-" + m[2] + "-" + m[1], ora: m[4], volo: v.VOLO, compagnia: v.nome || v.descrizione || "", gate: v.GATE || "", nastro: v.BELT || "", stato: v.NOTE_ITA || "", tipo: tipo === "arrivi" ? "arrivo da" : "partenza per" } };
+        }).filter(x => x && x.tit);
+      } catch (e) { return []; }
+    }
+    async function schedeTreni(chiave, sez) {
+      try {
+        const j = await leggiTreni(chiave);
+        const out = [];
+        ["partenze", "arrivi"].forEach(tp => (j[tp] || []).forEach(v => {
+          if (!v.ora || !v.citta) return;
+          const d = new Date(v.ora + (v.rit || 0) * 60000);
+          out.push({ tit: v.citta, sez, parte: "treni", contesto: [], giorno: "", gsett: "",
+            o: { data: isoDi(d), ora: hm(d.getTime()), treno: (v.cat || "REG") + " " + v.n, binario: v.bin || "", via: v.via ? "via " + v.via : "", stato: v.canc ? "cancellato" : v.rit ? "ritardo " + v.rit + "'" : "", tipo: tp === "arrivi" ? "arrivo da" : "partenza per" } });
+        }));
+        return out;
+      } catch (e) { return []; }
+    }
     async function caricaSchede() {
-      if (schede && Date.now() - schedeT < 300000) return schede;
+      if (schede && Date.now() - schedeT < 120000) return schede;
       const tutte = [];
+      const vivi = Promise.all([schedeVoli("partenze"), schedeVoli("arrivi"), schedeTreni("putignano", "sez-treni"), schedeTreni("bari", "sez-trenibari")]);
       await Promise.all(FONTI.map(async (f) => {
         let j;
         try { j = await leggiJson(f.file); } catch (e) { return; }
@@ -9474,9 +9509,10 @@
         };
         visita(j, [], []);
       }));
+      (await vivi).forEach(l => l.forEach(x => tutte.push(x)));
       tutte.forEach(s => {
         const testi = [];
-        Object.entries(s.o).forEach(([k, v]) => { if (typeof v === "string" && !/^(https?:|foto|link|url|id$)/.test(k) && !/^https?:/.test(v) && v.length < 200) testi.push(v); if (typeof v === "number" && k !== "a" && k !== "b") testi.push(String(v)); });
+        Object.entries(s.o || {}).forEach(([k, v]) => { if (typeof v === "string" && !/^(https?:|foto|link|url|id$)/.test(k) && !/^https?:/.test(v) && v.length < 200) testi.push(v); if (typeof v === "number" && k !== "a" && k !== "b") testi.push(String(v)); });
         s.pTit = parole(s.tit);
         s.pCat = parole(ETICHETTE[s.parte] || s.parte.replace(/\//g, " "));
         s.pAltro = parole(testi.concat(s.contesto, s.gsett, ETICHETTE[s.parte] || "").join(" "));
@@ -9488,7 +9524,7 @@
     // quando "succede" una scheda (programmi TV, corsi, turni, eventi, necrologi): serve a scegliere la più vicina
     function momento(s) {
       const o = s.o;
-      const ora = minuti(o.ora || o.i || "") ?? (typeof o.a === "number" ? o.a : null);
+      const m0 = minuti(o.ora || o.i || ""), ora = m0 != null ? m0 : (typeof o.a === "number" ? o.a : null);
       let giorno = s.giorno || (/^\d{4}-\d{2}-\d{2}$/.test(o.data || "") ? o.data : "") || o.data_iso || "";
       if (!giorno && s.gsett) { const diff = (GG_LUNGHI.indexOf(norm(s.gsett)) - new Date().getDay() + 7) % 7; giorno = isoDi(dataOff(diff)); }
       if (!giorno) return null;
@@ -9551,6 +9587,63 @@
       const parte = cat[0].parte, stessi = cat.filter(s => s.parte === parte);
       stessi.categoria = true;
       return stessi;
+    }
+
+    function trovaTutte(t, tutte) {
+      const q = parole(t).filter(w => !VUOTE.has(w) && !MORBIDE.has(w) && !PAROLE_DOMANDA.has(w));
+      if (!q.length) return [];
+      const out = [];
+      for (const s of tutte) {
+        let punti = 0, ok = true;
+        for (const w of q) {
+          const wr = radice(w), a = somiglia(w, wr, s.pTit, false), b = somiglia(w, wr, s.pAltro, false);
+          const v = Math.max(a >= 0.65 ? a * 2 : 0, b >= 0.65 ? b : 0);
+          if (!v) { ok = false; break; }
+          punti += v;
+        }
+        if (ok) out.push({ s, punti });
+      }
+      return out.sort((a, b) => b.punti - a.punti);
+    }
+    // risposta a una parola qualsiasi ("Catania"): una riga per servizio (al massimo 3), nell'ordine dei confetti,
+    // con la voce migliore di ciascuno, presa dai dati (schede) oppure dalla pagina (es. numeri di emergenza)
+    async function rispostaGenerale(t) {
+      const tutte = await caricaSchede();
+      const bestS = new Map(), bestD = new Map();
+      trovaTutte(t, tutte).forEach(x => { if (!bestS.has(x.s.sez)) bestS.set(x.s.sez, x.s); });
+      const rc = cerca(t);
+      if (rc) rc.ris.filter(x => x.doc.tipo === "voce" && x.copertura === 1).forEach(x => { const id = x.doc.det && x.doc.det.id; if (id && !bestD.has(id)) bestD.set(id, x.doc); });
+      const ordine = await serviziCoinvolti(t);
+      const righe = []; let primo = null;
+      for (const { sez } of ordine) {
+        if (righe.length >= 3) break;
+        const ico = esc(icoSez(document.getElementById(sez)) || "•");
+        if (bestS.has(sez)) {
+          const s1 = bestS.get(sez), gruppo = tutte.filter(y => y.sez === sez && y.tit === s1.tit);
+          const r1 = rispostaScheda(gruppo, "", t);
+          let testo = r1.testo.replace(/<br>/g, " · ");
+          const puro = testo.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+          if (!norm(puro).includes(norm(s1.tit))) testo = "<b>" + esc(s1.tit) + "</b> · " + testo;
+          righe.push(ico + " " + testo);
+          if (!primo) primo = { apri: sez, el: r1.el, tel: r1.tel, ctx: { t, gruppo } };
+        } else if (bestD.has(sez)) {
+          const d = bestD.get(sez);
+          righe.push(ico + " <b>" + esc(d.tit) + "</b>" + (d.tel && d.tel[0] && !norm(d.tit).includes(norm(d.tel[0][1])) ? " · " + esc(d.tel[0][1]) : ""));
+          if (!primo) primo = { apri: sez, el: d.el, tel: (d.tel || []).slice(0, 1), ctx: { t } };
+        }
+      }
+      if (righe.length) return Object.assign({ testo: righe.join("<br>") }, primo);
+      return dallaRicerca(t);
+    }
+    const RICERCA = { nome: "schede", riconosce: () => false, prepara: (t) => ({ t }), rispondi: async (ctx) => rispostaGenerale(ctx.t) };
+    // servizi in cui compare quello che si è scritto (i "confetti" sotto la chat), dal più pertinente
+    async function serviziCoinvolti(testo) {
+      const punti = new Map(), el = new Map();
+      const add = (sez, p, e) => { if (!sez) return; punti.set(sez, Math.max(punti.get(sez) || 0, p)); if (e && !el.has(sez)) el.set(sez, e); };
+      const r = cerca(testo);
+      if (r) r.ris.forEach(x => add(x.doc.det && x.doc.det.id, x.punti * x.copertura + (x.doc.tipo === "serv" ? 1 : 0), x.doc.el));
+      try { trovaTutte(norm(testo), await caricaSchede()).forEach(x => add(x.s.sez, x.punti, null)); } catch (e) {}
+      return [...punti.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([sez]) => ({ sez, el: el.get(sez) || null }));
     }
 
     function rispostaScheda(gruppo, attr, t) {
@@ -9621,6 +9714,9 @@
       if (o.istruttore) pezzi.push(esc(o.istruttore));
       if (o.accesso) pezzi.push(esc(o.accesso));
       if (o.kw) pezzi.push(esc(o.kw) + " kW");
+      if (o.volo) pezzi.push(esc(o.volo) + (o.gate ? " · gate " + esc(o.gate) : "") + (o.nastro ? " · nastro " + esc(o.nastro) : ""));
+      if (o.treno) pezzi.push(esc(o.treno) + (o.via ? " " + esc(o.via) : "") + (o.binario ? " · bin. " + esc(o.binario) : ""));
+      if (o.stato && (o.volo || o.treno)) pezzi.push(esc(o.stato));
       const titoloNellaDomanda = s.pTit.every(w => parole(t).includes(w));
       return r(titoloNellaDomanda && pezzi.length ? pezzi.join(" · ").replace(/^([^<·]+)/, "<b>$1</b>") : "<b>" + esc(s.tit) + "</b>" + (pezzi.length ? "<br>" + pezzi.join(" · ") : ""));
     }
@@ -9694,8 +9790,8 @@
           if (!m || !m.daily) return { testo: "Meteo non disponibile adesso.", apri: "sez-meteo" };
           const g = Math.min(ctx.giorno, m.daily.time.length - 1), d = m.daily, h = m.hourly;
           const nomeG = g === 0 ? "" : g === 1 ? "" : GIORNI_SETT[new Date(d.time[g] + "T12:00:00").getDay()] + ": ";
-          let prob = d.precipitation_probability_max[g] ?? 0;
-          if (g === 0 && h) { const ora = new Date().getHours(); prob = Math.max(0, ...h.precipitation_probability.slice(ora, 24).map(x => x ?? 0)); }
+          let prob = d.precipitation_probability_max[g] || 0;
+          if (g === 0 && h) { const ora = new Date().getHours(); prob = Math.max(0, ...h.precipitation_probability.slice(ora, 24).map(x => x || 0)); }
           const [ico, descr] = typeof meteoDi === "function" ? meteoDi(d.weather_code[g]) : ["", ""];
           const mx = Math.round(d.temperature_2m_max[g]), mn = Math.round(d.temperature_2m_min[g]);
           let testo;
@@ -9790,8 +9886,9 @@
       const az = (r.tel || []).map(([h, t]) => '<a class="tel" href="' + esc(h) + '">' + esc(t) + '</a>').join("");
       return (r.apri ? '<span class="ch-vai" data-apri="' + esc(r.apri) + '" title="Apri ' + esc(nomeSez(document.getElementById(r.apri)) || "") + '">' : "<span>") + r.testo + "</span>" + (az ? '<div class="cerca-azioni">' + az + '</div>' : "");
     }
-    function disegnaChat() {
+    function disegnaChat(conAnteprima) {
       if (!chat.length) return "";
+      if (conAnteprima) return '<div class="ch-box ch-storia">' + chat.map((m, i) => '<div class="ch-msg ch-' + m.chi + '" data-m="' + i + '">' + m.html + '</div>').join("") + '</div>';
       return '<div class="ch-box">' + chat.map((m, i) => '<div class="ch-msg ch-' + m.chi + '" data-m="' + i + '">' + m.html + '</div>').join("") +
         '<div class="ch-piede"><span>«e dopo?» · «e per Martina?» · «dopo le 18»</span><button type="button" class="ch-nuova">Nuova chat</button></div></div>';
     }
@@ -9805,7 +9902,7 @@
       if (!migliore) {
         const f = r ? forseCercavi(r.chiave, r.docs) : "";
         const vicino = f && distanza(r.chiave.join(" "), f, 2) <= 2;   // solo un errore di battitura evidente
-        return { testo: vicino ? "Non trovo nulla. Forse: «" + esc(f) + "»?" : "Non ho capito. " + esc(AIUTO), apri: "" };
+        return { testo: vicino ? "Non trovo nulla. Forse: «" + esc(f) + "»?" : "Nessun risultato. <small>" + esc(AIUTO) + "</small>", apri: "" };
       }
       const d = migliore.doc;
       if (d.tipo === "serv") return { testo: esc(icoSez(d.det)) + " <b>" + esc(d.tit) + "</b>", apri: d.det.id };
@@ -9814,7 +9911,7 @@
     async function invia() {
       const testo = input.value.trim();
       if (!testo) return false;
-      const c = capisci(testo, ultimo) || { cap: SCHEDE, ctx: SCHEDE.prepara(norm(testo)) };
+      const c = capisci(testo, ultimo) || { cap: RICERCA, ctx: RICERCA.prepara(norm(testo)) };
       chat.push({ chi: "tu", html: esc(testo) });
       chat.push({ chi: "pu", html: "…" });
       input.value = ""; btnX.hidden = true;
@@ -9857,47 +9954,29 @@
     const ESEMPI = ["Prossimo treno per Bari", "farmacia di turno", "defibrillatore", "guardia medica", "benzina", "medico", "carabinieri", "stasera che butto?", "necrologi"];
 
     let ultimiRis = [], mostrati = 0;
-    function disegna() {
+    // Sotto il campo: in alto la CHAT (conversazione + risposta a ciò che si sta scrivendo),
+    // in basso i CONFETTI dei servizi in cui compare quello che si è scritto: toccandoli si apre il servizio.
+    let giroD = 0, ultimiServ = [];
+    async function disegna() {
       const testo = input.value;
       btnX.hidden = !testo;
-      document.body.classList.toggle("pu-cerca-attiva", !!testo.trim());
-      if (!testo.trim()) { if (chat.length) mostraChat(); else box.innerHTML = ""; return; }
-      const domanda = !!capisci(testo, ultimo);
-      if (domanda) document.body.classList.add("pu-cerca-attiva");
-      const r = cerca(testo);
-      if (!r && domanda) { box.innerHTML = disegnaChat() + '<div class="ch-anteprima"></div>'; anteprima(testo); return; }
-      if (!r) {
-        box.innerHTML = '<div class="cerca-vuoto">Scrivi cosa cerchi, per esempio <b>farmacia di turno</b> o <b>defibrillatore</b>.</div>';
-        return;
-      }
-      const serv = r.ris.filter(x => x.doc.tipo === "serv").slice(0, 3);
-      const voci = r.ris.filter(x => x.doc.tipo === "voce");
-      // le voci dei servizi trovati per nome salgono un po'
-      // il servizio che corrisponde meglio porta in cima le sue voci (es. "medico" -> prima i medici di base)
-      const servMigliore = serv.length && serv[0].copertura === 1 ? serv[0].doc.det : null;
-      voci.forEach(x => { if (x.doc.det === servMigliore) x.punti += 1.8; });
-      voci.sort((a, b) => b.copertura - a.copertura || b.punti - a.punti);
-      ultimiRis = voci; mostrati = 0;
-      let html = "";
-      if (serv.length) {
-        html += '<div class="cerca-titolo">Servizi</div>' + serv.map((x, i) =>
-          '<div class="cerca-ris serv-card" role="button" tabindex="0" data-s="' + i + '" style="' + coloriArea(x.doc.det) + '">' +
-          '<span class="cerca-ico" aria-hidden="true">' + esc(icoSez(x.doc.det)) + '</span><span class="cerca-ris-tit">' + esc(x.doc.tit) + '</span></div>').join("");
-      }
-      box.__serv = serv;
-      if (voci.length) html += '<div class="cerca-titolo">Trovati (' + voci.length + ')</div><div class="cerca-voci"></div>';
-      if (!serv.length && !voci.length && domanda) html = "";
-      else if (!serv.length && !voci.length) {
-        const f = forseCercavi(r.chiave, r.docs);
-        html = '<div class="cerca-vuoto">Nessun risultato per <b>' + esc(testo.trim()) + '</b>.' +
-          (f ? ' Forse cercavi <button type="button" class="cerca-chip" data-q="' + esc(f) + '">' + esc(f) + '</button>' : "") +
-          '<br><br>Prova con un\'altra parola oppure scegli un\'area qui sotto.</div>';
-        document.body.classList.remove("pu-cerca-attiva");   // le aree restano visibili
-      }
-      box.innerHTML = disegnaChat() + (domanda ? '<div class="ch-anteprima"></div>' + (html ? '<div class="cerca-titolo">Nella ricerca</div>' : "") : "") + html;
-      altri();
-      if (domanda) anteprima(testo);
+      if (!testo.trim()) { document.body.classList.toggle("pu-cerca-attiva", !!chat.length); if (chat.length) mostraChat(); else box.innerHTML = ""; return; }
+      const mio = ++giroD;
+      document.body.classList.add("pu-cerca-attiva");
+      box.innerHTML = '<div class="ch-zona">' + disegnaChat(true) + '<div class="ch-anteprima"><div class="ch-msg ch-pu ch-attesa">…</div></div></div><div class="cerca-servizi"></div>';
+      const c = capisci(testo, ultimo) || { cap: RICERCA, ctx: RICERCA.prepara(norm(testo)) };
+      const [r, serv] = await Promise.all([rispondi(c), serviziCoinvolti(testo)]);
+      if (mio !== giroD) return;
+      const posto = box.querySelector(".ch-anteprima");
+      if (posto) { posto.innerHTML = '<div class="ch-msg ch-pu">' + bollaPu(r) + '</div><div class="ch-invio">Invio = continua in chat</div>'; anteprimaEl = r.el || null; }
+      ultimiServ = serv;
+      const zona = box.querySelector(".cerca-servizi");
+      if (zona) zona.innerHTML = serv.length ? '<div class="cerca-titolo">Servizi coinvolti</div><div class="cerca-chips">' + serv.map((x, i) => {
+        const d = document.getElementById(x.sez);
+        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + '</button>' : "";
+      }).join("") + '</div>' : "";
     }
+    let anteprimaEl = null;
     function altri() {
       const cont = box.querySelector(".cerca-voci");
       if (!cont) return;
@@ -9970,6 +10049,9 @@
     box.addEventListener("mousedown", (e) => { if (e.target.closest(".cerca-chip, .cerca-altri, .ch-nuova")) e.preventDefault(); });   // il campo non perde il fuoco
     box.addEventListener("click", (e) => {
       if (e.target.closest(".cerca-azioni a")) { ricorda(input.value); return; }   // telefono e mappa: vanno da soli
+      const sz = e.target.closest("[data-sz]");
+      if (sz) { const x = ultimiServ[+sz.dataset.sz]; if (x) apri(document.getElementById(x.sez), x.el); return; }
+      if (e.target.closest(".ch-anteprima [data-apri]")) { e.preventDefault(); const a = e.target.closest("[data-apri]"); apri(document.getElementById(a.dataset.apri), anteprimaEl); return; }
       if (e.target.closest(".ch-nuova")) { chat.length = 0; ultimo = null; input.value = ""; disegna(); input.focus(); suggerimenti(); return; }
       const ap = e.target.closest("[data-apri]");
       if (ap) { e.preventDefault(); const m = ap.closest("[data-m]"); const el = m ? (chat[+m.dataset.m] || {}).el : null; apri(document.getElementById(ap.dataset.apri), el || null); return; }
@@ -9986,11 +10068,20 @@
     // --- per ora la ricerca la vede solo il gestore (PC e iPhone di Nino): si apre e si chiude con il tasto QRCode ---
     // Con #test l'app si comporta come per un utente qualsiasi: il tasto mostra il QR.
     const contenitore = document.getElementById("cerca-box");
-    const eGestore = () => { if (window.PU_TEST) return false; try { return localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) { return false; } };
+    const CODICI_NINO = ["e4c0e612", "8bf5362a"];   // PC e iPhone di Nino (gli stessi esclusi dalle statistiche)
+    const eGestore = () => {
+      if (window.PU_TEST) return false;
+      try {
+        if (localStorage.getItem("putignano-utile-gestore") === "si") return true;
+        const id = String(localStorage.getItem("putignano-utile-id") || "").toLowerCase();
+        return CODICI_NINO.some(c => id.startsWith(c));
+      } catch (e) { return false; }
+    };
     window.__puCercaGestore = function () {
       if (!eGestore()) return false;
       const apri = contenitore.hidden;
       contenitore.hidden = !apri;
+      document.body.classList.toggle("pu-cerca-aperta", apri);   // con la ricerca aperta non si vede "by Mazzarisi"
       if (apri) { window.scrollTo(0, 0); input.focus(); suggerimenti(); caricaSchede().catch(() => {}); }
       else { input.value = ""; disegna(); }
       return true;
@@ -10003,7 +10094,7 @@
     box.addEventListener("click", (e) => { if (e.target.closest(".cerca-qr") && window.__puApriQr) window.__puApriQr(); });
 
     // per le prove automatiche (Controllo-Putignano.py)
-    window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: SCHEDE, ctx: SCHEDE.prepara(norm(t)) }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
+    window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: RICERCA, ctx: RICERCA.prepara(norm(t)) }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
     window.__puCerca = (t) => { const r = cerca(t); return r ? r.ris.slice(0, 8).map(x => (x.doc.tipo === "serv" ? "[S] " : "") + nomeSez(x.doc.det) + " | " + x.doc.tit) : []; };
   })();
