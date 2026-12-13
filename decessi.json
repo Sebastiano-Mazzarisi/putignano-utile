@@ -1,10 +1,10 @@
 {
-  "aggiornato_alle": "13/12/2026 09:10",
+  "aggiornato_alle": "13/12/2026 11:10",
   "dal_data_it": "14/11/2026",
   "dal_data_iso": "2026-11-14",
   "al_data_it": "13/12/2026",
   "giorni": 30,
-  "totale": 10,
+  "totale": 11,
   "errori_fonti": [
     {
       "fonte": "Giornali",
@@ -12,6 +12,19 @@
     }
   ],
   "decessi": [
+    {
+      "nome": "Anna Rosa Laterza",
+      "titolo": "Anna Rosa Laterza",
+      "eta": 87,
+      "familiari": "il marito Cosimo, i figli Gianni con Gina, Isa con Donato, Mimmo con Patrizia, Daniele con Marcella, gli amati nipoti Tania con Gianni, Lorenzo, Fabio, Alisia, Emanuela, Denise, Carola, Morris, Cosimo, Francesco e Vanessa, le pronipoti Elena e Giada, il fratello, la sorella, i cognati, le cognate, insieme ai parenti tutti",
+      "dettaglio": "Età: 87 anni. Familiari: il marito Cosimo, i figli Gianni con Gina, Isa con Donato, Mimmo con Patrizia, Daniele con Marcella, gli amati nipoti Tania con Gianni, Lorenzo, Fabio, Alisia, Emanuela, Denise, Carola, Morris, Cosimo, Francesco e Vanessa, le pronipoti Elena e Giada, il fratello, la sorella, i cognati, le cognate, insieme ai parenti tutti",
+      "agenzia": "Onoranze Funebri F.lli Pinto",
+      "data_iso": "2026-12-13",
+      "data_it": "13/12/2026",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0t8PuwtPJqQ2ka4CR94u2pAiz6JQ1hLpCBsovhH5MVg9c6f8SmP9eAfb86fe57Y7vl&id=100057272326578",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=BTeNZEpH9z0Q7kNvwHjde1S&_nc_oc=AdpavZQogM6yBijO5WF2aKYDiRq7K-BOIiisNqMaHBmmojv7KRTPBmKYkSErktkPZ7I&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=GxsO4APA6jJi_HDvaF2S9Q&_nc_ss=7f389&oh=00_AQXPQxNO7f9M-cV4Vi2YPSZxkuCTSZzXQjWDEtIEL-cxgg&oe=6B2459FE",
+      "foto": "foto-decessi/2d83f050141fc6b7.jpg"
+    },
     {
       "nome": "Rosaria Bianco",
       "titolo": "Rosaria Bianco",
@@ -36,7 +49,7 @@
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0BxBMcKxzNjJuBGKy27CTzNN1nhm6ehXu8kcNP7JamztES6zQwACR1apX4z3vqbFKl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwH3MhMB&_nc_oc=Ado82UyAr8s6O5mzT3FTN87DrMVC-i6pjfmXyXO8NgycXASRe93toTObT0r3hdnRsns&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=Zb2TyZdA7TdT6n5HR-q8vA&_nc_ss=7f389&oh=00_AQWsB6TiV-8F-IcnOezhjqAcpLyB9gq4r9DyaJXzRfPY4w&oe=6B243967",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwG6cNkE&_nc_oc=AdozNDzUTBauh2pdDyK-J3tet7w1Out6wDTw01M92K8jwK-46aavgqF9k9Ph4Pj2R1c&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=IjXiiYrwYkT4h2tq4IEMDw&_nc_ss=7f389&oh=00_AQX7F4SsNjqRThq0V7Z59eBVry4N4KOmY8SCrnZ7uKt4tQ&oe=6B243967",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
       "altre_fonti": []
     },
@@ -92,7 +105,7 @@
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CgzJCYvUs6459i5o8ZTbvVkyHQK1cMGRUZ42Yg7UqBcvQHBnv6RnoVw5Nrq46Tv1l&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7_DQV9IN52EQ7kNvwHKv9K0&_nc_oc=AdoP1qMO_pDOf6CSGZx_aVKhxb58Ia4SzDRDhtrxm2AkeVylLZGf7K4cF51stUTahcA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=6kIB6OyDt9Ntr7RvyQmenw&_nc_ss=7f389&oh=00_AQUQ2D4Jh6FNB1Nve4le98_uhHSCHHmxTpGgSvuNX3e5ww&oe=6B24312A",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7_DQV9IN52EQ7kNvwHiVxfv&_nc_oc=AdqWcs8Cw3stFgl82V1hXo9cgg5ELqrwziVpAFmThvuwq2S6hNqK6MfYqeW0KlFFxIA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=4Oav15IKOy607_wfn_GdkQ&_nc_ss=7f389&oh=00_AQV88tQEPB4eTeuRvvL0mT4lkYfLdDozVobevO6jb8JBew&oe=6B24312A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
