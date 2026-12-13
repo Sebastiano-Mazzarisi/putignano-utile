@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "13/12/2026 07:04",
-  "carburanti_aggiornati": "13/12/2026 07:04",
-  "notizie_aggiornate": "13/12/2026 07:04",
+  "ultimo_aggiornamento": "13/12/2026 08:20",
+  "carburanti_aggiornati": "13/12/2026 08:20",
+  "notizie_aggiornate": "13/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "13/12/2026 07:04",
+  "farmacie_aggiornate": "13/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-13": [
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "13/12/2026 07:04",
+  "joyfit_aggiornata": "13/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1467,8 +1467,7 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)"
+    "Ricerca DAE OpenStreetMap: Expecting value: line 1 column 1 (char 0)"
   ],
   "allerta": {
     "bollettino": "20261212_1409",
@@ -1496,9 +1495,9 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "13/12/2026 00:05",
+    "ultimo_controllo": "13/12/2026 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
-    "stato_controllo": "completo",
+    "stato_controllo": "parziale",
     "stato_postazioni": {
       "municipio": {
         "fonte_verificata": "13/12/2026",
@@ -1524,7 +1523,7 @@
       "parini": {
         "fonte_verificata": "13/12/2026",
         "fonte_non_trovata": "",
-        "riscontro_osm": "13/12/2026",
+        "riscontro_osm": "12/12/2026",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
@@ -1552,6 +1551,8 @@
     },
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
-    "errori_controllo": []
+    "errori_controllo": [
+      "Ricerca DAE OpenStreetMap: Expecting value: line 1 column 1 (char 0)"
+    ]
   }
 }
