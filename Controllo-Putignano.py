@@ -542,38 +542,35 @@ def prova_dispositivo(ctx, base, disp, veloce):
     esito(G, f"D2-{disp}", "Servizi presenti nella pagina", "OK" if len(sezioni) >= 20 else "ERRORE", f"{len(sezioni)} servizi")
     aree = page.eval_on_selector_all(".area-card", "els => els.length")
     esito(G, f"D2b-{disp}", "Riquadri delle aree presenti", "OK" if aree >= 5 else "AVVISO", f"{aree} riquadri")
-    # ricerca furba (per ora visibile solo al gestore con il tasto QRCode): si provano alcune ricerche tipiche
+    # ricerca letterale (per ora visibile solo al gestore con il tasto QRCode)
     try:
-        prove_cerca = {"farmcia di turno": "Farmacie", "defribillatore": "Defibrillatori", "dottore": "Medici", "benzina": "Carburanti", "carabinieri": "Emergenze"}
+        prove_cerca = {"farmacia": "Farmacie", "defibrillatore": "Defibrillatori", "carabinieri": "Emergenze"}
         mancano = []
         for q, atteso in prove_cerca.items():
             r = page.evaluate("q => window.__puCerca ? window.__puCerca(q) : null", q)
             if r is None:
                 mancano.append("funzione __puCerca assente"); break
-            if not any(atteso in x for x in r[:3]):
+            if not any(atteso in x for x in r):
                 mancano.append(f"'{q}' non trova {atteso}")
-        esito(G, f"D2c-{disp}", "Ricerca furba: trova i servizi giusti (anche con errori di battitura)", "ERRORE" if mancano else "OK", " | ".join(mancano))
-        # chat della ricerca: domande con risposta stringata (farmacia e raccolta si leggono dalla pagina, sempre disponibili)
-        risp = {q: page.evaluate("q => window.__puChiedi ? window.__puChiedi(q) : 'ASSENTE'", q) for q in ["farmacia di turno?", "stasera che butto?", "Prossimo treno per Bari", "Domani piove?", "il dottor Belviso riceve lunedì?",
-                                                                                                   "dove costa meno il gasolio?", "corsi di lunedì", "cosa c'è stasera su Rai 1?", "prossima sfilata", "dove trovo un defibrillatore?", "volo per Milano", "è aperto Lidl?"]}
-        male = [f"'{q}': {r}" for q, r in risp.items() if not r or r == "ASSENTE" or "Non riesco" in r or "non disponibile" in r]
-        # schede: tutti i dati dei servizi letti dalla chat, e domande su voci qualsiasi
+        errata = page.evaluate("q => window.__puCerca(q)", "mlano")
+        corta = page.evaluate("q => window.__puCerca(q)", "mi")
+        if errata:
+            mancano.append("'mlano' è stato corretto o ha prodotto risultati")
+        if corta:
+            mancano.append("la ricerca parte prima del terzo carattere")
+        esito(G, f"D2c-{disp}", "Ricerca letterale dal terzo carattere, senza correzioni", "ERRORE" if mancano else "OK", " | ".join(mancano))
+        # Gli archivi di tutti i servizi devono essere disponibili alla ricerca.
         n = page.evaluate("async () => window.__puSchede ? await window.__puSchede() : 0")
-        prove_s = {q: page.evaluate("q => window.__puChiedi(q)", q) for q in ["telefono Rangers", "indirizzo farmacia Laera", "telefono agenzie funebri", "numero dei carabinieri"]}
-        vuote = [f"'{q}': {r}" for q, r in prove_s.items() if not r or "non presente" in r or "Non ho capito" in r]
-        esito(G, f"D2e-{disp}", "Chat: schede di tutti i servizi e domande su voci qualsiasi", "ERRORE" if n < 300 or vuote else "OK",
-              f"{n} schede" + (" | " + " | ".join(vuote) if vuote else " · " + " · ".join(f"{q} → {r[:40]}" for q, r in prove_s.items())))
-        # ogni servizio deve dare alla chat tutte le sue informazioni: segnala quelli che non ne danno nessuna
+        esito(G, f"D2e-{disp}", "Archivi disponibili alla ricerca", "ERRORE" if n < 300 else "OK", f"{n} schede")
+        # Segnala i servizi che non forniscono alcun contenuto indicizzabile.
         cop = page.evaluate("async () => window.__puCopertura ? await window.__puCopertura() : null") or {}
         strumenti = {"sez-parcheggio", "sez-esatto", "sez-contatti", "sez-suggerimenti", "sez-impostazioni", "sez-statistiche"}
         vuoti = [v["nome"] for k, v in cop.items() if k not in strumenti and v["schede"] + v["voci"] == 0]
         totale = sum(v["schede"] + v["voci"] for v in cop.values())
-        esito(G, f"D2f-{disp}", "Chat: ogni servizio dà le sue informazioni (schede e voci)", "ERRORE" if not cop else ("AVVISO" if vuoti else "OK"),
+        esito(G, f"D2f-{disp}", "Copertura dei dati ricercabili per servizio", "ERRORE" if not cop else ("AVVISO" if vuoti else "OK"),
               (f"senza informazioni: {', '.join(vuoti)} | " if vuoti else "") + f"{totale} informazioni da {len(cop) - len(vuoti)} servizi")
-        esito(G, f"D2d-{disp}", "Chat della ricerca: risponde alle domande su tutti i servizi", "AVVISO" if male else "OK",
-              " | ".join(male) if male else " · ".join(f"{q} → {r}" for q, r in risp.items()))
     except Exception as e:
-        esito(G, f"D2c-{disp}", "Ricerca furba: trova i servizi giusti (anche con errori di battitura)", "ERRORE", str(e)[:200])
+        esito(G, f"D2c-{disp}", "Ricerca letterale dal terzo carattere, senza correzioni", "ERRORE", str(e)[:200])
 
     for sid, nome in sezioni:
         errori_js.clear(); console_err.clear(); richieste_ko.clear()

@@ -1662,6 +1662,11 @@
       margin-right: 10px; font-size: 1.05rem; line-height: 1; cursor: pointer; }
     .cerca-pulisci[hidden] { display: none; }
     .cerca-risultati { margin-top: 10px; }
+    .cerca-esiti-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .cerca-esiti-box .cerca-titolo { margin-top: 0; }
+    .cerca-attesa { color: #64748b; font-size: 0.92rem; font-weight: 600; }
+    ::highlight(pu-ricerca) { background: #fde047; color: #111827; }
+    html.pu-evidenza-tenue::highlight(pu-ricerca) { background: #fef3c7; color: #111827; }
     .cerca-risultati:empty { display: none; }
     body.pu-cerca-attiva #aree-griglia { display: none; }
     .cerca-titolo { font-size: 0.8rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 4px 6px; }
@@ -1670,6 +1675,8 @@
     .cerca-chip { border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; border-radius: 999px; padding: 8px 14px;
       font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
     .cerca-chip.serv { border-color: var(--a-colore, #2563eb); color: var(--a-scuro, #1e3a8a); background: var(--a-chiaro, #eff6ff); }
+    .cerca-conta { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 5px;
+      padding: 0 6px; border-radius: 999px; background: var(--a-scuro, #1e3a8a); color: #ffffff; font-size: 0.72rem; font-weight: 900; line-height: 1; }
     .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
       border-radius: 14px; padding: 11px 12px 11px 13px; margin-bottom: 8px; cursor: pointer; text-align: left; color: var(--text); }
     .cerca-ris:active { background: #f8fafc; }
@@ -1746,7 +1753,7 @@
   <div class="cerca-box" id="cerca-box" hidden>
     <div class="cerca-campo">
       <svg class="cerca-lente" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-      <input type="search" id="cerca-input" class="cerca-input" placeholder="Cerca: farmacia, medico…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca in Putignano Utile">
+      <input type="search" id="cerca-input" class="cerca-input" placeholder="Cerca in tutti i servizi…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca in Putignano Utile">
       <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella" hidden>✕</button>
     </div>
     <div class="cerca-risultati" id="cerca-risultati" aria-live="polite"></div>
@@ -9675,6 +9682,8 @@
         s.pTit = parole(s.tit);
         s.pCat = parole(ETICHETTE[s.parte] || s.parte.replace(/\//g, " "));
         s.pAltro = parole(testi.concat(s.contesto, s.gsett, ETICHETTE[s.parte] || "").join(" "));
+        // testo letterale della scheda per la ricerca (solo ciò che c'è davvero nei dati: niente sinonimi né etichette)
+        s.testoRicerca = norm([s.tit].concat(testi, s.contesto || [], s.gsett || "").join(" "));
       });
       schede = tutte; schedeT = Date.now();
       return schede;
@@ -9798,14 +9807,96 @@
       return dallaRicerca(t);
     }
     const RICERCA = { nome: "schede", riconosce: () => false, prepara: (t) => ({ t }), rispondi: async (ctx) => rispostaGenerale(ctx.t) };
-    // servizi in cui compare quello che si è scritto (i "confetti" sotto la chat), dal più pertinente
+    // Ricerca letterale: parole normali obbligatorie, parole con "-" davanti escluse.
+    // Esempio: "bari foggia -lecce" richiede bari e foggia, ma rifiuta i servizi che contengono lecce.
+    function analizzaRicerca(testo) {
+      const positivi = [], negativi = [];
+      String(testo || "").trim().split(/\s+/).filter(Boolean).forEach(parola => {
+        const esclusa = parola.startsWith("-") && parola.length > 1;
+        const termine = norm(esclusa ? parola.slice(1) : parola);
+        if (!termine) return;
+        const lista = esclusa ? negativi : positivi;
+        if (!lista.includes(termine)) lista.push(termine);
+      });
+      return { positivi, negativi };
+    }
+    function contaOccorrenze(testo, termine) {
+      let n = 0, da = 0, pos;
+      while ((pos = testo.indexOf(termine, da)) >= 0) { n++; da = pos + Math.max(1, termine.length); }
+      return n;
+    }
     async function serviziCoinvolti(testo) {
-      const punti = new Map(), el = new Map();
-      const add = (sez, p, e) => { if (!sez) return; punti.set(sez, Math.max(punti.get(sez) || 0, p)); if (e && !el.has(sez)) el.set(sez, e); };
-      const r = cerca(testo);
-      if (r) r.ris.forEach(x => add(x.doc.det && x.doc.det.id, x.punti * x.copertura + (x.doc.tipo === "serv" ? 1 : 0), x.doc.el));
-      try { trovaTutte(norm(testo), await caricaSchede()).forEach(x => add(x.s.sez, x.punti, null)); } catch (e) {}
-      return [...punti.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([sez]) => ({ sez, el: el.get(sez) || null }));
+      if (norm(testo).replace(/\s/g, "").length < 3) return [];
+      const termini = analizzaRicerca(testo);
+      if (!termini.positivi.length && !termini.negativi.length) return [];
+      const contenuti = new Map();
+      const add = (sez, valore, destinazione) => {
+        const t = norm(valore);
+        if (!sez || !t) return;
+        if (!contenuti.has(sez)) contenuti.set(sez, []);
+        contenuti.get(sez).push({ testo: t, destinazione: destinazione || null });
+      };
+
+      // Carburanti cambia realmente il contenuto quando si tocca Benzina/Gasolio/.../Elettrico:
+      // si prepara il testo esatto di ciascuna sottoscheda e poi si ripristina quella corrente.
+      try { if (typeof datiElettrico !== "undefined" && !datiElettrico && typeof caricaElettrico === "function") await caricaElettrico(); } catch (e) {}
+      const carburantePrima = typeof carburanteAttivo !== "undefined" ? carburanteAttivo : "Benzina";
+
+      document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => {
+        const corpo = d.querySelector(".sez-corpo");
+        if (!corpo) return;
+        const nome = nomeSez(d);
+        if (d.id === "sez-carburanti" && typeof renderCarburanti === "function") {
+          Array.from(d.querySelectorAll("#fuel-filters [data-fuel]")).forEach(b => {
+            carburanteAttivo = b.dataset.fuel;
+            renderCarburanti();
+            const lista = d.querySelector("#fuel-list");
+            add(d.id, nome + " " + b.dataset.fuel + " " + (lista ? testoPulito(lista).join(" ") : ""), { fuel: b.dataset.fuel });
+          });
+          carburanteAttivo = carburantePrima;
+          renderCarburanti();
+          return;
+        }
+
+        const pannelli = Array.from(corpo.querySelectorAll(":scope > [data-pannello]"));
+        if (pannelli.length) {
+          const comune = corpo.cloneNode(true);
+          comune.querySelectorAll("[data-pannello]").forEach(x => x.remove());
+          const testoComune = testoPulito(comune).join(" ");
+          pannelli.forEach(p => {
+            const b = corpo.querySelector('.filter-btn[data-scheda="' + p.dataset.pannello + '"]');
+            add(d.id, nome + " " + (b ? b.textContent : "") + " " + testoComune + " " + testoPulito(p).join(" "), { scheda: p.dataset.pannello });
+          });
+        } else {
+          add(d.id, nome + " " + testoPulito(corpo).join(" "), null);
+        }
+      });
+
+      // Archivi dei servizi (treni e fermate della giornata, voli, menu delle rosticcerie, programmi TV, file .json…):
+      // contengono anche ciò che la videata non mostra in quel momento. Un unico testo per servizio.
+      try {
+        const archivi = new Map();
+        (await caricaSchede()).forEach(s => {
+          if (!s.sez || !s.testoRicerca) return;
+          if (!archivi.has(s.sez)) archivi.set(s.sez, []);
+          archivi.get(s.sez).push(s.testoRicerca);
+        });
+        archivi.forEach((testi, sez) => add(sez, testi.join(" | "), null));
+      } catch (e) {}
+
+      return Array.from(document.querySelectorAll("main details.sez[id^='sez-']"))
+        .map(d => {
+          const candidati = (contenuti.get(d.id) || []).map(c => {
+            const conteggi = termini.positivi.map(t => contaOccorrenze(c.testo, t));
+            const presente = conteggi.every(n => n > 0);
+            const escluso = termini.negativi.some(t => contaOccorrenze(c.testo, t) > 0);
+            return presente && !escluso ? { sez: d.id, destinazione: c.destinazione,
+              conteggio: termini.positivi.length ? conteggi.reduce((a, n) => a + n, 0) : null } : null;
+          }).filter(Boolean);
+          candidati.sort((a, b) => (b.conteggio || 0) - (a.conteggio || 0));
+          return candidati[0] || null;
+        })
+        .filter(Boolean);
     }
 
     function rispostaScheda(gruppo, attr, t) {
@@ -10109,99 +10200,119 @@
       posto.innerHTML = '<div class="ch-msg ch-pu">' + bollaPu(r) + '</div><div class="ch-invio">Invio = continua in chat</div>';
     }
 
-    // --- ricerche recenti (solo su questo dispositivo) ---
-    const CHIAVE_REC = "putignano-utile-ricerche";
-    const recenti = () => { try { return JSON.parse(localStorage.getItem(CHIAVE_REC) || "[]"); } catch (e) { return []; } };
-    function ricorda(t) {
-      t = String(t || "").trim();
-      if (t.length < 3) return;
-      const l = [t].concat(recenti().filter(x => norm(x) !== norm(t))).slice(0, 6);
-      try { localStorage.setItem(CHIAVE_REC, JSON.stringify(l)); } catch (e) {}
-    }
-    const ESEMPI = ["Prossimo treno per Bari", "farmacia di turno", "defibrillatore", "guardia medica", "benzina", "medico", "carabinieri", "stasera che butto?", "necrologi"];
-
-    let ultimiRis = [], mostrati = 0;
-    // Sotto il campo: in alto la CHAT (conversazione + risposta a ciò che si sta scrivendo),
-    // in basso i CONFETTI dei servizi in cui compare quello che si è scritto: toccandoli si apre il servizio.
+    // Interfaccia essenziale: dal terzo carattere mostra soltanto i pulsanti dei servizi trovati.
     let giroD = 0, ultimiServ = [];
     async function disegna() {
-      const testo = input.value;
+      cancellaEvidenziazione();
+      const testo = input.value.trim();
       btnX.hidden = !testo;
-      if (!testo.trim()) { document.body.classList.toggle("pu-cerca-attiva", !!chat.length); if (chat.length) mostraChat(); else box.innerHTML = ""; return; }
       const mio = ++giroD;
-      document.body.classList.add("pu-cerca-attiva");
-      box.innerHTML = '<div class="ch-zona">' + disegnaChat(true) + '<div class="ch-anteprima"><div class="ch-msg ch-pu ch-attesa">…</div></div></div><div class="cerca-servizi"></div>';
-      const c = capisci(testo, ultimo) || { cap: RICERCA, ctx: RICERCA.prepara(norm(testo)) };
-      const [r, serv] = await Promise.all([rispondi(c), serviziCoinvolti(testo)]);
-      if (mio !== giroD) return;
-      const posto = box.querySelector(".ch-anteprima");
-      if (posto) { posto.innerHTML = '<div class="ch-msg ch-pu">' + bollaPu(r) + '</div><div class="ch-invio">Invio = continua in chat</div>'; anteprimaEl = r.el || null; }
-      if (r.apri && document.getElementById(r.apri) && !serv.some(x => x.sez === r.apri)) serv.unshift({ sez: r.apri, el: r.el || null });
-      ultimiServ = serv;
-      const zona = box.querySelector(".cerca-servizi");
-      if (zona) zona.innerHTML = serv.length ? '<div class="cerca-titolo">Servizi coinvolti</div><div class="cerca-chips">' + serv.map((x, i) => {
-        const d = document.getElementById(x.sez);
-        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + '</button>' : "";
-      }).join("") + '</div>' : "";
-    }
-    let anteprimaEl = null;
-    function altri() {
-      const cont = box.querySelector(".cerca-voci");
-      if (!cont) return;
-      const fino = Math.min(ultimiRis.length, mostrati + 12);
-      let html = "";
-      for (let i = mostrati; i < fino; i++) {
-        const x = ultimiRis[i], d = x.doc;
-        const az = (d.tel || []).slice(0, 2).map(([h, t]) => '<a class="tel" href="' + esc(h) + '">' + esc(t) + '</a>').join("") +
-          (d.mappa ? '<a href="' + esc(d.mappa) + '" target="_blank" rel="noopener">📍 Mappa</a>' : "");
-        html += '<div class="cerca-ris" role="button" tabindex="0" data-v="' + i + '" style="' + coloriArea(d.det) + '">' +
-          '<div class="cerca-ris-serv">' + esc(icoSez(d.det) + " " + nomeSez(d.det)) + '</div>' +
-          '<div class="cerca-ris-tit">' + evidenzia(d.tit, x.segnate) + '</div>' +
-          (estratto(d, x.segnate) ? '<div class="cerca-ris-txt">' + evidenzia(estratto(d, x.segnate), x.segnate) + '</div>' : "") +
-          (az ? '<div class="cerca-azioni">' + az + '</div>' : "") + '</div>';
+      if (norm(testo).length < 3) {
+        document.body.classList.remove("pu-cerca-attiva");
+        box.innerHTML = testo ? '<div class="cerca-esiti-box cerca-attesa">Digita almeno 3 caratteri.</div>' : "";
+        ultimiServ = [];
+        return;
       }
-      const vecchio = cont.querySelector(".cerca-altri");
-      if (vecchio) vecchio.remove();
-      cont.insertAdjacentHTML("beforeend", html);
-      mostrati = fino;
-      if (mostrati < ultimiRis.length) cont.insertAdjacentHTML("beforeend", '<button type="button" class="cerca-altri">Mostra altri ' + (ultimiRis.length - mostrati) + '</button>');
+      document.body.classList.add("pu-cerca-attiva");
+      box.innerHTML = '<div class="cerca-esiti-box cerca-attesa">Ricerca in corso…</div>';
+      const serv = await serviziCoinvolti(testo);
+      if (mio !== giroD) return;
+      ultimiServ = serv;
+      box.innerHTML = '<div class="cerca-esiti-box">' + (serv.length ? '<div class="cerca-titolo">Trovato in ' + serv.length + (serv.length === 1 ? ' servizio' : ' servizi') + '</div><div class="cerca-chips">' + serv.map((x, i) => {
+        const d = document.getElementById(x.sez);
+        const conta = x.conteggio == null ? "✓" : x.conteggio;
+        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + '<small class="cerca-conta" title="' + (x.conteggio == null ? 'Condizione di esclusione rispettata' : x.conteggio + (x.conteggio === 1 ? ' occorrenza' : ' occorrenze')) + '">' + conta + '</small></button>' : "";
+      }).join("") + '</div>' : '<div class="cerca-vuoto">Nessun servizio corrisponde a <b>' + esc(testo) + '</b>.</div>') + '</div>';
     }
 
     let suggerimenti = function () {
       if (input.value.trim()) return;
-      if (chat.length) { mostraChat(); return; }
-      const rec = recenti();
-      box.innerHTML = (rec.length ? '<div class="cerca-titolo">Ricerche recenti</div><div class="cerca-chips">' + rec.map(t => '<button type="button" class="cerca-chip" data-q="' + esc(t) + '">' + esc(t) + '</button>').join("") + '</div>' : "") +
-        '<div class="cerca-titolo">Prova a cercare</div><div class="cerca-chips">' + ESEMPI.map(t => '<button type="button" class="cerca-chip" data-q="' + esc(t) + '">' + esc(t) + '</button>').join("") + '</div>';
+      box.innerHTML = "";
     };
 
-    // apre il servizio e porta in vista la voce trovata (anche se sta in una scheda non aperta)
-    function apri(det, el) {
+    // Evidenzia nel servizio aperto tutte le occorrenze del testo cercato, come Ctrl+F.
+    // L'osservatore ripete l'evidenziazione se il servizio carica o aggiorna dati dopo l'apertura.
+    let osservatoreEvidenzia = null, timerEvidenzia = null, timerLampeggio = null;
+    function cancellaEvidenziazione() {
+      clearTimeout(timerEvidenzia);
+      clearInterval(timerLampeggio);
+      if (osservatoreEvidenzia) osservatoreEvidenzia.disconnect();
+      osservatoreEvidenzia = null;
+      timerLampeggio = null;
+      document.documentElement.classList.remove("pu-evidenza-tenue");
+      if (window.CSS && CSS.highlights) CSS.highlights.delete("pu-ricerca");
+    }
+    function avviaEvidenziazione(testo) {
+      cancellaEvidenziazione();
+      const radice = document.getElementById("vista-sezione");
+      const corpoVista = document.getElementById("vs-corpo");
+      // parole singole ("all'assassina" → "all", "assassina"), così si ritrovano anche con apostrofi e accenti
+      const cercati = [...new Set(analizzaRicerca(testo).positivi.flatMap(t => t.split(" ")).filter(Boolean))];
+      if (!radice || !corpoVista || !cercati.length || !(window.CSS && CSS.highlights && window.Highlight)) return;
+      // come norm(), ma carattere per carattere e senza cambiare la lunghezza del testo: le posizioni trovate
+      // valgono anche nel testo originale (con norm() le lettere accentate spostavano l'evidenziazione)
+      const piega = (t) => String(t || "").split("").map(c => {
+        const b = c.toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return b.length === 1 ? (/[a-z0-9]/.test(b) ? b : " ") : " ";
+      }).join("");
+      const applica = () => {
+        const intervalli = [], walker = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
+        const gia = new Set();
+        let nodo, primo = null;
+        while ((nodo = walker.nextNode())) {
+          if (!nodo.nodeValue || !nodo.parentElement || nodo.parentElement.closest("script, style")) continue;
+          if (!nodo.parentElement.closest("#vs-titolo, #vs-corpo")) continue;
+          const basso = piega(nodo.nodeValue);
+          cercati.forEach(cercato => {
+            let da = 0, pos;
+            while ((pos = basso.indexOf(cercato, da)) >= 0) {
+              const chiave = pos + ":" + (pos + cercato.length);
+              if (!gia.has(chiave)) {
+                const r = new Range();
+                r.setStart(nodo, pos); r.setEnd(nodo, pos + cercato.length);
+                intervalli.push(r); gia.add(chiave);
+                if (!primo) primo = nodo.parentElement;
+              }
+              da = pos + Math.max(1, cercato.length);
+            }
+          });
+          gia.clear();
+        }
+        CSS.highlights.set("pu-ricerca", new Highlight(...intervalli));
+        if (primo && !corpoVista.dataset.cercaPosizionata) {
+          corpoVista.dataset.cercaPosizionata = "1";
+          primo.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      };
+      delete corpoVista.dataset.cercaPosizionata;
+      applica();
+      timerLampeggio = setInterval(() => document.documentElement.classList.toggle("pu-evidenza-tenue"), 1100);
+      osservatoreEvidenzia = new MutationObserver(() => {
+        clearTimeout(timerEvidenzia);
+        timerEvidenzia = setTimeout(applica, 80);
+      });
+      osservatoreEvidenzia.observe(corpoVista, { childList: true, subtree: true, characterData: true });
+    }
+
+    // apre il servizio, seleziona l'eventuale sottoscheda trovata e porta in vista la prima occorrenza
+    function apri(det, risultato) {
       const sum = det && det.querySelector("summary");
       if (!sum) return;
-      ricorda(input.value);
+      const testoCercato = input.value;
+      const destinazione = (risultato && risultato.destinazione) || null;
       input.blur();
-      if (el) {
-        const dopo = (e) => {
-          if (e.detail !== det) return;
-          document.removeEventListener("pu:sezione-aperta", dopo);
-          setTimeout(() => {
-            const pannello = el.closest("[data-pannello]");
-            if (pannello && pannello.hidden) {
-              const b = det.querySelector('.filter-btn[data-scheda="' + pannello.dataset.pannello + '"]') || document.querySelector('.vs-card .filter-btn[data-scheda="' + pannello.dataset.pannello + '"]');
-              if (b) b.click();
-            }
-            let p = el.parentElement;
-            while (p) { if (p.tagName === "DETAILS" && !p.classList.contains("sez")) p.open = true; p = p.parentElement; }
-            setTimeout(() => {
-              el.scrollIntoView({ block: "center", behavior: "smooth" });
-              el.classList.remove("cerca-lampo"); void el.offsetWidth; el.classList.add("cerca-lampo");
-              setTimeout(() => el.classList.remove("cerca-lampo"), 2700);
-            }, 80);
-          }, 120);
-        };
-        document.addEventListener("pu:sezione-aperta", dopo);
-      }
+      const dopoEvidenzia = (e) => {
+        if (e.detail !== det) return;
+        document.removeEventListener("pu:sezione-aperta", dopoEvidenzia);
+        setTimeout(() => {
+          let b = null;
+          if (destinazione && destinazione.fuel) b = document.querySelector('.vs-card .filter-btn[data-fuel="' + destinazione.fuel + '"]');
+          else if (destinazione && destinazione.scheda) b = document.querySelector('.vs-card .filter-btn[data-scheda="' + destinazione.scheda + '"]');
+          if (b && !b.classList.contains("active")) b.click();
+          setTimeout(() => avviaEvidenziazione(testoCercato), 120);
+        }, 80);
+      };
+      document.addEventListener("pu:sezione-aperta", dopoEvidenzia);
       sum.click();
     }
 
@@ -10209,29 +10320,16 @@
     input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { if (input.value.trim()) disegna(); else { disegna(); suggerimenti(); } }, 120); });
     input.addEventListener("focus", () => { if (!input.value.trim()) suggerimenti(); if (typeof caricaSchede === "function") caricaSchede().catch(() => {}); });
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); const t = input.value; invia().then(ok => { ricorda(t); if (!ok) input.blur(); }); }
+      if (e.key === "Enter") e.preventDefault();
       if (e.key === "Escape") { input.value = ""; disegna(); input.blur(); }
     });
-    input.addEventListener("blur", () => setTimeout(() => { if (!input.value.trim() && !chat.length && !box.contains(document.activeElement)) box.innerHTML = ""; }, 200));
+    input.addEventListener("blur", () => setTimeout(() => { if (!input.value.trim() && !box.contains(document.activeElement)) box.innerHTML = ""; }, 200));
     btnX.addEventListener("click", () => { input.value = ""; disegna(); input.focus(); suggerimenti(); });
-    box.addEventListener("mousedown", (e) => { if (e.target.closest(".cerca-chip, .cerca-altri, .ch-nuova")) e.preventDefault(); });   // il campo non perde il fuoco
+    box.addEventListener("mousedown", (e) => { if (e.target.closest(".cerca-chip")) e.preventDefault(); });   // il campo non perde il fuoco
     box.addEventListener("click", (e) => {
-      if (e.target.closest(".cerca-azioni a")) { ricorda(input.value); return; }   // telefono e mappa: vanno da soli
       const sz = e.target.closest("[data-sz]");
-      if (sz) { const x = ultimiServ[+sz.dataset.sz]; if (x) apri(document.getElementById(x.sez), x.el); return; }
-      if (e.target.closest(".ch-anteprima [data-apri]")) { e.preventDefault(); const a = e.target.closest("[data-apri]"); apri(document.getElementById(a.dataset.apri), anteprimaEl); return; }
-      if (e.target.closest(".ch-nuova")) { chat.length = 0; ultimo = null; input.value = ""; disegna(); input.focus(); suggerimenti(); return; }
-      const ap = e.target.closest("[data-apri]");
-      if (ap) { e.preventDefault(); const m = ap.closest("[data-m]"); const el = m ? (chat[+m.dataset.m] || {}).el : null; apri(document.getElementById(ap.dataset.apri), el || null); return; }
-      const chip = e.target.closest(".cerca-chip");
-      if (chip) { input.value = chip.dataset.q; disegna(); input.focus(); return; }
-      if (e.target.closest(".cerca-altri")) { altri(); return; }
-      const s = e.target.closest("[data-s]");
-      if (s) { const x = (box.__serv || [])[+s.dataset.s]; if (x) apri(x.doc.det, null); return; }
-      const v = e.target.closest("[data-v]");
-      if (v) { const x = ultimiRis[+v.dataset.v]; if (x) apri(x.doc.det, x.doc.el); }
+      if (sz) { const x = ultimiServ[+sz.dataset.sz]; if (x) apri(document.getElementById(x.sez), x); return; }
     });
-    box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".cerca-ris")) { e.preventDefault(); e.target.click(); } });
 
     // --- per ora la ricerca la vede solo il gestore (PC e iPhone di Nino): si apre e si chiude con il tasto QRCode ---
     // Con #test l'app si comporta come per un utente qualsiasi: il tasto mostra il QR.
@@ -10257,13 +10355,12 @@
     const suggOrig = suggerimenti;
     suggerimenti = function () {   // al gestore, in fondo ai suggerimenti, anche il QR vero e proprio
       suggOrig();
-      if (!input.value.trim() && !chat.length && eGestore()) box.insertAdjacentHTML("beforeend", '<div class="cerca-titolo">Altro</div><div class="cerca-chips"><button type="button" class="cerca-chip cerca-qr">🔳 Mostra il QR code</button></div>');
+      if (!input.value.trim() && eGestore()) box.insertAdjacentHTML("beforeend", '<div class="cerca-titolo">Altro</div><div class="cerca-chips"><button type="button" class="cerca-chip cerca-qr">🔳 Mostra il QR code</button></div>');
     };
     box.addEventListener("click", (e) => { if (e.target.closest(".cerca-qr") && window.__puApriQr) window.__puApriQr(); });
 
-    // per le prove automatiche (Controllo-Putignano.py)
-    window.__puChiedi = async (t) => { const c = capisci(t, ultimo) || { cap: RICERCA, ctx: RICERCA.prepara(norm(t)) }; const r = await rispondi(c); if (c.cap.nome !== "chiacchiere" && c.cap.nome !== "ricerca") ultimo = { nome: c.cap.nome, cap: c.cap, ctx: r.ctx || c.ctx }; return r.testo.replace(/<[^>]+>/g, ""); };
-    // per il controllo: quante informazioni dà alla chat ogni servizio (schede dai dati + voci della pagina)
+    // Funzioni per le prove automatiche (Controllo-Putignano.py).
+    // Non viene esposta alcuna funzione di domanda/risposta: la ricerca restituisce solo nomi di servizi.
     window.__puCopertura = async () => {
       const conta = {};
       document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => { conta[d.id] = { nome: nomeSez(d), schede: 0, voci: 0 }; });
@@ -10281,7 +10378,7 @@
       return out;
     };
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
-    window.__puCerca = (t) => { const r = cerca(t); return r ? r.ris.slice(0, 8).map(x => (x.doc.tipo === "serv" ? "[S] " : "") + nomeSez(x.doc.det) + " | " + x.doc.tit) : []; };
+    window.__puCerca = async (t) => (await serviziCoinvolti(t)).map(x => nomeSez(document.getElementById(x.sez)));
   })();
 </script>
 </body>
