@@ -575,14 +575,17 @@ def prova_dispositivo(ctx, base, disp, veloce):
         esito(G, f"D2c-{disp}", "Ricerca letterale dal terzo carattere, senza correzioni", "ERRORE", str(e)[:200])
     # regole: "frase esatta", @(una o l'altra), -esclusa
     try:
-        nomi = lambda q: {x["nome"] for x in (page.evaluate("async q => window.__puCercaConti ? await window.__puCercaConti(q) : []", q) or [])}
+        conti = lambda q: page.evaluate("async q => window.__puCercaConti ? await window.__puCercaConti(q) : []", q) or []
+        nomi = lambda q: {x["nome"] for x in conti(q)}
         errori_r = []
         frase, frase_inv = nomi('"via roma"'), nomi('"roma via"')
         if not frase: errori_r.append('"via roma" non trova nulla')
         if frase_inv: errori_r.append('"roma via" trova ' + ", ".join(sorted(frase_inv)))
         o, n, t, oe = nomi("@(noci turi)"), nomi("noci"), nomi("turi"), nomi("@(noci turi) -castellana")
         if o != (n | t): errori_r.append("@(noci turi) diverso da noci + turi")
-        if not oe <= o or nomi("castellana") & oe: errori_r.append("@(noci turi) -castellana non esclude Castellana")
+        # treni e voli: l'esclusione vale corsa per corsa (un treno per Turi via Casamassima resta), quindi non si confrontano
+        corse = {x["nome"] for x in conti("@(noci turi) -castellana") if (x.get("destinazione") or {}).get("treni")}
+        if not oe <= o or (nomi("castellana") & oe) - corse: errori_r.append("@(noci turi) -castellana non esclude Castellana")
         esito(G, f"D2h-{disp}", 'Regole della ricerca: "frase", @(una altra), -esclusa', "ERRORE" if errori_r else "OK", " | ".join(errori_r))
     except Exception as e:
         esito(G, f"D2h-{disp}", 'Regole della ricerca: "frase", @(una altra), -esclusa', "ERRORE", str(e)[:200])
@@ -598,6 +601,14 @@ def prova_dispositivo(ctx, base, disp, veloce):
                 # treni: il numero è quello dei treni (righe gialle) che contengono la parola, anche tra le fermate
                 treni = bool((x.get("destinazione") or {}).get("treni"))
                 ev = page.evaluate("() => window.__puRigheGialle()" if treni else "() => window.__puEvidenziate()")
+                if treni and ev != x["conteggio"]:
+                    # treni e voli sono in diretta: aprendo il servizio il tabellone si aggiorna e una corsa può entrare
+                    # o uscire. Si ricontano con i dati appena caricati, nella videata aperta, e si confronta di nuovo.
+                    ora = [y for y in (page.evaluate("async q => await window.__puCercaConti(q)", q) or [])
+                           if y["sez"] == x["sez"] and (y.get("destinazione") or {}).get("tipo") == (x.get("destinazione") or {}).get("tipo")]
+                    if ora:
+                        x["conteggio"] = ora[0]["conteggio"]
+                        ev = page.evaluate("() => window.__puRigheGialle()")
                 page.evaluate("() => window.__puVista.chiudi()")
                 page.wait_for_timeout(200)
                 provati += 1

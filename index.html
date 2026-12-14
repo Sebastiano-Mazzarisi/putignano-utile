@@ -1668,6 +1668,17 @@
     .cerca-pulisci { flex: 0 0 auto; border: 0; background: #e2e8f0; color: #334155; width: 32px; height: 32px; border-radius: 50%;
       margin-right: 10px; font-size: 1.05rem; line-height: 1; cursor: pointer; }
     .cerca-pulisci[hidden] { display: none; }
+    .cerca-totale { flex: 0 0 auto; margin-right: 8px; font-weight: 800; font-size: 0.95rem; color: #475569; white-space: nowrap; }
+    .cerca-totale[hidden] { display: none; }
+    /* sotto i pulsanti: un rigo per ogni voce trovata (come nel PDF); toccandolo si apre il servizio proprio lì */
+    .cerca-righe { margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 6px; display: flex; flex-direction: column; }
+    .cerca-riga { appearance: none; border: 0; background: transparent; text-align: left; font: inherit; font-size: 0.92rem; color: #0f172a;
+      padding: 7px 4px; border-bottom: 1px solid #f1f5f9; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: none !important; border-radius: 8px; margin: 0; min-height: 0; width: 100%; }
+    .cerca-riga:hover, .cerca-riga:focus-visible { background: #fef9c3; }
+    .cerca-riga b { font-weight: 800; color: #1e3a8a; }
+    .cerca-riga .cr-link { color: #1d4ed8; }
+    .cerca-altre { font-size: 0.85rem; color: #64748b; padding: 8px 4px 2px; }
     .cerca-risultati { margin-top: 10px; }
     .cerca-esiti-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
     .cerca-esiti-box .cerca-titolo { margin-top: 0; }
@@ -1785,6 +1796,7 @@
     <div class="cerca-campo">
       <svg class="cerca-lente" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       <input type="search" id="cerca-input" class="cerca-input" placeholder="Cerca in tutti i servizi…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca in Putignano Utile">
+      <span id="cerca-totale" class="cerca-totale" title="Parole trovate in tutto" hidden></span>
       <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella" hidden>✕</button>
     </div>
     <div class="cerca-risultati" id="cerca-risultati" aria-live="polite"></div>
@@ -7906,7 +7918,7 @@
     }
     btnPdfSez.addEventListener("click", creaPdfSezione);
     // usate dal PDF completo (solo PC di Nino)
-    window.__puVista = { apri: apriSezione, chiudi: chiudiSezione, pdf: creaPdfSezione, corpo: () => corpoEl };
+    window.__puVista = { apri: apriSezione, chiudi: chiudiSezione, pdf: creaPdfSezione, corpo: () => corpoEl, aperta: () => sezAttiva, corpoAperto: () => spostatoCorpo };
 
     // --- Apertura diretta di un servizio dal link: ...putignano-utile/?m=parcheggio  oppure  ...#parcheggio ---
     // Con il link corto vale solo la forma con # (is.gd scarta la parte con ?): is.gd/putignanoutile#parcheggio
@@ -9970,6 +9982,9 @@
     // testi che compaiono o spariscono secondo lo schermo): il corpo del servizio viene spostato per un attimo
     // nella videata resa invisibile e poi rimesso al suo posto. Tutto avviene senza che lo schermo si ridisegni.
     function inVista(det, fn) {
+      // il servizio aperto adesso ha il suo corpo nella videata: si conta lì, così com'è
+      const v = window.__puVista;
+      if (v && v.aperta && v.aperta() === det && v.corpoAperto && v.corpoAperto()) { fn(v.corpoAperto()); return; }
       const corpo = det.querySelector(".sez-corpo");
       if (!corpo) return;
       const ov = document.getElementById("vista-sezione"), cv = document.getElementById("vs-corpo");
@@ -10419,6 +10434,8 @@
       try { localStorage.setItem("putignano-utile-ricerca", input.value); } catch (e) {}   // la lente lo ripropone
       const testo = input.value.trim();
       btnX.hidden = !testo;
+      const totEl = document.getElementById("cerca-totale");
+      totEl.hidden = true;
       const mio = ++giroD;
       if (norm(testo).length < 3) {
         document.body.classList.remove("pu-cerca-attiva");
@@ -10431,6 +10448,30 @@
       const serv = await serviziCoinvolti(testo);
       if (mio !== giroD) return;
       ultimiServ = serv;
+      // (N) nel campo: tutte le parole trovate, cioè la somma dei numeri sui pulsanti
+      const totale = serv.reduce((a, x) => a + (x.conteggio > 0 ? x.conteggio : 0), 0);
+      totEl.textContent = "(" + totale + ")";
+      totEl.hidden = false;
+      // un rigo per voce trovata (le stesse del PDF della ricerca), al massimo 60 qui
+      let righe = [];
+      try { righe = await righeSintesi(testo, serv); } catch (e) {}
+      if (mio !== giroD) return;
+      ultimeRighe = righe;
+      const MAX_RIGHE = 60;
+      // nel rigo si vede subito la parola trovata: un testo lungo parte poco prima di essa ("… ")
+      const cercatiR = paroleCercate(testo);
+      const vicino = (t) => {
+        if (t.length <= 70) return t;
+        const b = piega(t);
+        const pos = Math.min(...cercatiR.map(c => { const i = b.indexOf(c.split(" ")[0]); return i < 0 ? Infinity : i; }));
+        if (!isFinite(pos) || pos < 30) return t;
+        const da = t.lastIndexOf(" ", pos - 20);
+        return "… " + t.slice(da < 0 ? pos - 20 : da + 1);
+      };
+      const htmlRighe = righe.length ? '<div class="cerca-righe">' + righe.slice(0, MAX_RIGHE).map((r, i) =>
+        '<button type="button" class="cerca-riga" data-rg="' + i + '" title="' + esc(r.serv + ": " + r.prima + (r.link || "")) + '"><b>' + esc(r.serv) + ':</b> ' +
+        (r.link ? esc(r.prima) + '<span class="cr-link">' + esc(r.link) + '</span>' : esc(vicino(r.prima))) + '</button>').join("") +
+        (righe.length > MAX_RIGHE ? '<div class="cerca-altre">… e altre ' + (righe.length - MAX_RIGHE) + ' voci: le trovi tutte nel PDF (icona in alto)</div>' : '') + '</div>' : '';
       box.innerHTML = '<div class="cerca-esiti-box">' + (serv.length ? '<div class="cerca-titolo">Trovato in ' + serv.length + (serv.length === 1 ? ' servizio' : ' servizi') + '</div><div class="cerca-chips">' + serv.map((x, i) => {
         const d = document.getElementById(x.sez);
         const titolo = x.conteggio == null ? "Nessuna parola esclusa" : x.conteggio === 0 ? "Trovato nei dati del servizio, non nel testo della videata" :
@@ -10438,7 +10479,7 @@
           x.conteggio + (x.conteggio === 1 ? " parola evidenziata" : " parole evidenziate");
         const conta = x.conteggio == null ? "✓" : x.conteggio === 0 ? "nei dati" : x.conteggio === -1 ? "dal vivo" : x.conteggio;
         return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + (x.destinazione && x.destinazione.etichetta ? " · " + esc(x.destinazione.etichetta) : "") + '<small class="cerca-conta' + (x.conteggio === 0 || x.conteggio === -1 ? ' cerca-conta-dati' : '') + '" title="' + titolo + '">' + conta + '</small></button>' : "";
-      }).join("") + '</div>' : '<div class="cerca-vuoto">Nessun servizio corrisponde a <b>' + esc(testo) + '</b>.</div>') + '</div>';
+      }).join("") + '</div>' + htmlRighe : '<div class="cerca-vuoto">Nessun servizio corrisponde a <b>' + esc(testo) + '</b>.</div>') + '</div>';
     }
 
     const REGOLE_CERCA = '<div class="cerca-esiti-box cerca-regole"><b>Come cercare</b>' +
@@ -10453,7 +10494,7 @@
 
     // Evidenzia nel servizio aperto tutte le occorrenze del testo cercato, come Ctrl+F.
     // L'osservatore ripete l'evidenziazione se il servizio carica o aggiorna dati dopo l'apertura.
-    let osservatoreEvidenzia = null, timerEvidenzia = null, timerLampeggio = null, riapplica = null;
+    let osservatoreEvidenzia = null, timerEvidenzia = null, timerLampeggio = null, riapplica = null, ultimeRighe = [];
     // < e >: elenco delle parole trovate nella videata (in ordine di pagina) e quella attuale
     let tappe = [], tappa = -1, timerTappa = null, sezCercata = null;
     const barraCerca = document.getElementById("vs-cerca");
@@ -10467,6 +10508,17 @@
       clearInterval(timerTappa); timerTappa = null;
       if (window.CSS && CSS.highlights) CSS.highlights.delete("pu-ricerca-attuale");
       document.querySelectorAll(".pu-cerca-lampo").forEach(e => e.classList.remove("pu-cerca-lampo"));
+    }
+    // va alla voce scelta da un rigo dei risultati: la prima parola gialla che sta dentro quella voce
+    function posizionaSu(firma) {
+      const cv = document.getElementById("vs-corpo");
+      const i = tappe.findIndex(t => {
+        let el = t.el || t.nodo.parentElement;
+        if (firma.startsWith("k:")) { const tr = el.closest("tr[data-k]"); return !!tr && tr.dataset.k === firma.slice(2); }
+        for (; el && el !== cv; el = el.parentElement) if (unaRiga(el) === firma) return true;
+        return false;
+      });
+      if (i >= 0) vaiATappa(i);
     }
     function vaiATappa(i) {
       if (!tappe.length) return;
@@ -10602,7 +10654,10 @@
           if (destinazione && destinazione.fuel) b = document.querySelector('.vs-card .filter-btn[data-fuel="' + destinazione.fuel + '"]');
           else if (destinazione && destinazione.scheda) b = document.querySelector('.vs-card .filter-btn[data-scheda="' + destinazione.scheda + '"]');
           if (b && !b.classList.contains("active")) b.click();
-          setTimeout(() => avviaEvidenziazione(testoCercato, det.id), 120);
+          setTimeout(() => {
+            avviaEvidenziazione(testoCercato, det.id);
+            if (risultato && risultato.firma) setTimeout(() => posizionaSu(risultato.firma), 60);
+          }, 120);
         }, 80);
       };
       document.addEventListener("pu:sezione-aperta", dopoEvidenzia);
@@ -10618,10 +10673,12 @@
     });
     input.addEventListener("blur", () => setTimeout(() => { if (!input.value.trim() && !box.contains(document.activeElement)) box.innerHTML = ""; }, 200));
     btnX.addEventListener("click", () => { input.value = ""; disegna(); input.focus(); suggerimenti(); });
-    box.addEventListener("mousedown", (e) => { if (e.target.closest(".cerca-chip")) e.preventDefault(); });   // il campo non perde il fuoco
+    box.addEventListener("mousedown", (e) => { if (e.target.closest(".cerca-chip, .cerca-riga")) e.preventDefault(); });   // il campo non perde il fuoco
     box.addEventListener("click", (e) => {
       const sz = e.target.closest("[data-sz]");
       if (sz) { const x = ultimiServ[+sz.dataset.sz]; if (x) apri(document.getElementById(x.sez), x); return; }
+      const rg = e.target.closest("[data-rg]");   // rigo: si apre il servizio sulla sottoscheda giusta e si va alla voce
+      if (rg) { const r = ultimeRighe[+rg.dataset.rg]; if (r) apri(document.getElementById(r.sez), { destinazione: r.dest, firma: r.firma }); }
     });
 
     // --- ricerca: la lente in testata (prima di Facebook) e in ogni videata dei servizi ---
@@ -10717,36 +10774,38 @@
     }
     function vociServizio(d, corpo, termini, cercati, fer) {
       const nome = nomeSez(d), out = [], visti = new Set();
-      const prendi = (radice, etichetta, escludi) => occorrenze(radice, cercati, escludi).forEach(o => {
+      // ogni rigo sa dove portare: servizio, sottoscheda (dest) e voce da ritrovare (firma = il suo testo o il treno)
+      const prendi = (radice, etichetta, escludi, dest) => occorrenze(radice, cercati, escludi).forEach(o => {
         const el = voceDi(o.nodo.parentElement, radice);
         if (!el || visti.has(el)) return;
         visti.add(el);
-        out.push(rigaDi(el, nome + (etichetta ? " (" + etichetta + ")" : "")));
+        out.push(Object.assign(rigaDi(el, nome + (etichetta ? " (" + etichetta + ")" : "")), { sez: d.id, dest: dest || null, firma: el.dataset.k ? "k:" + el.dataset.k : unaRiga(el) }));
       });
       const t = (window.__puTabelloni || {})[d.id];
       if (t) {
         const prima = t.stato();
-        t.schede().forEach(sc => { t.imposta(sc.tipo, ""); righeTrovate(t, termini, fer).forEach(r => out.push(rigaTreno(r, nome + " (" + sc.nome + ")", d.id, fer, cercati, sc.tipo))); });
+        t.schede().forEach(sc => { t.imposta(sc.tipo, ""); righeTrovate(t, termini, fer).forEach(r => out.push(Object.assign(rigaTreno(r, nome + " (" + sc.nome + ")", d.id, fer, cercati, sc.tipo),
+          { sez: d.id, dest: { tipo: sc.tipo, etichetta: sc.nome, treni: true }, firma: "k:" + r.dataset.k }))); });
         t.imposta(prima.tipo, prima.filtro);
         return out;
       }
       const lista = corpo.querySelector("#fuel-list");
       if (lista && typeof renderCarburanti === "function") {
         const prima = carburanteAttivo;
-        corpo.querySelectorAll("#fuel-filters [data-fuel]").forEach(b => { carburanteAttivo = b.dataset.fuel; renderCarburanti(); prendi(lista, b.dataset.fuel); });
+        corpo.querySelectorAll("#fuel-filters [data-fuel]").forEach(b => { carburanteAttivo = b.dataset.fuel; renderCarburanti(); prendi(lista, b.dataset.fuel, null, { fuel: b.dataset.fuel }); });
         carburanteAttivo = prima; renderCarburanti();
         return out;
       }
       const pannelli = Array.from(corpo.querySelectorAll(":scope > [data-pannello]"));
       if (pannelli.length) {
         prendi(corpo, "", "[data-pannello]");
-        pannelli.forEach(p => { const b = corpo.querySelector('.filter-btn[data-scheda="' + p.dataset.pannello + '"]'); prendi(p, b ? unaRiga(b) : ""); });
+        pannelli.forEach(p => { const b = corpo.querySelector('.filter-btn[data-scheda="' + p.dataset.pannello + '"]'); prendi(p, b ? unaRiga(b) : "", null, { scheda: p.dataset.pannello }); });
       } else prendi(corpo, "");
       return out;
     }
-    async function righeSintesi(testo) {
+    async function righeSintesi(testo, giaTrovati) {
       const termini = analizzaRicerca(testo), cercati = paroleCercate(testo);
-      const servizi = await serviziCoinvolti(testo);   // legge anche treni e voli aggiornati
+      const servizi = giaTrovati || await serviziCoinvolti(testo);   // legge anche treni e voli aggiornati
       const fer = window.__puTabelloni ? await leggiFermate().catch(() => ({})) : {};
       const righe = [], fatti = new Set();
       servizi.forEach(x => {
