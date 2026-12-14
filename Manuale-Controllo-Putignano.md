@@ -89,8 +89,11 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   "farmacia" → Farmacie, "defibrillatore" → Defibrillatori, "carabinieri" → Emergenze. Controlla anche che
   parta solo dal terzo carattere ("mi" non dà risultati) e che non corregga gli errori ("mlano" non dà risultati).
   Regole della ricerca: tutte le parole scritte devono comparire nel servizio; una parola con il "-" davanti
-  esclude i servizi che la contengono (es. "bari -lecce"). Cerca sia nel testo delle videate sia negli archivi
-  dei servizi (file dati, treni e fermate della giornata, voli, menu delle rosticcerie, programmi TV).
+  esclude i servizi che la contengono (es. "bari -lecce"); tra virgolette la sequenza esatta ("via roma");
+  @(noci turi) vuol dire almeno una delle parole tra parentesi. Un servizio compare solo se la parola si vede nella
+  sua videata (per treni e voli anche tra le fermate di ogni corsa); i menu delle rosticcerie (immagini) non si cercano.
+- D2h: prova le regole: "via roma" trova qualcosa e "roma via" no; @(noci turi) dà gli stessi servizi di
+  "noci" più quelli di "turi"; @(noci turi) -castellana non contiene servizi con "castellana".
 - D2g: per alcune ricerche ("putignano", "via", "farmacia", "ospedale", "dicembre") apre ogni servizio trovato e
   controlla che il **numero sul pulsante sia uguale alle parole evidenziate** in giallo. Per i treni il numero è quello dei **treni**
   (righe gialle del tabellone) che contengono la parola nella riga o tra le fermate ("Segui il treno"). Non si confrontano i pulsanti

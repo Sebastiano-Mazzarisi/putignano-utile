@@ -1701,6 +1701,9 @@
     ::highlight(pu-ricerca-attuale) { background: #f97316; color: #ffffff; }
     tr.pu-cerca-lampo, tr.pu-cerca-lampo > td { background: #f97316 !important; color: #ffffff !important; }
     .pu-cerca-tab.active, .pu-cerca-tab.attiva { box-shadow: 0 0 0 3px #111827 inset !important; }
+    .cerca-regole { font-size: 0.9rem; color: #334155; line-height: 1.7; }
+    .cerca-regole b { display: block; color: #1e3a8a; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px; }
+    .cerca-regole code { background: #fef9c3; border: 1px solid #facc15; border-radius: 6px; padding: 1px 6px; font-weight: 700; color: #0f172a; }
     .cerca-conta.cerca-conta-dati { background: #e2e8f0; color: #475569; font-weight: 700; }
     .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
       border-radius: 14px; padding: 11px 12px 11px 13px; margin-bottom: 8px; cursor: pointer; text-align: left; color: var(--text); }
@@ -9870,17 +9873,40 @@
     const RICERCA = { nome: "schede", riconosce: () => false, prepara: (t) => ({ t }), rispondi: async (ctx) => rispostaGenerale(ctx.t) };
     // Ricerca letterale: parole normali obbligatorie, parole con "-" davanti escluse.
     // Esempio: "bari foggia -lecce" richiede bari e foggia, ma rifiuta i servizi che contengono lecce.
+    // Regole della ricerca:
+    //   parola1 parola2       → ci devono essere tutte e due (nello stesso servizio; nei treni e nei voli nella stessa corsa)
+    //   parola1 -parola2      → ci deve essere parola1 ma non parola2
+    //   "parola1 parola2"     → ci deve essere la sequenza esatta
+    //   @(parola1 parola2)    → ci deve essere almeno una delle parole tra parentesi (anche "frasi esatte")
+    //   @(parola1 parola2) -parola3 → almeno una delle due e non parola3
+    // Mentre si scrive, virgolette e parentesi non ancora chiuse valgono fino alla fine del testo.
     function analizzaRicerca(testo) {
-      const positivi = [], negativi = [];
-      String(testo || "").trim().split(/\s+/).filter(Boolean).forEach(parola => {
-        const esclusa = parola.startsWith("-") && parola.length > 1;
-        const termine = norm(esclusa ? parola.slice(1) : parola);
-        if (!termine) return;
-        const lista = esclusa ? negativi : positivi;
-        if (!lista.includes(termine)) lista.push(termine);
-      });
-      return { positivi, negativi };
+      const positivi = [], negativi = [], gruppi = [];
+      const metti = (lista, t) => { t = norm(t); if (t && !lista.includes(t)) lista.push(t); };
+      const re = /(-?)@\(([^)]*)\)?|(-?)"([^"]*)"?|(\S+)/g;
+      let m;
+      while ((m = re.exec(String(testo || ""))) !== null) {
+        if (m[0].replace(/^-/, "").startsWith("@(")) {           // @( … ): almeno una
+          const voci = [], ri = /"([^"]*)"?|(\S+)/g;
+          let v;
+          while ((v = ri.exec(m[2] || "")) !== null) metti(voci, v[1] !== undefined ? v[1] : v[2]);
+          if (!voci.length) continue;
+          if (m[1]) voci.forEach(x => metti(negativi, x));
+          else if (voci.length === 1) metti(positivi, voci[0]);
+          else if (!gruppi.some(g => g.join("|") === voci.join("|"))) gruppi.push(voci);
+        } else if (m[4] !== undefined) {                          // "frase esatta"
+          metti(m[3] ? negativi : positivi, m[4]);
+        } else {                                                  // parola o -parola
+          const p = m[5], esclusa = p.startsWith("-") && p.length > 1;
+          metti(esclusa ? negativi : positivi, esclusa ? p.slice(1) : p);
+        }
+      }
+      return { positivi, negativi, gruppi };
     }
+    const haPositivi = (t) => t.positivi.length > 0 || t.gruppi.length > 0;
+    // il testo (già passato da norm) rispetta tutte le regole?
+    const corrisponde = (t, tx) => t.positivi.every(p => tx.includes(p)) && t.gruppi.every(g => g.some(p => tx.includes(p))) &&
+      !t.negativi.some(n => tx.includes(n));
     function contaOccorrenze(testo, termine) {
       let n = 0, da = 0, pos;
       while ((pos = testo.indexOf(termine, da)) >= 0) { n++; da = pos + Math.max(1, termine.length); }
@@ -9889,7 +9915,8 @@
     // --- conteggio e evidenziazione usano la STESSA funzione: il numero sul pulsante è esattamente quante
     //     parole gialle si vedranno aprendo il servizio ---
     // parole singole ("all'assassina" → "all", "assassina"), così si ritrovano anche con apostrofi e accenti
-    const paroleCercate = (testo) => [...new Set(analizzaRicerca(testo).positivi.flatMap(t => t.split(" ")).filter(Boolean))];
+    // cosa si evidenzia: parole e frasi da trovare (anche quelle dei gruppi @(…)); una frase resta intera
+    const paroleCercate = (testo) => { const t = analizzaRicerca(testo); return [...new Set(t.positivi.concat(...t.gruppi))]; };
     // come norm(), ma carattere per carattere e senza cambiare la lunghezza del testo: le posizioni trovate
     // valgono anche nel testo originale (lettere accentate, apostrofi, emoji)
     const piega = (t) => String(t || "").split("").map(c => {
@@ -9920,12 +9947,19 @@
         strada.forEach(e => cache.set(e, r));
         return r;
       };
+      const modelli = cercati.map(c => c.includes(" ") ? new RegExp(c.split(" ").map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(" +"), "g") : null);
       const w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
       let n;
       while ((n = w.nextNode())) {
         if (!n.nodeValue || !n.parentElement || nascosto(n.parentElement)) continue;
         const basso = piega(n.nodeValue);
-        cercati.forEach(c => {
+        cercati.forEach((c, i) => {
+          if (modelli[i]) {   // frase: tra le parole uno o più spazi (o segni come virgole e apostrofi)
+            modelli[i].lastIndex = 0;
+            let m;
+            while ((m = modelli[i].exec(basso)) !== null) out.push({ nodo: n, pos: m.index, len: m[0].length });
+            return;
+          }
           let da = 0, pos;
           while ((pos = basso.indexOf(c, da)) >= 0) { out.push({ nodo: n, pos, len: c.length }); da = pos + c.length; }
         });
@@ -9958,11 +9992,8 @@
     // (che si vedono toccando il treno: "Segui il treno"). Si contano i treni, cioè le righe da toccare.
     const testoFermate = (fer, k) => { const t = fer && fer[k]; return t && Array.isArray(t.f) ? t.f.map(x => x[0]).join(" ") : ""; };
     function righeTrovate(t, termini, fer) {
-      if (!termini.positivi.length) return [];
-      return t.righe().filter(r => {
-        const tx = norm(r.textContent + " " + testoFermate(fer, r.dataset.k));
-        return termini.positivi.every(p => tx.includes(p)) && !termini.negativi.some(n => tx.includes(n));
-      });
+      if (!haPositivi(termini)) return [];
+      return t.righe().filter(r => corrisponde(termini, norm(r.textContent + " " + testoFermate(fer, r.dataset.k))));
     }
     const nelTesto = (t, cercati) => cercati.reduce((a, c) => a + contaOccorrenze(piega(t), c), 0);
 
@@ -9977,7 +10008,7 @@
     async function serviziCoinvolti(testo) {
       if (norm(testo).replace(/\s/g, "").length < 3) return [];
       const termini = analizzaRicerca(testo);
-      if (!termini.positivi.length && !termini.negativi.length) return [];
+      if (!haPositivi(termini) && !termini.negativi.length) return [];
       const cercati = paroleCercate(testo);
       const contenuti = new Map();
       const add = (sez, valore, destinazione, visibili) => {
@@ -10056,20 +10087,20 @@
       return Array.from(document.querySelectorAll("main details.sez[id^='sez-']"))
         .flatMap(d => {
           if (tabelloni[d.id]) {   // treni: un pulsante per ogni scheda in cui la parola si vede
-            if (!termini.positivi.length) return [];
+            if (!haPositivi(termini)) return [];
             return (contenuti.get(d.id) || []).filter(c => c.visibili && c.destinazione)   // già controllati riga per riga
               .map(c => ({ sez: d.id, destinazione: c.destinazione, conteggio: c.visibili }));
           }
           return [(() => {
           const candidati = (contenuti.get(d.id) || []).filter(c =>
-            termini.positivi.every(t => c.testo.includes(t)) && !termini.negativi.some(t => c.testo.includes(t)));
+            corrisponde(termini, c.testo));
           if (!candidati.length) return null;
           // la sottoscheda con più parole visibili; senza parole visibili il servizio vale "nei dati"
           candidati.sort((a, b) => b.visibili - a.visibili);
           const c = candidati[0];
           // menu delle rosticcerie: sono immagini delle pagine, nulla si può evidenziare → mai nei risultati
           if (d.id === "sez-rosticcerie") return null;
-          if (!termini.positivi.length) return { sez: d.id, destinazione: null, conteggio: null };
+          if (!haPositivi(termini)) return { sez: d.id, destinazione: null, conteggio: null };
           // videate costruite in diretta all'apertura: il numero non si può sapere prima → "dal vivo"
           if (DAL_VIVO.has(d.id)) return { sez: d.id, destinazione: null, conteggio: -1 };
           // per tutti gli altri conta solo ciò che si vede: se nella videata la parola non c'è, il servizio non compare
@@ -10391,7 +10422,7 @@
       const mio = ++giroD;
       if (norm(testo).length < 3) {
         document.body.classList.remove("pu-cerca-attiva");
-        box.innerHTML = testo ? '<div class="cerca-esiti-box cerca-attesa">Digita almeno 3 caratteri.</div>' : "";
+        box.innerHTML = testo ? '<div class="cerca-esiti-box cerca-attesa">Digita almeno 3 caratteri.</div>' : REGOLE_CERCA;
         ultimiServ = [];
         return;
       }
@@ -10410,9 +10441,14 @@
       }).join("") + '</div>' : '<div class="cerca-vuoto">Nessun servizio corrisponde a <b>' + esc(testo) + '</b>.</div>') + '</div>';
     }
 
+    const REGOLE_CERCA = '<div class="cerca-esiti-box cerca-regole"><b>Come cercare</b>' +
+      '<div><code>farmacia laera</code> tutte e due le parole</div>' +
+      '<div><code>bari -lecce</code> «bari» ma non «lecce»</div>' +
+      '<div><code>"via roma"</code> le parole in quest\'ordine esatto</div>' +
+      '<div><code>@(noci turi)</code> almeno una delle parole tra parentesi</div></div>';
     let suggerimenti = function () {
       if (input.value.trim()) return;
-      box.innerHTML = "";
+      box.innerHTML = REGOLE_CERCA;
     };
 
     // Evidenzia nel servizio aperto tutte le occorrenze del testo cercato, come Ctrl+F.
@@ -10809,6 +10845,7 @@
       return out;
     };
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
+    window.__puAnalizza = (t) => analizzaRicerca(t);
     window.__puCercaConti = async (t) => (await serviziCoinvolti(t)).map(x => ({ sez: x.sez, nome: nomeSez(document.getElementById(x.sez)), conteggio: x.conteggio, destinazione: x.destinazione }));
     window.__puApriCerca = (t, x) => { input.value = t; apri(document.getElementById(x.sez), x); };
     window.__puRigheGialle = () => document.querySelectorAll("#vs-corpo tr.pu-cerca-riga").length;

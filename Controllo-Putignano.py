@@ -573,6 +573,19 @@ def prova_dispositivo(ctx, base, disp, veloce):
               (f"senza informazioni: {', '.join(vuoti)} | " if vuoti else "") + f"{totale} informazioni da {len(cop) - len(vuoti)} servizi")
     except Exception as e:
         esito(G, f"D2c-{disp}", "Ricerca letterale dal terzo carattere, senza correzioni", "ERRORE", str(e)[:200])
+    # regole: "frase esatta", @(una o l'altra), -esclusa
+    try:
+        nomi = lambda q: {x["nome"] for x in (page.evaluate("async q => window.__puCercaConti ? await window.__puCercaConti(q) : []", q) or [])}
+        errori_r = []
+        frase, frase_inv = nomi('"via roma"'), nomi('"roma via"')
+        if not frase: errori_r.append('"via roma" non trova nulla')
+        if frase_inv: errori_r.append('"roma via" trova ' + ", ".join(sorted(frase_inv)))
+        o, n, t, oe = nomi("@(noci turi)"), nomi("noci"), nomi("turi"), nomi("@(noci turi) -castellana")
+        if o != (n | t): errori_r.append("@(noci turi) diverso da noci + turi")
+        if not oe <= o or nomi("castellana") & oe: errori_r.append("@(noci turi) -castellana non esclude Castellana")
+        esito(G, f"D2h-{disp}", 'Regole della ricerca: "frase", @(una altra), -esclusa', "ERRORE" if errori_r else "OK", " | ".join(errori_r))
+    except Exception as e:
+        esito(G, f"D2h-{disp}", 'Regole della ricerca: "frase", @(una altra), -esclusa', "ERRORE", str(e)[:200])
     # il numero sul pulsante di ogni servizio trovato deve essere uguale alle parole evidenziate aprendo il servizio
     try:
         diversi, provati = [], 0
