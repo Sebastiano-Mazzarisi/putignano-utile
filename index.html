@@ -6356,7 +6356,9 @@
       </div>
       <div class="vp-pagina${fogli.length > 1 ? " vp-multi" : ""}">${fogli.map((f, i) => `<div class="vp-pg">${fogli.length > 1 ? `<div class="vp-num">Foglio ${i + 1} di ${fogli.length}</div>` : ""}<div class="vp-foglio">
         <img src="${f.immagine}" alt="Pagina del PDF di Putignano Utile">
-        ${(f.zone || []).map(z => z.url
+        ${(f.zone || []).map(z => z.pagina
+          ? `<a class="vp-zona" href="#" data-foglio="${z.pagina}" title="Vai alla pagina ${z.pagina}" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
+          : z.url
           ? `<a class="vp-zona" href="${z.url}" target="_blank" rel="noopener" title="Apri" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
           : `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
       </div></div>`).join("")}<div class="vp-suggerimento">${fogli.length > 1 ? fogli.length + " fogli · " : ""}Tocca logo o QR per copiare l'indirizzo</div></div>`;
@@ -6389,6 +6391,12 @@
     ov.querySelector(".vp-file").addEventListener("click", () => salvaPdf(blob, nome));
     ov.querySelector(".vp-condividi").addEventListener("click", () => condividiPdf(blob, nome));   // si invia il file PDF
     ov.querySelectorAll("button.vp-zona").forEach(b => b.addEventListener("click", copiaIndirizzo));
+    // collegamenti interni (es. menu delle rosticcerie: riquadro del locale -> la sua pagina)
+    ov.querySelectorAll("a.vp-zona[data-foglio]").forEach(a => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const dest = ov.querySelectorAll(".vp-pg")[Number(a.dataset.foglio) - 1];
+      if (dest) dest.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
   }
 
   // --- CONTATORE UTENTI "(n-g-tot)" (stesso sistema di IMT: Firebase Realtime Database, ramo putignano-utile) ---
@@ -7112,14 +7120,20 @@
       }
     }
 
-    // prima pagina del menu delle rosticcerie, disegnata in alta qualità (per il PDF)
-    async function primaPaginaMenu() {
+    // menu delle rosticcerie per il PDF: il file si apre una volta sola (pdfMenu) e ogni pagina si disegna
+    // in alta qualità con i suoi collegamenti. Un collegamento interno (es. il riquadro di un locale nella
+    // prima pagina, i pulsanti Inizio/Fine) ha "pagina" = numero della pagina di arrivo (e "url" per chi
+    // non può usare i collegamenti interni); quelli esterni (Mappa, Chiama, PDF del locale) solo "url".
+    async function pdfMenu() {
       await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      const pdf = await window.pdfjsLib.getDocument("https://menurosticcerie.github.io/menu.pdf?d=" + Date.now()).promise;
-      const pagina = await pdf.getPage(1);
+      return window.pdfjsLib.getDocument("https://menurosticcerie.github.io/menu.pdf?d=" + Date.now()).promise;
+    }
+    async function primaPaginaMenu(pdf, numero, larghezzaPx) {
+      pdf = pdf || await pdfMenu();
+      const pagina = await pdf.getPage(numero || 1);
       const base = pagina.getViewport({ scale: 1 });
-      const viewport = pagina.getViewport({ scale: 1400 / base.width });
+      const viewport = pagina.getViewport({ scale: (larghezzaPx || 1400) / base.width });
       const canvas = document.createElement("canvas");
       canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
       const ctx = canvas.getContext("2d");
@@ -7130,15 +7144,23 @@
       try {
         for (const a of await pagina.getAnnotations()) {
           if (a.subtype !== "Link" || !a.rect) continue;
-          let url = a.url || a.unsafeUrl || "";
-          if (!url && Array.isArray(a.dest) && a.dest[0]) {
-            try { url = "https://menurosticcerie.github.io/menu.pdf#page=" + ((await pdf.getPageIndex(a.dest[0])) + 1); } catch (e) {}
+          let url = a.url || a.unsafeUrl || "", arrivo = 0;
+          let dest = a.dest;
+          if (typeof dest === "string") { try { dest = await pdf.getDestination(dest); } catch (e) { dest = null; } }
+          if (!url && Array.isArray(dest) && dest[0] != null) {
+            try {
+              arrivo = typeof dest[0] === "number" ? dest[0] + 1 : (await pdf.getPageIndex(dest[0])) + 1;
+              url = "https://menurosticcerie.github.io/menu.pdf#page=" + arrivo;
+            } catch (e) {}
           }
           if (!url) continue;
           const [x1, y1, x2, y2] = a.rect;
-          canvas.__link.push({ x: x1 / base.width, y: (base.height - y2) / base.height, w: (x2 - x1) / base.width, h: (y2 - y1) / base.height, url });
+          const link = { x: x1 / base.width, y: (base.height - y2) / base.height, w: (x2 - x1) / base.width, h: (y2 - y1) / base.height, url };
+          if (arrivo) link.pagina = arrivo;
+          canvas.__link.push(link);
         }
       } catch (e) {}
+      canvas.__pagine = pdf.numPages;
       return canvas;
     }
 
@@ -7562,6 +7584,7 @@
         let copia = sorgente.cloneNode(true), soloImmagine = false;
         let impaginato = false;   // impaginazione già decisa qui: niente ricerca di 2/3 colonne
         let linkMenu = [];        // Rosticcerie: riquadri cliccabili della prima pagina del menu
+        let pdfRost = null;       // Rosticcerie: il menu.pdf aperto, per aggiungere al PDF tutte le altre pagine
         let scalaMassima = 1.25;   // ingrandimento massimo per le pagine con poco contenuto
         let nonIngrandire = false; // fogli che restano alla loro misura anche se c'è poco contenuto (es. Contatti)
         const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -7819,7 +7842,7 @@
           // solo la prima pagina del menu, così com'è: viene disegnata apposta dal file del menu
           // (non si aspetta che la videata finisca di mostrare tutte le pagine)
           let prima = null;
-          try { prima = await primaPaginaMenu(); } catch (e) { prima = corpoEl.querySelector("canvas"); }
+          try { pdfRost = await pdfMenu(); prima = await primaPaginaMenu(pdfRost, 1); } catch (e) { pdfRost = null; prima = corpoEl.querySelector("canvas"); }
           if (!prima) throw new Error("menu delle rosticcerie non raggiungibile");
           copia = document.createElement("img");
           copia.className = "fs-immagine";
@@ -7957,12 +7980,21 @@
         tela.width = 0; tela.height = 0;   // libera subito la memoria (iPhone: limite stretto per le immagini)
         doc.addImage(immagine, "JPEG", 0, 0, 210, 297);
         const base = foglio.getBoundingClientRect(), mm = 210 / W, zone = [];
+        // Rosticcerie, PDF del solo servizio: dopo la prima pagina vengono tutte le pagine del menu e i
+        // riquadri dei locali portano alla loro pagina DENTRO questo PDF (nel PDF completo di tutti i
+        // servizi resta la sola prima pagina, con i riquadri che aprono menu.pdf su internet)
+        const tuttoIlMenu = !!(pdfRost && !window.__pdfRaccolta && pdfRost.numPages > 1);
         if (linkMenu.length) {
           const ri = copia.getBoundingClientRect();
           linkMenu.forEach(l => {
             const x = ri.left - base.left + l.x * ri.width, y = ri.top - base.top + l.y * ri.height, w = l.w * ri.width, h = l.h * ri.height;
-            doc.link(x * mm, y * mm, w * mm, h * mm, { url: l.url });
-            zone.push({ x: x / W, y: y / H, w: w / W, h: h / H, url: l.url });
+            if (tuttoIlMenu && l.pagina) {
+              doc.link(x * mm, y * mm, w * mm, h * mm, { pageNumber: l.pagina });
+              zone.push({ x: x / W, y: y / H, w: w / W, h: h / H, pagina: l.pagina });
+            } else {
+              doc.link(x * mm, y * mm, w * mm, h * mm, { url: l.url });
+              zone.push({ x: x / W, y: y / H, w: w / W, h: h / H, url: l.url });
+            }
           });
         }
         for (const id of ["fs-logo", "fs-qr"]) {
@@ -7974,7 +8006,30 @@
         const pulito = (sezAttiva.id === "sez-joyfit" && jfModoPdf === "istruttori" ? nomeSez + " istruttori" : nomeSez).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
         const nome = `Putignano-Utile-${pulito}-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.pdf`;
         doc.setProperties({ title: nome.replace(".pdf", "") });
-        mostraPDF(immagine, doc, nome, zone);
+        if (tuttoIlMenu) {
+          // le altre pagine del menu, una per foglio A4, con i loro collegamenti (Inizio, Fine, Mappa, Chiama...)
+          const fogli = [{ immagine, zone }];
+          for (let n = 2; n <= pdfRost.numPages; n++) {
+            btnPdfSez.textContent = n + "/" + pdfRost.numPages;
+            const tela2 = await primaPaginaMenu(pdfRost, n, 1240);
+            const img2 = tela2.toDataURL("image/jpeg", qualitaJpeg());
+            const k = tela2.height / tela2.width, alto = Math.min(297, 210 * k), largo = alto / k, sx = (210 - largo) / 2;
+            const zone2 = [];
+            doc.addPage("a4", "portrait");
+            doc.addImage(img2, "JPEG", sx, 0, largo, alto, undefined, "FAST");
+            (tela2.__link || []).forEach(l => {
+              const x = sx + l.x * largo, y = l.y * alto, w = l.w * largo, h = l.h * alto;
+              if (l.pagina) doc.link(x, y, w, h, { pageNumber: l.pagina });
+              else doc.link(x, y, w, h, { url: l.url });
+              zone2.push(Object.assign({ x: x / 210, y: y / 297, w: w / 210, h: h / 297 }, l.pagina ? { pagina: l.pagina } : { url: l.url }));
+            });
+            tela2.width = 0; tela2.height = 0;   // libera subito la memoria (iPhone)
+            fogli.push({ immagine: img2, zone: zone2 });
+          }
+          mostraPDF(fogli, doc, nome, null);
+        } else {
+          mostraPDF(immagine, doc, nome, zone);
+        }
       } catch (e) {
         if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
       else alert("Non è stato possibile creare il PDF. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
