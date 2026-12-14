@@ -397,6 +397,22 @@
     }
 
     .diff-box:last-of-type { margin-bottom: 0; }
+    /* Centro Comunale di Raccolta: orari invernale/estivo, quello in vigore evidenziato */
+    .cdr { margin-top: 14px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 14px; padding: 12px 14px; }
+    .cdr-tit { font-weight: 800; color: #14532d; font-size: 1.02rem; }
+    .cdr-tit small { display: block; font-weight: 600; color: #166534; font-size: 0.85rem; }
+    .cdr-oggi { margin: 8px 0 10px; font-size: 0.95rem; color: #0f172a; }
+    .cdr-aperto { color: #15803d; }
+    .cdr-orari { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .cdr-orario { background: #ffffff; border: 1px solid #d1d5db; border-radius: 12px; padding: 8px 10px; opacity: 0.75; }
+    .cdr-orario.attuale { border: 2px solid #16a34a; opacity: 1; }
+    .cdr-nome { font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .cdr-nome small { display: block; font-weight: 600; color: #64748b; font-size: 0.8rem; }
+    .cdr-ora { background: #16a34a; color: #ffffff; border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; vertical-align: middle; }
+    .cdr-riga { display: flex; justify-content: space-between; gap: 10px; font-size: 0.92rem; padding: 3px 0; border-top: 1px solid #f1f5f9; }
+    .cdr-riga span:last-child { font-weight: 700; text-align: right; }
+    .cdr-info { margin-top: 8px; font-size: 0.9rem; }
+    .cdr-nw { white-space: nowrap; }
 
     .diff-box small {
       display: block;
@@ -2387,6 +2403,33 @@
       settimana += `<span class="d${cls}">${GIORNI[g][0].toUpperCase() + GIORNI[g].slice(1)}</span><span class="${cls.trim()}">${t}</span>`;
     }
 
+    // Centro Comunale di Raccolta (Navita): orario invernale 1/10–31/5, estivo 1/6–30/9; si evidenzia quello in vigore
+    const CDR = {
+      inverno: { nome: "Orario invernale", periodo: "1 ottobre – 31 maggio", fasce: { feriali: [["15:00", "18:00"]], sab: [["07:00", "12:00"], ["15:00", "18:00"]], dom: [["08:00", "12:00"]] } },
+      estate: { nome: "Orario estivo", periodo: "1 giugno – 30 settembre", fasce: { feriali: [["15:00", "19:00"]], sab: [["07:00", "12:00"], ["15:00", "18:00"]], dom: [["08:00", "12:00"]] } }
+    };
+    const stagione = (oggi.getMonth() >= 5 && oggi.getMonth() <= 8) ? "estate" : "inverno";   // giugno–settembre
+    const fasceDi = (st, g) => CDR[st].fasce[g === 0 ? "dom" : g === 6 ? "sab" : "feriali"];
+    const testoFasce = (f) => f.map(x => x[0] + "-" + x[1]).join(" e ");
+    const htmlFasce = (f) => f.map(x => '<span class="cdr-nw">' + x[0] + "-" + x[1] + "</span>").join(" e ");   // si va a capo solo tra le fasce
+    const fOggi = fasceDi(stagione, oggi.getDay());
+    const hhmm = String(oggi.getHours()).padStart(2, "0") + ":" + String(oggi.getMinutes()).padStart(2, "0");
+    const apertoOra = fOggi.some(x => hhmm >= x[0] && hhmm < x[1]);
+    const prossima = fOggi.find(x => hhmm < x[0]);
+    const statoCdr = apertoOra ? '<b class="cdr-aperto">aperto ora</b>' : prossima ? "chiuso ora · apre alle " + prossima[0] : "chiuso ora";
+    const bloccoCdr = (st) => `<div class="cdr-orario${st === stagione ? " attuale" : ""}">
+        <div class="cdr-nome">${CDR[st].nome}${st === stagione ? ' <span class="cdr-ora">in vigore</span>' : ""}<small>${CDR[st].periodo}</small></div>
+        <div class="cdr-riga"><span>Lunedì – venerdì</span><span>${htmlFasce(CDR[st].fasce.feriali)}</span></div>
+        <div class="cdr-riga"><span>Sabato</span><span>${htmlFasce(CDR[st].fasce.sab)}</span></div>
+        <div class="cdr-riga"><span>Domenica</span><span>${htmlFasce(CDR[st].fasce.dom)}</span></div>
+      </div>`;
+    const centroRaccolta = `<div class="cdr">
+        <div class="cdr-tit">♻️ Centro Comunale di Raccolta <small>via Martiri delle Foibe</small></div>
+        <div class="cdr-oggi">Oggi, ${GIORNI[oggi.getDay()]}: ${htmlFasce(fOggi)} · <span class="cdr-nw">${statoCdr}</span></div>
+        <div class="cdr-orari">${bloccoCdr(stagione)}${bloccoCdr(stagione === "estate" ? "inverno" : "estate")}</div>
+        <div class="cdr-info">Info Navita: <a href="tel:800098563">800 098563</a></div>
+      </div>`;
+
     const rs = ritiroDel(domani);
     anteprima("rifiuti", "Stasera: " + (rs.voci.length ? rs.voci.join(" + ") : "niente da esporre"));
 
@@ -2394,8 +2437,8 @@
       ${boxSera("Stasera", oggi)}
       ${boxSera("Domani sera", domani)}
       <div class="week">${settimana}</div>
-      <p class="note">Calendario del centro urbano. Agro: segui il calendario consegnato con il kit (zona A/B).
-      Centro Comunale di Raccolta, via Martiri delle Foibe: tutti i giorni. Info Navita: <a href="tel:800098563">800 098563</a>.</p>
+      ${centroRaccolta}
+      <p class="note">Calendario del centro urbano. Agro: segui il calendario consegnato con il kit (zona A/B).</p>
     `;
   }
 
