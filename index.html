@@ -1463,6 +1463,17 @@
     .vs-pdf-pages canvas { display: block; width: 100%; height: auto; margin: 0 auto 12px; background: #ffffff; box-shadow: 0 3px 14px rgba(0,0,0,.35); }
     .vs-pdf-stato { color: #ffffff; text-align: center; font-weight: 800; padding: 24px 12px; }
     .vs-pdf-stato a { display: inline-block; margin-top: 12px; background: #ffffff; color: var(--primary-dark); border-radius: 999px; padding: 10px 16px; text-decoration: none; }
+    /* Rosticcerie con la ricerca attiva: in cima le righe dei menu che contengono le parole cercate */
+    .vmt { max-width: 900px; margin: 0 auto 12px; background: #ffffff; color: #0f172a; border-radius: 14px; padding: 12px 14px; box-shadow: 0 3px 14px rgba(0,0,0,.35); }
+    .vmt-tit { font-size: 0.8rem; font-weight: 900; color: #c2410c; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px; }
+    .vmt-ros { border-top: 1px solid #e2e8f0; padding: 10px 0 6px; }
+    .vmt-tit + .vmt-ros { border-top: 0; padding-top: 4px; }
+    .vmt-nome { font-size: 1.05rem; font-weight: 900; line-height: 1.25; }
+    .vmt-info { font-size: 0.8rem; color: #64748b; margin-bottom: 4px; }
+    .vmt-riga { font-size: 0.95rem; line-height: 1.35; margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid #fdba74; overflow-wrap: anywhere; }
+    .vmt-vai { appearance: none; margin-top: 6px; border: 0; border-radius: 999px; background: #f97316; color: #ffffff; font: inherit; font-size: 0.9rem; font-weight: 800; padding: 8px 14px; cursor: pointer; }
+    .vmt-pdf canvas { display: block; width: 100%; height: auto; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .vmt-pdf .vmt-stato { font-size: 0.9rem; color: #475569; padding: 8px 0; }
     .vs-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -7152,6 +7163,16 @@
       btnHome.setAttribute("aria-label", rosticcerie ? "Esci" : "Home");
       corpoEl.classList.toggle("vs-pdf", rosticcerie);
       if (rosticcerie) {
+        // aperta dalla ricerca: sopra le pagine del menu, le righe dei menu con le parole cercate (evidenziabili)
+        const testoMenu = window.__puCercaMenu;
+        window.__puCercaMenu = null;
+        window.__puMenuPronto = null;
+        if (testoMenu && window.__puMenuPannello) {
+          const posto = document.createElement("div");
+          corpoEl.appendChild(posto);
+          window.__puMenuPronto = window.__puMenuPannello(testoMenu)
+            .then(el => { if (el && sezAttiva === det) posto.appendChild(el); }).catch(() => {});
+        }
         const pagine = document.createElement("div");
         pagine.className = "vs-pdf-pages";
         corpoEl.appendChild(pagine);
@@ -9714,10 +9735,12 @@
         (d.results || []).forEach((res, k) => {
           const shop = (d.shops || [])[k] || {};
           const nome = shop.nome || res.id;
-          const base = { rosticceria: nome, telefono: shop.telefono || "", indirizzo: shop.indirizzo_breve || shop.indirizzo || "", data: res.menu_date || "" };
+          const base = { rosticceria: nome, telefono: shop.telefono || "", indirizzo: shop.indirizzo_breve || shop.indirizzo || "", data: res.menu_date || "", idMenu: res.id || "", dataMenu: res.menu_date || "" };
           out.push({ tit: nome, sez: "sez-rosticcerie", parte: "rosticcerie", contesto: [], giorno: "", gsett: "", o: Object.assign({ tipo: "rosticceria" }, base, { data: "" }) });
           const righe = [];
-          String(res.testo || "").split(/\n+/).forEach(x => righe.push(x));
+          // stesse correzioni della lettura delle foto che usa il sito Menu (es. "fimghi" → "funghi")
+          const corretto = (t) => (d.correzioni_ocr || []).reduce((a, c) => Array.isArray(c) && c[0] ? a.split(c[0]).join(c[1] || "") : a, String(t || ""));
+          corretto(res.testo).split(/\n+/).forEach(x => righe.push(x));
           (res.sections || []).forEach(sz => (sz.piatti || []).forEach(p => righe.push([p.nome, p.descrizione, p.prezzo].filter(Boolean).join(" "))));
           righe.map(x => x.replace(/^[\s•●▪◦\-*·]+/, "").replace(/\s+/g, " ").trim()).filter(x => /[a-zà-ú]{3}/i.test(x) && x.length >= 4 && !/[@{}\\|<>]/.test(x) && (x.match(/[a-zà-ú ]/gi) || []).length / x.length >= 0.75).forEach(x => {
             out.push({ tit: x.length > 80 ? x.slice(0, 80) + "…" : x, sez: "sez-rosticcerie", parte: "menu", contesto: [nome], giorno: "", gsett: "", o: Object.assign({ tipo: "piatto", piatto: x }, base) });
@@ -10000,7 +10023,7 @@
     // Si saltano script, stili ed elementi nascosti (attributo hidden, display:none, visibility:hidden, "escludi").
     // pulsanti e intestazioni dei tabelloni (schede, filtri, "Segui il treno", nomi delle colonne) non sono contenuto
     // .tr-lungo: parti di testo che si vedono o no secondo la larghezza dello schermo (non si può sapere prima)
-    const NON_CERCARE = ".tr-filtri, .tr-cerca, .ae-barra, .ae-piede, .ae-avviso, .ae-tab thead, .tr-lungo";
+    const NON_CERCARE = ".tr-filtri, .tr-cerca, .ae-barra, .ae-piede, .ae-avviso, .ae-tab thead, .tr-lungo, .vmt-tit, .vmt-info, .vmt-vai, .vmt-pdf";
     function occorrenze(radice, cercati, escludi) {
       escludi = escludi ? escludi + ", " + NON_CERCARE : NON_CERCARE;
       const out = [];
@@ -10081,6 +10104,100 @@
     const DAL_VIVO = new Set(["sez-parcheggio"]);
     const PARTI_TABELLONE = new Set(["voli"]);   // schede che corrispondono alle righe del tabellone dei voli
     const peso = (x) => x.conteggio === 0 ? 2 : x.conteggio === -1 ? 1 : 0;
+
+    // --- Rosticcerie: la videata è fatta di immagini (il PDF del sito Menu), dove nulla si può evidenziare.
+    //     Con la ricerca attiva, in cima alla videata compare un riquadro con le righe dei menu (testo letto dal
+    //     sito Menu) che contengono le parole cercate, rosticceria per rosticceria: lì le parole sono gialle,
+    //     si contano, si scorrono con < > e ogni rosticceria ha il pulsante per vedere il suo menu. ---
+    const URL_PDF_ROSTICCERIA = (id) => "https://menurosticcerie.github.io/" + encodeURIComponent(id) + ".pdf";
+    let menuCache = null, menuCacheT = 0;
+    async function menuPerRicerca() {
+      if (!menuCache || Date.now() - menuCacheT > 120000) { menuCache = await schedeMenu(); menuCacheT = Date.now(); }
+      return menuCache;
+    }
+    // la riga contiene almeno una delle parole cercate? (stesse regole dell'evidenziazione: una frase resta intera)
+    const haParola = (t, cercati) => { const b = piega(t); return cercati.some(c => c.includes(" ")
+      ? new RegExp(c.split(" ").map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(" +")).test(b) : b.includes(c)); };
+    async function menuTrovati(testo) {
+      const termini = analizzaRicerca(testo), cercati = paroleCercate(testo);
+      if (!haPositivi(termini) || !cercati.length) return [];
+      const per = new Map();
+      (await menuPerRicerca()).forEach(s => {
+        const o = s.o || {}, nome = o.rosticceria;
+        if (!nome) return;
+        if (!per.has(nome)) per.set(nome, { nome, id: o.idMenu || "", data: o.dataMenu || "", righe: [] });
+        const r = per.get(nome);
+        if (o.tipo === "piatto" && o.piatto && !r.righe.includes(o.piatto)) r.righe.push(o.piatto);
+      });
+      return Array.from(per.values())
+        .filter(r => corrisponde(termini, norm(r.nome + " " + r.righe.join(" "))))
+        .map(r => Object.assign(r, { righe: r.righe.filter(x => haParola(x, cercati)) }))
+        .filter(r => r.righe.length || haParola(r.nome, cercati));
+    }
+    function pannelloMenu(trovati) {
+      if (!trovati.length) return null;
+      const oggi = isoDi(dataOff(0));
+      const box = document.createElement("div");
+      box.className = "vmt";
+      box.innerHTML = '<div class="vmt-tit">Trovato nei menu</div>' + trovati.map(r =>
+        '<div class="vmt-ros"><div class="vmt-nome">' + esc(r.nome) + '</div>' +
+        '<div class="vmt-info">' + (!r.data ? "" : r.data === oggi ? "menu di oggi" : "menu del " + esc(r.data.split("-").reverse().join("/"))) + '</div>' +
+        r.righe.map(x => '<div class="vmt-riga">' + esc(x) + '</div>').join("") +
+        (r.id ? '<button type="button" class="vmt-vai" data-id="' + esc(r.id) + '">Vedi il menu ›</button><div class="vmt-pdf" hidden></div>' : '') +
+        '</div>').join("");
+      // "Vedi il menu": mostra (o nasconde) sotto le righe il menu di quella rosticceria
+      box.addEventListener("click", async (e) => {
+        const b = e.target.closest(".vmt-vai");
+        if (!b) return;
+        const posto = b.nextElementSibling;
+        if (!posto) return;
+        if (!posto.hidden) { posto.hidden = true; b.textContent = "Vedi il menu ›"; return; }
+        posto.hidden = false; b.textContent = "Nascondi il menu";
+        if (posto.dataset.fatto) return;
+        posto.dataset.fatto = "1";
+        const url = URL_PDF_ROSTICCERIA(b.dataset.id);
+        posto.innerHTML = '<div class="vmt-stato">Caricamento del menu…</div>';
+        try {
+          await window.__puCaricaScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          const pdf = await window.pdfjsLib.getDocument(url + "?d=" + Date.now()).promise;
+          posto.innerHTML = "";
+          for (let n = 1; n <= pdf.numPages; n++) {
+            const pagina = await pdf.getPage(n);
+            const base = pagina.getViewport({ scale: 1 });
+            const larg = Math.max(280, Math.min(880, (posto.clientWidth || box.clientWidth || 360)));
+            const q = Math.min(window.devicePixelRatio || 1, 2);
+            const vp = pagina.getViewport({ scale: larg / base.width * q });
+            const c = document.createElement("canvas");
+            c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+            posto.appendChild(c);
+            await pagina.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+          }
+        } catch (err) {
+          posto.dataset.fatto = "";
+          posto.innerHTML = '<div class="vmt-stato">Non è stato possibile mostrare il menu. <a href="' + esc(url) + '" target="_blank" rel="noopener">Apri il PDF</a></div>';
+        }
+      });
+      box.__testo = trovati.map(r => r.nome + " " + r.righe.join(" ")).join(" | ");
+      return box;
+    }
+    // usata dalla videata delle Rosticcerie quando si apre dalla ricerca
+    window.__puMenuPannello = async (testo) => pannelloMenu(await menuTrovati(testo));
+    // righe per l'elenco dei risultati e per il PDF della ricerca: "Rosticcerie: Nome - riga del menu"
+    async function vociMenu(testo) {
+      const el = pannelloMenu(await menuTrovati(testo));
+      if (!el) return [];
+      const d = document.getElementById("sez-rosticcerie"), serv = d ? nomeSez(d) : "Rosticcerie", out = [];
+      el.querySelectorAll(".vmt-ros").forEach(ros => {
+        const nomeEl = ros.querySelector(".vmt-nome"), nome = unaRiga(nomeEl);
+        const b = ros.querySelector(".vmt-vai"), url = b ? URL_PDF_ROSTICCERIA(b.dataset.id) : "";
+        const righe = Array.from(ros.querySelectorAll(".vmt-riga"));
+        if (!righe.length) out.push({ serv, prima: nome, link: "", url, sez: "sez-rosticcerie", dest: null, firma: nome });
+        righe.forEach(r => out.push({ serv, prima: nome + " - " + unaRiga(r), link: "", url, sez: "sez-rosticcerie", dest: null, firma: unaRiga(r) }));
+      });
+      return out;
+    }
+
     async function serviziCoinvolti(testo) {
       if (norm(testo).replace(/\s/g, "").length < 3) return [];
       const termini = analizzaRicerca(testo);
@@ -10103,7 +10220,17 @@
       await Promise.all(Object.values(tabelloni).map(t => t.assicura().catch(() => {})));
       const fermate = Object.keys(tabelloni).length ? await leggiFermate().catch(() => ({})) : {};
 
+      // Rosticcerie: si conta quello che si vedrà nel riquadro "Trovato nei menu" (+ il nome nel titolo)
+      const dRost = document.getElementById("sez-rosticcerie");
+      if (dRost) {
+        try {
+          const nomeR = nomeSez(dRost), el = pannelloMenu(await menuTrovati(testo));
+          add(dRost.id, nomeR + " " + (el ? el.__testo : ""), null, nelTesto(nomeR, cercati) + (el ? occorrenze(el, cercati).length : 0));
+        } catch (e) {}
+      }
+
       document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => inVista(d, (corpo) => {
+        if (d.id === "sez-rosticcerie") return;   // già fatto qui sopra
         const nome = nomeSez(d), nelNome = nelTesto(nome, cercati);
         if (tabelloni[d.id]) {
           // Treni: una voce per ogni scheda (Partenze, Arrivi) con tutte le linee ("Tutti"), come si vedrà aprendola
@@ -10148,7 +10275,7 @@
 
       // Archivi: servono SOLO per i servizi "dal vivo" (treni e voli), la cui videata si riempie all'apertura,
       // e solo con i dati che il loro tabellone mostra (destinazione, via, treno o volo, binario, orario).
-      // Niente fermate intermedie, menu delle rosticcerie o altri dati che a video non si vedono:
+      // Niente fermate intermedie o altri dati che a video non si vedono (i menu delle rosticcerie hanno il loro riquadro):
       // un servizio compare solo se la parola cercata si vedrà davvero, evidenziata, aprendolo.
       try {
         const archivi = new Map();
@@ -10174,8 +10301,6 @@
           // la sottoscheda con più parole visibili; senza parole visibili il servizio vale "nei dati"
           candidati.sort((a, b) => b.visibili - a.visibili);
           const c = candidati[0];
-          // menu delle rosticcerie: sono immagini delle pagine, nulla si può evidenziare → mai nei risultati
-          if (d.id === "sez-rosticcerie") return null;
           if (!haPositivi(termini)) return { sez: d.id, destinazione: null, conteggio: null };
           // videate costruite in diretta all'apertura: il numero non si può sapere prima → "dal vivo"
           if (DAL_VIVO.has(d.id)) return { sez: d.id, destinazione: null, conteggio: -1 };
@@ -10715,13 +10840,15 @@
           if (destinazione && destinazione.fuel) b = document.querySelector('.vs-card .filter-btn[data-fuel="' + destinazione.fuel + '"]');
           else if (destinazione && destinazione.scheda) b = document.querySelector('.vs-card .filter-btn[data-scheda="' + destinazione.scheda + '"]');
           if (b && !b.classList.contains("active")) b.click();
-          setTimeout(() => {
+          setTimeout(async () => {
+            if (det.id === "sez-rosticcerie" && window.__puMenuPronto) { try { await window.__puMenuPronto; } catch (e) {} }
             avviaEvidenziazione(testoCercato, det.id);
             if (risultato && risultato.firma) setTimeout(() => posizionaSu(risultato.firma), 60);
           }, 120);
         }, 80);
       };
       document.addEventListener("pu:sezione-aperta", dopoEvidenzia);
+      window.__puCercaMenu = det.id === "sez-rosticcerie" ? testoCercato : null;   // la videata prepara il riquadro dei menu
       sum.click();
     }
 
@@ -10869,12 +10996,13 @@
       const servizi = giaTrovati || await serviziCoinvolti(testo);   // legge anche treni e voli aggiornati
       const fer = window.__puTabelloni ? await leggiFermate().catch(() => ({})) : {};
       const righe = [], fatti = new Set();
-      servizi.forEach(x => {
-        if (fatti.has(x.sez)) return;
+      for (const x of servizi) {
+        if (fatti.has(x.sez)) continue;
         fatti.add(x.sez);
+        if (x.sez === "sez-rosticcerie") { try { (await vociMenu(testo)).forEach(r => righe.push(r)); } catch (e) {} continue; }
         const d = document.getElementById(x.sez);
         inVista(d, (corpo) => vociServizio(d, corpo, termini, cercati, fer).forEach(r => righe.push(r)));
-      });
+      }
       return righe;
     }
     // foglio A4 (1240x1754): testo scuro su fondo bianco, un rigo per voce; i link sono blu, sottolineati e cliccabili
