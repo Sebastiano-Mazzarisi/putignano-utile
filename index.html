@@ -1461,6 +1461,13 @@
     .vs-corpo.vs-pdf { max-width: none; padding: 10px; overflow: auto; background: #475569; }
     .vs-pdf-pages { width: 100%; max-width: 900px; margin: 0 auto; }
     .vs-pdf-pages canvas { display: block; width: 100%; height: auto; margin: 0 auto 12px; background: #ffffff; box-shadow: 0 3px 14px rgba(0,0,0,.35); }
+    .vs-pdf-pg { position: relative; max-width: 100%; margin: 0 auto; }
+    .vs-pdf-pg canvas { width: 100% !important; }
+    /* testo letto dalle foto, invisibile: serve a Ctrl+F / Trova nella pagina */
+    .vs-ocr { position: absolute; color: transparent; pointer-events: none; overflow: hidden; line-height: 1.25; user-select: text; -webkit-user-select: text; }
+    .vs-ocr-menu { left: 5%; right: 5%; top: 16%; bottom: 4%; display: flex; flex-direction: column; justify-content: space-evenly; }
+    .vs-ocr-menu div { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+    .vs-ocr-nome { font-size: 14px; display: flex; align-items: center; justify-content: center; text-align: center; }
     .vs-pdf-stato { color: #ffffff; text-align: center; font-weight: 800; padding: 24px 12px; }
     .vs-pdf-stato a { display: inline-block; margin-top: 12px; background: #ffffff; color: var(--primary-dark); border-radius: 999px; padding: 10px 16px; text-decoration: none; }
     /* Rosticcerie con la ricerca attiva: in cima le righe dei menu che contengono le parole cercate */
@@ -7098,6 +7105,11 @@
         const url = "https://menurosticcerie.github.io/menu.pdf?d=" + Date.now();
         const pdf = await window.pdfjsLib.getDocument(url).promise;
         if (sezAttiva !== det) return;
+        // testo dei menu per Ctrl+F (se non arriva, le pagine si vedono lo stesso)
+        let testi = {};
+        try { if (window.__puMenuTesti) testi = await window.__puMenuTesti(); } catch (e) { testi = {}; }
+        const idPagina = {};          // numero di pagina -> id del locale (dal suo pulsante "PDF")
+        let prima = null;             // prima pagina: riquadri dei locali da etichettare alla fine
         contenitore.innerHTML = "";
         for (let numero = 1; numero <= pdf.numPages; numero++) {
           if (sezAttiva !== det) return;
@@ -7112,13 +7124,59 @@
           canvas.height = Math.ceil(viewport.height);
           canvas.style.width = Math.round(viewport.width / qualita) + "px";
           canvas.setAttribute("aria-label", "Pagina " + numero + " di " + pdf.numPages);
-          contenitore.appendChild(canvas);
+          const foglio = document.createElement("div");
+          foglio.className = "vs-pdf-pg";
+          foglio.style.width = canvas.style.width;
+          foglio.appendChild(canvas);
+          contenitore.appendChild(foglio);
           await pagina.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          try {
+            const ann = await pagina.getAnnotations();
+            if (numero === 1) prima = { ann, base, foglio };
+            const id = ann.map(a => ((a.url || a.unsafeUrl || "").match(/menurosticcerie\.github\.io\/([\w-]+)\.pdf/i) || [])[1])
+              .find(x => x && x.toLowerCase() !== "menu");
+            if (id) { idPagina[numero] = id; testoInvisibile(foglio, testi[id], canvas); }
+          } catch (e) {}
+        }
+        // prima pagina: il nome di ogni locale, invisibile, sopra il suo riquadro
+        if (prima && sezAttiva === det) {
+          for (const a of prima.ann) {
+            try {
+              let dest = a.dest;
+              if (typeof dest === "string") dest = await pdf.getDestination(dest);
+              if (!Array.isArray(dest) || dest[0] == null) continue;
+              const n = typeof dest[0] === "number" ? dest[0] + 1 : (await pdf.getPageIndex(dest[0])) + 1;
+              const t = testi[idPagina[n]];
+              if (!t) continue;
+              const [x1, y1, x2, y2] = a.rect, B = prima.base;
+              const el = document.createElement("div");
+              el.className = "vs-ocr vs-ocr-nome";
+              el.textContent = t.nome;
+              Object.assign(el.style, { left: (x1 / B.width * 100) + "%", top: ((B.height - y2) / B.height * 100) + "%",
+                width: ((x2 - x1) / B.width * 100) + "%", height: ((y2 - y1) / B.height * 100) + "%" });
+              prima.foglio.appendChild(el);
+            } catch (e) {}
+          }
         }
       } catch (errore) {
         if (sezAttiva !== det) return;
         contenitore.innerHTML = '<div class="vs-pdf-stato">Non è stato possibile visualizzare il menu.<br><a href="https://menurosticcerie.github.io/menu.pdf" target="_blank" rel="noopener">Apri Menu.pdf</a></div>';
       }
+    }
+
+    // Strato di testo invisibile sopra la pagina di un locale: nome e righe del menu lette dalla foto.
+    // Non si vede e non si tocca, ma Ctrl+F / "Trova nella pagina" lo trova e porta alla pagina giusta.
+    // Le posizioni delle parole nella foto non si conoscono: le righe si distribuiscono nella zona del menu.
+    function testoInvisibile(foglio, t, canvas) {
+      if (!t || !t.righe || !t.righe.length) return;
+      const righe = [t.nome].concat(t.righe);
+      const alto = parseFloat(canvas.style.width) * canvas.height / canvas.width;
+      const fs = Math.max(7, Math.min(18, alto * 0.8 / (righe.length * 1.25)));
+      const el = document.createElement("div");
+      el.className = "vs-ocr vs-ocr-menu";
+      el.style.fontSize = fs.toFixed(1) + "px";
+      righe.forEach(r => { const d = document.createElement("div"); d.textContent = r; el.appendChild(d); });
+      foglio.appendChild(el);
     }
 
     // menu delle rosticcerie per il PDF: il file si apre una volta sola (pdfMenu) e ogni pagina si disegna
@@ -10124,7 +10182,7 @@
     // Si saltano script, stili ed elementi nascosti (attributo hidden, display:none, visibility:hidden, "escludi").
     // pulsanti e intestazioni dei tabelloni (schede, filtri, "Segui il treno", nomi delle colonne) non sono contenuto
     // .tr-lungo: parti di testo che si vedono o no secondo la larghezza dello schermo (non si può sapere prima)
-    const NON_CERCARE = ".tr-filtri, .tr-cerca, .ae-barra, .ae-piede, .ae-avviso, .ae-tab thead, .tr-lungo, .vmt-tit, .vmt-info, .vmt-vai, .vmt-pdf";
+    const NON_CERCARE = ".tr-filtri, .tr-cerca, .ae-barra, .ae-piede, .ae-avviso, .ae-tab thead, .tr-lungo, .vmt-tit, .vmt-info, .vmt-vai, .vmt-pdf, .vs-ocr";
     function occorrenze(radice, cercati, escludi) {
       escludi = escludi ? escludi + ", " + NON_CERCARE : NON_CERCARE;
       const out = [];
@@ -10284,6 +10342,18 @@
     }
     // usata dalla videata delle Rosticcerie quando si apre dalla ricerca
     window.__puMenuPannello = async (testo) => pannelloMenu(await menuTrovati(testo));
+    // testo letto dalle foto di ogni rosticceria (OCR / lettura IA del sito Menu), per id del locale:
+    // la videata lo mette, invisibile, sopra le pagine del menu, così Ctrl+F (Trova nella pagina) lo trova
+    window.__puMenuTesti = async () => {
+      const out = {};
+      (await menuPerRicerca()).forEach(sc => {
+        const o = sc.o || {};
+        if (!o.idMenu || !o.rosticceria) return;
+        const r = out[o.idMenu] || (out[o.idMenu] = { nome: o.rosticceria, righe: [] });
+        if (o.tipo === "piatto" && o.piatto && !r.righe.includes(o.piatto)) r.righe.push(o.piatto);
+      });
+      return out;
+    };
     // righe per l'elenco dei risultati e per il PDF della ricerca: "Rosticcerie: Nome - riga del menu"
     async function vociMenu(testo) {
       const el = pannelloMenu(await menuTrovati(testo));
