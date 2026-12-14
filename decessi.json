@@ -1,16 +1,11 @@
 {
-  "aggiornato_alle": "13/12/2026 21:10",
-  "dal_data_it": "14/11/2026",
-  "dal_data_iso": "2026-11-14",
-  "al_data_it": "13/12/2026",
+  "aggiornato_alle": "14/12/2026 07:11",
+  "dal_data_it": "15/11/2026",
+  "dal_data_iso": "2026-11-15",
+  "al_data_it": "14/12/2026",
   "giorni": 30,
-  "totale": 12,
-  "errori_fonti": [
-    {
-      "fonte": "Giornali",
-      "messaggio": "Expecting value: line 1 column 1 (char 0)"
-    }
-  ],
+  "totale": 11,
+  "errori_fonti": [],
   "decessi": [
     {
       "nome": "Anna Rosa Laterza",
@@ -21,23 +16,26 @@
       "agenzia": "Onoranze Funebri F.lli Pinto",
       "data_iso": "2026-12-13",
       "data_it": "13/12/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0t8PuwtPJqQ2ka4CR94u2pAiz6JQ1hLpCBsovhH5MVg9c6f8SmP9eAfb86fe57Y7vl&id=100057272326578",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=BTeNZEpH9z0Q7kNvwHjde1S&_nc_oc=AdpavZQogM6yBijO5WF2aKYDiRq7K-BOIiisNqMaHBmmojv7KRTPBmKYkSErktkPZ7I&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=n2bVjJf0uetHRDdgqDsxNg&_nc_ss=7f389&oh=00_AQUyJfxaAPzZ8663cWBpQ-YFErK7Pv0_eEvNI5yNwaG_YQ&oe=6B24CA7E",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02wyqd8ZK8gikbJ44wvV4XqoMJXwRSgy82zwqNcy8FHUVnn8fXiZ2QunTxGt6oHUyQl&id=100057272326578",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=BTeNZEpH9z0Q7kNvwHjde1S&_nc_oc=AdpavZQogM6yBijO5WF2aKYDiRq7K-BOIiisNqMaHBmmojv7KRTPBmKYkSErktkPZ7I&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=vS_UW62yNX5afv07pn96KQ&_nc_ss=7f389&oh=00_AQWUxRd6YQAaBCGILJOFrH-OE0ijEZtRS6hiGvnAC6lB9Q&oe=6B25733E",
       "foto": "foto-decessi/2d83f050141fc6b7.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid0t8PuwtPJqQ2ka4CR94u2pAiz6JQ1hLpCBsovhH5MVg9c6f8SmP9eAfb86fe57Y7vl&id=100057272326578"
+      ]
     },
     {
       "nome": "Alessandro Sportelli",
       "titolo": "Alessandro Sportelli",
       "eta": 82,
-      "familiari": "",
-      "dettaglio": "Età: 82 anni",
+      "familiari": "la moglie Marianna, i figli Marcus, Fabio con Chiara e i parenti tutti",
+      "dettaglio": "Età: 82 anni. Familiari: la moglie Marianna, i figli Marcus, Fabio con Chiara e i parenti tutti",
       "agenzia": "Servizi Funebri Denovellis",
       "data_iso": "2026-12-13",
       "data_it": "13/12/2026",
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/alessandro-sportelli-putignano-13-12-2026-113119",
-      "manifesto": "",
-      "foto": "foto-decessi/f546c9e113bc9966.jpg"
+      "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a27101-b2ae-720a-bd3c-996f4cd391f5-foto_pagina_necrologio_desktop.jpg",
+      "foto": "foto-decessi/f546c9e113bc9966.jpg",
+      "altre_fonti": []
     },
     {
       "nome": "Rosaria Bianco",
@@ -62,10 +60,12 @@
       "agenzia": "Onoranze Funebri F.lli Pinto",
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0BxBMcKxzNjJuBGKy27CTzNN1nhm6ehXu8kcNP7JamztES6zQwACR1apX4z3vqbFKl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwG6cNkE&_nc_oc=AdozNDzUTBauh2pdDyK-J3tet7w1Out6wDTw01M92K8jwK-46aavgqF9k9Ph4Pj2R1c&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=XhHtRucMH3lvVCkMLu2jfw&_nc_ss=7f389&oh=00_AQXRxs8mCDJvXJ3iBdCeO6SNCeP-ObBIqrGgQVO2_6y8sw&oe=6B24E227",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02FKfYEMKcQFbGCiuSpauEgypasKkLsP72Fufx6FjxGB47BJVagtU2tYbonfezRarTl&id=100057272326578",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwG6cNkE&_nc_oc=AdozNDzUTBauh2pdDyK-J3tet7w1Out6wDTw01M92K8jwK-46aavgqF9k9Ph4Pj2R1c&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=OVzL3Edzparhd4XD-jwlzQ&_nc_ss=7f389&oh=00_AQVOo-0qCbAChzGGV8kZqw5QTvs1ndTp74IegVxcwOp0kw&oe=6B2552A7",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid0BxBMcKxzNjJuBGKy27CTzNN1nhm6ehXu8kcNP7JamztES6zQwACR1apX4z3vqbFKl&id=100057272326578"
+      ]
     },
     {
       "nome": "Domenico Romanazzi",
@@ -119,11 +119,9 @@
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid099M7HPJ81nnPDfrffUd7cJPPCD4uhSNMPmmnFgTC1W7xcmeyvSuHNX8x3uoAmP6al&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=-kTAsBqJ1okQ7kNvwGVirSz&_nc_oc=AdoSj2fShqZccCoSQLXMxPeUANWc8Fs_NqN8aYt4xtQct2WoMzCBjuaJyhnHq0zX6fA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=uk-70CJMBwAfIMSq8YM4Vg&_nc_ss=7f389&oh=00_AQX8pUoXzb2pslzZtwf_LUkFbvw3nybh-FrTwlloW2mYWw&oe=6B24D9EA",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=-kTAsBqJ1okQ7kNvwGVirSz&_nc_oc=AdoSj2fShqZccCoSQLXMxPeUANWc8Fs_NqN8aYt4xtQct2WoMzCBjuaJyhnHq0zX6fA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=V_xEp5djrIKdQvwrPrhbXw&_nc_ss=7f389&oh=00_AQU2wdKNrKAvhWqHV4U_I3FGvh-E9f2v7aFO_L7qx9NLvg&oe=6B254A6A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid02CgzJCYvUs6459i5o8ZTbvVkyHQK1cMGRUZ42Yg7UqBcvQHBnv6RnoVw5Nrq46Tv1l&id=61553841729881"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Anna Bianco",
@@ -165,20 +163,6 @@
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/chiara-mezzapesa-putignano-18-11-2029-112056",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1ef58-62e8-7028-ac1e-fa547aa83f5d-foto_pagina_necrologio_desktop.jpg",
       "foto": "foto-decessi/db5cbb229d4279de.jpg",
-      "altre_fonti": []
-    },
-    {
-      "nome": "Michele Liddo",
-      "titolo": "Michele Liddo",
-      "eta": 81,
-      "familiari": "la moglie Luisa, i figli Salvo con lonia e Marica con Simone, i diletti nipoti Letizia, Michele e Niccolò, il cognato, la cognata, i nipoti e i parenti tutti",
-      "dettaglio": "Età: 81 anni. Familiari: la moglie Luisa, i figli Salvo con lonia e Marica con Simone, i diletti nipoti Letizia, Michele e Niccolò, il cognato, la cognata, i nipoti e i parenti tutti",
-      "agenzia": "Servizi Funebri Denovellis",
-      "data_iso": "2026-11-14",
-      "data_it": "14/11/2026",
-      "link": "https://app.funer24.com/necrologi/pagina-necrologio/michele-liddo-putignano-14-11-2026-111909",
-      "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a1dab9-c2ed-764e-8154-9321c20c64de-foto_pagina_necrologio_desktop.jpg",
-      "foto": "foto-decessi/b60f0252c2d130ed.jpg",
       "altre_fonti": []
     }
   ]
