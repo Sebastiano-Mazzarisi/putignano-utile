@@ -1681,6 +1681,9 @@
     .cerca-chip.serv { border-color: var(--a-colore, #2563eb); color: var(--a-scuro, #1e3a8a); background: var(--a-chiaro, #eff6ff); }
     .cerca-conta { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 5px;
       padding: 0 6px; border-radius: 999px; background: var(--a-scuro, #1e3a8a); color: #ffffff; font-size: 0.72rem; font-weight: 900; line-height: 1; }
+    /* sottobottoni che portano alle parole cercate: gialli (quello già scelto: giallo con bordo scuro) */
+    .pu-cerca-tab { background: #fde047 !important; color: #111827 !important; border-color: #eab308 !important; }
+    .pu-cerca-tab.active, .pu-cerca-tab.attiva { box-shadow: 0 0 0 3px #111827 inset !important; }
     .cerca-conta.cerca-conta-dati { background: #e2e8f0; color: #475569; font-weight: 700; }
     .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
       border-radius: 14px; padding: 11px 12px 11px 13px; margin-bottom: 8px; cursor: pointer; text-align: left; color: var(--text); }
@@ -3655,6 +3658,14 @@
         if (aperto()) timer = setTimeout(carica, OGNI_MS);
       }
       const orologio = () => { $("orologio").textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
+      // per la ricerca: si disegna ogni scheda (Partenze, Arrivi) e si contano le parole che si vedono davvero
+      let caricatoT = 0;
+      (window.__puTabelloni = window.__puTabelloni || {})[cfg.sez] = {
+        assicura: async () => { if (dati === null || dati === "errore" || Date.now() - caricatoT > 60000) { caricatoT = Date.now(); await carica(); } },
+        schede: () => Array.from(schede()).map(b => ({ tipo: b.dataset.tipo, nome: b.textContent.trim().toLowerCase().replace(/^./, c => c.toUpperCase()) })),
+        stato: () => ({ tipo, filtro }),
+        imposta: (t, f) => { tipo = t; filtro = f; disegna(); }   // il filtro scelto dall'utente resta salvato
+      };
       schede().forEach(b => b.addEventListener("click", () => { tipo = b.dataset.tipo; disegna(); }));
       filtri().forEach(b => b.addEventListener("click", () => { filtro = b.dataset.linea; try { localStorage.setItem(cfg.pre + "-linea", filtro); } catch (e) {} disegna(); }));
       $("aggiorna").addEventListener("click", carica);
@@ -9845,7 +9856,11 @@
     }).join("");
     // tutte le occorrenze nei testi che si vedono (o che si vedranno: le tendine chiuse vengono aperte), dentro "radice".
     // Si saltano script, stili ed elementi nascosti (attributo hidden, display:none, visibility:hidden, "escludi").
+    // pulsanti e intestazioni dei tabelloni (schede, filtri, "Segui il treno", nomi delle colonne) non sono contenuto
+    // .tr-lungo: parti di testo che si vedono o no secondo la larghezza dello schermo (non si può sapere prima)
+    const NON_CERCARE = ".tr-filtri, .tr-cerca, .ae-barra, .ae-piede, .ae-avviso, .ae-tab thead, .tr-lungo";
     function occorrenze(radice, cercati, escludi) {
+      escludi = escludi ? escludi + ", " + NON_CERCARE : NON_CERCARE;
       const out = [];
       if (!radice || !cercati.length) return out;
       const cache = new Map();
@@ -9875,6 +9890,28 @@
       }
       return out;
     }
+    // Fa i conti con il servizio impaginato ESATTAMENTE come nella sua videata (stessi stili, stessa larghezza,
+    // testi che compaiono o spariscono secondo lo schermo): il corpo del servizio viene spostato per un attimo
+    // nella videata resa invisibile e poi rimesso al suo posto. Tutto avviene senza che lo schermo si ridisegni.
+    function inVista(det, fn) {
+      const corpo = det.querySelector(".sez-corpo");
+      if (!corpo) return;
+      const ov = document.getElementById("vista-sezione"), cv = document.getElementById("vs-corpo");
+      if (!ov || !cv || !ov.classList.contains("nascosto")) { fn(corpo); return; }   // una videata è aperta: si conta dov'è
+      const padre = corpo.parentNode, dopo = corpo.nextSibling, card = document.createElement("div");
+      card.className = "vs-card";
+      ov.style.opacity = "0";   // non "visibility: hidden": si erediterebbe e ogni testo risulterebbe nascosto
+      ov.classList.remove("nascosto");
+      card.appendChild(corpo);
+      cv.appendChild(card);
+      try { fn(corpo); }
+      finally {
+        padre.insertBefore(corpo, dopo);
+        card.remove();
+        ov.classList.add("nascosto");
+        ov.style.opacity = "";
+      }
+    }
     const nelTesto = (t, cercati) => cercati.reduce((a, c) => a + contaOccorrenze(piega(t), c), 0);
 
     // servizi in cui compare quello che si è scritto: il servizio entra nell'elenco se il suo testo (videata + archivi)
@@ -9882,7 +9919,8 @@
     // si vede nella videata (con la sottoscheda giusta già selezionata). Se la parola c'è solo negli archivi
     // (es. una fermata non mostrata, un piatto del menu) il pulsante lo dice con "nei dati".
     // servizi la cui videata si riempie solo quando si apre (treni e voli in diretta, parcheggio)
-    const DAL_VIVO = new Set(["sez-aeroporto", "sez-treni", "sez-trenibari", "sez-parcheggio"]);
+    const DAL_VIVO = new Set(["sez-aeroporto", "sez-parcheggio"]);
+    const PARTI_TABELLONE = new Set(["voli"]);   // schede che corrispondono alle righe del tabellone dei voli
     const peso = (x) => x.conteggio === 0 ? 2 : x.conteggio === -1 ? 1 : 0;
     async function serviziCoinvolti(testo) {
       if (norm(testo).replace(/\s/g, "").length < 3) return [];
@@ -9901,16 +9939,32 @@
       // si prepara il testo esatto di ciascuna sottoscheda e poi si ripristina quella corrente.
       try { if (typeof datiElettrico !== "undefined" && !datiElettrico && typeof caricaElettrico === "function") await caricaElettrico(); } catch (e) {}
       const carburantePrima = typeof carburanteAttivo !== "undefined" ? carburanteAttivo : "Benzina";
+      // tabelloni dei treni: prima si leggono i dati (una volta al minuto), poi si disegna ogni scheda
+      const tabelloni = window.__puTabelloni || {};
+      await Promise.all(Object.values(tabelloni).map(t => t.assicura().catch(() => {})));
 
-      document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => {
-        const corpo = d.querySelector(".sez-corpo");
-        if (!corpo) return;
+      document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => inVista(d, (corpo) => {
         const nome = nomeSez(d), nelNome = nelTesto(nome, cercati);
+        if (tabelloni[d.id]) {
+          // Treni: una voce per ogni scheda (Partenze, Arrivi) con tutte le linee ("Tutti"), come si vedrà aprendola
+          // (se la parola è solo nel nome del servizio, un unico pulsante sulla scheda attuale)
+          const t = tabelloni[d.id], prima = t.stato();
+          let trovate = 0;
+          t.schede().forEach(sc => {
+            t.imposta(sc.tipo, "");
+            const n = occorrenze(corpo, cercati).length;
+            trovate += n;
+            if (n) add(d.id, nome + " " + testoPulito(corpo).join(" "), { tipo: sc.tipo, etichetta: sc.nome }, nelNome + n);
+          });
+          t.imposta(prima.tipo, prima.filtro);
+          if (!trovate && nelNome) add(d.id, nome, { tipo: prima.tipo }, nelNome);
+          return;
+        }
         if (d.id === "sez-carburanti" && typeof renderCarburanti === "function") {
-          Array.from(d.querySelectorAll("#fuel-filters [data-fuel]")).forEach(b => {
+          Array.from(corpo.querySelectorAll("#fuel-filters [data-fuel]")).forEach(b => {   // corpo: è nella videata invisibile
             carburanteAttivo = b.dataset.fuel;
             renderCarburanti();
-            const lista = d.querySelector("#fuel-list");
+            const lista = corpo.querySelector("#fuel-list");
             add(d.id, nome + " " + b.dataset.fuel + " " + (lista ? testoPulito(lista).join(" ") : ""), { fuel: b.dataset.fuel },
               nelNome + occorrenze(corpo, cercati).length);
           });
@@ -9933,14 +9987,16 @@
         } else {
           add(d.id, nome + " " + testoPulito(corpo).join(" "), null, nelNome + occorrenze(corpo, cercati).length);
         }
-      });
+      }));
 
-      // Archivi dei servizi (treni e fermate della giornata, voli, menu delle rosticcerie, programmi TV, file .json…):
-      // contengono anche ciò che la videata non mostra in quel momento. Un unico testo per servizio.
+      // Archivi: servono SOLO per i servizi "dal vivo" (treni e voli), la cui videata si riempie all'apertura,
+      // e solo con i dati che il loro tabellone mostra (destinazione, via, treno o volo, binario, orario).
+      // Niente fermate intermedie, menu delle rosticcerie o altri dati che a video non si vedono:
+      // un servizio compare solo se la parola cercata si vedrà davvero, evidenziata, aprendolo.
       try {
         const archivi = new Map();
         (await caricaSchede()).forEach(s => {
-          if (!s.sez || !s.testoRicerca) return;
+          if (!s.sez || !s.testoRicerca || !DAL_VIVO.has(s.sez) || !PARTI_TABELLONE.has(s.parte)) return;
           if (!archivi.has(s.sez)) archivi.set(s.sez, []);
           archivi.get(s.sez).push(s.testoRicerca);
         });
@@ -9948,19 +10004,28 @@
       } catch (e) {}
 
       return Array.from(document.querySelectorAll("main details.sez[id^='sez-']"))
-        .map(d => {
+        .flatMap(d => {
+          if (tabelloni[d.id]) {   // treni: un pulsante per ogni scheda in cui la parola si vede
+            if (!termini.positivi.length) return [];
+            return (contenuti.get(d.id) || []).filter(c => c.visibili && c.destinazione &&
+              termini.positivi.every(t => c.testo.includes(t)) && !termini.negativi.some(t => c.testo.includes(t)))
+              .map(c => ({ sez: d.id, destinazione: c.destinazione, conteggio: c.visibili }));
+          }
+          return [(() => {
           const candidati = (contenuti.get(d.id) || []).filter(c =>
             termini.positivi.every(t => c.testo.includes(t)) && !termini.negativi.some(t => c.testo.includes(t)));
           if (!candidati.length) return null;
           // la sottoscheda con più parole visibili; senza parole visibili il servizio vale "nei dati"
           candidati.sort((a, b) => b.visibili - a.visibili);
           const c = candidati[0];
+          // menu delle rosticcerie: sono immagini delle pagine, nulla si può evidenziare → mai nei risultati
+          if (d.id === "sez-rosticcerie") return null;
           if (!termini.positivi.length) return { sez: d.id, destinazione: null, conteggio: null };
-          // menu delle rosticcerie: sono immagini delle pagine, nulla si può evidenziare → "nei dati"
-          if (d.id === "sez-rosticcerie") return { sez: d.id, destinazione: null, conteggio: 0 };
           // videate costruite in diretta all'apertura: il numero non si può sapere prima → "dal vivo"
           if (DAL_VIVO.has(d.id)) return { sez: d.id, destinazione: null, conteggio: -1 };
-          return { sez: d.id, destinazione: c.visibili ? c.destinazione : null, conteggio: c.visibili };
+          // per tutti gli altri conta solo ciò che si vede: se nella videata la parola non c'è, il servizio non compare
+          return c.visibili ? { sez: d.id, destinazione: c.destinazione, conteggio: c.visibili } : null;
+          })()];
         })
         .filter(Boolean)
         .sort((a, b) => peso(a) - peso(b));   // prima quelli con il numero, poi "dal vivo", in fondo "nei dati"
@@ -10292,7 +10357,7 @@
           x.conteggio === -1 ? "Servizio aggiornato in diretta: le parole trovate si evidenziano aprendolo" :
           x.conteggio + (x.conteggio === 1 ? " parola evidenziata" : " parole evidenziate");
         const conta = x.conteggio == null ? "✓" : x.conteggio === 0 ? "nei dati" : x.conteggio === -1 ? "dal vivo" : x.conteggio;
-        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + '<small class="cerca-conta' + (x.conteggio === 0 || x.conteggio === -1 ? ' cerca-conta-dati' : '') + '" title="' + titolo + '">' + conta + '</small></button>' : "";
+        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + (x.destinazione && x.destinazione.etichetta ? " · " + esc(x.destinazione.etichetta) : "") + '<small class="cerca-conta' + (x.conteggio === 0 || x.conteggio === -1 ? ' cerca-conta-dati' : '') + '" title="' + titolo + '">' + conta + '</small></button>' : "";
       }).join("") + '</div>' : '<div class="cerca-vuoto">Nessun servizio corrisponde a <b>' + esc(testo) + '</b>.</div>') + '</div>';
     }
 
@@ -10311,15 +10376,50 @@
       osservatoreEvidenzia = null;
       timerLampeggio = null;
       document.documentElement.classList.remove("pu-evidenza-tenue");
+      document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab"));
       if (window.CSS && CSS.highlights) CSS.highlights.delete("pu-ricerca");
     }
-    function avviaEvidenziazione(testo) {
+    // Sottobottoni del servizio aperto (schede, carburanti, Partenze/Arrivi, linee dei treni): diventano gialli
+    // quelli che, toccati, mostrano almeno una parola cercata. Ogni scheda si disegna un attimo per contarle.
+    function segnaSottobottoni(sezId, cercati, corpoVista) {
+      document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab"));
+      const segna = (b, n) => { if (b && n > 0) b.classList.add("pu-cerca-tab"); };
+      // schede con pannelli (Farmacie: Turno, Guardia, Elenco …)
+      corpoVista.querySelectorAll(".filter-btn[data-scheda]").forEach(b => {
+        const p = corpoVista.querySelector('[data-pannello="' + b.dataset.scheda + '"]');
+        if (p) segna(b, occorrenze(p, cercati).length);
+      });
+      // Carburanti: Benzina, Gasolio, … Elettrico
+      const lista = corpoVista.querySelector("#fuel-list");
+      if (lista && typeof renderCarburanti === "function") {
+        const prima = carburanteAttivo;
+        corpoVista.querySelectorAll("#fuel-filters [data-fuel]").forEach(b => {
+          carburanteAttivo = b.dataset.fuel; renderCarburanti();
+          segna(b, occorrenze(lista, cercati).length);
+        });
+        carburanteAttivo = prima; renderCarburanti();
+      }
+      // tabelloni dei treni: Partenze / Arrivi e le linee
+      const t = window.__puTabelloni && window.__puTabelloni[sezId];
+      const righe = corpoVista.querySelector(".ae-tab tbody");
+      if (t && righe) {
+        const prima = t.stato();
+        t.schede().forEach(sc => { t.imposta(sc.tipo, prima.filtro); segna(corpoVista.querySelector('.tr-scheda[data-tipo="' + sc.tipo + '"]'), occorrenze(righe, cercati).length); });
+        corpoVista.querySelectorAll(".tr-filtro[data-linea]").forEach(b => { t.imposta(prima.tipo, b.dataset.linea); segna(b, occorrenze(righe, cercati).length); });
+        t.imposta(prima.tipo, prima.filtro);
+      }
+    }
+    function avviaEvidenziazione(testo, sezId) {
       cancellaEvidenziazione();
       const radice = document.getElementById("vista-sezione");
       const corpoVista = document.getElementById("vs-corpo");
       const cercati = paroleCercate(testo);
       if (!radice || !corpoVista || !cercati.length || !(window.CSS && CSS.highlights && window.Highlight)) return;
       const applica = () => {
+        // i sottobottoni ridisegnano le schede: l'osservatore si ferma, se no ripartirebbe all'infinito
+        if (osservatoreEvidenzia) osservatoreEvidenzia.disconnect();
+        try { segnaSottobottoni(sezId, cercati, corpoVista); } catch (e) {}
+        if (osservatoreEvidenzia) { osservatoreEvidenzia.takeRecords(); osservatoreEvidenzia.observe(corpoVista, { childList: true, subtree: true, characterData: true }); }
         // stesse regole del numero sul pulsante; le tendine chiuse che contengono parole trovate si aprono
         const trovate = occorrenze(document.getElementById("vs-titolo"), cercati).concat(occorrenze(corpoVista, cercati));
         trovate.forEach(o => { let p = o.nodo.parentElement; while (p && p !== corpoVista) { if (p.tagName === "DETAILS" && !p.open) p.open = true; p = p.parentElement; } });
@@ -10353,10 +10453,11 @@
         document.removeEventListener("pu:sezione-aperta", dopoEvidenzia);
         setTimeout(() => {
           let b = null;
+          if (destinazione && destinazione.tipo && window.__puTabelloni && window.__puTabelloni[det.id]) window.__puTabelloni[det.id].imposta(destinazione.tipo, "");
           if (destinazione && destinazione.fuel) b = document.querySelector('.vs-card .filter-btn[data-fuel="' + destinazione.fuel + '"]');
           else if (destinazione && destinazione.scheda) b = document.querySelector('.vs-card .filter-btn[data-scheda="' + destinazione.scheda + '"]');
           if (b && !b.classList.contains("active")) b.click();
-          setTimeout(() => avviaEvidenziazione(testoCercato), 120);
+          setTimeout(() => avviaEvidenziazione(testoCercato, det.id), 120);
         }, 80);
       };
       document.addEventListener("pu:sezione-aperta", dopoEvidenzia);
