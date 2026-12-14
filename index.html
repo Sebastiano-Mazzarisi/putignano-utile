@@ -1625,6 +1625,7 @@
     .pk-info .pk-prec { white-space: nowrap; }
     .pk-btn-piccolo.pk-btn-canc { border-color: var(--danger); color: var(--danger); }
     .pk-dist { font-size: 1.9rem; font-weight: 900; color: #000000; background: var(--primary-soft); border-color: #bfdbfe; padding: 10px 16px; }
+    .pk-dist .pk-dist-prec { display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-top: 2px; }
     .pk-foto { border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: #ffffff; }
     .pk-foto-sel { display: flex; }
     .pk-foto-sel button { flex: 1; appearance: none; border: 0; border-bottom: 2px solid var(--border); background: #f8fafc; color: var(--muted);
@@ -8218,7 +8219,8 @@
   const VICINO_M = 30;                     // "Sei vicino all'auto"
   const DURATA_SOSTA_MS = 48 * 3600000;    // la sosta scade dopo 48 ore
   const RIMUOVI_DOPO_RITORNO_MS = 10 * 60000; // dopo essere tornati all'auto
-  const AGGIORNA_DIST_MS = 25000;          // distanza aggiornata solo mentre la videata e' visibile
+  const AGGIORNA_DIST_MS = 25000;          // riserva: lettura singola se il GPS continuo tace (videata visibile)
+  const SEGUI_SILENZIO_MS = 8000;          // nessuna lettura continua da 8 s: si chiede una posizione singola
   const ANNULLA_MS = 10000;
 
   const $ = (id) => document.getElementById(id);
@@ -8230,6 +8232,9 @@
   let ricercaInCorso = false;
   let ultimaDistanza = null;       // metri, null se non nota
   let timerDistanza = null;
+  let idSegui = null;              // GPS continuo per la distanza dall'auto (watchPosition), solo con la videata visibile
+  let ultimaLettura = 0;           // ora dell'ultima lettura del GPS continuo
+  let ultimaPrecisione = null;     // metri, precisione dell'ultima lettura usata per la distanza
   let timerAnnulla = null;
   let sostaPrecedente = null;      // per "Annulla"
   // Senza sosta salvata la videata mostra la POSIZIONE ATTUALE (via, foto, mappa) con il pulsante "Parcheggia":
@@ -8508,6 +8513,8 @@
           timerAnnulla = setTimeout(() => { sostaPrecedente = null; const b = elStato.querySelector('[data-pk="annulla"]'); if (b) b.remove(); }, ANNULLA_MS);
         }
         cercaIndirizzo(salvata);
+        ultimaLettura = Date.now();
+        avviaAggiornamenti();   // da subito la distanza segue il telefono (prima restava ferma a 0)
       }
     } catch (err) {
       const m = messaggioErrore(err);
@@ -8565,27 +8572,63 @@
         { enableHighAccuracy: true, maximumAge: 5000, timeout: timeoutMs || 10000 });
     });
   }
+  // nuova posizione del telefono -> distanza dall'auto. "completo" = ridisegna tutta la videata,
+  // altrimenti (GPS continuo, una lettura al secondo) cambia solo il riquadro della distanza.
+  function usaPosizione(pos, completo) {
+    const att = leggi();
+    if (!att || ricercaInCorso || !pos) return;
+    const c = pos.coords;
+    if (!isFinite(c.latitude) || !isFinite(c.longitude)) return;
+    ultimaDistanza = distanzaM(c.latitude, c.longitude, att.latitude, att.longitude);
+    ultimaPrecisione = isFinite(c.accuracy) ? c.accuracy : null;
+    // tornati all'auto dopo aver avviato il ritorno: la sosta si considera conclusa
+    if (ultimaDistanza < VICINO_M && att.returnStartedAt && !att.concludedAt) { att.concludedAt = isoLocale(Date.now()); salva(att); completo = true; }
+    completo ? mostra() : scriviDistanza();
+  }
+  function scriviDistanza() {
+    if (!leggi()) return;
+    elDist.innerHTML = esc(testoDistanza(ultimaDistanza)) + (ultimaDistanza != null && ultimaPrecisione != null
+      ? '<span class="pk-dist-prec">GPS ± ' + Math.round(ultimaPrecisione) + " m</span>" : "");
+  }
   async function aggiornaDistanza() {
     const rec = leggi();
     if (!rec || ricercaInCorso) return;
     const pos = await posizioneRapida(10000);
-    const att = leggi();
-    if (!att) return;
-    if (pos) {
-      ultimaDistanza = distanzaM(pos.coords.latitude, pos.coords.longitude, att.latitude, att.longitude);
-      // tornati all'auto dopo aver avviato il ritorno: la sosta si considera conclusa
-      if (ultimaDistanza < VICINO_M && att.returnStartedAt && !att.concludedAt) { att.concludedAt = isoLocale(Date.now()); salva(att); }
-    } else ultimaDistanza = null;
-    mostra();
+    if (!leggi()) return;
+    if (pos) usaPosizione(pos, true);
+    else if (Date.now() - ultimaLettura > SEGUI_SILENZIO_MS) { ultimaDistanza = null; mostra(); }
+  }
+  // GPS continuo: la distanza segue il telefono secondo per secondo, solo mentre il servizio è a video
+  function seguiDistanza() {
+    if (idSegui !== null || supportato() || !leggi()) return;
+    try {
+      idSegui = navigator.geolocation.watchPosition((pos) => {
+        if (!visibile() || !leggi()) { fermaSegui(); return; }
+        ultimaLettura = Date.now();
+        usaPosizione(pos, false);
+      }, (err) => { if (err && err.code === 1) fermaSegui(); },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    } catch (e) { idSegui = null; }
+  }
+  function fermaSegui() {
+    if (idSegui !== null) { try { navigator.geolocation.clearWatch(idSegui); } catch (e) {} }
+    idSegui = null;
   }
   function visibile() {
-    return document.visibilityState === "visible" && sez.querySelector(".sez-corpo") && $("parcheggio-content").getClientRects().length > 0;
+    // il contenuto del Parcheggio può stare nel riquadro oppure nella videata a tutta pagina (dove viene
+    // spostato): conta solo che sia a video. Prima si guardava solo il riquadro, e nella videata la
+    // distanza non si aggiornava mai (restava a 0 dopo "Parcheggia").
+    const box = $("parcheggio-content");
+    return document.visibilityState === "visible" && !!box && box.getClientRects().length > 0;
   }
   function avviaAggiornamenti() {
+    seguiDistanza();
     clearInterval(timerDistanza);
+    // riserva: se il GPS continuo tace (alcuni telefoni lo sospendono), ogni tanto una lettura singola
     timerDistanza = setInterval(() => {
-      if (!visibile()) { clearInterval(timerDistanza); timerDistanza = null; return; }
-      aggiornaDistanza();
+      if (!visibile() || !leggi()) { clearInterval(timerDistanza); timerDistanza = null; fermaSegui(); return; }
+      seguiDistanza();
+      if (Date.now() - ultimaLettura > SEGUI_SILENZIO_MS) aggiornaDistanza();
     }, AGGIORNA_DIST_MS);
   }
   function allApertura() {
@@ -8855,7 +8898,7 @@
       + '<div class="pk-ora">' + esc(quando(rec.capturedAt)) + "</div>")
       + '<div class="pk-ind">' + esc(r1) + "</div>" + (r2 ? '<div class="pk-citta">' + esc(r2) + "</div>" : "")
       + coord + prec;
-    elDist.textContent = anteprima ? testoDistanza(0) : testoDistanza(ultimaDistanza);
+    if (anteprima) elDist.textContent = testoDistanza(0); else scriviDistanza();
     sez.classList.toggle("pk-attivo", !anteprima);   // cornice sulla prima videata solo con l'auto parcheggiata
   }
 
@@ -8896,7 +8939,10 @@
   // videata aperta (in primo piano o come riquadro espanso)
   document.addEventListener("pu:sezione-aperta", (e) => { if (e.detail === sez) allApertura(); });
   sez.addEventListener("toggle", () => { if (sez.open) allApertura(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && visibile()) allApertura(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && visibile()) allApertura();
+    else if (document.visibilityState !== "visible") fermaSegui();   // app in secondo piano: GPS continuo spento
+  });
   window.addEventListener("online", () => { const r = leggi(); if (r && r.addressStatus === "pending") cercaIndirizzo(r); });
 
   // Impostazioni: Waze facoltativo e cancellazione dei dati
