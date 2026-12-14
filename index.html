@@ -1644,11 +1644,25 @@
     .pk-imp button { margin-top: 4px; }
     #pk-imp-msg { display: block; font-size: 0.85rem; color: var(--success); margin-top: 4px; }
     /* --- AREE (Index2): primo livello con 5 aree tematiche, sotto restano i servizi di sempre --- */
-    .aree-griglia { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 800px) { .aree-griglia { grid-template-columns: 1fr 1fr; } .aree-griglia .area-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-    .area-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: inherit;
-      padding: 14px 12px 14px 14px; cursor: pointer; background: var(--a-chiaro); border: 1px solid #0f172a; border-left: 9px solid var(--a-colore);
+    .aree-griglia { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+    @media (min-width: 800px) { .aree-griglia { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .aree-griglia .area-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+    /* riquadro di gruppo: in alto il titolo su un solo rigo, da sinistra; sotto l'icona quadrata e, alla sua destra, i servizi */
+    .area-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; text-align: left; font: inherit; color: inherit;
+      padding: 12px 12px 14px 14px; cursor: pointer; background: var(--a-chiaro); border: 1px solid #0f172a; border-left: 9px solid var(--a-colore);
       transition: transform 0.1s; }
+    .aree-griglia .area-card .area-nome { white-space: nowrap; overflow: hidden; max-width: 100%; min-width: 0; font-size: var(--titolo-aree, 1.3rem); }
+    .aree-griglia > .area-card { min-width: 0; max-width: 100%; box-sizing: border-box; }   /* il titolo su un rigo non deve allargare il riquadro */
+    .area-corpo { display: flex; align-items: center; gap: 12px; }
+    .aree-griglia .area-card .area-ico { width: 64px; height: 64px; flex: 0 0 64px; display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; }
+    .aree-griglia .area-card .area-servizi { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+    @media (max-width: 480px) {   /* telefono: icona e freccia un po' più piccole, più spazio per i servizi */
+      .aree-griglia .area-card .area-ico { width: 50px; height: 50px; flex-basis: 50px; font-size: 1.9rem; border-radius: 12px; }
+      .aree-griglia .area-card .area-corpo { gap: 9px; }
+      .aree-griglia .area-card .area-freccia { width: 20px; height: 20px; }
+      .aree-griglia .area-card .area-servizi { gap: 6px; }
+      .aree-griglia .area-card .area-servizi span { padding: 0 10px; }
+    }
     .area-card:active { transform: scale(0.98); }
     .area-ico { font-size: 2.4rem; line-height: 1; flex: 0 0 auto; }
     .area-testo { flex: 1 1 auto; min-width: 0; }
@@ -8870,10 +8884,10 @@
       b.type = "button"; b.className = "card area-card"; b.dataset.area = a.k;
       b.setAttribute("aria-label", a.nome);
       colori(b, a);
-      b.innerHTML = '<span class="area-ico" aria-hidden="true">' + a.ico + '</span>' +
-        '<span class="area-testo"><span class="area-nome">' + esc(a.nome) + '</span>' +
-        '<span class="area-servizi">' + sez.map(d => '<span class="area-sez" role="button" tabindex="0" data-sez="' + d.id + '" title="Apri ' + esc(nomeSez(d)) + '">' + esc(nomeSez(d)) + '</span>').join("") + '</span></span>' +
-        '<svg class="area-freccia" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="' + a.colore + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.innerHTML = '<span class="area-nome">' + esc(a.nome) + '</span>' +
+        '<span class="area-corpo"><span class="area-ico" aria-hidden="true">' + a.ico + '</span>' +
+        '<span class="area-servizi">' + sez.map(d => '<span class="area-sez" role="button" tabindex="0" data-sez="' + d.id + '" title="Apri ' + esc(nomeSez(d)) + '">' + esc(nomeSez(d)) + '</span>').join("") + '</span>' +
+        '<svg class="area-freccia" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="' + a.colore + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
       b.addEventListener("click", (e) => {
         // tocco sul nome di un servizio: si apre direttamente quel servizio (dentro la sua area)
         const voce = e.target.closest(".area-sez");
@@ -8883,6 +8897,20 @@
       b.addEventListener("keydown", (e) => { const voce = e.target.closest(".area-sez"); if (voce && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); voce.click(); } });
       griglia.appendChild(b);
     });
+
+    // titoli delle aree: tutti della STESSA dimensione, la più grande con cui ognuno sta su un rigo (base 1.3rem, minimo 60%)
+    function adattaTitoliAree() {
+      const nomi = Array.from(griglia.querySelectorAll(".area-nome"));
+      if (!nomi.length || !griglia.offsetWidth) return;   // aree nascoste: si rifà quando ricompaiono
+      griglia.style.removeProperty("--titolo-aree");
+      const base = parseFloat(getComputedStyle(nomi[0]).fontSize);
+      const rapporto = Math.min(1, ...nomi.map(n => n.clientWidth / Math.max(1, n.scrollWidth)));
+      if (rapporto < 1) griglia.style.setProperty("--titolo-aree", Math.max(base * 0.6, Math.floor(base * rapporto * 0.98)) + "px");
+    }
+    if (window.ResizeObserver) new ResizeObserver(() => adattaTitoliAree()).observe(griglia);
+    window.addEventListener("resize", adattaTitoliAree);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(adattaTitoliAree);
+    requestAnimationFrame(adattaTitoliAree);
 
     function entra(k, storia) {
       const a = AREE.find(x => x.k === k);
