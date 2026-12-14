@@ -811,11 +811,16 @@ def main():
     ap.add_argument("--online", action="store_true", help="prova il sito pubblicato invece della copia del PC")
     ap.add_argument("--solo-file", action="store_true", help="solo controlli su file, dati e sito (senza browser)")
     ap.add_argument("--veloce", action="store_true", help="senza i PDF dei servizi")
+    ap.add_argument("--registro", metavar="FILE",
+                    help="scrive tutti i messaggi in questo file (per i lanci senza finestra, es. da .Pubblica.bat)")
     ap.add_argument("--rapido", action="store_true",
                     help="1-2 minuti: file e dati locali, app solo come telefono, senza PDF né prove lunghe (frecce, link, treni, voli)")
     ap.add_argument("--dopo-pubblica", action="store_true",
                     help="lanciato da .Pubblica.bat: aspetta che il sito online si aggiorni e non apre il rapporto")
     opz = ap.parse_args()
+    if opz.registro:   # lanciato senza finestra: i messaggi vanno nel file
+        CONTROLLI.mkdir(exist_ok=True)
+        sys.stdout = sys.stderr = open(opz.registro, "w", encoding="utf-8", buffering=1)
     global DOPO_PUBBLICA, RAPIDO
     DOPO_PUBBLICA = opz.dopo_pubblica
     RAPIDO = opz.rapido

@@ -30,9 +30,10 @@ La prima volta installa da solo Playwright, il pacchetto che comanda Chrome. All
 | `python Controllo-Putignano.py --veloce` | senza i PDF dei servizi (circa la metà del tempo) |
 | `python Controllo-Putignano.py --solo-file` | solo file, dati, contatori e sito online, senza browser (pochi secondi) |
 | `python Controllo-Putignano.py --solo-file --dopo-pubblica` | come lo lancia `.Pubblica.bat`: aspetta che il sito online si aggiorni e non apre il rapporto |
+| `python Controllo-Putignano.py --registro FILE` | scrive tutti i messaggi in FILE invece che nella finestra (si usa nei lanci senza finestra) |
 
 **In automatico a ogni pubblicazione:** `.Pubblica.bat` (passo 7/7) lancia il controllo senza browser
-(`--solo-file --dopo-pubblica`) **in sottofondo**, così la finestra della pubblicazione si chiude subito. Il controllo
+(`--solo-file --dopo-pubblica`) **in sottofondo e senza finestra** (tramite `Nascosto.vbs`), così la finestra della pubblicazione si chiude subito. Il controllo
 aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori apre da solo il rapporto
 (`Controlli\ultimo.html`), altrimenti non disturba. Il suo registro è `Controlli\controllo-dopo-pubblica.txt`.
 

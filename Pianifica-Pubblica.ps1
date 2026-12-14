@@ -6,13 +6,16 @@
 #   - "Putignano Utile - Palestra": lancia Pubblica-Palestra.bat ogni ora (alle :35)
 #     (se l'orario settimanale della palestra e' cambiato ricostruisce tutti i dati e li pubblica)
 #   Se a quell'ora il PC e' spento, partono appena viene acceso.
+#   Partono senza aprire finestre (tramite Nascosto.vbs); l'esito si legge nei rispettivi file -log.txt.
 # Uso: viene richiamato da .Pubblica.bat a ogni pubblicazione (cosi' gli orari cambiati qui entrano subito in vigore);
 #      si puo' anche lanciare a mano con
 #      powershell -NoProfile -ExecutionPolicy Bypass -File Pianifica-Pubblica.ps1
 
 function Pianifica($Nome, $File, $Orari, $Descrizione) {
     $Bat = Join-Path $PSScriptRoot $File
-    $azione = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c start `"`" /min `"$Bat`"" -WorkingDirectory $PSScriptRoot
+    # senza finestre: Nascosto.vbs lancia il .bat nascosto (con Windows Terminal "/min" non basta e le finestre restavano aperte)
+    $Vbs = Join-Path $PSScriptRoot "Nascosto.vbs"
+    $azione = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "//B //Nologo `"$Vbs`" `"$Bat`"" -WorkingDirectory $PSScriptRoot
     $quando = @($Orari | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ })
     $regole = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
     Register-ScheduledTask -TaskName $Nome -Action $azione -Trigger $quando -Settings $regole -Description $Descrizione -Force | Out-Null

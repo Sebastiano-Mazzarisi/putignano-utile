@@ -120,7 +120,8 @@ echo [10] Controllo di file, dati, contatori e statistiche: avviato in sottofond
 rem il controllo aspetta che GitHub metta online il sito (1-5 minuti): gira in sottofondo, cosi' la finestra si chiude
 rem subito; il suo registro e' Controlli\controllo-dopo-pubblica.txt e, se trova errori, apre il rapporto
 if not exist "Controlli" mkdir "Controlli"
-if exist "Controllo-Putignano.py" start "Controllo Putignano Utile" /min cmd /c "python Controllo-Putignano.py --solo-file --dopo-pubblica > Controlli\controllo-dopo-pubblica.txt 2>&1"
+rem senza finestra (Nascosto.vbs): prima restava aperta una finestra nera vuota per tutta l'attesa
+if exist "Controllo-Putignano.py" wscript //B //Nologo "%~dp0Nascosto.vbs" python Controllo-Putignano.py --solo-file --dopo-pubblica --registro Controlli\controllo-dopo-pubblica.txt
 echo ===== FINE ===== >> "%LOG%"
 exit /b
 

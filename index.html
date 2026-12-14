@@ -3188,18 +3188,24 @@
       box.innerHTML = html;
     }
 
+    // legge da Aeroporti di Puglia i voli di una scheda (partenze o arrivi); la usano il tabellone e la ricerca
+    const lettoT = { partenze: 0, arrivi: 0 };
+    async function leggiVoli(t) {
+      const r = await fetch(URL_DATI, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + AZIONE[t], cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const bri = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));
+      // risposta vuota: il sito di Aeroporti di Puglia a volte manda un elenco vuoto per qualche secondo
+      // (Bari ha sempre voli in tabellone): si tratta come lettura non riuscita, si tengono i voli di prima e si riprova presto
+      if (!bri.length) throw new Error("elenco vuoto");
+      dati[t] = bri;
+      lettoT[t] = Date.now();
+    }
     async function carica() {
       clearTimeout(timer);
       const t = tipo;
       try {
-        const r = await fetch(URL_DATI, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + AZIONE[t], cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const j = await r.json();
-        const bri = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || ""));
-        // risposta vuota: il sito di Aeroporti di Puglia a volte manda un elenco vuoto per qualche secondo
-        // (Bari ha sempre voli in tabellone): si tratta come lettura non riuscita, si tengono i voli di prima e si riprova presto
-        if (!bri.length) throw new Error("elenco vuoto");
-        dati[t] = bri;
+        await leggiVoli(t);
         // voli di cui si conosce la posizione in volo (scritti dal programma del PC in treni/dati/in_volo)
         try { inVolo = new Set(Object.keys(await fetch(URL_IN_VOLO, { cache: "no-store" }).then(x => x.json()) || {})); } catch (e) {}
         // ora di atterraggio dei voli partiti da Bari (rilevata dal programma del PC con l'ADS-B): treni/dati/atterrati
@@ -3224,6 +3230,14 @@
       disegna(); carica();
     }
     const orologio = () => { $("ae-orologio").textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
+    // per la ricerca: come i tabelloni dei treni (si disegna ogni scheda e si contano i voli che contengono la parola)
+    (window.__puTabelloni = window.__puTabelloni || {})["sez-aeroporto"] = {
+      assicura: async () => { await Promise.all(["partenze", "arrivi"].map(t => (!Array.isArray(dati[t]) || Date.now() - lettoT[t] > 60000) ? leggiVoli(t).catch(() => {}) : null)); },
+      schede: () => Array.from(scatolaAe.querySelectorAll(".ae-scheda")).map(b => ({ tipo: b.dataset.tipo, nome: b.dataset.tipo === "partenze" ? "Partenze" : "Arrivi" })),
+      stato: () => ({ tipo, filtro: "" }),
+      righe: () => Array.from($("ae-voli").querySelectorAll("tr[data-k]")),
+      imposta: (t) => { tipo = t; scatolaAe.querySelectorAll(".ae-scheda").forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo)); disegna(); }
+    };
     scatolaAe.querySelectorAll(".ae-scheda").forEach(b => b.addEventListener("click", () => scegli(b.dataset.tipo)));
     // tocco su un volo, o numero scritto: si apre "Segui il volo"
     $("ae-voli").addEventListener("click", (e) => { const r = e.target.closest("tr[data-k]"); if (r && window.__puSeguiVolo) window.__puSeguiVolo(r.dataset.k); });
@@ -9951,7 +9965,7 @@
     // si vede nella videata (con la sottoscheda giusta già selezionata). Se la parola c'è solo negli archivi
     // (es. una fermata non mostrata, un piatto del menu) il pulsante lo dice con "nei dati".
     // servizi la cui videata si riempie solo quando si apre (treni e voli in diretta, parcheggio)
-    const DAL_VIVO = new Set(["sez-aeroporto", "sez-parcheggio"]);
+    const DAL_VIVO = new Set(["sez-parcheggio"]);
     const PARTI_TABELLONE = new Set(["voli"]);   // schede che corrispondono alle righe del tabellone dei voli
     const peso = (x) => x.conteggio === 0 ? 2 : x.conteggio === -1 ? 1 : 0;
     async function serviziCoinvolti(testo) {
@@ -10479,7 +10493,7 @@
       const t = window.__puTabelloni && window.__puTabelloni[sezId];
       if (t && termini) {
         const fer = fermateCache || {}, prima = t.stato();
-        t.schede().forEach(sc => { t.imposta(sc.tipo, prima.filtro); segna(corpoVista.querySelector('.tr-scheda[data-tipo="' + sc.tipo + '"]'), righeTrovate(t, termini, fer).length); });
+        t.schede().forEach(sc => { t.imposta(sc.tipo, prima.filtro); segna(corpoVista.querySelector('.ae-scheda[data-tipo="' + sc.tipo + '"]'), righeTrovate(t, termini, fer).length); });
         corpoVista.querySelectorAll(".tr-filtro[data-linea]").forEach(b => { t.imposta(prima.tipo, b.dataset.linea); segna(b, righeTrovate(t, termini, fer).length); });
         t.imposta(prima.tipo, prima.filtro);
         righeTrovate(t, termini, fer).forEach(r => r.classList.add("pu-cerca-tab", "pu-cerca-riga"));
@@ -10524,10 +10538,9 @@
       riapplica = applica;
       applica();
       timerLampeggio = setInterval(() => document.documentElement.classList.toggle("pu-evidenza-tenue"), 1100);
-      osservatoreEvidenzia = new MutationObserver(() => {
-        clearTimeout(timerEvidenzia);
-        timerEvidenzia = setTimeout(applica, 80);
-      });
+      // il servizio ridisegna i dati (tabelloni ogni minuto, carburanti…): si rievidenzia SUBITO, prima che lo schermo
+      // si aggiorni, così righe e parole gialle non spariscono mai nemmeno per un attimo
+      osservatoreEvidenzia = new MutationObserver(() => applica());
       osservatoreEvidenzia.observe(corpoVista, { childList: true, subtree: true, characterData: true });
     }
 
