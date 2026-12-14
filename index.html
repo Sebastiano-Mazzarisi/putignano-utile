@@ -5901,6 +5901,8 @@
   //   e Copertina.png (copertina della pagina Facebook, 1640x624).
   // Dentro il PDF completo (solo gestore) serve invece il solo foglio verticale, come copertina.
   async function creaPDF() {
+    // ricerca aperta (solo gestore): l'icona PDF crea la sintesi di tutto ciò che la ricerca ha trovato
+    if (!window.__pdfRaccolta && window.__puSintesiRicerca && window.__puSintesiRicerca()) return;
     const btn = document.getElementById("btn-pdf");
     btn.disabled = true; btn.textContent = "Creo i volantini...";
     try {
@@ -10627,6 +10629,163 @@
       btnLente.hidden = !ricercaAbilitata();
       btnLente.addEventListener("click", apriRicerca);
     }
+
+    // --- PDF della ricerca: con la ricerca aperta, l'icona PDF della testata crea la SINTESI di tutto ciò che si è trovato:
+    //     un rigo per ogni voce trovata (notizia, treno, volo, farmacia, medico…), servizio per servizio, con i link ---
+    // testo di un elemento su una riga: i pezzi separati da spazi anche quando l'elemento è nascosto (schede non aperte)
+    const unaRiga = (el) => {
+      if (!el) return "";
+      const parti = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) if (!n.parentElement.closest("script, style")) parti.push(n.nodeValue);
+      return parti.join(" ").replace(/\s+/g, " ").replace(/ ([,.;:)])/g, "$1").replace(/📍/g, "").replace(/\s+/g, " ").trim();
+    };
+    const ddmmyy = (t) => { const d = new Date(t); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getFullYear()).slice(2); };
+    // la "voce" che contiene la parola: notizia, riga di tabella, pulsante o scheda di un elenco (VOCI),
+    // altrimenti il riquadro più grande che resta corto (≤ 200 caratteri)
+    function voceDi(el, radice) {
+      const n = el.closest(".news-item, tr, " + VOCI);
+      if (n && radice.contains(n) && n !== radice) return n;
+      let cur = el;
+      // si sale finché il testo resta corto; un pezzetto (es. solo il nome dell'agenzia in un necrologio) sale fino alla scheda intera
+      const lung = (e) => unaRiga(e).length;
+      while (cur.parentElement && cur.parentElement !== radice && (lung(cur.parentElement) <= 200 || (lung(cur) < 60 && lung(cur.parentElement) <= 600))) cur = cur.parentElement;
+      return cur;
+    }
+    function rigaDi(el, serv) {
+      if (el.matches(".news-item")) {
+        const a = el.querySelector("a.news-titolo");
+        const n = a && typeof datiGlobali !== "undefined" && datiGlobali && (datiGlobali.notizie || []).find(x => x.link === a.getAttribute("href"));
+        return { serv, prima: (n && n.data ? ddmmyy(n.data) + " - " : ""), link: a ? unaRiga(a) : unaRiga(el), url: a ? a.href : "" };
+      }
+      if (el.tagName === "TR") return { serv, prima: Array.from(el.cells).map(unaRiga).filter(Boolean).join(" · "), link: "", url: "" };
+      let t = unaRiga(el).replace(/Leggi l'articolo ?›?/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 240) t = t.slice(0, 240).replace(/\s+\S*$/, "") + " …";
+      const a = Array.from(el.querySelectorAll("a[href^='http']")).find(x => !/maps\.|google\.[a-z.]+\/maps/.test(x.href));
+      return { serv, prima: t, link: "", url: a ? a.href : "" };
+    }
+    // treno: "Putignano - Bari Centrale delle 12:24 con arrivo a Bari Centrale alle ore 13:55" (+ la fermata cercata)
+    function rigaTreno(r, serv, sezId, fer, cercati, tipo) {
+      const t = fer && fer[r.dataset.k], f = t && Array.isArray(t.f) ? t.f : null;
+      if (!f || !f.length) return rigaDi(r, serv);
+      const stazione = sezId === "sez-trenibari" ? /^bari centrale$/i : /^putignano$/i;
+      const qui = f.find(x => stazione.test(x[0]));
+      const da = tipo === "arrivi" ? f[0] : (qui || f[0]), a = tipo === "arrivi" ? (qui || f[f.length - 1]) : f[f.length - 1];
+      let testo = da[0] + " - " + a[0] + " delle " + hm(da[1]) + " con arrivo a " + a[0] + " alle ore " + hm(a[1]);
+      const fermata = f.find(x => x !== da && x !== a && cercati.some(c => piega(x[0]).includes(c)));
+      if (fermata) testo += " (passa da " + fermata[0] + " alle " + hm(fermata[1]) + ")";
+      return { serv, prima: testo, link: "", url: "" };
+    }
+    function vociServizio(d, corpo, termini, cercati, fer) {
+      const nome = nomeSez(d), out = [], visti = new Set();
+      const prendi = (radice, etichetta, escludi) => occorrenze(radice, cercati, escludi).forEach(o => {
+        const el = voceDi(o.nodo.parentElement, radice);
+        if (!el || visti.has(el)) return;
+        visti.add(el);
+        out.push(rigaDi(el, nome + (etichetta ? " (" + etichetta + ")" : "")));
+      });
+      const t = (window.__puTabelloni || {})[d.id];
+      if (t) {
+        const prima = t.stato();
+        t.schede().forEach(sc => { t.imposta(sc.tipo, ""); righeTrovate(t, termini, fer).forEach(r => out.push(rigaTreno(r, nome + " (" + sc.nome + ")", d.id, fer, cercati, sc.tipo))); });
+        t.imposta(prima.tipo, prima.filtro);
+        return out;
+      }
+      const lista = corpo.querySelector("#fuel-list");
+      if (lista && typeof renderCarburanti === "function") {
+        const prima = carburanteAttivo;
+        corpo.querySelectorAll("#fuel-filters [data-fuel]").forEach(b => { carburanteAttivo = b.dataset.fuel; renderCarburanti(); prendi(lista, b.dataset.fuel); });
+        carburanteAttivo = prima; renderCarburanti();
+        return out;
+      }
+      const pannelli = Array.from(corpo.querySelectorAll(":scope > [data-pannello]"));
+      if (pannelli.length) {
+        prendi(corpo, "", "[data-pannello]");
+        pannelli.forEach(p => { const b = corpo.querySelector('.filter-btn[data-scheda="' + p.dataset.pannello + '"]'); prendi(p, b ? unaRiga(b) : ""); });
+      } else prendi(corpo, "");
+      return out;
+    }
+    async function righeSintesi(testo) {
+      const termini = analizzaRicerca(testo), cercati = paroleCercate(testo);
+      const servizi = await serviziCoinvolti(testo);   // legge anche treni e voli aggiornati
+      const fer = window.__puTabelloni ? await leggiFermate().catch(() => ({})) : {};
+      const righe = [], fatti = new Set();
+      servizi.forEach(x => {
+        if (fatti.has(x.sez)) return;
+        fatti.add(x.sez);
+        const d = document.getElementById(x.sez);
+        inVista(d, (corpo) => vociServizio(d, corpo, termini, cercati, fer).forEach(r => righe.push(r)));
+      });
+      return righe;
+    }
+    // foglio A4 (1240x1754): testo scuro su fondo bianco, un rigo per voce; i link sono blu, sottolineati e cliccabili
+    async function pdfSintesi(testo) {
+      const righe = await righeSintesi(testo);
+      if (!righe.length) { alert("La ricerca «" + testo + "» non ha trovato nulla da mettere nel PDF."); return; }
+      await window.__puCaricaScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      try { await document.fonts.load('900 28px "Titolo PU"'); } catch (e) {}
+      const W = 1240, H = 1754, M = 90, FONT = getComputedStyle(document.body).fontFamily, DIM = 27, ALT = 38;
+      const fogli = [];
+      let c, g, y, zone;
+      const nuovo = () => {
+        c = document.createElement("canvas"); c.width = W; c.height = H; g = c.getContext("2d");
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
+        zone = []; y = M;
+        if (!fogli.length) {   // intestazione solo sul primo foglio
+          g.font = '900 50px "Titolo PU", ' + FONT; g.fillStyle = "#1e3a8a"; g.fillText("Putignano", M, y + 40);
+          const w = g.measureText("Putignano ").width; g.fillStyle = "#f5a314"; g.fillText("Utile", M + w, y + 40);
+          g.font = "700 30px " + FONT; g.fillStyle = "#0f172a";
+          const ora = new Date();
+          g.fillText("Ricerca: «" + testo + "» · " + ora.toLocaleDateString("it-IT") + " " + hm(ora.getTime()) + " · " + righe.length + (righe.length === 1 ? " voce" : " voci"), M, y + 95);
+          g.fillStyle = "#cbd5e1"; g.fillRect(M, y + 118, W - 2 * M, 3);
+          y += 165;
+        }
+      };
+      const chiudi = () => fogli.push({ immagine: c.toDataURL("image/jpeg", 0.9), zone });
+      nuovo();
+      righe.forEach(r => {
+        // parole del rigo: "Servizio:" in grassetto, poi il testo, poi l'eventuale parte con il link
+        const pezzi = [{ t: r.serv + ":", b: true }].concat((r.prima || "").split(" ").filter(Boolean).map(t => ({ t })),
+          (r.link || "").split(" ").filter(Boolean).map(t => ({ t, l: true })));
+        const misura = (p) => { g.font = (p.b ? "800 " : "400 ") + DIM + "px " + FONT; return g.measureText(p.t + " ").width; };
+        // quante righe servono: se non c'è posto, foglio nuovo
+        let x = M, n = 1;
+        pezzi.forEach(p => { const w = misura(p); if (x + w > W - M && x > M) { n++; x = M + 30; } x += w; });
+        if (y + n * ALT > H - M) { chiudi(); nuovo(); }
+        const y0 = y; x = M;
+        let yy = y + DIM;
+        pezzi.forEach(p => {
+          const w = misura(p);
+          if (x + w > W - M && x > M) { x = M + 30; yy += ALT; }
+          g.fillStyle = p.l ? "#1d4ed8" : "#0f172a";
+          g.fillText(p.t, x, yy);
+          if (p.l) { g.fillRect(x, yy + 4, g.measureText(p.t).width, 2); }
+          x += w;
+        });
+        y = yy + 22;
+        if (r.url) zone.push({ x: (M - 6) / W, y: (y0 - 4) / H, w: (W - 2 * M + 12) / W, h: (y - y0) / H, url: r.url });
+      });
+      chiudi();
+      const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      fogli.forEach((f, i) => {
+        if (i) doc.addPage("a4", "portrait");
+        doc.addImage(f.immagine, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        f.zone.forEach(z => doc.link(z.x * 210, z.y * 297, z.w * 210, z.h * 297, { url: z.url }));
+      });
+      const d = new Date();
+      const nome = ("Ricerca " + testo + " " + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear())
+        .replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g, "").replace(/\s+/g, " ").trim() + ".pdf";
+      doc.setProperties({ title: nome.replace(".pdf", "") });
+      window.__puMostraPdf(fogli.length > 1 ? fogli : fogli[0].immagine, doc, nome, fogli.length > 1 ? [] : fogli[0].zone);
+    }
+    // chiamata dall'icona PDF della testata: se la ricerca è aperta con almeno 3 caratteri fa la sintesi e risponde true
+    window.__puSintesiRicerca = () => {
+      const testo = input.value.trim();
+      if (contenitore.hidden || norm(testo).replace(/\s/g, "").length < 3) return false;
+      pdfSintesi(testo).catch(e => alert("Non è stato possibile creare il PDF della ricerca.\n(" + ((e && e.message) || e) + ")"));
+      return true;
+    };
+    window.__puRigheSintesi = async (t) => (await righeSintesi(t)).map(r => r.serv + ": " + r.prima + (r.link ? (r.prima ? "" : "") + r.link : "") + (r.url ? "  <" + r.url + ">" : ""));
 
     // Funzioni per le prove automatiche (Controllo-Putignano.py).
     // Non viene esposta alcuna funzione di domanda/risposta: la ricerca restituisce solo nomi di servizi.
