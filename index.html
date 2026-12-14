@@ -1684,6 +1684,19 @@
     /* sottobottoni che portano alle parole cercate: gialli (quello già scelto: giallo con bordo scuro) */
     .pu-cerca-tab { background: #fde047 !important; color: #111827 !important; border-color: #eab308 !important; }
     tr.pu-cerca-riga, tr.pu-cerca-riga > td { background: #fef08a !important; }
+    /* barra della ricerca nella videata: < campo > (cerchietti gialli) */
+    .vs-cerca { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
+    .vs-cerca[hidden] { display: none !important; }
+    .vs-cerca-freccia { appearance: none; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; border: 2px solid #eab308; background: #fde047;
+      color: #111827; font: 900 1.25rem/1 system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .vs-cerca-freccia:disabled { opacity: 0.35; cursor: default; }
+    .vs-cerca-campo { appearance: none; flex: 0 1 520px; min-width: 0; height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px;
+      border: 2px solid #3b82f6; border-radius: 12px; background: #ffffff; color: #0f172a; font: inherit; font-size: 1rem; cursor: pointer; text-align: left; }
+    .vs-cerca-campo #vs-cerca-testo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vs-cerca-pos { flex: 0 0 auto; font-size: 0.85rem; font-weight: 800; color: #64748b; }
+    /* parola trovata scelta con < o >: lampeggia per 3 secondi */
+    ::highlight(pu-ricerca-attuale) { background: #f97316; color: #ffffff; }
+    tr.pu-cerca-lampo, tr.pu-cerca-lampo > td { background: #f97316 !important; color: #ffffff !important; }
     .pu-cerca-tab.active, .pu-cerca-tab.attiva { box-shadow: 0 0 0 3px #111827 inset !important; }
     .cerca-conta.cerca-conta-dati { background: #e2e8f0; color: #475569; font-weight: 700; }
     .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
@@ -2212,6 +2225,12 @@
     <div class="vs-nav">
       <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
     </div>
+  </div>
+  <!-- ricerca: si vede solo aprendo un servizio dalla ricerca. ‹ e › portano alla parola trovata precedente/successiva -->
+  <div class="vs-cerca" id="vs-cerca" hidden>
+    <button type="button" class="vs-cerca-freccia" id="vs-cerca-prec" aria-label="Parola trovata precedente" title="Parola trovata precedente">&lt;</button>
+    <button type="button" class="vs-cerca-campo" id="vs-cerca-campo" title="Torna alla ricerca"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span id="vs-cerca-testo"></span><span class="vs-cerca-pos" id="vs-cerca-pos"></span></button>
+    <button type="button" class="vs-cerca-freccia" id="vs-cerca-succ" aria-label="Parola trovata successiva" title="Parola trovata successiva">&gt;</button>
   </div>
   <div class="vs-corpo" id="vs-corpo"></div>
 </div>
@@ -10379,6 +10398,48 @@
     // Evidenzia nel servizio aperto tutte le occorrenze del testo cercato, come Ctrl+F.
     // L'osservatore ripete l'evidenziazione se il servizio carica o aggiorna dati dopo l'apertura.
     let osservatoreEvidenzia = null, timerEvidenzia = null, timerLampeggio = null, riapplica = null;
+    // < e >: elenco delle parole trovate nella videata (in ordine di pagina) e quella attuale
+    let tappe = [], tappa = -1, timerTappa = null, sezCercata = null;
+    const barraCerca = document.getElementById("vs-cerca");
+    function aggiornaBarra() {
+      if (!barraCerca) return;
+      document.getElementById("vs-cerca-prec").disabled = tappa <= 0;
+      document.getElementById("vs-cerca-succ").disabled = tappa >= tappe.length - 1;
+      document.getElementById("vs-cerca-pos").textContent = tappe.length ? (Math.max(tappa, 0) + 1) + "/" + tappe.length : "0/0";
+    }
+    function fermaLampo() {
+      clearInterval(timerTappa); timerTappa = null;
+      if (window.CSS && CSS.highlights) CSS.highlights.delete("pu-ricerca-attuale");
+      document.querySelectorAll(".pu-cerca-lampo").forEach(e => e.classList.remove("pu-cerca-lampo"));
+    }
+    function vaiATappa(i) {
+      if (!tappe.length) return;
+      tappa = Math.max(0, Math.min(tappe.length - 1, i));
+      const t = tappe[tappa];
+      fermaLampo();
+      const el = t.el || t.range.startContainer.parentElement;
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+      let acceso = false, volte = 0;
+      const lampo = () => {   // 6 cambi da mezzo secondo = 3 secondi, poi resta gialla come le altre
+        acceso = !acceso; volte++;
+        if (t.range) { if (acceso) CSS.highlights.set("pu-ricerca-attuale", new Highlight(t.range)); else CSS.highlights.delete("pu-ricerca-attuale"); }
+        else t.el.classList.toggle("pu-cerca-lampo", acceso);
+        if (volte >= 6) fermaLampo();
+      };
+      lampo();
+      timerTappa = setInterval(lampo, 500);
+      aggiornaBarra();
+    }
+    if (barraCerca) {
+      document.getElementById("vs-cerca-prec").addEventListener("click", () => vaiATappa(tappa - 1));
+      document.getElementById("vs-cerca-succ").addEventListener("click", () => vaiATappa(tappa + 1));
+      document.getElementById("vs-cerca-campo").addEventListener("click", () => apriRicerca());
+    }
+    // tornando alla prima videata con 🏠 la ricerca nella videata finisce (la lente la ripropone)
+    const btnHomeVista = document.getElementById("vs-home");
+    if (btnHomeVista) btnHomeVista.addEventListener("click", () => cancellaEvidenziazione());
+    // aprendo un altro servizio (frecce, Home…) la ricerca non vale più
+    document.addEventListener("pu:sezione-aperta", (e) => { if (sezCercata && e.detail && e.detail.id !== sezCercata) cancellaEvidenziazione(); });
     document.addEventListener("pu:segui", () => { if (riapplica) setTimeout(() => riapplica && riapplica(), 50); });
     function cancellaEvidenziazione() {
       clearTimeout(timerEvidenzia);
@@ -10390,6 +10451,8 @@
       riapplica = null;
       document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab", "pu-cerca-riga"));
       if (window.CSS && CSS.highlights) CSS.highlights.delete("pu-ricerca");
+      fermaLampo(); tappe = []; tappa = -1; sezCercata = null;
+      if (barraCerca) barraCerca.hidden = true;
     }
     // Sottobottoni del servizio aperto (schede, carburanti, Partenze/Arrivi, linee dei treni): diventano gialli
     // quelli che, toccati, mostrano almeno una parola cercata. Ogni scheda si disegna un attimo per contarle.
@@ -10441,12 +10504,23 @@
         const intervalli = trovate.map(o => { const r = new Range(); r.setStart(o.nodo, o.pos); r.setEnd(o.nodo, o.pos + o.len); return r; });
         const primo = trovate.length ? trovate.find(o => o.nodo.parentElement.closest("#vs-corpo")) : null;
         CSS.highlights.set("pu-ricerca", new Highlight(...intervalli));
+        // tappe per < e >: le parole nella videata (non nel titolo) e i treni gialli che le hanno solo tra le fermate
+        const nuove = trovate.map((o, i) => ({ range: intervalli[i], nodo: o.nodo })).filter(t => !t.nodo.parentElement.closest("#vs-titolo"));
+        corpoVista.querySelectorAll("tr.pu-cerca-riga").forEach(r => { if (!nuove.some(t => r.contains(t.nodo))) nuove.push({ el: r, nodo: r }); });
+        nuove.sort((a, b) => a.nodo === b.nodo ? (a.range && b.range ? a.range.startOffset - b.range.startOffset : 0)
+          : (a.nodo.compareDocumentPosition(b.nodo) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        tappe = nuove;
+        if (tappa >= tappe.length) tappa = tappe.length - 1;
+        if (tappa < 0 && tappe.length) tappa = 0;
+        aggiornaBarra();
         if (primo && !corpoVista.dataset.cercaPosizionata) {
           corpoVista.dataset.cercaPosizionata = "1";
           primo.nodo.parentElement.scrollIntoView({ block: "center", behavior: "smooth" });
         }
       };
       delete corpoVista.dataset.cercaPosizionata;
+      sezCercata = sezId;
+      if (barraCerca) { barraCerca.hidden = false; document.getElementById("vs-cerca-testo").textContent = testo; }
       riapplica = applica;
       applica();
       timerLampeggio = setInterval(() => document.documentElement.classList.toggle("pu-evidenza-tenue"), 1100);
