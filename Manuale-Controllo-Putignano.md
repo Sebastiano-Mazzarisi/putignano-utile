@@ -85,7 +85,7 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 **D. L'app vera, in Chrome senza finestra, come telefono (390×844) e come PC (1366×900)**
 - D1: la prima videata si carica senza errori JavaScript e senza file mancanti.
 - D2: ci sono tutti i servizi e i riquadri delle 5 aree.
-- D2c: la **ricerca letterale** (per ora solo per il gestore, si apre con il tasto QRCode) trova i servizi giusti:
+- D2c: la **ricerca letterale** (per tutti: si apre con la lente in testata o nella barra di ogni videata) trova i servizi giusti:
   "farmacia" → Farmacie, "defibrillatore" → Defibrillatori, "carabinieri" → Emergenze. Controlla anche che
   parta solo dal terzo carattere ("mi" non dà risultati) e che non corregga gli errori ("mlano" non dà risultati).
   Regole della ricerca: tutte le parole scritte devono comparire nel servizio; una parola con il "-" davanti

@@ -159,10 +159,13 @@
     header #btn-qr { height: 40px; min-height: 40px; padding: 0 16px; font-size: 0.9rem; box-sizing: border-box; }
     header .btn-facebook, header .btn-condividi { width: 40px; height: 40px; box-sizing: border-box; }
     header .btn-condividi svg { width: 24px; height: 24px; }
-    /* lente della ricerca: per ora solo sul PC di Nino (vedi CODICI_RICERCA) */
+    /* lente della ricerca (per tutti) */
     header .btn-cerca { width: 40px; height: 40px; box-sizing: border-box; }
     header .btn-cerca svg { width: 22px; height: 22px; }
     header .btn-cerca[hidden] { display: none !important; }
+    /* lente nelle videate dei servizi: riporta alla prima videata con la ricerca aperta */
+    .vs-btn.vs-lente { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; flex: 0 0 auto; }
+    .vs-btn.vs-lente[hidden] { display: none !important; }
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
@@ -1774,7 +1777,7 @@
 <main class="container">
 
   <!-- AREE: primo livello (5 aree tematiche). I riquadri vengono creati dal programma leggendo data-area dei servizi -->
-  <!-- CERCA: ricerca in tutti i servizi (per ora solo sul PC di Nino: si apre con la lente in testata) -->
+  <!-- CERCA: ricerca in tutti i servizi (per tutti: si apre con la lente in testata o nelle videate) -->
   <div class="cerca-box" id="cerca-box" hidden>
     <div class="cerca-campo">
       <svg class="cerca-lente" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
@@ -2224,6 +2227,7 @@
     </div>
     <div class="vs-nav">
       <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
+      <button type="button" class="vs-btn vs-lente" id="vs-lente" title="Cerca in tutti i servizi" aria-label="Cerca in tutti i servizi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
     </div>
   </div>
   <!-- ricerca: si vede solo aprendo un servizio dalla ricerca. ‹ e › portano alla parola trovata precedente/successiva -->
@@ -10584,22 +10588,15 @@
       if (sz) { const x = ultimiServ[+sz.dataset.sz]; if (x) apri(document.getElementById(x.sez), x); return; }
     });
 
-    // --- per ora la ricerca c'è solo sul PC di Nino: la lente in testata (prima di Facebook) ---
+    // --- ricerca: la lente in testata (prima di Facebook) e in ogni videata dei servizi ---
     // Ogni volta che si preme riporta alla prima videata con la ricerca aperta e il testo già scritto (anche dopo
     // aver riaperto l'app); premuta di nuovo quando la ricerca è già davanti, la chiude (il testo resta in memoria).
-    // Con #test l'app si comporta come per un utente qualsiasi: niente lente. Il tasto QRCode mostra sempre il QR.
+    // Dalla videata di un servizio la lente riporta alla prima videata con la ricerca aperta. Il tasto QRCode mostra sempre il QR.
     const contenitore = document.getElementById("cerca-box");
     const btnLente = document.getElementById("btn-cerca");
-    const CODICI_RICERCA = ["e4c0e612"];   // PC di Nino (lo stesso codice escluso dalle statistiche)
     const CHIAVE_TESTO = "putignano-utile-ricerca";
-    const ricercaAbilitata = () => {
-      if (window.PU_TEST) return false;
-      try {
-        if (localStorage.getItem("putignano-utile-gestore") === "si") return true;   // per le prove automatiche
-        const id = String(localStorage.getItem("putignano-utile-id") || "").toLowerCase();
-        return CODICI_RICERCA.some(c => id.startsWith(c));
-      } catch (e) { return false; }
-    };
+    // la ricerca è per tutti (prima solo sul PC di Nino)
+    const ricercaAbilitata = () => true;
     const eGestore = ricercaAbilitata;
     window.__puCercaGestore = () => false;   // il tasto QRCode non apre più la ricerca
     try { input.value = localStorage.getItem(CHIAVE_TESTO) || ""; } catch (e) {}
@@ -10628,6 +10625,12 @@
     if (btnLente) {
       btnLente.hidden = !ricercaAbilitata();
       btnLente.addEventListener("click", apriRicerca);
+    }
+    // lente nella barra di ogni videata: chiude il servizio e riporta alla ricerca (sempre aperta, mai chiusa da qui)
+    const lenteVista = document.getElementById("vs-lente");
+    if (lenteVista) {
+      lenteVista.hidden = !ricercaAbilitata();
+      lenteVista.addEventListener("click", () => { contenitore.hidden = true; apriRicerca(); });
     }
 
     // --- PDF della ricerca: con la ricerca aperta, l'icona PDF della testata crea la SINTESI di tutto ciò che si è trovato:
