@@ -221,7 +221,7 @@ def main():
     with zipfile.ZipFile(temp_zip) as z:
         guasto = z.testzip()
         nomi = set(z.namelist())
-    indispensabili = ["Servizi/index.html", "Servizi/Pubblica.bat", "Servizi/Treni-Putignano.py", "Firebase/putignano-utile.json"]
+    indispensabili = ["Servizi/index.html", "Servizi/.Pubblica.bat", "Servizi/Treni-Putignano.py", "Firebase/putignano-utile.json"]
     mancano = [n for n in indispensabili if n not in nomi]
     if guasto or mancano:
         scrivi(f"ERRORE: zip non valido ({guasto or ''} {' '.join(mancano)}). La copia NON è stata salvata.")

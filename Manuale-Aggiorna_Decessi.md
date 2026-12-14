@@ -131,13 +131,13 @@ Il numero dei giorni evidenziati si cambia in `index.html`, costante `DECESSI_RE
 Si modifica a mano. Ogni agenzia ha `nome`, `indirizzo`, `cap`, `telefoni` (etichetta e numero), `sito`, `link` (pulsanti di riferimento: `etichetta` e `url`) e `chiavi`: le parole con cui viene riconosciuta nel campo "agenzia" dei decessi (es. `"pinto"`), per collegare il pulsante **Agenzia** al numero giusto (le usa anche lo script per riconoscere l'agenzia nelle schede dei portali). In fondo al file, `portali` è l'elenco dei siti dove si pubblicano i necrologi (`nome`, `url`, `descrizione`), mostrato nella scheda Agenzie.
 
 ## Aggiornamento automatico (ogni 2 ore)
-L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` **ogni 2 ore, dalle 07:10 alle 21:10** (se il PC è spento, appena viene acceso). Gli orari stanno in `Pianifica-Pubblica.ps1` e `Pubblica.bat` li riscrive a ogni pubblicazione, quindi una modifica agli orari vale dalla pubblicazione successiva. Per vedere subito un annuncio appena uscito basta un doppio clic su `Pubblica-Decessi.bat`. Il file:
+L'attività pianificata di Windows **"Putignano Utile - Decessi"** lancia `Pubblica-Decessi.bat` **ogni 2 ore, dalle 07:10 alle 21:10** (se il PC è spento, appena viene acceso). Gli orari stanno in `Pianifica-Pubblica.ps1` e `.Pubblica.bat` li riscrive a ogni pubblicazione, quindi una modifica agli orari vale dalla pubblicazione successiva. Per vedere subito un annuncio appena uscito basta un doppio clic su `Pubblica-Decessi.bat`. Il file:
 1. esegue `Aggiorna_Decessi.py`;
 2. pubblica su GitHub **solo** `decessi.json` e la cartella `foto-decessi` (le altre modifiche in corso nella cartella non vengono pubblicate); se l'invio viene rifiutato riprova fino a 3 volte.
 
 Il resoconto dell'ultimo giro è in `Pubblica-Decessi-log.txt` (resta sul PC).
 
-L'attività viene creata da `Pubblica.bat` (tramite `Pianifica-Pubblica.ps1`) la prima volta che lo si lancia dopo questa modifica; per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Decessi" → Elimina. Per cambiare gli orari: modificarli in `Pianifica-Pubblica.ps1` e rilanciarlo:
+L'attività viene creata da `.Pubblica.bat` (tramite `Pianifica-Pubblica.ps1`) la prima volta che lo si lancia dopo questa modifica; per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Decessi" → Elimina. Per cambiare gli orari: modificarli in `Pianifica-Pubblica.ps1` e rilanciarlo:
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File Pianifica-Pubblica.ps1
 ```

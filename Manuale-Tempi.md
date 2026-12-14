@@ -85,7 +85,7 @@ Se un servizio viene aggiunto al sito, la sua colonna compare da sola. Le videat
 Python 3, nessuna libreria aggiuntiva. Serve la connessione a Internet. `Tempi.csv` e `Tempi.html` restano solo sul PC (sono esclusi dalla pubblicazione).
 
 ## Leggi.html (statistiche dal sito)
-`Tempi.py` crea anche **Leggi.html** nella cartella del sito: è la stessa pagina di Tempi.html, ma senza la copia dei dati di Tempi.csv, così online non finiscono i codici dei dispositivi. Viene pubblicata con `Pubblica.bat`.
+`Tempi.py` crea anche **Leggi.html** nella cartella del sito: è la stessa pagina di Tempi.html, ma senza la copia dei dati di Tempi.csv, così online non finiscono i codici dei dispositivi. Viene pubblicata con `.Pubblica.bat`.
 
 Sul PC di Nino, nella videata principale di Putignano Utile, **toccando la data e i contatori in alto (n-g-tot) si apre Leggi.html** in una nuova scheda, con le tre tabelle dal vivo. Il PC è riconosciuto dal segno "gestore": per attivarlo su un altro browser basta aprire una volta il sito con `?gestore=nino` in fondo all'indirizzo.
 

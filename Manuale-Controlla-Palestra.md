@@ -31,8 +31,8 @@ Se l'orario non è cambiato non fa nient'altro: il controllo dura pochi secondi.
 `Pubblica-Palestra-log.txt` (resta sul PC): l'ultimo controllo, con la data trovata, la ricostruzione e l'esito della pubblicazione (`PUSH OK`).
 
 ## Attivazione
-L'attività oraria viene creata da `Pianifica-Pubblica.ps1`, che `Pubblica.bat` rilancia a ogni pubblicazione.
+L'attività oraria viene creata da `Pianifica-Pubblica.ps1`, che `.Pubblica.bat` rilancia a ogni pubblicazione.
 Il controllo funziona quando il PC è acceso; se il PC era spento, parte appena viene acceso.
 
 ## Requisiti
-Python con la libreria `pypdf` (la installa `Pubblica.bat` se manca), Git configurato come per `Pubblica.bat`.
+Python con la libreria `pypdf` (la installa `.Pubblica.bat` se manca), Git configurato come per `.Pubblica.bat`.

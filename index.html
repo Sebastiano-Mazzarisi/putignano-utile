@@ -1677,6 +1677,7 @@
     .cerca-chip.serv { border-color: var(--a-colore, #2563eb); color: var(--a-scuro, #1e3a8a); background: var(--a-chiaro, #eff6ff); }
     .cerca-conta { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 5px;
       padding: 0 6px; border-radius: 999px; background: var(--a-scuro, #1e3a8a); color: #ffffff; font-size: 0.72rem; font-weight: 900; line-height: 1; }
+    .cerca-conta.cerca-conta-dati { background: #e2e8f0; color: #475569; font-weight: 700; }
     .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
       border-radius: 14px; padding: 11px 12px 11px 13px; margin-bottom: 8px; cursor: pointer; text-align: left; color: var(--text); }
     .cerca-ris:active { background: #f8fafc; }
@@ -9825,16 +9826,68 @@
       while ((pos = testo.indexOf(termine, da)) >= 0) { n++; da = pos + Math.max(1, termine.length); }
       return n;
     }
+    // --- conteggio e evidenziazione usano la STESSA funzione: il numero sul pulsante è esattamente quante
+    //     parole gialle si vedranno aprendo il servizio ---
+    // parole singole ("all'assassina" → "all", "assassina"), così si ritrovano anche con apostrofi e accenti
+    const paroleCercate = (testo) => [...new Set(analizzaRicerca(testo).positivi.flatMap(t => t.split(" ")).filter(Boolean))];
+    // come norm(), ma carattere per carattere e senza cambiare la lunghezza del testo: le posizioni trovate
+    // valgono anche nel testo originale (lettere accentate, apostrofi, emoji)
+    const piega = (t) => String(t || "").split("").map(c => {
+      const b = c.toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return b.length === 1 ? (/[a-z0-9]/.test(b) ? b : " ") : " ";
+    }).join("");
+    // tutte le occorrenze nei testi che si vedono (o che si vedranno: le tendine chiuse vengono aperte), dentro "radice".
+    // Si saltano script, stili ed elementi nascosti (attributo hidden, display:none, visibility:hidden, "escludi").
+    function occorrenze(radice, cercati, escludi) {
+      const out = [];
+      if (!radice || !cercati.length) return out;
+      const cache = new Map();
+      const nascosto = (el) => {
+        const strada = [];
+        let x = el, r = false;
+        while (x && x !== radice) {
+          if (cache.has(x)) { r = cache.get(x); break; }
+          strada.push(x);
+          if (x.hidden || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(x.tagName) || (escludi && x.matches(escludi))) { r = true; break; }
+          const cs = getComputedStyle(x);
+          if (cs.display === "none" || cs.visibility === "hidden") { r = true; break; }
+          x = x.parentElement;
+        }
+        strada.forEach(e => cache.set(e, r));
+        return r;
+      };
+      const w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        if (!n.nodeValue || !n.parentElement || nascosto(n.parentElement)) continue;
+        const basso = piega(n.nodeValue);
+        cercati.forEach(c => {
+          let da = 0, pos;
+          while ((pos = basso.indexOf(c, da)) >= 0) { out.push({ nodo: n, pos, len: c.length }); da = pos + c.length; }
+        });
+      }
+      return out;
+    }
+    const nelTesto = (t, cercati) => cercati.reduce((a, c) => a + contaOccorrenze(piega(t), c), 0);
+
+    // servizi in cui compare quello che si è scritto: il servizio entra nell'elenco se il suo testo (videata + archivi)
+    // contiene tutte le parole e nessuna di quelle escluse; il numero sul pulsante conta invece solo ciò che
+    // si vede nella videata (con la sottoscheda giusta già selezionata). Se la parola c'è solo negli archivi
+    // (es. una fermata non mostrata, un piatto del menu) il pulsante lo dice con "nei dati".
+    // servizi la cui videata si riempie solo quando si apre (treni e voli in diretta, parcheggio)
+    const DAL_VIVO = new Set(["sez-aeroporto", "sez-treni", "sez-trenibari", "sez-parcheggio"]);
+    const peso = (x) => x.conteggio === 0 ? 2 : x.conteggio === -1 ? 1 : 0;
     async function serviziCoinvolti(testo) {
       if (norm(testo).replace(/\s/g, "").length < 3) return [];
       const termini = analizzaRicerca(testo);
       if (!termini.positivi.length && !termini.negativi.length) return [];
+      const cercati = paroleCercate(testo);
       const contenuti = new Map();
-      const add = (sez, valore, destinazione) => {
+      const add = (sez, valore, destinazione, visibili) => {
         const t = norm(valore);
         if (!sez || !t) return;
         if (!contenuti.has(sez)) contenuti.set(sez, []);
-        contenuti.get(sez).push({ testo: t, destinazione: destinazione || null });
+        contenuti.get(sez).push({ testo: t, destinazione: destinazione || null, visibili: visibili || 0 });
       };
 
       // Carburanti cambia realmente il contenuto quando si tocca Benzina/Gasolio/.../Elettrico:
@@ -9845,13 +9898,14 @@
       document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => {
         const corpo = d.querySelector(".sez-corpo");
         if (!corpo) return;
-        const nome = nomeSez(d);
+        const nome = nomeSez(d), nelNome = nelTesto(nome, cercati);
         if (d.id === "sez-carburanti" && typeof renderCarburanti === "function") {
           Array.from(d.querySelectorAll("#fuel-filters [data-fuel]")).forEach(b => {
             carburanteAttivo = b.dataset.fuel;
             renderCarburanti();
             const lista = d.querySelector("#fuel-list");
-            add(d.id, nome + " " + b.dataset.fuel + " " + (lista ? testoPulito(lista).join(" ") : ""), { fuel: b.dataset.fuel });
+            add(d.id, nome + " " + b.dataset.fuel + " " + (lista ? testoPulito(lista).join(" ") : ""), { fuel: b.dataset.fuel },
+              nelNome + occorrenze(corpo, cercati).length);
           });
           carburanteAttivo = carburantePrima;
           renderCarburanti();
@@ -9863,12 +9917,14 @@
           const comune = corpo.cloneNode(true);
           comune.querySelectorAll("[data-pannello]").forEach(x => x.remove());
           const testoComune = testoPulito(comune).join(" ");
+          const visComune = nelNome + occorrenze(corpo, cercati, "[data-pannello]").length;
           pannelli.forEach(p => {
             const b = corpo.querySelector('.filter-btn[data-scheda="' + p.dataset.pannello + '"]');
-            add(d.id, nome + " " + (b ? b.textContent : "") + " " + testoComune + " " + testoPulito(p).join(" "), { scheda: p.dataset.pannello });
+            add(d.id, nome + " " + (b ? b.textContent : "") + " " + testoComune + " " + testoPulito(p).join(" "), { scheda: p.dataset.pannello },
+              visComune + occorrenze(p, cercati).length);
           });
         } else {
-          add(d.id, nome + " " + testoPulito(corpo).join(" "), null);
+          add(d.id, nome + " " + testoPulito(corpo).join(" "), null, nelNome + occorrenze(corpo, cercati).length);
         }
       });
 
@@ -9881,22 +9937,26 @@
           if (!archivi.has(s.sez)) archivi.set(s.sez, []);
           archivi.get(s.sez).push(s.testoRicerca);
         });
-        archivi.forEach((testi, sez) => add(sez, testi.join(" | "), null));
+        archivi.forEach((testi, sez) => add(sez, testi.join(" | "), null, 0));
       } catch (e) {}
 
       return Array.from(document.querySelectorAll("main details.sez[id^='sez-']"))
         .map(d => {
-          const candidati = (contenuti.get(d.id) || []).map(c => {
-            const conteggi = termini.positivi.map(t => contaOccorrenze(c.testo, t));
-            const presente = conteggi.every(n => n > 0);
-            const escluso = termini.negativi.some(t => contaOccorrenze(c.testo, t) > 0);
-            return presente && !escluso ? { sez: d.id, destinazione: c.destinazione,
-              conteggio: termini.positivi.length ? conteggi.reduce((a, n) => a + n, 0) : null } : null;
-          }).filter(Boolean);
-          candidati.sort((a, b) => (b.conteggio || 0) - (a.conteggio || 0));
-          return candidati[0] || null;
+          const candidati = (contenuti.get(d.id) || []).filter(c =>
+            termini.positivi.every(t => c.testo.includes(t)) && !termini.negativi.some(t => c.testo.includes(t)));
+          if (!candidati.length) return null;
+          // la sottoscheda con più parole visibili; senza parole visibili il servizio vale "nei dati"
+          candidati.sort((a, b) => b.visibili - a.visibili);
+          const c = candidati[0];
+          if (!termini.positivi.length) return { sez: d.id, destinazione: null, conteggio: null };
+          // menu delle rosticcerie: sono immagini delle pagine, nulla si può evidenziare → "nei dati"
+          if (d.id === "sez-rosticcerie") return { sez: d.id, destinazione: null, conteggio: 0 };
+          // videate costruite in diretta all'apertura: il numero non si può sapere prima → "dal vivo"
+          if (DAL_VIVO.has(d.id)) return { sez: d.id, destinazione: null, conteggio: -1 };
+          return { sez: d.id, destinazione: c.visibili ? c.destinazione : null, conteggio: c.visibili };
         })
-        .filter(Boolean);
+        .filter(Boolean)
+        .sort((a, b) => peso(a) - peso(b));   // prima quelli con il numero, poi "dal vivo", in fondo "nei dati"
     }
 
     function rispostaScheda(gruppo, attr, t) {
@@ -10220,8 +10280,11 @@
       ultimiServ = serv;
       box.innerHTML = '<div class="cerca-esiti-box">' + (serv.length ? '<div class="cerca-titolo">Trovato in ' + serv.length + (serv.length === 1 ? ' servizio' : ' servizi') + '</div><div class="cerca-chips">' + serv.map((x, i) => {
         const d = document.getElementById(x.sez);
-        const conta = x.conteggio == null ? "✓" : x.conteggio;
-        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + '<small class="cerca-conta" title="' + (x.conteggio == null ? 'Condizione di esclusione rispettata' : x.conteggio + (x.conteggio === 1 ? ' occorrenza' : ' occorrenze')) + '">' + conta + '</small></button>' : "";
+        const titolo = x.conteggio == null ? "Nessuna parola esclusa" : x.conteggio === 0 ? "Trovato nei dati del servizio, non nel testo della videata" :
+          x.conteggio === -1 ? "Servizio aggiornato in diretta: le parole trovate si evidenziano aprendolo" :
+          x.conteggio + (x.conteggio === 1 ? " parola evidenziata" : " parole evidenziate");
+        const conta = x.conteggio == null ? "✓" : x.conteggio === 0 ? "nei dati" : x.conteggio === -1 ? "dal vivo" : x.conteggio;
+        return d ? '<button type="button" class="cerca-chip serv" data-sz="' + i + '" style="' + coloriArea(d) + '">' + esc(icoSez(d)) + " " + esc(nomeSez(d)) + '<small class="cerca-conta' + (x.conteggio === 0 || x.conteggio === -1 ? ' cerca-conta-dati' : '') + '" title="' + titolo + '">' + conta + '</small></button>' : "";
       }).join("") + '</div>' : '<div class="cerca-vuoto">Nessun servizio corrisponde a <b>' + esc(testo) + '</b>.</div>') + '</div>';
     }
 
@@ -10246,42 +10309,18 @@
       cancellaEvidenziazione();
       const radice = document.getElementById("vista-sezione");
       const corpoVista = document.getElementById("vs-corpo");
-      // parole singole ("all'assassina" → "all", "assassina"), così si ritrovano anche con apostrofi e accenti
-      const cercati = [...new Set(analizzaRicerca(testo).positivi.flatMap(t => t.split(" ")).filter(Boolean))];
+      const cercati = paroleCercate(testo);
       if (!radice || !corpoVista || !cercati.length || !(window.CSS && CSS.highlights && window.Highlight)) return;
-      // come norm(), ma carattere per carattere e senza cambiare la lunghezza del testo: le posizioni trovate
-      // valgono anche nel testo originale (con norm() le lettere accentate spostavano l'evidenziazione)
-      const piega = (t) => String(t || "").split("").map(c => {
-        const b = c.toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        return b.length === 1 ? (/[a-z0-9]/.test(b) ? b : " ") : " ";
-      }).join("");
       const applica = () => {
-        const intervalli = [], walker = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
-        const gia = new Set();
-        let nodo, primo = null;
-        while ((nodo = walker.nextNode())) {
-          if (!nodo.nodeValue || !nodo.parentElement || nodo.parentElement.closest("script, style")) continue;
-          if (!nodo.parentElement.closest("#vs-titolo, #vs-corpo")) continue;
-          const basso = piega(nodo.nodeValue);
-          cercati.forEach(cercato => {
-            let da = 0, pos;
-            while ((pos = basso.indexOf(cercato, da)) >= 0) {
-              const chiave = pos + ":" + (pos + cercato.length);
-              if (!gia.has(chiave)) {
-                const r = new Range();
-                r.setStart(nodo, pos); r.setEnd(nodo, pos + cercato.length);
-                intervalli.push(r); gia.add(chiave);
-                if (!primo) primo = nodo.parentElement;
-              }
-              da = pos + Math.max(1, cercato.length);
-            }
-          });
-          gia.clear();
-        }
+        // stesse regole del numero sul pulsante; le tendine chiuse che contengono parole trovate si aprono
+        const trovate = occorrenze(document.getElementById("vs-titolo"), cercati).concat(occorrenze(corpoVista, cercati));
+        trovate.forEach(o => { let p = o.nodo.parentElement; while (p && p !== corpoVista) { if (p.tagName === "DETAILS" && !p.open) p.open = true; p = p.parentElement; } });
+        const intervalli = trovate.map(o => { const r = new Range(); r.setStart(o.nodo, o.pos); r.setEnd(o.nodo, o.pos + o.len); return r; });
+        const primo = trovate.length ? trovate.find(o => o.nodo.parentElement.closest("#vs-corpo")) : null;
         CSS.highlights.set("pu-ricerca", new Highlight(...intervalli));
         if (primo && !corpoVista.dataset.cercaPosizionata) {
           corpoVista.dataset.cercaPosizionata = "1";
-          primo.scrollIntoView({ block: "center", behavior: "smooth" });
+          primo.nodo.parentElement.scrollIntoView({ block: "center", behavior: "smooth" });
         }
       };
       delete corpoVista.dataset.cercaPosizionata;
@@ -10378,6 +10417,9 @@
       return out;
     };
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
+    window.__puCercaConti = async (t) => (await serviziCoinvolti(t)).map(x => ({ sez: x.sez, nome: nomeSez(document.getElementById(x.sez)), conteggio: x.conteggio, destinazione: x.destinazione }));
+    window.__puApriCerca = (t, x) => { input.value = t; apri(document.getElementById(x.sez), x); };
+    window.__puEvidenziate = () => { const h = window.CSS && CSS.highlights && CSS.highlights.get("pu-ricerca"); return h ? h.size : 0; };
     window.__puCerca = async (t) => (await serviziCoinvolti(t)).map(x => nomeSez(document.getElementById(x.sez)));
   })();
 </script>

@@ -80,7 +80,7 @@ def crea_html(csv_path, html_path, sep=";"):
 
 def crea_leggi():
     """Scrive Leggi.html nella cartella del sito: stessa pagina di Tempi.html ma senza la copia dei dati
-    (online non devono finire i codici dei dispositivi). Viene pubblicata con Pubblica.bat e si apre
+    (online non devono finire i codici dei dispositivi). Viene pubblicata con .Pubblica.bat e si apre
     dal sito, sul PC di Nino, toccando data e contatori in alto."""
     config = {"url": BASE_URL, "esclusi": CODICI_ESCLUSI, "dispositivi": TIPI_DISPOSITIVO,
               "provenienze": PROVENIENZE, "colonne": COLONNE_DEFAULT, "copia": [], "copia_del": ""}

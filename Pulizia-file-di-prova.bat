@@ -3,7 +3,7 @@ rem Pulizia-file-di-prova.bat - Putignano Utile
 rem Sposta i file e le cartelle di prova (copie, anteprime, prototipi superati) da Servizi in
 rem C:\Dropbox\Prog\Servizi-da-cancellare. Niente viene cancellato: controllato che il sito funzioni,
 rem si cancella a mano quella cartella. Tutto e' comunque anche nella copia di sicurezza dell'11/12/2026.
-rem Al prossimo Pubblica.bat i file spostati spariscono anche dal sito online.
+rem Al prossimo .Pubblica.bat i file spostati spariscono anche dal sito online.
 chcp 65001 >nul
 cd /d "%~dp0"
 set DEST=C:\Dropbox\Prog\Servizi-da-cancellare

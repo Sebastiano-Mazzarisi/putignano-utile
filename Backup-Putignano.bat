@@ -1,6 +1,6 @@
 @echo off
 rem Backup-Putignano.bat - copia di sicurezza completa di Putignano Utile (vedi Manuale-Backup-Putignano.md)
-rem Usa lo stesso blocco di Pubblica.bat: non parte mentre una pubblicazione sta usando Git, e viceversa.
+rem Usa lo stesso blocco di .Pubblica.bat: non parte mentre una pubblicazione sta usando Git, e viceversa.
 chcp 65001 >nul
 set PYTHONIOENCODING=utf-8
 cd /d "%~dp0"

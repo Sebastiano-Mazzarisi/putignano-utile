@@ -27,7 +27,7 @@ Non va invece su GitHub, perché `Backup/` è in `.gitignore`.
 ## Come si usa
 - **A mano:** doppio clic su `Backup-Putignano.bat`. Ci vogliono pochi minuti e la finestra mostra l'avanzamento.
 
-Il programma usa lo stesso blocco di `Pubblica.bat`, quindi non copia la cartella mentre una pubblicazione
+Il programma usa lo stesso blocco di `.Pubblica.bat`, quindi non copia la cartella mentre una pubblicazione
 sta usando Git, e viceversa.
 
 Alla fine controlla lo zip rileggendolo per intero. Le copie vecchie **non vengono mai cancellate**:
@@ -84,7 +84,7 @@ L'elenco completo dei pacchetti del vecchio PC è in `Sistema\pacchetti-python.t
 reinstallarli tutti uguali: `python -m pip install -r pacchetti-python.txt`.
 
 ## 4. Rimettere in funzione tutto
-Doppio clic su **`C:\Dropbox\Prog\Servizi\Pubblica.bat`**. Da solo:
+Doppio clic su **`C:\Dropbox\Prog\Servizi\.Pubblica.bat`**. Da solo:
 - aggiorna i dati e pubblica il sito su GitHub;
 - ricrea le attività pianificate di Windows: Pubblica (ogni mattina alle 8:20), Decessi (ogni 2 ore) e
   Palestra (ogni ora);
@@ -95,7 +95,7 @@ Per controllare: `Pubblica-log.txt` deve finire con `PUSH OK` e le righe delle a
 
 ## 5. Solo se fosse andato perso anche GitHub
 1. Su github.com crea il repository **`putignano-utile`** (pubblico) con l'utente Sebastiano-Mazzarisi.
-2. Lancia `Pubblica.bat`: invia tutti i file.
+2. Lancia `.Pubblica.bat`: invia tutti i file.
 3. Nel repository: *Settings → Pages → Branch `main`, cartella `/ (root)` → Save*. Il sito torna su
    `https://sebastiano-mazzarisi.github.io/putignano-utile/`.
 4. *Settings → Actions → General → Workflow permissions → Read and write*, così l'aggiornamento automatico

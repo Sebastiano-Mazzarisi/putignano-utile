@@ -10,7 +10,7 @@ Scarica i dati "variabili" della web app **Putignano Utile** e li salva in `dati
 - **Orari dei corsi della palestra Joy Fit**, letti dal PDF "Palestra-orari.pdf" sul Google Drive di Nino (deve restare condiviso con link). Quando il PDF viene aggiornato su Drive, l'app mostra da sola i nuovi orari. La pagina evidenzia le attività del giorno (in corso, prossima, già passate). Lo stesso PDF viene copiato nella cartella del sito come `joyfit-settimana.pdf` (solo quando cambia): è il PDF che l'app mostra con Palestra → PDF → **Settimana**.
 - **Ultime notizie locali** dal feed RSS di Informatissimo (le prime 10).
 - **Controllo dei defibrillatori (DAE)**, una volta al giorno: verifica che le fonti delle postazioni di `defibrillatori.json` siano ancora consultabili e cerca nuovi DAE su OpenStreetMap entro 4 km dal centro di Putignano (vedi la sezione "Defibrillatori").
-- **Guida TV** (file a parte `tv.json`, per non appesantire `dati.json`): palinsesti di oggi e domani di Rai 1, Rai 2, Rai 3, Rete 4, Canale 5, Italia 1, La7, Sky Cinema 1 e Sky Cinema 2, da un feed XMLTV pubblico (epgshare01, e se non risponde epg.lat). Stessa logica di `C:\Dropbox\Prog\TV\TV.py`. Si riscarica solo se `tv.json` non ha i programmi di oggi e domani o ha più di 6 ore; se nessuna fonte risponde resta la guida precedente e l'avviso va in `errori`. `Pubblica.bat` (ogni mattina) pubblica il nuovo `tv.json`.
+- **Guida TV** (file a parte `tv.json`, per non appesantire `dati.json`): palinsesti di oggi e domani di Rai 1, Rai 2, Rai 3, Rete 4, Canale 5, Italia 1, La7, Sky Cinema 1 e Sky Cinema 2, da un feed XMLTV pubblico (epgshare01, e se non risponde epg.lat). Stessa logica di `C:\Dropbox\Prog\TV\TV.py`. Si riscarica solo se `tv.json` non ha i programmi di oggi e domani o ha più di 6 ore; se nessuna fonte risponde resta la guida precedente e l'avviso va in `errori`. `.Pubblica.bat` (ogni mattina) pubblica il nuovo `tv.json`.
 
 Meteo e calendario della raccolta rifiuti NON passano da qui: il meteo è letto in tempo reale dalla pagina (Open-Meteo), la differenziata è calcolata dal giorno della settimana.
 
@@ -21,20 +21,20 @@ Su GitHub il workflow **Aggiorna Dati Putignano** (`.github/workflows/aggiorna.y
 Per forzare un aggiornamento subito: repository → scheda **Actions** → **Aggiorna Dati Putignano** → **Run workflow**.
 
 ### In automatico dal PC, ogni mattina
-L'attività pianificata di Windows "Putignano Utile - Pubblica" lancia `Pubblica.bat` ogni giorno alle 8:20 (se il PC è spento, appena viene acceso). Così i prezzi dei carburanti, che i server di GitHub non riescono a scaricare, si aggiornano ogni giorno. L'attività viene creata da `Pubblica.bat` stesso tramite `Pianifica-Pubblica.ps1`, la prima volta che si lancia. Per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Pubblica" → Elimina.
+L'attività pianificata di Windows "Putignano Utile - Pubblica" lancia `.Pubblica.bat` ogni giorno alle 8:20 (se il PC è spento, appena viene acceso). Così i prezzi dei carburanti, che i server di GitHub non riescono a scaricare, si aggiornano ogni giorno. L'attività viene creata da `.Pubblica.bat` stesso tramite `Pianifica-Pubblica.ps1`, la prima volta che si lancia. Per toglierla: Utilità di pianificazione di Windows → "Putignano Utile - Pubblica" → Elimina.
 
 ### Decessi (3 volte al giorno, dal PC)
-I decessi **non** passano da questo script: li aggiorna `Aggiorna_Decessi.py`, lanciato da `Pubblica-Decessi.bat` con l'attività pianificata "Putignano Utile - Decessi" (07:40, 13:10, 19:40), creata anch'essa da `Pubblica.bat`. Vedi `Manuale-Aggiorna_Decessi.md`.
+I decessi **non** passano da questo script: li aggiorna `Aggiorna_Decessi.py`, lanciato da `Pubblica-Decessi.bat` con l'attività pianificata "Putignano Utile - Decessi" (07:40, 13:10, 19:40), creata anch'essa da `.Pubblica.bat`. Vedi `Manuale-Aggiorna_Decessi.md`.
 
 ### Dal PC con pubblicazione (consigliato)
-Doppio clic su `Pubblica.bat`: aggiorna `dati.json` (prezzi compresi), salva le modifiche e le pubblica su GitHub. Il resoconto finisce in `Pubblica-log.txt`.
+Doppio clic su `.Pubblica.bat`: aggiorna `dati.json` (prezzi compresi), salva le modifiche e le pubblica su GitHub. Il resoconto finisce in `Pubblica-log.txt`.
 
 ### A mano sul PC (solo aggiornamento locale)
 ```
 cd C:\Dropbox\Prog\Servizi
 python aggiorna_dati.py
 ```
-Richiede Python 3.9 o superiore e la libreria `pypdf` (per leggere il PDF della palestra). `Pubblica.bat` e il workflow GitHub la installano da soli se manca; a mano: `python -m pip install pypdf`.
+Richiede Python 3.9 o superiore e la libreria `pypdf` (per leggere il PDF della palestra). `.Pubblica.bat` e il workflow GitHub la installano da soli se manca; a mano: `python -m pip install pypdf`.
 
 ## Cosa stampa
 ```
@@ -65,14 +65,14 @@ Se una fonte non risponde (o restituisce un elenco vuoto), lo script non si bloc
 
 ## Indirizzi dei distributori
 L'anagrafica del Ministero ha alcuni indirizzi sbagliati o poco chiari (per esempio "Strada comunale Due Lamie" per il distributore IP di via Gioia del Colle). Per questo nello script c'è l'elenco `INDIRIZZI_DISTRIBUTORI`, con l'indirizzo verificato sulla mappa di ogni distributore di Putignano, indicato con il suo codice del Ministero (`idImpianto`).
-- Per correggere un indirizzo basta cambiare la riga del distributore nell'elenco e rilanciare `Pubblica.bat`.
+- Per correggere un indirizzo basta cambiare la riga del distributore nell'elenco e rilanciare `.Pubblica.bat`.
 - Un distributore nuovo, non ancora nell'elenco, usa l'indirizzo del Ministero reso leggibile (senza CAP, senza "SNC"/"N.C.", con le maiuscole giuste). Conviene poi aggiungerlo all'elenco con l'indirizzo controllato.
 - L'elenco `BANDIERE_CORRETTE` corregge i nomi delle bandiere scritti male (es. "Dill s" → "Dill's").
 
 ## Problemi frequenti
-- **Errori "certificate has expired" / "CERTIFICATE_VERIFY_FAILED"** in `errori`: lo script usa i certificati di Windows tramite il pacchetto **truststore** (come fa Chrome), che `Pubblica.bat` installa da solo. Se compaiono, installarlo a mano: `python -m pip install truststore`.
-- **Guida TV ferma** (nell'app i programmi di ieri): guardare in `errori` la riga "Guida TV". Il controllo automatico `Controllo-Putignano.bat` la segnala se `tv.json` ha più di 26 ore.
-- **Prezzi carburanti non aggiornati online**: il sito MIMIT non risponde ai server di GitHub (che sono all'estero), quindi il workflow automatico aggiorna solo le notizie e conserva i prezzi precedenti. I prezzi si aggiornano quando lo script gira dal PC: basta un doppio clic su `Pubblica.bat`.
+- **Errori "certificate has expired" / "CERTIFICATE_VERIFY_FAILED"** in `errori`: lo script usa i certificati di Windows tramite il pacchetto **truststore** (come fa Chrome), che `.Pubblica.bat` installa da solo. Se compaiono, installarlo a mano: `python -m pip install truststore`.
+- **Guida TV ferma** (nell'app i programmi di ieri): guardare in `errori` la riga "Guida TV". Il controllo automatico `.Controllo-Putignano.bat` la segnala se `tv.json` ha più di 26 ore.
+- **Prezzi carburanti non aggiornati online**: il sito MIMIT non risponde ai server di GitHub (che sono all'estero), quindi il workflow automatico aggiorna solo le notizie e conserva i prezzi precedenti. I prezzi si aggiornano quando lo script gira dal PC: basta un doppio clic su `.Pubblica.bat`.
 - **`carburanti` vuoto**: guardare il campo `errori`. Lo script riconosce da solo il separatore (`|` o `;`) e riallinea le righe in cui l'indirizzo contiene il separatore.
 - **"Calendario turni non disponibile"**: il sito del Comune non ha risposto o il PDF ha cambiato impaginazione (va adattata la funzione `leggi_turni_comune`). A inizio anno, se il Comune non ha ancora pubblicato il nuovo calendario, i turni del nuovo anno mancano finché non esce il PDF. La pagina mostra comunque l'elenco di tutte le farmacie con il pulsante per chiamarle.
 - **Allerta "non disponibile"**: il bollettino della Protezione Civile non è stato letto; si conservano gli ultimi dati validi.
@@ -92,7 +92,7 @@ Non dipende da questo script: è nella pagina `index.html` e usa lo stesso siste
 Il gruppo **🎭 Carnevale** dell'app legge il file `eventi-carnevale.json`, non `dati.json`.
 - Da chiuso mostra il **prossimo evento**, con il conto alla rovescia.
 - Da aperto mostra **tutti gli eventi**: quelli passati in grigio, il prossimo evidenziato.
-- Per aggiungere o cambiare un evento basta modificare il file, una riga per evento, con data `AAAA-MM-GG`, `ora` (facoltativa), `titolo`, `dettaglio` e `"sfilata": true` per le sfilate dei carri. Poi va lanciato Pubblica.bat.
+- Per aggiungere o cambiare un evento basta modificare il file, una riga per evento, con data `AAAA-MM-GG`, `ora` (facoltativa), `titolo`, `dettaglio` e `"sfilata": true` per le sfilate dei carri. Poi va lanciato .Pubblica.bat.
 - Quando il Carnevale è finito il gruppo mostra "Carnevale concluso". Per una nuova edizione basta sostituire gli eventi nel file.
 
 ## Colonnine di ricarica elettrica (elettrico.json)
@@ -101,20 +101,20 @@ Il bottone **Elettrico** del servizio Carburanti legge il file `elettrico.json`,
 - `colonnine`: una riga per colonnina con `operatore`, `indirizzo`, `prese` (numero di prese Tipo 2), `kw`, `orari`, `prezzo` (€/kWh senza abbonamento) e, se c'è, `notte` (tariffa notturna);
 - `note`: le frasi che compaiono sotto l'elenco nell'app.
 
-L'elenco è ordinato dal prezzo più basso. Nel PDF dei Carburanti le colonnine sono la terza tabella, sotto Benzina/Gasolio e GPL/Metano, tutto in un solo foglio A4 verticale. Dopo una modifica basta lanciare `Pubblica.bat`.
+L'elenco è ordinato dal prezzo più basso. Nel PDF dei Carburanti le colonnine sono la terza tabella, sotto Benzina/Gasolio e GPL/Metano, tutto in un solo foglio A4 verticale. Dopo una modifica basta lanciare `.Pubblica.bat`.
 
 ## Ambulanze private (ambulanze.json)
 Il gruppo **🚑 Ambulanze private** legge il file `ambulanze.json`, ricavato dal documento Word "Ambulanze Private Putignano e Dintorni".
 - Nel titolo il numero tra parentesi, per esempio "Ambulanze private (21)", si calcola da solo contando le associazioni nel file.
 - Ogni associazione ha `zona`, `nome`, `indirizzo` (una riga per elemento), `telefoni` (uno o più) e `"principale": true` per i comuni principali, che appaiono per primi su fondo azzurrino.
-- Per aggiungere, togliere o correggere un'associazione basta modificare il file e lanciare Pubblica.bat.
+- Per aggiungere, togliere o correggere un'associazione basta modificare il file e lanciare .Pubblica.bat.
 
 ## Apertura supermercati (supermercati.json)
 Il gruppo **🛒 Apertura supermercati**, dopo Joy Fit, legge il file `supermercati.json`.
 - Da chiuso mostra quanti supermercati sono **aperti adesso**, con i primi nomi. Lo stato si ricalcola da solo ogni minuto.
 - Da aperto elenca i supermercati, prima quelli aperti, con l'orario di oggi, gli orari della settimana, il telefono e la mappa.
 - `orari` è un elenco di 7 giorni, **dalla domenica al sabato**. Ogni giorno è un elenco di fasce `"08:00-13:30"`; un elenco vuoto `[]` vuol dire chiuso; `"orari": null` vuol dire orari non conosciuti.
-- Per correggere un orario o aggiungere un supermercato basta modificare il file e lanciare Pubblica.bat.
+- Per correggere un orario o aggiungere un supermercato basta modificare il file e lanciare .Pubblica.bat.
 
 ## Defibrillatori (defibrillatori.json)
 Il servizio **Defibrillatori** del sito mostra le postazioni DAE di Putignano con un'installazione documentata da fonti pubbliche, divise in tre gruppi: all'esterno e sempre disponibili (verde), all'interno negli orari di apertura (arancione), installati nelle scuole con accesso da verificare (grigio). In alto c'è sempre l'invito a chiamare il 112.
@@ -124,5 +124,5 @@ Il servizio **Defibrillatori** del sito mostra le postazioni DAE di Putignano co
   1. apre la fonte di ogni postazione e annota se è ancora consultabile (`fonte_verificata`, oppure `fonte_non_trovata`);
   2. cerca su OpenStreetMap tutti i DAE entro 4 km dal centro. Se uno corrisponde a una postazione nota, ne registra la posizione esatta (il pulsante Mappa la usa); se è nuovo e indica una **fonte istituzionale** (Comune, ASL, Regione, Ministero, scuole statali) viene pubblicato; altrimenti resta in `candidati_da_verificare` dentro `dati.json` e **non** compare nel sito.
 - **Limite**: il controllo verifica le fonti, non l'apparecchio. Batteria, piastre e accessibilità reale si accertano solo sul posto o con il Comune (che ha la manutenzione della rete).
-- **Per aggiungere una postazione** confermata: aggiungi una voce in `defibrillatori.json` (copiando una esistente) e lancia Pubblica.bat.
+- **Per aggiungere una postazione** confermata: aggiungi una voce in `defibrillatori.json` (copiando una esistente) e lancia .Pubblica.bat.
 - **Per controllare le segnalazioni nuove**: apri `dati.json` e guarda `defibrillatori` → `candidati_da_verificare`.

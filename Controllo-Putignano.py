@@ -11,7 +11,7 @@
 #                   rotte, contenuti che escono dallo schermo, poi si crea il suo PDF; in più frecce
 #                   avanti/indietro, link diretti, tabelloni dei treni, "Segui il treno" e dettaglio dei voli.
 #              Non scrive nulla sul database e non conta nelle statistiche (l'app è aperta in modalità "test").
-# Uso:         doppio clic su Controllo-Putignano.bat, oppure  python Controllo-Putignano.py
+# Uso:         doppio clic su .Controllo-Putignano.bat, oppure  python Controllo-Putignano.py
 #              Opzioni: --online      prova il sito pubblicato invece della copia del PC
 #                       --solo-file   solo i controlli A, B, C (senza browser, pochi secondi)
 #                       --veloce      niente PDF dei servizi
@@ -49,7 +49,7 @@ ALTRE = [Path(r"C:\Dropbox\Prog\TV")]
 CONTROLLI = SERVIZI / "Controlli"
 SITO = "https://sebastiano-mazzarisi.github.io/putignano-utile/"
 FIREBASE = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile"
-DOPO_PUBBLICA = False      # lanciato da Pubblica.bat subito dopo l'invio a GitHub
+DOPO_PUBBLICA = False      # lanciato da .Pubblica.bat subito dopo l'invio a GitHub
 RISERVATI = ["treni-firma.txt", "Tempi.csv", "Tempi.html", "Decessi.html", "Backup-log.txt", "Controlli/ultimo.html", "Backup/"]   # non devono essere online
 TESTI_SOSPETTI = ["NaN", "undefined", "[object Object]", "Invalid Date", "null null", "Infinity"]
 # servizi che dipendono da siti esterni lenti: un loro errore di caricamento è un avviso, non un errore
@@ -223,7 +223,7 @@ def a7():
     if mancano:
         det.append("servizi senza scheda (aggiungerli in NOVITA di Crea_Materiale.py): " + ", ".join(mancano))
     if vecchie:
-        det.append("immagini da rifare (si rifanno da sole con Pubblica.bat): " + ", ".join(vecchie[:8]) + (" ..." if len(vecchie) > 8 else ""))
+        det.append("immagini da rifare (si rifanno da sole con .Pubblica.bat): " + ", ".join(vecchie[:8]) + (" ..." if len(vecchie) > 8 else ""))
     if superate:
         det.append("immagini con numero o nome superato: " + ", ".join(superate[:8]))
     esito("A File", "A7", "Immagini per Facebook: una scheda aggiornata per ogni servizio",
@@ -355,12 +355,12 @@ def c1():
         stato, b = scarica(SITO + "index.html?v=" + str(int(time.time())))
     esito("C Online", "C1a", "Sito online raggiungibile", "OK" if stato == 200 else "ERRORE", stato)
     esito("C Online", "C1b", "Pagina online uguale a quella del PC (tutto pubblicato)", "OK" if norm(b) == norm(locale) else "AVVISO",
-          "" if norm(b) == norm(locale) else "la copia del PC ha modifiche non ancora pubblicate (lanciare Pubblica.bat)")
+          "" if norm(b) == norm(locale) else "la copia del PC ha modifiche non ancora pubblicate (lanciare .Pubblica.bat)")
 
 
 @prova("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione")
 def c1c():
-    """pubblicato.txt (scritto da Pubblica.bat a ogni pubblicazione) deve essere uguale online e sul PC.
+    """pubblicato.txt (scritto da .Pubblica.bat a ogni pubblicazione) deve essere uguale online e sul PC.
     A volte GitHub Pages pubblica la versione precedente invece dell'ultima: dopo una pubblicazione (--dopo-pubblica)
     si aspetta fino a 4 minuti e, se serve, si chiede a GitHub di ripubblicare (un invio vuoto) e si riaspetta."""
     import subprocess
@@ -384,7 +384,7 @@ def c1c():
         esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "OK", locale)
         return
     if not DOPO_PUBBLICA:
-        esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "AVVISO", f"online {online() or '?'}, sul PC {locale}: rilanciare Pubblica.bat")
+        esito("C Online", "C1c", "GitHub Pages ha pubblicato l'ultima versione", "AVVISO", f"online {online() or '?'}, sul PC {locale}: rilanciare .Pubblica.bat")
         return
     # ripubblicazione automatica: un invio vuoto fa ripartire GitHub Pages
     nascosto = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -477,6 +477,8 @@ def prova_browser(base, veloce):
         for disp, opz in (("telefono", dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
                                             user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")),
                           ("PC", dict(viewport={"width": 1366, "height": 900}))):
+            if RAPIDO and disp == "PC":
+                continue
             ctx = browser.new_context(locale="it-IT", timezone_id="Europe/Rome", service_workers="block", **opz)
             ctx.grant_permissions([], origin=base)
             try:
@@ -571,13 +573,32 @@ def prova_dispositivo(ctx, base, disp, veloce):
               (f"senza informazioni: {', '.join(vuoti)} | " if vuoti else "") + f"{totale} informazioni da {len(cop) - len(vuoti)} servizi")
     except Exception as e:
         esito(G, f"D2c-{disp}", "Ricerca letterale dal terzo carattere, senza correzioni", "ERRORE", str(e)[:200])
+    # il numero sul pulsante di ogni servizio trovato deve essere uguale alle parole evidenziate aprendo il servizio
+    try:
+        diversi, provati = [], 0
+        for q in ["putignano", "via", "farmacia", "ospedale", "dicembre"]:
+            for x in page.evaluate("async q => window.__puCercaConti ? await window.__puCercaConti(q) : []", q) or []:
+                if x["conteggio"] is None or x["conteggio"] <= 0:
+                    continue   # "nei dati" e "dal vivo" non hanno un numero da confrontare
+                page.evaluate("([q, x]) => window.__puApriCerca(q, x)", [q, x])
+                page.wait_for_timeout(900)
+                ev = page.evaluate("() => window.__puEvidenziate()")
+                page.evaluate("() => window.__puVista.chiudi()")
+                page.wait_for_timeout(200)
+                provati += 1
+                if ev != x["conteggio"]:
+                    diversi.append(f"'{q}' {x['nome']}: pulsante {x['conteggio']}, evidenziate {ev}")
+        esito(G, f"D2g-{disp}", "Ricerca: numero sul pulsante = parole evidenziate nel servizio",
+              "ERRORE" if diversi or not provati else "OK", " | ".join(diversi[:6]) if diversi else f"{provati} pulsanti verificati")
+    except Exception as e:
+        esito(G, f"D2g-{disp}", "Ricerca: numero sul pulsante = parole evidenziate nel servizio", "ERRORE", str(e)[:200])
 
     for sid, nome in sezioni:
         errori_js.clear(); console_err.clear(); richieste_ko.clear()
         codice = f"D3-{disp}-{sid}"
         try:
             page.evaluate("id => window.__puVista.apri(document.getElementById(id))", sid)
-            page.wait_for_timeout(5000 if sid not in ESTERNI else 9000)
+            page.wait_for_timeout((2000 if sid not in ESTERNI else 4000) if RAPIDO else (5000 if sid not in ESTERNI else 9000))
             a = page.evaluate(JS_ANALISI, {"corpo": "vs-corpo", "sospetti": TESTI_SOSPETTI})
             problemi, avvisi = [], []
             if errori_js:
@@ -618,6 +639,9 @@ def prova_dispositivo(ctx, base, disp, veloce):
         page.evaluate("() => window.__puVista.chiudi()")
         page.wait_for_timeout(300)
 
+    if RAPIDO:   # frecce, link diretti, treni e voli solo nel controllo completo
+        page.close()
+        return
     # frecce avanti / indietro: per ogni area si apre il primo servizio e con › si devono vedere tutti i suoi servizi
     try:
         page.goto(base + "?test", wait_until="load", timeout=60000)
@@ -769,11 +793,15 @@ def rapporto(nome, prec_nome, prima, durata, base):
 <style>body{{font-family:Segoe UI,Arial,sans-serif;margin:20px;color:#0f172a}} table{{border-collapse:collapse;width:100%;font-size:13px}}
 td,th{{border:1px solid #cbd5e1;padding:5px 7px;vertical-align:top;text-align:left}} th{{background:#1e3a8a;color:#fff}}
 tr:nth-child(even){{background:#f8fafc}} h1{{color:#1e3a8a}} .rias b{{font-size:20px;margin-right:18px}}</style></head><body>
-<h1>Controllo di Putignano Utile — {datetime.now():%d/%m/%Y %H:%M}</h1>
+<h1>Controllo {'rapido ' if RAPIDO else ''}di Putignano Utile — {datetime.now():%d/%m/%Y %H:%M}</h1>
+{'<p><b>Controllo rapido</b>: senza PDF, senza PC, senza prove lunghe e senza sito online. Quello completo: <code>.Controllo-Putignano.bat completo</code>.</p>' if RAPIDO else ''}
 <p>App provata: {escape(base or 'solo file')} · durata {durata:.0f} s</p>
 <p class="rias"><b style="color:#15803d">OK {conta['OK']}</b><b style="color:#b45309">Avvisi {conta['AVVISO']}</b><b style="color:#b91c1c">Errori {conta['ERRORE']}</b></p>
 {''.join(righe)}<h2>Tutti i controlli</h2><table><tr><th>Gruppo</th><th>Codice</th><th>Controllo</th><th>Esito</th><th>Dettaglio</th></tr>{tab}</table></body></html>"""
     return html, conta
+
+
+RAPIDO = False   # controllo rapido (.Controllo-Putignano.bat senza parametri): vedi main()
 
 
 def main():
@@ -781,15 +809,22 @@ def main():
     ap.add_argument("--online", action="store_true", help="prova il sito pubblicato invece della copia del PC")
     ap.add_argument("--solo-file", action="store_true", help="solo controlli su file, dati e sito (senza browser)")
     ap.add_argument("--veloce", action="store_true", help="senza i PDF dei servizi")
+    ap.add_argument("--rapido", action="store_true",
+                    help="1-2 minuti: file e dati locali, app solo come telefono, senza PDF né prove lunghe (frecce, link, treni, voli)")
     ap.add_argument("--dopo-pubblica", action="store_true",
-                    help="lanciato da Pubblica.bat: aspetta che il sito online si aggiorni e non apre il rapporto")
+                    help="lanciato da .Pubblica.bat: aspetta che il sito online si aggiorni e non apre il rapporto")
     opz = ap.parse_args()
-    global DOPO_PUBBLICA
+    global DOPO_PUBBLICA, RAPIDO
     DOPO_PUBBLICA = opz.dopo_pubblica
+    RAPIDO = opz.rapido
+    prefisso = "rapido" if RAPIDO else "controllo"   # i rapidi si confrontano solo con i rapidi
     inizio = time.time()
     CONTROLLI.mkdir(exist_ok=True)
-    print(f"Controllo di Putignano Utile - {datetime.now():%d/%m/%Y %H:%M}\n" + "=" * 50, flush=True)
-    for f in (a1, a2, a3, a4, a5, a6, a7, a8, a9, b1, b2, b3, b4, c1, c1c, c2):
+    print(f"Controllo {'RAPIDO ' if RAPIDO else ''}di Putignano Utile - {datetime.now():%d/%m/%Y %H:%M}\n" + "=" * 50, flush=True)
+    # nel rapido si saltano le prove lente (immagini Facebook, copertura con Crea-Utile-db, contatori online)
+    # e quelle sul sito online, che prima di .Pubblica.bat segnalerebbero sempre "modifiche non pubblicate"
+    controlli_file = (a1, a2, a3, a4, a5, a6, a8, b1, b2, b3) if RAPIDO else (a1, a2, a3, a4, a5, a6, a7, a8, a9, b1, b2, b3, b4, c1, c1c, c2)
+    for f in controlli_file:
         f()
     base = None
     if not opz.solo_file:
@@ -798,23 +833,23 @@ def main():
             base = SITO
         else:
             srv, base = avvia_server()
-        print(f"\nProve dell'app su {base} (telefono e PC): qualche minuto...", flush=True)
-        prova_browser(base, opz.veloce)
+        print(f"\nProve dell'app su {base} " + ("(solo telefono, circa un minuto)..." if RAPIDO else "(telefono e PC): qualche minuto..."), flush=True)
+        prova_browser(base, opz.veloce or RAPIDO)
         if srv:
             srv.shutdown()
     durata = time.time() - inizio
-    precedenti = sorted(CONTROLLI.glob("controllo_*.json"))
+    precedenti = sorted(CONTROLLI.glob(f"{prefisso}_*.json"))
     prima, prec_nome = None, ""
     if precedenti:
         try:
             prima = json.loads(precedenti[-1].read_text(encoding="utf-8"))["risultati"]
-            prec_nome = precedenti[-1].stem.replace("controllo_", "")
+            prec_nome = precedenti[-1].stem.replace(f"{prefisso}_", "")
         except Exception:
             prima = None
     nome = f"{datetime.now():%Y-%m-%d_%H%M}"
-    (CONTROLLI / f"controllo_{nome}.json").write_text(json.dumps({"data": nome, "base": base, "risultati": risultati}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (CONTROLLI / f"{prefisso}_{nome}.json").write_text(json.dumps({"data": nome, "base": base, "risultati": risultati}, ensure_ascii=False, indent=1), encoding="utf-8")
     html, conta = rapporto(nome, prec_nome, prima, durata, base)
-    (CONTROLLI / f"controllo_{nome}.html").write_text(html, encoding="utf-8")
+    (CONTROLLI / f"{prefisso}_{nome}.html").write_text(html, encoding="utf-8")
     (CONTROLLI / "ultimo.html").write_text(html, encoding="utf-8")
     print("\n" + "=" * 50)
     print(f"OK {conta['OK']} · avvisi {conta['AVVISO']} · errori {conta['ERRORE']}   ({durata:.0f} s)")

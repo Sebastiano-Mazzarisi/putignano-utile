@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "14/12/2026 10:10",
-  "carburanti_aggiornati": "14/12/2026 10:10",
-  "notizie_aggiornate": "14/12/2026 10:10",
+  "ultimo_aggiornamento": "14/12/2026 10:47",
+  "carburanti_aggiornati": "14/12/2026 10:47",
+  "notizie_aggiornate": "14/12/2026 10:47",
   "carburanti": [
     {
       "id": "27534",
@@ -312,6 +312,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Superbonus nel Barese: 28 indagati e sequestro da 14,5 milioni",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19448-superbonus-nel-barese-28-indagati-e-sequestro-da-14-5-milioni.html",
+      "data": "Mon, 14 Dec 2026 09:01:36 +0100",
+      "estratto": "L'inchiesta della Guardia di Finanza di Bari fa luce su un presunto sistema di frode legato ai crediti d'imposta del Superbonus 110%, con pratiche edilizie irregolari e professi...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Stalker taglia il braccialetto elettronico e raggiunge la ex: arrestato a Gravina",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19447-stalker-taglia-il-braccialetto-elettronico-e-raggiunge-la-ex-arrestato-a-gravina.html",
+      "data": "Mon, 14 Dec 2026 08:56:29 +0100",
+      "estratto": "L'episodio riaccende il dibattito sull'efficacia dei dispositivi di controllo e sulla necessità di una risposta rapida per proteggere le vittime di violenza domestica.&nbsp; Nel...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Conversano - Daniela Mazzucca confermata alla guida della Fondazione Di Vagno",
       "link": "https://www.informatissimo.net/lettori/19446-conversano-daniela-mazzucca-confermata-alla-guida-della-fondazione-di-vagno.html",
       "data": "Sat, 12 Dec 2026 18:55:29 +0100",
@@ -366,23 +380,9 @@
       "data": "Fri, 11 Dec 2026 13:06:32 +0100",
       "estratto": "L'episodio ha coinvolto due famiglie: una ha ricevuto la notizia sbagliata, l'altra quella corretta solo in un secondo momento. La ASL promette trasparenza e misure correttive p...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Ospedale di Putignano - Prima protesi d'anca robot-assistita in Puglia",
-      "link": "https://www.informatissimo.net/attualita/19435-prima-protesi-d-anca-robot-assistita-in-puglia-all-ospedale-di-putignano.html",
-      "data": "Thu, 10 Dec 2026 21:46:43 +0100",
-      "estratto": "L'innovazione robotica entra nella chirurgia ortopedica pubblica del Mezzogiorno, con l'obiettivo di migliorare la precisione degli interventi e ridurre la mobilità sanitaria ve...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Taranto, anziana trovata morta: fermato il fidanzato della nipote minorenne indagata",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19433-taranto-anziana-trovata-morta-fermato-il-fidanzato-della-nipote-minorenne-indagata.html",
-      "data": "Thu, 10 Dec 2026 15:26:41 +0100",
-      "estratto": "L'inchiesta sulla morte di Antonia Prete, 79 anni, ruota attorno alle dichiarazioni del diciottenne fermato e della nipote minorenne, indagata a piede libero. Disposta l'autopsi...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "14/12/2026 10:10",
+  "farmacie_aggiornate": "14/12/2026 10:47",
   "farmacie": {
     "turni": {
       "2026-12-14": [
@@ -1136,7 +1136,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "14/12/2026 10:10",
+  "joyfit_aggiornata": "14/12/2026 10:47",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

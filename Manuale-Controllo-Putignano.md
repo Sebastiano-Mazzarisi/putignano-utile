@@ -1,7 +1,7 @@
 # Manuale d'uso — Controllo-Putignano.py (controllo completo di Putignano Utile)
 
 **Cartella:** `C:\Dropbox\Prog\Servizi`
-**Ultima modifica:** 14/12/2026 (ricerca letterale al posto della chat)
+**Ultima modifica:** 14/12/2026 (controllo rapido; .bat rinominati con il punto davanti)
 
 ## A cosa serve
 Fa un **controllo completo e automatico** di Putignano Utile e ne salva gli esiti. Rilanciato dopo una
@@ -12,19 +12,26 @@ Non scrive nulla sul database e non conta nelle statistiche: l'app viene aperta 
 Non invia suggerimenti, non salva contatti né parcheggi.
 
 ## Come si usa
-Doppio clic su **`Controllo-Putignano.bat`**. La prima volta installa da solo Playwright, il pacchetto che
-comanda Chrome. Ci vogliono circa **10-20 minuti**, perché ogni servizio viene aperto due volte (telefono e
-PC) e se ne crea il PDF. Alla fine si apre il rapporto nel browser.
+Doppio clic su **`.Controllo-Putignano.bat`** (il punto davanti al nome lo tiene in cima alla cartella).
+La prima volta installa da solo Playwright, il pacchetto che comanda Chrome. Alla fine si apre il rapporto nel browser.
+
+- **Controllo rapido** (doppio clic, senza parametri): **1-2 minuti**. File e dati locali, l'app come telefono
+  (ogni servizio aperto una volta) e la ricerca. Salta PDF, PC, frecce, link diretti, treni, voli, immagini per
+  Facebook, copertura di Utile-db e sito online. Da usare dopo le piccole modifiche, prima di `.Pubblica.bat`.
+  Si confronta solo con il rapido precedente (file `Controlli\rapido_*.json`).
+- **Controllo completo**: da una finestra di comando `.Controllo-Putignano.bat completo` (circa **9 minuti**).
+  Da usare dopo cambiamenti grossi o prima di cancellare i file di prova.
 
 | Comando | Effetto |
 |---|---|
-| `python Controllo-Putignano.py` | controllo completo della copia del PC (prima di pubblicare) |
+| `python Controllo-Putignano.py --rapido` | controllo rapido (è quello del doppio clic sul .bat) |
+| `python Controllo-Putignano.py` | controllo completo della copia del PC |
 | `python Controllo-Putignano.py --online` | prova il sito pubblicato invece della copia del PC |
 | `python Controllo-Putignano.py --veloce` | senza i PDF dei servizi (circa la metà del tempo) |
 | `python Controllo-Putignano.py --solo-file` | solo file, dati, contatori e sito online, senza browser (pochi secondi) |
-| `python Controllo-Putignano.py --solo-file --dopo-pubblica` | come lo lancia `Pubblica.bat`: aspetta che il sito online si aggiorni e non apre il rapporto |
+| `python Controllo-Putignano.py --solo-file --dopo-pubblica` | come lo lancia `.Pubblica.bat`: aspetta che il sito online si aggiorni e non apre il rapporto |
 
-**In automatico a ogni pubblicazione:** `Pubblica.bat` (passo 7/7) lancia il controllo senza browser
+**In automatico a ogni pubblicazione:** `.Pubblica.bat` (passo 7/7) lancia il controllo senza browser
 (`--solo-file --dopo-pubblica`) **in sottofondo**, così la finestra della pubblicazione si chiude subito. Il controllo
 aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori apre da solo il rapporto
 (`Controlli\ultimo.html`), altrimenti non disturba. Il suo registro è `Controlli\controllo-dopo-pubblica.txt`.
@@ -68,7 +75,7 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 
 **C. Sito online**
 - C1: il sito risponde ed è uguale alla copia del PC. Se non lo è, ci sono modifiche non ancora pubblicate.
-- C1c: GitHub Pages ha pubblicato davvero l'ultima versione: `pubblicato.txt` (data e ora scritte da `Pubblica.bat`)
+- C1c: GitHub Pages ha pubblicato davvero l'ultima versione: `pubblicato.txt` (data e ora scritte da `.Pubblica.bat`)
   deve essere uguale online e sul PC. Ogni tanto GitHub Pages pubblica la versione precedente: subito dopo una
   pubblicazione il controllo aspetta fino a 4 minuti e, se il sito è ancora vecchio, **ripubblica da solo** (un invio
   vuoto a GitHub) e riaspetta.
@@ -83,6 +90,10 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   Regole della ricerca: tutte le parole scritte devono comparire nel servizio; una parola con il "-" davanti
   esclude i servizi che la contengono (es. "bari -lecce"). Cerca sia nel testo delle videate sia negli archivi
   dei servizi (file dati, treni e fermate della giornata, voli, menu delle rosticcerie, programmi TV).
+- D2g: per alcune ricerche ("putignano", "via", "farmacia", "ospedale", "dicembre") apre ogni servizio trovato e
+  controlla che il **numero sul pulsante sia uguale alle parole evidenziate** in giallo. Non si confrontano i pulsanti
+  "nei dati" (parola presente solo negli archivi, es. menu delle rosticcerie) e "dal vivo" (treni, aeroporto,
+  parcheggio: la videata si riempie solo all'apertura).
 - D2e: gli **archivi** dei servizi sono disponibili alla ricerca (oltre 300 schede).
 - D2f: **copertura dei dati ricercabili**: per ogni servizio si contano le schede (dati, menu delle
   rosticcerie, fermate dei treni, voli, calendario della raccolta, previsioni del meteo…) e le voci della pagina.
