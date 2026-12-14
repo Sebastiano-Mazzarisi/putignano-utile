@@ -159,6 +159,10 @@
     header #btn-qr { height: 40px; min-height: 40px; padding: 0 16px; font-size: 0.9rem; box-sizing: border-box; }
     header .btn-facebook, header .btn-condividi { width: 40px; height: 40px; box-sizing: border-box; }
     header .btn-condividi svg { width: 24px; height: 24px; }
+    /* lente della ricerca: per ora solo sul PC di Nino (vedi CODICI_RICERCA) */
+    header .btn-cerca { width: 40px; height: 40px; box-sizing: border-box; }
+    header .btn-cerca svg { width: 22px; height: 22px; }
+    header .btn-cerca[hidden] { display: none !important; }
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
@@ -1737,6 +1741,9 @@
     <div class="riga-testata">
       <button type="button" id="btn-pdf" class="btn-pdf" title="Crea e scarica i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png)" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
       <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
+      <button type="button" id="btn-cerca" class="btn-condividi btn-cerca" hidden title="Cerca in tutti i servizi" aria-label="Cerca in tutti i servizi">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+      </button>
       <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
       </a>
@@ -1750,7 +1757,7 @@
 <main class="container">
 
   <!-- AREE: primo livello (5 aree tematiche). I riquadri vengono creati dal programma leggendo data-area dei servizi -->
-  <!-- CERCA: ricerca furba (per ora solo per il gestore: si apre con il tasto QRCode sul PC e sull'iPhone di Nino) -->
+  <!-- CERCA: ricerca in tutti i servizi (per ora solo sul PC di Nino: si apre con la lente in testata) -->
   <div class="cerca-box" id="cerca-box" hidden>
     <div class="cerca-campo">
       <svg class="cerca-lente" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
@@ -10264,6 +10271,7 @@
     let giroD = 0, ultimiServ = [];
     async function disegna() {
       cancellaEvidenziazione();
+      try { localStorage.setItem("putignano-utile-ricerca", input.value); } catch (e) {}   // la lente lo ripropone
       const testo = input.value.trim();
       btnX.hidden = !testo;
       const mio = ++giroD;
@@ -10370,33 +10378,51 @@
       if (sz) { const x = ultimiServ[+sz.dataset.sz]; if (x) apri(document.getElementById(x.sez), x); return; }
     });
 
-    // --- per ora la ricerca la vede solo il gestore (PC e iPhone di Nino): si apre e si chiude con il tasto QRCode ---
-    // Con #test l'app si comporta come per un utente qualsiasi: il tasto mostra il QR.
+    // --- per ora la ricerca c'è solo sul PC di Nino: la lente in testata (prima di Facebook) ---
+    // Ogni volta che si preme riporta alla prima videata con la ricerca aperta e il testo già scritto (anche dopo
+    // aver riaperto l'app); premuta di nuovo quando la ricerca è già davanti, la chiude (il testo resta in memoria).
+    // Con #test l'app si comporta come per un utente qualsiasi: niente lente. Il tasto QRCode mostra sempre il QR.
     const contenitore = document.getElementById("cerca-box");
-    const CODICI_NINO = ["e4c0e612", "8bf5362a"];   // PC e iPhone di Nino (gli stessi esclusi dalle statistiche)
-    const eGestore = () => {
+    const btnLente = document.getElementById("btn-cerca");
+    const CODICI_RICERCA = ["e4c0e612"];   // PC di Nino (lo stesso codice escluso dalle statistiche)
+    const CHIAVE_TESTO = "putignano-utile-ricerca";
+    const ricercaAbilitata = () => {
       if (window.PU_TEST) return false;
       try {
-        if (localStorage.getItem("putignano-utile-gestore") === "si") return true;
+        if (localStorage.getItem("putignano-utile-gestore") === "si") return true;   // per le prove automatiche
         const id = String(localStorage.getItem("putignano-utile-id") || "").toLowerCase();
-        return CODICI_NINO.some(c => id.startsWith(c));
+        return CODICI_RICERCA.some(c => id.startsWith(c));
       } catch (e) { return false; }
     };
-    window.__puCercaGestore = function () {
-      if (!eGestore()) return false;
-      const apri = contenitore.hidden;
-      contenitore.hidden = !apri;
-      document.body.classList.toggle("pu-cerca-aperta", apri);   // con la ricerca aperta non si vede "by Mazzarisi"
-      if (apri) { window.scrollTo(0, 0); input.focus(); suggerimenti(); caricaSchede().catch(() => {}); }
-      else { input.value = ""; disegna(); }
-      return true;
-    };
-    const suggOrig = suggerimenti;
-    suggerimenti = function () {   // al gestore, in fondo ai suggerimenti, anche il QR vero e proprio
-      suggOrig();
-      if (!input.value.trim() && eGestore()) box.insertAdjacentHTML("beforeend", '<div class="cerca-titolo">Altro</div><div class="cerca-chips"><button type="button" class="cerca-chip cerca-qr">🔳 Mostra il QR code</button></div>');
-    };
-    box.addEventListener("click", (e) => { if (e.target.closest(".cerca-qr") && window.__puApriQr) window.__puApriQr(); });
+    const eGestore = ricercaAbilitata;
+    window.__puCercaGestore = () => false;   // il tasto QRCode non apre più la ricerca
+    try { input.value = localStorage.getItem(CHIAVE_TESTO) || ""; } catch (e) {}
+    input.addEventListener("input", () => { try { localStorage.setItem(CHIAVE_TESTO, input.value); } catch (e) {} });
+    function apriRicerca() {
+      const vista = document.getElementById("vista-sezione");
+      const videataAperta = vista && !vista.classList.contains("nascosto");
+      if (!videataAperta && !contenitore.hidden && !(window.__puAree && window.__puAree.attiva())) {   // già davanti: si chiude
+        contenitore.hidden = true;
+        document.body.classList.remove("pu-cerca-aperta", "pu-cerca-attiva");
+        cancellaEvidenziazione();
+        box.innerHTML = "";
+        return;
+      }
+      if (videataAperta && window.__puVista) window.__puVista.chiudi();
+      if (window.__puAree && window.__puAree.attiva()) window.__puAree.esci();
+      cancellaEvidenziazione();
+      contenitore.hidden = false;
+      document.body.classList.add("pu-cerca-aperta");   // con la ricerca aperta non si vede "by Mazzarisi"
+      btnX.hidden = !input.value;
+      window.scrollTo(0, 0);
+      disegna();
+      input.focus();
+      caricaSchede().catch(() => {});
+    }
+    if (btnLente) {
+      btnLente.hidden = !ricercaAbilitata();
+      btnLente.addEventListener("click", apriRicerca);
+    }
 
     // Funzioni per le prove automatiche (Controllo-Putignano.py).
     // Non viene esposta alcuna funzione di domanda/risposta: la ricerca restituisce solo nomi di servizi.
