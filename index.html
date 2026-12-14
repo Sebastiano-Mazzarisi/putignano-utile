@@ -1625,23 +1625,6 @@
     .pk-info .pk-prec { white-space: nowrap; }
     .pk-btn-piccolo.pk-btn-canc { border-color: var(--danger); color: var(--danger); }
     .pk-dist { font-size: 1.9rem; font-weight: 900; color: #000000; background: var(--primary-soft); border-color: #bfdbfe; padding: 10px 16px; }
-    #pk-guida { position: fixed; inset: 0; z-index: 9000; background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; align-items: center; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; text-align: center; }
-    #pk-guida .pkgd-barra { width: 100%; max-width: 520px; display: flex; justify-content: space-between; gap: 10px; }
-    #pk-guida .pkgd-barra button { appearance: none; border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 800; font-size: 1rem; background: #e2e8f0; color: #0f172a; cursor: pointer; }
-    #pk-guida .pkgd-voce { background: #dcfce7 !important; color: #166534 !important; }
-    #pk-guida .pkgd-voce.spenta { background: #e2e8f0 !important; color: #475569 !important; }
-    #pk-guida .pkgd-dist { font-size: 3.4rem; font-weight: 900; margin-top: 14px; line-height: 1; }
-    #pk-guida .pkgd-prec { font-size: 0.85rem; font-weight: 700; color: #64748b; margin-top: 4px; }
-    #pk-guida .pkgd-bussola { position: relative; width: min(70vw, 300px); height: min(70vw, 300px); margin: 18px 0 10px; border-radius: 50%; background: #ffffff; border: 6px solid #bfdbfe; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 24px rgba(15,23,42,.12); }
-    #pk-guida .pkgd-freccia { width: 62%; height: 62%; fill: var(--success); transition: transform .25s ease-out; }
-    #pk-guida .pkgd-n { position: absolute; left: 50%; top: 50%; width: 26px; margin-left: -13px; margin-top: -13px; line-height: 26px; font-weight: 900; color: #b91c1c; font-size: 0.95rem; }
-    #pk-guida .pkgd-ind { font-size: 1.7rem; font-weight: 900; color: #1e3a8a; margin-top: 4px; }
-    #pk-guida .pkgd-nota { font-size: 0.9rem; color: #475569; margin-top: 6px; min-height: 1.2em; }
-    #pk-guida .pkgd-fondo { margin-top: auto; }
-    #pk-guida .pkgd-mappe { appearance: none; border: 0; background: none; color: #2563eb; text-decoration: underline; font: inherit; font-size: 0.9rem; padding: 8px; cursor: pointer; }
-    #pk-guida.arrivato .pkgd-bussola { border-color: #86efac; }
-    #pk-guida.arrivato .pkgd-ind { color: var(--success); }
-    #pk-guida .nascosto { display: none; }
     .pk-dist .pk-dist-prec { display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-top: 2px; }
     .pk-foto { border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: #ffffff; }
     .pk-foto-sel { display: flex; }
@@ -8220,9 +8203,8 @@
 // ============================================================================
 // PARCHEGGIO - ricorda dove hai lasciato l'auto e ti riporta li' con un tocco.
 // Un tocco su "Dati sosta": prende la posizione GPS migliore (fino a 15 s), la salva SUBITO
-// sul dispositivo, poi cerca l'indirizzo. Un tocco su "Ritorno all'auto": apre la GUIDA INTERNA
-// (freccia verso l'auto con la bussola del telefono, distanza secondo per secondo, voce in italiano);
-// Mappe Apple / Google Maps / Waze restano solo come riserva ("Apri nelle Mappe" in fondo alla guida).
+// sul dispositivo, poi cerca l'indirizzo. Un tocco su "Ritorno all'auto": apre Mappe Apple
+// (iPhone/iPad) o Google Maps (Android e computer) verso le coordinate salvate.
 // La posizione NON viene mai inviata a Putignano Utile ne' alle statistiche: resta in
 // localStorage ("pu-parcheggio"). L'indirizzo si ricava da OpenStreetMap (Nominatim).
 // ============================================================================
@@ -8679,12 +8661,7 @@
     if (!rec) { mostra(); return; }
     rec.returnStartedAt = isoLocale(Date.now());
     salva(rec);
-    apriGuida();   // guida interna: freccia, distanza e voce (niente Google Maps / Mappe Apple)
-  }
-  // navigatore esterno: solo come riserva, dal piccolo collegamento in fondo alla guida
-  function navigatoreEsterno() {
-    const rec = leggi();
-    if (!rec) return;
+    aggiornaDistanza(); // non blocca l'apertura del navigatore
     const disp = tipoDispositivo();
     if (usaWaze() && disp !== "computer") {
       const standard = linkNavigatore(disp, rec.latitude, rec.longitude);
@@ -8697,181 +8674,6 @@
       return;
     }
     apri(linkNavigatore(disp, rec.latitude, rec.longitude), disp);
-  }
-
-  // ---------------- Guida a piedi verso l'auto (senza app esterne) ----------------
-  // A tutto schermo: una freccia che punta verso l'auto (bussola del telefono; senza bussola si usa la
-  // direzione di marcia del GPS, e da fermi i punti cardinali), la distanza aggiornata a ogni lettura
-  // del GPS (circa una al secondo), un'indicazione scritta e la stessa letta dalla voce (sintesi vocale
-  // del telefono, in italiano). La direzione è quella "in linea d'aria": le strade non si conoscono, ma
-  // camminando la freccia si riaggiusta di continuo. Lo schermo resta acceso finché la guida è aperta.
-  const ARRIVO_M = 15;               // "sei arrivato"
-  const VOCE_OGNI_MS = 20000;        // la voce ripete distanza e direzione almeno ogni 20 s
-  const CHIAVE_VOCE = "pu-parcheggio-voce";
-  let guida = null;                  // stato della guida aperta
-  function rotta(lat1, lon1, lat2, lon2) {   // direzione dal punto 1 al punto 2, gradi da nord in senso orario
-    const r = (x) => x * Math.PI / 180, g = (x) => x * 180 / Math.PI;
-    const y = Math.sin(r(lon2 - lon1)) * Math.cos(r(lat2));
-    const x = Math.cos(r(lat1)) * Math.sin(r(lat2)) - Math.sin(r(lat1)) * Math.cos(r(lat2)) * Math.cos(r(lon2 - lon1));
-    return (g(Math.atan2(y, x)) + 360) % 360;
-  }
-  const CARDINALI = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"];
-  function indicazione(rel) {          // rel = direzione dell'auto rispetto a dove guarda il telefono
-    if (rel <= 22 || rel >= 338) return "Vai dritto";
-    if (rel < 65) return "Leggermente a destra";
-    if (rel <= 115) return "Gira a destra";
-    if (rel < 160) return "Indietro, sulla destra";
-    if (rel <= 200) return "Torna indietro";
-    if (rel < 245) return "Indietro, sulla sinistra";
-    if (rel <= 295) return "Gira a sinistra";
-    return "Leggermente a sinistra";
-  }
-  function voceAttiva() { try { return localStorage.getItem(CHIAVE_VOCE) !== "0"; } catch (e) { return true; } }
-  function parla(testo) {
-    if (!guida || !guida.voce || !window.speechSynthesis) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(testo);
-      u.lang = "it-IT"; u.rate = 1;
-      const v = speechSynthesis.getVoices().find(x => /^it/i.test(x.lang));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-  function distanzaParlata(m) {
-    if (m < 1000) return (m < 100 ? Math.round(m / 5) * 5 : Math.round(m / 10) * 10) + " metri";
-    return (Math.round(m / 100) / 10).toLocaleString("it-IT") + " chilometri";
-  }
-  async function apriGuida() {
-    chiudiGuida();
-    const ov = document.createElement("div");
-    ov.id = "pk-guida";
-    ov.innerHTML =
-      '<div class="pkgd-barra"><button type="button" class="pkgd-esci">✕ Esci</button>' +
-      '<button type="button" class="pkgd-voce"></button></div>' +
-      '<div class="pkgd-dist">…</div><div class="pkgd-prec"></div>' +
-      '<div class="pkgd-bussola"><div class="pkgd-n">N</div><svg class="pkgd-freccia" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<path d="M50 6 L82 78 L50 62 L18 78 Z"/></svg></div>' +
-      '<div class="pkgd-ind">Cerco la posizione…</div><div class="pkgd-nota"></div>' +
-      '<div class="pkgd-fondo"><button type="button" class="pkgd-mappe">Apri nelle Mappe</button></div>';
-    document.body.appendChild(ov);
-    document.body.style.overflow = "hidden";
-    guida = { ov, voce: voceAttiva(), idGps: null, pos: null, bussola: null, fonteBussola: "", parlatoT: 0, parlato: "",
-      soglie: [500, 300, 200, 100, 50], arrivato: false, wake: null, ascolta: null };
-    const g = guida;
-    const btnVoce = ov.querySelector(".pkgd-voce");
-    const scriviVoce = () => { btnVoce.textContent = g.voce ? "🔊 Voce attiva" : "🔇 Voce spenta"; btnVoce.classList.toggle("spenta", !g.voce); };
-    scriviVoce();
-    btnVoce.addEventListener("click", () => {
-      g.voce = !g.voce; try { localStorage.setItem(CHIAVE_VOCE, g.voce ? "1" : "0"); } catch (e) {}
-      scriviVoce();
-      if (g.voce) { g.parlatoT = 0; aggiornaGuida(true); } else if (window.speechSynthesis) speechSynthesis.cancel();
-    });
-    ov.querySelector(".pkgd-esci").addEventListener("click", chiudiGuida);
-    ov.querySelector(".pkgd-mappe").addEventListener("click", () => { chiudiGuida(); navigatoreEsterno(); });
-    // la voce va "sbloccata" dentro il tocco (iPhone): una frase subito
-    if (g.voce) parla("Ti guido verso l'auto.");
-    // bussola: su iPhone serve il permesso, chiesto dentro il tocco su "Ritorno all'auto"
-    try {
-      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
-        await DeviceOrientationEvent.requestPermission().catch(() => "denied");
-      }
-    } catch (e) {}
-    g.ascolta = (e) => {
-      let h = null;
-      if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;   // iPhone
-      else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;                                 // Android
-      if (h === null) return;
-      const ang = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
-      h = (h + ang + 360) % 360;
-      // smorzamento: niente tremolio della freccia
-      if (g.bussola === null) g.bussola = h;
-      else { const d = ((h - g.bussola + 540) % 360) - 180; g.bussola = (g.bussola + d * 0.25 + 360) % 360; }
-      g.fonteBussola = "bussola";
-      aggiornaGuida(false);
-    };
-    window.addEventListener("deviceorientationabsolute", g.ascolta);
-    window.addEventListener("deviceorientation", g.ascolta);
-    // schermo sempre acceso durante la guida
-    try { if (navigator.wakeLock) g.wake = await navigator.wakeLock.request("screen"); } catch (e) {}
-    // GPS continuo
-    if (!supportato()) {
-      g.idGps = navigator.geolocation.watchPosition((pos) => {
-        if (guida !== g) return;
-        g.pos = pos;
-        const c = pos.coords;
-        // senza bussola: direzione di marcia del GPS, se ci si sta muovendo
-        if (g.fonteBussola !== "bussola" && isFinite(c.heading) && c.heading !== null && (c.speed || 0) > 0.6) { g.bussola = c.heading; g.fonteBussola = "marcia"; }
-        aggiornaGuida(true);
-      }, (err) => { if (guida === g && err && err.code === 1) { ov.querySelector(".pkgd-ind").textContent = "Posizione non autorizzata"; } },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
-    } else ov.querySelector(".pkgd-ind").textContent = "Posizione non disponibile su questo dispositivo";
-  }
-  function aggiornaGuida(daGps) {
-    const g = guida, rec = leggi();
-    if (!g || !rec) return;
-    const ov = g.ov;
-    if (!g.pos) return;
-    const c = g.pos.coords;
-    const dist = distanzaM(c.latitude, c.longitude, rec.latitude, rec.longitude);
-    const dir = rotta(c.latitude, c.longitude, rec.latitude, rec.longitude);
-    ultimaDistanza = dist; ultimaPrecisione = isFinite(c.accuracy) ? c.accuracy : null;
-    const freccia = ov.querySelector(".pkgd-freccia"), nord = ov.querySelector(".pkgd-n");
-    let testo, frase;
-    const raggioN = Math.max(60, ov.querySelector(".pkgd-bussola").clientWidth / 2 - 20);   // la "N" sul bordo della bussola
-    const arrivo = dist <= Math.max(ARRIVO_M, Math.min(40, (c.accuracy || 0)));
-    if (arrivo) {
-      testo = "Sei arrivato: l'auto è qui intorno";
-      frase = "Sei arrivato. L'auto è qui intorno.";
-      freccia.style.transform = "rotate(0deg)"; ov.classList.add("arrivato");
-      if (!rec.concludedAt) { rec.concludedAt = isoLocale(Date.now()); salva(rec); }
-    } else {
-      ov.classList.remove("arrivato");
-      if (g.bussola !== null) {
-        const rel = (dir - g.bussola + 360) % 360;
-        freccia.style.transform = "rotate(" + rel + "deg)";
-        nord.style.transform = "rotate(" + ((360 - g.bussola) % 360) + "deg) translateY(-" + raggioN + "px) rotate(" + g.bussola + "deg)";
-        nord.classList.remove("nascosto");
-        testo = indicazione(rel);
-        frase = testo + ". L'auto è a " + distanzaParlata(dist) + ".";
-      } else {
-        // né bussola né movimento: la freccia indica la direzione rispetto al nord (in alto)
-        freccia.style.transform = "rotate(" + dir + "deg)";
-        nord.style.transform = "translateY(-" + raggioN + "px)";
-        nord.classList.remove("nascosto");
-        const card = CARDINALI[Math.round(dir / 45) % 8];
-        testo = "Verso " + card + " (con la N in alto)";
-        frase = "L'auto è a " + distanzaParlata(dist) + ", verso " + card + ". Cammina e ti dirò se giri bene.";
-      }
-    }
-    ov.querySelector(".pkgd-dist").textContent = arrivo ? "✓" : testoDistanza(dist);
-    ov.querySelector(".pkgd-prec").textContent = "GPS ± " + Math.round(c.accuracy || 0) + " m";
-    ov.querySelector(".pkgd-ind").textContent = testo;
-    ov.querySelector(".pkgd-nota").textContent = arrivo ? "" : (g.fonteBussola === "bussola" ? "Tieni il telefono in piano, davanti a te."
-      : g.fonteBussola === "marcia" ? "Direzione presa dal tuo cammino." : "Bussola non disponibile: inizia a camminare.");
-    // voce: subito se cambia l'indicazione (stabile), a ogni soglia di distanza, e comunque ogni 20 s
-    const ora = Date.now();
-    let dire = false;
-    if (arrivo && !g.arrivato) { g.arrivato = true; dire = true; }
-    else if (!arrivo) {
-      g.arrivato = false;
-      while (g.soglie.length && dist <= g.soglie[0]) { g.soglie.shift(); dire = true; }
-      if (testo !== g.parlato && ora - g.parlatoT > 4000) dire = true;
-      if (ora - g.parlatoT > VOCE_OGNI_MS) dire = true;
-    }
-    if (dire && (daGps || testo !== g.parlato)) { g.parlato = testo; g.parlatoT = ora; parla(frase); }
-  }
-  function chiudiGuida() {
-    const g = guida;
-    if (!g) return;
-    guida = null;
-    if (g.idGps !== null) { try { navigator.geolocation.clearWatch(g.idGps); } catch (e) {} }
-    if (g.ascolta) { window.removeEventListener("deviceorientationabsolute", g.ascolta); window.removeEventListener("deviceorientation", g.ascolta); }
-    try { if (g.wake) g.wake.release(); } catch (e) {}
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-    g.ov.remove();
-    document.body.style.overflow = "";
-    mostra();
   }
 
   // ---------------- Foto del luogo ----------------
