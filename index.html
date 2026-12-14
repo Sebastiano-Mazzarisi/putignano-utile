@@ -1683,6 +1683,7 @@
       padding: 0 6px; border-radius: 999px; background: var(--a-scuro, #1e3a8a); color: #ffffff; font-size: 0.72rem; font-weight: 900; line-height: 1; }
     /* sottobottoni che portano alle parole cercate: gialli (quello già scelto: giallo con bordo scuro) */
     .pu-cerca-tab { background: #fde047 !important; color: #111827 !important; border-color: #eab308 !important; }
+    tr.pu-cerca-riga, tr.pu-cerca-riga > td { background: #fef08a !important; }
     .pu-cerca-tab.active, .pu-cerca-tab.attiva { box-shadow: 0 0 0 3px #111827 inset !important; }
     .cerca-conta.cerca-conta-dati { background: #e2e8f0; color: #475569; font-weight: 700; }
     .cerca-ris { display: block; position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--a-colore, #2563eb);
@@ -3306,6 +3307,7 @@
       try { v = await fetch(BASE + "/viaggi/" + encodeURIComponent(k) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
       if (seguiK !== k) return;
       disegnaSegui(k, v);
+      document.dispatchEvent(new CustomEvent("pu:segui", { detail: k }));   // la ricerca evidenzia le fermate cercate
       seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, 30000);
     }
     // ---- cartina del treno (Leaflet, cartina Esri come per i voli) e foglio PDF del viaggio
@@ -3664,6 +3666,7 @@
         assicura: async () => { if (dati === null || dati === "errore" || Date.now() - caricatoT > 60000) { caricatoT = Date.now(); await carica(); } },
         schede: () => Array.from(schede()).map(b => ({ tipo: b.dataset.tipo, nome: b.textContent.trim().toLowerCase().replace(/^./, c => c.toUpperCase()) })),
         stato: () => ({ tipo, filtro }),
+        righe: () => Array.from($("voli").querySelectorAll("tr[data-k]")),   // i treni mostrati (si toccano per seguirli)
         imposta: (t, f) => { tipo = t; filtro = f; disegna(); }   // il filtro scelto dall'utente resta salvato
       };
       schede().forEach(b => b.addEventListener("click", () => { tipo = b.dataset.tipo; disegna(); }));
@@ -9912,6 +9915,16 @@
         ov.style.opacity = "";
       }
     }
+    // Treni: un treno "contiene" la parola se compare nella sua riga del tabellone oppure tra le sue fermate
+    // (che si vedono toccando il treno: "Segui il treno"). Si contano i treni, cioè le righe da toccare.
+    const testoFermate = (fer, k) => { const t = fer && fer[k]; return t && Array.isArray(t.f) ? t.f.map(x => x[0]).join(" ") : ""; };
+    function righeTrovate(t, termini, fer) {
+      if (!termini.positivi.length) return [];
+      return t.righe().filter(r => {
+        const tx = norm(r.textContent + " " + testoFermate(fer, r.dataset.k));
+        return termini.positivi.every(p => tx.includes(p)) && !termini.negativi.some(n => tx.includes(n));
+      });
+    }
     const nelTesto = (t, cercati) => cercati.reduce((a, c) => a + contaOccorrenze(piega(t), c), 0);
 
     // servizi in cui compare quello che si è scritto: il servizio entra nell'elenco se il suo testo (videata + archivi)
@@ -9942,22 +9955,20 @@
       // tabelloni dei treni: prima si leggono i dati (una volta al minuto), poi si disegna ogni scheda
       const tabelloni = window.__puTabelloni || {};
       await Promise.all(Object.values(tabelloni).map(t => t.assicura().catch(() => {})));
+      const fermate = Object.keys(tabelloni).length ? await leggiFermate().catch(() => ({})) : {};
 
       document.querySelectorAll("main details.sez[id^='sez-']").forEach(d => inVista(d, (corpo) => {
         const nome = nomeSez(d), nelNome = nelTesto(nome, cercati);
         if (tabelloni[d.id]) {
           // Treni: una voce per ogni scheda (Partenze, Arrivi) con tutte le linee ("Tutti"), come si vedrà aprendola
-          // (se la parola è solo nel nome del servizio, un unico pulsante sulla scheda attuale)
+          // il numero è quello dei treni (righe gialle) che contengono la parola, nella riga o tra le fermate
           const t = tabelloni[d.id], prima = t.stato();
-          let trovate = 0;
           t.schede().forEach(sc => {
             t.imposta(sc.tipo, "");
-            const n = occorrenze(corpo, cercati).length;
-            trovate += n;
-            if (n) add(d.id, nome + " " + testoPulito(corpo).join(" "), { tipo: sc.tipo, etichetta: sc.nome }, nelNome + n);
+            const n = righeTrovate(t, termini, fermate).length;
+            if (n) add(d.id, nome, { tipo: sc.tipo, etichetta: sc.nome, treni: true }, n);
           });
           t.imposta(prima.tipo, prima.filtro);
-          if (!trovate && nelNome) add(d.id, nome, { tipo: prima.tipo }, nelNome);
           return;
         }
         if (d.id === "sez-carburanti" && typeof renderCarburanti === "function") {
@@ -10007,8 +10018,7 @@
         .flatMap(d => {
           if (tabelloni[d.id]) {   // treni: un pulsante per ogni scheda in cui la parola si vede
             if (!termini.positivi.length) return [];
-            return (contenuti.get(d.id) || []).filter(c => c.visibili && c.destinazione &&
-              termini.positivi.every(t => c.testo.includes(t)) && !termini.negativi.some(t => c.testo.includes(t)))
+            return (contenuti.get(d.id) || []).filter(c => c.visibili && c.destinazione)   // già controllati riga per riga
               .map(c => ({ sez: d.id, destinazione: c.destinazione, conteggio: c.visibili }));
           }
           return [(() => {
@@ -10368,7 +10378,8 @@
 
     // Evidenzia nel servizio aperto tutte le occorrenze del testo cercato, come Ctrl+F.
     // L'osservatore ripete l'evidenziazione se il servizio carica o aggiorna dati dopo l'apertura.
-    let osservatoreEvidenzia = null, timerEvidenzia = null, timerLampeggio = null;
+    let osservatoreEvidenzia = null, timerEvidenzia = null, timerLampeggio = null, riapplica = null;
+    document.addEventListener("pu:segui", () => { if (riapplica) setTimeout(() => riapplica && riapplica(), 50); });
     function cancellaEvidenziazione() {
       clearTimeout(timerEvidenzia);
       clearInterval(timerLampeggio);
@@ -10376,13 +10387,14 @@
       osservatoreEvidenzia = null;
       timerLampeggio = null;
       document.documentElement.classList.remove("pu-evidenza-tenue");
-      document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab"));
+      riapplica = null;
+      document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab", "pu-cerca-riga"));
       if (window.CSS && CSS.highlights) CSS.highlights.delete("pu-ricerca");
     }
     // Sottobottoni del servizio aperto (schede, carburanti, Partenze/Arrivi, linee dei treni): diventano gialli
     // quelli che, toccati, mostrano almeno una parola cercata. Ogni scheda si disegna un attimo per contarle.
-    function segnaSottobottoni(sezId, cercati, corpoVista) {
-      document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab"));
+    function segnaSottobottoni(sezId, cercati, corpoVista, termini) {
+      document.querySelectorAll(".pu-cerca-tab").forEach(b => b.classList.remove("pu-cerca-tab", "pu-cerca-riga"));
       const segna = (b, n) => { if (b && n > 0) b.classList.add("pu-cerca-tab"); };
       // schede con pannelli (Farmacie: Turno, Guardia, Elenco …)
       corpoVista.querySelectorAll(".filter-btn[data-scheda]").forEach(b => {
@@ -10400,13 +10412,14 @@
         carburanteAttivo = prima; renderCarburanti();
       }
       // tabelloni dei treni: Partenze / Arrivi e le linee
+      // e i treni stessi (righe gialle) che contengono la parola nella riga o tra le fermate
       const t = window.__puTabelloni && window.__puTabelloni[sezId];
-      const righe = corpoVista.querySelector(".ae-tab tbody");
-      if (t && righe) {
-        const prima = t.stato();
-        t.schede().forEach(sc => { t.imposta(sc.tipo, prima.filtro); segna(corpoVista.querySelector('.tr-scheda[data-tipo="' + sc.tipo + '"]'), occorrenze(righe, cercati).length); });
-        corpoVista.querySelectorAll(".tr-filtro[data-linea]").forEach(b => { t.imposta(prima.tipo, b.dataset.linea); segna(b, occorrenze(righe, cercati).length); });
+      if (t && termini) {
+        const fer = fermateCache || {}, prima = t.stato();
+        t.schede().forEach(sc => { t.imposta(sc.tipo, prima.filtro); segna(corpoVista.querySelector('.tr-scheda[data-tipo="' + sc.tipo + '"]'), righeTrovate(t, termini, fer).length); });
+        corpoVista.querySelectorAll(".tr-filtro[data-linea]").forEach(b => { t.imposta(prima.tipo, b.dataset.linea); segna(b, righeTrovate(t, termini, fer).length); });
         t.imposta(prima.tipo, prima.filtro);
+        righeTrovate(t, termini, fer).forEach(r => r.classList.add("pu-cerca-tab", "pu-cerca-riga"));
       }
     }
     function avviaEvidenziazione(testo, sezId) {
@@ -10418,10 +10431,12 @@
       const applica = () => {
         // i sottobottoni ridisegnano le schede: l'osservatore si ferma, se no ripartirebbe all'infinito
         if (osservatoreEvidenzia) osservatoreEvidenzia.disconnect();
-        try { segnaSottobottoni(sezId, cercati, corpoVista); } catch (e) {}
+        try { segnaSottobottoni(sezId, cercati, corpoVista, analizzaRicerca(testo)); } catch (e) {}
         if (osservatoreEvidenzia) { osservatoreEvidenzia.takeRecords(); osservatoreEvidenzia.observe(corpoVista, { childList: true, subtree: true, characterData: true }); }
         // stesse regole del numero sul pulsante; le tendine chiuse che contengono parole trovate si aprono
-        const trovate = occorrenze(document.getElementById("vs-titolo"), cercati).concat(occorrenze(corpoVista, cercati));
+        let trovate = occorrenze(document.getElementById("vs-titolo"), cercati).concat(occorrenze(corpoVista, cercati));
+        const segui = document.getElementById("segui-ov");   // "Segui il treno": le fermate cercate in giallo
+        if (segui && !segui.hidden) trovate = trovate.concat(occorrenze(segui, cercati));
         trovate.forEach(o => { let p = o.nodo.parentElement; while (p && p !== corpoVista) { if (p.tagName === "DETAILS" && !p.open) p.open = true; p = p.parentElement; } });
         const intervalli = trovate.map(o => { const r = new Range(); r.setStart(o.nodo, o.pos); r.setEnd(o.nodo, o.pos + o.len); return r; });
         const primo = trovate.length ? trovate.find(o => o.nodo.parentElement.closest("#vs-corpo")) : null;
@@ -10432,6 +10447,7 @@
         }
       };
       delete corpoVista.dataset.cercaPosizionata;
+      riapplica = applica;
       applica();
       timerLampeggio = setInterval(() => document.documentElement.classList.toggle("pu-evidenza-tenue"), 1100);
       osservatoreEvidenzia = new MutationObserver(() => {
@@ -10546,6 +10562,7 @@
     window.__puSchede = async (q) => { const tt = await caricaSchede(); if (!q) return tt.length; const g = trovaScheda(norm(q), tt); return g ? g.slice(0, 3).map(s => s.sez + " | " + s.tit + " | " + s.pTit.join(",") + " || " + s.pAltro.slice(0, 30).join(",")) : null; };
     window.__puCercaConti = async (t) => (await serviziCoinvolti(t)).map(x => ({ sez: x.sez, nome: nomeSez(document.getElementById(x.sez)), conteggio: x.conteggio, destinazione: x.destinazione }));
     window.__puApriCerca = (t, x) => { input.value = t; apri(document.getElementById(x.sez), x); };
+    window.__puRigheGialle = () => document.querySelectorAll("#vs-corpo tr.pu-cerca-riga").length;
     window.__puEvidenziate = () => { const h = window.CSS && CSS.highlights && CSS.highlights.get("pu-ricerca"); return h ? h.size : 0; };
     window.__puCerca = async (t) => (await serviziCoinvolti(t)).map(x => nomeSez(document.getElementById(x.sez)));
   })();

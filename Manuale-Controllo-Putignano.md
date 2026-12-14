@@ -91,9 +91,9 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   esclude i servizi che la contengono (es. "bari -lecce"). Cerca sia nel testo delle videate sia negli archivi
   dei servizi (file dati, treni e fermate della giornata, voli, menu delle rosticcerie, programmi TV).
 - D2g: per alcune ricerche ("putignano", "via", "farmacia", "ospedale", "dicembre") apre ogni servizio trovato e
-  controlla che il **numero sul pulsante sia uguale alle parole evidenziate** in giallo. Non si confrontano i pulsanti
-  "nei dati" (parola presente solo negli archivi, es. menu delle rosticcerie) e "dal vivo" (treni, aeroporto,
-  parcheggio: la videata si riempie solo all'apertura).
+  controlla che il **numero sul pulsante sia uguale alle parole evidenziate** in giallo. Per i treni il numero è quello dei **treni**
+  (righe gialle del tabellone) che contengono la parola nella riga o tra le fermate ("Segui il treno"). Non si confrontano i pulsanti
+  "dal vivo" (aeroporto e parcheggio: la videata si riempie solo all'apertura).
 - D2e: gli **archivi** dei servizi sono disponibili alla ricerca (oltre 300 schede).
 - D2f: **copertura dei dati ricercabili**: per ogni servizio si contano le schede (dati, menu delle
   rosticcerie, fermate dei treni, voli, calendario della raccolta, previsioni del meteo…) e le voci della pagina.

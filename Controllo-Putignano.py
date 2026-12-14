@@ -582,7 +582,9 @@ def prova_dispositivo(ctx, base, disp, veloce):
                     continue   # "nei dati" e "dal vivo" non hanno un numero da confrontare
                 page.evaluate("([q, x]) => window.__puApriCerca(q, x)", [q, x])
                 page.wait_for_timeout(900)
-                ev = page.evaluate("() => window.__puEvidenziate()")
+                # treni: il numero è quello dei treni (righe gialle) che contengono la parola, anche tra le fermate
+                treni = bool((x.get("destinazione") or {}).get("treni"))
+                ev = page.evaluate("() => window.__puRigheGialle()" if treni else "() => window.__puEvidenziate()")
                 page.evaluate("() => window.__puVista.chiudi()")
                 page.wait_for_timeout(200)
                 provati += 1
