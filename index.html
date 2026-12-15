@@ -5212,25 +5212,42 @@
       // avanzamento automatico: la prima foto resta 7 secondi, poi le successive cambiano ogni 3 secondi;
       // una freccia (o lo scorrimento col dito) fa ripartire l'attesa di 7 secondi, un tocco sulla foto chiude
       const PRIMA_ATTESA = 7000, CAMBIO = 3000;
-      // colonna sonora (istruttori/colonna-sonora.mp3, versione compressa di Istruttori.mp3): suona solo mentre le foto scorrono da sole;
-      // si ferma appena si tocca qualcosa (frecce, dito, chiusura) e riparte dall'inizio con il giro successivo
+      // colonna sonora (istruttori/colonna-sonora.mp3, versione compressa di Istruttori.mp3): parte solo quando l'utente
+      // non tocca niente da almeno 5 secondi e si ferma appena tocca qualcosa (dito, mouse, tastiera, rotellina);
+      // dopo altri 5 secondi senza tocchi riparte dall'inizio
+      const SILENZIO_MUSICA = 5000;
       const musica = new Audio("istruttori/colonna-sonora.mp3");
       musica.loop = true; musica.preload = "auto";
       // iPhone: l'audio si "sblocca" solo dentro un tocco, quindi si avvia e si ferma subito, in silenzio
       musica.muted = true;
       musica.play().then(() => { musica.pause(); musica.currentTime = 0; musica.muted = false; }).catch(() => { musica.muted = false; });
-      let timer = null, inGiro = false;
-      const fermaMusica = () => { if (inGiro) { try { musica.pause(); } catch (e) {} } inGiro = false; };   // non interrompe lo "sblocco" iniziale
+      let timer = null, timerMusica = null, suona = false;
+      const fermaMusica = () => { if (suona) { try { musica.pause(); } catch (e) {} } suona = false; };   // non interrompe lo "sblocco" iniziale
+      const aspettaMusica = () => {
+        clearTimeout(timerMusica);
+        timerMusica = setTimeout(async () => {
+          if (!document.body.contains(ov) || suona) return;
+          suona = true;
+          try { musica.currentTime = 0; musica.muted = false; await musica.play(); } catch (e) { suona = false; }
+        }, SILENZIO_MUSICA);
+      };
+      // qualunque tocco (anche fuori dalla foto): musica ferma subito e si ricomincia a contare i 5 secondi
+      const tocco = () => { fermaMusica(); aspettaMusica(); };
+      const EVENTI_TOCCO = ["pointerdown", "touchstart", "keydown", "wheel"];
+      EVENTI_TOCCO.forEach(t => document.addEventListener(t, tocco, { capture: true, passive: true }));
+      aspettaMusica();
       const programma = (attesa = PRIMA_ATTESA) => {
         clearTimeout(timer);
-        if (attesa === PRIMA_ATTESA) fermaMusica();   // qualcosa è successo: musica ferma, si riparte da 7 secondi
         timer = setTimeout(async () => {
           if (!document.body.contains(ov)) return;
-          if (!inGiro) { inGiro = true; try { musica.currentTime = 0; musica.muted = false; await musica.play(); } catch (e) {} }
           await vai(1); programma(CAMBIO);
         }, attesa);
       };
-      ov.__ferma = () => { clearTimeout(timer); try { musica.pause(); } catch (e) {} inGiro = false; musica.removeAttribute("src"); };
+      ov.__ferma = () => {
+        clearTimeout(timer); clearTimeout(timerMusica);
+        EVENTI_TOCCO.forEach(t => document.removeEventListener(t, tocco, { capture: true }));
+        try { musica.pause(); } catch (e) {} suona = false; musica.removeAttribute("src");
+      };
       const vaiManuale = (passo) => { programma(); return vai(passo); };
       ov.querySelectorAll(".fg-freccia").forEach(b => b.addEventListener("click", () => programma()));
       programma();
