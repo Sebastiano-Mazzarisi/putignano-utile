@@ -515,6 +515,8 @@
     }
 
     .fuel-info small + small { margin-top: 1px; font-size: 0.82rem; }
+    .fuel-info a.fuel-mappa { display: inline-flex; align-items: center; margin-top: 7px; text-decoration: none; font-weight: 900; font-size: 0.9rem;
+      padding: 4px 10px; border-radius: 10px; background: #ffffff; color: #14532d; border: 2px solid #14532d; white-space: nowrap; }
     .el-nota { margin: 8px 2px 0; font-size: 0.85rem; }
     /* Carburanti: i cinque bottoni (Benzina ... Elettrico) su una sola riga */
     #fuel-filters { flex-wrap: nowrap; gap: 4px; }
@@ -2158,7 +2160,7 @@
 
   <!-- SUPERMERCATI -->
   <details class="card sez" id="sez-supermercati" data-area="mobilita" data-tempo="Supermercati">
-    <summary><span class="ico" data-icona="🛒">🛒</span><span class="sez-testo"><span class="sez-nome">Super</span></span></summary>
+    <summary><span class="ico" data-icona="🛒">🛒</span><span class="sez-testo"><span class="sez-nome">Supermercato</span></span></summary>
     <div class="sez-corpo">
       <div id="supermercati-content">Caricamento...</div>
     </div>
@@ -2594,6 +2596,16 @@
   caricaElettrico();
   const euroKwh = (v) => "€ " + Number(v).toFixed(2).replace(".", ",");
 
+  // pulsante "📍 Mappe" di un distributore o di una colonnina: con le coordinate (precise) se ci sono,
+  // altrimenti con nome e indirizzo
+  function mappaCarburante(lat, lon, testo) {
+    const la = parseFloat(lat), lo = parseFloat(lon);
+    const q = (isFinite(la) && isFinite(lo)) ? la + "," + lo : String(testo || "");
+    if (!q.trim()) return "";
+    return '<a class="mappa fuel-mappa" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) +
+      '" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>';
+  }
+
   function renderElettrico(container) {
     if (!datiElettrico) { container.innerHTML = '<p class="note">Caricamento colonnine...</p>'; caricaElettrico(); return; }
     const esc = (t) => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -2605,6 +2617,7 @@
           <small>${esc(c.indirizzo)}</small>
           <small>${c.prese} prese Tipo 2 · ${esc(c.kw)} kW</small>
           <small>🕒 ${esc(c.orari)}</small>
+          ${mappaCarburante(c.lat, c.lon, c.indirizzo + ", Putignano")}
         </div>
         <div class="fuel-price">
           <span class="val">${euroKwh(c.prezzo)}</span>
@@ -2628,6 +2641,7 @@
             indirizzo: senzaCap(imp.indirizzo || imp.nome),
             prezzo: p.prezzo,
             self: p.self,
+            mappa: mappaCarburante(imp.lat, imp.lon, imp.bandiera + ", " + senzaCap(imp.indirizzo || imp.nome) + ", Putignano"),
             aggiornamento: p.aggiornamento || ""
           });
         }
@@ -2646,6 +2660,7 @@
         <div class="fuel-info">
           <strong>${r.bandiera}</strong>
           <small>${r.indirizzo}</small>
+          ${r.mappa}
         </div>
         <div class="fuel-price">
           <span class="val">€ ${r.prezzo.toFixed(3).replace(".", ",")}</span>
@@ -5687,7 +5702,7 @@
       "Parcheggio": "Ricorda dove hai lasciato l'auto",
       "Carnevale": "Propaggini, sfilate ed eventi",
       "Palestra": "Orari, corsi e attività",
-      "Supermercati": "Orari feriali e festivi", "Super": "Supermercati: orari feriali e festivi",
+      "Supermercati": "Orari feriali e festivi", "Supermercato": "Orari feriali e festivi", "Super": "Supermercati: orari feriali e festivi",
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Che butto?": "Calendario raccolta rifiuti",
@@ -5701,7 +5716,7 @@
     };
     const colori = {
       "Contatti": "blu", "Defibrillatori": "rosso", "Statistiche": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
-      "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Super": "azzurro",
+      "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Supermercato": "azzurro", "Super": "azzurro",
       "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Necrologi": "grigio", "Impostazioni": "grigio"
     };
@@ -6606,7 +6621,7 @@
     try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || "{}") || {}; } catch (e) { scelte = {}; }
     const memorizza = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {} };
     const chiaveServizio = det => (det.id || "").replace(/^sez-/, "").replace(/[.$#\[\]\/]/g, "-") || "servizio";
-    // nome "lungo" del servizio (es. Supermercati, anche se nel riquadro c'è scritto Super)
+    // nome "lungo" del servizio (es. Supermercati, anche se nel riquadro c'è scritto Supermercato)
     const nomeServizio = det => (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
     const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.5 2.6.9-1.4 2.4-2.6 4.5-2.6 3.6 0 5.7 3.8 4.2 7.2C18.8 16.4 12 21 12 21z"/></svg>';
 
@@ -7523,7 +7538,7 @@
         await new Promise(r => setTimeout(r, 400));   // il servizio appena aperto fa partire le sue ricerche
         for (let fine = Date.now() + 35000; (inAttesa() || !parcheggioPronto()) && Date.now() < fine; ) await new Promise(r => setTimeout(r, 300));
         await new Promise(r => setTimeout(r, 300));
-        // nel PDF c'è spazio: nome completo del servizio (es. "Supermercati" invece di "Super")
+        // nel PDF c'è spazio: nome completo del servizio (es. "Supermercati" invece di "Supermercato")
         const nomeSez = (sezAttiva.dataset.tempo || (sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
         // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
         const attivi = Array.from(corpoEl.querySelectorAll(".filter-bar .filter-btn.active")).map(b => b.textContent.trim()).filter(Boolean);
@@ -7560,6 +7575,7 @@
           '#foglio-sez .fs-gruppo h3 { margin:0 0 6px; font-size:17px; font-weight:900; color:#1e3a8a; }' +
           '#foglio-sez .fs-gruppo { margin-bottom:12px; }' +
           '#foglio-sez .fs-carb .fuel-item { padding:5px 9px; margin:0 0 4px; }' +
+          '#foglio-sez .fs-carb a.fuel-mappa { display:none !important; }' +
           '#foglio-sez .fs-carb .fuel-list { gap:4px; }' +
           '#foglio-sez .fs-carb .fuel-price .val { font-size:16px; }' +
           '#foglio-sez .fs-jf { display:grid; grid-template-columns:1.25fr 1fr; gap:22px; align-items:start; }' +
