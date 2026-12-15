@@ -70,6 +70,7 @@ h1,h2,.num{font-family:"Barlow Condensed",Inter,sans-serif}
 .storia li{text-align:left}.storia li .num{white-space:nowrap}
 .storia li.oggi{font-weight:700}
 .storia li.rec .num::after{content:" 🏆";font-size:15px}
+.storia.tre li b{font-size:15px}
 .tag{margin:18px 0 6px;font-size:21px;font-weight:700;text-align:center}
 .card{background:var(--card);border-radius:16px;padding:18px;margin-top:16px}
 .card h2{margin:0;font-size:30px;line-height:1.05}
@@ -210,7 +211,7 @@ pre{background:var(--card);border-radius:12px;padding:14px;text-align:left;font:
       <button class="btn main" data-scegli>Scegli un nome</button>
     </div>
   </div>
-  <div class="card" id="storiaHome" hidden><h2>I tuoi giorni</h2><p class="meta">Il miglior risultato di ogni giorno</p><ol class="storia" id="storiaHomeList"></ol></div>
+  <div class="card" id="storiaHome"><h2>I tuoi giorni</h2><ol class="storia tre" id="storiaHomeList"></ol></div>
   <div class="card" id="clsHome" hidden>
     <h2>Classifica di oggi</h2>
     <div class="tabs" role="tablist"><button role="tab" data-t="g" class="on">Tutti</button><button role="tab" data-t="o" class="tabOra">Quest'ora</button><button role="tab" data-t="c">Comuni</button></div>
@@ -261,7 +262,7 @@ pre{background:var(--card);border-radius:12px;padding:14px;text-align:left;font:
     <button class="btn main" data-scegli>Scegli un nome</button>
   </div>
   <div class="rows" id="rows"></div>
-  <div class="card" id="storiaEnd" hidden><h2>I tuoi giorni</h2><p class="meta">Il miglior risultato di ogni giorno</p><ol class="storia" id="storiaEndList"></ol></div>
+  <div class="card" id="storiaEnd" hidden><h2>I tuoi giorni</h2><ol class="storia tre" id="storiaEndList"></ol></div>
   <pre id="share"></pre>
   <a class="btn wa" id="aWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg> Invia su WhatsApp</a>
   <button class="btn" id="bShare">Altri modi per condividere</button>
@@ -650,25 +651,65 @@ function salvaStoria(b) {
   if (!v || b.tot >= v.tot) st[b.key] = { n: b.n, tot: b.tot, title: b.title, fatti: b.fatti || 1 };
   else st[b.key].fatti = Math.max(v.fatti || 1, b.fatti || 1);
   store.set('storia', st);
+  inviaRisultato(st[b.key].tot).then(() => leggiTutti());
+}
+/* "I tuoi giorni": tre valori. Il tuo miglior risultato di oggi (salvato sul dispositivo), il miglior risultato di
+   oggi fra tutti i giocatori e il miglior risultato di sempre (questi due su Firebase, nel ramo putignano-utile/esatto:
+   giorni/<AAAA-MM-GG>/<dispositivo> = miglior punteggio del giorno; record = { tot, giorno }). Senza rete si vede "–". */
+const DB_ESATTO = 'https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/esatto';
+let ultimiTutti = { oggi: null, sempre: null, sempreGiorno: '' };
+async function leggiTutti() {
+  const oggi = todayKey();
+  try {
+    const [g, rec] = await Promise.all([
+      fetch(DB_ESATTO + '/giorni/' + oggi + '.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
+      fetch(DB_ESATTO + '/record.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+    ]);
+    const valori = g && typeof g === 'object' ? Object.values(g).filter(v => typeof v === 'number') : [];
+    ultimiTutti.oggi = valori.length ? Math.max(...valori) : null;
+    ultimiTutti.sempre = rec && typeof rec.tot === 'number' ? rec.tot : null;
+    ultimiTutti.sempreGiorno = rec && rec.giorno || '';
+  } catch (e) {}
+  return ultimiTutti;
+}
+async function inviaRisultato(tot) {   // manda il miglior risultato di oggi del dispositivo e, se serve, il nuovo record
+  const oggi = todayKey();
+  try {
+    await fetch(DB_ESATTO + '/giorni/' + oggi + '/' + encodeURIComponent(ID) + '.json', { method: 'PUT', body: JSON.stringify(tot) });
+    const rec = await fetch(DB_ESATTO + '/record.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    if (!rec || typeof rec.tot !== 'number' || tot > rec.tot) {
+      await fetch(DB_ESATTO + '/record.json', { method: 'PUT', body: JSON.stringify({ tot, giorno: oggi }) });
+    }
+  } catch (e) {}
 }
 function mostraStoria(box, lista) {
-  const st = store.get('storia', {}), giorni = Object.keys(st).sort().reverse();
-  $(box).hidden = !giorni.length;
-  if (!giorni.length) return;
-  const record = Math.max(...giorni.map(k => st[k].tot)), oggi = todayKey();
-  const ol = $(lista); ol.innerHTML = '';
-  giorni.slice(0, 60).forEach(k => {
-    const v = st[k], [a, m, g] = k.split('-').map(Number);
-    const data = new Date(a, m - 1, g).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+  const st = store.get('storia', {}), mio = st[todayKey()] ? st[todayKey()].tot : null;
+  const ol = $(lista);
+  $(box).hidden = false;
+  const riga = (testo, v, nota) => {
     const li = document.createElement('li');
-    li.className = (k === oggi ? 'oggi ' : '') + (v.tot === record ? 'rec' : '');
     li.innerHTML = '<div><b></b><small></small></div><div class="bar"><i></i></div><div class="num"></div>';
-    li.querySelector('b').textContent = (k === oggi ? 'Oggi · ' : '') + data;
-    li.querySelector('small').textContent = 'Sfida di oggi · ' + (v.fatti || 1) + (v.fatti > 1 ? ' tentativi' : ' tentativo');
-    li.querySelector('i').style.width = v.tot + '%';
-    li.querySelector('.num').textContent = v.tot;
-    ol.appendChild(li);
-  });
+    li.querySelector('b').textContent = testo;
+    li.querySelector('small').textContent = nota || '';
+    li.querySelector('i').style.width = (v === null ? 0 : v) + '%';
+    li.querySelector('.num').textContent = v === null ? '–' : v;
+    return li;
+  };
+  const disegna = () => {
+    const tuttiOggi = ultimiTutti.oggi === null ? mio : Math.max(ultimiTutti.oggi, mio === null ? 0 : mio);
+    const sempre = ultimiTutti.sempre === null ? tuttiOggi : Math.max(ultimiTutti.sempre, tuttiOggi === null ? 0 : tuttiOggi);
+    let quando = '';
+    if (ultimiTutti.sempreGiorno && sempre === ultimiTutti.sempre) {
+      const [a, m, g] = ultimiTutti.sempreGiorno.split('-').map(Number);
+      quando = ultimiTutti.sempreGiorno === todayKey() ? 'oggi' : new Date(a, m - 1, g).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    ol.innerHTML = '';
+    ol.appendChild(riga('Tuo miglior risultato di oggi', mio, mio === null ? 'non hai ancora giocato la sfida di oggi' : ''));
+    ol.appendChild(riga('Il miglior risultato oggi fra tutti', tuttiOggi, ''));
+    ol.appendChild(riga('Il miglior risultato di sempre', sempre, quando));
+  };
+  disegna();
+  leggiTutti().then(disegna);
 }
 function renderEnd(r) {
   show('end');
