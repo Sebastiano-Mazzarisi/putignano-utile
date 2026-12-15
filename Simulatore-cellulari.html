@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore cellulari</title>
+<style>
+  :root { --sfondo: #eef2f7; --testo: #0f172a; --blu: #2563eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--sfondo); color: var(--testo); }
+  header { position: sticky; top: 0; z-index: 5; background: #ffffff; border-bottom: 1px solid #d7dee8; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header h1 { font-size: 1.05rem; margin: 0 8px 0 0; white-space: nowrap; }
+  input[type=text] { flex: 1 1 320px; min-width: 220px; font: inherit; padding: 8px 10px; border: 1px solid #c4cdd8; border-radius: 8px; }
+  select, button { font: inherit; padding: 8px 10px; border: 1px solid #c4cdd8; border-radius: 8px; background: #fff; cursor: pointer; }
+  button.primario { background: var(--blu); color: #fff; border-color: var(--blu); font-weight: 700; }
+  label { font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px; }
+  main { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 22px 12px 40px; }
+  .postazione { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .postazione select { min-width: 230px; }
+  .misure { font-size: 0.85rem; color: #475569; }
+  .scala { transform-origin: top center; }
+  /* scocca del telefono */
+  .telefono { width: max-content; position: relative; background: #111827; border-radius: 52px; padding: 14px; box-shadow: 0 18px 40px rgba(15,23,42,.35), inset 0 0 0 2px #374151; }
+  .telefono.android { border-radius: 38px; padding: 12px; }
+  .schermo { position: relative; background: #fff; border-radius: 40px; overflow: hidden; }
+  .telefono.android .schermo { border-radius: 28px; }
+  .telefono.orizzontale .schermo { border-radius: 40px; }
+  .barra-stato { position: absolute; left: 0; right: 0; top: 0; height: var(--hstato); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 14px; font-weight: 700; color: #000; background: rgba(255,255,255,.96); z-index: 2; pointer-events: none; }
+  .telefono.android .barra-stato { padding: 0 18px; font-size: 13px; }
+  .isola { position: absolute; top: 10px; left: 50%; width: 120px; height: 33px; margin-left: -60px; background: #000; border-radius: 20px; z-index: 3; pointer-events: none; }
+  .tacca { position: absolute; top: 0; left: 50%; width: 160px; height: 30px; margin-left: -80px; background: #000; border-radius: 0 0 18px 18px; z-index: 3; pointer-events: none; }
+  .foro { position: absolute; top: 10px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: #000; border-radius: 50%; z-index: 3; pointer-events: none; }
+  .barra-home { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; background: #111; border-radius: 3px; z-index: 3; opacity: .85; pointer-events: none; }
+  .barra-nav { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hnav); background: #f8fafc; display: flex; align-items: center; justify-content: center; gap: 60px; z-index: 2; pointer-events: none; font-size: 16px; color: #334155; }
+  iframe { position: absolute; left: 0; border: 0; background: #fff; }
+  .nota { max-width: 1100px; margin: 0 auto 30px; padding: 0 16px; font-size: 0.88rem; color: #475569; line-height: 1.45; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📱 Simulatore cellulari</h1>
+  <select id="app" title="Riapre una delle tue app con un clic">
+    <option value="">Le mie app…</option>
+    <option value="https://sebastiano-mazzarisi.github.io/putignano-utile/#test">Putignano Utile</option>
+    <option value="https://sebastiano-mazzarisi.github.io/Menu/">Menu rosticcerie</option>
+  </select>
+  <input type="text" id="indirizzo" placeholder="Indirizzo della pagina da provare">
+  <button class="primario" id="apri">Apri</button>
+  <button id="ricarica" title="Ricarica tutti i telefoni">⟳ Ricarica</button>
+  <button id="ruota" title="Verticale / orizzontale">⤾ Ruota</button>
+  <label>Zoom <select id="zoom"><option value="auto">Adatta</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
+  <button id="aggiungi" title="Aggiungi un altro telefono">＋ Telefono</button>
+</header>
+<main id="banco"></main>
+<p class="nota">
+  Le misure sono quelle reali degli schermi (in punti CSS, come li vede il sito). La pagina viene disegnata dal motore di
+  questo browser: impaginazione, caratteri, larghezze e "media query" sono quelli del telefono, ma piccole differenze
+  di Safari (iPhone) si vedono solo sul telefono vero. Le barre di stato e di navigazione sono disegnate sopra il sito
+  per mostrare lo spazio che occupano. Alcuni siti (es. Facebook, Google) non si lasciano aprire dentro un'altra pagina:
+  al loro posto compare una faccina triste. Per tornare alle tue app usa il menu "Le mie app…" in alto.
+</p>
+<script>
+// Modelli: larghezza x altezza in punti CSS, barra di stato in alto, spazio in basso (barra home / navigazione)
+const MODELLI = [
+  { id: "iphone-se",     nome: "iPhone SE (3ª gen.)",     w: 375, h: 667, tipo: "ios",     stato: 20, basso: 0,  forma: "classico" },
+  { id: "iphone-13mini", nome: "iPhone 13 mini",          w: 375, h: 812, tipo: "ios",     stato: 50, basso: 34, forma: "tacca" },
+  { id: "iphone-15",     nome: "iPhone 15 / 16",          w: 393, h: 852, tipo: "ios",     stato: 54, basso: 34, forma: "isola" },
+  { id: "iphone-15pm",   nome: "iPhone 15 / 16 Pro Max",  w: 430, h: 932, tipo: "ios",     stato: 54, basso: 34, forma: "isola" },
+  { id: "galaxy-a",      nome: "Samsung Galaxy A54",      w: 384, h: 854, tipo: "android", stato: 28, basso: 48, forma: "foro" },
+  { id: "galaxy-s23",    nome: "Samsung Galaxy S23",      w: 360, h: 780, tipo: "android", stato: 28, basso: 48, forma: "foro" },
+  { id: "pixel-8",       nome: "Google Pixel 8",          w: 412, h: 915, tipo: "android", stato: 28, basso: 48, forma: "foro" },
+  { id: "piccolo",       nome: "Android piccolo (360×640)", w: 360, h: 640, tipo: "android", stato: 24, basso: 48, forma: "foro" },
+];
+const CHIAVE = "simulatore-cellulari";
+let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test", telefoni: ["iphone-15", "galaxy-a"], orizzontale: false, zoom: "auto" };
+try { Object.assign(stato, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch (e) {}
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {} };
+const $ = (id) => document.getElementById(id);
+
+function ora() { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+function disegna() {
+  const banco = $("banco");
+  banco.innerHTML = "";
+  stato.telefoni.forEach((idModello, i) => {
+    const m = MODELLI.find(x => x.id === idModello) || MODELLI[0];
+    const oriz = stato.orizzontale;
+    const W = oriz ? m.h : m.w, H = oriz ? m.w : m.h;
+    const alto = oriz ? 0 : m.stato, basso = oriz ? (m.tipo === "ios" ? 21 : m.basso) : m.basso;
+    const post = document.createElement("div");
+    post.className = "postazione";
+    const scelta = document.createElement("select");
+    scelta.innerHTML = MODELLI.map(x => `<option value="${x.id}" ${x.id === m.id ? "selected" : ""}>${x.nome}</option>`).join("") +
+      '<option value="__togli">✕ Togli questo telefono</option>';
+    scelta.addEventListener("change", () => {
+      if (scelta.value === "__togli") stato.telefoni.splice(i, 1); else stato.telefoni[i] = scelta.value;
+      salva(); disegna();
+    });
+    const misure = document.createElement("div");
+    misure.className = "misure";
+    misure.textContent = `${W} × ${H} punti — area del sito ${W} × ${H - alto - basso}`;
+    const tel = document.createElement("div");
+    tel.className = "telefono " + m.tipo + (oriz ? " orizzontale" : "");
+    const schermo = document.createElement("div");
+    schermo.className = "schermo";
+    schermo.style.width = W + "px"; schermo.style.height = H + "px";
+    schermo.style.setProperty("--hstato", alto + "px");
+    schermo.style.setProperty("--hnav", basso + "px");
+    if (alto) {
+      const b = document.createElement("div");
+      b.className = "barra-stato";
+      b.innerHTML = `<span>${ora()}</span><span>${m.tipo === "ios" ? "📶 🔋" : "📶 ▮ 87%"}</span>`;
+      schermo.appendChild(b);
+      if (m.forma === "isola") schermo.insertAdjacentHTML("beforeend", '<div class="isola"></div>');
+      if (m.forma === "tacca") schermo.insertAdjacentHTML("beforeend", '<div class="tacca"></div>');
+      if (m.forma === "foro") schermo.insertAdjacentHTML("beforeend", '<div class="foro"></div>');
+    }
+    const fr = document.createElement("iframe");
+    fr.src = stato.url;
+    fr.title = m.nome;
+    fr.style.top = alto + "px"; fr.style.width = W + "px"; fr.style.height = (H - alto - basso) + "px";
+    fr.setAttribute("allow", "geolocation; clipboard-read; clipboard-write; fullscreen");
+    schermo.appendChild(fr);
+    if (basso) {
+      if (m.tipo === "ios") schermo.insertAdjacentHTML("beforeend", '<div class="barra-home"></div>');
+      else schermo.insertAdjacentHTML("beforeend", '<div class="barra-nav"><span>◁</span><span>○</span><span>▢</span></div>');
+    }
+    tel.appendChild(schermo);
+    const scala = document.createElement("div");
+    scala.className = "scala";
+    scala.appendChild(tel);
+    post.append(scelta, misure, scala);
+    banco.appendChild(post);
+    adatta(scala, tel);
+  });
+}
+
+function adatta(scala, tel) {
+  let z = stato.zoom === "auto" ? null : Number(stato.zoom);
+  if (z === null) {
+    const altoDisp = window.innerHeight - scala.getBoundingClientRect().top - 24;
+    const largoDisp = Math.max(320, (window.innerWidth - 60) / Math.max(1, stato.telefoni.length));
+    z = Math.min(1, altoDisp / tel.offsetHeight, largoDisp / tel.offsetWidth);
+  }
+  scala.style.transform = "scale(" + z + ")";
+  scala.style.width = (tel.offsetWidth * z) + "px";
+  scala.style.height = (tel.offsetHeight * z) + "px";
+  scala.style.transformOrigin = "top left";
+}
+
+$("indirizzo").value = stato.url;
+$("zoom").value = stato.zoom;
+$("apri").addEventListener("click", () => {
+  let u = $("indirizzo").value.trim();
+  if (!u) return;
+  if (!/^(https?:|file:)/i.test(u)) u = "https://" + u;
+  stato.url = u; salva(); disegna();
+});
+$("app").addEventListener("change", () => {
+  if (!$("app").value) return;
+  $("indirizzo").value = $("app").value; $("app").value = ""; $("apri").click();
+});
+$("indirizzo").addEventListener("keydown", (e) => { if (e.key === "Enter") $("apri").click(); });
+$("ricarica").addEventListener("click", disegna);
+$("ruota").addEventListener("click", () => { stato.orizzontale = !stato.orizzontale; salva(); disegna(); });
+$("zoom").addEventListener("change", () => { stato.zoom = $("zoom").value; salva(); disegna(); });
+$("aggiungi").addEventListener("click", () => { stato.telefoni.push("iphone-se"); salva(); disegna(); });
+let attesa = null;
+window.addEventListener("resize", () => { clearTimeout(attesa); attesa = setTimeout(disegna, 200); });
+disegna();
+</script>
+</body>
+</html>
