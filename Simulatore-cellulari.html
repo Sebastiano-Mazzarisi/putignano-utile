@@ -155,8 +155,10 @@ function disegna() {
     banco.appendChild(post);
     coppie.push([scala, tel]);
   });
+  ultimeCoppie = coppie;
   adattaTutti(coppie);
 }
+let ultimeCoppie = [];
 
 // Tutti gli schermi con la stessa scala: stanno su una riga e restano in proporzione tra loro
 // (un PC accanto a un telefono si vede quanto è davvero più grande). Con "Adatta" la scala è la più
@@ -204,7 +206,12 @@ $("ruota").addEventListener("click", () => { stato.orizzontale = !stato.orizzont
 $("zoom").addEventListener("change", () => { stato.zoom = $("zoom").value; salva(); disegna(); });
 $("aggiungi").addEventListener("click", () => { stato.telefoni.push("iphone-se"); salva(); disegna(); });
 let attesa = null;
-window.addEventListener("resize", () => { clearTimeout(attesa); attesa = setTimeout(disegna, 200); });
+// la finestra cambia misura: si riadatta solo la scala, SENZA ricaricare gli schermi (prima si ricaricavano
+// e si perdeva quello che c'era aperto, es. il QR che va a schermo intero spariva subito)
+window.addEventListener("resize", () => {
+  clearTimeout(attesa);
+  attesa = setTimeout(() => { if (!document.fullscreenElement) adattaTutti(ultimeCoppie); }, 200);
+});
 disegna();
 </script>
 </body>

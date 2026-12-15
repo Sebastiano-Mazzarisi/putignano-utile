@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "15/12/2026 08:40",
-  "carburanti_aggiornati": "15/12/2026 08:40",
-  "notizie_aggiornate": "15/12/2026 08:40",
+  "ultimo_aggiornamento": "15/12/2026 08:58",
+  "carburanti_aggiornati": "15/12/2026 08:58",
+  "notizie_aggiornate": "15/12/2026 08:58",
   "carburanti": [
     {
       "id": "27534",
@@ -21,7 +21,7 @@
           "carburante": "Benzina",
           "prezzo": 1.88,
           "self": true,
-          "aggiornamento": "11/12/2026 18:16:06"
+          "aggiornamento": "14/12/2026 07:21:24"
         },
         {
           "carburante": "Gasolio",
@@ -95,37 +95,37 @@
           "carburante": "Benzina",
           "prezzo": 2.088,
           "self": false,
-          "aggiornamento": "09/12/2026 18:30:05"
+          "aggiornamento": "14/12/2026 05:46:44"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.888,
           "self": true,
-          "aggiornamento": "09/12/2026 18:30:05"
+          "aggiornamento": "14/12/2026 05:46:44"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.386,
           "self": false,
-          "aggiornamento": "09/12/2026 18:30:05"
+          "aggiornamento": "14/12/2026 05:46:44"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.186,
           "self": true,
-          "aggiornamento": "09/12/2026 18:30:05"
+          "aggiornamento": "14/12/2026 05:46:44"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "09/12/2026 18:30:05"
+          "aggiornamento": "14/12/2026 05:46:44"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "09/12/2026 18:30:05"
+          "aggiornamento": "14/12/2026 05:46:44"
         }
       ]
     },
@@ -219,37 +219,37 @@
           "carburante": "Benzina",
           "prezzo": 2.099,
           "self": false,
-          "aggiornamento": "11/12/2026 08:23:48"
+          "aggiornamento": "13/12/2026 08:21:01"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.889,
           "self": true,
-          "aggiornamento": "11/12/2026 08:23:48"
+          "aggiornamento": "13/12/2026 08:21:01"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.399,
+          "prezzo": 2.379,
           "self": false,
-          "aggiornamento": "11/12/2026 08:23:48"
+          "aggiornamento": "13/12/2026 08:21:01"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.189,
+          "prezzo": 2.169,
           "self": true,
-          "aggiornamento": "11/12/2026 08:23:48"
+          "aggiornamento": "13/12/2026 08:21:01"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "11/12/2026 08:23:48"
+          "aggiornamento": "13/12/2026 08:21:01"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "11/12/2026 08:23:48"
+          "aggiornamento": "13/12/2026 08:21:01"
         }
       ]
     },
@@ -299,13 +299,13 @@
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "10/12/2026 07:55:14"
+          "aggiornamento": "13/12/2026 21:49:05"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "10/12/2026 07:55:14"
+          "aggiornamento": "13/12/2026 21:49:05"
         }
       ]
     }
@@ -382,7 +382,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "15/12/2026 08:40",
+  "farmacie_aggiornate": "15/12/2026 08:58",
   "farmacie": {
     "turni": {
       "2026-12-15": [
@@ -1129,7 +1129,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "15/12/2026 08:40",
+  "joyfit_aggiornata": "15/12/2026 08:58",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

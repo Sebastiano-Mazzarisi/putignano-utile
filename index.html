@@ -6079,6 +6079,7 @@
   const LINK_CONDIVISO = "https://is.gd/putignanoutile_link";
   const LINK_WHATSAPP = "https://is.gd/putignanoutile_wa";
   let qrWakeLock = null, qrVideo = null;
+  let qrSchermoIntero = false;   // lo schermo intero l'ha chiesto il QR (e il browser l'ha concesso)
   const QR_VIDEO = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAYWbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAD6AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAmd0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAD6AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAA+gAAAAAAABAAAAAAHfbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAABAABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABim1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUpzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAIPEiagEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAFYgAABWIAAAAYc3R0cwAAAAAAAAABAAAABAAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAAkc3RzegAAAAAAAAAAAAAABAAAApMAAAAKAAAACgAAAAoAAAAgc3RjbwAAAAAAAAAEAAAGWwAACQ4AAAk4AAAJYgAAAtl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAAD6AAAAAAAAAAAAAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAA+gAAAEAAABAAAAAAJRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAfQAAAgQBVxAAAAAAALWhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABTb3VuZEhhbmRsZXIAAAAB/G1pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAABwHN0YmwAAAB+c3RzZAAAAAAAAAABAAAAbm1wNGEAAAAAAAAAAQAAAAAAAAAAAAEAEAAAAAAfQAAAAAAANmVzZHMAAAAAA4CAgCUAAgAEgICAF0AVAAAAAAAfQAAAASAFgICABRWIVuUABoCAgAECAAAAFGJ0cnQAAAAAAAAfQAAAASAAAAAgc3R0cwAAAAAAAAACAAAAIAAABAAAAAABAAABAAAAAChzdHNjAAAAAAAAAAIAAAABAAAAAQAAAAEAAAACAAAACAAAAAEAAACYc3RzegAAAAAAAAAAAAAAIQAAABUAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAACRzdGNvAAAAAAAAAAUAAAZGAAAI7gAACRgAAAlCAAAJbAAAABpzZ3BkAQAAAHJvbGwAAAACAAAAAf//AAAAHHNiZ3AAAAAAcm9sbAAAAAEAAAAhAAAAAQAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAANObWRhdN4CAExhdmM2MC4zMS4xMDIAAjBADgAAAnwGBf//eNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0xIGRlYmxvY2s9MTotMzotMyBhbmFseXNlPTB4MToweDEgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTIuMDA6MC43MCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjIwAIAAAAAPZYiEBrOf//8PRQABU4+AARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZogGs51ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZpAGs51ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZpgGs51ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAc=';
   function qrIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
   // tiene acceso lo schermo finché il QR code è visibile
@@ -6118,10 +6119,15 @@
     ov.classList.remove("nascosto");
     document.body.style.overflow = "hidden";
     if (qrIos() || !navigator.wakeLock) qrAvviaVideo();   // subito, dentro il tocco
-    try {
-      if (ov.requestFullscreen) await ov.requestFullscreen({ navigationUI: "hide" });
-      else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen();
-    } catch (e) {}
+    // schermo intero solo se la pagina non è dentro un'altra (es. Simulatore cellulari) e non lo è già:
+    // il QR resta comunque a tutta pagina anche senza
+    qrSchermoIntero = false;
+    if (window.self === window.top && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      try {
+        if (ov.requestFullscreen) { await ov.requestFullscreen({ navigationUI: "hide" }); qrSchermoIntero = !ov.classList.contains("nascosto") && document.fullscreenElement === ov; }
+        else if (ov.webkitRequestFullscreen) { ov.webkitRequestFullscreen(); qrSchermoIntero = true; }
+      } catch (e) { qrSchermoIntero = false; }
+    }
     qrTieniAcceso();
   }
   function chiudiQr() {
@@ -6129,14 +6135,23 @@
     if (ov.classList.contains("nascosto")) return;
     ov.classList.add("nascosto");
     document.body.style.overflow = "";
+    const eraIntero = qrSchermoIntero;
+    qrSchermoIntero = false;
     try {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+      if (eraIntero && document.fullscreenElement === ov) document.exitFullscreen().catch(() => {});
+      else if (eraIntero && document.webkitFullscreenElement === ov) document.webkitExitFullscreen();
     } catch (e) {}
     qrLasciaSpegnere();
   }
-  // uscendo dallo schermo intero con il tasto del telefono o con Esc si chiude anche il QR
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) chiudiQr(); });
+  // uscendo dallo schermo intero con il tasto del telefono o con Esc si chiude anche il QR, ma solo se lo
+  // schermo intero era quello del QR (prima un'uscita qualsiasi, anche vecchia, chiudeva il QR appena aperto)
+  const qrUscitaSchermoIntero = () => {
+    const ov = document.getElementById("qr-overlay");
+    const ora = document.fullscreenElement || document.webkitFullscreenElement;
+    if (qrSchermoIntero && ora !== ov) { qrSchermoIntero = false; chiudiQr(); }
+  };
+  document.addEventListener("fullscreenchange", qrUscitaSchermoIntero);
+  document.addEventListener("webkitfullscreenchange", qrUscitaSchermoIntero);
   // sul PC e sull'iPhone di Nino (gestore) il tasto QRCode apre la ricerca furba; per tutti gli altri mostra il QR
   window.__puApriQr = apriQr;
   document.getElementById("btn-qr").addEventListener("click", () => { if (window.__puCercaGestore && window.__puCercaGestore()) return; apriQr(); });
