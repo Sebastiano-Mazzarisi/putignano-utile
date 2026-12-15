@@ -1,11 +1,16 @@
 {
-  "aggiornato_alle": "15/12/2026 17:10",
+  "aggiornato_alle": "15/12/2026 19:11",
   "dal_data_it": "16/11/2026",
   "dal_data_iso": "2026-11-16",
   "al_data_it": "15/12/2026",
   "giorni": 30,
   "totale": 11,
-  "errori_fonti": [],
+  "errori_fonti": [
+    {
+      "fonte": "Web",
+      "messaggio": "429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=necrologio+Putignano+%28%22anni%22+OR+%22%C3%A8+venuto+a+mancare%22%29&hl=it&gl=IT&ceid=IT:it"
+    }
+  ],
   "decessi": [
     {
       "nome": "Anna Rosa Laterza",
@@ -17,7 +22,7 @@
       "data_iso": "2026-12-13",
       "data_it": "13/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0tSCSDPgmqYhd2H4H7yqK195nnhNp88sRCr19Hzj6SRwBqJmoS339K96vn6yyADryl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=dEe46DppZDcQ7kNvwFygRYm&_nc_oc=AdqVIJRth6pR6KcsmRpmBqc3MxdviAM5UCnmz8N2qnqrTdwz9WmS8kySVveN-o-LRuA&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=L3EalT77wdpEzWRDkF8SOw&_nc_ss=7f389&oh=00_AQWl80eY9-d7jLmFltUZKvVBIJHIjo5TcQTLkIKsatiq-A&oe=6B27353E",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=dEe46DppZDcQ7kNvwFygRYm&_nc_oc=AdqVIJRth6pR6KcsmRpmBqc3MxdviAM5UCnmz8N2qnqrTdwz9WmS8kySVveN-o-LRuA&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=B8OY9lFTAcZWTze9nXp_sw&_nc_ss=7f389&oh=00_AQWlH0vZvXOYs0DCcndMSVmdOPi223ZUXRd_V-VsopBG3g&oe=6B276D7E",
       "foto": "foto-decessi/2d83f050141fc6b7.jpg",
       "altre_fonti": []
     },
@@ -59,7 +64,7 @@
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0Bn2MKBhFZ9DfK7gWiCez5pEwtwjP1FQvQzJrM5GHwug7SMbWfmF6Kz5Y8vTJYymVl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwFR1cka&_nc_oc=Adomxl-QcGdNdrK69iJUk5nQYiHMkrKbCnhPmeQNK_xcwqC-6DvDy0we1dpu4KxaxiM&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=l26aAd6HM6Ig8Bb4xhjO8Q&_nc_ss=7f389&oh=00_AQUOe_XWgTBUuhHNiUOklzIVXd4LLNI6r7Lfo6qL5TKaMA&oe=6B274CE7",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwFR1cka&_nc_oc=Adomxl-QcGdNdrK69iJUk5nQYiHMkrKbCnhPmeQNK_xcwqC-6DvDy0we1dpu4KxaxiM&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=oLEGvB5kbEiVtwA769TI9g&_nc_ss=7f389&oh=00_AQVah4WmiWUiDPBAZDEPKJi9LqEE4m5rJDyr3SQsc1Y1Hw&oe=6B274CE7",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
       "altre_fonti": []
     },
@@ -115,7 +120,7 @@
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CWqHuQek3UKwzRq98uLYKAUbf4JrN7QfByvsUVX76rkSdxYAh5385x2SM7GNLoB8l&id=61553841729881",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=-kTAsBqJ1okQ7kNvwGp5g5M&_nc_oc=Adqcs-811IFBsq8iOl52DDIb34smtvsaWYKLNHc-KQlJaIX0OhjK7zBhm8PjznnkjK8&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=ywn0VAruq4pdo5dKhzXt6A&_nc_ss=7f389&oh=00_AQWqQws1XDt9zL355uEsU5NePkIdWVNSNivgaYh-EU7l6Q&oe=6B2744AA",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=-kTAsBqJ1okQ7kNvwGp5g5M&_nc_oc=Adqcs-811IFBsq8iOl52DDIb34smtvsaWYKLNHc-KQlJaIX0OhjK7zBhm8PjznnkjK8&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=Lrqtbyn6Iqtk8Eq7Bh38-Q&_nc_ss=7f389&oh=00_AQUW71Pmc7SSwvZ0CYHzvW4NtNncv189bd0dvI5DVa4eUw&oe=6B2744AA",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
