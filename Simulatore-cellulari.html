@@ -14,14 +14,18 @@
   select, button { font: inherit; padding: 8px 10px; border: 1px solid #c4cdd8; border-radius: 8px; background: #fff; cursor: pointer; }
   button.primario { background: var(--blu); color: #fff; border-color: var(--blu); font-weight: 700; }
   label { font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px; }
-  main { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 22px 12px 40px; }
+  main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; justify-content: center; padding: 22px 12px 40px; }
   .postazione { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .postazione select { min-width: 230px; }
   .misure { font-size: 0.85rem; color: #475569; }
-  .scala { transform-origin: top center; }
+  .scala { position: relative; }
+  .scala > .telefono { position: absolute; left: 0; top: 0; }
   /* scocca del telefono */
   .telefono { width: max-content; position: relative; background: #111827; border-radius: 52px; padding: 14px; box-shadow: 0 18px 40px rgba(15,23,42,.35), inset 0 0 0 2px #374151; }
   .telefono.android { border-radius: 38px; padding: 12px; }
+  .telefono.pc { border-radius: 14px; padding: 12px 12px 30px; background: #1f2937; }
+  .telefono.pc .schermo { border-radius: 4px; }
+  .telefono.pc::after { content: ""; position: absolute; left: 50%; bottom: -26px; width: 30%; margin-left: -15%; height: 26px; background: #9ca3af; border-radius: 0 0 10px 10px; }
   .schermo { position: relative; background: #fff; border-radius: 40px; overflow: hidden; }
   .telefono.android .schermo { border-radius: 28px; }
   .telefono.orizzontale .schermo { border-radius: 40px; }
@@ -49,14 +53,16 @@
   <button id="ricarica" title="Ricarica tutti i telefoni">⟳ Ricarica</button>
   <button id="ruota" title="Verticale / orizzontale">⤾ Ruota</button>
   <label>Zoom <select id="zoom"><option value="auto">Adatta</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
-  <button id="aggiungi" title="Aggiungi un altro telefono">＋ Telefono</button>
+  <button id="aggiungi" title="Aggiungi un altro schermo">＋ Schermo</button>
+  <label title="Quello che fai in uno schermo si ripete negli altri"><input type="checkbox" id="sincro"> Sincronizza</label>
 </header>
 <main id="banco"></main>
 <p class="nota">
   Le misure sono quelle reali degli schermi (in punti CSS, come li vede il sito). La pagina viene disegnata dal motore di
   questo browser: impaginazione, caratteri, larghezze e "media query" sono quelli del telefono, ma piccole differenze
   di Safari (iPhone) si vedono solo sul telefono vero. Le barre di stato e di navigazione sono disegnate sopra il sito
-  per mostrare lo spazio che occupano. Alcuni siti (es. Facebook, Google) non si lasciano aprire dentro un'altra pagina:
+  per mostrare lo spazio che occupano. Con "Sincronizza" tocchi, scorrimenti e testo scritto in uno schermo si ripetono
+  negli altri (funziona con Putignano Utile, che ha il codice apposta; gli altri siti si vedono ma non si sincronizzano). Alcuni siti (es. Facebook, Google) non si lasciano aprire dentro un'altra pagina:
   al loro posto compare una faccina triste. Per tornare alle tue app usa il menu "Le mie app…" in alto.
 </p>
 <script>
@@ -70,35 +76,51 @@ const MODELLI = [
   { id: "galaxy-s23",    nome: "Samsung Galaxy S23",      w: 360, h: 780, tipo: "android", stato: 28, basso: 48, forma: "foro" },
   { id: "pixel-8",       nome: "Google Pixel 8",          w: 412, h: 915, tipo: "android", stato: 28, basso: 48, forma: "foro" },
   { id: "piccolo",       nome: "Android piccolo (360×640)", w: 360, h: 640, tipo: "android", stato: 24, basso: 48, forma: "foro" },
+  { id: "pc-portatile",  nome: "PC portatile (1366×768)",  w: 1366, h: 657, tipo: "pc", stato: 0, basso: 0, forma: "" },
+  { id: "pc-fullhd",     nome: "PC Full HD (1920×1080)",   w: 1920, h: 945, tipo: "pc", stato: 0, basso: 0, forma: "" },
 ];
 const CHIAVE = "simulatore-cellulari";
-let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test", telefoni: ["iphone-15", "galaxy-a"], orizzontale: false, zoom: "auto" };
+let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test", telefoni: ["iphone-15", "galaxy-a", "pc-portatile"], orizzontale: false, zoom: "auto", sincro: true };
 try { Object.assign(stato, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch (e) {}
+// novità: lo schermo del PC compare una volta da solo anche a chi aveva già scelto i telefoni
+if (!stato.v2) { if (!stato.telefoni.some(t => /^pc-/.test(t))) stato.telefoni.push("pc-portatile"); stato.v2 = 1; if (stato.sincro === undefined) stato.sincro = true; }
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 
+// con "Sincronizza" l'indirizzo riceve ?sim=1: la pagina (es. Putignano Utile) manda tocchi, scorrimenti e testo
+function indirizzoSim(u) {
+  if (!stato.sincro) return u;
+  const [base, ...resto] = u.split("#");
+  return base + (base.includes("?") ? "&" : "?") + "sim=1" + (resto.length ? "#" + resto.join("#") : "");
+}
+// ciò che arriva da uno schermo si ripete in tutti gli altri
+window.addEventListener("message", (e) => {
+  if (!stato.sincro || !e.data || !e.data.__sim) return;
+  document.querySelectorAll("#banco iframe").forEach(f => { if (f.contentWindow && f.contentWindow !== e.source) f.contentWindow.postMessage(e.data, "*"); });
+});
 function ora() { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
 
 function disegna() {
   const banco = $("banco");
   banco.innerHTML = "";
+  const coppie = [];
   stato.telefoni.forEach((idModello, i) => {
     const m = MODELLI.find(x => x.id === idModello) || MODELLI[0];
-    const oriz = stato.orizzontale;
+    const oriz = stato.orizzontale && m.tipo !== "pc";
     const W = oriz ? m.h : m.w, H = oriz ? m.w : m.h;
     const alto = oriz ? 0 : m.stato, basso = oriz ? (m.tipo === "ios" ? 21 : m.basso) : m.basso;
     const post = document.createElement("div");
     post.className = "postazione";
     const scelta = document.createElement("select");
     scelta.innerHTML = MODELLI.map(x => `<option value="${x.id}" ${x.id === m.id ? "selected" : ""}>${x.nome}</option>`).join("") +
-      '<option value="__togli">✕ Togli questo telefono</option>';
+      '<option value="__togli">✕ Togli questo schermo</option>';
     scelta.addEventListener("change", () => {
       if (scelta.value === "__togli") stato.telefoni.splice(i, 1); else stato.telefoni[i] = scelta.value;
       salva(); disegna();
     });
     const misure = document.createElement("div");
     misure.className = "misure";
-    misure.textContent = `${W} × ${H} punti — area del sito ${W} × ${H - alto - basso}`;
+    misure.textContent = m.tipo === "pc" ? `finestra del browser ${W} × ${H} punti` : `${W} × ${H} punti — area del sito ${W} × ${H - alto - basso}`;
     const tel = document.createElement("div");
     tel.className = "telefono " + m.tipo + (oriz ? " orizzontale" : "");
     const schermo = document.createElement("div");
@@ -116,7 +138,7 @@ function disegna() {
       if (m.forma === "foro") schermo.insertAdjacentHTML("beforeend", '<div class="foro"></div>');
     }
     const fr = document.createElement("iframe");
-    fr.src = stato.url;
+    fr.src = indirizzoSim(stato.url);
     fr.title = m.nome;
     fr.style.top = alto + "px"; fr.style.width = W + "px"; fr.style.height = (H - alto - basso) + "px";
     fr.setAttribute("allow", "geolocation; clipboard-read; clipboard-write; fullscreen");
@@ -131,25 +153,41 @@ function disegna() {
     scala.appendChild(tel);
     post.append(scelta, misure, scala);
     banco.appendChild(post);
-    adatta(scala, tel);
+    coppie.push([scala, tel]);
   });
+  adattaTutti(coppie);
 }
 
-function adatta(scala, tel) {
+// Tutti gli schermi con la stessa scala: stanno su una riga e restano in proporzione tra loro
+// (un PC accanto a un telefono si vede quanto è davvero più grande). Con "Adatta" la scala è la più
+// grande che fa stare tutto nella finestra, senza superare il 100%.
+function adattaTutti(coppie) {
+  if (!coppie.length) return;
+  coppie.forEach(([scala, tel]) => { tel.style.transform = ""; });
+  const misure = coppie.map(([scala, tel]) => [tel.offsetWidth, tel.offsetHeight]);
   let z = stato.zoom === "auto" ? null : Number(stato.zoom);
   if (z === null) {
-    const altoDisp = window.innerHeight - scala.getBoundingClientRect().top - 24;
-    const largoDisp = Math.max(320, (window.innerWidth - 60) / Math.max(1, stato.telefoni.length));
-    z = Math.min(1, altoDisp / tel.offsetHeight, largoDisp / tel.offsetWidth);
+    const top = coppie[0][0].getBoundingClientRect().top + window.scrollY;
+    const altoDisp = window.innerHeight - top - 30;
+    const largoDisp = window.innerWidth - 40 - 28 * coppie.length;
+    const sommaW = misure.reduce((t, m) => t + m[0], 0);
+    const maxH = Math.max(...misure.map(m => m[1]));
+    z = Math.min(1, largoDisp / sommaW, altoDisp / maxH);
+    z = Math.max(z, 0.2);
   }
-  scala.style.transform = "scale(" + z + ")";
-  scala.style.width = (tel.offsetWidth * z) + "px";
-  scala.style.height = (tel.offsetHeight * z) + "px";
-  scala.style.transformOrigin = "top left";
+  coppie.forEach(([scala, tel], i) => {
+    const [W, H] = misure[i];
+    tel.style.transformOrigin = "top left";
+    tel.style.transform = "scale(" + z + ")";
+    scala.style.width = Math.ceil(W * z) + "px";
+    scala.style.height = Math.ceil(H * z + (tel.classList.contains("pc") ? 26 * z : 0)) + "px";
+  });
 }
 
 $("indirizzo").value = stato.url;
 $("zoom").value = stato.zoom;
+$("sincro").checked = !!stato.sincro;
+$("sincro").addEventListener("change", () => { stato.sincro = $("sincro").checked; salva(); disegna(); });
 $("apri").addEventListener("click", () => {
   let u = $("indirizzo").value.trim();
   if (!u) return;

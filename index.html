@@ -11274,5 +11274,75 @@
     window.__puCerca = async (t) => (await serviziCoinvolti(t)).map(x => nomeSez(document.getElementById(x.sez)));
   })();
 </script>
+<script>
+  // ---------- Simulatore cellulari: sincronizzazione degli schermi ----------
+  // Attiva SOLO quando la pagina è aperta dentro Simulatore-cellulari.html con "?sim=1" nell'indirizzo.
+  // Ogni tocco, scorrimento e testo scritto viene mandato al simulatore, che lo ripete negli altri
+  // schermi: così si vedono le stesse videate su iPhone, Android e PC. Per gli utenti normali non fa nulla.
+  (function () {
+    if (!/[?&]sim=1\b/.test(location.search) || window.parent === window) return;
+    // posizione di un elemento: dall'antenato più vicino con un id, poi la posizione tra i fratelli
+    function percorso(el) {
+      const catena = [];
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (el.id) return { id: el.id, catena: catena.reverse() };
+        const padre = el.parentElement;
+        if (!padre) break;
+        catena.push(Array.prototype.indexOf.call(padre.children, el));
+        el = padre;
+      }
+      return { id: "", catena: catena.reverse() };
+    }
+    function trova(p) {
+      if (!p) return null;
+      if (p.doc) return document.scrollingElement || document.documentElement;
+      let el = p.id ? document.getElementById(p.id) : document.body;
+      for (const i of (p.catena || [])) { if (!el) return null; el = el.children[i]; }
+      return el || null;
+    }
+    const invia = (m) => { m.__sim = 1; try { window.parent.postMessage(m, "*"); } catch (e) {} };
+    const quieti = new Map();      // elemento -> fino a quando ignorare i suoi scorrimenti (appena impostati da fuori)
+    // tocchi (solo quelli veri; niente collegamenti che aprono altre finestre o telefonano)
+    document.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (a && (a.target === "_blank" || /^(tel|mailto|sms|geo|whatsapp):/i.test(a.getAttribute("href") || ""))) return;
+      invia({ t: "click", p: percorso(e.target) });
+    }, true);
+    // scorrimento (in proporzione: gli schermi hanno altezze diverse)
+    let inAttesa = null;
+    document.addEventListener("scroll", (e) => {
+      const el = (e.target === document) ? (document.scrollingElement || document.documentElement) : e.target;
+      if ((quieti.get(el) || 0) > Date.now()) return;
+      if (inAttesa) return;
+      inAttesa = requestAnimationFrame(() => {
+        inAttesa = null;
+        const max = el.scrollHeight - el.clientHeight;
+        const p = (el === document.scrollingElement || el === document.documentElement) ? { doc: 1 } : percorso(el);
+        invia({ t: "scroll", p, r: max > 0 ? el.scrollTop / max : 0 });
+      });
+    }, true);
+    // testo scritto (es. la ricerca)
+    document.addEventListener("input", (e) => {
+      if (!e.isTrusted || !("value" in e.target)) return;
+      invia({ t: "input", p: percorso(e.target), v: e.target.value });
+    }, true);
+    // comandi arrivati dagli altri schermi
+    window.addEventListener("message", (e) => {
+      const m = e.data;
+      if (!m || !m.__sim) return;
+      const el = trova(m.p);
+      if (!el) return;
+      if (m.t === "click") { if (typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+      else if (m.t === "scroll") {
+        quieti.set(el, Date.now() + 250);
+        el.scrollTop = m.r * Math.max(0, el.scrollHeight - el.clientHeight);
+      } else if (m.t === "input" && "value" in el) {
+        el.value = m.v;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  })();
+</script>
 </body>
 </html>
