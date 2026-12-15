@@ -32,6 +32,9 @@ echo  1/7 Aggiornamento dati (farmacie, carburanti, meteo, notizie, guida TV)...
 python -c "import pypdf" >nul 2>&1 || python -m pip install --quiet pypdf >> "%LOG%" 2>&1
 python aggiorna_dati.py >> "%LOG%" 2>&1
 if errorlevel 1 py aggiorna_dati.py >> "%LOG%" 2>&1
+rem video degli istruttori (servizio Palestra): si rifa' da solo se sono cambiati i corsi, le foto o i ruoli
+echo [1b] Video degli istruttori >> "%LOG%"
+if exist "istruttori\Video-Istruttori.py" python "istruttori\Video-Istruttori.py" --se-cambiato >> "%LOG%" 2>&1
 
 echo [2] Workflow GitHub >> "%LOG%"
 if exist "aggiorna-workflow.yml" (

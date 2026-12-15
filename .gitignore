@@ -93,3 +93,5 @@ istruttori/*.mp4
 Regole.Firebase.Esatto.txt
 # ...tranne la versione leggera del video degli istruttori, che usa il servizio Palestra
 !istruttori/video-istruttori.mp4
+# Firma dell'ultimo video degli istruttori (Video-Istruttori.py --se-cambiato): resta sul PC
+istruttori/video-istruttori.firma

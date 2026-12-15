@@ -2,7 +2,9 @@
 rem Pubblica-Palestra.bat - Putignano Utile
 rem Ogni ora controlla se l'orario settimanale della palestra (PDF su Google Drive, data nel titolo) e' cambiato
 rem (Controlla-Palestra.py). Se e' cambiato ricostruisce tutti i dati (aggiorna_dati.py: orari, PDF della settimana,
-rem istruttori e tutto il resto) e pubblica su GitHub SOLO i file dei dati: dati.json, joyfit-settimana.pdf, tv.json.
+rem istruttori e tutto il resto), rifa' il video degli istruttori se sono cambiati i loro corsi
+rem (istruttori\Video-Istruttori.py --se-cambiato) e pubblica su GitHub SOLO i file dei dati:
+rem dati.json, joyfit-settimana.pdf, tv.json e istruttori\video-istruttori.mp4.
 rem Le altre modifiche in corso nella cartella non vengono pubblicate.
 rem Lanciato in automatico ogni ora dall'attivita' pianificata "Putignano Utile - Palestra" (creata da Pianifica-Pubblica.ps1).
 rem Si puo' anche lanciare a mano con un doppio clic.
@@ -43,6 +45,9 @@ echo [2] Ricostruzione di tutti i dati >> "%LOG%"
 %PY% aggiorna_dati.py >> "%LOG%" 2>&1
 if errorlevel 1 (echo AGGIORNAMENTO NON RIUSCITO >> "%LOG%" & goto fine)
 
+echo [2b] Video degli istruttori >> "%LOG%"
+if exist "istruttori\Video-Istruttori.py" %PY% "istruttori\Video-Istruttori.py" --se-cambiato >> "%LOG%" 2>&1
+
 echo [3] Pubblicazione dei dati >> "%LOG%"
 set TENTATIVO=0
 :pubblica
@@ -53,6 +58,7 @@ git reset --mixed origin/main >> "%LOG%" 2>&1
 git add dati.json >> "%LOG%" 2>&1
 if exist joyfit-settimana.pdf git add joyfit-settimana.pdf >> "%LOG%" 2>&1
 if exist tv.json git add tv.json >> "%LOG%" 2>&1
+if exist "istruttori\video-istruttori.mp4" git add "istruttori/video-istruttori.mp4" >> "%LOG%" 2>&1
 git diff --cached --quiet && (echo Nessuna novita' da pubblicare >> "%LOG%" & goto fine)
 rem SICUREZZA: si pubblica solo se il sito resta completo (index.html presente e almeno 30 file)
 set NFILE=0

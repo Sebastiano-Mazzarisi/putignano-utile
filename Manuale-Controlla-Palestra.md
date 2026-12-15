@@ -36,3 +36,9 @@ Il controllo funziona quando il PC è acceso; se il PC era spento, parte appena 
 
 ## Requisiti
 Python con la libreria `pypdf` (la installa `.Pubblica.bat` se manca), Git configurato come per `.Pubblica.bat`.
+
+## Video degli istruttori
+Quando l'orario cambia, dopo `aggiorna_dati.py` parte anche `istruttori\Video-Istruttori.py --se-cambiato`: se i corsi
+degli istruttori (o le foto, i ruoli, il logo, la musica) sono cambiati rifà il video degli istruttori, e la versione
+leggera `istruttori\video-istruttori.mp4` viene pubblicata insieme a `dati.json`. Se non è cambiato niente il video
+non si rifà. Lo stesso controllo lo fa anche `.Pubblica.bat`. Vedi `istruttori\Manuale-Video-Istruttori.md`.
