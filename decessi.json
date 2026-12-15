@@ -1,16 +1,11 @@
 {
-  "aggiornato_alle": "15/12/2026 07:10",
+  "aggiornato_alle": "15/12/2026 09:10",
   "dal_data_it": "16/11/2026",
   "dal_data_iso": "2026-11-16",
   "al_data_it": "15/12/2026",
   "giorni": 30,
   "totale": 11,
-  "errori_fonti": [
-    {
-      "fonte": "Giornali",
-      "messaggio": "Expecting value: line 1 column 1 (char 0)"
-    }
-  ],
+  "errori_fonti": [],
   "decessi": [
     {
       "nome": "Anna Rosa Laterza",
@@ -22,11 +17,9 @@
       "data_iso": "2026-12-13",
       "data_it": "13/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0tSCSDPgmqYhd2H4H7yqK195nnhNp88sRCr19Hzj6SRwBqJmoS339K96vn6yyADryl&id=100057272326578",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=dEe46DppZDcQ7kNvwGRvJDy&_nc_oc=Adq8D5rVB-vjnyzoI5VejO4yrpyHTC2NCuY00jULVPBONBj99NmKaPyHUgQ3w6gQRGI&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=H1md7pC_AXUmDaoqpsmljw&_nc_ss=7f389&oh=00_AQVn8nZV07WCxbjiqegcCfBPuiJrp4EANnwj6HGKChnB-w&oe=6B26C4BE",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=dEe46DppZDcQ7kNvwGRvJDy&_nc_oc=Adq8D5rVB-vjnyzoI5VejO4yrpyHTC2NCuY00jULVPBONBj99NmKaPyHUgQ3w6gQRGI&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=b5R_acxUPXsTCse_04vdkQ&_nc_ss=7f389&oh=00_AQXGUebs2EUEm9wIzE2H17DpT8Pi0s2c8NX5v69Y5ryz5A&oe=6B26C4BE",
       "foto": "foto-decessi/2d83f050141fc6b7.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid02wyqd8ZK8gikbJ44wvV4XqoMJXwRSgy82zwqNcy8FHUVnn8fXiZ2QunTxGt6oHUyQl&id=100057272326578"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Alessandro Sportelli",
@@ -66,11 +59,9 @@
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0Bn2MKBhFZ9DfK7gWiCez5pEwtwjP1FQvQzJrM5GHwug7SMbWfmF6Kz5Y8vTJYymVl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwG6cNkE&_nc_oc=AdozNDzUTBauh2pdDyK-J3tet7w1Out6wDTw01M92K8jwK-46aavgqF9k9Ph4Pj2R1c&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=WrnrOpb6R2MFYSwH0lOaBg&_nc_ss=7f389&oh=00_AQUp1FAPLeYuagwq0oXcboCOF6W-wXnmCrvExRnwb0JN2Q&oe=6B26A427",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hHjO0qIx5aAQ7kNvwG6cNkE&_nc_oc=AdozNDzUTBauh2pdDyK-J3tet7w1Out6wDTw01M92K8jwK-46aavgqF9k9Ph4Pj2R1c&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=jMAUMppm36SuetZFmL6lEA&_nc_ss=7f389&oh=00_AQUQOEGKAalR27s_zojy6QJmZ92hAN-HolOMe9eX-P7QKw&oe=6B26DC67",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid02FKfYEMKcQFbGCiuSpauEgypasKkLsP72Fufx6FjxGB47BJVagtU2tYbonfezRarTl&id=100057272326578"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Domenico Romanazzi",
@@ -96,11 +87,9 @@
       "data_iso": "2026-12-01",
       "data_it": "01/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid034Y7G4FJPGXjq9aNv3ErimujEFKMMwExEAdqdcfuD9MVHTyn92EN75k8By3trHEzWl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=rLSyeJjx0jgQ7kNvwF0-TAZ&_nc_oc=AdoEO_3hJBoVBmF57uCbz-jodGWloppxWJJhn2Cof-vwXjmzZFg924pNABjI7bD9t40&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=FJDvsTPugG8y_OSH-tZjEw&_nc_ss=7f389&oh=00_AQX3kKQrl4fo6EflWQ_QUYHE1f6kIoG9kNFvLGWj7AMchQ&oe=6B26A1AB",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/935653204_4082882448518447_785521409707966373_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=rLSyeJjx0jgQ7kNvwF0-TAZ&_nc_oc=AdoEO_3hJBoVBmF57uCbz-jodGWloppxWJJhn2Cof-vwXjmzZFg924pNABjI7bD9t40&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=nlVhhxQex6xXWglaGhgGBA&_nc_ss=7f389&oh=00_AQXWIiZYihXN-tROUgipAb4krRnAmdgAuxAiTcdEFDQigQ&oe=6B26D9EB",
       "foto": "foto-decessi/762fcca966e20daa.jpg",
-      "altre_fonti": [
-        "https://www.facebook.com/permalink.php?story_fbid=pfbid034EJjnjzvGTecGm2MXF5m7CBqCHYQmcWxh7jRxEcZ8eHPp1DDCyvAWg7dqk57Nj7kl&id=100057272326578"
-      ]
+      "altre_fonti": []
     },
     {
       "nome": "Gaetano Campanella",
@@ -126,7 +115,7 @@
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CWqHuQek3UKwzRq98uLYKAUbf4JrN7QfByvsUVX76rkSdxYAh5385x2SM7GNLoB8l&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=-kTAsBqJ1okQ7kNvwGVirSz&_nc_oc=AdoSj2fShqZccCoSQLXMxPeUANWc8Fs_NqN8aYt4xtQct2WoMzCBjuaJyhnHq0zX6fA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=IAmW00Mana-2l5WiwWR7mg&_nc_ss=7f389&oh=00_AQW6C5WqqIhwQznCHsDIjsWKzpmnPM8d4Y2REMx1ebuGtw&oe=6B269BEA",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=-kTAsBqJ1okQ7kNvwGVirSz&_nc_oc=AdoSj2fShqZccCoSQLXMxPeUANWc8Fs_NqN8aYt4xtQct2WoMzCBjuaJyhnHq0zX6fA&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=b4slvlkLN1PU4HByehN71g&_nc_ss=7f389&oh=00_AQWK2yH3nwhL0Dj8lPBLDz83tdMKvMdtveeU4f_xkI3VXw&oe=6B26D42A",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
