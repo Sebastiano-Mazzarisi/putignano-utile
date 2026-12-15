@@ -1,11 +1,11 @@
-AGGIUNTA PER IL GIOCO "ESATTO!" DI PUTIGNANO UTILE  (preparata il 15/12/2026)
+AGGIUNTA PER IL GIOCO "ESATTO!" DI PUTIGNANO UTILE  (ATTIVA su Firebase dal 15/12/2026)
 
 Serve per i due valori di "I tuoi giorni" che riguardano tutti i giocatori:
 - "Il miglior risultato oggi fra tutti"  -> putignano-utile/esatto/giorni/<AAAA-MM-GG>/<dispositivo> = miglior punteggio del giorno
 - "Il miglior risultato di sempre"       -> putignano-utile/esatto/record = { "tot": punteggio, "giorno": "AAAA-MM-GG" }
 
 Le regole permettono solo numeri da 0 a 100, che possono solo salire (un dispositivo non puo' abbassare il suo
-punteggio del giorno e il record si puo' solo battere). Non si salvano nomi o altri dati personali: il dispositivo
+punteggio del giorno e il record si puo' solo battere); nessuno puo' cancellare punteggi o record. Non si salvano nomi o altri dati personali: il dispositivo
 e' un codice casuale che cambia ogni giorno.
 
 Inserire questo blocco dentro "putignano-utile", subito prima del blocco "sezioni" (come per "suggerimenti").
@@ -17,13 +17,13 @@ Il blocco precedente deve terminare con una virgola.
           "$giorno": {
             ".validate": "$giorno.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
             "$id": {
-              ".write": true,
+              ".write": "newData.exists()",
               ".validate": "$id.length >= 8 && $id.length <= 60 && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100 && (!data.exists() || newData.val() >= data.val())"
             }
           }
         },
         "record": {
-          ".write": true,
+          ".write": "newData.exists()",
           ".validate": "newData.hasChildren(['tot', 'giorno']) && newData.child('tot').isNumber() && newData.child('tot').val() >= 0 && newData.child('tot').val() <= 100 && (!data.exists() || newData.child('tot').val() > data.child('tot').val())",
           "tot": {
             ".validate": "newData.isNumber()"
