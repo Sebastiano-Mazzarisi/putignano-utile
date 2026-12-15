@@ -959,6 +959,8 @@
     .amb-voce.principale { background: #f0f6fc; border-color: #c9dcf0; }
     .amb-zona { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; color: #64748b; text-transform: uppercase; }
     .amb-nome { font-size: 1.08rem; font-weight: 900; margin-top: 1px; }
+    /* nomi nei riquadri dei servizi: una parola troppo lunga per la colonna va a capo invece di uscire dal bordo */
+    .amb-nome, .med-nome, .dae-nome, .vet-nome, .dec-nome, .ag-nome, .cdr-nome, .ft-nome, .sm-nome, .ct-nome, .st-nome, .segui-nome, .vmt-nome { overflow-wrap: anywhere; min-width: 0; }
     .amb-ind { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .amb-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .amb-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #0f766e; color: #ffffff; }
