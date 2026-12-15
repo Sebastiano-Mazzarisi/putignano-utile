@@ -410,7 +410,10 @@
     .cdr-ora { background: #16a34a; color: #ffffff; border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; vertical-align: middle; }
     .cdr-riga { display: flex; justify-content: space-between; gap: 10px; font-size: 0.92rem; padding: 3px 0; border-top: 1px solid #f1f5f9; }
     .cdr-riga span:last-child { font-weight: 700; text-align: right; }
-    .cdr-info { margin-top: 8px; font-size: 0.9rem; }
+    .cdr-info { margin-top: 6px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    .cdr-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+    .cdr-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px; white-space: nowrap; }
+    .cdr-azioni a.mappa { background: #ffffff; color: #14532d; border: 2px solid #14532d; }
     .cdr-nw { white-space: nowrap; }
 
     .diff-box small {
@@ -569,6 +572,15 @@
     .servizio-tel { flex: 0 0 auto; text-decoration: none; background: var(--primary-dark); color: #ffffff; font-weight: 900; font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; white-space: nowrap; }
     .servizio-allerta { align-items: stretch; }
     .servizio-allerta .servizio-nome { flex: 1 1 100%; }
+    /* Servizi: schede standard (nome, descrizione, telefono e sito affiancati) a tutta larghezza */
+    .srv-std .servizio { align-items: stretch; gap: 0; background: #ffffff; border-width: 1px; padding: 11px 12px; }
+    .srv-nome { font-size: 1.05rem; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+    .srv-desc { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin-top: 3px; }
+    .srv-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .srv-azioni a.srv-mappa { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px;
+      background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); white-space: nowrap; }
+    .srv-azioni a.srv-sito { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px;
+      background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); white-space: nowrap; }
     .mt-allerta { margin-top: 12px; }
     .allerta-segno { flex: 1 1 100%; display: flex; gap: 8px; font-size: 0.85rem; font-weight: 900; line-height: 1.25; }
     .allerta-segno > div { flex: 1; background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; }
@@ -980,7 +992,7 @@
 
     /* Cornice nera sottile (come i riquadri della prima videata) per tutti i riquadri interni dei servizi */
     :is(.amb-voce, .med-voce, .vet-voce, .sm-voce, .dec-voce:not(.recente), .ag-voce, .mt-fascia, .mt-info div, .mt-box .meteo-day,
-        .fuel-item, .quick-link, .news-item, .servizio, .pk-box, .pk-foto) { border: 1px solid #0f172a !important; }
+        .fuel-item, .quick-link, .news-item, .servizio, .pk-box, .pk-foto, .farm-row, .scap-voce:not(.vicina)) { border: 1px solid #0f172a !important; }
 
     /* Contatti personali: tabella di modifica e riquadri trascinabili */
     .ct-nota { text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 10px 0 0; }
@@ -1079,7 +1091,8 @@
     .med-settimana table { border-collapse: collapse; margin-top: 4px; }
     .med-settimana td { padding: 2px 12px 2px 0; }
     .med-settimana tr.oggi td { font-weight: 900; }
-    .med-azioni { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 9px; }
+    /* telefono e Mappe affiancati, su un rigo intero sotto nome e orari (come negli altri servizi) */
+    .med-azioni { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -2px; }
     .med-azioni a, .med-nota a { white-space: nowrap; }
     .med-azioni a { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 12px; border-radius: 10px; background: #b91c1c; color: #ffffff; }
     .med-azioni a.mappa { background: #ffffff; color: #b91c1c; border: 2px solid #b91c1c; padding: 6px 10px; }
@@ -1190,7 +1203,7 @@
     .ag-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
     .ag-nome { font-size: 1.05rem; font-weight: 900; }
     .ag-ind { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.35; }
-    .ag-azioni { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+    .ag-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
     .ag-azioni a { text-decoration: none; font-weight: 900; font-size: 0.9rem; padding: 7px 11px; border-radius: 10px; background: #334155; color: #ffffff; }
     .ag-azioni a small { font-weight: 700; opacity: 0.85; margin-right: 4px; }
     .ag-azioni a.mappa { background: #ffffff; color: #334155; border: 2px solid #334155; padding: 5px 9px; }
@@ -1285,10 +1298,16 @@
 
     details.altre { margin-top: 6px; }
     details.altre summary { cursor: pointer; font-weight: 800; color: var(--primary-dark); padding: 6px 0; }
-    .farm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .farm-row > div { min-width: 0; overflow-wrap: anywhere; }
-    .farm-row .mini-btn { flex: 0 0 auto; font-size: 0.82rem; padding: 8px 10px; }
-    .farm-row:last-child { border-bottom: none; }
+    /* Farmacie (prossimi turni ed elenco): schede standard come negli altri servizi */
+    .farm-row { background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.86rem; overflow-wrap: anywhere; }
+    .farm-quando { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; color: #b45309; text-transform: uppercase; }
+    .farm-nome { font-size: 1.05rem; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+    .farm-ind, .farm-orari { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .farm-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .farm-azioni-turno { justify-content: center; }
+    .farm-azioni .mini-btn { flex: 0 0 auto; }
+    .farm-azioni a.mappa { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px;
+      background: #ffffff; color: #15803d; border: 2px solid #15803d; white-space: nowrap; }
 
     /* Settimana raccolta */
     .week {
@@ -1963,23 +1982,28 @@
   <details class="card sez" id="sez-servizi" data-area="civici">
     <summary><span class="ico" data-icona="📞">📞</span><span class="sez-testo"><span class="sez-nome">Servizi</span></span></summary>
     <div class="sez-corpo">
-    <div class="link-list">
+    <div class="link-list srv-std">
       <div class="servizio">
-        <a class="servizio-nome" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">🏛️ Comune di Putignano<span>Avvisi e uffici · Via Roma, 8</span></a>
-        <a class="servizio-tel" href="tel:0804056111">080 405 6111</a>
+        <div class="srv-nome">🏛️ Comune di Putignano</div>
+        <div class="srv-desc">Avvisi e uffici · Via Roma, 8</div>
+        <div class="srv-azioni"><a class="servizio-tel" href="tel:0804056111">080 405 6111</a><a class="srv-sito" href="https://www.comune.putignano.ba.it/" target="_blank" rel="noopener">🌐 Sito</a><a class="mappa srv-mappa" href="https://www.google.com/maps/search/?api=1&query=Comune%20di%20Putignano%2C%20Via%20Roma%208%2C%20Putignano" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
       </div>
       <div class="servizio">
-        <a class="servizio-nome" href="https://www.aqp.it/scopri-acquedotto/lavori-in-corso" target="_blank" rel="noopener">💧 Guasti acqua (AQP)<span>Pronto intervento, 24 ore su 24</span></a>
-        <a class="servizio-tel" href="tel:800735735">800 735 735</a>
+        <div class="srv-nome">💧 Guasti acqua (AQP)</div>
+        <div class="srv-desc">Pronto intervento, 24 ore su 24</div>
+        <div class="srv-azioni"><a class="servizio-tel" href="tel:800735735">800 735 735</a><a class="srv-sito" href="https://www.aqp.it/scopri-acquedotto/lavori-in-corso" target="_blank" rel="noopener">🌐 Sito</a></div>
       </div>
       <div class="servizio">
-        <a class="servizio-nome" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">⚡ Guasti luce (e‑distribuzione)<span>Pronto intervento, 24 ore su 24</span></a>
-        <a class="servizio-tel" href="tel:803500">803 500</a>
+        <div class="srv-nome">⚡ Guasti luce (e‑distribuzione)</div>
+        <div class="srv-desc">Pronto intervento, 24 ore su 24</div>
+        <div class="srv-azioni"><a class="servizio-tel" href="tel:803500">803 500</a><a class="srv-sito" href="https://www.e-distribuzione.it/interruzione-corrente-primo.html" target="_blank" rel="noopener">🌐 Sito</a></div>
       </div>
       <div class="servizio">
-        <a class="servizio-nome" href="https://www.fseonline.it/" target="_blank" rel="noopener">🚆 Treni e bus (FSE)<span>Orari e partenze · numero verde</span></a>
-        <a class="servizio-tel" href="tel:800079090">800 07 9090</a>
+        <div class="srv-nome">🚆 Treni e bus (FSE)</div>
+        <div class="srv-desc">Orari e partenze · numero verde</div>
+        <div class="srv-azioni"><a class="servizio-tel" href="tel:800079090">800 07 9090</a><a class="srv-sito" href="https://www.fseonline.it/" target="_blank" rel="noopener">🌐 Sito</a></div>
       </div>
+    </div>
     </div>
   </div>
   </details>
@@ -2475,7 +2499,8 @@
         <div class="cdr-tit">♻️ Centro Comunale di Raccolta <small>via Martiri delle Foibe</small></div>
         <div class="cdr-oggi">Oggi, ${GIORNI[oggi.getDay()]}: ${htmlFasce(fOggi)} · <span class="cdr-nw">${statoCdr}</span></div>
         <div class="cdr-orari">${bloccoCdr(stagione)}${bloccoCdr(stagione === "estate" ? "inverno" : "estate")}</div>
-        <div class="cdr-info">Info Navita: <a href="tel:800098563">800 098563</a></div>
+        <div class="cdr-azioni"><a class="cdr-tel" href="tel:800098563">800 098563</a><a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Centro Comunale di Raccolta, Via Martiri delle Foibe, Putignano")}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
+        <div class="cdr-info">Il numero è quello di Navita, il gestore della raccolta.</div>
       </div>`;
 
     const rs = ritiroDel(domani);
@@ -2634,7 +2659,8 @@
         </div>
         <div class="fuel-azioni">${mappaCarburante(c.lat, c.lon, c.indirizzo + ", Putignano")}</div>
       </div>
-    `).join("") + (datiElettrico.note || []).map(n => `<p class="note el-nota">⚡ ${esc(n)}</p>`).join("");
+    `).join("") + (datiElettrico.note || []).map(n => `<p class="note el-nota">⚡ ${esc(n)}</p>`).join("") +
+      `<div class="ft-fonti">${datiElettrico.fonte ? "Fonte: " + esc(datiElettrico.fonte) + " · " : ""}Elenco aggiornato a ${esc(datiElettrico.aggiornamento || "—")}</div>`;
   }
 
   function renderCarburanti() {
@@ -2660,6 +2686,8 @@
     });
 
     righe.sort((a, b) => a.prezzo - b.prezzo);
+    const fonteCarb = `<div class="ft-fonti">Fonte: Ministero delle Imprese e del Made in Italy (Osservaprezzi carburanti)` +
+      (datiGlobali.carburanti_aggiornati ? ` · aggiornato al ${String(datiGlobali.carburanti_aggiornati).split(" ")[0]}` : "") + `</div>`;
 
     if (righe.length === 0) {
       container.innerHTML = `<p class="note">Nessun prezzo disponibile per ${carburanteAttivo}.</p>`;
@@ -2678,7 +2706,7 @@
         </div>
         <div class="fuel-azioni">${r.telefono ? `<a class="fuel-tel" href="tel:${r.telefono.replace(/[^0-9+]/g, "")}">${r.telefono}</a>` : ""}${r.mappa}${r.telefono && r.telNota ? `<small class="fuel-tel-nota">${r.telNota}</small>` : ""}</div>
       </div>
-    `).join("");
+    `).join("") + fonteCarb;
   }
 
   function renderNotizie() {
@@ -2826,6 +2854,7 @@
               <div class="ft-nome">Farmacia ${b.farmacia}</div>
               <div class="ft-ind">${b.indirizzo}</div>
               ${b.telefono ? `<a class="ft-tel" href="tel:${b.telefono}">${formattaTel(b.telefono)}</a>` : ""}
+              <div class="farm-azioni farm-azioni-turno"><a class="mappa" href="${linkMappa({ nome: b.farmacia, indirizzo: b.indirizzo })}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
             </div>
           </div>
           <div class="ft-giorni">
@@ -2839,8 +2868,10 @@
       if (dopo.length) {
         html += `<div class="farm-prossimi">` + dopo.map(x => `
           <div class="farm-row">
-            <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
-            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
+            <div class="farm-quando">${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</div>
+            <div class="farm-nome">Farmacia ${x.farmacia}</div>
+            <div class="farm-ind">${x.indirizzo}</div>
+            <div class="farm-azioni">${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}<a class="mappa" href="${linkMappa({ nome: x.farmacia, indirizzo: x.indirizzo })}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
           </div>`).join("") + `</div>`;
       }
 
@@ -2851,16 +2882,21 @@
       anteprima("farmacia", "Calendario turni non disponibile");
     }
 
-    box.innerHTML = html;
+    // fonte e data, in fondo come negli altri servizi
+    const fonteFarmacie = `<div class="ft-fonti">Fonte: Comune di Putignano (calendario dei turni) e farmaciediturno.org` +
+      (datiGlobali && datiGlobali.farmacie_aggiornate ? ` · aggiornato al ${String(datiGlobali.farmacie_aggiornate).split(" ")[0]}` : "") + `</div>`;
+    box.innerHTML = html + (blocchi.length ? fonteFarmacie : "");
 
     // Scheda "Elenco": tutte le farmacie
     const boxEl = document.getElementById("farm-elenco");
     boxEl.innerHTML = (fa.elenco && fa.elenco.length)
       ? `<div class="farm-prossimi-tit">Tutte le farmacie di Putignano (${fa.elenco.length})</div>` + fa.elenco.map(x => `
           <div class="farm-row">
-            <div><strong>${x.nome}</strong><br><small>${x.indirizzo} · ${x.apertura}</small></div>
-            ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
-          </div>`).join("")
+            <div class="farm-nome">Farmacia ${x.nome}</div>
+            <div class="farm-ind">${x.indirizzo}</div>
+            ${x.apertura ? `<div class="farm-orari">🕒 ${x.apertura}</div>` : ""}
+            <div class="farm-azioni">${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}<a class="mappa" href="${linkMappa(x)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
+          </div>`).join("") + fonteFarmacie
       : "<p class='note'>Elenco delle farmacie non disponibile al momento.</p>";
 
     // Scheda "Guardia": guardia medica (continuita' assistenziale)
@@ -2877,7 +2913,8 @@
         <a class="ft-chiama" href="tel:0805840815">Chiama 080 584 0815</a>
         <a class="ft-chiama" href="tel:116117">Chiama 116 117</a>
         <div class="gm-nota">116 117: numero europeo gratuito per le cure mediche non urgenti, attivo 24 ore su 24.</div>
-        <div class="gm-nota">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Guardia medica, Via Cappuccini 7, Putignano")}" target="_blank" rel="noopener">Apri la mappa</a> · Per le emergenze chiama il 112.</div>
+        <div class="farm-azioni"><a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Guardia medica, Via Cappuccini 7, Putignano")}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>
+        <div class="gm-nota">Per le emergenze chiama il 112.</div>
       </div>`;
   }
 
@@ -4306,13 +4343,16 @@
       const put = lista.find(a => /putignano/i.test(a.zona));
       anteprima("ambulanze", put ? `${put.nome} ${put.telefoni[0]} · e altre ${lista.length - 1} nei dintorni` : `${lista.length} associazioni nei dintorni`);
       const voce = (a) => {
-        const strada = /^(via|piazza|corso|strada|contrada|viale|largo)/i.test((a.indirizzo || [])[0] || "");
         const tel = (a.telefoni || []).map(t => `<a href="tel:${t.replace(/[^0-9+]/g, "")}">${e(t)}</a>`).join("");
-        const mappa = strada ? `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + a.indirizzo.join(", "))}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>` : "";
+        // Mappe per ogni sede: con l'indirizzo completo (CAP compreso) se c'e', altrimenti con nome e citta'
+        const dove = (a.indirizzo || []).length ? a.indirizzo.join(", ") : (a.zona || "");
+        const mappa = `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + dove)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>`;
+        // indirizzo come negli altri servizi: senza la riga "CAP Citta' (Prov)" (la citta' e' gia' scritta sopra il nome)
+        const righeInd = (a.indirizzo || []).filter(r => !/^\s*\d{5}\b/.test(r));
         return `<div class="amb-voce${a.principale ? " principale" : ""}">
           <div class="amb-zona">${e(a.zona)}</div>
           <div class="amb-nome">${e(a.nome)}</div>
-          <div class="amb-ind">${(a.indirizzo || []).map(e).join("<br>")}</div>
+          ${righeInd.length ? `<div class="amb-ind">${righeInd.map(e).join("<br>")}</div>` : ""}
           <div class="amb-azioni">${tel}${mappa}</div>
         </div>`;
       };
@@ -4793,12 +4833,12 @@
             <div class="med-nome">${e(m.nome)}</div>
             <div class="med-ind">${e(m.indirizzo)}</div>
             <div class="med-oggi"><span class="med-stato ${st.cls}">${e(st.testo)}</span></div>
-            <div class="med-azioni">
-              <a href="tel:${tel}">${e(numero)}</a>
-              <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>
-            </div>
           </div>
           <table class="med-orari">${righe}</table>
+          <div class="med-azioni">
+            <a href="tel:${tel}">${e(numero)}</a>
+            <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>
+          </div>
         </div>`;
     };
     const cerca = lista.length > 6 ? `<input type="search" class="med-cerca" placeholder="🔍 Cerca per nome..." aria-label="Cerca per nome">` : "";
@@ -4813,10 +4853,10 @@
           <div class="scap-azioni"><a class="scap-tel" href="tel:${String(x.telefono || "").replace(/[^0-9+]/g, "")}">${e(x.telefono)}</a>` +
           // mappa della sede: indirizzo dal file (campo "mappa") oppure struttura + città
           `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.mappa || (x.struttura + ", " + x.citta))}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div></div>`).join("")}</div>
-        ${sc.fonte ? `<div class="ft-fonti">Fonte: ${e(sc.fonte)}</div>` : ""}
       </div>` : "";
     box.innerHTML = `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista">` + lista.map(voce).join("") + `</div>` + scap +
-      `<div class="ft-fonti">Fonte: <a href="${e(datiMedici.fonte_url || "#")}" target="_blank" rel="noopener">${e(datiMedici.fonte || "")}</a> · aggiornato al ${e(datiMedici.aggiornato || "—")}</div>`;
+      `<div class="ft-fonti">Fonte: <a href="${e(datiMedici.fonte_url || "#")}" target="_blank" rel="noopener">${e(datiMedici.fonte || "")}</a> · aggiornato al ${e(datiMedici.aggiornato || "—")}` +
+      (sc && sc.fonte ? `<br>Ambulatori SCAP: ${e(sc.fonte)}` : "") + `</div>`;
     const campo = box.querySelector(".med-cerca");
     if (campo) campo.addEventListener("input", () => {
       const q = campo.value.trim().toLowerCase();
@@ -4860,9 +4900,9 @@
         const indirizzo = [v.indirizzo, v.cap].filter(Boolean).join(", ");
         const query = [v.nome, indirizzo].filter(Boolean).join(", ");
         return `<div class="vet-voce">
-          <div class="vet-citta">${e(v.citta || "Putignano")}</div>
+          ${/^putignano$/i.test(v.citta || "Putignano") ? "" : `<div class="vet-citta">${e(v.citta)}</div>`}
           <div class="vet-nome">${e(v.nome)}</div>
-          <div class="vet-ind">${e(v.indirizzo)}<br>${e(v.cap)}</div>
+          <div class="vet-ind">${e(v.indirizzo)}${v.cap && !/putignano/i.test(v.cap) ? "<br>" + e(v.cap) : ""}</div>
           <div class="vet-azioni">
             <a href="tel:${tel}">${e(numero)}</a>
             <a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a>
@@ -5288,7 +5328,7 @@
       const voceAg = (a) => {
         const ind = [a.indirizzo, a.cap].filter(Boolean).join(", ");
         const nums = (a.telefoni || []).map(t => `<a href="tel:${tel(t.numero)}"><small>${e(t.etichetta)}</small>${e(t.numero)}</a>`).join("");
-        return `<div class="ag-voce"><div class="ag-nome">${e(a.nome)}</div><div class="ag-ind">${e(a.indirizzo)}<br>${e(a.cap)}</div>
+        return `<div class="ag-voce"><div class="ag-nome">${e(a.nome)}</div><div class="ag-ind">${e(a.indirizzo)}${a.cap && !/putignano/i.test(a.cap) ? "<br>" + e(a.cap) : ""}</div>
           <div class="ag-azioni">${nums}<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.nome + ", " + ind)}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div>` +
           // link di riferimento dell'agenzia (sito, Facebook, scheda sui portali): da agenzie-funebri.json
           ((a.link || []).length ? `<div class="ag-link">${a.link.map(l => `<a href="${e(l.url)}" target="_blank" rel="noopener">${e(l.etichetta)}</a>`).join("")}</div>` : "") +
