@@ -84,3 +84,10 @@ aeroporti.json
 Utile-db.txt
 Utile-db-copertura.txt
 Utile-db-copertura.json
+
+# Video degli istruttori (Video-Istruttori.py): script, manuale e video restano solo sul PC
+istruttori/Video-Istruttori.py
+istruttori/Video-Istruttori.bat
+istruttori/Manuale-Video-Istruttori.md
+istruttori/*.mp4
+Regole.Firebase.Esatto.txt
