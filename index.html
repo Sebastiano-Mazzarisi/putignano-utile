@@ -995,6 +995,10 @@
     .scap-dove { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
     .scap-badge { display: inline-block; font-size: 0.7rem; font-weight: 900; background: #f59e0b; color: #fff; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
     .scap-tel { white-space: nowrap; font-weight: 900; }
+    .scap-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .scap-voce .scap-azioni .scap-tel { margin: 0 !important; }
+    .scap-azioni a.mappa { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px;
+      background: #ffffff; color: #b91c1c; border: 2px solid #b91c1c; white-space: nowrap; }
     .ct-voce.ct-senza .ct-nome { font-weight: 900; color: var(--primary-dark); }
     .ct-voce.ct-senza span.num { font-style: italic; font-weight: 700; opacity: 0.75; }
     .ct-voce.ct-preso { z-index: 5; opacity: 0.92; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35) !important; transform: scale(1.05); transition: none; }
@@ -1448,6 +1452,13 @@
     .vs-centro { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .vs-centro .vs-titolo { flex: 0 1 auto; }
     .vs-centro .vs-btn { flex: 0 0 auto; }
+    /* titolo che non entra nella barra: titolo intero sul primo rigo, pulsanti sul secondo (niente "...") */
+    .vs-barra.vs-due-righe { flex-wrap: wrap; row-gap: 8px; }
+    .vs-barra.vs-due-righe .vs-centro { display: contents; }
+    .vs-barra.vs-due-righe .vs-titolo { order: -1; flex: 1 1 100%; white-space: normal; overflow: visible; text-overflow: clip;
+      overflow-wrap: anywhere; line-height: 1.15; }
+    /* icona della posizione: accanto al segnaposto c'è sempre la scritta "Mappe" (vedi etichettaMappe) */
+    a.mappa-etich::after { content: "Mappe"; margin-left: 5px; }
     /* frecce cerchiate accanto al titolo: sfondo giallo tenue */
     #vs-prec, #vs-succ { background: #fef3c7; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
     #vs-prec svg, #vs-succ svg { width: 22px; height: 22px; display: block; }
@@ -2800,11 +2811,11 @@
 
       const dopo = blocchi.slice(1, 5);
       if (dopo.length) {
-        html += `<details class="farm-prossimi" data-pdf-aperto="si"><summary class="farm-prossimi-tit">Prossimi turni</summary>` + dopo.map(x => `
+        html += `<div class="farm-prossimi">` + dopo.map(x => `
           <div class="farm-row">
             <div><strong>${x.giorni.map(g => nomeData(dataDa(g), false)).join(" e ")} ${MESI[dataDa(x.giorni[0]).getMonth()]}</strong><br><small>Farmacia ${x.farmacia} · ${x.indirizzo}</small></div>
             ${x.telefono ? `<a class="mini-btn alt" href="tel:${x.telefono}">${formattaTel(x.telefono)}</a>` : ""}
-          </div>`).join("") + `</details>`;
+          </div>`).join("") + `</div>`;
       }
 
       const corto = date.map((d, i) => (isoLocale(d) === oggiIso ? "oggi" : GIORNI[d.getDay()].slice(0, 3) + " " + d.getDate())).join(" e ");
@@ -4773,7 +4784,9 @@
         <div class="scap-lista">${sc.sedi.map(x => `<div class="scap-voce${x.vicina ? " vicina" : ""}">
           <div class="scap-sx"><div class="scap-citta">${e(x.citta)}${x.vicina ? ' <span class="scap-badge">la più vicina</span>' : ""}</div>
             <div class="scap-dove">${e(x.struttura)} · ${e(x.dove)}</div></div>
-          <a class="scap-tel" href="tel:${String(x.telefono || "").replace(/[^0-9+]/g, "")}">${e(x.telefono)}</a></div>`).join("")}</div>
+          <div class="scap-azioni"><a class="scap-tel" href="tel:${String(x.telefono || "").replace(/[^0-9+]/g, "")}">${e(x.telefono)}</a>` +
+          // mappa della sede: indirizzo dal file (campo "mappa") oppure struttura + città
+          `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.mappa || (x.struttura + ", " + x.citta))}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div></div>`).join("")}</div>
         ${sc.fonte ? `<div class="ft-fonti">Fonte: ${e(sc.fonte)}</div>` : ""}
       </div>` : "";
     box.innerHTML = `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista">` + lista.map(voce).join("") + `</div>` + scap +
@@ -5023,11 +5036,28 @@
       n.style.whiteSpace = "nowrap"; n.style.overflow = "hidden"; n.style.maxWidth = "100%";
       adattaTesto(n);
     });
-    const t = document.getElementById("vs-titolo");
-    if (t && t.textContent) adattaTesto(t);
     document.querySelectorAll(".filter-bar.schede .filter-btn").forEach(adattaTesto);
   }
   window.addEventListener("resize", adattaNomiRiquadri);
+
+  // --- Link alla mappa con il solo segnaposto 📍: si aggiunge sempre la scritta "Mappe" (con il CSS, così
+  //     non entra nella ricerca né nei testi). Vale per tutti i servizi, anche quelli caricati dopo. ---
+  (function () {
+    const MAPPE = /(google\.[a-z.]+\/maps|maps\.google\.|maps\.apple\.com|waze\.com)/i;
+    const etichettaMappe = (root) => {
+      (root.querySelectorAll ? root.querySelectorAll("a[href]") : []).forEach(a => {
+        if (a.classList.contains("mappa-etich")) return;
+        if (!(a.classList.contains("mappa") || MAPPE.test(a.getAttribute("href") || ""))) return;
+        if ((a.textContent || "").replace(/\s+/g, "") !== "📍") return;   // ha già un testo: resta com'è
+        a.classList.add("mappa-etich");
+      });
+    };
+    let attesa = 0;
+    const tutto = () => { attesa = 0; etichettaMappe(document); };
+    new MutationObserver(() => { if (!attesa) attesa = requestAnimationFrame(tutto); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tutto); else tutto();
+  })();
   window.addEventListener("load", adattaNomiRiquadri);
 
   // --- Foto dei deceduti: toccandola si ingrandisce, toccando di nuovo si torna al servizio ---
@@ -7346,7 +7376,16 @@
           for (const s of c.children) if (s !== titoloEl) w -= s.offsetWidth + gc;
           return w;
         };
-        while (titoloEl.clientWidth && larghezza() > disponibile() - 2 && px > 15) { px -= 1; titoloEl.style.fontSize = px + "px"; }
+        const barraEl = titoloEl.closest(".vs-barra");
+        barraEl.classList.remove("vs-due-righe");
+        // su un rigo il carattere si riduce al massimo fino all'80%; se ancora non entra il titolo va
+        // da solo sul primo rigo, a grandezza piena, e i pulsanti scendono sul secondo
+        const minimo = Math.max(15, Math.round(px * 0.7));
+        while (titoloEl.clientWidth && larghezza() > disponibile() - 2 && px > minimo) { px -= 1; titoloEl.style.fontSize = px + "px"; }
+        if (titoloEl.clientWidth && larghezza() > disponibile() - 2) {
+          titoloEl.style.fontSize = "";
+          barraEl.classList.add("vs-due-righe");
+        }
       }, 0));
     }
     window.addEventListener("resize", () => { if (sezAttiva) adattaTitoloSezione(); });
