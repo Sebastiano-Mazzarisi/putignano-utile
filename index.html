@@ -1179,6 +1179,10 @@
     #foto-grande.piena img { width: auto; max-width: 96vw; max-height: 86vh; }
     #foto-grande.piena div { font-size: 2.4rem; }   /* nome dell'istruttore: grande il doppio */
     #foto-grande .fg-cornice { position: relative; display: inline-block; line-height: 0; }
+    /* video degli istruttori: copre tutta la foto a tutta pagina, su fondo bianco (il video ha fondo bianco) */
+    #foto-grande .fg-video { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #ffffff; z-index: 2; cursor: pointer; }
+    #foto-grande.in-video { background: #ffffff; }
+    #foto-grande.in-video .fg-video { display: block; }
     #foto-grande.piena .fg-cornice img.fg-logo { position: absolute; top: 3%; right: 3%; width: 15%; height: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; pointer-events: none; }
     #foto-grande .fg-freccia { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(254, 243, 199, 0.92); color: #1e3a8a; font-size: 2rem; font-weight: 900; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
     /* istruttori: [‹] Nome [›] e sotto il riquadro con le attività e gli orari */
@@ -5130,7 +5134,7 @@
   // --- Foto dei deceduti: toccandola si ingrandisce, toccando di nuovo si torna al servizio ---
   function chiudiFotoGrande() {
     const ov = document.getElementById("foto-grande");
-    if (ov && ov.__ferma) ov.__ferma();   // istruttori: si fermano giro automatico e musica
+    if (ov && ov.__ferma) ov.__ferma();   // istruttori: si ferma il video
     if (ov) ov.remove();
   }
   document.addEventListener("click", (ev) => {
@@ -5211,48 +5215,58 @@
       ov.__riga = true;
       nome.parentElement.prepend(freccia("‹", -1, "sx"));
       nome.parentElement.append(freccia("›", 1, "dx"));
-      // avanzamento automatico: la prima foto resta 7 secondi, poi le successive cambiano ogni 3 secondi;
-      // una freccia (o lo scorrimento col dito) fa ripartire l'attesa di 7 secondi, un tocco sulla foto chiude
-      const PRIMA_ATTESA = 7000, CAMBIO = 3000;
-      // colonna sonora (istruttori/colonna-sonora.mp3, versione compressa di Istruttori.mp3): parte solo quando l'utente
-      // non tocca niente da almeno 5 secondi e si ferma appena tocca qualcosa (dito, mouse, tastiera, rotellina);
-      // dopo altri 5 secondi senza tocchi riparte dall'inizio
-      const SILENZIO_MUSICA = 5000;
-      const musica = new Audio("istruttori/colonna-sonora.mp3");
-      musica.loop = true; musica.preload = "auto";
-      // iPhone: l'audio si "sblocca" solo dentro un tocco, quindi si avvia e si ferma subito, in silenzio
-      musica.muted = true;
-      musica.play().then(() => { musica.pause(); musica.currentTime = 0; musica.muted = false; }).catch(() => { musica.muted = false; });
-      let timer = null, timerMusica = null, suona = false;
-      const fermaMusica = () => { if (suona) { try { musica.pause(); } catch (e) {} } suona = false; };   // non interrompe lo "sblocco" iniziale
-      const aspettaMusica = () => {
-        clearTimeout(timerMusica);
-        timerMusica = setTimeout(async () => {
-          if (!document.body.contains(ov) || suona) return;
-          suona = true;
-          try { musica.currentTime = 0; musica.muted = false; await musica.play(); } catch (e) { suona = false; }
-        }, SILENZIO_MUSICA);
+      // VIDEO DEGLI ISTRUTTORI (istruttori/video-istruttori.mp4, creato da istruttori/Video-Istruttori.py):
+      // se l'utente non tocca niente per 5 secondi parte il video, sempre dall'inizio, e si ripete di continuo;
+      // al primo tocco (dito, mouse, tastiera, rotellina) si ferma e si torna alla foto ferma; dopo altri 5 secondi
+      // senza tocchi riparte dall'inizio. Frecce e scorrimento col dito cambiano istruttore come prima.
+      const SILENZIO_VIDEO = 5000;
+      const video = document.createElement("video");
+      video.className = "fg-video";
+      video.src = "istruttori/video-istruttori.mp4";
+      video.loop = true; video.preload = "auto"; video.playsInline = true;
+      video.setAttribute("playsinline", ""); video.setAttribute("aria-hidden", "true");
+      let videoOk = true;
+      video.addEventListener("error", () => { videoOk = false; fermaVideo(); });   // senza video resta la foto ferma
+      ov.appendChild(video);
+      // iPhone: audio e video si "sbloccano" solo dentro un tocco, quindi qui (siamo nel tocco che ha aperto la foto)
+      // si avvia e si ferma subito, in silenzio
+      video.muted = true;
+      video.play().then(() => { if (!inVideo) { video.pause(); video.currentTime = 0; } video.muted = false; }).catch(() => { video.muted = false; });
+      let timerVideo = null, inVideo = false;
+      const fermaVideo = () => {
+        if (inVideo) { try { video.pause(); } catch (e) {} }
+        inVideo = false; ov.classList.remove("in-video");
       };
-      // qualunque tocco (anche fuori dalla foto): musica ferma subito e si ricomincia a contare i 5 secondi
-      const tocco = () => { fermaMusica(); aspettaMusica(); };
+      const aspettaVideo = () => {
+        clearTimeout(timerVideo);
+        timerVideo = setTimeout(async () => {
+          if (!document.body.contains(ov) || inVideo || !videoOk) return;
+          inVideo = true; ov.classList.add("in-video");
+          try { video.currentTime = 0; video.muted = false; await video.play(); }
+          catch (e) {   // il browser non lascia partire il video con l'audio: parte senza audio
+            try { video.muted = true; await video.play(); } catch (e2) { fermaVideo(); }
+          }
+        }, SILENZIO_VIDEO);
+      };
+      // qualunque tocco: se il video sta andando si ferma e si torna alla foto (quel tocco non chiude la foto);
+      // in ogni caso si ricomincia a contare i 5 secondi
+      const tocco = (ev) => {
+        if (inVideo) {
+          fermaVideo();
+          if (ev && ev.type !== "keydown") { ov.__daVideo = true; setTimeout(() => { ov.__daVideo = false; }, 700); }
+        }
+        aspettaVideo();
+      };
       const EVENTI_TOCCO = ["pointerdown", "touchstart", "keydown", "wheel"];
-      EVENTI_TOCCO.forEach(t => document.addEventListener(t, tocco, { capture: true, passive: true }));
-      aspettaMusica();
-      const programma = (attesa = PRIMA_ATTESA) => {
-        clearTimeout(timer);
-        timer = setTimeout(async () => {
-          if (!document.body.contains(ov)) return;
-          await vai(1); programma(CAMBIO);
-        }, attesa);
-      };
+      // su window (prima di ogni altro gestore, anche di quello dei tasti che blocca l'evento)
+      EVENTI_TOCCO.forEach(t => window.addEventListener(t, tocco, { capture: true, passive: true }));
+      aspettaVideo();
       ov.__ferma = () => {
-        clearTimeout(timer); clearTimeout(timerMusica);
-        EVENTI_TOCCO.forEach(t => document.removeEventListener(t, tocco, { capture: true }));
-        try { musica.pause(); } catch (e) {} suona = false; musica.removeAttribute("src");
+        clearTimeout(timerVideo);
+        EVENTI_TOCCO.forEach(t => window.removeEventListener(t, tocco, { capture: true }));
+        try { video.pause(); } catch (e) {} inVideo = false; video.removeAttribute("src"); video.load();
       };
-      const vaiManuale = (passo) => { programma(); return vai(passo); };
-      ov.querySelectorAll(".fg-freccia").forEach(b => b.addEventListener("click", () => programma()));
-      programma();
+      const vaiManuale = (passo) => vai(passo);
       ov.__vai = vaiManuale;
       let x0 = null;   // telefono: scorrere col dito a destra / sinistra
       ov.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -5263,7 +5277,11 @@
       });
     }
     // un tocco chiude (ma non dopo aver scorso col dito)
-    ov.addEventListener("click", () => { if (ov.__scorso) { ov.__scorso = false; return; } chiudiFotoGrande(); });
+    ov.addEventListener("click", () => {
+      if (ov.__daVideo) { ov.__daVideo = false; return; }   // il tocco ha solo fermato il video degli istruttori
+      if (ov.__scorso) { ov.__scorso = false; return; }
+      chiudiFotoGrande();
+    });
     document.body.appendChild(ov);
   });
   // Esc chiude solo la foto, senza uscire dal servizio

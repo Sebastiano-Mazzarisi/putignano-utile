@@ -91,3 +91,5 @@ istruttori/Video-Istruttori.bat
 istruttori/Manuale-Video-Istruttori.md
 istruttori/*.mp4
 Regole.Firebase.Esatto.txt
+# ...tranne la versione leggera del video degli istruttori, che usa il servizio Palestra
+!istruttori/video-istruttori.mp4
