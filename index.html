@@ -515,7 +515,17 @@
     }
 
     .fuel-info small + small { margin-top: 1px; font-size: 0.82rem; }
-    .fuel-info a.fuel-mappa { display: inline-flex; align-items: center; margin-top: 7px; text-decoration: none; font-weight: 900; font-size: 0.9rem;
+    /* telefono e mappa: rigo intero sotto nome e prezzo (cosi' il prezzo non esce mai dalla scheda) */
+    .fuel-item { flex-wrap: wrap; row-gap: 8px; }
+    .fuel-item .fuel-info { flex: 1 1 0; min-width: 0; }
+    .fuel-item .fuel-price { flex: 0 0 auto; }
+    .fuel-azioni { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .fuel-azioni:empty { display: none; }
+    .fuel-azioni a.fuel-mappa { margin-top: 0 !important; }
+    .fuel-azioni a.fuel-tel { display: inline-flex; align-items: center; text-decoration: none; font-weight: 900; font-size: 0.9rem;
+      padding: 4px 10px; border-radius: 10px; white-space: nowrap; }
+    .fuel-azioni .fuel-tel-nota { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+    .fuel-azioni a.fuel-mappa { display: inline-flex; align-items: center; text-decoration: none; font-weight: 900; font-size: 0.9rem;
       padding: 4px 10px; border-radius: 10px; background: #ffffff; color: #14532d; border: 2px solid #14532d; white-space: nowrap; }
     .el-nota { margin: 8px 2px 0; font-size: 0.85rem; }
     /* Carburanti: i cinque bottoni (Benzina ... Elettrico) su una sola riga */
@@ -2617,12 +2627,12 @@
           <small>${esc(c.indirizzo)}</small>
           <small>${c.prese} prese Tipo 2 · ${esc(c.kw)} kW</small>
           <small>🕒 ${esc(c.orari)}</small>
-          ${mappaCarburante(c.lat, c.lon, c.indirizzo + ", Putignano")}
         </div>
         <div class="fuel-price">
           <span class="val">${euroKwh(c.prezzo)}</span>
           <span class="tag">al kWh</span>${c.notte ? '<span class="tag">notte ' + euroKwh(c.notte).replace("€ ", "") + '</span>' : ""}
         </div>
+        <div class="fuel-azioni">${mappaCarburante(c.lat, c.lon, c.indirizzo + ", Putignano")}</div>
       </div>
     `).join("") + (datiElettrico.note || []).map(n => `<p class="note el-nota">⚡ ${esc(n)}</p>`).join("");
   }
@@ -2642,6 +2652,7 @@
             prezzo: p.prezzo,
             self: p.self,
             mappa: mappaCarburante(imp.lat, imp.lon, imp.bandiera + ", " + senzaCap(imp.indirizzo || imp.nome) + ", Putignano"),
+            telefono: imp.telefono || "", telNota: imp.telefono_nota || "",
             aggiornamento: p.aggiornamento || ""
           });
         }
@@ -2660,12 +2671,12 @@
         <div class="fuel-info">
           <strong>${r.bandiera}</strong>
           <small>${r.indirizzo}</small>
-          ${r.mappa}
         </div>
         <div class="fuel-price">
           <span class="val">€ ${r.prezzo.toFixed(3).replace(".", ",")}</span>
           <span class="tag">${r.self ? "Self" : "Servito"} • ${r.aggiornamento.split(" ")[0]}</span>
         </div>
+        <div class="fuel-azioni">${r.telefono ? `<a class="fuel-tel" href="tel:${r.telefono.replace(/[^0-9+]/g, "")}">${r.telefono}</a>` : ""}${r.mappa}${r.telefono && r.telNota ? `<small class="fuel-tel-nota">${r.telNota}</small>` : ""}</div>
       </div>
     `).join("");
   }
@@ -7576,6 +7587,7 @@
           '#foglio-sez .fs-gruppo { margin-bottom:12px; }' +
           '#foglio-sez .fs-carb .fuel-item { padding:5px 9px; margin:0 0 4px; }' +
           '#foglio-sez .fs-carb a.fuel-mappa { display:none !important; }' +
+          '#foglio-sez .fs-carb .fuel-item { row-gap:2px; }' +
           '#foglio-sez .fs-carb .fuel-list { gap:4px; }' +
           '#foglio-sez .fs-carb .fuel-price .val { font-size:16px; }' +
           '#foglio-sez .fs-jf { display:grid; grid-template-columns:1.25fr 1fr; gap:22px; align-items:start; }' +

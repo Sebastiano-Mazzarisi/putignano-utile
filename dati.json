@@ -1,13 +1,15 @@
 {
-  "ultimo_aggiornamento": "15/12/2026 09:29",
-  "carburanti_aggiornati": "15/12/2026 09:29",
-  "notizie_aggiornate": "15/12/2026 09:29",
+  "ultimo_aggiornamento": "15/12/2026 09:41",
+  "carburanti_aggiornati": "15/12/2026 09:41",
+  "notizie_aggiornate": "15/12/2026 09:41",
   "carburanti": [
     {
       "id": "27534",
       "bandiera": "Agip Eni",
       "nome": "9081 Putignano",
       "indirizzo": "Via Turi (SS 172)",
+      "telefono": "",
+      "telefono_nota": "",
       "lat": "40.85332067719737",
       "lon": "17.118021547794342",
       "prezzi": [
@@ -54,6 +56,8 @@
       "bandiera": "Api-Ip",
       "nome": "Ip via gioia 42560",
       "indirizzo": "Via Gioia del Colle",
+      "telefono": "800 987 887",
+      "telefono_nota": "numero verde IP",
       "lat": "40.847561106111655",
       "lon": "17.10199400782585",
       "prezzi": [
@@ -88,6 +92,8 @@
       "bandiera": "Api-Ip",
       "nome": "Stazione di servizio IP",
       "indirizzo": "SP 237 per Castellana Grotte, 55",
+      "telefono": "080 405 5826",
+      "telefono_nota": "",
       "lat": "40.86625901749058",
       "lon": "17.14351996779442",
       "prezzi": [
@@ -134,6 +140,8 @@
       "bandiera": "Dill's",
       "nome": "DI 22",
       "indirizzo": "Via G. Angelini de Miccolis",
+      "telefono": "080 594 0440",
+      "telefono_nota": "uffici Dill's",
       "lat": "40.85559675292382",
       "lon": "17.107553755663606",
       "prezzi": [
@@ -156,6 +164,8 @@
       "bandiera": "Q8",
       "nome": "KATIA 172",
       "indirizzo": "SS 172 per Alberobello, km 23,8",
+      "telefono": "080 645 5852",
+      "telefono_nota": "",
       "lat": "40.83948533965927",
       "lon": "17.150363624095917",
       "prezzi": [
@@ -190,6 +200,8 @@
       "bandiera": "Q8",
       "nome": "PUTIGNANO - VIA TURI",
       "indirizzo": "Via Turi",
+      "telefono": "080 405 9664",
+      "telefono_nota": "",
       "lat": "40.85445519873524",
       "lon": "17.114623306745898",
       "prezzi": [
@@ -212,6 +224,8 @@
       "bandiera": "Q8",
       "nome": "Q8",
       "indirizzo": "Viale C. Colombo, angolo Via Castellana",
+      "telefono": "080 491 1887",
+      "telefono_nota": "",
       "lat": "40.852526441059595",
       "lon": "17.127260443164047",
       "prezzi": [
@@ -258,6 +272,8 @@
       "bandiera": "Q8",
       "nome": "Q8 pv 8353",
       "indirizzo": "Via Noci",
+      "telefono": "800 010 808",
+      "telefono_nota": "servizio clienti Q8",
       "lat": "40.84404481921009",
       "lon": "17.112714797258377",
       "prezzi": [
@@ -292,6 +308,8 @@
       "bandiera": "Wow",
       "nome": "DI 64",
       "indirizzo": "SS 172 per Turi, km 17",
+      "telefono": "",
+      "telefono_nota": "",
       "lat": "40.8708806",
       "lon": "17.08291389",
       "prezzi": [
@@ -382,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "15/12/2026 09:29",
+  "farmacie_aggiornate": "15/12/2026 09:41",
   "farmacie": {
     "turni": {
       "2026-12-15": [
@@ -1129,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "15/12/2026 09:29",
+  "joyfit_aggiornata": "15/12/2026 09:41",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

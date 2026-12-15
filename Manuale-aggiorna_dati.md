@@ -50,7 +50,7 @@ Fatto! File salvato in: ...\dati.json
 | Campo | Contenuto |
 |---|---|
 | `ultimo_aggiornamento` | data/ora italiana dell'ultimo aggiornamento |
-| `carburanti` | elenco distributori con `bandiera`, `nome`, `indirizzo`, `lat`, `lon` e `prezzi` (carburante, prezzo, self/servito, data comunicazione) |
+| `carburanti` | elenco distributori con `bandiera`, `nome`, `indirizzo`, `telefono` (con `telefono_nota` se è un numero verde o degli uffici del marchio), `lat`, `lon` e `prezzi` (carburante, prezzo, self/servito, data comunicazione) |
 | `farmacie` | `turni_comune` (calendario ufficiale: data, farmacia, indirizzo, telefono), `elenco` (tutte le farmacie) e `turni` (dati di farmaciediturno.org, di riserva) |
 | `allerta` | `bollettino` (ultimo bollettino letto) e `giorni` (per data: zona, livello verde/gialla/arancione/rossa, dettaglio per rischio) |
 | `carburanti_aggiornati`, `farmacie_aggiornate`, `notizie_aggiornate` | quando ciascuna fonte ha risposto l'ultima volta |
@@ -67,6 +67,11 @@ Se una fonte non risponde (o restituisce un elenco vuoto), lo script non si bloc
 L'anagrafica del Ministero ha alcuni indirizzi sbagliati o poco chiari (per esempio "Strada comunale Due Lamie" per il distributore IP di via Gioia del Colle). Per questo nello script c'è l'elenco `INDIRIZZI_DISTRIBUTORI`, con l'indirizzo verificato sulla mappa di ogni distributore di Putignano, indicato con il suo codice del Ministero (`idImpianto`).
 - Per correggere un indirizzo basta cambiare la riga del distributore nell'elenco e rilanciare `.Pubblica.bat`.
 - Un distributore nuovo, non ancora nell'elenco, usa l'indirizzo del Ministero reso leggibile (senza CAP, senza "SNC"/"N.C.", con le maiuscole giuste). Conviene poi aggiungerlo all'elenco con l'indirizzo controllato.
+
+## Telefoni dei distributori
+L'anagrafica del Ministero non contiene i numeri di telefono. Per questo nello script c'è l'elenco `TELEFONI_DISTRIBUTORI`, sempre indicato con il codice del Ministero (`idImpianto`): per ogni distributore il numero e, se serve, una breve nota (per esempio "numero verde IP" o "uffici Dill's") quando non è il numero del singolo impianto.
+- Per aggiungere o correggere un numero basta cambiare la riga del distributore e rilanciare `.Pubblica.bat`.
+- Un distributore senza riga resta senza telefono: in Putignano Utile si vede solo il pulsante della mappa.
 - L'elenco `BANDIERE_CORRETTE` corregge i nomi delle bandiere scritti male (es. "Dill s" → "Dill's").
 
 ## Problemi frequenti

@@ -145,6 +145,19 @@ INDIRIZZI_DISTRIBUTORI = {
     "46616": "SS 172 per Alberobello, km 23,8",            # Q8
     "57219": "SS 172 per Turi, km 17",                     # Wow
 }
+# Telefoni dei distributori (l'anagrafica del Ministero non li ha). Chiave = idImpianto del Ministero.
+# Valore = (telefono, nota). La nota si mostra accanto al numero quando non e' quello del singolo impianto
+# (numero verde o uffici del marchio). Un distributore senza riga resta senza telefono.
+# Fonti (dicembre 2026): Pagine Gialle / TuttoCitta', prezzibenzina.it, sito Dill's, sito Q8, schede Waze/Yelp.
+TELEFONI_DISTRIBUTORI = {
+    "14752": ("080 405 5826", ""),                          # IP - SP 237 per Castellana Grotte, 55
+    "15095": ("800 987 887", "numero verde IP"),            # IP - Via Gioia del Colle
+    "30119": ("080 405 9664", ""),                          # Q8 - Via Turi
+    "12685": ("080 491 1887", ""),                          # Q8 - Viale C. Colombo / Via Castellana
+    "46616": ("080 645 5852", ""),                          # Q8 Katia 172 - SS 172 km 23,8
+    "15096": ("800 010 808", "servizio clienti Q8"),        # Q8 - Via Noci
+    "52352": ("080 594 0440", "uffici Dill's"),             # Dill's - Via Angelini de Miccolis
+}
 # nomi delle bandiere scritti male nell'anagrafica del Ministero
 BANDIERE_CORRETTE = {"Dill s": "Dill's"}
 
@@ -186,6 +199,8 @@ def carica_carburanti_putignano():
                 "nome": row_clean.get("Nome Impianto", ""),
                 # indirizzo verificato sulla mappa se c'e', altrimenti quello del Ministero reso leggibile
                 "indirizzo": INDIRIZZI_DISTRIBUTORI.get(id_imp) or indirizzo_leggibile(row_clean.get("Indirizzo", "")),
+                "telefono": TELEFONI_DISTRIBUTORI.get(id_imp, ("", ""))[0],
+                "telefono_nota": TELEFONI_DISTRIBUTORI.get(id_imp, ("", ""))[1],
                 "lat": row_clean.get("Latitudine", ""),
                 "lon": row_clean.get("Longitudine", ""),
                 "prezzi": [],
