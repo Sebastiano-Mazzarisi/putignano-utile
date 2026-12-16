@@ -7492,7 +7492,8 @@
           }
           return nome;
         };
-        const post = (d.post || []).filter(p => p.visualizzazioni != null).sort((a, b) => b.visualizzazioni - a.visualizzazioni).slice(0, 5);
+        const POST_PIU_VISTI = 6;   // quanti post mostrare in "I post più visti" (Facebook-Statistiche.py ne legge 15)
+        const post = (d.post || []).filter(p => p.visualizzazioni != null).sort((a, b) => b.visualizzazioni - a.visualizzazioni).slice(0, POST_PIU_VISTI);
         if (post.length) html += `<div class="st-card"><h3>🏆 I post più visti</h3>` + post.map(p => {
           const g = p.data ? p.data.slice(8, 10) + "/" + p.data.slice(5, 7) : "";
           const img = p.miniatura ? `<img class="st-fb-img" src="${esc(p.miniatura)}" alt="" loading="lazy">` : `<span class="st-fb-img st-fb-noimg">📣</span>`;
