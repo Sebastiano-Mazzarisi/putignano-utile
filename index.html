@@ -10420,7 +10420,8 @@
       { file: "decessi.json", parti: { "decessi": "sez-decessi" } },
       { file: "eventi-carnevale.json", parti: { "eventi": "sez-carnevale" } },
       { file: "dati.json", parti: { "carburanti": "sez-carburanti", "notizie": "sez-notizie", "farmacie/elenco": "sez-farmacia", "farmacie/turni_comune": "sez-farmacia", "joyfit/corsi": "sez-joyfit", "allerta": "sez-meteo" } },
-      { file: "tv.json", parti: { "canali/giorni": "sez-tv" } }
+      { file: "tv.json", parti: { "canali/giorni": "sez-tv" } },
+      { file: "facebook-stat.json", parti: { "post": "sez-statistiche" } }
     ];
     // come si chiama, in parole comuni, una voce di ciascun elenco ("telefono ambulanze", "indirizzo colonnine")
     const ETICHETTE = {
@@ -10430,7 +10431,7 @@
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
       "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione", "fermate": "fermata fermate treno treni stazione passa", "menu": "menu piatto piatti rosticceria mangiare pranzo", "rosticcerie": "rosticceria rosticcerie gastronomia menu",
       "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni", "allerta": "allerta meteo protezione civile",
-      "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
+      "post": "post facebook video visite", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
     const CAMPI_TITOLO = ["nome", "titolo", "t", "attivita", "farmacia", "struttura", "bandiera", "operatore"];

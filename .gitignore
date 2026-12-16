@@ -115,3 +115,14 @@ decessi-immagini-ricorrenti.json
 .Anteprima-locale.bat
 Anteprima-locale.py
 Manuale-Anteprima-locale.md
+
+# Strumenti di prova sul PC (treni e voli fuori dall'app): script, manuali e pagine create restano solo sul PC
+Segui_Treno.py
+Segui_Treno.html
+Manuale-Segui_Treno.md
+Tabellone_Putignano.py
+Tabellone_Putignano.html
+Manuale-Tabellone_Putignano.md
+Tabellone_Bari_Palese.py
+tabellone_aerei.html
+Manuale-Tabellone_Bari_Palese.md
