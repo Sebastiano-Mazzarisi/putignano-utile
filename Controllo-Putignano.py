@@ -258,6 +258,16 @@ def b2():
     tv = json.loads((SERVIZI / "tv.json").read_text(encoding="utf-8"))
     h = (time.time() - float(tv.get("ts") or 0)) / 3600
     esito("B Dati", "B2c", "tv.json (Guida TV) aggiornato nelle ultime 26 ore", "OK" if h < 26 else "ERRORE", f"aggiornato {tv.get('aggiornato')} ({h:.0f} ore fa)")
+    # Avvisi del Comune (albo.json, scritto da Albo.py 3 volte al giorno tramite Pubblica-Albo.bat)
+    fa = SERVIZI / "albo.json"
+    if not fa.exists():
+        esito("B Dati", "B2d", "albo.json (Avvisi del Comune) aggiornato nelle ultime 26 ore", "ERRORE", "albo.json manca: lanciare Pubblica-Albo.bat")
+    else:
+        al = json.loads(fa.read_text(encoding="utf-8"))
+        h = (time.time() - fa.stat().st_mtime) / 3600
+        esito("B Dati", "B2d", "albo.json (Avvisi del Comune) aggiornato nelle ultime 26 ore", "OK" if h < 26 else "ERRORE",
+              f"aggiornato {al.get('aggiornato')} ({h:.0f} ore fa), {len(al.get('voci') or [])} voci")
+        esito("B Dati", "B2e", "albo.json: tipi dell'Albo letti senza errori", "AVVISO" if al.get("errori") else "OK", "; ".join(al.get("errori") or []))
 
 
 @prova("B Dati", "B3", "Ponte dei treni e dei voli acceso e dati presenti")

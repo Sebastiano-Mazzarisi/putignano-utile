@@ -126,3 +126,10 @@ Manuale-Tabellone_Putignano.md
 Tabellone_Bari_Palese.py
 tabellone_aerei.html
 Manuale-Tabellone_Bari_Palese.md
+
+# Avvisi del Comune (Albo pretorio): script, manuale, registro e programma di pubblicazione restano sul PC; online va solo albo.json
+Albo.py
+Manuale-Albo.md
+Pubblica-Albo.bat
+Pubblica-Albo-log.txt
+albo.tmp

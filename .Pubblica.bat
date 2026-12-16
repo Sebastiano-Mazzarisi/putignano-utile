@@ -40,6 +40,11 @@ rem numeri della Pagina Facebook per il servizio Statistiche (facebook-stat.json
 echo [1c] Statistiche della Pagina Facebook >> "%LOG%"
 if exist "Facebook-Statistiche.py" python "Facebook-Statistiche.py" >> "%LOG%" 2>&1
 
+rem Avvisi del Comune (albo.json): di norma lo aggiorna Pubblica-Albo.bat 3 volte al giorno; qui si legge l'Albo
+rem solo se albo.json manca o ha piu' di 8 ore (cosi' la pubblicazione resta veloce)
+echo [1d] Avvisi del Comune (Albo pretorio) >> "%LOG%"
+if exist "Albo.py" python Albo.py --se-vecchio 8 >> "%LOG%" 2>&1
+
 echo [2] Workflow GitHub >> "%LOG%"
 if exist "aggiorna-workflow.yml" (
   if not exist ".github\workflows" mkdir ".github\workflows"

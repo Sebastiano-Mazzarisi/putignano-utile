@@ -1242,6 +1242,19 @@
     #foto-grande div.fg-corsi:empty { display: none; }
     #foto-grande small { display: block; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
     .dec-voce.recente { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
+    /* Avvisi del Comune (Albo pretorio) */
+    .alb-nota { background: #eff6ff; color: #1e3a8a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+    .alb-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
+    .alb-voce.oggi { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
+    .alb-badge { display: inline-block; font-size: 0.78rem; font-weight: 900; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; background: #e2e8f0; color: #334155; }
+    .alb-badge.oggi { background: #f59e0b; color: #ffffff; }
+    .alb-badge.nuovo { background: #16a34a; color: #ffffff; }
+    .alb-badge.prossimo { background: #dbeafe; color: #1e3a8a; }
+    .alb-titolo { font-size: 1rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+    .alb-info { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
+    .alb-vuoto { text-align: center; font-weight: 700; color: var(--muted); padding: 14px 0; }
+    .alb-azioni { text-align: center; margin-top: 12px; }
+    .alb-azioni a { display: inline-block; text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 14px; border-radius: 10px; background: #1e3a8a; color: #ffffff; }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .dec-nome { font-size: 1.12rem; font-weight: 900; line-height: 1.2; }
     .dec-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #b45309; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
@@ -2110,6 +2123,24 @@
       </div>
     </div>
   </div>
+  </details>
+
+  <!-- AVVISI DEL COMUNE: ordinanze, avvisi, bandi, consiglio comunale e pubblicazioni di matrimonio dall'Albo pretorio
+       (albo.json, scritto da Albo.py sul PC 3 volte al giorno) -->
+  <details class="card sez" id="sez-avvisi" data-area="civici" data-tempo="Avvisi del Comune">
+    <summary><span class="ico" data-icona="📢">📢</span><span class="sez-testo"><span class="sez-nome">Avvisi del Comune</span></span></summary>
+    <div class="sez-corpo">
+      <div class="filter-bar schede">
+        <button type="button" class="filter-btn active" data-scheda="viabilita">Strade</button>
+        <button type="button" class="filter-btn" data-scheda="avvisi">Avvisi</button>
+        <button type="button" class="filter-btn" data-scheda="bandi">Bandi</button>
+        <button type="button" class="filter-btn" data-scheda="matrimoni">Nozze</button>
+      </div>
+      <div data-pannello="viabilita" id="albo-viabilita">Caricamento...</div>
+      <div data-pannello="avvisi" id="albo-avvisi" hidden>Caricamento...</div>
+      <div data-pannello="bandi" id="albo-bandi" hidden>Caricamento...</div>
+      <div data-pannello="matrimoni" id="albo-matrimoni" hidden>Caricamento...</div>
+    </div>
   </details>
 
   <!-- CHE BUTTO? -->
@@ -3307,6 +3338,7 @@
       "sez-rosticcerie": () => menuGiorno === oggiIso() && menuOggi >= MIN_ROSTICCERIE,
       "sez-parcheggio": () => document.getElementById("sez-parcheggio").classList.contains("pk-attivo"),
       "sez-contatti": () => !!(window.__puContattiPieni && window.__puContattiPieni()),
+      "sez-avvisi": () => !!(window.__puAlboOggi && window.__puAlboOggi()),
       "sez-carnevale": () => (eventiCarnevale || []).some(e => e && e.data === oggiIso()),
       "sez-notizie": () => ((datiGlobali && datiGlobali.notizie) || []).some(n => { const d = new Date(n.data); return !isNaN(d) && isoLocale(d) === oggiIso(); })
     };
@@ -5199,6 +5231,72 @@
     }
   }
 
+  // --- AVVISI DEL COMUNE: Albo pretorio (albo.json, scritto da Albo.py sul PC 3 volte al giorno) ---
+  // Schede: Strade (ordinanze su sosta e circolazione), Avvisi (anche le convocazioni del Consiglio comunale), Bandi,
+  // Nozze (pubblicazioni di matrimonio). Quattro schede: su telefono i nomi stanno interi.
+  // In Strade: prima quelle che valgono oggi, poi le prossime; quelle già concluse non si mostrano.
+  // Evidenza gialla del servizio: un'ordinanza sulle strade che vale oggi o una pubblicazione nuova di oggi.
+  const ALBO_SCHEDE = { viabilita: "albo-viabilita", avvisi: "albo-avvisi", bandi: "albo-bandi", matrimoni: "albo-matrimoni" };
+  const albo = {
+    oggi: () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); },
+    gm: (iso) => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "",
+    valeOggi: (v, oggi) => (v.periodi || []).some(p => p[0] <= oggi && oggi <= p[1]),
+    prossimo: (v, oggi) => (v.periodi || []).filter(p => p[0] > oggi).map(p => p[0]).sort()[0] || "",
+    concluso: (v, oggi) => (v.periodi || []).length > 0 && v.periodi.every(p => p[1] < oggi),
+    nuovo: (v, oggi) => v.pubblicato_dal === oggi && v.scheda !== "matrimoni"
+  };
+  window.__puAlbo = null;
+  // per la ricerca e l'evidenza gialla: c'è qualcosa da guardare oggi?
+  window.__puAlboOggi = () => {
+    const d = window.__puAlbo, oggi = albo.oggi();
+    return !!d && (d.voci || []).some(v => (v.scheda === "viabilita" && albo.valeOggi(v, oggi)) || albo.nuovo(v, oggi));
+  };
+  function disegnaAlbo() {
+    const d = window.__puAlbo;
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const oggi = albo.oggi();
+    const fonte = d ? `<div class="alb-azioni"><a href="${e(d.fonte_url || "https://www.comune.putignano.ba.it/")}" target="_blank" rel="noopener">📄 Apri l'Albo pretorio</a></div>` +
+      `<div class="ft-fonti">Fonte: ${e(d.fonte || "Albo pretorio del Comune di Putignano")} · aggiornato al ${e(d.aggiornato || "—")}</div>` : "";
+    const NOTE = {
+      viabilita: "🚧 Divieti di sosta, chiusure e modifiche alla circolazione decisi dal Comune. In evidenza quelli che valgono oggi.",
+      avvisi: "📢 Avvisi e ordinanze del Comune per i cittadini: interruzioni della luce, oggetti ritrovati, iniziative, Consiglio comunale.",
+      bandi: "📝 Bandi, concorsi, borse di studio e opportunità pubblicati dal Comune.",
+      matrimoni: "💍 Pubblicazioni di matrimonio in corso all'Albo del Comune."
+    };
+    const VUOTO = { viabilita: "Nessuna ordinanza sulle strade in corso o in arrivo.", avvisi: "Nessun avviso in corso.", bandi: "Nessun bando aperto in questo momento.",
+      matrimoni: "Nessuna pubblicazione di matrimonio in corso." };
+    Object.entries(ALBO_SCHEDE).forEach(([scheda, id]) => {
+      const box = document.getElementById(id);
+      if (!box) return;
+      if (!d) { box.innerHTML = "<p class='note'>Avvisi del Comune non disponibili al momento.</p>"; return; }
+      let voci = (d.voci || []).filter(v => (v.scheda === "consiglio" ? "avvisi" : v.scheda) === scheda);
+      if (scheda === "viabilita") {
+        voci = voci.filter(v => !albo.concluso(v, oggi));
+        const peso = (v) => albo.valeOggi(v, oggi) ? 0 : (albo.prossimo(v, oggi) ? 1 : 2);
+        voci.sort((a, b) => peso(a) - peso(b) || (albo.prossimo(a, oggi) || "").localeCompare(albo.prossimo(b, oggi) || "") || b.n - a.n);
+      }
+      const voce = (v) => {
+        const vale = scheda === "viabilita" && albo.valeOggi(v, oggi), nuovo = albo.nuovo(v, oggi), pross = scheda === "viabilita" && !vale ? albo.prossimo(v, oggi) : "";
+        const fine = (v.periodi || []).map(p => p[1]).sort().pop() || "";
+        const badge = vale ? `<span class="alb-badge oggi">Oggi${fine && fine > oggi ? " · fino al " + albo.gm(fine) : ""}</span>`
+          : pross ? `<span class="alb-badge prossimo">Dal ${albo.gm(pross)}</span>`
+          : nuovo ? `<span class="alb-badge nuovo">Nuovo</span>` : "";
+        return `<div class="alb-voce${vale || nuovo ? " oggi" : ""}">${badge}<div class="alb-titolo">${e(v.titolo)}</div>` +
+          `<div class="alb-info">${e(v.tipo)}${v.atto ? " n. " + e(v.atto) : ""} · pubblicato il ${albo.gm(v.pubblicato_dal)}${v.pubblicato_al ? " (fino al " + albo.gm(v.pubblicato_al) + ")" : ""}</div></div>`;
+      };
+      box.innerHTML = `<div class="alb-nota">${NOTE[scheda]}</div>` + (voci.length ? voci.map(voce).join("") : `<div class="alb-vuoto">${VUOTO[scheda]}</div>`) + fonte;
+    });
+  }
+  async function caricaAlbo() {
+    try {
+      const res = await fetch("albo.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      window.__puAlbo = await res.json();
+    } catch (err) { window.__puAlbo = window.__puAlbo || null; }
+    disegnaAlbo();
+    if (window.__puAttenzione) window.__puAttenzione();
+  }
+
   // --- GUIDA TV ---
   // Dati: tv.json (oggi e domani, 9 canali). Si legge quando si apre il servizio; il programma in onda
   // si aggiorna ogni minuto finché il servizio è aperto. Fasce: Adesso, Matt. 06:00, Pom. 13:00, Sera 20:30.
@@ -6069,6 +6167,7 @@
       "Supermercati": "Orari feriali e festivi", "Supermercato": "Orari feriali e festivi", "Super": "Supermercati: orari feriali e festivi",
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
+      "Avvisi del Comune": "Ordinanze, divieti di sosta, avvisi e bandi",
       "Che butto?": "Calendario raccolta rifiuti",
       "Necrologi": "Gli ultimi 10 necrologi e le agenzie funebri",
       "Notizie": "Aggiornate durante la giornata",
@@ -6081,7 +6180,7 @@
     const colori = {
       "Contatti": "blu", "Defibrillatori": "rosso", "Statistiche": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Supermercato": "azzurro", "Super": "azzurro",
-      "Carburanti": "giallo", "Servizi": "blu", "Che butto?": "verde", "Notizie": "blu",
+      "Carburanti": "giallo", "Servizi": "blu", "Avvisi del Comune": "blu", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Necrologi": "grigio", "Impostazioni": "grigio"
     };
     const servizi = Array.from(document.querySelectorAll("main details.sez > summary")).map((summary) => {
@@ -8609,6 +8708,7 @@
         gioco: "esatto", giochi: "esatto", suggerimento: "suggerimenti", idea: "suggerimenti", segnala: "suggerimenti", segnalazione: "suggerimenti", farmacie: "farmacia", palestra: "joyfit", super: "supermercati", supermercato: "supermercati", spesa: "supermercati",
         chebutto: "rifiuti", differenziata: "rifiuti", raccolta: "rifiuti", spazzatura: "rifiuti",
         benzina: "carburanti", distributori: "carburanti", gasolio: "carburanti", tempo: "meteo", previsioni: "meteo",
+        albo: "avvisi", albopretorio: "avvisi", ordinanze: "avvisi", ordinanza: "avvisi", divieti: "avvisi", bandi: "avvisi", concorsi: "avvisi", matrimoni: "avvisi", avviso: "avvisi", avvisidelcomune: "avvisi",
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
         auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
@@ -8700,7 +8800,7 @@
     renderDifferenziata();
     mostraDataOggi();
     return Promise.allSettled([caricaMeteo(), caricaDatiJson(), caricaCarnevale(), caricaAmbulanze(), caricaMedici(),
-      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati()]);
+      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati(), caricaAlbo()]);
   }
   caricaTutto();
 
@@ -9768,6 +9868,7 @@
       "sez-servizi": "comune municipio acqua aqp luce corrente elettricita guasto guasti enel fse bus autobus numero verde uffici",
       "sez-rifiuti": "rifiuti spazzatura immondizia differenziata raccolta che butto organico umido plastica carta cartone vetro indifferenziato secco metalli pannolini esporre mastello",
       "sez-meteo": "meteo tempo previsioni pioggia piove sole neve vento temperatura caldo freddo ombrello allerta",
+      "sez-avvisi": "avvisi avviso comune albo pretorio ordinanza ordinanze divieto divieti sosta rimozione circolazione viabilita strade chiusura bando bandi concorso concorsi consiglio comunale matrimonio matrimoni pubblicazioni nozze",
       "sez-decessi": "necrologi necrologio decessi defunti defunto morto morti morta lutto lutti funerale funerali manifesto agenzia funebre onoranze funebri",
       "sez-carburanti": "carburanti benzina gasolio diesel gpl metano distributore distributori pompa rifornimento prezzi elettrico colonnina ricarica auto elettrica",
       "sez-parcheggio": "parcheggio parcheggiato dove ho lasciato auto macchina posteggio sosta",
@@ -10421,7 +10522,8 @@
       { file: "eventi-carnevale.json", parti: { "eventi": "sez-carnevale" } },
       { file: "dati.json", parti: { "carburanti": "sez-carburanti", "notizie": "sez-notizie", "farmacie/elenco": "sez-farmacia", "farmacie/turni_comune": "sez-farmacia", "joyfit/corsi": "sez-joyfit", "allerta": "sez-meteo" } },
       { file: "tv.json", parti: { "canali/giorni": "sez-tv" } },
-      { file: "facebook-stat.json", parti: { "post": "sez-statistiche" } }
+      { file: "facebook-stat.json", parti: { "post": "sez-statistiche" } },
+      { file: "albo.json", parti: { "voci": "sez-avvisi" } }
     ];
     // come si chiama, in parole comuni, una voce di ciascun elenco ("telefono ambulanze", "indirizzo colonnine")
     const ETICHETTE = {
@@ -10431,7 +10533,7 @@
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
       "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione", "fermate": "fermata fermate treno treni stazione passa", "menu": "menu piatto piatti rosticceria mangiare pranzo", "rosticcerie": "rosticceria rosticcerie gastronomia menu",
       "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni", "allerta": "allerta meteo protezione civile",
-      "post": "post facebook video visite", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
+      "post": "post facebook video visite", "voci": "avviso avvisi ordinanza divieto sosta comune albo bando", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
     const CAMPI_TITOLO = ["nome", "titolo", "t", "attivita", "farmacia", "struttura", "bandiera", "operatore"];

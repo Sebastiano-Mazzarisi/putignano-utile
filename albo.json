@@ -1,0 +1,1939 @@
+{
+ "aggiornato": "17/12/2026 00:36",
+ "fonte": "Albo pretorio online del Comune di Putignano",
+ "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
+ "voci": [
+  {
+   "n": 6369,
+   "scheda": "consiglio",
+   "titolo": "Avviso di convocazione del consiglio comunale mercoledi' 23 dicembre 2026 ore 09:00",
+   "tipo": "Convocazione Consiglio Comunale",
+   "mittente": "Presidente Del Consiglio Comunale Campanella Saverio",
+   "atto": "",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-16",
+   "pubblicato_al": "2026-12-23",
+   "periodi": []
+  },
+  {
+   "n": 6317,
+   "scheda": "consiglio",
+   "titolo": "Avviso di convocazione del consiglio comunale venerdi' 18 dicembre 2026 ore 09:00",
+   "tipo": "Convocazione Consiglio Comunale",
+   "mittente": "Presidente Del Consiglio Comunale Campanella Saverio",
+   "atto": "",
+   "data_atto": "2026-12-15",
+   "pubblicato_dal": "2026-12-15",
+   "pubblicato_al": "2026-12-18",
+   "periodi": []
+  },
+  {
+   "n": 6279,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in alcune vie del centro abitato, dal 17 al 20 dicembre 2026 - per evento denominato \"Il Cammino di San Ceppone - la Via delle Propaggini\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "913",
+   "data_atto": "2026-12-14",
+   "pubblicato_dal": "2026-12-14",
+   "pubblicato_al": "2026-12-29",
+   "periodi": [
+    [
+     "2026-12-17",
+     "2026-12-20"
+    ]
+   ]
+  },
+  {
+   "n": 6278,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla viabilità in alcune strade del centro abitato, nei giorni di effettiva cantierizzazione dal 14 dicembre 2026 al 18 aprile 2027, per lavori di realizzazione e manutenzione di rampe per utenti vulnerabili della strada.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "912",
+   "data_atto": "2026-12-14",
+   "pubblicato_dal": "2026-12-14",
+   "pubblicato_al": "2026-12-29",
+   "periodi": [
+    [
+     "2026-12-14",
+     "2027-04-18"
+    ]
+   ]
+  },
+  {
+   "n": 6277,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via XXIV Maggio da fronte civ. 12 a fronte civ. 14, in data 16 dicembre 2026, dalle ore 07:00 alle ore 15:30, per lavori edili .",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "911",
+   "data_atto": "2026-12-14",
+   "pubblicato_dal": "2026-12-14",
+   "pubblicato_al": "2026-12-29",
+   "periodi": [
+    [
+     "2026-12-16",
+     "2026-12-16"
+    ]
+   ]
+  },
+  {
+   "n": 6276,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via della Conciliazione, dal civ. 48 al civ. 54, dalle ore 07:00 alle ore 15:00, in data 18 dicembre 2026, per lavori di movimentazione materiale edile.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "910",
+   "data_atto": "2026-12-14",
+   "pubblicato_dal": "2026-12-14",
+   "pubblicato_al": "2026-12-29",
+   "periodi": [
+    [
+     "2026-12-18",
+     "2026-12-18"
+    ]
+   ]
+  },
+  {
+   "n": 6275,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via Vitangelo Morea dal civ. 20 al civ. 26, nei giorni 14, 16 e 18 dicembre 2026, dalle ore 07:00 alle ore 17:00, per lavori edili di ripristino di una porzione limitata di facciata.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "909",
+   "data_atto": "2026-12-12",
+   "pubblicato_dal": "2026-12-14",
+   "pubblicato_al": "2026-12-29",
+   "periodi": [
+    [
+     "2026-12-14",
+     "2026-12-14"
+    ],
+    [
+     "2026-12-16",
+     "2026-12-16"
+    ],
+    [
+     "2026-12-18",
+     "2026-12-18"
+    ]
+   ]
+  },
+  {
+   "n": 6274,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 15 dicembre 2026, in via Gianfedele Angelini civ. 65, dalle ore 09:00 alle ore 15:00, per trasloco.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "908",
+   "data_atto": "2026-12-12",
+   "pubblicato_dal": "2026-12-14",
+   "pubblicato_al": "2026-12-29",
+   "periodi": [
+    [
+     "2026-12-15",
+     "2026-12-15"
+    ]
+   ]
+  },
+  {
+   "n": 6242,
+   "scheda": "avvisi",
+   "titolo": "Orizzonti Comuni - Evento con Stefano Rossi del 17 dicembre",
+   "tipo": "Avviso",
+   "mittente": "A Modo Loro Societa' Cooperativa Sociale",
+   "atto": "",
+   "data_atto": "2026-12-11",
+   "pubblicato_dal": "2026-12-11",
+   "pubblicato_al": "2026-12-17",
+   "periodi": [
+    [
+     "2026-12-17",
+     "2026-12-17"
+    ]
+   ]
+  },
+  {
+   "n": 6228,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla circolazione stradale in alcune vie del centro abitato, dall'11 al 13 dicembre 2026 in occasione delle manifestazioni denominate \"Falo' di Santa Lucia\" - \"Falo' dei Commercianti - Via Roma\" - \"400 Anni del Conservatorio Santa Maria degli Angeli\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "907",
+   "data_atto": "2026-12-10",
+   "pubblicato_dal": "2026-12-10",
+   "pubblicato_al": "2026-12-25",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-13"
+    ]
+   ]
+  },
+  {
+   "n": 6187,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona con disabilità in via Bir El Gobi n. 29.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "906",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-10",
+   "pubblicato_al": "2026-12-25",
+   "periodi": []
+  },
+  {
+   "n": 6186,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta e fermata - con rimozione forzata dei veicoli - in corso Umberto i^, dal civ. 21 al civ. 27, nei giorni 11 e 12 dicembre 2026 - stagione teatrale di prosa presso \"Il Teatro Comunale Laterza\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "905",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-10",
+   "pubblicato_al": "2026-12-25",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-11"
+    ],
+    [
+     "2026-12-12",
+     "2026-12-12"
+    ]
+   ]
+  },
+  {
+   "n": 6185,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via Noci dal civ. 7 al civ. 11, in data 11 dicembre 2026, dalle ore 07:00 alle ore 16:00, per posizionamento camion con gru per carico materiale edile.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "904",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-10",
+   "pubblicato_al": "2026-12-25",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-11"
+    ]
+   ]
+  },
+  {
+   "n": 6184,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona con disabilità in via Cavallieri di Malta n. 80.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "903",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-10",
+   "pubblicato_al": "2026-12-25",
+   "periodi": []
+  },
+  {
+   "n": 6183,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona con disabilità in via G. Leopardi n. 26.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "902",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-10",
+   "pubblicato_al": "2026-12-25",
+   "periodi": []
+  },
+  {
+   "n": 6182,
+   "scheda": "avvisi",
+   "titolo": "Elenco dei rapporti, degli avvii dei procedimenti e delle ordinanze di sospensioni di opere e lottizzazioni abusive mese NOVEMBRE 2026",
+   "tipo": "Avviso",
+   "mittente": "Segretario Generale",
+   "atto": "",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-09",
+   "pubblicato_al": "2026-12-24",
+   "periodi": []
+  },
+  {
+   "n": 6179,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via a. Gramsci angolo via a. Piccirilli, ininterrottamente sino alle ore 24:00 del 31 dicembre 2026, per lavori edili - proroga ord. Dir. N. 810 del 02.11.2026.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "900",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-09",
+   "pubblicato_al": "2026-12-24",
+   "periodi": [
+    [
+     "2026-12-31",
+     "2026-12-31"
+    ]
+   ]
+  },
+  {
+   "n": 6178,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in una porzione dell'area parcheggio di via Martiri delle Foibe (C.d. \"Parcheggio Nadir\") Nei Pressi di Via Nino Rota, in Data 11 Dicembre 2026, Dalle Ore 05:00 Alle Ore 15:00, per Posizionamento \"Rumma\" e campane di vetro.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "899",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-09",
+   "pubblicato_al": "2026-12-24",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-11"
+    ]
+   ]
+  },
+  {
+   "n": 6177,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 14 dicembre 2026, dalle ore 07:00 alle ore 17:00, in via Matteotti dal civ. 2 al civ. 4, per carico arredi.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "898",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-09",
+   "pubblicato_al": "2026-12-24",
+   "periodi": [
+    [
+     "2026-12-14",
+     "2026-12-14"
+    ]
+   ]
+  },
+  {
+   "n": 6176,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 16 dicembre 2026, in via Turi civ. 39/b, dalle ore 08:30 alle ore 16:30, per trasloco.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "897",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-09",
+   "pubblicato_al": "2026-12-24",
+   "periodi": [
+    [
+     "2026-12-16",
+     "2026-12-16"
+    ]
+   ]
+  },
+  {
+   "n": 6175,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 18 dicembre 2026, in via Estramurale a levante, dal civ. 182 al civ. 186, dalle ore 07:30 alle ore 12:30, per trasloco.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "896",
+   "data_atto": "2026-12-09",
+   "pubblicato_dal": "2026-12-09",
+   "pubblicato_al": "2026-12-24",
+   "periodi": [
+    [
+     "2026-12-18",
+     "2026-12-18"
+    ]
+   ]
+  },
+  {
+   "n": 6162,
+   "scheda": "bandi",
+   "titolo": "Avviso di mobilità volontaria esterna per la copertura a tempo pieno e indeterminato di n. 1 posto nell'area degli Assistenti (ex Area B) - profilo amministrativo - contabile",
+   "tipo": "Avviso Di Mobilita' Esterna",
+   "mittente": "Ordine Degli Ingegneri Di Bari",
+   "atto": "",
+   "data_atto": "2026-12-04",
+   "pubblicato_dal": "2026-12-07",
+   "pubblicato_al": "2027-01-07",
+   "periodi": []
+  },
+  {
+   "n": 6146,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla circolazione stradale in alcune vie del centro abitato, dal 10 al 13 dicembre 2026 - manifestazione \"I Falo' di Santa Lucia\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "895",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-10",
+     "2026-12-13"
+    ]
+   ]
+  },
+  {
+   "n": 6145,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta e fermata - con rimozione forzata dei veicoli - su ambo i lati di via Carlo Rosselli dal civ. 45 all'intersezione con via Massimo D'azeglio, nei giorni 11 e 12 dicembre 2026, dalle ore 07:00 alle ore 16:00, per carico e scarico materiali edili.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "894",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-11"
+    ],
+    [
+     "2026-12-12",
+     "2026-12-12"
+    ]
+   ]
+  },
+  {
+   "n": 6144,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di temporanee modifiche alla circolazione stradale in via a. Karusio, il giorno 10 dicembre 2026, dalle ore 07:00 alle ore 17:00, per carico e scarico materiali edili.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "893",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-10",
+     "2026-12-10"
+    ]
+   ]
+  },
+  {
+   "n": 6143,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta e fermata - con rimozione forzata dei veicoli - in via Bengasi n. 26, ininterrottamente dalle ore 06:00 del 09 dicembre 2026 sino alle ore 24:00 dell'08 gennaio 2027, per lavori edili.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "892",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-09",
+     "2026-12-09"
+    ],
+    [
+     "2027-01-08",
+     "2027-01-08"
+    ]
+   ]
+  },
+  {
+   "n": 6142,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo senso unico alternato di circolazione e del divieto di sosta e fermata - con rimozione forzata dei veicoli - in via n. Bonaparte, dal civ. 24 al civ. 38 e dal civ. 17/b al civ. 17/c, il giorno 10 dicembre 2026, dalle ore 08:00 alle ore 17:00, per smontaggio gru.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "891",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-10",
+     "2026-12-10"
+    ]
+   ]
+  },
+  {
+   "n": 6141,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta e fermata - con rimozione forzata dei veicoli - dal civ. 112 al civ. 116 di corso Umberto i^, in data 11 dicembre 2026, dalle ore 07:00 alle ore 15:30, per lavori edili.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "890",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-11"
+    ]
+   ]
+  },
+  {
+   "n": 6140,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via San Cataldo civ. 13, in data 10 dicembre 2026, dalle ore 07:00 alle ore 17:00, per carico e scarico macerie.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "889",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-10",
+     "2026-12-10"
+    ]
+   ]
+  },
+  {
+   "n": 6139,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di fermata - con rimozione forzata dei veicoli - in data 11 dicembre 2026, in via San Girolamo civ. 4, dalle ore 14:00 alle ore 15:00, per consegna materiale.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "888",
+   "data_atto": "2026-12-05",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": [
+    [
+     "2026-12-11",
+     "2026-12-11"
+    ]
+   ]
+  },
+  {
+   "n": 6138,
+   "scheda": "viabilita",
+   "titolo": "Istituzione urgente del temporaneo divieto di circolazione su piazza XX Settembre, dall'intersezione con corso Umberto 1° all'intersezione con via Dante Alighieri, sabato 05/12/2026, dalle ore 06:30 alle ore 10:30, per allestimento natalizio in piazza Teatro.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "887",
+   "data_atto": "2026-12-04",
+   "pubblicato_dal": "2026-12-05",
+   "pubblicato_al": "2026-12-20",
+   "periodi": []
+  },
+  {
+   "n": 6137,
+   "scheda": "avvisi",
+   "titolo": "AVVISO PUBBLICO per l'affidamentoin concessione amministrativa d'uso, con vincolo di destinazione sportiva, dell'impianto comunale per il tennis sito nel Parco Grotte",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Dirigente 5 Area",
+   "atto": "",
+   "data_atto": "2026-12-04",
+   "pubblicato_dal": "2026-12-04",
+   "pubblicato_al": "2027-01-07",
+   "periodi": []
+  },
+  {
+   "n": 6136,
+   "scheda": "avvisi",
+   "titolo": "Disposizioni relative agli animali d'affezione",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "83",
+   "data_atto": "2026-12-03",
+   "pubblicato_dal": "2026-12-04",
+   "pubblicato_al": "2026-12-19",
+   "periodi": []
+  },
+  {
+   "n": 6135,
+   "scheda": "viabilita",
+   "titolo": "Sospensione temporanea dell'ordinanza sindacale n. 114/1998 - apertura al traffico del corso Umberto 1° in occasione delle festività natalizie. D.g.c. N. 224/2026.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "82",
+   "data_atto": "2026-12-03",
+   "pubblicato_dal": "2026-12-04",
+   "pubblicato_al": "2026-12-19",
+   "periodi": []
+  },
+  {
+   "n": 6124,
+   "scheda": "avvisi",
+   "titolo": "Approvazione Avviso pubblico per la consultazione delle associazioni rappresentative delle persone con disabilità iscritte al RUNTS",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Comune Di Valenzano",
+   "atto": "",
+   "data_atto": "2026-12-03",
+   "pubblicato_dal": "2026-12-04",
+   "pubblicato_al": "2026-12-31",
+   "periodi": []
+  },
+  {
+   "n": 6100,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via Piave dal civ. 26 al civ. 36, in data 04 dicembre 2026, dalle ore 07:00 alle ore 16:30, per lavori urgenti di messa in sicurezza facciata immobile con utilizzo di piattaforma aerea.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "885",
+   "data_atto": "2026-12-03",
+   "pubblicato_dal": "2026-12-03",
+   "pubblicato_al": "2026-12-18",
+   "periodi": [
+    [
+     "2026-12-04",
+     "2026-12-04"
+    ]
+   ]
+  },
+  {
+   "n": 5942,
+   "scheda": "avvisi",
+   "titolo": "Avviso - L.R. Puglia n. 48 del 1° dicembre 2017 - Controlli a campione sulle Segnalazioni Certificate di Agibilità (SCA) e sulle Comunicazioni di Inizio Lavori Asseverate (CILA). Definizione della cadenza e delle modalità di sorteggio.",
+   "tipo": "Avviso",
+   "mittente": "D'Aries Erminio",
+   "atto": "",
+   "data_atto": "2026-11-25",
+   "pubblicato_dal": "2026-11-25",
+   "pubblicato_al": "2026-12-31",
+   "periodi": [
+    [
+     "2017-12-01",
+     "2017-12-01"
+    ]
+   ]
+  },
+  {
+   "n": 5056,
+   "scheda": "avvisi",
+   "titolo": "Borse di studio in favore degli orfani per crimini domestici e orfani di madre ...",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Ministero Dell'Interno",
+   "atto": "",
+   "data_atto": "2026-10-07",
+   "pubblicato_dal": "2026-10-07",
+   "pubblicato_al": "2027-02-28",
+   "periodi": []
+  },
+  {
+   "n": 1052,
+   "scheda": "avvisi",
+   "titolo": "Rettifica ordinanza n. 69 del 13.03.2021 di istituzione area riservata per carico e scarico in via n. Paganini: ampliamento delle dimensioni e variazione orari",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "2022-03-08",
+   "pubblicato_dal": "2022-03-08",
+   "pubblicato_al": "2026-12-31",
+   "periodi": []
+  },
+  {
+   "n": 2560,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza dirigenziale n. 209 del 03 luglio 2017: temporaneo divieto di circolazione in corso Umberto I, dal 04 sino al 24 luglio 2017 per montaggio e smontaggio delle luminarie.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv Area",
+   "atto": "",
+   "data_atto": "2017-07-03",
+   "pubblicato_dal": "2017-07-03",
+   "pubblicato_al": "2091-07-25",
+   "periodi": [
+    [
+     "2017-07-03",
+     "2017-07-03"
+    ],
+    [
+     "2017-07-24",
+     "2017-07-24"
+    ]
+   ]
+  },
+  {
+   "n": 5561,
+   "scheda": "avvisi",
+   "titolo": "Avviso rivolto alle associazioni che operano nel campo culturale, sportivo, sociale, turistico - integrazione",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Dirigente Area 1^",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 5520,
+   "scheda": "avvisi",
+   "titolo": "Avviso Pubblico finalizzato all'Istituzione dell'Albo Comunale delle strutture ricettive del territorio di Putignano",
+   "tipo": "Avviso",
+   "mittente": "Dirigente Area 1^",
+   "atto": "",
+   "data_atto": "2019-07-24",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 5357,
+   "scheda": "avvisi",
+   "titolo": "POSTA CERTIFICATA: Trasmissione avviso per 1 posto di Istruttore Direttivo Tecnico cat. D a tempo determinato e part-time 50% per staff Sindaco art. 90 TUEL",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Personale.Comuneacquaviva@Pec.It",
+   "atto": "",
+   "data_atto": "2018-12-18",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 5356,
+   "scheda": "avvisi",
+   "titolo": "POSTA CERTIFICATA: Trasmissione avviso per Istruttore Direttivo Amministrativo cat. D a tempo determinato e part-time per staff Sindaco art. 90 TUEL",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Personale.Comuneacquaviva@Pec.It",
+   "atto": "",
+   "data_atto": "2018-12-19",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 5282,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza Dirigenziale n. 389 del 31/12/2020 - divieto di circolazione e sosta per lo svolgimento del mercato settimanale nella giornata di lun. 04/01/2021 - anticipo mercato del 06/01/2021",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "2020-12-31",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 5245,
+   "scheda": "consiglio",
+   "titolo": "Convocazione consiglio comunale del 21.12.2018 ore 15,00",
+   "tipo": "Convocazione Consiglio",
+   "mittente": "Il Presidente Del Consiglio Comunale",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 5080,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza dirigenziale n. 375 del 15 dicembre 2020: temporaneo divieto di sosta in via cap. M. Laterza il 17 dicembre 2020.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-12-15",
+     "2020-12-15"
+    ],
+    [
+     "2020-12-17",
+     "2020-12-17"
+    ]
+   ]
+  },
+  {
+   "n": 5062,
+   "scheda": "consiglio",
+   "titolo": "convocazione consiglio comunale del 13.12.2018 ore 16,00",
+   "tipo": "Convocazione Consiglio",
+   "mittente": "Presidente Del Consiglio Valentini Aldo Vito",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4893,
+   "scheda": "consiglio",
+   "titolo": "Avviso di convocazione del consiglio comunale 03.12.2018 ore 16,00",
+   "tipo": "Convocazione Consiglio",
+   "mittente": "Presidente Del Consiglio Valentini Aldo Vito",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4884,
+   "scheda": "consiglio",
+   "titolo": "Avviso di convocazione del consiglio comunale del 29/11/2019",
+   "tipo": "Convocazione Consiglio",
+   "mittente": "Il Presidente Del Consiglio Comunale",
+   "atto": "",
+   "data_atto": "2019-11-25",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4848,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata al servizio della persona invalida in Via Conversano 68/c",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4847,
+   "scheda": "avvisi",
+   "titolo": "POSTA CERTIFICATA: Avviso Pubblico per assunzione a tempo pieno e determinato ex art. 100, comma 1, D.lgs. 267/2000 e ss.mm.ii.",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Comune Di Mola Di Bari",
+   "atto": "",
+   "data_atto": "2019-11-19",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4846,
+   "scheda": "viabilita",
+   "titolo": "ordinamza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via N. Bonaparte 118/C",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4845,
+   "scheda": "viabilita",
+   "titolo": "Ordinanbza diu istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Pascoli 30",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4844,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via V. Laterza 8/10",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4843,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzxione sosta riservata ai veicoli a servizio della persona invalida via g. angelini n. 55",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4840,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 22 di istituzione di sosta riservata ai veicoli al servizio della persona invalida in Via Cairoli n. 9/11",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4839,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 23 di revoca stallo di sosta riservata ai veicoli a servizio della persona invalida in Via C. Battisti 7/9.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4838,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sostya riservata ai veicoli a servizio della persona invalida in Vico Roma 14",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4699,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Di vagno, 8",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4683,
+   "scheda": "avvisi",
+   "titolo": "Chiusura scuole causa avverse condizioni meteo il giorno 12 novembre 2019",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "2019-11-11",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2019-11-12",
+     "2019-11-12"
+    ]
+   ]
+  },
+  {
+   "n": 4584,
+   "scheda": "bandi",
+   "titolo": "Avviso estratto per mobilita' esterna intercompartimentale cat. D- avviso estratto per mobilita' esterna intercompartimentale cat. C",
+   "tipo": "Bando Mobilita' Esterna",
+   "mittente": "Comune Di Campi Salentina",
+   "atto": "",
+   "data_atto": "2018-11-09",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4476,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di riduzione in pristino immobile sito alla via Napoleone Bonaparte A/r Int.18",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iii Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4421,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli al servizio della persona invalida in via De Gasperi 1/3",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "2019-10-24",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4342,
+   "scheda": "avvisi",
+   "titolo": "Avviso di convocazione del consiglio comunale del 29.6.2018.",
+   "tipo": "Avviso",
+   "mittente": "Valentini Aldo Vito",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4222,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Estramurale a Mezzogiorno n. 48",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4196,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Conciliazione n. 15",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4168,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 343 del 17/11/16: Istituzione di sosta riservata ai veicoli al servizio della persona invalida Vico Roma 14",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4167,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n, 324 del 17/11/16: Ordinanza di istituzione di sosta riservata ai veicoli al servizio della persona invalida in Via V. Laterza n. 18/20",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4126,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza dirigenziale n. 308 del 20 ottobre 2020: temporaneo divieto di sosta in via padre Lerario, dal civico 2 al civico 8 il 23 ottobre 2020.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-10-20",
+     "2020-10-20"
+    ],
+    [
+     "2020-10-23",
+     "2020-10-23"
+    ]
+   ]
+  },
+  {
+   "n": 4110,
+   "scheda": "avvisi",
+   "titolo": "Posta certificata: avviso pubblico per conferimento incarico a tempo pieno ai sensi dell'art. 110, comma 1, del d.lgs. N. 267/2000 per responsabile dell'area socio-culturale con posizione organizzativa e assistente sociale, categoria giuridica d, po",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Finanziari.Comunesammichele@Pec.Rupar.Puglia.It",
+   "atto": "",
+   "data_atto": "2019-10-02",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4093,
+   "scheda": "bandi",
+   "titolo": "Bandi di mobilita'per la copertura di n.7 unita' con diversi profili;",
+   "tipo": "Bando Mobilita' Esterna",
+   "mittente": "Comune Di Palo Del Colle",
+   "atto": "",
+   "data_atto": "2018-10-10",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4064,
+   "scheda": "bandi",
+   "titolo": "Invio bandi propaggine, gruppi e maschere",
+   "tipo": "Bando Di Concorso",
+   "mittente": "Fondazione Carnevale Di Putignano",
+   "atto": "",
+   "data_atto": "2016-11-14",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4049,
+   "scheda": "avvisi",
+   "titolo": "Dismissione dello scuolabus fiat a 55 f 1041tg. Ba700796.",
+   "tipo": "Avviso Pubblico",
+   "mittente": "I Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 4037,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 336 del 13/11/16: Ordinanza di divieto circolazione e sosta su C.so Umberto I - Tratto compreso fra Via M. di Savoia e Piazza Principoe di Piemonte per lo svolgimento del mercato settimanale, nella giornata di mercoledi, dal 16/11/16",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3972,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Murat n. 19/21",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3889,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Murat n. 13",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3888,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via XXV Aprile n. 30",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3848,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di revoca di stallo di sosta riservata ai veicoli a servizio della persona invalida in Via C. Rosselli 7",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3746,
+   "scheda": "avvisi",
+   "titolo": "Avviso di convocazione del consiglio comunale del 30 settembre 2020.",
+   "tipo": "Avviso",
+   "mittente": "Presidente Consiglio Comunale Cessato",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-09-30",
+     "2020-09-30"
+    ]
+   ]
+  },
+  {
+   "n": 3692,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli al servizio della persona invalida in via noci n. 15",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "2019-09-03",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3680,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via a. Volta n.6",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3679,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via Noci n. 15",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3678,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via Palvisino 16",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3623,
+   "scheda": "viabilita",
+   "titolo": "Temp. divieto circolazione in S. C. Spine Rossine in corrispondenza dell'edicola votiva lignea del Crocifisso in occasione della festa del Crocifisso, domenica 9 settembre 2018 dalle ore 17,00 sino alle ore 23,00",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2018-09-09",
+     "2018-09-09"
+    ]
+   ]
+  },
+  {
+   "n": 3548,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di temporaneo divieto di circolazione e sosta in piazza San Domenico e via V. Laterza, dall'intersezione con via Estramurale a mezzogiorno sino allintersezione con via Piave, il 31 agosto 2018 dalle ore 16,30 sino alle ore 18,30",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2018-08-31",
+     "2018-08-31"
+    ]
+   ]
+  },
+  {
+   "n": 3547,
+   "scheda": "viabilita",
+   "titolo": "Temp div circ e sosta, c umberto i, int via Roma Sino civ 145 via Estr a mezz dalle ore 16,00 alle 24,00 1 sett (2 sett se maltempo) 2018 e dalle ore 00,00 alle ore 00,30 del 2 sett 2018 (3 sett se maltempo) la corrida",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3543,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli della persona invalida in Vico Roma 14",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3457,
+   "scheda": "avvisi",
+   "titolo": "Avviso di selezione interna per l'attribuzione delle progressioni ecnomiche anno 2021",
+   "tipo": "Avviso",
+   "mittente": "Segretario Generale",
+   "atto": "",
+   "data_atto": "2021-08-06",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3447,
+   "scheda": "avvisi",
+   "titolo": "Avviso di manifestazione interesse per idonei in graduatorie di concorsi pubblici espletati da altre pubbliche amministrazioni per la copertura a tempo pieno e indeterminato di n. 1 posto di \"Istruttore Amministrativo\" o equivalente, cat. C.",
+   "tipo": "Avviso",
+   "mittente": "Vice Segretario Generale",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3446,
+   "scheda": "avvisi",
+   "titolo": "Avviso di manifestazione interesse per idonei in graduatorie di concorsi pubblici espletati da altre pubbliche amministrazioni per la copertura a tempo pieno e indeterminato di n. 1 posto di \"Istr. Direttivo Amministrativo - Contabile, cat. D.",
+   "tipo": "Avviso",
+   "mittente": "Vice Segretario Generale",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3431,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di revoca ordinanza n.59/2019 di sospensione di utilizzo dell' acqua di rete per l'uso potabile al servizio delloa contrada Pentimelle e del complesso residenziale pin pen",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "2019-08-08",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3254,
+   "scheda": "viabilita",
+   "titolo": "Temporaneo divieto di circolazione e sosta in Via Cappuccini dal civico 30 al civico 36 il 29 luglio 2021 dalle ore 8,00 alle ore 12,00 per lavori edili",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2021-07-29",
+     "2021-07-29"
+    ]
+   ]
+  },
+  {
+   "n": 3252,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza Dirigenziale n. 252/2021: temporaneo divieto di circolazione in via G. Leopardi, il 27/07/2021, per lavori edili",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "2021-07-23",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3151,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza dirigenziale n. 241 del 15 luglio 2021: temporaneo divieto di sosta in via Antonelli dal civico 7 al 11, il 19 luglio 2021.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2021-07-15",
+     "2021-07-15"
+    ],
+    [
+     "2021-07-19",
+     "2021-07-19"
+    ]
+   ]
+  },
+  {
+   "n": 3141,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via g. di Vagno n. 8",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 3042,
+   "scheda": "viabilita",
+   "titolo": "Temporaneo divieto di sosta in Via Tripoli intersezione Via Orsini e Via Orsini intersezione Via Tripoli (in corrispondenza della sede temporanea del movimento politico 5Stelle) il giorno 3 agosto 2020 dalle h 18,30 alle h 21,00 per incontro politico",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-08-03",
+     "2020-08-03"
+    ]
+   ]
+  },
+  {
+   "n": 3000,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza dirigenziale n. 256 del 01 agosto 2017: temporaneo divieto di sosta in via Bengasi e viale Libertà, dalle ore 07,00 sino alle ore 18,00, per trasloco.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2017-08-01",
+     "2017-08-01"
+    ]
+   ]
+  },
+  {
+   "n": 2996,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di servizio relativa al conferimento dei rifiuti urbani pericolosi da parte delle utenze domestiche",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "47",
+   "data_atto": "2019-07-11",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2952,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza Sindacale n. 84/2020 - divieto di spandimento dei reflui zootecnici",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "2020-07-29",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2764,
+   "scheda": "avvisi",
+   "titolo": "Orari di apertura e chiusura delle attivita' di pubblico spettacolo ed intrattenimento. Deroga orario di chiusura.",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "33",
+   "data_atto": "2018-07-04",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2715,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di temporaneo divieto di sosta in Corso Umberto I, dal civico 74 al civico 76 il 21 giugno 2021, dalle ore 7:30 alle ore 16:00 per lavori edili",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2021-06-21",
+     "2021-06-21"
+    ]
+   ]
+  },
+  {
+   "n": 2553,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Petruzzi 77",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2552,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Montegrappa",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2549,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Mazzini 31",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2537,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza sindacale n. 79/2020 - svolgimento del mercato setimanale settore alimentare, non alimentare e merci miste - emergenza covid-19. Seconda fase.",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2509,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di temporaneo divieto di sosta e circolazione in via Bixio dal civ. 1 sino al civ. 10, nella giornata del 11 giugno 2019, dalle ore 7.00 sino alle ore 16.00 per utilizzo autogru",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2019-06-11",
+     "2019-06-11"
+    ]
+   ]
+  },
+  {
+   "n": 2497,
+   "scheda": "viabilita",
+   "titolo": "Installazione di segnaletica verticale ed orizzontale PERMANENTE in entrambi i sensi di marcia sul ponte ubicato su Via Conversano, ai sensi dell'art. 77 del Regolamento di Esecuzione al Codice della Strada.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2481,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 195 - Ordinanza di sosta riservata ai veicoli al servizio della persona invalida in Via Bir El Gobi.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2450,
+   "scheda": "avvisi",
+   "titolo": "Avviso pubblico: n. 1 posto dirigente a t.d. Area contabile e n. 1 posto di dirigente a t.d. Settore tecnico.",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Citta' Di Andria",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2394,
+   "scheda": "viabilita",
+   "titolo": "Temporaneo divieto di sosta in via Orsini, dal civico 13 sino al civico 23, il 06 giugno 2019, dalle ore 07,00 sino alle ore 09,00, per trasloco",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2019-06-06",
+     "2019-06-06"
+    ]
+   ]
+  },
+  {
+   "n": 2366,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di temporaneo divieto di sosta, in via Estramurale a levante, dal civico 72 sino al civico 80, dal giorno 12 al 26 giugno 2018, dalle ore 07,00 sino alle ore 17,00 per lavori edili. Escluso sabato e domenica.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "190",
+   "data_atto": "2018-06-08",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2018-06-26",
+     "2018-06-26"
+    ]
+   ]
+  },
+  {
+   "n": 2285,
+   "scheda": "avvisi",
+   "titolo": "Avviso pubblico di mobilità esterna volontaria, con cessione del contratto per la copertura di n. 1 posto di istruttore amministrativo (ai sensi dellart. 30 d.lgs. 165/2001 e ss.mm.ii.) con possibilita di copertura di n.1 ult",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Comune Di Acquaviva Delle Fonti",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2247,
+   "scheda": "avvisi",
+   "titolo": "Posta certificata: prot. N. 0005224 del 05/06/2018 invio avviso di selezione pubblica per il conferimento di incarico con contratto di lavoro a tempo pieno e determinato ex art. 110, comma 1 e ss.mm.ii. Del tuel, profilo professionale istruttore di",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Protocollo.Comunearnesano@Pec.Rupar.Puglia.It",
+   "atto": "",
+   "data_atto": "2018-06-05",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2176,
+   "scheda": "avvisi",
+   "titolo": "Avviso pubblico per manifestazione di interesse rivolto agli operatori interessati all'affidamento, a titolo oneroso, del servizio di raccolta e recupero indumenti usati (codice cer 20.01.10) nel territorio comunale di Putignano.",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Area 3",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2175,
+   "scheda": "avvisi",
+   "titolo": "Avviso pubblico per manifestazione di interesse rivolto agli operatori interessati all'affidamento, a titolo oneroso, del servizio di raccolta e smaltimento degli oli esausti di origine domestica e non domestica (codice cer 20 01 25) nel territorio",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Area 3",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2167,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 146:temporaneo divieto di circolazione e sosta in via dei Caduti.per Celebrazione Eucaristica",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2025,
+   "scheda": "viabilita",
+   "titolo": "pubblicazione ordinanza sindacale n. 16 del 19/06/2014 di temporaneo divieto di circolazione e sosta nei giorni feriali e festivi sulle traverse di c.so umb. 1 da p.zza p. di piemonte a m. di savoia dal 20/06/14 al 10/09/14 ore 19.30-24",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Dirigente Iv Ripartizione Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2024,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 165- Ordinanza di sosta riservata ai veicoli al servizio della persona invalida in Piazza Visalia n. 14.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 2013,
+   "scheda": "avvisi",
+   "titolo": "Verifica periodica negativa - Fermo dell'ascensore matricola n. 6143",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1948,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza dirigenziale di riduzione in pristino opere eseguite in assenza di titolo presso piazza F. Schubert n.4, proprietario sig. Ludovico giuseppe mario",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iii Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1947,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza dirigenziale di riduzione in pristino opere eseguite in assenza di titolo presso s.c. Santa caterina, proprietario sig. Gentile michele",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Iii Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1910,
+   "scheda": "avvisi",
+   "titolo": "Indagine di mercato per l'individuazione di operatori economici da invitare alla Procedura negoziata, per l'affidamento dei lavori di \"Riqualificazione dell'area urbana dei capannoni laboratorio e loro delocalizzazione nell'area ex autodromo\".",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Centrale Unica Di Committenza C_O Unione Dei Comuni Montedoro",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1850,
+   "scheda": "consiglio",
+   "titolo": "Convocazione Consiglio Comunale per il giorno 26.06.2015",
+   "tipo": "Convocazione Consiglio",
+   "mittente": "Valentini Aldo Vito",
+   "atto": "",
+   "data_atto": "2015-06-23",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1779,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di decadenza della concessione del posteggio settimanale n. 297 di Estr. a Mezzogiorno",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente 4 Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1757,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza Sindacale n. 60/2020 - dichiarazione dello stato di grave pericolosità per gli incendi boschivi nell'anno 2020.",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "2020-05-06",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1670,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di decadenza della concessione del posteggio del mercato settimanale n. 204 di piazza Moro",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1626,
+   "scheda": "consiglio",
+   "titolo": "Convocazione del Consiglio Comunale per il giorno 19-06-2013 alle ore 18:00.",
+   "tipo": "Convocazione Consiglio",
+   "mittente": "I Ripartizione",
+   "atto": "",
+   "data_atto": "2013-06-14",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1491,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di chiusura temporanea del Centro Comunale di Raccolta di via Martiri delle Foibe",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1426,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza sindacale n. 27 del 22 marzo 2020: disciplina degli orari di apertura delle attività commerciali.",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Iv Area",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-03-22",
+     "2020-03-22"
+    ]
+   ]
+  },
+  {
+   "n": 1400,
+   "scheda": "avvisi",
+   "titolo": "Fiera del carmine anno 2016-pubblicazione dell'avviso pubblico per l'assegnazione dei posteggi",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Comune Di Noicattaro",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1375,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza n. 113 - Ordinanza di divieto di circolazione e sosta per lo svolgimento del mercato settimanale, nella giornata di mercoledì.",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1353,
+   "scheda": "avvisi",
+   "titolo": "Emergenza sanitaria da covid-19. Misure di contenimento. Chiusura al pubblico degli uffici comunali. Individuazione attivita' indefferibili da rendere in presenza. Proroga al 13 aprile 2020.",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco Comune Putignano",
+   "atto": "",
+   "data_atto": "2020-04-02",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-04-13",
+     "2020-04-13"
+    ]
+   ]
+  },
+  {
+   "n": 1321,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di sospensione del mercato setimanale del 1° aprile 2020",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2020-04-01",
+     "2020-04-01"
+    ]
+   ]
+  },
+  {
+   "n": 1222,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza sindacale n. 26 - disciplina attività su suolo pubblico e fuori casa.",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1220,
+   "scheda": "avvisi",
+   "titolo": "Ordinanza di chiusura temporanea del Centro Comunale di Raccolta di via Martiri delle Foibe",
+   "tipo": "Ordinanza Sindacale",
+   "mittente": "Sindaco",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 1060,
+   "scheda": "avvisi",
+   "titolo": "ERRATA CORRIGE SCADENZA TERMINI. Avviso pubblico per la formazione di un elenco comunale di soggetti esperti in analisi di vulnerabilità sismica.",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Colaianni Giovanni",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 927,
+   "scheda": "avvisi",
+   "titolo": "avviso pubblico di manifstazione di interesse",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Dirigente Iii Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 692,
+   "scheda": "avvisi",
+   "titolo": "POSTA CERTIFICATA: Piano di localizzazione per impianti di Comunicazioni Elettroniche dell'Operatore Linkem S.p.A. con sistema (BWA)_Comune di PUTIGNANO",
+   "tipo": "Avviso",
+   "mittente": "Linchem Spa",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  },
+  {
+   "n": 33,
+   "scheda": "avvisi",
+   "titolo": "Avviso pubblico relativo all'aggiornamento del Piano Triennale di Prevenzione della Corruzione 2019/2021 e Programma per la trasparenza e l'integrità 2019/2021.",
+   "tipo": "Avviso Pubblico",
+   "mittente": "Segretario Generale",
+   "atto": "168",
+   "data_atto": "2019-01-02",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": []
+  }
+ ],
+ "errori": []
+}
