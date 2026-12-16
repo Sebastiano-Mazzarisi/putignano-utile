@@ -188,6 +188,7 @@
     .st-graf .st-vuoto { color: #64748b; font-size: 0.9rem; }
     /* riquadri "Su Facebook" (facebook-stat.json, preparato sul PC da Facebook-Statistiche.py) */
     .st-graf .st-fb-tess { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .st-graf .st-fb-t:first-child:nth-last-child(odd) { grid-column: 1 / -1; }   /* numero dispari di tessere: la prima (follower) su tutta la riga */
     .st-graf .st-fb-t { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 8px 10px; }
     .st-graf .st-fb-t b { display: block; font-size: 1.45rem; font-weight: 900; color: #1e3a8a; font-variant-numeric: tabular-nums; line-height: 1.1; }
     .st-graf .st-fb-t span { display: block; font-size: 0.8rem; color: #334155; font-weight: 700; }
@@ -202,6 +203,7 @@
     .st-graf .st-fb-post:hover .st-fb-testo { text-decoration: underline; color: #1d4ed8; }
     .st-graf .st-fb-testo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-weight: 700; overflow: hidden; line-height: 1.2; }
     .st-graf .st-fb-num { display: block; font-size: 0.8rem; color: #475569; font-variant-numeric: tabular-nums; }
+    .st-graf .st-fb-apri { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: #1877f2; color: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none; }
     .st-graf .st-fb-nota { margin-top: 8px; font-size: 0.74rem; color: #64748b; }
     .st-piede { max-width: 1100px; margin: 12px auto 0; text-align: center; font-size: 0.82rem; color: #64748b; }
     /* nel PDF le righe oblique della media non vengono fotografate: arancione pieno */
@@ -7316,15 +7318,19 @@
           const diff = base && giorni.length > 1 ? d.follower - d.storico[base] : null;
           tess.push(["👥", d.follower, "Follower", diff ? (diff > 0 ? "+" : "") + num(diff) + " in 7 giorni" : ""]);
         }
-        if (m.persone && m.persone["28_giorni"] != null) tess.push(["👀", m.persone["28_giorni"], "Persone raggiunte", "ultimi 28 giorni"]);
-        if (m.visualizzazioni && m.visualizzazioni["28_giorni"] != null) tess.push(["📺", m.visualizzazioni["28_giorni"], "Visualizzazioni", "ultimi 28 giorni"]);
-        if (m.interazioni && m.interazioni["28_giorni"] != null) tess.push(["💬", m.interazioni["28_giorni"], "Interazioni", "ultimi 28 giorni"]);
+        // ultimi 28 giorni, e accanto il dato di oggi
+        const ventotto = (x) => "ultimi 28 giorni" + (x && x.oggi != null ? " · oggi " + num(x.oggi) : "");
+        if (m.persone && m.persone["28_giorni"] != null) tess.push(["👀", m.persone["28_giorni"], "Persone raggiunte", ventotto(m.persone)]);
+        if (m.visualizzazioni && m.visualizzazioni["28_giorni"] != null) tess.push(["📺", m.visualizzazioni["28_giorni"], "Visualizzazioni", ventotto(m.visualizzazioni)]);
+        if (m.visite_pagina && m.visite_pagina["28_giorni"] != null) tess.push(["🏠", m.visite_pagina["28_giorni"], "Visite alla pagina", ventotto(m.visite_pagina)]);
+        if (m.interazioni && m.interazioni["28_giorni"] != null) tess.push(["💬", m.interazioni["28_giorni"], "Interazioni", ventotto(m.interazioni)]);
         if (!tess.length) return "";
         const quando = d.aggiornato ? new Date(d.aggiornato) : null;
         const nota = quando ? `<div class="st-fb-nota">Dati della Pagina Facebook del ${quando.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" })} alle ${quando.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>` : "";
+        const apri = d.link ? `<a class="st-fb-apri" href="${esc(d.link)}" target="_blank" rel="noopener">Apri la pagina Facebook ›</a>` : "";
         let html = `<div class="st-card"><h3>📣 Su Facebook</h3><div class="st-fb-tess">` +
           tess.map(([ico, v, et, sotto]) => `<div class="st-fb-t"><b>${num(v)}</b><span>${ico} ${esc(et)}</span>${sotto ? `<small${/^in|^ultimi/.test(sotto) ? ' style="color:#64748b"' : ""}>${esc(sotto)}</small>` : ""}</div>`).join("") +
-          `</div>${nota}</div>`;
+          `</div>${apri}${nota}</div>`;
         // post più visti: miniatura, nome chiaro (il servizio del link "…#farmacie", altrimenti la prima frase) e visite
         const nomePost = (p) => {
           const t = String(p.testo || "");
@@ -7375,13 +7381,13 @@
             servTempo[n] = (servTempo[n] || 0) + v;
           });
         });
-        griglia.innerHTML =
+        // prima i due riquadri della Pagina Facebook, poi i grafici del sito
+        griglia.innerHTML = await riquadriFacebook() +
           grafico("📱 Con cosa entrate", dispVolte) +
           grafico("📱 Con cosa restate di più", dispTempo) +
           grafico("⭐ I servizi più aperti", servVolte, true) +
           grafico("⏱️ Dove vi fermate di più", servTempo, true) +
-          grafico("🔗 Da dove arrivate", prov) +
-          await riquadriFacebook();
+          grafico("🔗 Da dove arrivate", prov);
         piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
       } catch (e) {
         if (!griglia.children.length) griglia.innerHTML = '<div class="st-card"><div class="st-vuoto">Statistiche non disponibili: controlla la connessione e riprova.</div></div>';
