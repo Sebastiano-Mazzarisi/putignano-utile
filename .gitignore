@@ -110,3 +110,8 @@ Collega-Facebook-Statistiche.bat
 facebook-stat.tmp
 # Decessi: immagini sacre/di repertorio imparate da Aggiorna_Decessi.py (solo sul PC)
 decessi-immagini-ricorrenti.json
+
+# Anteprima locale (server sul PC per il Simulatore cellulari): solo sul PC
+.Anteprima-locale.bat
+Anteprima-locale.py
+Manuale-Anteprima-locale.md

@@ -45,7 +45,8 @@
   <h1>📱 Simulatore cellulari</h1>
   <select id="app" title="Riapre una delle tue app con un clic">
     <option value="">Le mie app…</option>
-    <option value="https://sebastiano-mazzarisi.github.io/putignano-utile/#test">Putignano Utile</option>
+    <option value="http://localhost:8765/index.html#test">Putignano Utile — dal PC (senza pubblicare)</option>
+    <option value="https://sebastiano-mazzarisi.github.io/putignano-utile/#test">Putignano Utile — online</option>
     <option value="https://sebastiano-mazzarisi.github.io/Menu/">Menu rosticcerie</option>
   </select>
   <input type="text" id="indirizzo" placeholder="Indirizzo della pagina da provare">
@@ -58,6 +59,8 @@
 </header>
 <main id="banco"></main>
 <p class="nota">
+  <b>Anteprima senza pubblicare:</b> doppio clic su <code>.Anteprima-locale.bat</code> nella cartella Servizi, oppure
+  "Le mie app… → Putignano Utile — dal PC": si vedono i file del PC così come sono adesso; dopo ogni modifica premi ⟳ Ricarica.<br>
   Le misure sono quelle reali degli schermi (in punti CSS, come li vede il sito). La pagina viene disegnata dal motore di
   questo browser: impaginazione, caratteri, larghezze e "media query" sono quelli del telefono, ma piccole differenze
   di Safari (iPhone) si vedono solo sul telefono vero. Le barre di stato e di navigazione sono disegnate sopra il sito
@@ -84,6 +87,9 @@ let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test
 try { Object.assign(stato, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch (e) {}
 // novità: lo schermo del PC compare una volta da solo anche a chi aveva già scelto i telefoni
 if (!stato.v2) { if (!stato.telefoni.some(t => /^pc-/.test(t))) stato.telefoni.push("pc-portatile"); stato.v2 = 1; if (stato.sincro === undefined) stato.sincro = true; }
+// aperto da .Anteprima-locale.bat (?locale=1): si guarda la copia del PC, non il sito pubblicato
+const LOCALE = "http://localhost:8765/index.html#test";
+if (new URLSearchParams(location.search).has("locale")) { stato.url = LOCALE; try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 
