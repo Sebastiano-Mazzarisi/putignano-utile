@@ -246,9 +246,74 @@ def _ha_volto(reg):
     return len(CASC.detectMultiScale(g, 1.1, 4, minSize=(40, 40))) > 0
 
 
-def foto_nel_manifesto(img):
+RICORRENTI = BASE / "decessi-immagini-ricorrenti.json"   # immagini sacre/di repertorio imparate (solo sul PC)
+
+
+def _impronta(reg):
+    """Impronta dell'immagine (64 bit, "dHash"): uguale anche se la stessa immagine e' piu' grande o piu' piccola."""
+    g = cv2.resize(cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY), (9, 8), interpolation=cv2.INTER_AREA)
+    bit = (g[:, 1:] > g[:, :-1]).flatten()
+    return "".join("1" if b else "0" for b in bit)
+
+
+def _distanza(a, b):
+    return sum(x != y for x, y in zip(a, b))
+
+
+def _ricorrenti():
+    try:
+        return json.loads(RICORRENTI.read_text(encoding="utf-8"))
+    except Exception:
+        return {"sacre": [], "viste": {}}
+
+
+def _e_ricorrente(impronta, nome, archivio):
+    """Immagine sacra o di repertorio: gia' segnata come tale, oppure gia' vista nel manifesto di
+    un'ALTRA persona (le agenzie riusano sempre le stesse Madonne, gli stessi Cristi, gli stessi fiori)."""
+    if any(_distanza(impronta, h) <= 8 for h in archivio.get("sacre", [])):
+        return True
+    for h, nomi in archivio.get("viste", {}).items():
+        # "un'altra persona": la stessa persona puo' arrivare da due fonti con il nome scritto diverso
+        if _distanza(impronta, h) <= 8 and any(not _stesso_nome(n, nome) for n in nomi):
+            archivio.setdefault("sacre", []).append(h)    # da ora in poi e' riconosciuta subito
+            return True
+    return False
+
+
+def _stesso_nome(a, b):
+    """Stessa persona? ("Franca Castellana" = "Franca Castellana in Abbatepaolo")"""
+    pa, pb = set(parole_nome(a)), set(parole_nome(b))
+    return bool(pa and pb) and (pa == pb or (min(len(pa), len(pb)) >= 2 and (pa <= pb or pb <= pa)))
+
+
+def _ricorda(impronte, nome, archivio):
+    viste = archivio.setdefault("viste", {})
+    for h in impronte:
+        nomi = viste.setdefault(h, [])
+        if nome not in nomi:
+            nomi.append(nome)
+    if len(viste) > 400:   # si tengono solo le ultime
+        for k in list(viste)[:len(viste) - 400]:
+            viste.pop(k, None)
+    try:
+        RICORRENTI.write_text(json.dumps(archivio, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def e_un_manifesto(img):
+    """L'immagine e' un manifesto funebre intero (largo, quasi tutto sfondo chiaro) e non un ritratto?
+    Serve per le fonti che danno "l'immagine dell'articolo" (es. Monopoli Times): e' il manifesto."""
+    H, W = img.shape[:2]
+    chiaro = float((cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) > 200).mean())
+    return W / max(1, H) >= 1.15 and chiaro >= 0.35
+
+
+def foto_nel_manifesto(img, nome=""):
     """Il riquadro della foto nel manifesto: rettangolo pieno, nella parte alta, su sfondo bianco.
-    Se ce ne sono piu' d'uno (es. foto + immagine sacra) vince quello con un volto."""
+    Se ce ne sono piu' d'uno (es. foto + Madonna o Cristo) si scartano le immagini sacre/di repertorio
+    (riconosciute perche' gia' viste nei manifesti di altre persone) e vince quello con un volto;
+    a parita', quello piu' a destra (nei manifesti l'immagine sacra sta di solito a sinistra)."""
     H, W = img.shape[:2]
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY); hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     mask = ((g < 235) | (hsv[..., 1] > 35)).astype(np.uint8) * 255
@@ -263,26 +328,43 @@ def foto_nel_manifesto(img):
         pieno = cv2.contourArea(cv2.convexHull(c)) / area          # rettangolo ~1, ovale ~0.78, croci e fiori meno
         reg = img[y:y + h, x:x + w]
         if pieno < 0.85 or cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY).std() < 25: continue
-        cand.append((_ha_volto(reg), pieno, area, reg))
+        cand.append({"volto": _ha_volto(reg), "pieno": pieno, "area": area, "x": x + w / 2, "reg": reg, "impronta": _impronta(reg)})
     if not cand: return None
-    cand.sort(key=lambda t: (t[0], t[1], t[2]), reverse=True)
-    return cand[0][3]
+    archivio = _ricorrenti()
+    for c in cand:
+        c["sacra"] = _e_ricorrente(c["impronta"], nome, archivio) if nome else False
+    if nome:
+        _ricorda([c["impronta"] for c in cand], nome, archivio)
+    buoni = [c for c in cand if not c["sacra"]] or cand
+    # volto prima di tutto; poi, se le immagini sono piu' d'una, quella piu' a destra; poi la piu' "piena" e grande
+    piu = len(buoni) > 1   # calcolato prima: durante sort() l'elenco risulta vuoto
+    buoni.sort(key=lambda c: (c["volto"], round(c["x"] / W, 1) if piu else 0, c["pieno"], c["area"]), reverse=True)
+    return buoni[0]["reg"]
 
 
 def foto(nome, giorno, profilo="", manifesto=""):
-    """Salva in foto-decessi/ un ritratto del defunto e ne restituisce il percorso ("" se non c'e')."""
+    """Salva in foto-decessi/ un ritratto del defunto e ne restituisce il percorso ("" se non c'e').
+    profilo = foto della persona (es. Funer24 o immagine dell'articolo), manifesto = manifesto funebre.
+    Se il "profilo" e' in realta' un manifesto intero, la foto si cerca dentro il manifesto."""
     if cv2 is None: return ""
     FOTO_DIR.mkdir(exist_ok=True)
     # "v600" nel nome: cambiando dimensione le foto si rifanno da sole e le vecchie vengono tolte
     f = FOTO_DIR / (hashlib.sha1(f"{nome}|{giorno}|v{FOTO_LATO}".lower().encode()).hexdigest()[:16] + ".jpg")
-    if f.exists(): return f"foto-decessi/{f.name}"
+    if f.exists():
+        gia = cv2.imread(str(f))
+        # una "foto" salvata che in realta' e' il manifesto intero (versioni precedenti) si rifa'
+        if gia is None or not e_un_manifesto(gia): return f"foto-decessi/{f.name}"
+        f.unlink()
     scelta = None
     for url, tipo in ((profilo, "profilo"), (manifesto, "manifesto")):
         if not url: continue
         try:
             img = _immagine(url)
             if img is None: continue
-            scelta = (None if _segnaposto(img) else img) if tipo == "profilo" else foto_nel_manifesto(img)
+            if tipo == "profilo" and not e_un_manifesto(img):
+                scelta = None if _segnaposto(img) else img
+            else:
+                scelta = foto_nel_manifesto(img, nome)
         except Exception as e: print("  foto non leggibile:", e)
         if scelta is not None: break
     if scelta is None: return ""
