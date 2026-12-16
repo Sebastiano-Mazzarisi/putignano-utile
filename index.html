@@ -179,6 +179,8 @@
     .st-graf .st-barra { position: absolute; left: 0; top: 0; bottom: 0; min-width: 4px; border-radius: 999px; background: linear-gradient(90deg, #1e3a8a, #2563eb); }
     .st-graf .st-media .st-barra { background: repeating-linear-gradient(45deg, #f5a314 0 6px, #fbbf24 6px 12px); }
     .st-graf .st-media .st-nome { font-weight: 900; color: #b45309; }
+    .st-graf .st-vai { cursor: pointer; }
+    .st-graf .st-vai:hover, .st-graf .st-vai:focus-visible { color: #1d4ed8; text-decoration: underline; outline: none; }
     /* linea della media: un tratto in ogni barra, alla stessa posizione, così forma una linea tratteggiata verticale */
     .st-graf .st-linea { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 2px dashed #e11d48; pointer-events: none; z-index: 1; }
     .st-graf .st-perc { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; color: #0f172a; }
@@ -7251,19 +7253,37 @@
     const escluso = c => CODICI_ESCLUSI.some(e => String(c || "").toLowerCase().startsWith(e));
     const perc = (v, tot) => { const x = v * 100 / tot; return x > 0 && x < 0.5 ? "<1%" : Math.round(x) + "%"; };
 
-    function grafico(titolo, valori) {
+    // servizio (riquadro della prima videata) che corrisponde al nome registrato nei tempi
+    const servizioDi = (nome) => Array.from(document.querySelectorAll("details.sez")).find(d => d.dataset.tempo === nome) || null;
+    const nomeVisto = (d, nome) => ((d && d.querySelector(".sez-nome") || {}).textContent || nome).trim();
+    // servizi = true: ogni nome di riga è il servizio (col nome che si vede nella prima videata) e un tocco lo apre
+    function grafico(titolo, valori, servizi) {
       const voci = Object.entries(valori).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
       if (!voci.length) return `<div class="st-card"><h3>${esc(titolo)}</h3><div class="st-vuoto">Nessun dato</div></div>`;
       const tot = voci.reduce((a, [, v]) => a + v, 0);
       const max = voci[0][1], media = tot / voci.length;
       const larg = v => (v / max * 100).toFixed(2) + "%";
-      const riga = (nome, v, cl) => `<div class="st-riga${cl || ""}"><span class="st-nome" title="${esc(nome)}">${esc(nome)}</span>` +
+      const riga = (nome, v, cl) => {
+        const d = servizi && !cl ? servizioDi(nome) : null, visto = d ? nomeVisto(d, nome) : nome;
+        return `<div class="st-riga${cl || ""}"><span class="st-nome${d ? " st-vai" : ""}"${d ? ` data-sez="${esc(d.id)}" role="button" tabindex="0"` : ""} title="${esc(d ? "Apri " + visto : visto)}">${esc(visto)}</span>` +
         `<span class="st-traccia"><span class="st-barra" style="width:${larg(v)}"></span><span class="st-linea" style="left:${larg(media)}"></span></span>` +
         `<span class="st-perc">${perc(v, tot)}</span></div>`;
-      const lungo = Math.max(5, ...voci.map(([n]) => String(n).length));   // colonna dei nomi: quanto il nome più lungo
+      };
+      const lungo = Math.max(5, ...voci.map(([n]) => String(servizi ? nomeVisto(servizioDi(n), n) : n).length));   // colonna dei nomi: quanto il nome più lungo
       return `<div class="st-card" style="--st-nome:${lungo + 1}ch"><h3>${esc(titolo)}</h3><div class="st-righe">` +
         voci.map(([n, v]) => riga(n, v)).join("") + riga("Media", media, " st-media") + `</div></div>`;
     }
+    // tocco sul nome di un servizio: si apre direttamente quel servizio
+    const apriDaGrafico = (e) => {
+      const n = e.target.closest(".st-vai[data-sez]");
+      if (!n || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+      const d = document.getElementById(n.dataset.sez);
+      if (!d || !window.__puVista) return;
+      e.preventDefault();
+      window.__puVista.apri(d);
+    };
+    griglia.addEventListener("click", apriDaGrafico);
+    griglia.addEventListener("keydown", apriDaGrafico);
     function carica() { return (window.__puStatPronto = caricaDati()); }   // il PDF completo aspetta questi dati
     async function caricaDati() {
       try {
@@ -7289,8 +7309,8 @@
         griglia.innerHTML =
           grafico("📱 Con cosa entrate", dispVolte) +
           grafico("📱 Con cosa restate di più", dispTempo) +
-          grafico("⭐ I servizi più aperti", servVolte) +
-          grafico("⏱️ Dove vi fermate di più", servTempo) +
+          grafico("⭐ I servizi più aperti", servVolte, true) +
+          grafico("⏱️ Dove vi fermate di più", servTempo, true) +
           grafico("🔗 Da dove arrivate", prov);
         piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
       } catch (e) {
