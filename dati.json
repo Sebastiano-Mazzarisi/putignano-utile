@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "15/12/2026 14:55",
+  "ultimo_aggiornamento": "16/12/2026 03:56",
   "carburanti_aggiornati": "15/12/2026 14:55",
-  "notizie_aggiornate": "15/12/2026 14:55",
+  "notizie_aggiornate": "16/12/2026 03:56",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,34 @@
   ],
   "notizie": [
     {
+      "titolo": "Sequestrati barca e immobile a imprenditore foggiano",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19455-sequestrati-barca-e-immobile-a-imprenditore-foggiano.html",
+      "data": "Tue, 15 Dec 2026 15:46:28 +0100",
+      "estratto": "L'operazione della Direzione investigativa antimafia su proposta della Dda di Bari rientra in un più ampio quadro di contrasto ai patrimoni illeciti. L'imprenditore era già stat...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Maxisequestro di sigarette al porto di Bari: carico nascosto tra le arance",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19454-maxisequestro-di-sigarette-al-porto-di-bari-carico-nascosto-tra-le-arance.html",
+      "data": "Tue, 15 Dec 2026 15:41:32 +0100",
+      "estratto": "L'operazione delle autorità doganali e della Guardia di Finanza ha permesso di intercettare un ingente quantitativo di tabacchi lavorati esteri destinato al mercato tedesco, non...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Sanità territoriale, i medici pugliesi chiedono fondi certi e tempi brevi alla Regione",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19452-sanit-territoriale-i-medici-pugliesi-chiedono-fondi-certi-e-tempi-brevi-alla-regione.html",
+      "data": "Tue, 15 Dec 2026 15:31:33 +0100",
+      "estratto": "I sindacati dei medici di Medicina generale chiedono alla Regione Puglia un accordo integrativo con risorse adeguate. Prevista una manifestazione a Bari il 19 dicembre per solle...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Incidente stradale nel Brindisino: morto un 50enne sulla provinciale 58 a Oria",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19451-incidente-stradale-nel-brindisino-morto-un-50enne-sulla-provinciale-58-a-oria.html",
+      "data": "Tue, 15 Dec 2026 15:26:44 +0100",
+      "estratto": "La polizia locale di Oria sta accertando le cause dello scontro tra un'auto e un'autocisterna. Il tratto della provinciale 58 è stato chiuso per i rilievi del caso.&nbsp; Un 50e...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Superbonus nel Barese: 28 indagati e sequestro da 14,5 milioni",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19448-superbonus-nel-barese-28-indagati-e-sequestro-da-14-5-milioni.html",
       "data": "Mon, 14 Dec 2026 09:01:36 +0100",
@@ -370,40 +398,12 @@
       "data": "Fri, 11 Dec 2026 16:06:30 +0100",
       "estratto": "Un controllo stradale si trasforma in una corsa contro il tempo per una coppia in viaggio verso il nosocomio. I militari della tenenza di Bisceglie raccontano l'intervento e ric...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Frode sui crediti d'imposta nella Bat: 89 indagati e sequestri per 726 milioni",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19440-frode-sui-crediti-d-imposta-nella-bat-89-indagati-e-sequestri-per-726-milioni.html",
-      "data": "Fri, 11 Dec 2026 16:01:36 +0100",
-      "estratto": "L'operazione della Guardia di Finanza di Barletta-Andria-Trani e della Procura di Trani fa luce su un presunto sistema di frode fiscale che avrebbe coinvolto decine di imprese e...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Minacce a Leccese, Decaro: \"Denunciate, la mia porta è aperta\"",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19439-minacce-a-leccese-decaro-denunciate-la-mia-porta-aperta.html",
-      "data": "Fri, 11 Dec 2026 15:56:34 +0100",
-      "estratto": "Il sindaco di Bari ha querelato per minacce di morte ricevute via email. Il presidente della Regione Puglia invita tutti gli amministratori a denunciare e offre supporto ai coll...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Puglia, amministratori pubblici tra i più minacciati: il report di Avviso Pubblico",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19438-puglia-amministratori-pubblici-tra-i-pi-minacciati-il-report-di-avviso-pubblico.html",
-      "data": "Fri, 11 Dec 2026 15:51:53 +0100",
-      "estratto": "La rete Avviso Pubblico accende i riflettori sulle intimidazioni agli amministratori locali: la Puglia è tra le regioni più colpite, con 26 Comuni sciolti. Un fenomeno che al No...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Pronto Soccorso Di Venere, decesso comunicato per errore: ASL Bari avvia istruttoria",
-      "link": "https://www.informatissimo.net/cronaca/19436-pronto-soccorso-di-venere-decesso-comunicato-per-errore-asl-bari-avvia-istruttoria.html",
-      "data": "Fri, 11 Dec 2026 13:06:32 +0100",
-      "estratto": "L'episodio ha coinvolto due famiglie: una ha ricevuto la notizia sbagliata, l'altra quella corretta solo in un secondo momento. La ASL promette trasparenza e misure correttive p...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "15/12/2026 14:55",
+  "farmacie_aggiornate": "16/12/2026 03:56",
   "farmacie": {
     "turni": {
-      "2026-12-15": [
+      "2026-12-16": [
         {
           "nome": "Laera",
           "indirizzo": "Via Carlo Rosselli, 2",
@@ -412,7 +412,7 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-16": [
+      "2026-12-17": [
         {
           "nome": "Laera",
           "indirizzo": "Via Carlo Rosselli, 2",
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "15/12/2026 14:55",
+  "joyfit_aggiornata": "16/12/2026 03:56",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,7 +1477,11 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Carburanti MIMIT: nessun prezzo trovato, mantenuti i dati precedenti",
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Fonte DAE CecchiniCuore: <urlopen error timed out>"
+  ],
   "allerta": {
     "bollettino": "20261215_1419",
     "giorni": {
@@ -1504,9 +1508,9 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "15/12/2026 00:03",
+    "ultimo_controllo": "16/12/2026 03:56",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
-    "stato_controllo": "completo",
+    "stato_controllo": "parziale",
     "stato_postazioni": {
       "municipio": {
         "fonte_verificata": "15/12/2026",
@@ -1523,35 +1527,35 @@
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
-        "riscontro_osm": "15/12/2026",
+        "riscontro_osm": "16/12/2026",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
       "agherbino": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "majorana-laterza": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
@@ -1560,6 +1564,8 @@
     },
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
-    "errori_controllo": []
+    "errori_controllo": [
+      "Fonte DAE CecchiniCuore: <urlopen error timed out>"
+    ]
   }
 }
