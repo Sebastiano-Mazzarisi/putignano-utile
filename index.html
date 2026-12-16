@@ -1789,15 +1789,12 @@
     .area-titolo .area-ico { font-size: 1.9rem; }
     body:not(.pu-in-area) #sez-griglia { display: none; }
     body.pu-in-area #aree-griglia { display: none; }
-    /* Prima videata: i servizi preferiti dell'utente (scelti in Contatti), in giallo subito sotto le icone della testata */
-    .pref-box { grid-column: 1 / -1; background: #fef08a; border: 2px solid #eab308; border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 2px 10px rgba(234, 179, 8, 0.35); min-width: 0; }
-    .pref-box[hidden] { display: none; }
-    .pref-tit { font-weight: 900; font-size: 1rem; color: #713f12; }
-    .pref-lista { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .pref-lista button { appearance: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 800; font-size: 0.95rem; color: #0f172a;
-      background: #ffffff; border: 2px solid #eab308; border-radius: 999px; padding: 6px 14px 6px 10px; cursor: pointer; max-width: 100%; }
-    .pref-lista button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pref-lista button:active { transform: scale(0.96); }
+    /* Prima videata: i servizi preferiti dell'utente (scelti in Contatti) come un gruppo uguale agli altri, in giallo,
+       subito sotto le icone della testata; titolo nero (si legge meglio sul giallo), niente freccia: i servizi si aprono subito */
+    #preferiti-box[hidden] { display: none; }
+    .aree-griglia .area-card.pref-card { cursor: default; }
+    .aree-griglia .area-card.pref-card:active { transform: none; }
+    .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #eab308; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
     .cerca-box { grid-column: 1 / -1; margin: 0 0 12px; min-width: 0; max-width: 100%; }
@@ -1984,9 +1981,11 @@
     <div class="cerca-risultati" id="cerca-risultati" aria-live="polite"></div>
   </div>
   <!-- SERVIZI PREFERITI dell'utente (scelti nel servizio Contatti, solo su questo dispositivo): prima di tutte le aree -->
-  <div class="pref-box" id="preferiti-box" hidden>
-    <div class="pref-tit">⭐ I tuoi servizi</div>
-    <div class="pref-lista" id="preferiti-lista"></div>
+  <div class="aree-griglia" id="preferiti-box" hidden>
+    <div class="card area-card pref-card" style="--a-colore:#eab308;--a-chiaro:#fef08a;--a-scuro:#0f172a">
+      <span class="area-nome">I tuoi servizi</span>
+      <span class="area-corpo"><span class="area-ico" aria-hidden="true">⭐</span><span class="area-servizi" id="preferiti-lista"></span></span>
+    </div>
   </div>
   <div class="aree-griglia" id="aree-griglia"></div>
   <div class="area-testa" id="area-testa">
@@ -4622,14 +4621,16 @@
       if (!riq || !lista) return;
       const sv = servizi.map(servizioDa).filter(Boolean);
       riq.hidden = !sv.length;
-      lista.innerHTML = sv.map(x => '<button type="button" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '"><span>' + esc(x.ico) + '</span><span>' + esc(x.nome) + '</span></button>').join("");
+      // come nei gruppi: solo il nome del servizio (senza icona)
+      lista.innerHTML = sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
+      if (window.__puTitoliAree) window.__puTitoliAree();
     }
     const listaPref = document.getElementById("preferiti-lista");
-    if (listaPref) listaPref.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-sez]");
-      const det = b && document.getElementById(b.dataset.sez);
-      if (det && window.__puVista) window.__puVista.apri(det);
-    });
+    const apriPref = (v) => { const det = v && document.getElementById(v.dataset.sez); if (det && window.__puVista) window.__puVista.apri(det); };
+    if (listaPref) {
+      listaPref.addEventListener("click", (e) => apriPref(e.target.closest(".area-sez")));
+      listaPref.addEventListener("keydown", (e) => { const v = e.target.closest(".area-sez"); if (v && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); apriPref(v); } });
+    }
     function mostraRiquadri() {
       servizi = servizi.filter(id => document.getElementById(id));   // servizi che non esistono più: via
       aggiornaPreferiti();
@@ -9641,7 +9642,11 @@
       const base = parseFloat(getComputedStyle(nomi[0]).fontSize);
       const rapporto = Math.min(1, ...nomi.map(n => n.clientWidth / Math.max(1, n.scrollWidth)));
       if (rapporto < 1) griglia.style.setProperty("--titolo-aree", Math.max(base * 0.6, Math.floor(base * rapporto * 0.98)) + "px");
+      // il gruppo "I tuoi servizi" ha il titolo della stessa dimensione degli altri gruppi
+      const pref = document.getElementById("preferiti-box");
+      if (pref) pref.style.setProperty("--titolo-aree", griglia.style.getPropertyValue("--titolo-aree") || "");
     }
+    window.__puTitoliAree = adattaTitoliAree;
     if (window.ResizeObserver) new ResizeObserver(() => adattaTitoliAree()).observe(griglia);
     window.addEventListener("resize", adattaTitoliAree);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(adattaTitoliAree);
