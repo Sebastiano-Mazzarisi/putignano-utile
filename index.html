@@ -1040,6 +1040,20 @@
     .ct-voce .ct-nome { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.7rem, 3.4vw, 0.95rem); }
     .ct-voce span.num { font-size: clamp(0.82rem, 4.2vw, 1.2rem); }
     .ct-voce.ct-senza { cursor: default; }
+    /* Contatti: servizi preferiti (riquadri che aprono il servizio) e loro scelta nella modifica */
+    .ct-sv-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .ct-sv { appearance: none; display: flex; align-items: center; gap: 8px; min-width: 0; font: inherit; font-weight: 900; color: #0f172a; text-align: left; cursor: pointer;
+      background: var(--a-chiaro, #eff6ff); border: 2px solid var(--a-colore, #2563eb); border-radius: 14px; padding: 12px 10px; font-size: clamp(0.78rem, 3.6vw, 1rem); }
+    .ct-sv .ct-sv-ico { font-size: 1.4em; line-height: 1; flex: 0 0 auto; }
+    .ct-sv .ct-sv-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .ct-sv:active { transform: scale(0.97); }
+    .ct-sv-modifica { margin-top: 16px; }
+    .ct-sv-modifica h3 { font-size: 0.78rem; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 4px 6px; }
+    .ct-sv-scelti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .ct-sv-scelti:empty { display: none; }
+    .ct-sv-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; background: var(--a-chiaro, #eff6ff); border: 2px solid var(--a-colore, #2563eb); border-radius: 999px; padding: 4px 6px 4px 12px; }
+    .ct-sv-chip button { appearance: none; border: 0; background: none; color: #b91c1c; font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 0 4px; }
+    .ct-sv-agg { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; font-weight: 700; padding: 9px 8px; border: 2px dashed var(--border); border-radius: 12px; background: #ffffff; color: var(--primary-dark); }
     /* Pediatri: ambulatori SCAP */
     .scap { margin-top: 22px; padding-top: 14px; border-top: 2px solid var(--border); }
     .scap-tit { font-size: 1.05rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; }
@@ -3276,6 +3290,7 @@
       "sez-decessi": () => (decessi || []).some(d => { const n = giorniFa(d.data_iso); return n >= 0 && n < GIORNI_NECROLOGI; }),
       "sez-rosticcerie": () => menuGiorno === oggiIso() && menuOggi >= MIN_ROSTICCERIE,
       "sez-parcheggio": () => document.getElementById("sez-parcheggio").classList.contains("pk-attivo"),
+      "sez-contatti": () => !!(window.__puContattiPieni && window.__puContattiPieni()),
       "sez-carnevale": () => (eventiCarnevale || []).some(e => e && e.data === oggiIso()),
       "sez-notizie": () => ((datiGlobali && datiGlobali.notizie) || []).some(n => { const d = new Date(n.data); return !isNaN(d) && isoLocale(d) === oggiIso(); })
     };
@@ -4561,20 +4576,45 @@
     let contatti = [];
     try { contatti = (JSON.parse(localStorage.getItem(CHIAVE) || "[]") || []).filter(x => x && (x.n || x.t)); } catch (e) { contatti = []; }
     const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(contatti)); } catch (e) {} };
+    // ---- servizi preferiti: oltre ai numeri, l'utente può mettere qui i servizi che usa di più (un tocco e si aprono).
+    //      Si salvano solo gli id dei servizi (es. "sez-farmacia"), sempre su questo dispositivo.
+    const CHIAVE_SV = "putignano-utile-contatti-servizi";
+    let servizi = [];
+    try { servizi = (JSON.parse(localStorage.getItem(CHIAVE_SV) || "[]") || []).filter(id => typeof id === "string"); } catch (e) { servizi = []; }
+    const salvaSv = () => { try { localStorage.setItem(CHIAVE_SV, JSON.stringify(servizi)); } catch (e) {} };
+    // tutti i servizi che si possono scegliere (Contatti esclusi), con nome, icona e colori della loro area
+    function elencoServizi() {
+      return Array.from(document.querySelectorAll("details.sez")).filter(d => d.id && d.id !== "sez-contatti" && d.querySelector(".sez-nome"))
+        .map(d => {
+          const st = getComputedStyle(d);
+          return { id: d.id, nome: d.querySelector(".sez-nome").textContent.trim(),
+            ico: ((d.querySelector(".ico") || {}).dataset || {}).icona || (d.querySelector(".ico") || {}).textContent || "",
+            colore: st.getPropertyValue("--a-colore").trim(), chiaro: st.getPropertyValue("--a-chiaro").trim() };
+        });
+    }
+    const servizioDa = (id) => elencoServizi().find(x => x.id === id);
+    const stileSv = (x) => (x.colore ? "--a-colore:" + x.colore + ";" : "") + (x.chiaro ? "--a-chiaro:" + x.chiaro + ";" : "");
+    // riquadro "Contatti" in giallo se c'è almeno un contatto o un servizio
+    const aggiornaGiallo = () => { if (window.__puAttenzione) window.__puAttenzione(); };
+    window.__puContattiPieni = () => contatti.length > 0 || servizi.length > 0;
     // contatti salvati prima della forma uniforme: si sistemano una volta per tutte
     if (contatti.some(x => x.t && x.t !== telVisto(x.t))) { contatti.forEach(x => { if (x.t) x.t = telVisto(x.t); }); salva(); }
 
     // ---- riquadri (dopo il salvataggio) ----
     function mostraRiquadri() {
-      if (!contatti.length) { mostraTabella(); return; }
-      box.innerHTML = '<div class="ct-griglia">' + contatti.map((x, i) => {
+      servizi = servizi.filter(id => document.getElementById(id));   // servizi che non esistono più: via
+      if (!contatti.length && !servizi.length) { mostraTabella(); return; }
+      const sv = servizi.map(servizioDa).filter(Boolean);
+      const grigliaSv = sv.length ? '<div class="ct-sv-griglia">' + sv.map(x => '<button type="button" class="ct-sv" data-ct="apri" data-sez="' + x.id + '" style="' + stileSv(x) + '">' +
+        '<span class="ct-sv-ico">' + esc(x.ico) + '</span><span class="ct-sv-nome">' + esc(x.nome) + '</span></button>').join("") + '</div>' : "";
+      box.innerHTML = (contatti.length ? '<div class="ct-griglia">' + contatti.map((x, i) => {
         const c = colore(x.c);
         const vuoto = senzaTel(x.t);   // senza numero: il riquadro non chiama
         return '<a class="call-btn ct-voce' + (vuoto ? ' ct-senza' : '') + '" data-i="' + i + '"' + (vuoto ? ' aria-disabled="true"' : ' href="tel:' + esc(numero(x.t)) + '"') + ' style="--ct-bg:' + c.bg + ';--ct-bd:' + c.bd + '">' +
           '<span class="ct-nome">' + esc(x.n || "Senza nome") + '</span><span class="num">' + (vuoto ? "Senza numero" : esc(telVisto(x.t))) + '</span></a>';
-      }).join("") + '</div>' +
-        '<div class="ct-nota" data-html2canvas-ignore="true">Tocca per chiamare · tieni premuto e trascina per spostare</div>' +
-        '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica contatti</button>' +
+      }).join("") + '</div>' : "") + grigliaSv +
+        '<div class="ct-nota" data-html2canvas-ignore="true">' + (contatti.length ? "Tocca per chiamare · tieni premuto e trascina per spostare" : "Tocca un servizio per aprirlo") + '</div>' +
+        '<div class="ct-azioni" data-html2canvas-ignore="true"><button type="button" data-ct="modifica">✏️ Modifica</button>' +
         btnTrasf() + '</div>';
     }
 
@@ -4587,15 +4627,30 @@
         COLORI.map(k => '<option value="' + k.k + '"' + (k.k === c.k ? " selected" : "") + ' title="' + k.nome + '">' + k.e + '</option>').join("") + '</select></td>' +
         '<td><button type="button" class="ct-togli" data-ct="togli" aria-label="Togli il rigo">✕</button></td></tr>';
     }
+    // servizi scelti durante la modifica (diventano definitivi solo con "Salva")
+    let svModifica = [];
+    function disegnaSvModifica() {
+      const zona = box.querySelector(".ct-sv-modifica");
+      if (!zona) return;
+      const tutti = elencoServizi();
+      zona.querySelector(".ct-sv-scelti").innerHTML = svModifica.map(id => tutti.find(x => x.id === id)).filter(Boolean).map(x =>
+        '<span class="ct-sv-chip" style="' + stileSv(x) + '">' + esc(x.ico) + ' ' + esc(x.nome) + '<button type="button" data-ct="togli-sv" data-sez="' + x.id + '" aria-label="Togli ' + esc(x.nome) + '">✕</button></span>').join("");
+      const liberi = tutti.filter(x => !svModifica.includes(x.id)).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+      zona.querySelector(".ct-sv-agg").innerHTML = '<option value="">➕ Aggiungi un servizio…</option>' + liberi.map(x => '<option value="' + x.id + '">' + esc(x.ico) + ' ' + esc(x.nome) + '</option>').join("");
+    }
     function mostraTabella() {
       const righe = contatti.length ? contatti : [{ n: "", t: "", c: "blu" }];
+      svModifica = servizi.slice();
       box.innerHTML = '<table class="ct-tab"><thead><tr><th>Nominativo</th><th>Telefono</th><th>Colore</th><th></th></tr></thead><tbody>' +
         righe.map(riga).join("") + '</tbody></table>' +
+        '<div class="ct-azioni"><button type="button" data-ct="aggiungi">➕ Aggiungi rigo</button></div>' +
+        '<div class="ct-sv-modifica"><h3>Servizi preferiti</h3><div class="ct-sv-scelti"></div><select class="ct-sv-agg" aria-label="Aggiungi un servizio"></select></div>' +
         '<div class="ct-errore"></div>' +
-        '<div class="ct-azioni"><button type="button" data-ct="aggiungi">➕ Aggiungi rigo</button><button type="button" class="ct-salva" data-ct="salva">💾 Salva</button>' +
-        (contatti.length ? '<button type="button" data-ct="annulla">Annulla</button>' : '') +
+        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="salva">💾 Salva</button>' +
+        (contatti.length || servizi.length ? '<button type="button" data-ct="annulla">Annulla</button>' : '') +
         btnTrasf() + '</div>' +
-        '<div class="ct-nota">I contatti restano solo su questo dispositivo.</div>';
+        '<div class="ct-nota">Contatti e servizi preferiti restano solo su questo dispositivo.</div>';
+      disegnaSvModifica();
     }
     function leggiTabella() {
       return Array.from(box.querySelectorAll(".ct-tab tbody tr")).map(tr => ({
@@ -4608,6 +4663,11 @@
       if (!b) return;
       const azione = b.dataset.ct;
       if (azione === "modifica") mostraTabella();
+      else if (azione === "apri") {
+        const det = document.getElementById(b.dataset.sez);
+        if (det && window.__puVista) window.__puVista.apri(det);
+      }
+      else if (azione === "togli-sv") { svModifica = svModifica.filter(id => id !== b.dataset.sez); disegnaSvModifica(); }
       else if (azione === "trasferisci" && TRASFERISCI_ATTIVO) mostraTrasferisci();
       else if (azione === "indietro") mostraRiquadri();
       else if (azione === "mostraqr") mostraQR(b);
@@ -4632,10 +4692,18 @@
         const anonimo = nuovi.find(x => senzaTel(x.t) && !x.n);
         if (anonimo) { box.querySelector(".ct-errore").textContent = "Un rigo non ha né nominativo né numero."; return; }
         nuovi.forEach(x => { if (senzaTel(x.t)) { x.t = ""; x.c = COLORE_SENZA_NUMERO; } else x.t = telVisto(x.t); });
-        contatti = nuovi; salva(); mostraRiquadri();
+        contatti = nuovi; salva();
+        servizi = svModifica.slice(); salvaSv();
+        mostraRiquadri(); aggiornaGiallo();
       }
     });
     box.addEventListener("change", (e) => {   // il menu del colore prende subito il colore scelto
+      if (e.target.classList.contains("ct-sv-agg")) {   // servizio scelto dal menu: si aggiunge subito all'elenco
+        const id = e.target.value;
+        if (id && !svModifica.includes(id)) svModifica.push(id);
+        disegnaSvModifica();
+        return;
+      }
       if (e.target.classList.contains("ct-t") && senzaTel(e.target.value)) {   // numero cancellato: colore rosso
         const sel = e.target.closest("tr") && e.target.closest("tr").querySelector(".ct-c");
         if (sel) { sel.value = COLORE_SENZA_NUMERO; const c = colore(sel.value); sel.style.background = c.bg; sel.style.borderColor = c.bd; }
@@ -4882,7 +4950,7 @@
         contatti.push({ n: x.n || "", t: vuoto ? "" : telVisto(x.t), c: vuoto ? COLORE_SENZA_NUMERO : (COLORI.some(c => c.k === x.c) ? x.c : "blu") }); aggiunti++;
       });
       if (!aggiunti) { MSG(doppi ? "Nessun contatto nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto trovato " + da + ".", false); return; }
-      salva(); mostraRiquadri();
+      salva(); mostraRiquadri(); aggiornaGiallo();
       const n = box.querySelector(".ct-nota");
       if (n) { n.textContent = "✅ Aggiunti " + aggiunti + (aggiunti === 1 ? " contatto " : " contatti ") + da + (doppi ? " (" + doppi + " già presenti)" : "") + "."; n.style.color = "var(--success)"; }
     }
