@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "16/12/2026 08:20",
-  "carburanti_aggiornati": "16/12/2026 08:20",
-  "notizie_aggiornate": "16/12/2026 08:20",
+  "ultimo_aggiornamento": "16/12/2026 08:27",
+  "carburanti_aggiornati": "16/12/2026 08:27",
+  "notizie_aggiornate": "16/12/2026 08:27",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "16/12/2026 08:20",
+  "farmacie_aggiornate": "16/12/2026 08:27",
   "farmacie": {
     "turni": {
       "2026-12-16": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "16/12/2026 08:20",
+  "joyfit_aggiornata": "16/12/2026 08:27",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1478,7 +1478,7 @@
     }
   },
   "errori": [
-    "Fonte DAE CecchiniCuore: <urlopen error [WinError 10060] Impossibile stabilire la connessione. Risposta non corretta della parte connessa dopo l'intervallo di tempo oppure mancata risposta dall'host collegato>"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
   ],
   "allerta": {
     "bollettino": "20261215_1419",
@@ -1506,19 +1506,19 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "16/12/2026 08:20",
+    "ultimo_controllo": "16/12/2026 08:28",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
-    "stato_controllo": "parziale",
+    "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "stefano-da-putignano": {
-        "fonte_verificata": "15/12/2026",
+        "fonte_verificata": "16/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
@@ -1562,8 +1562,6 @@
     },
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
-    "errori_controllo": [
-      "Fonte DAE CecchiniCuore: <urlopen error [WinError 10060] Impossibile stabilire la connessione. Risposta non corretta della parte connessa dopo l'intervallo di tempo oppure mancata risposta dall'host collegato>"
-    ]
+    "errori_controllo": []
   }
 }
