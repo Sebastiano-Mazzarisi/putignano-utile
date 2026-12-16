@@ -1848,12 +1848,12 @@
     body.pu-in-area .area-testa { display: flex; }
     details.sez.area-fuori { display: none; }
 
-    /* Treni-Putignano: "vetrina" stile tabellone di stazione (prossimo treno in grande + i 3 successivi) */
+    /* Treni-Putignano e Treni-Bari: "vetrina" stile tabellone di stazione (prossimo treno in grande + i 3 successivi) */
     .tv { margin: 10px 0 12px; background: #07090c; border-radius: 16px; padding: 14px 12px 12px; color: #f5c400; }
     .tv-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .tv-staz { color: #fff; font-weight: 900; font-size: 1.05rem; letter-spacing: 1px; line-height: 1.1; }
     .tv-staz small { display: block; font-size: .62rem; color: #8b95a3; letter-spacing: 3px; }
-    .tv-clk { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 1.6rem; color: #ff3b30; background: #160404; border: 1px solid #3a1010; border-radius: 6px; padding: 1px 9px; text-shadow: 0 0 8px rgba(255,59,48,.7); }
+    .tv-clk { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 1.6rem; color: #fff; background: #12161c; border: 1px solid #2a323d; border-radius: 6px; padding: 1px 9px; text-shadow: 0 0 8px rgba(255,255,255,.45); }
     .tv-big { background: linear-gradient(#11161e,#0c1016); border: 1px solid #232b37; border-radius: 14px; padding: 13px 14px 12px; }
     .tv-lab { font-size: .68rem; letter-spacing: 3px; color: #8b95a3; font-weight: 700; }
     .tv-ora { color: #f5c400; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 3.6rem; font-weight: 700; line-height: 1; margin: 6px 0 2px; text-shadow: 0 0 10px rgba(245,196,0,.35); }
@@ -2213,6 +2213,7 @@
           <button type="button" class="tr-filtro" data-linea="reg">Regionali</button>
           <button type="button" class="tr-filtro" data-linea="fse">Sud Est</button>
         </div>
+        <div class="tv" id="tb-vetrina" hidden></div>
         <div class="ae-barra" style="margin-top:6px">
           <label class="ae-opz"><input type="checkbox" id="tb-passati"> già partiti / arrivati</label>
           <span class="ae-spazio"></span>
@@ -3854,7 +3855,7 @@
           // senza la spunta: i treni già partiti/arrivati restano 20 minuti, i cancellati fino a 30 minuti dopo l'orario
           .filter(x => tutti || !x.s.fatto || (x.v.canc ? x.v.ora > ora - 30 * 60000 : ora - (x.v.ora + (x.v.rit || 0) * 60000) < PASSATI_MIN * 60000));
       }
-      // "vetrina" (solo Treni-Putignano): il prossimo treno in grande, con le fermate, e i tre successivi
+      // "vetrina" (Treni-Putignano e Treni-Bari, dati in cfg.vetrina): il prossimo treno in grande, con le fermate, e i tre successivi
       let fermate = null, fermateT = 0;
       async function caricaFermate() {
         if (!$("vetrina") || (fermate && Date.now() - fermateT < 300000)) return;
@@ -3863,13 +3864,13 @@
           if (j) { fermate = j.treni || {}; fermateT = Date.now(); }
         } catch (e) {}
       }
-      // fermate del treno v dopo Putignano (partenze) o prima di Putignano (arrivi), lette da fermate.json
+      // fermate del treno v dopo la stazione (partenze) o prima della stazione (arrivi), lette da fermate.json
       function fermateDi(v) {
         if (!fermate) return [];
         const t = Object.values(fermate).find(x => x && String(x.n) === String(v.n) && Array.isArray(x.f) &&
-          x.f.some(f => /putignano/i.test(f[0]) && Math.abs(f[1] - v.ora) < 3 * 60000));
+          x.f.some(f => cfg.vetrina.re.test(f[0]) && Math.abs(f[1] - v.ora) < 3 * 60000));
         if (!t) return [];
-        const i = t.f.findIndex(f => /putignano/i.test(f[0]));
+        const i = t.f.findIndex(f => cfg.vetrina.re.test(f[0]));
         const nomi = (tipo === "partenze" ? t.f.slice(i + 1) : t.f.slice(0, i)).map(f => f[0]);
         return nomi.map(n => n.replace(/\b\w/g, c => c.toUpperCase()).replace(/\bDi\b/g, "di"));
       }
@@ -3885,7 +3886,7 @@
         const prossimi = (lista || []).filter(x => !x.s.fatto || x.v.canc && x.v.ora > Date.now());
         box.hidden = !Array.isArray(lista);
         if (box.hidden) return;
-        const testa = "<div class='tv-testa'><div class='tv-staz'>PUTIGNANO<small>STAZIONE FSE</small></div><div class='tv-clk'>" +
+        const testa = "<div class='tv-testa'><div class='tv-staz'>" + esc(cfg.vetrina.nome) + "<small>" + esc(cfg.vetrina.sotto) + "</small></div><div class='tv-clk'>" +
           new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + "</div></div>";
         if (!prossimi.length) { box.innerHTML = testa + "<div class='tv-vuoto'>Nessun altro treno" + (filtro ? " su questa linea" : "") + " oggi.</div>"; return; }
         const pill = (x) => x.v.canc ? "<span class='tv-pill tv-rit'>CANCELLATO</span>"
@@ -3899,13 +3900,13 @@
           (new Date(v.ora).toDateString() !== oggi ? "<div class='tv-giorno'>" + esc(titoloGiorno(new Date(v.ora))) + "</div>" : "") +
           "<div class='tv-ora'>" + ore(v) + "</div>" +
           "<div class='tv-dest'>" + (p ? "" : "da ") + esc(v.citta) + "</div>" +
-          "<div class='tv-via'>" + esc([nomeLinea(v, tipo), "Regionale " + v.n].filter(Boolean).join(" · ")) + "</div>" +
+          "<div class='tv-via'>" + esc(cfg.vetrina.via(v, tipo).filter(Boolean).join(" · ")) + "</div>" +
           "<div class='tv-stato'>" + pill(x) + (v.canc ? "" : "<span class='tv-tra'>" + traQuanto(v) + "</span>") + "</div>" +
           (ferm.length ? "<div class='tv-ferm'><div class='tv-lab'>" + (p ? "FERMA A" : "PASSA DA") + "</div><div class='tv-chips'>" +
             ferm.map(n => "<span>" + esc(n) + "</span>").join("") + "</div></div>" : "") + "</div>";
         const poi = prossimi.slice(1, 4);
         if (poi.length) h += "<div class='tv-poi'><div class='tv-lab'>POI</div>" + poi.map(y => "<div class='tv-r'" + (y.v.k ? " data-k='" + esc(y.v.k) + "'" : "") + ">" +
-          "<div class='tv-h'>" + ore(y.v) + "</div><div class='tv-d'>" + (p ? "" : "da ") + esc(y.v.citta) + "<small>" + esc(nomeLinea(y.v, tipo)) +
+          "<div class='tv-h'>" + ore(y.v) + "</div><div class='tv-d'>" + (p ? "" : "da ") + esc(y.v.citta) + "<small>" + esc(cfg.vetrina.breve(y.v, tipo)) +
           (new Date(y.v.ora).toDateString() !== oggi ? " · " + esc(titoloGiorno(new Date(y.v.ora))) : "") + "</small></div>" + pill(y) + "</div>").join("") + "</div>";
         box.innerHTML = h;
       }
@@ -4003,6 +4004,8 @@
     const nomeLinea = (v, tipo) => v.linea === "martina" ? (tipo === "partenze" ? "per Martina Franca" : "da Martina Franca") : v.via ? "via " + v.via : "";
     tabellone({
       pre: "tr", sez: "sez-treni", chiave: "putignano", vecchio: true, titolo: "Treni-Putignano",
+      vetrina: { nome: "PUTIGNANO", sotto: "STAZIONE FSE", re: /putignano/i,
+        via: (v, t) => [nomeLinea(v, t), "Regionale " + v.n], breve: (v, t) => nomeLinea(v, t) },
       passa: (v, f) => f === "martina" ? v.linea === "martina" : v.linea === "bari" && v.via === f,
       nomeFiltro: (f) => f === "martina" ? "Martina F." : "via " + f,
       colonne: (t) => [["Ora"], ["Treno"], [t === "partenze" ? "Destinazione" : "Provenienza"], ["Linea"], ["Stato"]],
@@ -4017,6 +4020,9 @@
     const binario = (v, esc) => v.bin ? "<span class='tb-bin" + (v.binCambiato ? " cambiato" : "") + "'>" + esc(v.bin) + "</span>" : "";
     tabellone({
       pre: "tb", sez: "sez-trenibari", chiave: "bari", titolo: "Treni-Bari",
+      vetrina: { nome: "BARI CENTRALE", sotto: "STAZIONE", re: /^bari c/i,
+        via: (v, t) => [((v.cat || "") + " " + v.n).trim(), v.fse ? "Ferrovie del Sud Est" : "Trenitalia", v.bin ? "Binario " + v.bin + (v.binCambiato ? " (cambiato)" : "") : ""],
+        breve: (v, t) => [((v.cat || "") + " " + v.n).trim(), v.bin ? "Binario " + v.bin : ""].filter(Boolean).join(" · ") },
       passa: (v, f) => gruppo(v) === f,
       nomeFiltro: (f) => NOMI_GRUPPO[f] || f,
       colonne: (t) => [["Ora"], ["Treno"], [t === "partenze" ? "Destinazione" : "Provenienza"], ["Binario", "cen"], ["Stato"]],
