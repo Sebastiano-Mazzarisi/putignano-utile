@@ -11578,10 +11578,37 @@
       if (!e.isTrusted || !("value" in e.target)) return;
       invia({ t: "input", p: percorso(e.target), v: e.target.value });
     }, true);
+    // oltre ai tocchi, gli schermi si scambiano QUALE videata è aperta (area e servizio): così, se uno
+    // schermo resta indietro o va fuori passo, si riallinea da solo invece di restare su un'altra videata
+    const statoVideata = () => {
+      const v = window.__puVista, a = window.__puAree, s = v && v.aperta && v.aperta();
+      const vista = document.getElementById("vista-sezione");
+      return { sez: s && vista && !vista.classList.contains("nascosto") ? s.id : "", area: (a && a.attiva && a.attiva()) || "" };
+    };
+    let ultimoTocco = 0, ultimoStato = "";
+    ["click", "keydown", "touchend"].forEach(t => document.addEventListener(t, (e) => { if (e.isTrusted) ultimoTocco = Date.now(); }, true));
+    setInterval(() => {
+      const st = statoVideata(), chiave = st.sez + "|" + st.area;
+      if (chiave === ultimoStato) return;
+      ultimoStato = chiave;
+      if (Date.now() - ultimoTocco < 4000) invia({ t: "stato", s: st });   // solo se l'ha cambiata l'utente su QUESTO schermo
+    }, 300);
+    function allinea(st) {
+      const v = window.__puVista, a = window.__puAree;
+      if (!v || !a || !st) return;
+      if ((a.attiva() || "") !== st.area) { if (st.area) a.entra(st.area, false); else a.esci(true); }
+      const ora = statoVideata().sez;
+      if (ora !== st.sez) {
+        if (st.sez) { const det = document.getElementById(st.sez); if (det) v.apri(det); }
+        else v.chiudi();
+      }
+      ultimoStato = st.sez + "|" + st.area;
+    }
     // comandi arrivati dagli altri schermi
     function ricevi(m) {
       if (!m || !m.__sim) return;
       if (m.__n) { if (visti.has(m.__n)) return; visti.add(m.__n); if (visti.size > 500) visti.clear(); }
+      if (m.t === "stato") { allinea(m.s); return; }
       const el = trova(m.p);
       if (!el) return;
       if (m.t === "click") { if (typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
