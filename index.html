@@ -1789,6 +1789,16 @@
     .area-titolo .area-ico { font-size: 1.9rem; }
     body:not(.pu-in-area) #sez-griglia { display: none; }
     body.pu-in-area #aree-griglia { display: none; }
+    /* Prima videata: i servizi preferiti dell'utente (scelti in Contatti), in giallo subito sotto le icone della testata */
+    .pref-box { grid-column: 1 / -1; background: #fef08a; border: 2px solid #eab308; border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 2px 10px rgba(234, 179, 8, 0.35); min-width: 0; }
+    .pref-box[hidden] { display: none; }
+    .pref-tit { font-weight: 900; font-size: 1rem; color: #713f12; }
+    .pref-lista { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pref-lista button { appearance: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 800; font-size: 0.95rem; color: #0f172a;
+      background: #ffffff; border: 2px solid #eab308; border-radius: 999px; padding: 6px 14px 6px 10px; cursor: pointer; max-width: 100%; }
+    .pref-lista button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pref-lista button:active { transform: scale(0.96); }
+    body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
     .cerca-box { grid-column: 1 / -1; margin: 0 0 12px; min-width: 0; max-width: 100%; }
     .cerca-box[hidden] { display: none; }
@@ -1972,6 +1982,11 @@
       <button type="button" id="cerca-pulisci" class="cerca-pulisci" aria-label="Cancella" hidden>✕</button>
     </div>
     <div class="cerca-risultati" id="cerca-risultati" aria-live="polite"></div>
+  </div>
+  <!-- SERVIZI PREFERITI dell'utente (scelti nel servizio Contatti, solo su questo dispositivo): prima di tutte le aree -->
+  <div class="pref-box" id="preferiti-box" hidden>
+    <div class="pref-tit">⭐ I tuoi servizi</div>
+    <div class="pref-lista" id="preferiti-lista"></div>
   </div>
   <div class="aree-griglia" id="aree-griglia"></div>
   <div class="area-testa" id="area-testa">
@@ -4601,8 +4616,23 @@
     if (contatti.some(x => x.t && x.t !== telVisto(x.t))) { contatti.forEach(x => { if (x.t) x.t = telVisto(x.t); }); salva(); }
 
     // ---- riquadri (dopo il salvataggio) ----
+    // prima videata: riquadro giallo con i servizi preferiti, subito sotto le icone della testata
+    function aggiornaPreferiti() {
+      const riq = document.getElementById("preferiti-box"), lista = document.getElementById("preferiti-lista");
+      if (!riq || !lista) return;
+      const sv = servizi.map(servizioDa).filter(Boolean);
+      riq.hidden = !sv.length;
+      lista.innerHTML = sv.map(x => '<button type="button" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '"><span>' + esc(x.ico) + '</span><span>' + esc(x.nome) + '</span></button>').join("");
+    }
+    const listaPref = document.getElementById("preferiti-lista");
+    if (listaPref) listaPref.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-sez]");
+      const det = b && document.getElementById(b.dataset.sez);
+      if (det && window.__puVista) window.__puVista.apri(det);
+    });
     function mostraRiquadri() {
       servizi = servizi.filter(id => document.getElementById(id));   // servizi che non esistono più: via
+      aggiornaPreferiti();
       if (!contatti.length && !servizi.length) { mostraTabella(); return; }
       const sv = servizi.map(servizioDa).filter(Boolean);
       const grigliaSv = sv.length ? '<div class="ct-sv-griglia">' + sv.map(x => '<button type="button" class="ct-sv" data-ct="apri" data-sez="' + x.id + '" style="' + stileSv(x) + '">' +
