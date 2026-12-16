@@ -1771,6 +1771,7 @@
     }
     .area-card:active { transform: scale(0.98); }
     .area-ico { font-size: 2.4rem; line-height: 1; flex: 0 0 auto; }
+    .area-ico > .ico-g { display: inline-block; line-height: 1; font-style: normal; }   /* emoji spostata da centraIcone() al centro esatto */
     .area-testo { flex: 1 1 auto; min-width: 0; }
     .area-nome { display: block; font-size: 1.12rem; font-weight: 900; line-height: 1.2; color: var(--a-scuro); }
     .area-servizi { display: flex; flex-wrap: wrap; gap: 7px 7px; margin-top: 9px; }
@@ -4628,6 +4629,7 @@
       // come nei gruppi: solo il nome del servizio (senza icona)
       lista.innerHTML = sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
       if (window.__puTitoliAree) window.__puTitoliAree();
+      if (window.__puCentraIcone) window.__puCentraIcone();
     }
     const listaPref = document.getElementById("preferiti-lista");
     const apriPref = (v) => { const det = v && document.getElementById(v.dataset.sez); if (det && window.__puVista) window.__puVista.apri(det); };
@@ -9652,6 +9654,41 @@
       if (pref) pref.style.setProperty("--titolo-aree", griglia.style.getPropertyValue("--titolo-aree") || "");
     }
     window.__puTitoliAree = adattaTitoliAree;
+
+    // Icone dei gruppi (emoji) al CENTRO ESATTO del loro riquadro bianco. Ogni sistema (Windows, iPhone, Android)
+    // disegna le emoji con un carattere diverso, spesso un po' spostato in basso o di lato rispetto alla riga:
+    // qui si misura il disegno vero dell'emoji con il carattere di questo dispositivo e la si sposta al centro.
+    const misura = document.createElement("canvas").getContext("2d");
+    function centraIcone() {
+      document.querySelectorAll(".area-ico").forEach(ico => {
+        let g = ico.querySelector(":scope > .ico-g");
+        if (!g) {
+          const testo = ico.textContent.trim();
+          if (!testo) return;
+          ico.innerHTML = '<i class="ico-g">' + testo.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + '</i>';
+          g = ico.firstChild;
+        }
+        if (!ico.offsetWidth) return;                       // nascosta: si centra quando ricompare
+        const st = getComputedStyle(g), px = parseFloat(st.fontSize);
+        misura.font = st.fontWeight + " " + px + "px " + st.fontFamily;
+        const m = misura.measureText(g.textContent);
+        if (!m.actualBoundingBoxAscent && !m.actualBoundingBoxDescent) return;
+        const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+        // orizzontale: centro del disegno rispetto al centro dello spazio occupato
+        const dx = m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+        // verticale (riga alta quanto il carattere): dove cade il centro del disegno rispetto al centro della riga
+        let dy = 0;
+        if (isFinite(fa) && isFinite(fd)) {
+          const base = fa + (px - fa - fd) / 2;          // linea di base, dall'alto della riga
+          dy = px / 2 - (base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+        }
+        g.style.transform = (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) ? "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)" : "";
+      });
+    }
+    window.__puCentraIcone = centraIcone;
+    if (window.ResizeObserver) new ResizeObserver(() => centraIcone()).observe(document.body);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(centraIcone);
+    requestAnimationFrame(centraIcone);
     if (window.ResizeObserver) new ResizeObserver(() => adattaTitoliAree()).observe(griglia);
     window.addEventListener("resize", adattaTitoliAree);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(adattaTitoliAree);
@@ -9664,6 +9701,7 @@
       attiva = k;
       colori(testa, a);
       titolo.innerHTML = '<span class="area-ico" aria-hidden="true">' + a.ico + '</span><span>' + esc(a.nome) + '</span>';
+      requestAnimationFrame(centraIcone);
       servizi().forEach(d => d.classList.toggle("area-fuori", d.dataset.area !== k));
       document.body.classList.add("pu-in-area");
       if (storia) { try { history.pushState({ puArea: k }, ""); } catch (e) {} }   // il tasto Indietro del telefono torna alle aree

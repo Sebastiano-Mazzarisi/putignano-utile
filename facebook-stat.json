@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-16T23:58",
+ "aggiornato": "2026-12-17T00:05",
  "metriche": {
   "visualizzazioni": {
    "oggi": 221,
@@ -36,7 +36,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 221,
+   "visualizzazioni": 222,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
   },
   {
@@ -209,6 +209,7 @@
   }
  ],
  "storico": {
-  "2026-12-16": 181
+  "2026-12-16": 181,
+  "2026-12-17": 181
  }
 }
