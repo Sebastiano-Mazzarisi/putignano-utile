@@ -772,6 +772,8 @@
     .tr-cerca-nota { color: #64748b; font-weight: 600; }
     .segui-ov { position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .segui-ov[hidden] { display: none; }
+    .segui-box { cursor: pointer; }
+    .segui-box .volo-mappa, .segui-box .volo-video { cursor: auto; }
     .segui-box { background: #ffffff; color: var(--text); width: 100%; max-width: 560px; max-height: 92vh; border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(15,23,42,.35); overflow: hidden; }
     .segui-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 10px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #ffffff; }
     .segui-titolo { font-size: 1.3rem; font-weight: 900; color: #ffffff; }
@@ -3507,7 +3509,9 @@
         "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
         "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
-      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi")) chiudiSegui(); });
+      // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
+      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, a, button, input, select, label, textarea");
+      ov.addEventListener("click", (e) => { if (tocca(e)) chiudiSegui(); });
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
@@ -4065,7 +4069,9 @@
         "<div class='segui-stato' id='volo-stato'></div><div class='volo-corpo'><div class='volo-dati' id='volo-dati'></div><div class='volo-mappa' id='volo-mappa' hidden></div>" +
         "<div class='volo-video' id='volo-video'></div><ol class='volo-eventi' id='volo-eventi'></ol></div><div class='segui-piede' id='volo-piede'></div></div>";
       document.body.appendChild(ov);
-      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi")) chiudi(); });
+      // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
+      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, a, button, input, select, label, textarea");
+      ov.addEventListener("click", (e) => { if (tocca(e)) chiudi(); });
       ov.querySelector("#volo-pdf").addEventListener("click", () => { if (ultimoVolo) pdfVolo(ultimoVolo); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
       return ov;
