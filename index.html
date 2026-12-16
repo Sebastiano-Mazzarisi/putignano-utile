@@ -192,7 +192,12 @@
     .st-graf .st-fb-t b { display: block; font-size: 1.45rem; font-weight: 900; color: #1e3a8a; font-variant-numeric: tabular-nums; line-height: 1.1; }
     .st-graf .st-fb-t span { display: block; font-size: 0.8rem; color: #334155; font-weight: 700; }
     .st-graf .st-fb-t small { display: block; font-size: 0.74rem; color: #15803d; font-weight: 800; }
-    .st-graf .st-fb-post { display: block; padding: 7px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a; text-decoration: none; font-size: 0.9rem; }
+    .st-graf .st-fb-post { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a; text-decoration: none; font-size: 0.92rem; }
+    .st-graf .st-fb-img { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #eff6ff; border: 1px solid #dbeafe; }
+    .st-graf .st-fb-noimg { display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .st-graf .st-fb-txt { flex: 1 1 auto; min-width: 0; }
+    .st-graf .st-fb-visite { flex: 0 0 auto; text-align: right; font-size: 0.72rem; color: #64748b; font-weight: 700; line-height: 1.1; }
+    .st-graf .st-fb-visite b { display: block; font-size: 1.15rem; color: #1e3a8a; font-weight: 900; font-variant-numeric: tabular-nums; }
     .st-graf .st-fb-post:last-of-type { border-bottom: 0; }
     .st-graf .st-fb-post:hover .st-fb-testo { text-decoration: underline; color: #1d4ed8; }
     .st-graf .st-fb-testo { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -7320,11 +7325,30 @@
         let html = `<div class="st-card"><h3>📣 Su Facebook</h3><div class="st-fb-tess">` +
           tess.map(([ico, v, et, sotto]) => `<div class="st-fb-t"><b>${num(v)}</b><span>${ico} ${esc(et)}</span>${sotto ? `<small${/^in|^ultimi/.test(sotto) ? ' style="color:#64748b"' : ""}>${esc(sotto)}</small>` : ""}</div>`).join("") +
           `</div>${nota}</div>`;
-        const post = (d.post || []).slice().sort((a, b) => (b.visualizzazioni || 0) - (a.visualizzazioni || 0) || (b.reazioni || 0) - (a.reazioni || 0)).slice(0, 5);
+        // post più visti: miniatura, nome chiaro (il servizio del link "…#farmacie", altrimenti la prima frase) e visite
+        const nomePost = (p) => {
+          const t = String(p.testo || "");
+          const h = /putignanoutile(?:_fb)?#([A-Za-zÀ-ÿ0-9-]+)/i.exec(t);
+          const det = h && window.__puServizioDaNome ? window.__puServizioDaNome(h[1]) : null;
+          let nome = "";
+          if (det) {
+            const ico = (det.querySelector(".ico") || {}).dataset ? det.querySelector(".ico").dataset.icona || "" : "";
+            nome = (ico ? ico + " " : "") + ((det.querySelector(".sez-nome") || {}).textContent || "").trim();
+          } else {
+            const pulito = t.replace(/https?:\/\/\S+|is\.gd\/\S+/gi, " ").replace(/#\S+/g, " ").replace(/-{3,}/g, " ").replace(/\s+/g, " ").trim();
+            nome = (pulito.split(/(?<=[.!?])\s/)[0] || "").replace(/[.…]+$/, "");
+            if (nome.length > 60) nome = nome.slice(0, 58).replace(/\s+\S*$/, "") + "…";
+            if (!nome) nome = "Presentazione di Putignano Utile";
+          }
+          return nome;
+        };
+        const post = (d.post || []).filter(p => p.visualizzazioni != null).sort((a, b) => b.visualizzazioni - a.visualizzazioni).slice(0, 5);
         if (post.length) html += `<div class="st-card"><h3>🏆 I post più visti</h3>` + post.map(p => {
           const g = p.data ? p.data.slice(8, 10) + "/" + p.data.slice(5, 7) : "";
-          const numeri = [p.visualizzazioni != null ? "👀 " + num(p.visualizzazioni) : "", "👍 " + num(p.reazioni), "💬 " + num(p.commenti), "↗️ " + num(p.condivisioni)].filter(Boolean).join(" · ");
-          return `<a class="st-fb-post" href="${esc(p.link || d.link || "#")}" target="_blank" rel="noopener"><span class="st-fb-testo">${esc(g ? g + " · " : "")}${esc(p.testo || "Post")}</span><span class="st-fb-num">${numeri}</span></a>`;
+          const img = p.miniatura ? `<img class="st-fb-img" src="${esc(p.miniatura)}" alt="" loading="lazy">` : `<span class="st-fb-img st-fb-noimg">📣</span>`;
+          return `<a class="st-fb-post" href="${esc(p.link || d.link || "#")}" target="_blank" rel="noopener">${img}` +
+            `<span class="st-fb-txt"><span class="st-fb-testo">${esc(nomePost(p))}</span><span class="st-fb-num">${esc(p.tipo === "video" ? "Video" : "Post")}${g ? " del " + esc(g) : ""}</span></span>` +
+            `<span class="st-fb-visite"><b>${num(p.visualizzazioni)}</b>visite</span></a>`;
         }).join("") + `</div>`;
         return html;
       } catch (e) { return ""; }
@@ -8415,11 +8439,8 @@
     // Con il link corto vale solo la forma con # (is.gd scarta la parte con ?): is.gd/putignanoutile#parcheggio
     // Il nome si scrive come si vuole: maiuscole, accenti e spazi non contano ("?m=Che butto", "?m=farmacie").
     // Valgono il nome del riquadro, il nome interno (sez-...) e i sinonimi qui sotto; basta anche l'inizio del nome ("?m=park" no, "?m=parch" sì).
-    function apriDaLink() {
-      const par = new URLSearchParams(location.search);
-      const daHash = /^#(?:m=)?([^=&]+)$/.exec(location.hash);          // "#parcheggio" o "#m=parcheggio" (non "#contatti=..." dei QR)
-      const chiesto = par.get("m") || par.get("servizio") || (daHash ? decodeURIComponent(daHash[1]) : "");
-      if (!chiesto) return;
+    // servizio (riquadro) che corrisponde a un nome scritto come si vuole: usato dai link con # e dalle Statistiche (post di Facebook)
+    function servizioDaNome(chiesto) {
       const pulisci = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
       const SINONIMI = {
         aereo: "aeroporto", aerei: "aeroporto", voli: "aeroporto", volo: "aeroporto", partenze: "aeroporto", arrivi: "aeroporto", palese: "aeroporto",
@@ -8432,12 +8453,20 @@
         rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", bari: "trenibari", baricentrale: "trenibari", trenibari: "trenibari", trenitalia: "trenibari", impostazione: "impostazioni"
       };
       const q = pulisci(chiesto);
-      if (q === "test") return;   // modalità test, non un servizio
+      if (q === "test") return null;   // modalità test, non un servizio
       const sezioni = Array.from(document.querySelectorAll("details.sez[id^='sez-']"));
       const nomi = (d) => [d.id.slice(4), (d.querySelector(".sez-nome") || {}).textContent, d.dataset.tempo].map(pulisci).filter(Boolean);
       const cerca = (k) => sezioni.find(d => nomi(d).includes(k)) ||
         (k.length >= 3 ? sezioni.find(d => nomi(d).some(n => n.startsWith(k))) : null);
-      const det = cerca(q) || (SINONIMI[q] && cerca(SINONIMI[q]));
+      return cerca(q) || (SINONIMI[q] && cerca(SINONIMI[q])) || null;
+    }
+    window.__puServizioDaNome = servizioDaNome;
+    function apriDaLink() {
+      const par = new URLSearchParams(location.search);
+      const daHash = /^#(?:m=)?([^=&]+)$/.exec(location.hash);          // "#parcheggio" o "#m=parcheggio" (non "#contatti=..." dei QR)
+      const chiesto = par.get("m") || par.get("servizio") || (daHash ? decodeURIComponent(daHash[1]) : "");
+      if (!chiesto) return;
+      const det = servizioDaNome(chiesto);
       if (!det && !par.get("m") && !par.get("servizio")) return;   // un "#" che non è un servizio resta com'è
       par.delete("m"); par.delete("servizio");   // il parametro non resta nell'indirizzo (ricaricando si torna alla prima videata)
       history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + (daHash ? "" : location.hash));
