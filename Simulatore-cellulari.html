@@ -87,11 +87,12 @@ if (!stato.v2) { if (!stato.telefoni.some(t => /^pc-/.test(t))) stato.telefoni.p
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 
-// con "Sincronizza" l'indirizzo riceve ?sim=1: la pagina (es. Putignano Utile) manda tocchi, scorrimenti e testo
+// con "Sincronizza" l'indirizzo riceve ?sim=1 (e il numero v): la pagina (es. Putignano Utile) manda tocchi, scorrimenti e testo
 function indirizzoSim(u) {
   if (!stato.sincro) return u;
   const [base, ...resto] = u.split("#");
-  return base + (base.includes("?") ? "&" : "?") + "sim=1" + (resto.length ? "#" + resto.join("#") : "");
+  // "v=" con l'ora: ogni volta che si apre o si ricarica, il sito si scarica nuovo (niente copie vecchie in memoria)
+  return base + (base.includes("?") ? "&" : "?") + "sim=1&v=" + Date.now() + (resto.length ? "#" + resto.join("#") : "");
 }
 // ciò che arriva da uno schermo si ripete in tutti gli altri
 window.addEventListener("message", (e) => {
