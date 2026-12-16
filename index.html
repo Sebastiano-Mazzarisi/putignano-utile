@@ -4802,8 +4802,10 @@
       const flusso = new Blob([u8]).stream().pipeThrough(tipo === "c" ? new CompressionStream("deflate-raw") : new DecompressionStream("deflate-raw"));
       return new Uint8Array(await new Response(flusso).arrayBuffer());
     }
-    async function impacchetta(lista) {     // testo compatto: nome TAB numero TAB colore, un contatto per rigo
-      const testo = lista.map(x => [x.n, x.t, x.c].map(v => String(v || "").replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+    // testo compatto: nome TAB numero TAB colore, un contatto per rigo; i servizi preferiti come "§S TAB id-del-servizio"
+    const SEGNO_SV = "§S";
+    async function impacchetta(lista) {
+      const testo = lista.map(x => x.s ? SEGNO_SV + "\t" + x.s : [x.n, x.t, x.c].map(v => String(v || "").replace(/[\t\n]/g, " ")).join("\t")).join("\n");
       const u8 = new TextEncoder().encode(testo);
       if (window.CompressionStream) { try { return "z" + b64url(await trasforma(u8, "c")); } catch (e) {} }
       return "p" + b64url(u8);
@@ -4811,20 +4813,25 @@
     async function spacchetta(dati) {
       let u8 = daB64url(dati.slice(1));
       if (dati[0] === "z") u8 = await trasforma(u8, "d");
-      return new TextDecoder().decode(u8).split("\n").filter(Boolean).map(r => { const [n, t, c] = r.split("\t"); return { n, t, c }; });
+      return new TextDecoder().decode(u8).split("\n").filter(Boolean).map(r => { const [n, t, c] = r.split("\t"); return n === SEGNO_SV ? { s: t } : { n, t, c }; });
     }
     const indirizzoSito = () => location.origin + location.pathname;
     // divide i contatti in gruppi che stanno ciascuno in un QR facile da inquadrare
     async function preparaQR() {
       const gruppi = []; let corrente = [];
-      for (const x of contatti) {
+      for (const x of contatti.concat(servizi.map(id => ({ s: id })))) {
         const prova = corrente.concat([x]);
         if (corrente.length && (await impacchetta(prova)).length > MAX_QR) { gruppi.push(corrente); corrente = [x]; }
         else corrente = prova;
       }
       if (corrente.length) gruppi.push(corrente);
       const tot = gruppi.length;
-      return Promise.all(gruppi.map(async (g, i) => ({ url: indirizzoSito() + "#contatti=" + (i + 1) + "." + tot + "." + await impacchetta(g), n: g.length })));
+      return Promise.all(gruppi.map(async (g, i) => ({ url: indirizzoSito() + "#contatti=" + (i + 1) + "." + tot + "." + await impacchetta(g), n: g.length, testo: quanti(g) })));
+    }
+    // "3 contatti e 2 servizi"
+    function quanti(lista) {
+      const ns = lista.filter(x => x.s).length, nc = lista.length - ns;
+      return [nc ? nc + (nc === 1 ? " contatto" : " contatti") : "", ns ? ns + (ns === 1 ? " servizio" : " servizi") : ""].filter(Boolean).join(" e ") || "nessun dato";
     }
     async function mostraQR(btn) {
       btn.disabled = true;
@@ -4837,7 +4844,7 @@
         const disegna = () => {
           const qr = window.qrcode(0, "M"); qr.addData(pezzi[k].url); qr.make();
           out.innerHTML = '<div class="ct-qr-img">' + qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true }) + '</div>' +
-            '<div class="ct-scade">' + (pezzi.length > 1 ? "<b>QR " + (k + 1) + " di " + pezzi.length + "</b> · " : "") + pezzi[k].n + (pezzi[k].n === 1 ? " contatto" : " contatti") +
+            '<div class="ct-scade">' + (pezzi.length > 1 ? "<b>QR " + (k + 1) + " di " + pezzi.length + "</b> · " : "") + pezzi[k].testo +
             ' · inquadralo con l\'altro dispositivo</div>' +
             (pezzi.length > 1 ? '<div class="ct-azioni"><button type="button" class="ct-qr-prec"' + (k ? "" : " disabled") + '>‹ Precedente</button>' +
               '<button type="button" class="ct-salva ct-qr-succ"' + (k < pezzi.length - 1 ? "" : " disabled") + '>Successivo ›</button></div>' : "");
@@ -4911,11 +4918,11 @@
     function mostraTrasferisci() {
       box.innerHTML =
         '<div class="ct-trasf">' +
-        '<h3>📤 Invia i tuoi contatti</h3>' +
-        '<p>Premi il pulsante: compare un QR code. Sull\'altro dispositivo inquadralo con la fotocamera e i contatti si aggiungono da soli (senza doppioni).</p>' +
-        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="mostraqr"' + (contatti.length ? "" : " disabled") + '>📤 Mostra il QR (' + contatti.length + ' contatti)</button></div>' +
+        '<h3>📤 Invia contatti e servizi preferiti</h3>' +
+        '<p>Premi il pulsante: compare un QR code. Sull\'altro dispositivo inquadralo con la fotocamera e contatti e servizi preferiti si aggiungono da soli (senza doppioni).</p>' +
+        '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="mostraqr"' + (contatti.length || servizi.length ? "" : " disabled") + '>📤 Mostra il QR (' + quanti(contatti.concat(servizi.map(id => ({ s: id })))) + ')</button></div>' +
         '<div class="ct-qr"></div>' +
-        '<h3>📥 Ricevi contatti</h3>' +
+        '<h3>📥 Ricevi contatti e servizi</h3>' +
         '<p>Inquadra il QR mostrato dall\'altro dispositivo. Se hai Putignano Utile sulla schermata Home dell\'iPhone, usa questo pulsante (non l\'app Fotocamera).</p>' +
         '<div class="ct-azioni"><button type="button" class="ct-salva" data-ct="scansiona">📷 Inquadra il QR</button></div>' +
         '<details class="ct-altri"><summary>Altri modi: file o elenco</summary>' +
@@ -4925,7 +4932,7 @@
         '<textarea class="ct-testo" rows="4" placeholder="Oppure incolla qui un elenco, un contatto per rigo:&#10;Mario Rossi 333 1234567"></textarea>' +
         '<div class="ct-azioni"><button type="button" data-ct="incolla">➕ Aggiungi l\'elenco incollato</button></div></details>' +
         '<div class="ct-msg"></div>' +
-        '<div class="ct-azioni"><button type="button" data-ct="indietro">⬅️ Torna ai contatti</button></div></div>';
+        '<div class="ct-azioni"><button type="button" data-ct="indietro">⬅️ Torna indietro</button></div></div>';
       box.querySelector(".ct-file").addEventListener("change", async (e) => {
         const nuovi = [];
         for (const f of e.target.files) { try { nuovi.push(...leggiElenco(await f.text())); } catch (x) {} }
@@ -4939,8 +4946,13 @@
       // chiave per i doppioni: il numero; per i contatti senza numero, il nominativo
       const chiave = (x) => senzaTel(x.t) ? "nome:" + String(x.n || "").trim().toLowerCase() : cifre(x.t);
       const presenti = new Set(contatti.map(chiave));
-      let aggiunti = 0, doppi = 0;
+      let aggiunti = 0, doppi = 0, svAggiunti = 0;
       nuovi.forEach(x => {
+        if (x.s) {   // servizio preferito: si aggiunge se esiste in questa versione dell'app e non c'è già
+          if (!document.getElementById(x.s) || x.s === "sez-contatti") return;
+          if (servizi.includes(x.s)) { doppi++; return; }
+          servizi.push(x.s); svAggiunti++; return;
+        }
         const vuoto = senzaTel(x.t);
         if (vuoto && !String(x.n || "").trim()) return;                       // né nome né numero
         if (!vuoto && numero(x.t).replace("+", "").length < 3) return;       // numero non valido
@@ -4949,10 +4961,11 @@
         presenti.add(k);
         contatti.push({ n: x.n || "", t: vuoto ? "" : telVisto(x.t), c: vuoto ? COLORE_SENZA_NUMERO : (COLORI.some(c => c.k === x.c) ? x.c : "blu") }); aggiunti++;
       });
-      if (!aggiunti) { MSG(doppi ? "Nessun contatto nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto trovato " + da + ".", false); return; }
-      salva(); mostraRiquadri(); aggiornaGiallo();
+      if (!aggiunti && !svAggiunti) { MSG(doppi ? "Niente di nuovo: " + (doppi === 1 ? "era già presente." : "erano già tutti presenti.") : "Nessun contatto trovato " + da + ".", false); return; }
+      salva(); salvaSv(); mostraRiquadri(); aggiornaGiallo();
       const n = box.querySelector(".ct-nota");
-      if (n) { n.textContent = "✅ Aggiunti " + aggiunti + (aggiunti === 1 ? " contatto " : " contatti ") + da + (doppi ? " (" + doppi + " già presenti)" : "") + "."; n.style.color = "var(--success)"; }
+      const cosa = [aggiunti ? aggiunti + (aggiunti === 1 ? " contatto" : " contatti") : "", svAggiunti ? svAggiunti + (svAggiunti === 1 ? " servizio" : " servizi") : ""].filter(Boolean).join(" e ");
+      if (n) { n.textContent = "✅ Aggiunti " + cosa + " " + da + (doppi ? " (" + doppi + " già presenti)" : "") + "."; n.style.color = "var(--success)"; }
     }
     // lettura di vCard, CSV o righe di testo
     function leggiElenco(testo) {
@@ -5002,7 +5015,9 @@
       MSG("File " + nome + " creato (" + contatti.length + " contatti).", true);
     }
     window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: telVisto(x.t), bg: c.bg, bd: c.bd }; });
-    if (contatti.length) mostraRiquadri(); else mostraTabella();
+    // servizi preferiti per il PDF: icona, nome e colori della loro area, nello stesso ordine della videata
+    window.__puContattiServizi = () => servizi.map(servizioDa).filter(Boolean).map(x => ({ ico: x.ico, nome: x.nome, bg: x.chiaro || "#eff6ff", bd: x.colore || "#2563eb" }));
+    mostraRiquadri();   // contatti e/o servizi preferiti; se non c'è nulla compare la tabella per inserirli
     function arrivoDaQR(attesa) {
       if (!/^#contatti=/.test(location.hash)) return;
       const arrivo = location.hash;
@@ -7992,6 +8007,8 @@
           '#foglio-sez .fs-ct .v { border:2px solid #3b82f6; border-radius:11px; padding:8px 5px; text-align:center; min-width:0; break-inside:avoid; }' +
           '#foglio-sez .fs-ct .n { font-size:13.5px; font-weight:800; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
           '#foglio-sez .fs-ct .t { font-size:15.5px; font-weight:900; color:#1e3a8a; margin-top:3px; white-space:nowrap; }' +
+          '#foglio-sez .fs-ct .v.sv .n { font-size:20px; line-height:1.1; }' +
+          '#foglio-sez .fs-ct .v.sv .t { color:#0f172a; overflow:hidden; text-overflow:ellipsis; }' +
           '#foglio-sez .fs-em .btn-grid.em-g1 { background:#fdf2fb !important; border:3px solid #e9a6e6 !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g2 { background:#eff9fe !important; border:3px solid #5ec8ee !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g3 { background:#effbf2 !important; border:3px solid #86e0a0 !important; }' +
@@ -8327,11 +8344,15 @@
           copia.appendChild(sx); copia.appendChild(dx);
         } else if (sezAttiva.id === "sez-contatti" && window.__puContatti) {
           const voci = window.__puContatti();
+          const serv = window.__puContattiServizi ? window.__puContattiServizi() : [];
           copia = document.createElement("div"); copia.className = "fs-ct fs-tieni";
-          copia.innerHTML = voci.length
+          // prima i contatti, poi i servizi preferiti (icona + nome, con i colori della loro area)
+          copia.innerHTML = voci.length || serv.length
             ? voci.map(v => '<div class="v" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important">' +
-                '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + (v.t ? esc(v.t) : '<i>Senza numero</i>') + '</div></div>').join("")
-            : '<p style="text-align:center;font-weight:700">Nessun contatto salvato su questo dispositivo.</p>';
+                '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + (v.t ? esc(v.t) : '<i>Senza numero</i>') + '</div></div>').join("") +
+              serv.map(v => '<div class="v sv" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important">' +
+                '<div class="n">' + esc(v.ico) + '</div><div class="t">' + esc(v.nome) + '</div></div>').join("")
+            : '<p style="text-align:center;font-weight:700">Nessun contatto né servizio salvato su questo dispositivo.</p>';
           impaginato = true; nonIngrandire = true;
         } else if (sezAttiva.id === "sez-rosticcerie") {
           // solo la prima pagina del menu, così com'è: viene disegnata apposta dal file del menu
