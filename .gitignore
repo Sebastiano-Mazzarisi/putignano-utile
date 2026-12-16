@@ -95,3 +95,8 @@ Regole.Firebase.Esatto.txt
 !istruttori/video-istruttori.mp4
 # Firma dell'ultimo video degli istruttori (Video-Istruttori.py --se-cambiato): resta sul PC
 istruttori/video-istruttori.firma
+
+# Nascondi-Finestre (attivita' pianificate senza finestre nere): solo sul PC
+Nascondi-Finestre.ps1
+Nascondi-Finestre.bat
+Manuale-Nascondi-Finestre.md

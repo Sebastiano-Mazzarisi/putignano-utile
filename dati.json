@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "16/12/2026 03:56",
-  "carburanti_aggiornati": "15/12/2026 14:55",
-  "notizie_aggiornate": "16/12/2026 03:56",
+  "ultimo_aggiornamento": "16/12/2026 08:20",
+  "carburanti_aggiornati": "16/12/2026 08:20",
+  "notizie_aggiornate": "16/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "16/12/2026 03:56",
+  "farmacie_aggiornate": "16/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-16": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "16/12/2026 03:56",
+  "joyfit_aggiornata": "16/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1478,9 +1478,7 @@
     }
   },
   "errori": [
-    "Carburanti MIMIT: nessun prezzo trovato, mantenuti i dati precedenti",
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Fonte DAE CecchiniCuore: <urlopen error timed out>"
+    "Fonte DAE CecchiniCuore: <urlopen error [WinError 10060] Impossibile stabilire la connessione. Risposta non corretta della parte connessa dopo l'intervallo di tempo oppure mancata risposta dall'host collegato>"
   ],
   "allerta": {
     "bollettino": "20261215_1419",
@@ -1508,7 +1506,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "16/12/2026 03:56",
+    "ultimo_controllo": "16/12/2026 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "parziale",
     "stato_postazioni": {
@@ -1565,7 +1563,7 @@
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
     "errori_controllo": [
-      "Fonte DAE CecchiniCuore: <urlopen error timed out>"
+      "Fonte DAE CecchiniCuore: <urlopen error [WinError 10060] Impossibile stabilire la connessione. Risposta non corretta della parte connessa dopo l'intervallo di tempo oppure mancata risposta dall'host collegato>"
     ]
   }
 }
