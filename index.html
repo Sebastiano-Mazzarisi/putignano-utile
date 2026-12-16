@@ -1847,6 +1847,41 @@
     @keyframes cerca-lampo { 0%, 45% { box-shadow: 0 0 0 4px #f59e0b; background-color: #fffbeb; } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
     body.pu-in-area .area-testa { display: flex; }
     details.sez.area-fuori { display: none; }
+
+    /* Treni-Putignano: "vetrina" stile tabellone di stazione (prossimo treno in grande + i 3 successivi) */
+    .tv { margin: 10px 0 12px; background: #07090c; border-radius: 16px; padding: 14px 12px 12px; color: #f5c400; }
+    .tv-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .tv-staz { color: #fff; font-weight: 900; font-size: 1.05rem; letter-spacing: 1px; line-height: 1.1; }
+    .tv-staz small { display: block; font-size: .62rem; color: #8b95a3; letter-spacing: 3px; }
+    .tv-clk { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 1.6rem; color: #ff3b30; background: #160404; border: 1px solid #3a1010; border-radius: 6px; padding: 1px 9px; text-shadow: 0 0 8px rgba(255,59,48,.7); }
+    .tv-big { background: linear-gradient(#11161e,#0c1016); border: 1px solid #232b37; border-radius: 14px; padding: 13px 14px 12px; }
+    .tv-lab { font-size: .68rem; letter-spacing: 3px; color: #8b95a3; font-weight: 700; }
+    .tv-ora { color: #f5c400; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 3.6rem; font-weight: 700; line-height: 1; margin: 6px 0 2px; text-shadow: 0 0 10px rgba(245,196,0,.35); }
+    .tv-ora s { font-size: 1.3rem; color: #7a6a20; margin-left: 8px; }
+    .tv-giorno { font-size: .8rem; color: #ffb84d; font-weight: 800; }
+    .tv-dest { font-size: 1.5rem; font-weight: 900; color: #fff; line-height: 1.15; }
+    .tv-via { font-size: .82rem; color: #aab3bf; margin-top: 3px; }
+    .tv-stato { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .tv-pill { font-weight: 900; font-size: .9rem; padding: 5px 10px; border-radius: 8px; }
+    .tv-ok { background: #0f3b24; color: #3ee27e; }
+    .tv-rit { background: #d7263d; color: #fff; }
+    .tv-giallo { background: #4a3a05; color: #ffd24d; }
+    .tv-tra { font-size: .92rem; color: #fff; font-weight: 700; }
+    .tv-ferm { margin-top: 12px; border-top: 1px solid #232b37; padding-top: 9px; }
+    .tv-ferm .tv-lab { margin-bottom: 6px; }
+    .tv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tv-chips span { font-size: .8rem; color: #f5c400; background: #1a1606; border: 1px solid #3b320c; border-radius: 6px; padding: 2px 7px; }
+    .tv-poi { margin-top: 12px; }
+    .tv-poi .tv-lab { margin: 0 4px 4px; }
+    .tv-r { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #161c25; cursor: pointer; }
+    .tv-r:last-child { border-bottom: 0; }
+    .tv-r .tv-h { color: #f5c400; white-space: nowrap; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 1.3rem; font-weight: 700; }
+    .tv-r .tv-h s { display: block; font-size: .7rem; color: #7a6a20; }
+    .tv-r .tv-d { font-size: .9rem; font-weight: 800; color: #fff; }
+    .tv-r .tv-d small { display: block; font-size: .72rem; color: #8b95a3; font-weight: 600; }
+    .tv-r .tv-pill { font-size: .75rem; padding: 3px 7px; }
+    .tv-big[data-k] { cursor: pointer; }
+    .tv-vuoto { color: #aab3bf; text-align: center; padding: 18px 0; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -2136,6 +2171,7 @@
           <button type="button" class="tr-filtro" data-linea="Casamassima"><span class="tr-lungo">Bari </span>via Casamassima</button>
           <button type="button" class="tr-filtro" data-linea="martina">Martina<span class="tr-lungo"> Franca</span></button>
         </div>
+        <div class="tv" id="tr-vetrina" hidden></div>
         <div class="ae-barra" style="margin-top:6px">
           <label class="ae-opz"><input type="checkbox" id="tr-passati"> già partiti / arrivati</label>
           <span class="ae-spazio"></span>
@@ -3818,17 +3854,74 @@
           // senza la spunta: i treni già partiti/arrivati restano 20 minuti, i cancellati fino a 30 minuti dopo l'orario
           .filter(x => tutti || !x.s.fatto || (x.v.canc ? x.v.ora > ora - 30 * 60000 : ora - (x.v.ora + (x.v.rit || 0) * 60000) < PASSATI_MIN * 60000));
       }
+      // "vetrina" (solo Treni-Putignano): il prossimo treno in grande, con le fermate, e i tre successivi
+      let fermate = null, fermateT = 0;
+      async function caricaFermate() {
+        if (!$("vetrina") || (fermate && Date.now() - fermateT < 300000)) return;
+        try {
+          const j = await fetch(BASE + "/fermate.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null);
+          if (j) { fermate = j.treni || {}; fermateT = Date.now(); }
+        } catch (e) {}
+      }
+      // fermate del treno v dopo Putignano (partenze) o prima di Putignano (arrivi), lette da fermate.json
+      function fermateDi(v) {
+        if (!fermate) return [];
+        const t = Object.values(fermate).find(x => x && String(x.n) === String(v.n) && Array.isArray(x.f) &&
+          x.f.some(f => /putignano/i.test(f[0]) && Math.abs(f[1] - v.ora) < 3 * 60000));
+        if (!t) return [];
+        const i = t.f.findIndex(f => /putignano/i.test(f[0]));
+        const nomi = (tipo === "partenze" ? t.f.slice(i + 1) : t.f.slice(0, i)).map(f => f[0]);
+        return nomi.map(n => n.replace(/\b\w/g, c => c.toUpperCase()).replace(/\bDi\b/g, "di"));
+      }
+      function traQuanto(v) {
+        const min = Math.round((v.ora + (v.rit || 0) * 60000 - Date.now()) / 60000), p = tipo === "partenze";
+        if (min <= 0) return p ? "in partenza" : "in arrivo";
+        if (min < 60) return (p ? "parte tra " : "arriva tra ") + min + " min";
+        return (p ? "parte tra " : "arriva tra ") + Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0") + " min";
+      }
+      function vetrina(lista) {
+        const box = $("vetrina");
+        if (!box) return;
+        const prossimi = (lista || []).filter(x => !x.s.fatto || x.v.canc && x.v.ora > Date.now());
+        box.hidden = !Array.isArray(lista);
+        if (box.hidden) return;
+        const testa = "<div class='tv-testa'><div class='tv-staz'>PUTIGNANO<small>STAZIONE FSE</small></div><div class='tv-clk'>" +
+          new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + "</div></div>";
+        if (!prossimi.length) { box.innerHTML = testa + "<div class='tv-vuoto'>Nessun altro treno" + (filtro ? " su questa linea" : "") + " oggi.</div>"; return; }
+        const pill = (x) => x.v.canc ? "<span class='tv-pill tv-rit'>CANCELLATO</span>"
+          : x.v.rit >= 1 ? "<span class='tv-pill " + (x.v.rit >= 5 ? "tv-rit" : "tv-giallo") + "'>RITARDO " + x.v.rit + "'</span>"
+          : "<span class='tv-pill tv-ok'>" + (x.s.cls === "st-prog" ? "PROGRAMMATO" : "IN ORARIO") + "</span>";
+        const ore = (v) => v.rit >= 1 && !v.canc ? hhmm(v.ora + v.rit * 60000) + "<s>" + hhmm(v.ora) + "</s>" : hhmm(v.ora);
+        const oggi = new Date().toDateString();
+        const p = tipo === "partenze", x = prossimi[0], v = x.v, ferm = fermateDi(v);
+        let h = testa + "<div class='tv-big'" + (v.k ? " data-k='" + esc(v.k) + "'" : "") + ">" +
+          "<div class='tv-lab'>" + (p ? "PROSSIMO TRENO" : "PROSSIMO ARRIVO") + "</div>" +
+          (new Date(v.ora).toDateString() !== oggi ? "<div class='tv-giorno'>" + esc(titoloGiorno(new Date(v.ora))) + "</div>" : "") +
+          "<div class='tv-ora'>" + ore(v) + "</div>" +
+          "<div class='tv-dest'>" + (p ? "" : "da ") + esc(v.citta) + "</div>" +
+          "<div class='tv-via'>" + esc([nomeLinea(v, tipo), "Regionale " + v.n].filter(Boolean).join(" · ")) + "</div>" +
+          "<div class='tv-stato'>" + pill(x) + (v.canc ? "" : "<span class='tv-tra'>" + traQuanto(v) + "</span>") + "</div>" +
+          (ferm.length ? "<div class='tv-ferm'><div class='tv-lab'>" + (p ? "FERMA A" : "PASSA DA") + "</div><div class='tv-chips'>" +
+            ferm.map(n => "<span>" + esc(n) + "</span>").join("") + "</div></div>" : "") + "</div>";
+        const poi = prossimi.slice(1, 4);
+        if (poi.length) h += "<div class='tv-poi'><div class='tv-lab'>POI</div>" + poi.map(y => "<div class='tv-r'" + (y.v.k ? " data-k='" + esc(y.v.k) + "'" : "") + ">" +
+          "<div class='tv-h'>" + ore(y.v) + "</div><div class='tv-d'>" + (p ? "" : "da ") + esc(y.v.citta) + "<small>" + esc(nomeLinea(y.v, tipo)) +
+          (new Date(y.v.ora).toDateString() !== oggi ? " · " + esc(titoloGiorno(new Date(y.v.ora))) : "") + "</small></div>" + pill(y) + "</div>").join("") + "</div>";
+        box.innerHTML = h;
+      }
       function disegna() {
         schede().forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo));
         filtri().forEach(b => b.classList.toggle("attiva", b.dataset.linea === filtro));
         $("intestazione").innerHTML = "<tr>" + cfg.colonne(tipo).map(c => "<th" + (c[1] ? " class='" + c[1] + "'" : "") + ">" + c[0] + "</th>").join("") + "</tr>";
         const box = $("voli");
+        if (dati === null || dati === "errore") vetrina(null);
         if (dati === null) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Caricamento dei treni…</td></tr>"; return; }
         if (dati === "errore") { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Non riesco a leggere i treni in questo momento.<br>Riprovo tra un minuto, oppure apri <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a>.</td></tr>"; return; }
         const vecchi = Date.now() - (dati.aggiornato || 0) > VECCHIO_MIN * 60000;
         $("avviso").hidden = !vecchi;
         if (vecchi) $("avviso").textContent = "Ritardi non aggiornati dalle " + hhmm(dati.aggiornato || 0) + ": gli orari sono quelli programmati.";
         const lista = visibili() || [];
+        vetrina(lista);
         if (!lista.length) { box.innerHTML = "<tr><td class='messaggio' colspan='7'>Nessun treno da mostrare.</td></tr>"; return; }
         const oggi = new Date().toDateString();
         let giorno = "", html = "";
@@ -3850,6 +3943,7 @@
           if (!j || !Array.isArray(j.partenze)) throw new Error("vuoto");
           ["partenze", "arrivi"].forEach(t => (j[t] || []).forEach(v => { if (v.via === "Conversano") v.via = "Castellana"; }));   // prima versione
           dati = j;
+          await caricaFermate();
           $("aggiornato").textContent = "Dati aggiornati alle " + hhmm(j.aggiornato || Date.now()) + " · si aggiornano da soli ogni minuto";
         } catch (e) {
           if (!dati || dati === "errore") dati = "errore";
@@ -3873,6 +3967,7 @@
       $("aggiorna").addEventListener("click", carica);
       // tocco su un treno: si apre "Segui il treno"
       $("voli").addEventListener("click", (e) => { const r = e.target.closest("tr[data-k]"); if (r) seguiTreno(r.dataset.k); });
+      if ($("vetrina")) $("vetrina").addEventListener("click", (e) => { const r = e.target.closest("[data-k]"); if (r) seguiTreno(r.dataset.k); });
       $("cerca").addEventListener("submit", (e) => { e.preventDefault(); cercaTreno($("numero").value); });
       $("passati").addEventListener("change", (e) => { try { localStorage.setItem(cfg.pre + "-passati", e.target.checked ? "1" : "0"); } catch (x) {} disegna(); });
       document.addEventListener("pu:sezione-aperta", (ev) => {

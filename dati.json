@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "16/12/2026 08:27",
-  "carburanti_aggiornati": "16/12/2026 08:27",
-  "notizie_aggiornate": "16/12/2026 08:27",
+  "ultimo_aggiornamento": "16/12/2026 13:38",
+  "carburanti_aggiornati": "16/12/2026 13:38",
+  "notizie_aggiornate": "16/12/2026 13:38",
   "carburanti": [
     {
       "id": "27534",
@@ -17,7 +17,7 @@
           "carburante": "Benzina",
           "prezzo": 2.09,
           "self": false,
-          "aggiornamento": "12/12/2026 07:44:17"
+          "aggiornamento": "15/12/2026 07:10:13"
         },
         {
           "carburante": "Benzina",
@@ -29,25 +29,25 @@
           "carburante": "Gasolio",
           "prezzo": 2.35,
           "self": false,
-          "aggiornamento": "12/12/2026 07:44:17"
+          "aggiornamento": "15/12/2026 07:10:13"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.14,
           "self": true,
-          "aggiornamento": "12/12/2026 07:44:17"
+          "aggiornamento": "14/12/2026 18:31:04"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.45,
           "self": false,
-          "aggiornamento": "12/12/2026 07:44:17"
+          "aggiornamento": "15/12/2026 07:10:13"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.24,
           "self": true,
-          "aggiornamento": "12/12/2026 07:44:17"
+          "aggiornamento": "14/12/2026 18:31:04"
         }
       ]
     },
@@ -99,39 +99,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.088,
+          "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "14/12/2026 05:46:44"
+          "aggiornamento": "14/12/2026 18:46:50"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.888,
+          "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "14/12/2026 05:46:44"
+          "aggiornamento": "14/12/2026 18:46:50"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.386,
+          "prezzo": 2.359,
           "self": false,
-          "aggiornamento": "14/12/2026 05:46:44"
+          "aggiornamento": "14/12/2026 18:46:50"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.186,
+          "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "14/12/2026 05:46:44"
+          "aggiornamento": "14/12/2026 18:46:50"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "14/12/2026 05:46:44"
+          "aggiornamento": "14/12/2026 18:46:50"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "14/12/2026 05:46:44"
+          "aggiornamento": "14/12/2026 18:46:50"
         }
       ]
     },
@@ -149,13 +149,13 @@
           "carburante": "Benzina",
           "prezzo": 1.865,
           "self": true,
-          "aggiornamento": "10/12/2026 21:47:14"
+          "aggiornamento": "14/12/2026 16:01:25"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.137,
+          "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "12/12/2026 21:45:01"
+          "aggiornamento": "14/12/2026 16:01:25"
         }
       ]
     },
@@ -209,13 +209,13 @@
           "carburante": "Benzina",
           "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "11/12/2026 15:36:15"
+          "aggiornamento": "15/12/2026 01:45:06"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.149,
+          "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "11/12/2026 15:36:15"
+          "aggiornamento": "15/12/2026 01:45:06"
         }
       ]
     },
@@ -279,27 +279,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.099,
+          "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "10/12/2026 09:31:38"
+          "aggiornamento": "14/12/2026 10:34:32"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.889,
+          "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "10/12/2026 09:31:38"
+          "aggiornamento": "14/12/2026 10:34:32"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.399,
+          "prezzo": 2.369,
           "self": false,
-          "aggiornamento": "10/12/2026 09:31:38"
+          "aggiornamento": "14/12/2026 10:34:32"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.189,
+          "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "10/12/2026 09:31:38"
+          "aggiornamento": "14/12/2026 10:34:32"
         }
       ]
     },
@@ -329,6 +329,27 @@
     }
   ],
   "notizie": [
+    {
+      "titolo": "Putignano - Apre la libreria Mondadori: inaugurazione venerdì 18 dicembre",
+      "link": "https://www.informatissimo.net/lettori/19460-putignano-apre-la-libreria-mondadori-inaugurazione-venerd-18-dicembre.html",
+      "data": "Wed, 16 Dec 2026 13:05:39 +0100",
+      "estratto": "Taglio del nastro alle 17 in via Estramurale a Mezzogiorno. A gestire la libreria, con circa 7.000 titoli, saranno Paola Pinto e le sue due sorelle.&nbsp; PUTIGNANO – La nuova l...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Alberobello, il Presepe Vivente torna all’Aia Piccola dal 26 al 29 dicembre",
+      "link": "https://www.informatissimo.net/appuntamenti/19457-alberobello-il-presepe-vivente-torna-all-aia-piccola-dal-26-al-29-dicembre.html",
+      "data": "Wed, 16 Dec 2026 10:52:32 +0100",
+      "estratto": "Oltre 250 volontari per la 56ª edizione, dedicata alla \"Perfetta Letizia\" di Francesco d’Assisi. Si entra da Largo Martellotta, con prenotazione obbligatoria.&nbsp; ALBEROBELLO...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Mobile Angels, a Bari più tutela per le donne a rischio di violenza",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19456-mobile-angels-a-bari-pi-tutela-per-le-donne-a-rischio-di-violenza.html",
+      "data": "Wed, 16 Dec 2026 07:01:33 +0100",
+      "estratto": "L'iniziativa dei Carabinieri di Bari, finanziata dalla Regione Puglia e realizzata con Soroptimist International Italia, punta a prevenire la violenza di genere attraverso dispo...",
+      "fonte": "Informatissimo"
+    },
     {
       "titolo": "Sequestrati barca e immobile a imprenditore foggiano",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19455-sequestrati-barca-e-immobile-a-imprenditore-foggiano.html",
@@ -377,30 +398,9 @@
       "data": "Sat, 12 Dec 2026 18:55:29 +0100",
       "estratto": "Il nuovo Consiglio di amministrazione resterà in carica per tre anni. Entrano la delegata della Regione Puglia e i sindaci di Turi e Rutigliano. Maria Losavio presiede il Colleg...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Droga e ordini dal carcere: condanne fino a 30 anni per i clan di Noicattaro",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19443-droga-e-ordini-dal-carcere-condanne-fino-a-30-anni-per-i-clan-di-noicattaro.html",
-      "data": "Fri, 11 Dec 2026 17:01:34 +0100",
-      "estratto": "Il processo con rito abbreviato ha coinvolto 52 persone e ha fatto emergere un sistema di ordini impartiti dal carcere tramite telefoni criptati. Le indagini hanno anche ricostr...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Fuga contromano e aggressione ai poliziotti: tre arresti a Taranto",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19442-fuga-contromano-e-aggressione-ai-poliziotti-tre-arresti-a-taranto.html",
-      "data": "Fri, 11 Dec 2026 16:11:32 +0100",
-      "estratto": "Un inseguimento notturno tra le vie del centro storico si è concluso con l'arresto di tre giovani. Gli agenti delle Volanti hanno fermato un Suv dopo un incidente; per il conduc...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Bisceglie, carabinieri fermano un'auto e scortano la coppia in ospedale: nasce Vittoria",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19441-bisceglie-carabinieri-fermano-un-auto-e-scortano-la-coppia-in-ospedale-nasce-vittoria.html",
-      "data": "Fri, 11 Dec 2026 16:06:30 +0100",
-      "estratto": "Un controllo stradale si trasforma in una corsa contro il tempo per una coppia in viaggio verso il nosocomio. I militari della tenenza di Bisceglie raccontano l'intervento e ric...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "16/12/2026 08:27",
+  "farmacie_aggiornate": "16/12/2026 13:38",
   "farmacie": {
     "turni": {
       "2026-12-16": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "16/12/2026 08:27",
+  "joyfit_aggiornata": "16/12/2026 13:38",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,9 +1477,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261215_1419",
     "giorni": {
@@ -1506,7 +1504,7 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "16/12/2026 08:28",
+    "ultimo_controllo": "16/12/2026 13:38",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "completo",
     "stato_postazioni": {
