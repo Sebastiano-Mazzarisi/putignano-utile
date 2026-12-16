@@ -27,6 +27,16 @@
   <!-- PWA & Android -->
   <link rel="manifest" href="manifest.json">
   <script>
+    // NUMERI IN ITALIANO: il punto delle migliaia anche da 1.000 a 9.999 (il formato italiano dei browser
+    // lo mette solo da 10.000 in su: "1292" invece di "1.292"). Vale per tutto il sito, anche per il codice futuro.
+    (function () {
+      const originale = Number.prototype.toLocaleString;
+      Number.prototype.toLocaleString = function (lingua, opzioni) {
+        const testo = originale.call(this, lingua, opzioni);
+        if (!/^it/i.test(String(lingua || "")) || (opzioni && opzioni.useGrouping === false)) return testo;
+        return testo.replace(/^(-?)(\d{4})(?=,|$|\s)/, (t, segno, cifre) => segno + cifre[0] + "." + cifre.slice(1));
+      };
+    })();
     // l'invito del browser a installare l'app può arrivare presto: lo si conserva per il pulsante "Aggiungi alla schermata Home"
     window.__puInstalla = null;
     // MODALITÀ TEST: indirizzo con "#test" (o "?test"). L'app si comporta come per un utente qualsiasi
