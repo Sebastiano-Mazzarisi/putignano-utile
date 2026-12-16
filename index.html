@@ -214,8 +214,8 @@
     .st-graf .st-fb-post:hover .st-fb-testo { text-decoration: underline; color: #1d4ed8; }
     .st-graf .st-fb-testo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-weight: 700; overflow: hidden; line-height: 1.2; }
     .st-graf .st-fb-num { display: block; font-size: 0.8rem; color: #475569; font-variant-numeric: tabular-nums; }
-    .st-graf .st-fb-apri { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: #1877f2; color: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none; }
-    .st-graf .st-fb-nota { margin-top: 8px; font-size: 0.74rem; color: #64748b; }
+    .st-graf .st-fb-apri { display: block; width: fit-content; margin: 10px auto 0; padding: 6px 12px; border-radius: 999px; background: #1877f2; color: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none; }
+    .st-graf .st-fb-nota { margin-top: 8px; font-size: 0.74rem; color: #64748b; text-align: center; }
     .st-piede { max-width: 1100px; margin: 12px auto 0; text-align: center; font-size: 0.82rem; color: #64748b; }
     /* nel PDF le righe oblique della media non vengono fotografate: arancione pieno */
     #foglio-sez .st-media .st-barra { background: #f5a314 !important; }
@@ -7471,7 +7471,7 @@
         if (!tess.length) return "";
         const quando = d.aggiornato ? new Date(d.aggiornato) : null;
         const nota = quando ? `<div class="st-fb-nota">Dati della Pagina Facebook del ${quando.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" })} alle ${quando.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>` : "";
-        const apri = d.link ? `<a class="st-fb-apri" href="${esc(d.link)}" target="_blank" rel="noopener">Apri la pagina Facebook ›</a>` : "";
+        const apri = d.link ? `<a class="st-fb-apri" href="${esc(d.link)}" target="_blank" rel="noopener">Apri la pagina Facebook</a>` : "";
         let html = `<div class="st-card"><h3>📣 Su Facebook</h3><div class="st-fb-tess">` +
           tess.map(([ico, v, et, sotto]) => `<div class="st-fb-t"><b>${num(v)}</b><span>${ico} ${esc(et)}</span>${sotto ? `<small${/^in|^ultimi/.test(sotto) ? ' style="color:#64748b"' : ""}>${esc(sotto)}</small>` : ""}</div>`).join("") +
           `</div>${apri}${nota}</div>`;
