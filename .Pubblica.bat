@@ -36,6 +36,10 @@ rem video degli istruttori (servizio Palestra): si rifa' da solo se sono cambiat
 echo [1b] Video degli istruttori >> "%LOG%"
 if exist "istruttori\Video-Istruttori.py" python "istruttori\Video-Istruttori.py" --se-cambiato >> "%LOG%" 2>&1
 
+rem numeri della Pagina Facebook per il servizio Statistiche (facebook-stat.json); senza collegamento non fa nulla
+echo [1c] Statistiche della Pagina Facebook >> "%LOG%"
+if exist "Facebook-Statistiche.py" python "Facebook-Statistiche.py" >> "%LOG%" 2>&1
+
 echo [2] Workflow GitHub >> "%LOG%"
 if exist "aggiorna-workflow.yml" (
   if not exist ".github\workflows" mkdir ".github\workflows"

@@ -100,3 +100,11 @@ istruttori/video-istruttori.firma
 Nascondi-Finestre.ps1
 Nascondi-Finestre.bat
 Manuale-Nascondi-Finestre.md
+
+# Statistiche della Pagina Facebook (Facebook-Statistiche.py): il codice di accesso, lo script e il manuale
+# restano solo sul PC; online va solo facebook-stat.json (numeri pubblici, nessun codice)
+facebook-chiave.json
+Facebook-Statistiche.py
+Manuale-Facebook-Statistiche.md
+Collega-Facebook-Statistiche.bat
+facebook-stat.tmp

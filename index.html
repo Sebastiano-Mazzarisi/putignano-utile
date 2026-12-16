@@ -186,6 +186,18 @@
     .st-graf .st-perc { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; color: #0f172a; }
     .st-graf .st-media { border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 8px; }
     .st-graf .st-vuoto { color: #64748b; font-size: 0.9rem; }
+    /* riquadri "Su Facebook" (facebook-stat.json, preparato sul PC da Facebook-Statistiche.py) */
+    .st-graf .st-fb-tess { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .st-graf .st-fb-t { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 8px 10px; }
+    .st-graf .st-fb-t b { display: block; font-size: 1.45rem; font-weight: 900; color: #1e3a8a; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .st-graf .st-fb-t span { display: block; font-size: 0.8rem; color: #334155; font-weight: 700; }
+    .st-graf .st-fb-t small { display: block; font-size: 0.74rem; color: #15803d; font-weight: 800; }
+    .st-graf .st-fb-post { display: block; padding: 7px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a; text-decoration: none; font-size: 0.9rem; }
+    .st-graf .st-fb-post:last-of-type { border-bottom: 0; }
+    .st-graf .st-fb-post:hover .st-fb-testo { text-decoration: underline; color: #1d4ed8; }
+    .st-graf .st-fb-testo { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .st-graf .st-fb-num { display: block; font-size: 0.8rem; color: #475569; font-variant-numeric: tabular-nums; }
+    .st-graf .st-fb-nota { margin-top: 8px; font-size: 0.74rem; color: #64748b; }
     .st-piede { max-width: 1100px; margin: 12px auto 0; text-align: center; font-size: 0.82rem; color: #64748b; }
     /* nel PDF le righe oblique della media non vengono fotografate: arancione pieno */
     #foglio-sez .st-media .st-barra { background: #f5a314 !important; }
@@ -2240,7 +2252,7 @@
 
   <!-- SUPERMERCATI -->
   <details class="card sez" id="sez-supermercati" data-area="mobilita" data-tempo="Supermercati">
-    <summary><span class="ico" data-icona="🛒">🛒</span><span class="sez-testo"><span class="sez-nome">Supermercato</span></span></summary>
+    <summary><span class="ico" data-icona="🛒">🛒</span><span class="sez-testo"><span class="sez-nome">Supermercati</span></span></summary>
     <div class="sez-corpo">
       <div id="supermercati-content">Caricamento...</div>
     </div>
@@ -6817,7 +6829,7 @@
     try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || "{}") || {}; } catch (e) { scelte = {}; }
     const memorizza = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {} };
     const chiaveServizio = det => (det.id || "").replace(/^sez-/, "").replace(/[.$#\[\]\/]/g, "-") || "servizio";
-    // nome "lungo" del servizio (es. Supermercati, anche se nel riquadro c'è scritto Supermercato)
+    // nome del servizio usato per i tempi e le statistiche (data-tempo, altrimenti il nome nel riquadro)
     const nomeServizio = det => (det.dataset.tempo || (det.querySelector(".sez-nome") || {}).textContent || det.id).trim();
     const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.5 2.6.9-1.4 2.4-2.6 4.5-2.6 3.6 0 5.7 3.8 4.2 7.2C18.8 16.4 12 21 12 21z"/></svg>';
 
@@ -7284,6 +7296,39 @@
     };
     griglia.addEventListener("click", apriDaGrafico);
     griglia.addEventListener("keydown", apriDaGrafico);
+    // --- riquadri della Pagina Facebook: numeri letti sul PC da Facebook-Statistiche.py (facebook-stat.json).
+    // Se il file non c'è (collegamento non ancora fatto) i riquadri semplicemente non compaiono.
+    const num = n => Number(n || 0).toLocaleString("it-IT");
+    async function riquadriFacebook() {
+      try {
+        const r = await fetch("facebook-stat.json?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) return "";
+        const d = await r.json();
+        const m = d.metriche || {}, tess = [];
+        if (d.follower != null) {
+          const giorni = Object.keys(d.storico || {}).sort(), sette = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+          const base = giorni.filter(g => g <= sette).pop() || giorni[0];
+          const diff = base && giorni.length > 1 ? d.follower - d.storico[base] : null;
+          tess.push(["👥", d.follower, "Follower", diff ? (diff > 0 ? "+" : "") + num(diff) + " in 7 giorni" : ""]);
+        }
+        if (m.persone && m.persone["28_giorni"] != null) tess.push(["👀", m.persone["28_giorni"], "Persone raggiunte", "ultimi 28 giorni"]);
+        if (m.visualizzazioni && m.visualizzazioni["28_giorni"] != null) tess.push(["📺", m.visualizzazioni["28_giorni"], "Visualizzazioni", "ultimi 28 giorni"]);
+        if (m.interazioni && m.interazioni["28_giorni"] != null) tess.push(["💬", m.interazioni["28_giorni"], "Interazioni", "ultimi 28 giorni"]);
+        if (!tess.length) return "";
+        const quando = d.aggiornato ? new Date(d.aggiornato) : null;
+        const nota = quando ? `<div class="st-fb-nota">Dati della Pagina Facebook del ${quando.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" })} alle ${quando.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>` : "";
+        let html = `<div class="st-card"><h3>📣 Su Facebook</h3><div class="st-fb-tess">` +
+          tess.map(([ico, v, et, sotto]) => `<div class="st-fb-t"><b>${num(v)}</b><span>${ico} ${esc(et)}</span>${sotto ? `<small${/^in|^ultimi/.test(sotto) ? ' style="color:#64748b"' : ""}>${esc(sotto)}</small>` : ""}</div>`).join("") +
+          `</div>${nota}</div>`;
+        const post = (d.post || []).slice().sort((a, b) => (b.visualizzazioni || 0) - (a.visualizzazioni || 0) || (b.reazioni || 0) - (a.reazioni || 0)).slice(0, 5);
+        if (post.length) html += `<div class="st-card"><h3>🏆 I post più visti</h3>` + post.map(p => {
+          const g = p.data ? p.data.slice(8, 10) + "/" + p.data.slice(5, 7) : "";
+          const numeri = [p.visualizzazioni != null ? "👀 " + num(p.visualizzazioni) : "", "👍 " + num(p.reazioni), "💬 " + num(p.commenti), "↗️ " + num(p.condivisioni)].filter(Boolean).join(" · ");
+          return `<a class="st-fb-post" href="${esc(p.link || d.link || "#")}" target="_blank" rel="noopener"><span class="st-fb-testo">${esc(g ? g + " · " : "")}${esc(p.testo || "Post")}</span><span class="st-fb-num">${numeri}</span></a>`;
+        }).join("") + `</div>`;
+        return html;
+      } catch (e) { return ""; }
+    }
     function carica() { return (window.__puStatPronto = caricaDati()); }   // il PDF completo aspetta questi dati
     async function caricaDati() {
       try {
@@ -7311,7 +7356,8 @@
           grafico("📱 Con cosa restate di più", dispTempo) +
           grafico("⭐ I servizi più aperti", servVolte, true) +
           grafico("⏱️ Dove vi fermate di più", servTempo, true) +
-          grafico("🔗 Da dove arrivate", prov);
+          grafico("🔗 Da dove arrivate", prov) +
+          await riquadriFacebook();
         piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
       } catch (e) {
         if (!griglia.children.length) griglia.innerHTML = '<div class="st-card"><div class="st-vuoto">Statistiche non disponibili: controlla la connessione e riprova.</div></div>';
@@ -7728,7 +7774,7 @@
         await new Promise(r => setTimeout(r, 400));   // il servizio appena aperto fa partire le sue ricerche
         for (let fine = Date.now() + 35000; (inAttesa() || !parcheggioPronto()) && Date.now() < fine; ) await new Promise(r => setTimeout(r, 300));
         await new Promise(r => setTimeout(r, 300));
-        // nel PDF c'è spazio: nome completo del servizio (es. "Supermercati" invece di "Supermercato")
+        // nel PDF: nome del servizio (data-tempo, altrimenti il nome nel riquadro)
         const nomeSez = (sezAttiva.dataset.tempo || (sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
         // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
         const attivi = Array.from(corpoEl.querySelectorAll(".filter-bar .filter-btn.active")).map(b => b.textContent.trim()).filter(Boolean);
