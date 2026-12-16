@@ -2362,8 +2362,8 @@
   <div class="firma-home">by Mazzarisi</div>
 
 <div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
-  <div class="vs-barra">
-    <!-- ordine: Home, freccia indietro, titolo, freccia avanti, PDF -->
+  <div class="vs-barra vs-due-righe">
+    <!-- primo rigo: nome del servizio; secondo rigo: Home, freccia indietro, freccia avanti, PDF, lente -->
     <div class="vs-sinistra">
       <button type="button" class="vs-btn" id="vs-home" aria-label="Home" title="Torna alla prima videata">🏠</button>
     </div>
@@ -7567,35 +7567,11 @@
     });
 
     btnHome.addEventListener("click", chiudiSezione);
-    // il titolo della videata si rimpicciolisce (fino a un minimo) invece di essere troncato con "..."
+    // testata uguale per tutti i servizi e su tutti gli schermi: primo rigo il nome del servizio
+    // (a grandezza piena, va a capo se è lungo), secondo rigo le icone (Home, frecce, PDF, lente)
     function adattaTitoloSezione() {
-      // misura la larghezza vera del testo (anche i decimali), dopo gli altri adattamenti della pagina
-      requestAnimationFrame(() => setTimeout(() => {
-        titoloEl.style.fontSize = "";
-        const larghezza = () => { const r = document.createRange(); r.selectNodeContents(titoloEl); return r.getBoundingClientRect().width; };
-        let px = parseFloat(getComputedStyle(titoloEl).fontSize) || 27;
-        // spazio disponibile: tutta la barra (Home, frecce e PDF stanno al centro insieme al titolo)
-        // meno i suoi margini, Home, PDF e le frecce ai lati del titolo
-        const disponibile = () => {
-          const c = titoloEl.parentElement, barra = c.parentElement;
-          const sb = getComputedStyle(barra), sc = getComputedStyle(c);
-          const gb = parseFloat(sb.columnGap) || 0, gc = parseFloat(sc.columnGap) || 0;
-          let w = barra.clientWidth - (parseFloat(sb.paddingLeft) || 0) - (parseFloat(sb.paddingRight) || 0);
-          for (const s of barra.children) if (s !== c) w -= s.offsetWidth + gb;
-          for (const s of c.children) if (s !== titoloEl) w -= s.offsetWidth + gc;
-          return w;
-        };
-        const barraEl = titoloEl.closest(".vs-barra");
-        barraEl.classList.remove("vs-due-righe");
-        // su un rigo il carattere si riduce al massimo fino all'80%; se ancora non entra il titolo va
-        // da solo sul primo rigo, a grandezza piena, e i pulsanti scendono sul secondo
-        const minimo = Math.max(15, Math.round(px * 0.7));
-        while (titoloEl.clientWidth && larghezza() > disponibile() - 2 && px > minimo) { px -= 1; titoloEl.style.fontSize = px + "px"; }
-        if (titoloEl.clientWidth && larghezza() > disponibile() - 2) {
-          titoloEl.style.fontSize = "";
-          barraEl.classList.add("vs-due-righe");
-        }
-      }, 0));
+      titoloEl.style.fontSize = "";
+      titoloEl.closest(".vs-barra").classList.add("vs-due-righe");
     }
     window.addEventListener("resize", () => { if (sezAttiva) adattaTitoloSezione(); });
 
@@ -11565,7 +11541,17 @@
       for (const i of (p.catena || [])) { if (!el) return null; el = el.children[i]; }
       return el || null;
     }
-    const invia = (m) => { m.__sim = 1; try { window.parent.postMessage(m, "*"); } catch (e) {} };
+    // due strade, per sicurezza: il simulatore (che ripete agli altri schermi) e un canale diretto fra gli
+    // schermi dello stesso simulatore (funziona anche col simulatore aperto come file dal disco).
+    // Ogni messaggio ha un numero: se arriva due volte, la seconda si ignora.
+    const canale = ("BroadcastChannel" in window) ? new BroadcastChannel("pu-simulatore") : null;
+    const visti = new Set();
+    const invia = (m) => {
+      m.__sim = 1; m.__n = Date.now().toString(36) + Math.random().toString(36).slice(2);
+      visti.add(m.__n);
+      try { window.parent.postMessage(m, "*"); } catch (e) {}
+      try { if (canale) canale.postMessage(m); } catch (e) {}
+    };
     const quieti = new Map();      // elemento -> fino a quando ignorare i suoi scorrimenti (appena impostati da fuori)
     // tocchi (solo quelli veri; niente collegamenti che aprono altre finestre o telefonano)
     document.addEventListener("click", (e) => {
@@ -11593,9 +11579,9 @@
       invia({ t: "input", p: percorso(e.target), v: e.target.value });
     }, true);
     // comandi arrivati dagli altri schermi
-    window.addEventListener("message", (e) => {
-      const m = e.data;
+    function ricevi(m) {
       if (!m || !m.__sim) return;
+      if (m.__n) { if (visti.has(m.__n)) return; visti.add(m.__n); if (visti.size > 500) visti.clear(); }
       const el = trova(m.p);
       if (!el) return;
       if (m.t === "click") { if (typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
@@ -11606,7 +11592,9 @@
         el.value = m.v;
         el.dispatchEvent(new Event("input", { bubbles: true }));
       }
-    });
+    }
+    window.addEventListener("message", (e) => ricevi(e.data));
+    if (canale) canale.onmessage = (e) => ricevi(e.data);
   })();
 </script>
 </body>
