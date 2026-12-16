@@ -4608,6 +4608,9 @@
         });
     }
     const servizioDa = (id) => elencoServizi().find(x => x.id === id);
+    // i servizi preferiti non si ordinano a mano: sono SEMPRE in ordine alfabetico (videata, prima pagina, PDF, modifica)
+    const perNome = (a, b) => a.nome.localeCompare(b.nome, "it", { sensitivity: "base" });
+    const serviziScelti = (ids) => { const tutti = elencoServizi(); return ids.map(id => tutti.find(x => x.id === id)).filter(Boolean).sort(perNome); };
     const stileSv = (x) => (x.colore ? "--a-colore:" + x.colore + ";" : "") + (x.chiaro ? "--a-chiaro:" + x.chiaro + ";" : "");
     // riquadro "Contatti" in giallo se c'è almeno un contatto o un servizio
     const aggiornaGiallo = () => { if (window.__puAttenzione) window.__puAttenzione(); };
@@ -4620,7 +4623,7 @@
     function aggiornaPreferiti() {
       const riq = document.getElementById("preferiti-box"), lista = document.getElementById("preferiti-lista");
       if (!riq || !lista) return;
-      const sv = servizi.map(servizioDa).filter(Boolean);
+      const sv = serviziScelti(servizi);
       riq.hidden = !sv.length;
       // come nei gruppi: solo il nome del servizio (senza icona)
       lista.innerHTML = sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
@@ -4636,7 +4639,7 @@
       servizi = servizi.filter(id => document.getElementById(id));   // servizi che non esistono più: via
       aggiornaPreferiti();
       if (!contatti.length && !servizi.length) { mostraTabella(); return; }
-      const sv = servizi.map(servizioDa).filter(Boolean);
+      const sv = serviziScelti(servizi);
       const grigliaSv = sv.length ? '<div class="ct-sv-griglia">' + sv.map(x => '<button type="button" class="ct-sv" data-ct="apri" data-sez="' + x.id + '" style="' + stileSv(x) + '">' +
         '<span class="ct-sv-ico">' + esc(x.ico) + '</span><span class="ct-sv-nome">' + esc(x.nome) + '</span></button>').join("") + '</div>' : "";
       box.innerHTML = (contatti.length ? '<div class="ct-griglia">' + contatti.map((x, i) => {
@@ -4665,7 +4668,7 @@
       const zona = box.querySelector(".ct-sv-modifica");
       if (!zona) return;
       const tutti = elencoServizi();
-      zona.querySelector(".ct-sv-scelti").innerHTML = svModifica.map(id => tutti.find(x => x.id === id)).filter(Boolean).map(x =>
+      zona.querySelector(".ct-sv-scelti").innerHTML = serviziScelti(svModifica).map(x =>
         '<span class="ct-sv-chip" style="' + stileSv(x) + '">' + esc(x.ico) + ' ' + esc(x.nome) + '<button type="button" data-ct="togli-sv" data-sez="' + x.id + '" aria-label="Togli ' + esc(x.nome) + '">✕</button></span>').join("");
       const liberi = tutti.filter(x => !svModifica.includes(x.id)).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
       zona.querySelector(".ct-sv-agg").innerHTML = '<option value="">➕ Aggiungi un servizio…</option>' + liberi.map(x => '<option value="' + x.id + '">' + esc(x.ico) + ' ' + esc(x.nome) + '</option>').join("");
@@ -5048,7 +5051,7 @@
     }
     window.__puContatti = () => contatti.map(x => { const c = colore(x.c); return { n: x.n, t: telVisto(x.t), bg: c.bg, bd: c.bd }; });
     // servizi preferiti per il PDF: icona, nome e colori della loro area, nello stesso ordine della videata
-    window.__puContattiServizi = () => servizi.map(servizioDa).filter(Boolean).map(x => ({ ico: x.ico, nome: x.nome, bg: x.chiaro || "#eff6ff", bd: x.colore || "#2563eb" }));
+    window.__puContattiServizi = () => serviziScelti(servizi).map(x => ({ ico: x.ico, nome: x.nome, bg: x.chiaro || "#eff6ff", bd: x.colore || "#2563eb" }));
     mostraRiquadri();   // contatti e/o servizi preferiti; se non c'è nulla compare la tabella per inserirli
     function arrivoDaQR(attesa) {
       if (!/^#contatti=/.test(location.hash)) return;
