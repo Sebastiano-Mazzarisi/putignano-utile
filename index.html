@@ -1789,12 +1789,13 @@
     .area-titolo .area-ico { font-size: 1.9rem; }
     body:not(.pu-in-area) #sez-griglia { display: none; }
     body.pu-in-area #aree-griglia { display: none; }
-    /* Prima videata: i servizi preferiti dell'utente (scelti in Contatti) come un gruppo uguale agli altri, in giallo,
+    /* Prima videata: i servizi preferiti dell'utente (scelti in Contatti) come un gruppo uguale agli altri, in verde
+       (banda verde a sinistra, fondo verde chiaro; il giallo resta per le evidenze),
        subito sotto le icone della testata; titolo nero (si legge meglio sul giallo), niente freccia: i servizi si aprono subito */
     #preferiti-box[hidden] { display: none; }
     .aree-griglia .area-card.pref-card { cursor: default; }
     .aree-griglia .area-card.pref-card:active { transform: none; }
-    .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #eab308; }
+    .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
     .cerca-box { grid-column: 1 / -1; margin: 0 0 12px; min-width: 0; max-width: 100%; }
@@ -1982,7 +1983,7 @@
   </div>
   <!-- SERVIZI PREFERITI dell'utente (scelti nel servizio Contatti, solo su questo dispositivo): prima di tutte le aree -->
   <div class="aree-griglia" id="preferiti-box" hidden>
-    <div class="card area-card pref-card" style="--a-colore:#eab308;--a-chiaro:#fef08a;--a-scuro:#0f172a">
+    <div class="card area-card pref-card" style="--a-colore:#16a34a;--a-chiaro:#dcfce7;--a-scuro:#0f172a">
       <span class="area-nome">I tuoi servizi</span>
       <span class="area-corpo"><span class="area-ico" aria-hidden="true">⭐</span><span class="area-servizi" id="preferiti-lista"></span></span>
     </div>
