@@ -7287,11 +7287,11 @@
           });
         });
         griglia.innerHTML =
-          grafico("Dispositivo usato - per volte", dispVolte) +
-          grafico("Dispositivo usato - per tempo", dispTempo) +
-          grafico("Servizio usato - per volte", servVolte) +
-          grafico("Servizio usato - per tempo", servTempo) +
-          grafico("Chiamata per provenienza", prov);
+          grafico("📱 Con cosa entrate", dispVolte) +
+          grafico("📱 Con cosa restate di più", dispTempo) +
+          grafico("⭐ I servizi più aperti", servVolte) +
+          grafico("⏱️ Dove vi fermate di più", servTempo) +
+          grafico("🔗 Da dove arrivate", prov);
         piede.textContent = "Aggiornate alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiornano da sole ogni minuto";
       } catch (e) {
         if (!griglia.children.length) griglia.innerHTML = '<div class="st-card"><div class="st-vuoto">Statistiche non disponibili: controlla la connessione e riprova.</div></div>';

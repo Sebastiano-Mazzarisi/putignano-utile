@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "16/12/2026 14:24",
-  "carburanti_aggiornati": "16/12/2026 14:24",
-  "notizie_aggiornate": "16/12/2026 14:24",
+  "ultimo_aggiornamento": "16/12/2026 16:16",
+  "carburanti_aggiornati": "16/12/2026 16:16",
+  "notizie_aggiornate": "16/12/2026 16:16",
   "carburanti": [
     {
       "id": "27534",
@@ -330,20 +330,6 @@
   ],
   "notizie": [
     {
-      "titolo": "Putignano - Apre la libreria Mondadori: inaugurazione venerdì 18 dicembre",
-      "link": "https://www.informatissimo.net/lettori/19460-putignano-apre-la-libreria-mondadori-inaugurazione-venerd-18-dicembre.html",
-      "data": "Wed, 16 Dec 2026 13:05:39 +0100",
-      "estratto": "Taglio del nastro alle 17 in via Estramurale a Mezzogiorno. A gestire la libreria, con circa 7.000 titoli, saranno Paola Pinto e le sue due sorelle. PUTIGNANO – La nuova libreri...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Alberobello, il Presepe Vivente torna all’Aia Piccola dal 26 al 29 dicembre",
-      "link": "https://www.informatissimo.net/appuntamenti/19457-alberobello-il-presepe-vivente-torna-all-aia-piccola-dal-26-al-29-dicembre.html",
-      "data": "Wed, 16 Dec 2026 10:52:32 +0100",
-      "estratto": "Oltre 250 volontari per la 56ª edizione, dedicata alla \"Perfetta Letizia\" di Francesco d’Assisi. Si entra da Largo Martellotta, con prenotazione obbligatoria.&nbsp; ALBEROBELLO...",
-      "fonte": "Informatissimo"
-    },
-    {
       "titolo": "Mobile Angels, a Bari più tutela per le donne a rischio di violenza",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19456-mobile-angels-a-bari-pi-tutela-per-le-donne-a-rischio-di-violenza.html",
       "data": "Wed, 16 Dec 2026 07:01:33 +0100",
@@ -398,9 +384,23 @@
       "data": "Sat, 12 Dec 2026 18:55:29 +0100",
       "estratto": "Il nuovo Consiglio di amministrazione resterà in carica per tre anni. Entrano la delegata della Regione Puglia e i sindaci di Turi e Rutigliano. Maria Losavio presiede il Colleg...",
       "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Droga e ordini dal carcere: condanne fino a 30 anni per i clan di Noicattaro",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19443-droga-e-ordini-dal-carcere-condanne-fino-a-30-anni-per-i-clan-di-noicattaro.html",
+      "data": "Fri, 11 Dec 2026 17:01:34 +0100",
+      "estratto": "Il processo con rito abbreviato ha coinvolto 52 persone e ha fatto emergere un sistema di ordini impartiti dal carcere tramite telefoni criptati. Le indagini hanno anche ricostr...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Fuga contromano e aggressione ai poliziotti: tre arresti a Taranto",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19442-fuga-contromano-e-aggressione-ai-poliziotti-tre-arresti-a-taranto.html",
+      "data": "Fri, 11 Dec 2026 16:11:32 +0100",
+      "estratto": "Un inseguimento notturno tra le vie del centro storico si è concluso con l'arresto di tre giovani. Gli agenti delle Volanti hanno fermato un Suv dopo un incidente; per il conduc...",
+      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "16/12/2026 14:24",
+  "farmacie_aggiornate": "16/12/2026 16:16",
   "farmacie": {
     "turni": {
       "2026-12-16": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "16/12/2026 14:24",
+  "joyfit_aggiornata": "16/12/2026 16:16",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1479,9 +1479,9 @@
   },
   "errori": [],
   "allerta": {
-    "bollettino": "20261215_1419",
+    "bollettino": "20261216_1408",
     "giorni": {
-      "2026-12-15": {
+      "2026-12-16": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1491,7 +1491,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-16": {
+      "2026-12-17": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
