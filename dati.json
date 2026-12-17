@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "17/12/2026 15:20",
-  "carburanti_aggiornati": "17/12/2026 15:20",
-  "notizie_aggiornate": "17/12/2026 15:20",
+  "ultimo_aggiornamento": "17/12/2026 20:57",
+  "carburanti_aggiornati": "17/12/2026 20:57",
+  "notizie_aggiornate": "17/12/2026 20:57",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Truffa ad anziana a Mola di Bari: tre arrestati, salvata da vicina",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19470-truffa-ad-anziana-a-mola-di-bari-tre-arrestati-salvata-da-vicina.html",
+      "data": "Thu, 17 Dec 2026 15:41:31 +0100",
+      "estratto": "L'intervento dei Carabinieri e la prontezza di una vicina di casa hanno impedito che l'anziana consegnasse i preziosi richiesti da un falso maresciallo della Guardia di Finanza....",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Giusy Guarnieri, venerdì 18 dicembre l’ultimo saluto a Polignano a Mare",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19469-giusy-guarnieri-venerd-18-dicembre-l-ultimo-saluto-a-polignano-a-mare.html",
       "data": "Thu, 17 Dec 2026 14:34:24 +0100",
@@ -391,16 +398,9 @@
       "data": "Tue, 15 Dec 2026 15:31:33 +0100",
       "estratto": "I sindacati dei medici di Medicina generale chiedono alla Regione Puglia un accordo integrativo con risorse adeguate. Prevista una manifestazione a Bari il 19 dicembre per solle...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Incidente stradale nel Brindisino: morto un 50enne sulla provinciale 58 a Oria",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19451-incidente-stradale-nel-brindisino-morto-un-50enne-sulla-provinciale-58-a-oria.html",
-      "data": "Tue, 15 Dec 2026 15:26:44 +0100",
-      "estratto": "La polizia locale di Oria sta accertando le cause dello scontro tra un'auto e un'autocisterna. Il tratto della provinciale 58 è stato chiuso per i rilievi del caso.&nbsp; Un 50e...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "17/12/2026 15:20",
+  "farmacie_aggiornate": "17/12/2026 20:57",
   "farmacie": {
     "turni": {
       "2026-12-17": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "17/12/2026 15:20",
+  "joyfit_aggiornata": "17/12/2026 20:57",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,7 +1477,10 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)"
+  ],
   "allerta": {
     "bollettino": "20261217_1421",
     "giorni": {
