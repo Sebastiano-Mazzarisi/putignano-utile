@@ -807,7 +807,7 @@
     .segui-box { cursor: pointer; }
     .segui-box .volo-mappa, .segui-box .volo-video { cursor: auto; }
     .segui-box { background: #ffffff; color: var(--text); width: 100%; max-width: 560px; max-height: 92vh; border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(15,23,42,.35); overflow: hidden; }
-    .segui-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 10px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #ffffff; }
+    .segui-testa { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 10px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #ffffff; }
     .segui-titolo { font-size: 1.3rem; font-weight: 900; color: #ffffff; }
     .segui-sotto { font-weight: 800; color: #dbeafe; text-transform: uppercase; font-size: .85rem; letter-spacing: .4px; }
     .volo-mappa.treno-mappa { height: 300px; flex: none; margin: 0; border-radius: 0; border-width: 0 0 2px; }
@@ -821,6 +821,11 @@
     .volo-pdf { appearance: none; border: 0; background: #ffffff; border-radius: 10px; padding: 2px; width: 44px; height: 44px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .volo-pdf[hidden] { display: none; }
     .volo-pdf img { width: 38px; height: 38px; display: block; }
+    .segui-condividi { color: #1e40af; }
+    .segui-condividi svg { width: 26px; height: 26px; display: block; }
+    .segui-msg { position: absolute; right: 12px; top: 100%; margin-top: 6px; z-index: 5; background: #0f172a; color: #fff; font-size: .85rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+    .segui-msg[hidden] { display: none; }
     .segui-chiudi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; font-weight: 900; cursor: pointer; flex: none; }
     .segui-stato { padding: 10px 14px; font-size: .92rem; color: var(--muted); border-bottom: 2px solid var(--border); background: #f9fafc; }
     .segui-stato b { color: var(--text); }
@@ -1058,6 +1063,7 @@
     .ct-sv-scelti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .ct-sv-scelti:empty { display: none; }
     .ct-sv-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; background: var(--a-chiaro, #eff6ff); border: 2px solid var(--a-colore, #2563eb); border-radius: 999px; padding: 4px 6px 4px 12px; }
+    .ct-sv-chip.ct-sv-treno { background: #fef08a; border-color: #eab308; color: #713f12; }
     .ct-sv-chip button { appearance: none; border: 0; background: none; color: #b91c1c; font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 0 4px; }
     .ct-sv-agg { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; font-weight: 700; padding: 9px 8px; border: 2px dashed var(--border); border-radius: 12px; background: #ffffff; color: var(--primary-dark); }
     /* Pediatri: ambulatori SCAP */
@@ -1831,7 +1837,8 @@
       font-size: 1.25rem; line-height: 1; background: #ffffff; border: 2px solid #16a34a; border-radius: 12px; cursor: pointer; padding: 0; }
     .pref-modifica:active { transform: scale(0.94); }
     .aree-griglia .area-card.pref-card:active { transform: none; }
-    .aree-griglia .area-card.pref-card .area-sez.pref-treno { background: #bbf7d0; border-color: #16a34a; color: #0f172a; font-weight: 800; }
+    .aree-griglia .area-card.pref-card .area-sez.pref-treno,
+    .aree-griglia .area-card.pref-card .area-sez.pref-treno:hover { background: #fef08a; border-color: #eab308; color: #713f12; }   /* giallo evidenza, come Necrologi */
     .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; color: #0f172a; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
@@ -3647,19 +3654,24 @@
       ov.id = "segui-ov"; ov.className = "segui-ov"; ov.hidden = true;
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il treno'><div class='segui-testa'><div><div class='segui-titolo' id='segui-titolo'></div>" +
         "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'><button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
-        "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
+        "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button>" +
+        "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
+        "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>" +
+        "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
         "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
       // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
       const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudiSegui(); });
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
+      ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
     }
     // treno seguito: resta in "I tuoi servizi" (primo pulsante) fino a un'ora dopo l'arrivo, per riaprirne subito la scheda
     const CHIAVE_SEGUITO = "putignano-utile-treno-seguito";
     function ricordaSeguito(k, v) {
+      try { if (localStorage.getItem("putignano-utile-treno-tolto") === k) return; } catch (e) {}   // tolto in Contatti mentre la scheda era aperta
       const prima = (() => { try { return JSON.parse(localStorage.getItem(CHIAVE_SEGUITO) || "null"); } catch (e) { return null; } })();
       const x = { k: k, n: k.split("_")[0], dest: "", fine: Date.now() + 12 * 3600000 };
       if (v && Array.isArray(v.fermate) && v.fermate.length) {
@@ -3677,6 +3689,29 @@
       document.dispatchEvent(new CustomEvent("pu:treno-seguito"));
     }
     window.__puSeguiTreno = (k) => seguiTreno(k);
+    // condivisione: testo con la situazione del treno + link che apre l'app e segue lo stesso treno ("#treni#8303")
+    async function condividiTreno() {
+      const n = String(seguiK || "").split("_")[0];
+      if (!n) return;
+      const v = ultimoTreno;
+      const daPutignano = v && Array.isArray(v.fermate) && v.fermate.some(f => /^putignano/i.test(f.s || ""));
+      const link = "https://sebastiano-mazzarisi.github.io/putignano-utile/#" + (daPutignano ? "treni" : "trenibari") + "#" + n;
+      const pulito = (id) => ((document.getElementById(id) || {}).textContent || "").replace(/\s+/g, " ").trim();
+      const titolo = pulito("segui-titolo"), sotto = pulito("segui-sotto");
+      let stato = pulito("segui-stato");
+      if (stato.length > 160) stato = stato.slice(0, 157) + "…";
+      const testo = "🚆 " + titolo + (sotto ? " · " + sotto : "") + (stato ? "\n" + stato : "") + "\n\nSegui il treno in tempo reale su Putignano Utile:\n" + link;
+      try {
+        if (navigator.share) { await navigator.share({ text: testo }); return; }   // link nel testo: WhatsApp ne fa l'anteprima
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      let ok = false;
+      try { await navigator.clipboard.writeText(testo); ok = true; } catch (e) {
+        const c = document.createElement("textarea"); c.value = testo; c.style.position = "fixed"; c.style.opacity = "0";
+        document.body.appendChild(c); c.select(); try { ok = document.execCommand("copy"); } catch (x) {} c.remove();
+      }
+      const m = document.getElementById("segui-msg");
+      if (m) { m.textContent = ok ? "Copiato: incollalo in un messaggio" : "Non riesco a copiare"; m.hidden = false; clearTimeout(m.t); m.t = setTimeout(() => { m.hidden = true; }, 3500); }
+    }
     function chiudiSegui() { const ov = document.getElementById("segui-ov"); if (ov) ov.hidden = true; clearTimeout(seguiT); seguiK = ""; }
     async function cercaTreno(testo) {
       const n = String(testo || "").replace(/\D/g, "");
@@ -3696,6 +3731,9 @@
       document.getElementById("segui-piede").innerHTML = "Si possono seguire i treni dei tabelloni di Putignano e di Bari Centrale. Per tutti gli altri c'è <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a>.";
     }
     async function seguiTreno(k) {
+      // aperto adesso dall'utente (non l'aggiornamento automatico): il treno può tornare in "I tuoi servizi" anche se era stato tolto
+      const ovPrima = document.getElementById("segui-ov");
+      if (!ovPrima || ovPrima.hidden || seguiK !== k) { try { localStorage.removeItem("putignano-utile-treno-tolto"); } catch (e) {} }
       seguiK = k; clearTimeout(seguiT);
       const ov = pannelloSegui(); ov.hidden = false;
       if (!document.getElementById("segui-fermate").dataset.k || document.getElementById("segui-fermate").dataset.k !== k) {
@@ -3957,6 +3995,7 @@
       lista.dataset.k = k;
       ultimoTreno = v && Array.isArray(v.fermate) ? v : null;
       document.getElementById("segui-pdf").hidden = !ultimoTreno || !ultimoTreno.fermate.length;
+      document.getElementById("segui-condividi").hidden = !ultimoTreno || !ultimoTreno.fermate.length;
       if (ultimoTreno) mappaTreno(ultimoTreno, nuovo); else document.getElementById("segui-mappa").hidden = true;
       if (v && v.nessuno) {
         document.getElementById("segui-stato").innerHTML = "ViaggiaTreno non ha i dati di questo treno in questo momento (forse non circola oggi).";
@@ -4861,11 +4900,18 @@
     }
     // servizi scelti durante la modifica (diventano definitivi solo con "Salva")
     let svModifica = [];
+    // treno seguito (pulsante giallo creato da "Segui"): si può togliere qui, come un servizio
+    const CHIAVE_TRENO = "putignano-utile-treno-seguito", CHIAVE_TRENO_TOLTO = "putignano-utile-treno-tolto";
+    let trenoModifica = null;
+    const trenoSeguito = () => { try { const t = JSON.parse(localStorage.getItem(CHIAVE_TRENO) || "null"); return t && t.k && t.fine > Date.now() ? t : null; } catch (e) { return null; } };
     function disegnaSvModifica() {
       const zona = box.querySelector(".ct-sv-modifica");
       if (!zona) return;
       const tutti = elencoServizi();
-      zona.querySelector(".ct-sv-scelti").innerHTML = serviziScelti(svModifica).map(x =>
+      const tr = trenoModifica;
+      zona.querySelector(".ct-sv-scelti").innerHTML = (tr ? '<span class="ct-sv-chip ct-sv-treno">Treno ' + esc(tr.n) +
+        (tr.dest ? ' → ' + esc(tr.dest.charAt(0) + tr.dest.slice(1).toLowerCase()) : '') +
+        '<button type="button" data-ct="togli-treno" aria-label="Togli il treno seguito">✕</button></span>' : '') + serviziScelti(svModifica).map(x =>
         '<span class="ct-sv-chip" style="' + stileSv(x) + '">' + esc(x.nome) + '<button type="button" data-ct="togli-sv" data-sez="' + x.id + '" aria-label="Togli ' + esc(x.nome) + '">✕</button></span>').join("");
       const liberi = tutti.filter(x => !svModifica.includes(x.id)).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
       zona.querySelector(".ct-sv-agg").innerHTML = '<option value="">➕ Aggiungi un servizio…</option>' + liberi.map(x => '<option value="' + x.id + '">' + esc(x.nome) + '</option>').join("");
@@ -4873,6 +4919,7 @@
     function mostraTabella() {
       const righe = contatti.length ? contatti : [{ n: "", t: "", c: "blu" }];
       svModifica = servizi.slice();
+      trenoModifica = trenoSeguito();
       box.innerHTML = '<table class="ct-tab"><thead><tr><th>Nominativo</th><th>Telefono</th><th>Colore</th><th></th></tr></thead><tbody>' +
         righe.map(riga).join("") + '</tbody></table>' +
         '<div class="ct-azioni"><button type="button" data-ct="aggiungi">➕ Aggiungi rigo</button></div>' +
@@ -4899,6 +4946,7 @@
         const det = document.getElementById(b.dataset.sez);
         if (det && window.__puVista) window.__puVista.apri(det);
       }
+      else if (azione === "togli-treno") { trenoModifica = null; disegnaSvModifica(); }
       else if (azione === "togli-sv") { svModifica = svModifica.filter(id => id !== b.dataset.sez); disegnaSvModifica(); }
       else if (azione === "trasferisci" && TRASFERISCI_ATTIVO) mostraTrasferisci();
       else if (azione === "indietro") mostraRiquadri();
@@ -4926,6 +4974,10 @@
         nuovi.forEach(x => { if (senzaTel(x.t)) { x.t = ""; x.c = COLORE_SENZA_NUMERO; } else x.t = telVisto(x.t); });
         contatti = nuovi; salva();
         servizi = svModifica.slice(); salvaSv();
+        const trPrima = trenoSeguito();
+        if (trPrima && !trenoModifica) {   // treno tolto: non ricompare finché non si segue di nuovo (anche lo stesso treno)
+          try { localStorage.removeItem(CHIAVE_TRENO); localStorage.setItem(CHIAVE_TRENO_TOLTO, trPrima.k); } catch (e) {}
+        }
         mostraRiquadri(); aggiornaGiallo();
       }
     });
