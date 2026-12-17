@@ -1,5 +1,5 @@
 {
- "aggiornato": "17/12/2026 07:41",
+ "aggiornato": "17/12/2026 12:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
@@ -172,18 +172,6 @@
    ]
   },
   {
-   "n": 6187,
-   "scheda": "viabilita",
-   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona con disabilità in via Bir El Gobi n. 29.",
-   "tipo": "Ordinanza",
-   "mittente": "Segreteria Generale",
-   "atto": "906",
-   "data_atto": "2026-12-09",
-   "pubblicato_dal": "2026-12-10",
-   "pubblicato_al": "2026-12-25",
-   "periodi": []
-  },
-  {
    "n": 6186,
    "scheda": "viabilita",
    "titolo": "Istituzione del temporaneo divieto di sosta e fermata - con rimozione forzata dei veicoli - in corso Umberto i^, dal civ. 21 al civ. 27, nei giorni 11 e 12 dicembre 2026 - stagione teatrale di prosa presso \"Il Teatro Comunale Laterza\".",
@@ -220,30 +208,6 @@
      "2026-12-11"
     ]
    ]
-  },
-  {
-   "n": 6184,
-   "scheda": "viabilita",
-   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona con disabilità in via Cavallieri di Malta n. 80.",
-   "tipo": "Ordinanza",
-   "mittente": "Segreteria Generale",
-   "atto": "903",
-   "data_atto": "2026-12-09",
-   "pubblicato_dal": "2026-12-10",
-   "pubblicato_al": "2026-12-25",
-   "periodi": []
-  },
-  {
-   "n": 6183,
-   "scheda": "viabilita",
-   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona con disabilità in via G. Leopardi n. 26.",
-   "tipo": "Ordinanza",
-   "mittente": "Segreteria Generale",
-   "atto": "902",
-   "data_atto": "2026-12-09",
-   "pubblicato_dal": "2026-12-10",
-   "pubblicato_al": "2026-12-25",
-   "periodi": []
   },
   {
    "n": 6182,
@@ -767,18 +731,6 @@
    "periodi": []
   },
   {
-   "n": 4848,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata al servizio della persona invalida in Via Conversano 68/c",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
    "n": 4847,
    "scheda": "avvisi",
    "titolo": "POSTA CERTIFICATA: Avviso Pubblico per assunzione a tempo pieno e determinato ex art. 100, comma 1, D.lgs. 267/2000 e ss.mm.ii.",
@@ -786,102 +738,6 @@
    "mittente": "Comune Di Mola Di Bari",
    "atto": "",
    "data_atto": "2019-11-19",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4846,
-   "scheda": "viabilita",
-   "titolo": "ordinamza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via N. Bonaparte 118/C",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4845,
-   "scheda": "viabilita",
-   "titolo": "Ordinanbza diu istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Pascoli 30",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4844,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via V. Laterza 8/10",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4843,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzxione sosta riservata ai veicoli a servizio della persona invalida via g. angelini n. 55",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4840,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza n. 22 di istituzione di sosta riservata ai veicoli al servizio della persona invalida in Via Cairoli n. 9/11",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4839,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza n. 23 di revoca stallo di sosta riservata ai veicoli a servizio della persona invalida in Via C. Battisti 7/9.",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4838,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sostya riservata ai veicoli a servizio della persona invalida in Vico Roma 14",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4699,
-   "scheda": "viabilita",
-   "titolo": "Istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Di vagno, 8",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
    "pubblicato_dal": "",
    "pubblicato_al": "",
    "periodi": []
@@ -928,71 +784,11 @@
    "periodi": []
   },
   {
-   "n": 4421,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli al servizio della persona invalida in via De Gasperi 1/3",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "2019-10-24",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
    "n": 4342,
    "scheda": "avvisi",
    "titolo": "Avviso di convocazione del consiglio comunale del 29.6.2018.",
    "tipo": "Avviso",
    "mittente": "Valentini Aldo Vito",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4222,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Estramurale a Mezzogiorno n. 48",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4196,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Conciliazione n. 15",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4168,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza n. 343 del 17/11/16: Istituzione di sosta riservata ai veicoli al servizio della persona invalida Vico Roma 14",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 4167,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza n, 324 del 17/11/16: Ordinanza di istituzione di sosta riservata ai veicoli al servizio della persona invalida in Via V. Laterza n. 18/20",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
    "atto": "",
    "data_atto": "",
    "pubblicato_dal": "",
@@ -1081,54 +877,6 @@
    "periodi": []
   },
   {
-   "n": 3972,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Murat n. 19/21",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3889,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via G. Murat n. 13",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3888,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via XXV Aprile n. 30",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3848,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di revoca di stallo di sosta riservata ai veicoli a servizio della persona invalida in Via C. Rosselli 7",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
    "n": 3746,
    "scheda": "avvisi",
    "titolo": "Avviso di convocazione del consiglio comunale del 30 settembre 2020.",
@@ -1144,54 +892,6 @@
      "2020-09-30"
     ]
    ]
-  },
-  {
-   "n": 3692,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli al servizio della persona invalida in via noci n. 15",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
-   "atto": "",
-   "data_atto": "2019-09-03",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3680,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via a. Volta n.6",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3679,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via Noci n. 15",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3678,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in via Palvisino 16",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
   },
   {
    "n": 3623,
@@ -1233,18 +933,6 @@
    "titolo": "Temp div circ e sosta, c umberto i, int via Roma Sino civ 145 via Estr a mezz dalle ore 16,00 alle 24,00 1 sett (2 sett se maltempo) 2018 e dalle ore 00,00 alle ore 00,30 del 2 sett 2018 (3 sett se maltempo) la corrida",
    "tipo": "Ordinanza Dirigenziale",
    "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 3543,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli della persona invalida in Vico Roma 14",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
    "atto": "",
    "data_atto": "",
    "pubblicato_dal": "",
@@ -1350,18 +1038,6 @@
    ]
   },
   {
-   "n": 3141,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via g. di Vagno n. 8",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
    "n": 3042,
    "scheda": "viabilita",
    "titolo": "Temporaneo divieto di sosta in Via Tripoli intersezione Via Orsini e Via Orsini intersezione Via Tripoli (in corrispondenza della sede temporanea del movimento politico 5Stelle) il giorno 3 agosto 2020 dalle h 18,30 alle h 21,00 per incontro politico",
@@ -1449,42 +1125,6 @@
    ]
   },
   {
-   "n": 2553,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Petruzzi 77",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 2552,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Montegrappa",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 2549,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza di istituzione di sosta riservata ai veicoli a servizio della persona invalida in Via Mazzini 31",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
    "n": 2537,
    "scheda": "avvisi",
    "titolo": "Ordinanza sindacale n. 79/2020 - svolgimento del mercato setimanale settore alimentare, non alimentare e merci miste - emergenza covid-19. Seconda fase.",
@@ -1519,18 +1159,6 @@
    "titolo": "Installazione di segnaletica verticale ed orizzontale PERMANENTE in entrambi i sensi di marcia sul ponte ubicato su Via Conversano, ai sensi dell'art. 77 del Regolamento di Esecuzione al Codice della Strada.",
    "tipo": "Ordinanza Dirigenziale",
    "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 2481,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza n. 195 - Ordinanza di sosta riservata ai veicoli al servizio della persona invalida in Via Bir El Gobi.",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
    "atto": "",
    "data_atto": "",
    "pubblicato_dal": "",
@@ -1649,18 +1277,6 @@
    "titolo": "pubblicazione ordinanza sindacale n. 16 del 19/06/2014 di temporaneo divieto di circolazione e sosta nei giorni feriali e festivi sulle traverse di c.so umb. 1 da p.zza p. di piemonte a m. di savoia dal 20/06/14 al 10/09/14 ore 19.30-24",
    "tipo": "Ordinanza Sindacale",
    "mittente": "Dirigente Iv Ripartizione Sede",
-   "atto": "",
-   "data_atto": "",
-   "pubblicato_dal": "",
-   "pubblicato_al": "",
-   "periodi": []
-  },
-  {
-   "n": 2024,
-   "scheda": "viabilita",
-   "titolo": "Ordinanza n. 165- Ordinanza di sosta riservata ai veicoli al servizio della persona invalida in Piazza Visalia n. 14.",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Dirigente Iv Area Sede",
    "atto": "",
    "data_atto": "",
    "pubblicato_dal": "",
