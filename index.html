@@ -1808,6 +1808,15 @@
        subito sotto le icone della testata; titolo nero (si legge meglio sul giallo), niente freccia: i servizi si aprono subito */
     #preferiti-box[hidden] { display: none; }
     .aree-griglia .area-card.pref-card { cursor: default; }
+    /* barra discreta con la freccia sotto "I tuoi servizi" (giù: mostra i gruppi) e sotto l'ultimo gruppo (su: li richiude) */
+    .pref-barra { grid-column: 1 / -1; display: none; align-items: center; justify-content: center; width: 100%; height: 38px; padding: 0; margin: 0;
+      background: #ffffff; border: 1px solid #d8dee6; border-radius: 14px; color: #94a3b8; cursor: pointer; font: inherit; }
+    .pref-barra:hover { color: #16a34a; border-color: #16a34a; }
+    .pref-barra.su svg { transform: rotate(180deg); }
+    body.pu-con-preferiti:not(.pu-aree-aperte) #aree-griglia { display: none; }
+    body.pu-con-preferiti:not(.pu-aree-aperte) #pref-apri { display: flex; }
+    body.pu-con-preferiti.pu-aree-aperte #pref-chiudi { display: flex; }
+    body.pu-in-area .pref-barra, body.pu-cerca-attiva .pref-barra, body.pu-cerca-aperta .pref-barra { display: none !important; }
     .aree-griglia .area-card.pref-card .area-nome { padding-right: 52px; }
     .pref-modifica { position: absolute; top: 10px; right: 12px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
       font-size: 1.25rem; line-height: 1; background: #ffffff; border: 2px solid #16a34a; border-radius: 12px; cursor: pointer; padding: 0; }
@@ -2007,7 +2016,10 @@
       <span class="area-corpo"><span class="area-ico" aria-hidden="true">⭐</span><span class="area-servizi" id="preferiti-lista"></span></span>
     </div>
   </div>
+  <!-- con almeno un servizio preferito la prima videata mostra solo "I tuoi servizi": la barra con la freccia apre/chiude gli altri gruppi -->
+  <button type="button" class="pref-barra" id="pref-apri" aria-label="Mostra tutti i gruppi" title="Mostra tutti i gruppi"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="aree-griglia" id="aree-griglia"></div>
+  <button type="button" class="pref-barra su" id="pref-chiudi" aria-label="Mostra solo I tuoi servizi" title="Mostra solo I tuoi servizi"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="area-testa" id="area-testa">
     <button type="button" class="area-indietro" id="area-indietro" title="Torna alle aree" aria-label="Torna alle aree">🏠</button>
     <div class="area-titolo" id="area-titolo" title="Torna alle aree"></div>
@@ -2457,7 +2469,6 @@
   </details>
 
   </div>
-  <div class="firma-home">by Mazzarisi</div>
 
 <div id="vista-sezione" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="vs-titolo">
   <div class="vs-barra vs-due-righe">
@@ -4663,6 +4674,7 @@
       if (!riq || !lista) return;
       const sv = serviziScelti(servizi);
       riq.hidden = !sv.length;
+      document.body.classList.toggle("pu-con-preferiti", sv.length > 0);   // con preferiti: gli altri gruppi si aprono con la barra
       // come nei gruppi: solo il nome del servizio (senza icona)
       lista.innerHTML = sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
       if (window.__puTitoliAree) window.__puTitoliAree();
@@ -4678,6 +4690,20 @@
     };
     const btnPrefMod = document.getElementById("preferiti-modifica");
     if (btnPrefMod) btnPrefMod.addEventListener("click", (e) => { e.stopPropagation(); window.__puContattiModifica(); });
+    // barra con la freccia: apre / richiude gli altri gruppi (la scelta vale finché l'app resta aperta)
+    const apriAree = (apri) => {
+      document.body.classList.toggle("pu-aree-aperte", apri);
+      if (apri) {
+        if (window.__puTitoliAree) requestAnimationFrame(window.__puTitoliAree);
+        if (window.__puCentraIcone) requestAnimationFrame(window.__puCentraIcone);
+      } else {
+        const pref = document.getElementById("preferiti-box");
+        if (pref) pref.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    };
+    const barraApri = document.getElementById("pref-apri"), barraChiudi = document.getElementById("pref-chiudi");
+    if (barraApri) barraApri.addEventListener("click", () => apriAree(true));
+    if (barraChiudi) barraChiudi.addEventListener("click", () => apriAree(false));
     const listaPref = document.getElementById("preferiti-lista");
     const apriPref = (v) => { const det = v && document.getElementById(v.dataset.sez); if (det && window.__puVista) window.__puVista.apri(det); };
     if (listaPref) {
@@ -6267,7 +6293,7 @@
       '#foglio-pdf .p-link { position:absolute;left:42px;bottom:16px;font-size:12px;font-weight:600;color:#2550d9; }' +
       '</style>' +
       '<div class="p-testa"><img id="pdf-logo" class="p-logo" src="logo-marchio.png" alt="Putignano Utile">' +
-      '<div class="p-titoli"><h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div><div class="p-firma">by Mazzarisi</div></div>' +
+      '<div class="p-titoli"><h1 class="pu-titolo">PUTIGNANO <span style="color:#f5a314">UTILE</span></h1><div>Servizi a portata di clic</div><div>Il tuo Comune in un’app</div></div>' +
       '<div class="p-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div></div>' +
       '<div class="p-gruppi">' + schede + '</div>' +
       '';   // niente piè di pagina
@@ -6348,9 +6374,9 @@
       '<div class="o-sx"><img id="pdf-logo" class="o-logo" src="logo-marchio.png" alt="Putignano Utile">' +
         '<div class="o-tit"><h1 class="pu-titolo">PUTIGNANO' + (verticale ? ' ' : '<br>') + '<span style="color:#f5a314">UTILE</span></h1>' +
         '<div class="o-motto">Servizi a portata di clic<br>Il tuo Comune in un’app</div>' +
-        (verticale ? '<div class="o-firma sotto">by Mazzarisi</div>' : '') + '</div>' +
+        '</div>' +
         '<div class="o-qrbox"><div class="o-qr"><img id="pdf-qr" src="qr-sito.png" alt="QR code"></div>' +
-        '<div class="o-inquadra">Inquadra e apri l’app</div>' + (verticale ? '' : '<div class="o-firma">by Mazzarisi</div>') + '</div></div>' +
+        '<div class="o-inquadra">Inquadra e apri l’app</div>' + '</div></div>' +
       '<div class="o-dx">' + schede + '</div>';
     document.body.appendChild(foglio);
     return foglio;
@@ -7307,24 +7333,31 @@
         par.delete("gestore");
         history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + location.hash);
       }
-      if (window.PU_TEST) return;   // modalità test: come un utente qualsiasi
-      if (localStorage.getItem("putignano-utile-gestore") !== "si") {
-        // seconda via di attivazione, utile nell'app installata su iPhone (non riceve ?gestore=nino):
-        // 7 tocchi veloci su "by Mazzarisi" in fondo alla prima videata, poi la parola "nino"
-        const firma = document.querySelector(".firma-home");
-        let tocchi = 0, ultimo = 0;
-        if (firma) firma.addEventListener("click", () => {
-          const ora = Date.now(); tocchi = ora - ultimo < 800 ? tocchi + 1 : 1; ultimo = ora;
-          if (tocchi < 7) return;
-          tocchi = 0;
+      // seconda via, utile nell'app installata su iPhone (non riceve ?gestore=nino): 5 tocchi veloci sulla stella
+      // del gruppo "I tuoi servizi" ATTIVANO (con la parola "nino") o DISATTIVANO l'accesso da gestore
+      const stella = document.querySelector("#preferiti-box .area-ico");
+      let tocchi = 0, ultimo = 0;
+      if (stella) stella.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const ora = Date.now(); tocchi = ora - ultimo < 700 ? tocchi + 1 : 1; ultimo = ora;
+        if (tocchi < 5) return;
+        tocchi = 0;
+        let gestore = false;
+        try { gestore = localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) {}
+        if (gestore) {
+          if (!window.confirm("Disattivare l'accesso da gestore su questo dispositivo?")) return;
+          try { localStorage.removeItem("putignano-utile-gestore"); } catch (e) {}
+          location.reload();
+        } else {
           const r = window.prompt("Parola del gestore:");
           if (r && r.trim().toLowerCase() === "nino") {
             try { localStorage.setItem("putignano-utile-gestore", "si"); } catch (e) {}
             location.reload();
           }
-        });
-        return;
-      }
+        }
+      });
+      if (window.PU_TEST) return;   // modalità test: come un utente qualsiasi
+      if (localStorage.getItem("putignano-utile-gestore") !== "si") return;
     } catch (e) { return; }
     document.documentElement.classList.add("pu-gestore");   // da qui in poi: dispositivo del gestore (vede i contatori)
     // clic sul titolo "Putignano Utile": un unico PDF con tutti i PDF del programma
@@ -11797,7 +11830,7 @@
       if (window.__puAree && window.__puAree.attiva()) window.__puAree.esci();
       cancellaEvidenziazione();
       contenitore.hidden = false;
-      document.body.classList.add("pu-cerca-aperta");   // con la ricerca aperta non si vede "by Mazzarisi"
+      document.body.classList.add("pu-cerca-aperta");
       btnX.hidden = !input.value;
       window.scrollTo(0, 0);
       disegna();
