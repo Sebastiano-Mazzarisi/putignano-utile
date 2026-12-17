@@ -831,6 +831,11 @@
     .segui-stato b { color: var(--text); }
     .segui-causa { padding: 8px 14px; font-size: .9rem; line-height: 1.35; background: #fff7ed; border-left: 4px solid #f59e0b; border-bottom: 2px solid var(--border); color: #431407; }
     .segui-causa[hidden] { display: none; }
+    .segui-voce { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 14px; border-bottom: 2px solid var(--border); background: #f8fafc; }
+    .segui-voce[hidden] { display: none; }
+    .segui-voce button { appearance: none; border: 2px solid #1e40af; background: #ffffff; color: #1e40af; font: inherit; font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .segui-voce button.attivo { background: #1e40af; color: #ffffff; }
+    .segui-voce span { font-size: .8rem; color: var(--muted); }
     .segui-causa-voce + .segui-causa-voce { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #fdba74; }
     .segui-causa small, .segui-causa summary { display: block; margin-top: 3px; font-size: .78rem; color: #9a3412; }
     .segui-causa summary { cursor: pointer; text-decoration: underline; }
@@ -3664,13 +3669,15 @@
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
         "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>" +
         "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
-        "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
+        "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div>" +
+        "<div class='segui-voce' id='segui-voce' hidden><button type='button' id='segui-voce-btn'></button><span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
       // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
-      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-causa, a, button, input, select, label, textarea");
+      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-causa, .segui-voce, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudiSegui(); });
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
+      ov.querySelector("#segui-voce-btn").addEventListener("click", () => { if (voce.k && voce.k === seguiK) fermaVoce(); else avviaVoce(seguiK); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
     }
@@ -3728,6 +3735,98 @@
         return "<div class='segui-causa-voce'><b>" + titolo + ":</b> " + esc(frase.charAt(0).toUpperCase() + frase.slice(1)) + dettagli + "</div>";
       }).join("");
       box.hidden = false;
+    }
+    // ---- Annunci a voce: ogni 5 minuti il telefono dice dove si trova il treno e quando arriva alla prossima stazione.
+    // Voce italiana del dispositivo (sintesi vocale del browser: su iPhone la stessa voce di sistema). Va avviato con un tocco;
+    // funziona con l'app aperta: lo schermo resta acceso finché gli annunci sono attivi (Wake Lock, dove disponibile).
+    const voce = { k: "", timer: null, lock: null, prossimo: 0 };
+    const VOCE_OGNI_MS = 5 * 60000;
+    const NOMI_CAT = { FR: "Frecciarossa", FA: "Frecciargento", FB: "Frecciabianca", IC: "Intercity", ICN: "Intercity Notte", EC: "Eurocity", EN: "Euronight", REG: "regionale", RV: "regionale veloce", R: "regionale" };
+    function nomeParlato(v, k) {
+      const p = String(v && v.n || "").trim().split(/\s+/);
+      const num = p.length > 1 ? p[p.length - 1] : String(k).split("_")[0];
+      const cat = p.length > 1 ? (NOMI_CAT[p[0].toUpperCase()] || p[0]) : "";
+      return ("treno " + (cat ? cat + " " : "") + num).replace(/^treno (regionale|regionale veloce) /, "treno $1 ");
+    }
+    const ritParlato = (d) => !d || Math.abs(d) < 2 ? "in orario" : d > 0 ? "con " + d + " minuti di ritardo" : "con " + Math.abs(d) + " minuti di anticipo";
+    function fraseTreno(v, k) {
+      if (!v || !Array.isArray(v.fermate) || !v.fermate.length) return "";
+      const nome = nomeParlato(v, k), F = v.fermate, rit = v.rit || 0;
+      if (v.canc) return "Il " + nome + " risulta soppresso.";
+      if (v.arrivato) { const u = F[F.length - 1]; return "Il " + nome + " è arrivato a " + u.s + (u.ar ? " alle " + hhmm(u.ar) : "") + "."; }
+      if (v.nonPartito) { const o = oreFermata(F[0], rit); return "Il " + nome + " non è ancora partito da " + F[0].s + ". Partenza prevista alle " + hhmm(o.eff || o.prev) + (rit >= 2 ? ", " + ritParlato(rit) : "") + "."; }
+      let ultima = -1;
+      F.forEach((f, i) => { if (f.t === 1) ultima = i; });
+      let prossima = -1;
+      for (let i = ultima + 1; i < F.length; i++) if (F[i].t !== 3) { prossima = i; break; }
+      if (prossima < 0) return "";
+      const fu = ultima >= 0 ? F[ultima] : null, fp = F[prossima];
+      let dove;
+      if (fu && fu.ar && !fu.pr && ultima > 0) dove = "Il " + nome + " è fermo nella stazione di " + fu.s + ".";
+      else if (fu) dove = "Il " + nome + " si trova tra le stazioni di " + fu.s + " e " + fp.s + ".";
+      else dove = "Il " + nome + " è in viaggio verso " + fp.s + ".";
+      const o = oreFermata(fp, rit);
+      const ora = o.eff || o.prev;
+      const ult = prossima === F.length - 1;
+      return dove + " Saremo a " + fp.s + " alle " + hhmm(ora) + " " + ritParlato(o.diff !== null && o.diff !== undefined ? o.diff : rit) + "." +
+        (ult ? "" : " Arrivo a " + F[F.length - 1].s + " previsto alle " + hhmm(oreFermata(F[F.length - 1], rit).eff || oreFermata(F[F.length - 1], rit).prev) + ".");
+    }
+    function parla(testo) {
+      if (!testo || !window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(testo);
+      u.lang = "it-IT"; u.rate = 1;
+      const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+      const v = voci.find(x => /siri/i.test(x.name)) || voci.find(x => /alice|federica|elsa|luca/i.test(x.name)) || voci.find(x => x.localService) || voci[0];
+      if (v) u.voice = v;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+    async function tieniAcceso() {
+      try { if (navigator.wakeLock && !voce.lock && voce.k && !document.hidden) { voce.lock = await navigator.wakeLock.request("screen"); voce.lock.addEventListener("release", () => { voce.lock = null; }); } } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && voce.k) { tieniAcceso(); if (Date.now() >= voce.prossimo) annuncio(); } });
+    async function annuncio() {
+      const k = voce.k;
+      if (!k) return;
+      clearTimeout(voce.timer);
+      let v = null;
+      try { v = await fetch(BASE + "/viaggi/" + encodeURIComponent(k) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+      if (voce.k !== k) return;
+      const frase = fraseTreno(v, k);
+      if (frase) parla(frase);
+      voce.prossimo = Date.now() + VOCE_OGNI_MS;
+      if (v && (v.arrivato || v.canc)) { fermaVoce(true); return; }   // treno arrivato o soppresso: annunci finiti
+      voce.timer = setTimeout(annuncio, VOCE_OGNI_MS);
+      statoVoce();
+    }
+    function avviaVoce(k) {
+      if (!k || !window.speechSynthesis) { alert("Questo dispositivo non può leggere ad alta voce."); return; }
+      voce.k = k;
+      parla("Annunci attivi: ogni cinque minuti ti dirò dove si trova il treno.");   // primo annuncio dentro il tocco: sblocca la voce su iPhone
+      tieniAcceso();
+      setTimeout(annuncio, 3500);
+      voce.prossimo = Date.now() + 3500;
+      statoVoce();
+    }
+    function fermaVoce(daSolo) {
+      voce.k = ""; clearTimeout(voce.timer);
+      if (!daSolo && window.speechSynthesis) speechSynthesis.cancel();
+      try { if (voce.lock) voce.lock.release(); } catch (e) {}
+      voce.lock = null;
+      statoVoce();
+    }
+    function statoVoce() {
+      const box = document.getElementById("segui-voce");
+      if (!box) return;
+      const t = ultimoTreno;
+      const mostra = !!window.speechSynthesis && !!t && !t.arrivato && !t.canc;
+      box.hidden = !mostra && voce.k !== seguiK;
+      const attivo = voce.k && voce.k === seguiK;
+      const btn = document.getElementById("segui-voce-btn");
+      btn.textContent = attivo ? "🔇 Ferma gli annunci a voce" : "🔊 Annunci a voce ogni 5 minuti";
+      btn.classList.toggle("attivo", !!attivo);
+      document.getElementById("segui-voce-nota").textContent = attivo
+        ? (voce.prossimo > Date.now() + 5000 ? "Prossimo annuncio alle " + hhmm(voce.prossimo) + " · tieni l'app aperta" : "Tieni l'app aperta")
+        : (voce.k ? "Annunci attivi per un altro treno" : "");
     }
     // treno seguito: resta in "I tuoi servizi" (primo pulsante) fino a un'ora dopo l'arrivo, per riaprirne subito la scheda
     const CHIAVE_SEGUITO = "putignano-utile-treno-seguito";
@@ -4059,6 +4158,7 @@
       ultimoTreno = v && Array.isArray(v.fermate) ? v : null;
       document.getElementById("segui-pdf").hidden = !ultimoTreno || !ultimoTreno.fermate.length;
       document.getElementById("segui-condividi").hidden = !ultimoTreno || !ultimoTreno.fermate.length;
+      statoVoce();
       if (ultimoTreno) mappaTreno(ultimoTreno, nuovo); else document.getElementById("segui-mappa").hidden = true;
       if (v && v.nessuno) {
         document.getElementById("segui-stato").innerHTML = "ViaggiaTreno non ha i dati di questo treno in questo momento (forse non circola oggi).";
