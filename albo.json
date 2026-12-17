@@ -1,8 +1,135 @@
 {
- "aggiornato": "17/12/2026 12:41",
+ "aggiornato": "17/12/2026 18:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6396,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 18 dicembre 2026, in via Giovanni Laterza, su ambo i lati dal civ. 43 al civ. 47, e in via Venerabile C. Sportelli dal civ. 18 al civ. 22, dalle ore 07:30 alle ore 17:30, per trasloco.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "920",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-18",
+     "2026-12-18"
+    ]
+   ]
+  },
+  {
+   "n": 6395,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di temporanee modifiche alla circolazione stradale in via a. Karusio, il giorno 17 dicembre 2026, dalle ore 07:00 alle ore 17:00, per carico e scarico materiali edili.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "919",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-17",
+     "2026-12-17"
+    ]
+   ]
+  },
+  {
+   "n": 6394,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 19 dicembre 2026, in via Adige civ. 26, dalle ore 08:00 alle ore 18:00, per trasloco.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "918",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-19",
+     "2026-12-19"
+    ]
+   ]
+  },
+  {
+   "n": 6393,
+   "scheda": "viabilita",
+   "titolo": "Temporanea sospensione della circolazione in alcune vie del centro storico, nei giorni di effettiva cantierizzazione, dalle ore 07:30 alle ore 16:30, dal 16 dicembre 2026 sino al 29 gennaio 2027 (ovvero fino a diversa data da stabilirsi in relazione allo svolgimento della manifestazione carnevale 2027), per lavori di scavo per posa cavi interrati - proroga ord. Dir. N. 502 del 13.07.2026.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "917",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-16",
+     "2026-12-16"
+    ],
+    [
+     "2027-01-29",
+     "2027-01-29"
+    ]
+   ]
+  },
+  {
+   "n": 6392,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - dal civ. 24 di via Venerabile C. Sportelli a p.zza g.nni laterza e dal civ. 16 di p.zza g.nni laterza a via Venerabile C. Sportelli, nei giorni 17 e 18 dicembre 2026, dalle ore 07:30 alle ore 16:30, per lavori di pitturazione immobile mediante l' utilizzo di piattaforma aerea.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "916",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-17",
+     "2026-12-17"
+    ],
+    [
+     "2026-12-18",
+     "2026-12-18"
+    ]
+   ]
+  },
+  {
+   "n": 6391,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via Cav. Di malta dal civ. 78 al civ. 82, in data 17 dicembre 2026, dalle ore 07:00 alle ore 18:00, per carico in alto infissi.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "915",
+   "data_atto": "2026-12-16",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-17",
+     "2026-12-17"
+    ]
+   ]
+  },
+  {
+   "n": 6390,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via G. Ppe m. Romanazzi carducci dal civ. 36 al civ. 40, in data 18 dicembre 2026, dalle ore 07:00 alle ore 17:00, per scarico macerie.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "914",
+   "data_atto": "2026-12-15",
+   "pubblicato_dal": "2026-12-17",
+   "pubblicato_al": "2027-01-01",
+   "periodi": [
+    [
+     "2026-12-18",
+     "2026-12-18"
+    ]
+   ]
+  },
   {
    "n": 6369,
    "scheda": "consiglio",
