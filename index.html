@@ -836,6 +836,9 @@
     .segui-voce button { appearance: none; border: 2px solid #1e40af; background: #ffffff; color: #1e40af; font: inherit; font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
     .segui-voce button.attivo { background: #1e40af; color: #ffffff; }
     .segui-voce span { font-size: .8rem; color: var(--muted); }
+    .segui-voce-dove { font-size: .85rem; font-weight: 700; color: #1e3a8a; display: inline-flex; align-items: center; gap: 6px; }
+    .segui-voce-dove[hidden] { display: none; }
+    .segui-voce-dove select { font: inherit; font-weight: 700; border: 1px solid #94a3b8; border-radius: 8px; padding: 4px 6px; background: #ffffff; color: #0f172a; max-width: 11rem; }
     .segui-causa-voce + .segui-causa-voce { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #fdba74; }
     .segui-causa small, .segui-causa summary { display: block; margin-top: 3px; font-size: .78rem; color: #9a3412; }
     .segui-causa summary { cursor: pointer; text-decoration: underline; }
@@ -3670,13 +3673,20 @@
         "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>" +
         "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
         "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div>" +
-        "<div class='segui-voce' id='segui-voce' hidden><button type='button' id='segui-voce-btn'></button><span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
+        "<div class='segui-voce' id='segui-voce' hidden><button type='button' id='segui-voce-btn'></button>" +
+        "<label class='segui-voce-dove'>Scendo a <select id='segui-voce-dove' aria-label='Stazione in cui scendi'></select></label>" +
+        "<label class='segui-voce-dove'>Voce <select id='segui-voce-tipo' aria-label='Voce degli annunci'></select></label><span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
       // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
       const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-causa, .segui-voce, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudiSegui(); });
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
+      ov.querySelector("#segui-voce-tipo").addEventListener("change", (e) => {   // voce scelta: si salva e si fa sentire subito
+        try { localStorage.setItem("putignano-utile-voce", e.target.value); } catch (x) {}
+        parla("Ciao, sono la voce degli annunci dei treni di Putignano Utile.");
+      });
+      ov.querySelector("#segui-voce-dove").addEventListener("change", (e) => { if (seguiK) { voce.dest[seguiK] = e.target.value; statoVoce(); } });
       ov.querySelector("#segui-voce-btn").addEventListener("click", () => { if (voce.k && voce.k === seguiK) fermaVoce(); else avviaVoce(seguiK); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
@@ -3739,7 +3749,7 @@
     // ---- Annunci a voce: ogni 5 minuti il telefono dice dove si trova il treno e quando arriva alla prossima stazione.
     // Voce italiana del dispositivo (sintesi vocale del browser: su iPhone la stessa voce di sistema). Va avviato con un tocco;
     // funziona con l'app aperta: lo schermo resta acceso finché gli annunci sono attivi (Wake Lock, dove disponibile).
-    const voce = { k: "", timer: null, lock: null, prossimo: 0 };
+    const voce = { k: "", timer: null, lock: null, prossimo: 0, dest: {}, menu: "" };   // dest: treno -> stazione in cui si scende
     const VOCE_OGNI_MS = 5 * 60000;
     const NOMI_CAT = { FR: "Frecciarossa", FA: "Frecciargento", FB: "Frecciabianca", IC: "Intercity", ICN: "Intercity Notte", EC: "Eurocity", EN: "Euronight", REG: "regionale", RV: "regionale veloce", R: "regionale" };
     function nomeParlato(v, k) {
@@ -3749,8 +3759,20 @@
       return ("treno " + (cat ? cat + " " : "") + num).replace(/^treno (regionale|regionale veloce) /, "treno $1 ");
     }
     const ritParlato = (d) => !d || Math.abs(d) < 2 ? "in orario" : d > 0 ? "con " + d + " minuti di ritardo" : "con " + Math.abs(d) + " minuti di anticipo";
+    // stazione in cui scendo: scelta dall'utente; altrimenti Putignano o Bari Centrale se il treno ci passa (e non ci parte), se no il capolinea
+    function destinazione(v, k) {
+      const F = v && Array.isArray(v.fermate) ? v.fermate : [];
+      if (!F.length) return "";
+      if (voce.dest[k] && F.some(f => f.s === voce.dest[k])) return voce.dest[k];
+      const qui = F.slice(1).find(f => /^putignano$/i.test(f.s)) || F.slice(1).find(f => /^bari centrale$/i.test(f.s));
+      return (qui || F[F.length - 1]).s;
+    }
     function fraseTreno(v, k) {
       if (!v || !Array.isArray(v.fermate) || !v.fermate.length) return "";
+      const dest = destinazione(v, k), iDest = v.fermate.findIndex(f => f.s === dest);
+      const fd = iDest >= 0 ? v.fermate[iDest] : null;
+      // già arrivato alla mia stazione: ultimo annuncio
+      if (fd && fd.t === 1 && iDest < v.fermate.length - 1) return "Il " + nomeParlato(v, k) + " è arrivato a " + dest + (fd.ar ? " alle " + hhmm(fd.ar) : "") + ". Annunci terminati.";
       const nome = nomeParlato(v, k), F = v.fermate, rit = v.rit || 0;
       if (v.canc) return "Il " + nome + " risulta soppresso.";
       if (v.arrivato) { const u = F[F.length - 1]; return "Il " + nome + " è arrivato a " + u.s + (u.ar ? " alle " + hhmm(u.ar) : "") + "."; }
@@ -3768,21 +3790,28 @@
       const o = oreFermata(fp, rit);
       const ora = o.eff || o.prev;
       const ult = prossima === F.length - 1;
+      const od = fd ? oreFermata(fd, rit) : null;
       return dove + " Saremo a " + fp.s + " alle " + hhmm(ora) + " " + ritParlato(o.diff !== null && o.diff !== undefined ? o.diff : rit) + "." +
-        (ult ? "" : " Arrivo a " + F[F.length - 1].s + " previsto alle " + hhmm(oreFermata(F[F.length - 1], rit).eff || oreFermata(F[F.length - 1], rit).prev) + ".");
+        (fd && iDest > prossima ? " Arrivo a " + dest + " previsto alle " + hhmm(od.eff || od.prev) + "." : "");
     }
     function parla(testo) {
       if (!testo || !window.speechSynthesis) return;
       const u = new SpeechSynthesisUtterance(testo);
       u.lang = "it-IT"; u.rate = 1;
       const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
-      const v = voci.find(x => /siri/i.test(x.name)) || voci.find(x => /alice|federica|elsa|luca/i.test(x.name)) || voci.find(x => x.localService) || voci[0];
+      // la voce più naturale disponibile: Premium / Avanzata (iPhone, da scaricare nelle Impostazioni), poi le voci "Natural"
+      // e Google (PC), poi le voci italiane note; per ultime quelle di base (più metalliche)
+      const punti = (x) => /premium/i.test(x.name) ? 100 : /avanzat|enhanced|migliorat/i.test(x.name) ? 90 : /natural|neural/i.test(x.name) ? 80 :
+        /google/i.test(x.name) ? 70 : /siri/i.test(x.name) ? 60 : /alice|federica|elsa|luca|isabella|diego/i.test(x.name) ? 40 : x.localService ? 20 : 10;
+      let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
+      const v = voci.find(x => x.name === scelta) || voci.sort((a, b) => punti(b) - punti(a))[0];
       if (v) u.voice = v;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     }
     async function tieniAcceso() {
       try { if (navigator.wakeLock && !voce.lock && voce.k && !document.hidden) { voce.lock = await navigator.wakeLock.request("screen"); voce.lock.addEventListener("release", () => { voce.lock = null; }); } } catch (e) {}
     }
+    if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", () => { voce.menuVoci = ""; statoVoce(); });   // le voci arrivano dopo
     document.addEventListener("visibilitychange", () => { if (!document.hidden && voce.k) { tieniAcceso(); if (Date.now() >= voce.prossimo) annuncio(); } });
     async function annuncio() {
       const k = voce.k;
@@ -3794,7 +3823,7 @@
       const frase = fraseTreno(v, k);
       if (frase) parla(frase);
       voce.prossimo = Date.now() + VOCE_OGNI_MS;
-      if (v && (v.arrivato || v.canc)) { fermaVoce(true); return; }   // treno arrivato o soppresso: annunci finiti
+      if (v && (v.arrivato || v.canc || /Annunci terminati/.test(frase))) { fermaVoce(true); return; }   // arrivato (alla mia stazione) o soppresso
       voce.timer = setTimeout(annuncio, VOCE_OGNI_MS);
       statoVoce();
     }
@@ -3821,6 +3850,31 @@
       const mostra = !!window.speechSynthesis && !!t && !t.arrivato && !t.canc;
       box.hidden = !mostra && voce.k !== seguiK;
       const attivo = voce.k && voce.k === seguiK;
+      // menu "Scendo a": le fermate ancora da raggiungere (si ridisegna solo quando cambiano, per non disturbare chi lo sta usando)
+      const sel = document.getElementById("segui-voce-dove");
+      if (sel && t && Array.isArray(t.fermate)) {
+        const ultima = t.fermate.reduce((u, f, i) => f.t === 1 ? i : u, -1);
+        const future = t.fermate.filter((f, i) => i > ultima && f.t !== 3).map(f => f.s);
+        const dest = destinazione(t, seguiK);
+        if (!future.includes(dest)) future.unshift(dest);
+        const firma = seguiK + "|" + future.join("|") + "|" + dest;
+        if (firma !== voce.menu && document.activeElement !== sel) {
+          voce.menu = firma;
+          sel.innerHTML = future.map(n => "<option" + (n === dest ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+        }
+      }
+      // menu "Voce": tutte le voci italiane del dispositivo (quelle scaricate compaiono qui)
+      const selV = document.getElementById("segui-voce-tipo");
+      if (selV && window.speechSynthesis && document.activeElement !== selV) {
+        const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+        let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
+        const firmaV = voci.map(x => x.name).join("|") + "#" + scelta;
+        if (firmaV !== voce.menuVoci) {
+          voce.menuVoci = firmaV;
+          selV.innerHTML = "<option value=''>Automatica (la migliore)</option>" + voci.map(x => "<option value=\"" + esc(x.name) + "\"" + (x.name === scelta ? " selected" : "") + ">" + esc(x.name) + "</option>").join("");
+          selV.parentElement.hidden = !voci.length;
+        }
+      }
       const btn = document.getElementById("segui-voce-btn");
       btn.textContent = attivo ? "🔇 Ferma gli annunci a voce" : "🔊 Annunci a voce ogni 5 minuti";
       btn.classList.toggle("attivo", !!attivo);
