@@ -1042,10 +1042,10 @@
     .ct-voce.ct-senza { cursor: default; }
     /* Contatti: servizi preferiti (riquadri che aprono il servizio) e loro scelta nella modifica */
     .ct-sv-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .ct-sv { appearance: none; display: flex; align-items: center; gap: 8px; min-width: 0; font: inherit; font-weight: 900; color: #0f172a; text-align: left; cursor: pointer;
+    .ct-sv { appearance: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; font: inherit; font-weight: 900; color: #0f172a; text-align: left; cursor: pointer;
       background: var(--a-chiaro, #eff6ff); border: 2px solid var(--a-colore, #2563eb); border-radius: 14px; padding: 12px 10px; font-size: clamp(0.78rem, 3.6vw, 1rem); }
     .ct-sv .ct-sv-ico { font-size: 1.4em; line-height: 1; flex: 0 0 auto; }
-    .ct-sv .ct-sv-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .ct-sv .ct-sv-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: center; }
     .ct-sv:active { transform: scale(0.97); }
     .ct-sv-modifica { margin-top: 16px; }
     .ct-sv-modifica h3 { font-size: 0.78rem; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 4px 6px; }
@@ -1808,6 +1808,10 @@
        subito sotto le icone della testata; titolo nero (si legge meglio sul giallo), niente freccia: i servizi si aprono subito */
     #preferiti-box[hidden] { display: none; }
     .aree-griglia .area-card.pref-card { cursor: default; }
+    .aree-griglia .area-card.pref-card .area-nome { padding-right: 52px; }
+    .pref-modifica { position: absolute; top: 10px; right: 12px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; line-height: 1; background: #ffffff; border: 2px solid #16a34a; border-radius: 12px; cursor: pointer; padding: 0; }
+    .pref-modifica:active { transform: scale(0.94); }
     .aree-griglia .area-card.pref-card:active { transform: none; }
     .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
@@ -1999,6 +2003,7 @@
   <div class="aree-griglia" id="preferiti-box" hidden>
     <div class="card area-card pref-card" style="--a-colore:#16a34a;--a-chiaro:#dcfce7;--a-scuro:#0f172a">
       <span class="area-nome">I tuoi servizi</span>
+      <button type="button" class="pref-modifica" id="preferiti-modifica" title="Modifica i tuoi servizi" aria-label="Modifica i tuoi servizi">✏️</button>
       <span class="area-corpo"><span class="area-ico" aria-hidden="true">⭐</span><span class="area-servizi" id="preferiti-lista"></span></span>
     </div>
   </div>
@@ -4663,6 +4668,16 @@
       if (window.__puTitoliAree) window.__puTitoliAree();
       if (window.__puCentraIcone) window.__puCentraIcone();
     }
+    // matita di "I tuoi servizi": apre Contatti direttamente nella modifica
+    window.__puContattiModifica = () => {
+      const det = document.getElementById("sez-contatti");
+      if (det && window.__puVista) window.__puVista.apri(det);
+      mostraTabella();
+      const z = box.querySelector(".ct-sv-modifica");
+      if (z) setTimeout(() => z.scrollIntoView({ block: "center", behavior: "smooth" }), 150);
+    };
+    const btnPrefMod = document.getElementById("preferiti-modifica");
+    if (btnPrefMod) btnPrefMod.addEventListener("click", (e) => { e.stopPropagation(); window.__puContattiModifica(); });
     const listaPref = document.getElementById("preferiti-lista");
     const apriPref = (v) => { const det = v && document.getElementById(v.dataset.sez); if (det && window.__puVista) window.__puVista.apri(det); };
     if (listaPref) {
@@ -4675,7 +4690,7 @@
       if (!contatti.length && !servizi.length) { mostraTabella(); return; }
       const sv = serviziScelti(servizi);
       const grigliaSv = sv.length ? '<div class="ct-sv-griglia">' + sv.map(x => '<button type="button" class="ct-sv" data-ct="apri" data-sez="' + x.id + '" style="' + stileSv(x) + '">' +
-        '<span class="ct-sv-ico">' + esc(x.ico) + '</span><span class="ct-sv-nome">' + esc(x.nome) + '</span></button>').join("") + '</div>' : "";
+        '<span class="ct-sv-nome">' + esc(x.nome) + '</span></button>').join("") + '</div>' : "";
       box.innerHTML = (contatti.length ? '<div class="ct-griglia">' + contatti.map((x, i) => {
         const c = colore(x.c);
         const vuoto = senzaTel(x.t);   // senza numero: il riquadro non chiama
@@ -4703,9 +4718,9 @@
       if (!zona) return;
       const tutti = elencoServizi();
       zona.querySelector(".ct-sv-scelti").innerHTML = serviziScelti(svModifica).map(x =>
-        '<span class="ct-sv-chip" style="' + stileSv(x) + '">' + esc(x.ico) + ' ' + esc(x.nome) + '<button type="button" data-ct="togli-sv" data-sez="' + x.id + '" aria-label="Togli ' + esc(x.nome) + '">✕</button></span>').join("");
+        '<span class="ct-sv-chip" style="' + stileSv(x) + '">' + esc(x.nome) + '<button type="button" data-ct="togli-sv" data-sez="' + x.id + '" aria-label="Togli ' + esc(x.nome) + '">✕</button></span>').join("");
       const liberi = tutti.filter(x => !svModifica.includes(x.id)).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
-      zona.querySelector(".ct-sv-agg").innerHTML = '<option value="">➕ Aggiungi un servizio…</option>' + liberi.map(x => '<option value="' + x.id + '">' + esc(x.ico) + ' ' + esc(x.nome) + '</option>').join("");
+      zona.querySelector(".ct-sv-agg").innerHTML = '<option value="">➕ Aggiungi un servizio…</option>' + liberi.map(x => '<option value="' + x.id + '">' + esc(x.nome) + '</option>').join("");
     }
     function mostraTabella() {
       const righe = contatti.length ? contatti : [{ n: "", t: "", c: "blu" }];
@@ -8144,8 +8159,7 @@
           '#foglio-sez .fs-ct .v { border:2px solid #3b82f6; border-radius:11px; padding:8px 5px; text-align:center; min-width:0; break-inside:avoid; }' +
           '#foglio-sez .fs-ct .n { font-size:13.5px; font-weight:800; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
           '#foglio-sez .fs-ct .t { font-size:15.5px; font-weight:900; color:#1e3a8a; margin-top:3px; white-space:nowrap; }' +
-          '#foglio-sez .fs-ct .v.sv .n { font-size:20px; line-height:1.1; }' +
-          '#foglio-sez .fs-ct .v.sv .t { color:#0f172a; overflow:hidden; text-overflow:ellipsis; }' +
+          '#foglio-sez .fs-ct .v.sv .t { color:#64748b; font-size:12px; font-weight:700; }' +
           '#foglio-sez .fs-em .btn-grid.em-g1 { background:#fdf2fb !important; border:3px solid #e9a6e6 !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g2 { background:#eff9fe !important; border:3px solid #5ec8ee !important; }' +
           '#foglio-sez .fs-em .btn-grid.em-g3 { background:#effbf2 !important; border:3px solid #86e0a0 !important; }' +
@@ -8488,7 +8502,7 @@
             ? voci.map(v => '<div class="v" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important">' +
                 '<div class="n">' + esc(v.n || "Senza nome") + '</div><div class="t">' + (v.t ? esc(v.t) : '<i>Senza numero</i>') + '</div></div>').join("") +
               serv.map(v => '<div class="v sv" style="background:' + v.bg + ' !important;border-color:' + v.bd + ' !important">' +
-                '<div class="n">' + esc(v.ico) + '</div><div class="t">' + esc(v.nome) + '</div></div>').join("")
+                '<div class="n">' + esc(v.nome) + '</div><div class="t">Servizio</div></div>').join("")
             : '<p style="text-align:center;font-weight:700">Nessun contatto né servizio salvato su questo dispositivo.</p>';
           impaginato = true; nonIngrandire = true;
         } else if (sezAttiva.id === "sez-rosticcerie") {
