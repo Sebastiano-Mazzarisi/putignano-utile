@@ -3615,7 +3615,7 @@
     const FRECCE = /^(FR|FA|FB|ES|EC|EN)/i, IC = /^(IC|ICN)$/i;
 
     // ---- Segui il treno: pannello con le fermate, gli orari previsti e reali e il punto in cui si trova il treno.
-    // Dati in treni/dati/viaggi/<numero_data>, preparati dal ponte per i treni vicini al passaggio nelle nostre stazioni.
+    // Dati in treni/dati/viaggi/<numero_data>, preparati dal ponte per TUTTI i treni dei tabelloni (anche ore prima del passaggio).
     let seguiK = "", seguiT = null;
     function pannelloSegui() {
       let ov = document.getElementById("segui-ov");
@@ -3648,7 +3648,7 @@
       document.getElementById("segui-sotto").textContent = "";
       document.getElementById("segui-stato").innerHTML = "Questo treno non si può seguire adesso.";
       document.getElementById("segui-fermate").innerHTML = "";
-      document.getElementById("segui-piede").innerHTML = "Si possono seguire i treni che passano da Putignano o da Bari Centrale, a partire da poco prima del loro passaggio. Per tutti gli altri c'è <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a>.";
+      document.getElementById("segui-piede").innerHTML = "Si possono seguire i treni dei tabelloni di Putignano e di Bari Centrale. Per tutti gli altri c'è <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a>.";
     }
     async function seguiTreno(k) {
       seguiK = k; clearTimeout(seguiT);
@@ -3895,7 +3895,9 @@
       document.getElementById("segui-pdf").hidden = !ultimoTreno || !ultimoTreno.fermate.length;
       if (ultimoTreno) mappaTreno(ultimoTreno, nuovo); else document.getElementById("segui-mappa").hidden = true;
       if (!v || !Array.isArray(v.fermate)) {
-        document.getElementById("segui-stato").innerHTML = "Questo treno si potrà seguire da circa un'ora prima del suo passaggio in stazione.";
+        // tutti i treni dei tabelloni hanno i dati (il ponte del PC li legge anche ore prima): se mancano ancora,
+        // stanno arrivando (treno appena comparso sul tabellone o ponte appena riavviato); il pannello si riaggiorna da solo
+        document.getElementById("segui-stato").innerHTML = "Sto recuperando percorso e orari di questo treno: compariranno entro pochi minuti.";
         lista.innerHTML = ""; document.getElementById("segui-piede").textContent = "";
         return;
       }
