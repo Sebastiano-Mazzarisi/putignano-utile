@@ -1828,6 +1828,7 @@
       font-size: 1.25rem; line-height: 1; background: #ffffff; border: 2px solid #16a34a; border-radius: 12px; cursor: pointer; padding: 0; }
     .pref-modifica:active { transform: scale(0.94); }
     .aree-griglia .area-card.pref-card:active { transform: none; }
+    .aree-griglia .area-card.pref-card .area-sez.pref-treno { background: #16a34a; border-color: #15803d; color: #ffffff; font-weight: 700; }
     .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
@@ -3654,6 +3655,26 @@
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
     }
+    // treno seguito: resta in "I tuoi servizi" (primo pulsante) fino a un'ora dopo l'arrivo, per riaprirne subito la scheda
+    const CHIAVE_SEGUITO = "putignano-utile-treno-seguito";
+    function ricordaSeguito(k, v) {
+      const prima = (() => { try { return JSON.parse(localStorage.getItem(CHIAVE_SEGUITO) || "null"); } catch (e) { return null; } })();
+      const x = { k: k, n: k.split("_")[0], dest: "", fine: Date.now() + 12 * 3600000 };
+      if (v && Array.isArray(v.fermate) && v.fermate.length) {
+        const ult = v.fermate[v.fermate.length - 1];
+        const arrivo = ult.ar || ult.a || ult.p;
+        x.dest = v.destinazione || ult.s || "";
+        if (arrivo) x.fine = arrivo + (v.rit > 0 && !ult.ar ? v.rit * 60000 : 0) + 3600000;
+        if (v.canc) x.fine = Date.now() + 3600000;
+      } else if (v && v.nessuno) { x.fine = Date.now() + 3600000; }
+      if (prima && prima.k === k && !x.dest) x.dest = prima.dest || "";
+      try {
+        if (prima && prima.k === k && prima.dest === x.dest && prima.fine === x.fine) return;
+        localStorage.setItem(CHIAVE_SEGUITO, JSON.stringify(x));
+      } catch (e) {}
+      document.dispatchEvent(new CustomEvent("pu:treno-seguito"));
+    }
+    window.__puSeguiTreno = (k) => seguiTreno(k);
     function chiudiSegui() { const ov = document.getElementById("segui-ov"); if (ov) ov.hidden = true; clearTimeout(seguiT); seguiK = ""; }
     async function cercaTreno(testo) {
       const n = String(testo || "").replace(/\D/g, "");
@@ -3691,6 +3712,7 @@
       if ((manca && !(v && v.nessuno)) || /_richiesta$/.test(k)) await chiediTreno(k);
       if (seguiK !== k) return;
       disegnaSegui(k, v);
+      ricordaSeguito(k, v);
       document.dispatchEvent(new CustomEvent("pu:segui", { detail: k }));   // la ricerca evidenzia le fermate cercate
       const attesa = !manca ? 30000 : (richieste[k] && richieste[k].ok && Date.now() - richieste[k].t < 40000 ? 2000 : 15000);
       seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, attesa);
@@ -3968,6 +3990,8 @@
       else stato = "<b>In viaggio verso " + esc(prossima >= 0 ? v.fermate[prossima].s : v.destinazione) + "</b>" +
         (v.ultimo ? " · ultimo rilevamento: " + esc(v.ultimo) + (v.oraUltimo ? " alle " + hhmm(v.oraUltimo) : "") : "") +
         " · <span class='" + (rit >= 15 ? "st-no" : rit >= 5 ? "st-att" : "st-ok") + "'>" + (rit > 0 ? "ritardo " + rit + "'" : rit < 0 ? "in anticipo di " + (-rit) + "'" : "in orario") + "</span>";
+      // treno non ancora partito dalla stazione d'origine: orari programmati (stessa corsa del giorno prima)
+      if (v.programmato) stato += "<br><small>Orari programmati: ritardi e binari in tempo reale compaiono appena il treno parte.</small>";
       document.getElementById("segui-stato").innerHTML = stato;
       const qui = /^(putignano|bari centrale)$/i;
       // verso del treno: ▲ se va verso nord (es. verso Bari), ▼ se va verso sud; verso nord l'elenco si legge dal basso,
@@ -4156,6 +4180,31 @@
       });
       document.addEventListener("visibilitychange", () => { if (aperto()) carica(); });
       // per il PDF: il tabellone della scheda e del filtro scelti, su fondo bianco
+      // link condiviso "#treno-bari#A12-40": apre la scheda Arrivi (A) o Partenze (P, o niente) e segue il treno delle 12:40.
+      // Va bene anche "#treno-bari#8303" (numero del treno).
+      window.__puTreniDaLink = window.__puTreniDaLink || {};
+      window.__puTreniDaLink[cfg.sez] = async (testo) => {
+        const t = String(testo || "").trim();
+        if (/^\d{3,6}$/.test(t)) return cercaTreno(t);
+        const m = /^([AP])?\s*(\d{1,2})\s*[-:.hH]?\s*(\d{2})$/i.exec(t);
+        if (!m) return;
+        const qualeTipo = (m[1] || "P").toUpperCase() === "A" ? "arrivi" : "partenze";
+        const hh = String(+m[2]).padStart(2, "0") + ":" + m[3];
+        if (dati === null || dati === "errore") await carica();
+        tipo = qualeTipo; disegna();
+        const lista = dati && dati !== "errore" ? (dati[tipo] || []) : [];
+        const ora = Date.now();
+        const v = lista.filter(x => x.k && hhmm(x.ora) === hh)
+          .sort((a, b) => Math.abs(a.ora - ora) - Math.abs(b.ora - ora))[0];   // con lo stesso orario: il più vicino ad adesso
+        if (v) return seguiTreno(v.k);
+        const ov = pannelloSegui(); ov.hidden = false;
+        document.getElementById("segui-titolo").textContent = (tipo === "arrivi" ? "Arrivo" : "Partenza") + " delle " + hh;
+        document.getElementById("segui-sotto").textContent = cfg.titolo;
+        document.getElementById("segui-stato").innerHTML = dati === "errore" ? "Non riesco a leggere i treni in questo momento: riprova tra poco." :
+          "Nel tabellone di " + esc(cfg.titolo.replace(/^Treni-/, "")) + " non c'è un treno " + (tipo === "arrivi" ? "in arrivo" : "in partenza") + " alle " + hh + ".";
+        document.getElementById("segui-fermate").innerHTML = ""; delete document.getElementById("segui-fermate").dataset.k;
+        document.getElementById("segui-piede").textContent = "Chiudi per vedere il tabellone completo.";
+      };
       window.__puTreniPronto = window.__puTreniPronto || {};
       window.__puTreniPronto[cfg.sez] = () => new Promise(ok => { const fine = Date.now() + 8000; (function g() { if (dati !== null || Date.now() > fine) ok(); else setTimeout(g, 200); })(); });
       window.__puTreni = window.__puTreni || {};
@@ -4731,8 +4780,14 @@
       const sv = serviziScelti(servizi);
       riq.hidden = !sv.length;
       document.body.classList.toggle("pu-con-preferiti", sv.length > 0);   // con preferiti: gli altri gruppi si aprono con la barra
+      // treno seguito con "Segui": per primo, riapre subito la sua scheda (sparisce un'ora dopo l'arrivo)
+      let tr = null;
+      try { tr = JSON.parse(localStorage.getItem("putignano-utile-treno-seguito") || "null"); } catch (e) {}
+      if (tr && !(tr.k && tr.fine > Date.now())) { tr = null; try { localStorage.removeItem("putignano-utile-treno-seguito"); } catch (e) {} }
+      const btnTreno = tr ? '<span class="area-sez pref-treno" role="button" tabindex="0" data-treno="' + esc(tr.k) + '" title="Riapri il treno che stai seguendo">Treno ' + esc(tr.n) +
+        (tr.dest ? ' → ' + esc(tr.dest.charAt(0) + tr.dest.slice(1).toLowerCase()) : '') + '</span>' : "";
       // come nei gruppi: solo il nome del servizio (senza icona)
-      lista.innerHTML = sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
+      lista.innerHTML = btnTreno + sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
       if (window.__puTitoliAree) window.__puTitoliAree();
       if (window.__puCentraIcone) window.__puCentraIcone();
     }
@@ -4761,7 +4816,12 @@
     if (barraApri) barraApri.addEventListener("click", () => apriAree(true));
     if (barraChiudi) barraChiudi.addEventListener("click", () => apriAree(false));
     const listaPref = document.getElementById("preferiti-lista");
-    const apriPref = (v) => { const det = v && document.getElementById(v.dataset.sez); if (det && window.__puVista) window.__puVista.apri(det); };
+    const apriPref = (v) => {
+      if (v && v.dataset.treno) { if (window.__puSeguiTreno) window.__puSeguiTreno(v.dataset.treno); return; }
+      const det = v && document.getElementById(v.dataset.sez); if (det && window.__puVista) window.__puVista.apri(det);
+    };
+    document.addEventListener("pu:treno-seguito", aggiornaPreferiti);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiornaPreferiti(); });
     if (listaPref) {
       listaPref.addEventListener("click", (e) => apriPref(e.target.closest(".area-sez")));
       listaPref.addEventListener("keydown", (e) => { const v = e.target.closest(".area-sez"); if (v && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); apriPref(v); } });
@@ -8815,7 +8875,7 @@
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
         auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
-        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", bari: "trenibari", baricentrale: "trenibari", trenibari: "trenibari", trenitalia: "trenibari", impostazione: "impostazioni"
+        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", bari: "trenibari", baricentrale: "trenibari", trenibari: "trenibari", trenobari: "trenibari", trenitalia: "trenibari", trenoputignano: "treni", impostazione: "impostazioni"
       };
       const q = pulisci(chiesto);
       if (q === "test") return null;   // modalità test, non un servizio
@@ -8828,14 +8888,20 @@
     window.__puServizioDaNome = servizioDaNome;
     function apriDaLink() {
       const par = new URLSearchParams(location.search);
-      const daHash = /^#(?:m=)?([^=&]+)$/.exec(location.hash);          // "#parcheggio" o "#m=parcheggio" (non "#contatti=..." dei QR)
+      // "#treno-bari#A12-40": servizio e, dopo il secondo "#", il treno da seguire (A = arrivo, P = partenza, oppure il numero)
+      const pezzi = location.hash.split("#");
+      const treno = par.get("treno") || (pezzi.length > 2 ? decodeURIComponent(pezzi.slice(2).join("#")) : "");
+      const daHash = /^#(?:m=)?([^=&#]+)(?:#.*)?$/.exec(location.hash);          // "#parcheggio" o "#m=parcheggio" (non "#contatti=..." dei QR)
       const chiesto = par.get("m") || par.get("servizio") || (daHash ? decodeURIComponent(daHash[1]) : "");
       if (!chiesto) return;
       const det = servizioDaNome(chiesto);
       if (!det && !par.get("m") && !par.get("servizio")) return;   // un "#" che non è un servizio resta com'è
-      par.delete("m"); par.delete("servizio");   // il parametro non resta nell'indirizzo (ricaricando si torna alla prima videata)
+      par.delete("m"); par.delete("servizio"); par.delete("treno");   // il parametro non resta nell'indirizzo (ricaricando si torna alla prima videata)
       history.replaceState(null, "", location.pathname + (par.toString() ? "?" + par : "") + (daHash ? "" : location.hash));
-      if (det) setTimeout(() => { try { apriSezione(det); } catch (e) {} }, 60);
+      if (det) setTimeout(() => {
+        try { apriSezione(det); } catch (e) {}
+        if (treno && window.__puTreniDaLink && window.__puTreniDaLink[det.id]) window.__puTreniDaLink[det.id](treno);
+      }, 60);
     }
     apriDaLink();                                       // all'apertura del sito
     window.addEventListener("hashchange", apriDaLink);  // "#servizio" cambiato a pagina già aperta
