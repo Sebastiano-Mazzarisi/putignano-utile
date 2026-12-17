@@ -827,6 +827,8 @@
     /* barra percentuale: quanti treni dei tabelloni hanno già percorso e orari */
     .segui-barra { margin-top: 10px; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .segui-barra > span { display: block; height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); border-radius: 999px; transition: width .6s ease; }
+    .segui-barra.attesa > span { width: 35%; animation: seguiAttesa 1.1s ease-in-out infinite alternate; }
+    @keyframes seguiAttesa { from { margin-left: 0; } to { margin-left: 65%; } }
     .segui-barra-testo { margin-top: 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
     .segui-stato .st-ok { color: var(--success); } .segui-stato .st-att { color: #b45309; } .segui-stato .st-no { color: var(--danger); }
     .segui-fermate { list-style: none; margin: 0; padding: 8px 14px; overflow: auto; flex: 1; }
@@ -3621,6 +3623,20 @@
     // ---- Segui il treno: pannello con le fermate, gli orari previsti e reali e il punto in cui si trova il treno.
     // Dati in treni/dati/viaggi/<numero_data>, preparati dal ponte per TUTTI i treni dei tabelloni (anche ore prima del passaggio).
     let seguiK = "", seguiT = null;
+    // canale veloce: se un treno non ha ancora i dati, l'app lo chiede al ponte del PC (treni_richieste/<chiave> = ora),
+    // che lo legge subito da ViaggiaTreno: i dati arrivano in pochi secondi. Si riprova ogni 2 secondi per 40 secondi.
+    const URL_RICH = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni_richieste/";
+    const richieste = {};   // chiave -> { t: ora della richiesta, ok: richiesta accettata dal database }
+    async function chiediTreno(k) {
+      const ora = Date.now();
+      if (richieste[k] && ora - richieste[k].t < 30000) return richieste[k].ok;
+      richieste[k] = { t: ora, ok: false };
+      try {
+        const r = await fetch(URL_RICH + encodeURIComponent(k) + ".json", { method: "PUT", body: JSON.stringify(ora), cache: "no-store" });
+        richieste[k].ok = r.ok;
+      } catch (e) {}
+      return richieste[k].ok;
+    }
     function pannelloSegui() {
       let ov = document.getElementById("segui-ov");
       if (ov) return ov;
@@ -3647,6 +3663,8 @@
         const k = Object.keys(chiavi).find(c => c.split("_")[0] === n);
         if (k) return seguiTreno(k);
       } catch (e) {}
+      // treno che non è nei tabelloni: si chiede al ponte del PC con il solo numero
+      if (await chiediTreno(n + "_richiesta")) return seguiTreno(n + "_richiesta");
       const ov = pannelloSegui(); ov.hidden = false;
       document.getElementById("segui-titolo").textContent = "Treno " + n;
       document.getElementById("segui-sotto").textContent = "";
@@ -3668,9 +3686,14 @@
       let v = null;
       try { v = await fetch(BASE + "/viaggi/" + encodeURIComponent(k) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
       if (seguiK !== k) return;
+      const manca = !v || !Array.isArray(v.fermate);
+      // dati mancanti (o treno cercato per numero, da tenere aggiornato): si chiedono al ponte del PC
+      if ((manca && !(v && v.nessuno)) || /_richiesta$/.test(k)) await chiediTreno(k);
+      if (seguiK !== k) return;
       disegnaSegui(k, v);
       document.dispatchEvent(new CustomEvent("pu:segui", { detail: k }));   // la ricerca evidenzia le fermate cercate
-      seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, v && Array.isArray(v.fermate) ? 30000 : 15000);
+      const attesa = !manca ? 30000 : (richieste[k] && richieste[k].ok && Date.now() - richieste[k].t < 40000 ? 2000 : 15000);
+      seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, attesa);
     }
     // ---- cartina del treno (Leaflet, cartina Esri come per i voli) e foglio PDF del viaggio
     let mappaT = null, stratiT = null, leafletT = null, ultimoTreno = null;
@@ -3911,12 +3934,24 @@
       ultimoTreno = v && Array.isArray(v.fermate) ? v : null;
       document.getElementById("segui-pdf").hidden = !ultimoTreno || !ultimoTreno.fermate.length;
       if (ultimoTreno) mappaTreno(ultimoTreno, nuovo); else document.getElementById("segui-mappa").hidden = true;
+      if (v && v.nessuno) {
+        document.getElementById("segui-stato").innerHTML = "ViaggiaTreno non ha i dati di questo treno in questo momento (forse non circola oggi).";
+        lista.innerHTML = ""; document.getElementById("segui-piede").innerHTML = "Puoi riprovare più tardi o cercarlo su <a href='http://www.viaggiatreno.it/infomobilita/index.jsp' target='_blank' rel='noopener'>ViaggiaTreno</a>.";
+        return;
+      }
       if (!v || !Array.isArray(v.fermate)) {
-        // tutti i treni dei tabelloni hanno i dati (il ponte del PC li legge anche ore prima): se mancano ancora,
-        // stanno arrivando (treno appena comparso sul tabellone o ponte appena riavviato); il pannello si riaggiorna da solo
-        document.getElementById("segui-stato").innerHTML = "Sto recuperando percorso e orari di questo treno: compariranno entro pochi minuti." +
-          "<div class='segui-barra' id='segui-barra' hidden><span style='width:0%'></span></div><div class='segui-barra-testo' id='segui-barra-testo'></div>";
-        barraTreni();
+        const ric = richieste[k];
+        if (ric && ric.ok && Date.now() - ric.t < 40000) {
+          // richiesta al ponte del PC partita: i dati arrivano in pochi secondi
+          const sec = Math.round((Date.now() - ric.t) / 1000);
+          document.getElementById("segui-stato").innerHTML = "Chiedo percorso e orari a ViaggiaTreno… " + (sec > 2 ? sec + " s" : "") +
+            "<div class='segui-barra attesa'><span></span></div>";
+        } else {
+          // ponte non raggiungibile: i dati arrivano col giro normale (tutti i treni dei tabelloni, pochi minuti dopo l'avvio)
+          document.getElementById("segui-stato").innerHTML = "Sto recuperando percorso e orari di questo treno: compariranno entro pochi minuti." +
+            "<div class='segui-barra' id='segui-barra' hidden><span style='width:0%'></span></div><div class='segui-barra-testo' id='segui-barra-testo'></div>";
+          barraTreni();
+        }
         lista.innerHTML = ""; document.getElementById("segui-piede").textContent = "";
         return;
       }

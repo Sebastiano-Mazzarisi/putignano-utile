@@ -1,0 +1,23 @@
+AGGIUNTA PER "SEGUI IL TRENO" - CANALE VELOCE (dal 17/12/2026)
+
+Serve perché, toccando un treno di cui l'app non ha ancora i dati, il PC (Treni-Putignano.py) li legga subito da
+ViaggiaTreno e li mostri in pochi secondi:
+- l'app scrive    putignano-utile/treni_richieste/<chiave> = ora della richiesta (un numero, millisecondi)
+- il PC le guarda ogni 3 secondi, scrive i dati del treno in treni/dati/viaggi/<chiave> e poi cancella le richieste vecchie.
+
+Le regole accettano solo un numero vicino all'ora attuale e una chiave corta fatta di cifre, lettere, _ e -:
+niente testi, niente dati personali. Chiunque può cancellare una richiesta (serve al PC per fare pulizia).
+
+Inserire questo blocco dentro "putignano-utile", subito prima del blocco "sezioni" (come per "suggerimenti").
+Il blocco precedente deve terminare con una virgola.
+
+      "treni_richieste": {
+        ".read": true,
+        "$chiave": {
+          ".write": true,
+          ".validate": "$chiave.length <= 40 && $chiave.matches(/^[0-9A-Za-z_-]+$/) && newData.isNumber() && newData.val() >= now - 60000 && newData.val() <= now + 60000"
+        }
+      },
+
+Finché il blocco non è inserito, "Segui il treno" funziona lo stesso: i dati arrivano col giro normale del PC
+(tutti i treni dei tabelloni, pochi minuti dopo ogni avvio), con la barra percentuale.
