@@ -829,6 +829,12 @@
     .segui-chiudi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; font-weight: 900; cursor: pointer; flex: none; }
     .segui-stato { padding: 10px 14px; font-size: .92rem; color: var(--muted); border-bottom: 2px solid var(--border); background: #f9fafc; }
     .segui-stato b { color: var(--text); }
+    .segui-causa { padding: 8px 14px; font-size: .9rem; line-height: 1.35; background: #fff7ed; border-left: 4px solid #f59e0b; border-bottom: 2px solid var(--border); color: #431407; }
+    .segui-causa[hidden] { display: none; }
+    .segui-causa-voce + .segui-causa-voce { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #fdba74; }
+    .segui-causa small, .segui-causa summary { display: block; margin-top: 3px; font-size: .78rem; color: #9a3412; }
+    .segui-causa summary { cursor: pointer; text-decoration: underline; }
+    .segui-causa-testo { white-space: pre-line; margin-top: 6px; font-size: .85rem; color: #1f2937; background: #ffffff; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 10px; }
     /* barra percentuale: quanti treni dei tabelloni hanno già percorso e orari */
     .segui-barra { margin-top: 10px; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .segui-barra > span { display: block; height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); border-radius: 999px; transition: width .6s ease; }
@@ -3658,15 +3664,70 @@
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
         "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>" +
         "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
-        "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
+        "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
       // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
-      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, a, button, input, select, label, textarea");
+      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-causa, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudiSegui(); });
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
+    }
+    // ---- perché il treno è in ritardo: notizie di infomobilità di Trenitalia (treni/dati/infomobilita, dal ponte del PC).
+    // Prima le notizie che nominano proprio questo treno, poi quelle sulla linea che percorre (solo con più di 30 minuti
+    // di ritardo), infine per le Frecce la notizia generale sull'Alta Velocità. Se non c'è nulla, non si scrive nulla.
+    let infomob = null, infomobT = 0;
+    async function caricaInfomob() {
+      if (infomob && Date.now() - infomobT < 120000) return infomob;
+      try { infomob = await fetch(BASE + "/infomobilita.json", { cache: "no-store" }).then(r => r.json()); infomobT = Date.now(); } catch (e) {}
+      return infomob;
+    }
+    const normIm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    function causeTreno(k, v, im) {
+      if (!v || !Array.isArray(v.fermate) || !im || !Array.isArray(im.eventi)) return [];
+      const num = String(k).split("_")[0];
+      const rit = v.rit || 0;
+      const staz = v.fermate.map(f => normIm(f.s));
+      const passa = (nome) => { const n = normIm(nome); return !!n && staz.some(s => s === n || s.startsWith(n + " ")); };
+      const cat = String(v.n || "").trim().split(/\s+/)[0].toUpperCase();
+      const nominati = [], linea = [];
+      im.eventi.forEach(e => {
+        const treni = e.treni || {};
+        if (Object.prototype.hasOwnProperty.call(treni, num)) { nominati.push({ e, frase: treni[num] || "", certa: true }); return; }
+        if (rit < 30) return;
+        const tra = (e.tra || []).some(p => passa(p[0]) && passa(p[1]));
+        const pressi = (e.pressi || []).some(passa);
+        const lin = (e.linea || []).filter(passa).length >= 2;
+        if (tra || pressi || lin) linea.push({ e, frase: "", certa: false });
+      });
+      if (nominati.length) return nominati.slice(0, 2);
+      if (linea.length) return linea.slice(0, 2);
+      if (rit >= 30 && /^(FR|FA|FB)$/.test(cat)) {
+        const av = im.eventi.find(e => e.av && e.regolare);
+        if (av) return [{ e: av, frase: "Sulla rete Alta Velocità la circolazione ora è regolare: secondo Trenitalia i ritardi registrati sono dovuti a inconvenienti precedenti, già risolti.", certa: false, av: true }];
+      }
+      return [];
+    }
+    async function causaRitardo(k, v) {
+      const box = document.getElementById("segui-causa");
+      if (!box) return;
+      const rit = v && v.rit || 0;
+      const im = (v && Array.isArray(v.fermate)) ? await caricaInfomob() : null;
+      if (seguiK !== k) return;
+      const cause = causeTreno(k, v, im);
+      if (!cause.length) { box.hidden = true; box.innerHTML = ""; return; }
+      const aperti = new Set(Array.from(box.querySelectorAll("details[open]")).map(d => d.dataset.t));   // dettagli aperti restano aperti
+      box.innerHTML = cause.map(c => {
+        const e = c.e;
+        const frase = c.frase || e.tit;
+        const titolo = c.av ? "Ritardo" : c.certa ? (/ritard/i.test(frase) || rit >= 30 ? "Causa del ritardo" : "Avviso su questo treno") : "Possibile causa";
+        const quando = "Notizia Trenitalia" + (e.ora ? " delle " + esc(e.ora) : "") + (e.fine ? " · evento concluso" : "");
+        const dettagli = e.testo && !c.av ? "<details data-t=\"" + esc(e.tit) + "\"" + (aperti.has(e.tit) ? " open" : "") + "><summary>" + quando + " · leggi tutto</summary>" +
+          "<div class='segui-causa-testo'>" + (c.frase ? "<b>" + esc(e.tit) + "</b>\n" : "") + esc(e.testo) + "</div></details>" : "<small>" + quando + "</small>";
+        return "<div class='segui-causa-voce'><b>" + titolo + ":</b> " + esc(frase.charAt(0).toUpperCase() + frase.slice(1)) + dettagli + "</div>";
+      }).join("");
+      box.hidden = false;
     }
     // treno seguito: resta in "I tuoi servizi" (primo pulsante) fino a un'ora dopo l'arrivo, per riaprirne subito la scheda
     const CHIAVE_SEGUITO = "putignano-utile-treno-seguito";
@@ -3752,9 +3813,11 @@
       if ((manca && !(v && v.nessuno)) || /_richiesta$/.test(k)) await chiediTreno(k);
       if (seguiK !== k) return;
       disegnaSegui(k, v);
+      causaRitardo(k, v);
       ricordaSeguito(k, v);
       document.dispatchEvent(new CustomEvent("pu:segui", { detail: k }));   // la ricerca evidenzia le fermate cercate
-      const attesa = !manca ? 30000 : (richieste[k] && richieste[k].ok && Date.now() - richieste[k].t < 40000 ? 2000 : 15000);
+      // videata aggiornata da sola ogni 10 secondi (anche "Aggiornato alle …" e la posizione del treno sulla cartina)
+      const attesa = !manca ? 10000 : (richieste[k] && richieste[k].ok && Date.now() - richieste[k].t < 40000 ? 2000 : 15000);
       seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, attesa);
     }
     // ---- cartina del treno (Leaflet, cartina Esri come per i voli) e foglio PDF del viaggio
@@ -4051,7 +4114,8 @@
       });
       lista.classList.toggle("verso-su", su);
       lista.innerHTML = (su ? voci.reverse() : voci).join("");
-      document.getElementById("segui-piede").textContent = "Aggiornato alle " + hhmm(v.aggiornato || Date.now()) + " · si aggiorna da solo · dati ViaggiaTreno";
+      document.getElementById("segui-piede").textContent = "Dati ViaggiaTreno delle " + hhmm(v.aggiornato || Date.now()) +
+        " · videata aggiornata alle " + new Date().toLocaleTimeString("it-IT") + " (ogni 10 secondi)";
       const segno = lista.querySelector(".segui-treno") || lista.querySelector(".ultima");
       if (segno && !lista.dataset.scorso) { segno.scrollIntoView({ block: "center" }); lista.dataset.scorso = k; }
     }
