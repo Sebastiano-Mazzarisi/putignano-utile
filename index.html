@@ -1855,6 +1855,11 @@
     .aree-griglia .area-card.pref-card .area-sez.pref-treno:hover { background: #fef08a; border-color: #eab308; color: #713f12; }   /* giallo evidenza, come Necrologi */
     .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; color: #0f172a; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
+    /* "I miei contatti": ogni contatto col suo colore scelto in Contatti; tocco = chiama */
+    #preferiti-box .area-card + .area-card { margin-top: 0; }
+    .aree-griglia .area-card.pref-card .area-servizi span.pref-contatto { text-decoration: none; background: var(--ct-bg, #fff); border: 2px solid var(--ct-bd, #3b82f6); color: #0f172a; }
+    .aree-griglia .area-card.pref-card .area-servizi span.pref-contatto:hover { background: var(--ct-bg, #fff); border-color: var(--ct-bd, #3b82f6); color: #0f172a; }
+    .aree-griglia .area-card.pref-card .area-servizi span.pref-contatto.senza { opacity: .75; cursor: default; border-style: dashed; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
     .cerca-box { grid-column: 1 / -1; margin: 0 0 12px; min-width: 0; max-width: 100%; }
     .cerca-box[hidden] { display: none; }
@@ -2045,6 +2050,12 @@
       <span class="area-nome">I tuoi servizi</span>
       <button type="button" class="pref-modifica" id="preferiti-modifica" title="Modifica i tuoi servizi" aria-label="Modifica i tuoi servizi">✏️</button>
       <span class="area-corpo"><span class="area-ico" aria-hidden="true">⭐</span><span class="area-servizi" id="preferiti-lista"></span></span>
+    </div>
+    <!-- I MIEI CONTATTI: i numeri del servizio Contatti, nello stesso ordine in cui l'utente li ha sistemati (tocco = chiama) -->
+    <div class="card area-card pref-card" id="miei-contatti" style="--a-colore:#2563eb;--a-chiaro:#dbeafe;--a-scuro:#0f172a">
+      <span class="area-nome">I miei contatti</span>
+      <button type="button" class="pref-modifica" id="miei-contatti-modifica" title="Modifica i tuoi contatti" aria-label="Modifica i tuoi contatti" style="border-color:#2563eb">✏️</button>
+      <span class="area-corpo"><span class="area-ico" aria-hidden="true">📇</span><span class="area-servizi" id="miei-contatti-lista"></span></span>
     </div>
   </div>
   <!-- "I tuoi servizi" sempre visibile; la barra con la freccia, sempre qui sotto, mostra / nasconde tutti gli altri gruppi -->
@@ -5046,21 +5057,38 @@
       // come nei gruppi: solo il nome del servizio (senza icona)
       lista.innerHTML = btnTreno + sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("") +
         (!btnTreno && !sv.length ? '<span class="pref-vuoto">Nessun servizio scelto: tocca ✏️ per aggiungere quelli che usi di più.</span>' : "");
+      // "I miei contatti": gli stessi contatti del servizio Contatti, nello STESSO ORDINE in cui sono stati sistemati
+      const listaCt = document.getElementById("miei-contatti-lista");
+      if (listaCt) listaCt.innerHTML = contatti.length ? contatti.map(x => {
+        const c = colore(x.c), vuoto = senzaTel(x.t);
+        // span e non <a href="tel:">: i link telefonici del sito hanno uno stile loro (☎, a colonna) che qui non serve
+        return '<span class="area-sez pref-contatto' + (vuoto ? ' senza' : '') + '" role="button" tabindex="0"' + (vuoto ? ' aria-disabled="true"' : ' data-tel="' + esc(numero(x.t)) + '"') +
+          ' style="--ct-bg:' + c.bg + ';--ct-bd:' + c.bd + '" title="' + (vuoto ? 'Senza numero' : 'Chiama ' + esc(x.n || telVisto(x.t)) + ' (' + esc(telVisto(x.t)) + ')') + '">' +
+          esc(x.n || telVisto(x.t)) + '</span>';
+      }).join("") : '<span class="pref-vuoto">Nessun contatto: tocca ✏️ per aggiungere i numeri che chiami di più.</span>';
       // gruppi aperti o chiusi: finché l'utente non usa la barra, chiusi se ha qualcosa qui, aperti se è vuoto
-      if (!sceltaBarra) apriAree(!btnTreno && !sv.length, true);
+      if (!sceltaBarra) apriAree(!btnTreno && !sv.length && !contatti.length, true);
       if (window.__puTitoliAree) window.__puTitoliAree();
       if (window.__puCentraIcone) window.__puCentraIcone();
     }
     // matita di "I tuoi servizi": apre Contatti direttamente nella modifica
-    window.__puContattiModifica = () => {
+    window.__puContattiModifica = (soloContatti) => {
       const det = document.getElementById("sez-contatti");
       if (det && window.__puVista) window.__puVista.apri(det);
       mostraTabella();
-      const z = box.querySelector(".ct-sv-modifica");
-      if (z) setTimeout(() => z.scrollIntoView({ block: "center", behavior: "smooth" }), 150);
+      const z = soloContatti ? box : box.querySelector(".ct-sv-modifica");
+      if (z) setTimeout(() => z.scrollIntoView({ block: soloContatti ? "start" : "center", behavior: "smooth" }), 150);
     };
     const btnPrefMod = document.getElementById("preferiti-modifica");
     if (btnPrefMod) btnPrefMod.addEventListener("click", (e) => { e.stopPropagation(); window.__puContattiModifica(); });
+    const btnCtMod = document.getElementById("miei-contatti-modifica");
+    if (btnCtMod) btnCtMod.addEventListener("click", (e) => { e.stopPropagation(); window.__puContattiModifica(true); });
+    const listaCtClic = document.getElementById("miei-contatti-lista");
+    const chiama = (v) => { if (v && v.dataset.tel) location.href = "tel:" + v.dataset.tel; };
+    if (listaCtClic) {
+      listaCtClic.addEventListener("click", (e) => { e.stopPropagation(); chiama(e.target.closest(".pref-contatto")); });
+      listaCtClic.addEventListener("keydown", (e) => { const v = e.target.closest(".pref-contatto"); if (v && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); chiama(v); } });
+    }
     // barra con la freccia: apre / richiude gli altri gruppi (la scelta vale finché l'app resta aperta)
     var sceltaBarra = false;   // var: aggiornaPreferiti può essere chiamata prima di questa riga
     function apriAree(apri, daSolo) {
