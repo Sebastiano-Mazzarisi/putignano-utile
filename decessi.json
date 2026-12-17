@@ -1,11 +1,15 @@
 {
-  "aggiornato_alle": "17/12/2026 15:11",
+  "aggiornato_alle": "17/12/2026 17:11",
   "dal_data_it": "18/11/2026",
   "dal_data_iso": "2026-11-18",
   "al_data_it": "17/12/2026",
   "giorni": 30,
   "totale": 14,
   "errori_fonti": [
+    {
+      "fonte": "Ricordi di Vita",
+      "messaggio": "pagina non raggiungibile: HTTPSConnectionPool(host='www.ricordidivita.it', port=443): Read timed out. (read timeout=25)"
+    },
     {
       "fonte": "VIVIX",
       "messaggio": "pagina non raggiungibile: 522 Server Error: <none> for url: https://vivix.it/defunti-putignano"
@@ -22,7 +26,7 @@
       "data_iso": "2026-12-17",
       "data_it": "17/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid034bPPHGW2Uqb9xmbdx9QVJnmJCdVPx4HUZawGLtvgi33QkqkBcDD8ejj1yejxJfbJl&id=100057272326578",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/944783088_4726539024289707_1645885822522343782_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=XTF9yERwGL4Q7kNvwHryMYs&_nc_oc=Adqhd0eziJl2mR3hsyiUwvdUoDO8888sxakBcOTq6b3CEVgvtfOTJ0F1ggOY5VkBvFQ&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=URzezpGTlU483zyrgYaxAw&_nc_ss=7f389&oh=00_AQWeN_8rSRP8edgmuD6-kA6Nm4DRnKdXJjnw_ebnoN-ItA&oe=6B29CCF0",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/944783088_4726539024289707_1645885822522343782_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=XTF9yERwGL4Q7kNvwHryMYs&_nc_oc=Adqhd0eziJl2mR3hsyiUwvdUoDO8888sxakBcOTq6b3CEVgvtfOTJ0F1ggOY5VkBvFQ&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=TXsArHxTi9mwXtz5epF6ww&_nc_ss=7f389&oh=00_AQUEW33g2leDzA8n9DDoR1LO8ZLU85aiFkoGszTH3srvdQ&oe=6B29CCF0",
       "foto": "foto-decessi/4db504267d4f2de2.jpg",
       "altre_fonti": []
     },
@@ -36,7 +40,7 @@
       "data_iso": "2026-12-16",
       "data_it": "16/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0JTB7fM9c9JP1Y3pfjdRVzabsTsYwQEfFsS6H1XpgXFmtrmJh8Byk11uRRU2iNHbTl&id=100057272326578",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/932201225_2501254303613689_582102512454416183_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7bEzkyp_OIgQ7kNvwGTtlk4&_nc_oc=AdqZAr4wuWibq2qTIPBmBsi2dPeTXgJIwEejREyW3Ei65IhOP9rjZDWKzHS-CvjlYiA&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=q09En4vclrwqQ9b8Iq7nlg&_nc_ss=7f389&oh=00_AQUM5irhUv3tsceVIxPW9OGrEEKxWv3hQ77Nq_MvBqYwRw&oe=6B29D495",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/932201225_2501254303613689_582102512454416183_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=7bEzkyp_OIgQ7kNvwGTtlk4&_nc_oc=AdqZAr4wuWibq2qTIPBmBsi2dPeTXgJIwEejREyW3Ei65IhOP9rjZDWKzHS-CvjlYiA&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=3YxczGj_LF58-vo0HSWrNg&_nc_ss=7f389&oh=00_AQXGAYXW4VR-2inYDzbf8-eQmA9eMz6N9MJqmcrB6DR5QQ&oe=6B29D495",
       "foto": "foto-decessi/c53e3980205ac05f.jpg",
       "altre_fonti": []
     },
@@ -67,7 +71,7 @@
       "data_iso": "2026-12-13",
       "data_it": "13/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0tG3RvFR324fRUa4yfLjKTHsSxG1NM9tHa1vkvwfMFVBF4ESfHTRLf1PTZPrddbwrl&id=100057272326578",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=dEe46DppZDcQ7kNvwH41a8Q&_nc_oc=AdpLGDNiXZB_GoajXZ7ygv0eM_Evd6H0CH7AYRyaP-Z7wsHE0xY21ablpxH4rvHbUcM&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=w5te-9Jpoo27NRq1EtXzIA&_nc_ss=7f389&oh=00_AQUzZSNFWy88P_CN6hq2QqCwAbTp97ojei5HHOsY5-gugw&oe=6B29D83E",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.99422-6/961465731_1436166131615162_1800882755202480993_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=dEe46DppZDcQ7kNvwH41a8Q&_nc_oc=AdpLGDNiXZB_GoajXZ7ygv0eM_Evd6H0CH7AYRyaP-Z7wsHE0xY21ablpxH4rvHbUcM&_nc_zt=14&_nc_ht=scontent-mxp2-1.xx&_nc_gid=06zb69Ta4PaTOcfEehR3Kg&_nc_ss=7f389&oh=00_AQX8FbNtBatTV0GqV6nVGnzX0kCb4myHeorONZ9dtIyC7Q&oe=6B29D83E",
       "foto": "foto-decessi/2d83f050141fc6b7.jpg",
       "altre_fonti": []
     },
@@ -109,7 +113,7 @@
       "data_iso": "2026-12-10",
       "data_it": "10/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0C5psagziZF2jD3uAMQj6KUY3Tmgqt7zUfxtnofvtPQuomKBxKZxNdqf6xAHoprxbl&id=100057272326578",
-      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=sFjVmKQOyyoQ7kNvwG0GanL&_nc_oc=Adob41t7xiHgiT11HayubvCIg1jwie4NTeDVT8ZjlSs4JxqX88QE6jI564Bwv0NbUhA&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=w5te-9Jpoo27NRq1EtXzIA&_nc_ss=7f389&oh=00_AQUFa1H2A62MHfOkroCFo2v8GuLi0sOEA83LyaciGnj_XQ&oe=6B29B7A7",
+      "manifesto": "https://scontent-mxp1-1.xx.fbcdn.net/v/t39.99422-6/936826061_2411282243058311_136048651561289206_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=sFjVmKQOyyoQ7kNvwG0GanL&_nc_oc=Adob41t7xiHgiT11HayubvCIg1jwie4NTeDVT8ZjlSs4JxqX88QE6jI564Bwv0NbUhA&_nc_zt=14&_nc_ht=scontent-mxp1-1.xx&_nc_gid=06zb69Ta4PaTOcfEehR3Kg&_nc_ss=7f389&oh=00_AQVISWOm3RslsZ3XSTe6ESKB0lxGSOSzAv5Y3CX8l03wAA&oe=6B29EFE7",
       "foto": "foto-decessi/fb6be35587930fa9.jpg",
       "altre_fonti": []
     },
@@ -167,7 +171,7 @@
       "data_iso": "2026-11-27",
       "data_it": "27/11/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CpdpAuxD3YzCidJfL2kd58xu7VwbFrUmgNxDMXRCFmVNJQdvHFWrQS2KDHeCfa8el&id=61553841729881",
-      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=x7Jo4Jwi2s4Q7kNvwG0dc2r&_nc_oc=AdpDWe68YLF8oJ5qKD6JvvF3LC38_hCsoeK1v81MfTf3T0SZNyvNtn7dYw0_TE8kC4o&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=2e1cyKZuaXL21ISZNPMgdA&_nc_ss=7f389&oh=00_AQX0rJE8-21IEz7IgFmxLu1XKZQUo_v5WpenbnSO7Sesog&oe=6B29AF6A",
+      "manifesto": "https://scontent-mxp2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=x7Jo4Jwi2s4Q7kNvwG0dc2r&_nc_oc=AdpDWe68YLF8oJ5qKD6JvvF3LC38_hCsoeK1v81MfTf3T0SZNyvNtn7dYw0_TE8kC4o&_nc_zt=23&_nc_ht=scontent-mxp2-1.xx&_nc_gid=3k_AgWlHPBZ4j3lh09mFPA&_nc_ss=7f389&oh=00_AQWSc9BDC10N6kvpFX4vzEJd7_C0Yi_1YKj4tGBeO-IOoA&oe=6B29E7AA",
       "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     },
