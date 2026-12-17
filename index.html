@@ -824,6 +824,10 @@
     .segui-chiudi { appearance: none; border: 2px solid #ffffff; background: #ffffff; color: var(--primary-dark); width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; font-weight: 900; cursor: pointer; flex: none; }
     .segui-stato { padding: 10px 14px; font-size: .92rem; color: var(--muted); border-bottom: 2px solid var(--border); background: #f9fafc; }
     .segui-stato b { color: var(--text); }
+    /* barra percentuale: quanti treni dei tabelloni hanno già percorso e orari */
+    .segui-barra { margin-top: 10px; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .segui-barra > span { display: block; height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); border-radius: 999px; transition: width .6s ease; }
+    .segui-barra-testo { margin-top: 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
     .segui-stato .st-ok { color: var(--success); } .segui-stato .st-att { color: #b45309; } .segui-stato .st-no { color: var(--danger); }
     .segui-fermate { list-style: none; margin: 0; padding: 8px 14px; overflow: auto; flex: 1; }
     .segui-fermate li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 7px 0 7px 26px; font-variant-numeric: tabular-nums; }
@@ -3666,7 +3670,7 @@
       if (seguiK !== k) return;
       disegnaSegui(k, v);
       document.dispatchEvent(new CustomEvent("pu:segui", { detail: k }));   // la ricerca evidenzia le fermate cercate
-      seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, 30000);
+      seguiT = setTimeout(() => { if (seguiK === k && !document.getElementById("segui-ov").hidden) seguiTreno(k); }, v && Array.isArray(v.fermate) ? 30000 : 15000);
     }
     // ---- cartina del treno (Leaflet, cartina Esri come per i voli) e foglio PDF del viaggio
     let mappaT = null, stratiT = null, leafletT = null, ultimoTreno = null;
@@ -3887,6 +3891,19 @@
         alert("Non è stato possibile creare il PDF del treno. Controlla la connessione e riprova.");
       } finally { btn.disabled = false; }
     }
+    // barra percentuale: il ponte del PC scrive in ponte/viaggi quanti treni dei tabelloni hanno già i dati
+    async function barraTreni() {
+      let st = null;
+      try { st = await fetch(BASE + "/ponte/viaggi.json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+      const barra = document.getElementById("segui-barra"), testo = document.getElementById("segui-barra-testo");
+      if (!barra || !testo || !st || !st.totale) return;
+      const perc = Math.min(100, Math.round(100 * (st.pronti || 0) / st.totale));
+      const mancano = Math.max(0, st.totale - (st.pronti || 0)), minuti = Math.max(1, Math.ceil(mancano / (st.per_giro || 15)));
+      barra.hidden = false;
+      barra.firstChild.style.width = perc + "%";
+      testo.textContent = "Treni con i dati pronti: " + (st.pronti || 0) + " su " + st.totale + " (" + perc + "%)" +
+        (mancano ? " · ancora circa " + minuti + (minuti === 1 ? " minuto" : " minuti") : "");
+    }
     function disegnaSegui(k, v) {
       const lista = document.getElementById("segui-fermate");
       const nuovo = lista.dataset.k !== k;
@@ -3897,7 +3914,9 @@
       if (!v || !Array.isArray(v.fermate)) {
         // tutti i treni dei tabelloni hanno i dati (il ponte del PC li legge anche ore prima): se mancano ancora,
         // stanno arrivando (treno appena comparso sul tabellone o ponte appena riavviato); il pannello si riaggiorna da solo
-        document.getElementById("segui-stato").innerHTML = "Sto recuperando percorso e orari di questo treno: compariranno entro pochi minuti.";
+        document.getElementById("segui-stato").innerHTML = "Sto recuperando percorso e orari di questo treno: compariranno entro pochi minuti." +
+          "<div class='segui-barra' id='segui-barra' hidden><span style='width:0%'></span></div><div class='segui-barra-testo' id='segui-barra-testo'></div>";
+        barraTreni();
         lista.innerHTML = ""; document.getElementById("segui-piede").textContent = "";
         return;
       }
