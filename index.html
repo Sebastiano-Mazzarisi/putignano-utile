@@ -1816,20 +1816,23 @@
     .aree-griglia .area-card.pref-card { cursor: default; }
     /* barra discreta con la freccia sotto "I tuoi servizi" (giù: mostra i gruppi) e sotto l'ultimo gruppo (su: li richiude) */
     .pref-barra { grid-column: 1 / -1; display: none; align-items: center; justify-content: center; width: 100%; height: 38px; padding: 0; margin: 0;
-      background: #ffffff; border: 1px solid #d8dee6; border-radius: 14px; color: #94a3b8; cursor: pointer; font: inherit; }
-    .pref-barra:hover { color: #16a34a; border-color: #16a34a; }
+      background: #fffdf0; border: 1px solid #f3e9b5; border-radius: 14px; color: #a8a29e; cursor: pointer; font: inherit; }
+    .pref-barra:hover { background: #fffbe0; color: #a16207; border-color: #e9d77a; }
     .pref-barra.su svg { transform: rotate(180deg); }
-    body.pu-con-preferiti:not(.pu-aree-aperte) #aree-griglia { display: none; }
-    body.pu-con-preferiti:not(.pu-aree-aperte) #pref-apri { display: flex; }
-    body.pu-con-preferiti.pu-aree-aperte #pref-chiudi { display: flex; }
+    /* una sola barra, sempre subito sotto "I tuoi servizi": freccia giù = mostra i gruppi, freccia su = li richiude */
+    body:not(.pu-aree-aperte) #aree-griglia { display: none; }
+    #pref-apri { display: flex; margin-bottom: 14px; }
+    body.pu-aree-aperte #pref-apri svg { transform: rotate(180deg); }
+    .aree-griglia .area-card.pref-card .area-servizi span.pref-vuoto { background: none; border: 0; padding: 0 46px 0 0; box-shadow: none; white-space: normal;
+      font-size: .95rem; font-weight: 600; color: #334155; line-height: 1.35; align-self: center; cursor: default; }
     body.pu-in-area .pref-barra, body.pu-cerca-attiva .pref-barra, body.pu-cerca-aperta .pref-barra { display: none !important; }
     .aree-griglia .area-card.pref-card .area-nome { padding-right: 52px; }
     .pref-modifica { position: absolute; top: 10px; right: 12px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
       font-size: 1.25rem; line-height: 1; background: #ffffff; border: 2px solid #16a34a; border-radius: 12px; cursor: pointer; padding: 0; }
     .pref-modifica:active { transform: scale(0.94); }
     .aree-griglia .area-card.pref-card:active { transform: none; }
-    .aree-griglia .area-card.pref-card .area-sez.pref-treno { background: #16a34a; border-color: #15803d; color: #ffffff; font-weight: 700; }
-    .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; }
+    .aree-griglia .area-card.pref-card .area-sez.pref-treno { background: #bbf7d0; border-color: #16a34a; color: #0f172a; font-weight: 800; }
+    .aree-griglia .area-card.pref-card .area-sez:hover { background: #ffffff; border-color: #16a34a; color: #0f172a; }
     body.pu-in-area #preferiti-box, body.pu-cerca-attiva #preferiti-box { display: none; }
     /* --- CERCA: ricerca furba nella prima videata (tutta nel telefono, senza internet) --- */
     .cerca-box { grid-column: 1 / -1; margin: 0 0 12px; min-width: 0; max-width: 100%; }
@@ -2016,17 +2019,16 @@
     <div class="cerca-risultati" id="cerca-risultati" aria-live="polite"></div>
   </div>
   <!-- SERVIZI PREFERITI dell'utente (scelti nel servizio Contatti, solo su questo dispositivo): prima di tutte le aree -->
-  <div class="aree-griglia" id="preferiti-box" hidden>
+  <div class="aree-griglia" id="preferiti-box">
     <div class="card area-card pref-card" style="--a-colore:#16a34a;--a-chiaro:#dcfce7;--a-scuro:#0f172a">
       <span class="area-nome">I tuoi servizi</span>
       <button type="button" class="pref-modifica" id="preferiti-modifica" title="Modifica i tuoi servizi" aria-label="Modifica i tuoi servizi">✏️</button>
       <span class="area-corpo"><span class="area-ico" aria-hidden="true">⭐</span><span class="area-servizi" id="preferiti-lista"></span></span>
     </div>
   </div>
-  <!-- con almeno un servizio preferito la prima videata mostra solo "I tuoi servizi": la barra con la freccia apre/chiude gli altri gruppi -->
+  <!-- "I tuoi servizi" sempre visibile; la barra con la freccia, sempre qui sotto, mostra / nasconde tutti gli altri gruppi -->
   <button type="button" class="pref-barra" id="pref-apri" aria-label="Mostra tutti i gruppi" title="Mostra tutti i gruppi"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="aree-griglia" id="aree-griglia"></div>
-  <button type="button" class="pref-barra su" id="pref-chiudi" aria-label="Mostra solo I tuoi servizi" title="Mostra solo I tuoi servizi"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="area-testa" id="area-testa">
     <button type="button" class="area-indietro" id="area-indietro" title="Torna alle aree" aria-label="Torna alle aree">🏠</button>
     <div class="area-titolo" id="area-titolo" title="Torna alle aree"></div>
@@ -4778,8 +4780,6 @@
       const riq = document.getElementById("preferiti-box"), lista = document.getElementById("preferiti-lista");
       if (!riq || !lista) return;
       const sv = serviziScelti(servizi);
-      riq.hidden = !sv.length;
-      document.body.classList.toggle("pu-con-preferiti", sv.length > 0);   // con preferiti: gli altri gruppi si aprono con la barra
       // treno seguito con "Segui": per primo, riapre subito la sua scheda (sparisce un'ora dopo l'arrivo)
       let tr = null;
       try { tr = JSON.parse(localStorage.getItem("putignano-utile-treno-seguito") || "null"); } catch (e) {}
@@ -4787,7 +4787,10 @@
       const btnTreno = tr ? '<span class="area-sez pref-treno" role="button" tabindex="0" data-treno="' + esc(tr.k) + '" title="Riapri il treno che stai seguendo">Treno ' + esc(tr.n) +
         (tr.dest ? ' → ' + esc(tr.dest.charAt(0) + tr.dest.slice(1).toLowerCase()) : '') + '</span>' : "";
       // come nei gruppi: solo il nome del servizio (senza icona)
-      lista.innerHTML = btnTreno + sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("");
+      lista.innerHTML = btnTreno + sv.map(x => '<span class="area-sez" role="button" tabindex="0" data-sez="' + x.id + '" title="Apri ' + esc(x.nome) + '">' + esc(x.nome) + '</span>').join("") +
+        (!btnTreno && !sv.length ? '<span class="pref-vuoto">Nessun servizio scelto: tocca ✏️ per aggiungere quelli che usi di più.</span>' : "");
+      // gruppi aperti o chiusi: finché l'utente non usa la barra, chiusi se ha qualcosa qui, aperti se è vuoto
+      if (!sceltaBarra) apriAree(!btnTreno && !sv.length, true);
       if (window.__puTitoliAree) window.__puTitoliAree();
       if (window.__puCentraIcone) window.__puCentraIcone();
     }
@@ -4802,8 +4805,12 @@
     const btnPrefMod = document.getElementById("preferiti-modifica");
     if (btnPrefMod) btnPrefMod.addEventListener("click", (e) => { e.stopPropagation(); window.__puContattiModifica(); });
     // barra con la freccia: apre / richiude gli altri gruppi (la scelta vale finché l'app resta aperta)
-    const apriAree = (apri) => {
+    var sceltaBarra = false;   // var: aggiornaPreferiti può essere chiamata prima di questa riga
+    function apriAree(apri, daSolo) {
       document.body.classList.toggle("pu-aree-aperte", apri);
+      const barra = document.getElementById("pref-apri");
+      if (barra) { const t = apri ? "Nascondi gli altri gruppi" : "Mostra tutti i gruppi"; barra.title = t; barra.setAttribute("aria-label", t); }
+      if (daSolo) return;
       if (apri) {
         if (window.__puTitoliAree) requestAnimationFrame(window.__puTitoliAree);
         if (window.__puCentraIcone) requestAnimationFrame(window.__puCentraIcone);
@@ -4811,10 +4818,9 @@
         const pref = document.getElementById("preferiti-box");
         if (pref) pref.scrollIntoView({ block: "start", behavior: "smooth" });
       }
-    };
-    const barraApri = document.getElementById("pref-apri"), barraChiudi = document.getElementById("pref-chiudi");
-    if (barraApri) barraApri.addEventListener("click", () => apriAree(true));
-    if (barraChiudi) barraChiudi.addEventListener("click", () => apriAree(false));
+    }
+    const barraApri = document.getElementById("pref-apri");
+    if (barraApri) barraApri.addEventListener("click", () => { sceltaBarra = true; apriAree(!document.body.classList.contains("pu-aree-aperte")); });
     const listaPref = document.getElementById("preferiti-lista");
     const apriPref = (v) => {
       if (v && v.dataset.treno) { if (window.__puSeguiTreno) window.__puSeguiTreno(v.dataset.treno); return; }
