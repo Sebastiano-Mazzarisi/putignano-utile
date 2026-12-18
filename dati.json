@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "18/12/2026 11:39",
-  "carburanti_aggiornati": "18/12/2026 11:39",
-  "notizie_aggiornate": "18/12/2026 11:39",
+  "ultimo_aggiornamento": "18/12/2026 14:50",
+  "carburanti_aggiornati": "18/12/2026 14:50",
+  "notizie_aggiornate": "18/12/2026 14:50",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Noci - Un pranzo multietnico per fare comunità e superare lo stigma",
+      "link": "https://www.informatissimo.net/lettori/19474-noci-un-pranzo-multietnico-per-fare-comunit-e-superare-lo-stigma.html",
+      "data": "Fri, 18 Dec 2026 12:06:59 +0100",
+      "estratto": "Alla comunità Il Germoglio, piatti di diverse tradizioni, giochi e una tombolata hanno riunito i partecipanti al progetto SAI La Nuova Dimora, la comunità e gli operatori del te...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Truffa ad anziana a Mola di Bari: tre arrestati, salvata da vicina",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19470-truffa-ad-anziana-a-mola-di-bari-tre-arrestati-salvata-da-vicina.html",
       "data": "Thu, 17 Dec 2026 15:41:31 +0100",
@@ -391,16 +398,9 @@
       "data": "Tue, 15 Dec 2026 15:41:32 +0100",
       "estratto": "L'operazione delle autorità doganali e della Guardia di Finanza ha permesso di intercettare un ingente quantitativo di tabacchi lavorati esteri destinato al mercato tedesco, non...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Sanità territoriale, i medici pugliesi chiedono fondi certi e tempi brevi alla Regione",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19452-sanit-territoriale-i-medici-pugliesi-chiedono-fondi-certi-e-tempi-brevi-alla-regione.html",
-      "data": "Tue, 15 Dec 2026 15:31:33 +0100",
-      "estratto": "I sindacati dei medici di Medicina generale chiedono alla Regione Puglia un accordo integrativo con risorse adeguate. Prevista una manifestazione a Bari il 19 dicembre per solle...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "18/12/2026 11:39",
+  "farmacie_aggiornate": "18/12/2026 14:50",
   "farmacie": {
     "turni": {
       "2026-12-18": [
@@ -436,12 +436,6 @@
         "apertura": "8:30-13:00"
       },
       {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
@@ -464,6 +458,12 @@
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
         "apertura": ""
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
+        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "18/12/2026 11:39",
+  "joyfit_aggiornata": "18/12/2026 14:50",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
