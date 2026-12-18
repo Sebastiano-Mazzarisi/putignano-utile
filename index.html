@@ -6262,7 +6262,7 @@
     const ora = new Date(), g = ora.getDay();
     const lista = (datiSupermercati.supermercati || []).map(sm => ({ sm, st: statoSupermercato(sm, ora) }));
     const peso = { aperto: 0, chiuso: 1, ignoto: 2 };
-    lista.sort((x, y) => peso[x.st.stato] - peso[y.st.stato]);
+    // ordine alfabetico (già applicato al caricamento): niente riordino per aperto/chiuso
     // si ridisegna solo se qualcosa è cambiato (così non si chiudono gli orari aperti dall'utente)
     const firma = g + "|" + lista.map(x => x.sm.nome + (x.sm.indirizzo || "") + x.st.stato + (x.st.fino || "") + (x.st.riapre || "")).join("|");
     if (firma === renderSupermercati.firma) return;
@@ -6303,6 +6303,9 @@
       const res = await fetch("supermercati.json?t=" + Date.now());
       if (!res.ok) throw new Error("HTTP " + res.status);
       datiSupermercati = await res.json();
+      // sempre in ordine alfabetico (nome, poi indirizzo), qualunque sia l'ordine nel file
+      if (datiSupermercati && Array.isArray(datiSupermercati.supermercati)) datiSupermercati.supermercati.sort((x, y) =>
+        String(x.nome || "").localeCompare(String(y.nome || ""), "it", { sensitivity: "base" }) || String(x.indirizzo || "").localeCompare(String(y.indirizzo || ""), "it", { numeric: true }));
       renderSupermercati();
       if (!caricaSupermercati.avviato) { caricaSupermercati.avviato = true; setInterval(renderSupermercati, 60000); }   // "aperto/chiuso" si aggiorna ogni minuto
     } catch (err) {
