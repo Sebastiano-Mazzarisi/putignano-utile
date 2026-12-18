@@ -1,7 +1,7 @@
 {
  "titolo": "Apertura supermercati",
  "aggiornato": "18/12/2026",
- "fonte": "Siti ufficiali Conad, Famila, Eurospin; Pagine Gialle; schede dei punti vendita",
+ "fonte": "Siti ufficiali Conad, Famila, Eurospin, Dok; Pagine Gialle; schede dei punti vendita",
  "nota": "Nei giorni festivi gli orari possono cambiare: in caso di dubbio telefona prima.",
  "supermercati": [
   {
@@ -88,6 +88,72 @@
     ],
     [
      "07:30-20:30"
+    ]
+   ]
+  },
+  {
+   "nome": "Conad",
+   "tipo": "Supermercato",
+   "indirizzo": "Via Vincenzo Laterza, 42",
+   "telefono": "080 405 7835",
+   "orari": [
+    [],
+    [
+     "08:00-13:30",
+     "16:30-20:30"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:30"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:30"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:30"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:30"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:30"
+    ]
+   ]
+  },
+  {
+   "nome": "Dok",
+   "tipo": "Supermercato",
+   "indirizzo": "Via Giacomo Puccini, 5",
+   "telefono": "080 493 4792",
+   "orari": [
+    [],
+    [
+     "08:00-13:30",
+     "16:30-20:45"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:45"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:45"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:45"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:45"
+    ],
+    [
+     "08:00-13:30",
+     "16:30-20:45"
     ]
    ]
   },
