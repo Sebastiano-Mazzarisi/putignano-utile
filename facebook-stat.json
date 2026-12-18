@@ -1,23 +1,23 @@
 {
- "aggiornato": "2026-12-18T08:20",
+ "aggiornato": "2026-12-18T09:35",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 252,
+   "oggi": 261,
    "nome": "page_media_view",
-   "28_giorni": 2482
+   "28_giorni": 2743
   },
   "persone": {
-   "oggi": 239,
+   "oggi": 229,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 1533
+   "28_giorni": 1737
   },
   "interazioni": {
-   "oggi": 0,
+   "oggi": 2,
    "nome": "page_post_engagements",
-   "28_giorni": 64
+   "28_giorni": 66
   },
   "visite_pagina": {
-   "oggi": 3,
+   "oggi": 0,
    "nome": "page_views_total",
    "28_giorni": 288
   }
@@ -48,7 +48,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 226,
+   "visualizzazioni": 227,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
   },
   {

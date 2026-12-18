@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "18/12/2026 08:20",
-  "carburanti_aggiornati": "18/12/2026 08:20",
-  "notizie_aggiornate": "18/12/2026 08:20",
+  "ultimo_aggiornamento": "18/12/2026 09:34",
+  "carburanti_aggiornati": "18/12/2026 09:34",
+  "notizie_aggiornate": "18/12/2026 09:34",
   "carburanti": [
     {
       "id": "27534",
@@ -17,37 +17,37 @@
           "carburante": "Benzina",
           "prezzo": 2.09,
           "self": false,
-          "aggiornamento": "15/12/2026 07:10:13"
+          "aggiornamento": "17/12/2026 07:22:06"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.88,
           "self": true,
-          "aggiornamento": "14/12/2026 07:21:24"
+          "aggiornamento": "16/12/2026 18:25:04"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.35,
           "self": false,
-          "aggiornamento": "15/12/2026 07:10:13"
+          "aggiornamento": "17/12/2026 07:22:06"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.14,
           "self": true,
-          "aggiornamento": "14/12/2026 18:31:04"
+          "aggiornamento": "17/12/2026 07:22:06"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.45,
           "self": false,
-          "aggiornamento": "15/12/2026 07:10:13"
+          "aggiornamento": "17/12/2026 07:22:06"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.24,
           "self": true,
-          "aggiornamento": "14/12/2026 18:31:04"
+          "aggiornamento": "17/12/2026 07:22:06"
         }
       ]
     },
@@ -101,37 +101,37 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "14/12/2026 18:46:50"
+          "aggiornamento": "16/12/2026 18:40:05"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "14/12/2026 18:46:50"
+          "aggiornamento": "16/12/2026 18:40:05"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.359,
+          "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "14/12/2026 18:46:50"
+          "aggiornamento": "16/12/2026 18:40:05"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "14/12/2026 18:46:50"
+          "aggiornamento": "16/12/2026 18:40:05"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "14/12/2026 18:46:50"
+          "aggiornamento": "16/12/2026 18:40:05"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "14/12/2026 18:46:50"
+          "aggiornamento": "16/12/2026 18:40:05"
         }
       ]
     },
@@ -231,39 +231,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.099,
+          "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "15/12/2026 08:26:22"
+          "aggiornamento": "16/12/2026 09:08:02"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.889,
+          "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "15/12/2026 08:26:22"
+          "aggiornamento": "16/12/2026 09:08:02"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.369,
           "self": false,
-          "aggiornamento": "15/12/2026 08:26:22"
+          "aggiornamento": "16/12/2026 09:08:02"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.159,
           "self": true,
-          "aggiornamento": "15/12/2026 08:26:22"
+          "aggiornamento": "16/12/2026 09:08:02"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "15/12/2026 08:26:22"
+          "aggiornamento": "16/12/2026 09:08:02"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "15/12/2026 08:26:22"
+          "aggiornamento": "16/12/2026 09:08:02"
         }
       ]
     },
@@ -281,25 +281,25 @@
           "carburante": "Benzina",
           "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "14/12/2026 10:34:32"
+          "aggiornamento": "16/12/2026 09:53:48"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "14/12/2026 10:34:32"
+          "aggiornamento": "16/12/2026 09:53:48"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.369,
+          "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "14/12/2026 10:34:32"
+          "aggiornamento": "16/12/2026 09:53:48"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "14/12/2026 10:34:32"
+          "aggiornamento": "16/12/2026 09:53:48"
         }
       ]
     },
@@ -315,15 +315,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.879,
+          "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "13/12/2026 21:49:05"
+          "aggiornamento": "16/12/2026 14:07:33"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.139,
+          "prezzo": 2.119,
           "self": true,
-          "aggiornamento": "13/12/2026 21:49:05"
+          "aggiornamento": "16/12/2026 14:07:33"
         }
       ]
     }
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "18/12/2026 08:20",
+  "farmacie_aggiornate": "18/12/2026 09:34",
   "farmacie": {
     "turni": {
       "2026-12-18": [
@@ -436,6 +436,12 @@
         "apertura": "8:30-13:00"
       },
       {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
@@ -458,12 +464,6 @@
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
         "apertura": ""
-      },
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
         "nome": "Losacco",
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "18/12/2026 08:20",
+  "joyfit_aggiornata": "18/12/2026 09:34",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
