@@ -1,7 +1,7 @@
 {
  "titolo": "Apertura supermercati",
  "aggiornato": "18/12/2026",
- "fonte": "Siti ufficiali Conad, Famila, Eurospin, Dok; Pagine Gialle; schede dei punti vendita",
+ "fonte": "Siti ufficiali Famila, Conad, Dok, Lidl, Penny, Eurospin, MD",
  "nota": "Nei giorni festivi gli orari possono cambiare: in caso di dubbio telefona prima.",
  "supermercati": [
   {
@@ -14,22 +14,22 @@
      "08:00-13:00"
     ],
     [
-     "07:30-20:30"
+     "08:00-20:30"
     ],
     [
-     "07:30-20:30"
+     "08:00-20:30"
     ],
     [
-     "07:30-20:30"
+     "08:00-20:30"
     ],
     [
-     "07:30-20:30"
+     "08:00-20:30"
     ],
     [
-     "07:30-20:30"
+     "08:00-20:30"
     ],
     [
-     "07:30-20:30"
+     "08:00-20:30"
     ]
    ]
   },
@@ -69,7 +69,7 @@
    "telefono": "080 405 4296",
    "orari": [
     [
-     "08:00-13:00"
+     "08:00-20:00"
     ],
     [
      "07:30-20:30"
@@ -283,7 +283,16 @@
      "08:00-20:30"
     ]
    ],
-   "nota": "Orari diversi l'8 e il 31 dicembre: chiedi al punto vendita."
+   "eccezioni": {
+    "2026-12-25": [],
+    "2026-12-26": [],
+    "2026-12-27": [
+     "08:00-20:30"
+    ],
+    "2026-12-31": [
+     "08:00-13:00"
+    ]
+   }
   }
  ]
 }
