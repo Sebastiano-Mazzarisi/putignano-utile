@@ -1,8 +1,59 @@
 {
- "aggiornato": "18/12/2026 07:41",
+ "aggiornato": "18/12/2026 12:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6453,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in data 30 dicembre 2026, in via Savonarola dal civ. 1 al civ. 5, dalle ore 08:00 alle ore 12:00, per scarico mobili.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "923",
+   "data_atto": "2026-12-18",
+   "pubblicato_dal": "2026-12-18",
+   "pubblicato_al": "2027-01-02",
+   "periodi": [
+    [
+     "2026-12-30",
+     "2026-12-30"
+    ]
+   ]
+  },
+  {
+   "n": 6452,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - il giorno 21 dicembre 2026, dalle ore 10:30 alle ore 15:30, in via Manzoni civ. 21, per trasloco.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "922",
+   "data_atto": "2026-12-18",
+   "pubblicato_dal": "2026-12-18",
+   "pubblicato_al": "2027-01-02",
+   "periodi": [
+    [
+     "2026-12-21",
+     "2026-12-21"
+    ]
+   ]
+  },
+  {
+   "n": 6451,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta e di fermata - con rimozione forzata dei veicoli - su ambo i lati di via Giovanni Laterza dal civ. 41 al civ. 47, in data 22 dicembre 2026, dalle ore 06:30 alle ore 17:00, per scarico materiale edile.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "921",
+   "data_atto": "2026-12-18",
+   "pubblicato_dal": "2026-12-18",
+   "pubblicato_al": "2027-01-02",
+   "periodi": [
+    [
+     "2026-12-22",
+     "2026-12-22"
+    ]
+   ]
+  },
   {
    "n": 6396,
    "scheda": "viabilita",
