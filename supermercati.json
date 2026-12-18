@@ -1,35 +1,35 @@
 {
  "titolo": "Apertura supermercati",
- "aggiornato": "01/12/2026",
- "fonte": "Pagine Gialle, siti di Conad ed Eurospin, schede dei punti vendita",
+ "aggiornato": "18/12/2026",
+ "fonte": "Siti ufficiali Conad, Famila, Eurospin; Pagine Gialle; schede dei punti vendita",
  "nota": "Nei giorni festivi gli orari possono cambiare: in caso di dubbio telefona prima.",
  "supermercati": [
   {
    "nome": "Famila",
    "tipo": "Supermercato",
-   "indirizzo": "Via Federico II",
+   "indirizzo": "Viale Federico II, 32",
    "telefono": "080 405 5295",
    "orari": [
     [
      "08:00-13:00"
     ],
     [
-     "08:00-20:30"
+     "07:30-20:30"
     ],
     [
-     "08:00-20:30"
+     "07:30-20:30"
     ],
     [
-     "08:00-20:30"
+     "07:30-20:30"
     ],
     [
-     "08:00-20:30"
+     "07:30-20:30"
     ],
     [
-     "08:00-20:30"
+     "07:30-20:30"
     ],
     [
-     "08:00-20:30"
+     "07:30-20:30"
     ]
    ]
   },
@@ -65,7 +65,7 @@
   {
    "nome": "Conad",
    "tipo": "Supermercato",
-   "indirizzo": "Via Turi",
+   "indirizzo": "Via Turi, snc",
    "telefono": "080 405 4296",
    "orari": [
     [
@@ -123,7 +123,7 @@
   {
    "nome": "Penny",
    "tipo": "Discount",
-   "indirizzo": "Via G. Murat, 59",
+   "indirizzo": "Viale Gioacchino Murat, 59",
    "telefono": "800 901 290",
    "orari": [
     [
@@ -187,7 +187,7 @@
   {
    "nome": "MD",
    "tipo": "Discount",
-   "indirizzo": "Via Turi, 41",
+   "indirizzo": "Via Turi, 1",
    "telefono": "320 166 9105",
    "orari": [
     [
