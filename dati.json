@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "19/12/2026 11:40",
-  "carburanti_aggiornati": "19/12/2026 11:40",
-  "notizie_aggiornate": "19/12/2026 11:40",
+  "ultimo_aggiornamento": "19/12/2026 14:13",
+  "carburanti_aggiornati": "19/12/2026 14:13",
+  "notizie_aggiornate": "19/12/2026 14:13",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Putignano - L'archivio della Tessitura Mummolo alla Fondazione Di Vagno",
+      "link": "https://www.informatissimo.net/appuntamenti/19478-putignano-l-archivio-della-tessitura-mummolo-alla-fondazione-di-vagno.html",
+      "data": "Sat, 19 Dec 2026 11:48:55 +0100",
+      "estratto": "Otto faldoni e circa 140 fotografie raccontano la storia dell’impresa. Il fondo sarà presentato lunedì 21 dicembre a Conversano, durante la Giornata del donatore.&nbsp; L’archiv...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Controlli della polizia nei locali pubblici del Barese: chiusure e sanzioni",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19477-controlli-della-polizia-nei-locali-pubblici-del-barese-chiusure-e-sanzioni.html",
+      "data": "Sat, 19 Dec 2026 10:51:32 +0100",
+      "estratto": "L’operazione, disposta dal Questore Annino Gargano, ha portato alla luce diverse violazioni amministrative legate all’organizzazione di eventi danzanti senza le necessarie autor...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Incendio in una villa a Mola di Bari nella notte: nessun ferito",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19476-incendio-in-una-villa-a-mola-di-bari-nella-notte-nessun-ferito.html",
       "data": "Fri, 18 Dec 2026 15:01:38 +0100",
@@ -384,23 +398,9 @@
       "data": "Wed, 16 Dec 2026 07:01:33 +0100",
       "estratto": "L'iniziativa dei Carabinieri di Bari, finanziata dalla Regione Puglia e realizzata con Soroptimist International Italia, punta a prevenire la violenza di genere attraverso dispo...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Sequestrati barca e immobile a imprenditore foggiano",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19455-sequestrati-barca-e-immobile-a-imprenditore-foggiano.html",
-      "data": "Tue, 15 Dec 2026 15:46:28 +0100",
-      "estratto": "L'operazione della Direzione investigativa antimafia su proposta della Dda di Bari rientra in un più ampio quadro di contrasto ai patrimoni illeciti. L'imprenditore era già stat...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Maxisequestro di sigarette al porto di Bari: carico nascosto tra le arance",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19454-maxisequestro-di-sigarette-al-porto-di-bari-carico-nascosto-tra-le-arance.html",
-      "data": "Tue, 15 Dec 2026 15:41:32 +0100",
-      "estratto": "L'operazione delle autorità doganali e della Guardia di Finanza ha permesso di intercettare un ingente quantitativo di tabacchi lavorati esteri destinato al mercato tedesco, non...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "19/12/2026 11:40",
+  "farmacie_aggiornate": "19/12/2026 14:13",
   "farmacie": {
     "turni": {
       "2026-12-19": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "19/12/2026 11:40",
+  "joyfit_aggiornata": "19/12/2026 14:13",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,7 +1477,9 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
+  ],
   "allerta": {
     "bollettino": "20261218_1447",
     "giorni": {
