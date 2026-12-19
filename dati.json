@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "19/12/2026 14:13",
-  "carburanti_aggiornati": "19/12/2026 14:13",
-  "notizie_aggiornate": "19/12/2026 14:13",
+  "ultimo_aggiornamento": "19/12/2026 14:38",
+  "carburanti_aggiornati": "19/12/2026 14:38",
+  "notizie_aggiornate": "19/12/2026 14:38",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "19/12/2026 14:13",
+  "farmacie_aggiornate": "19/12/2026 14:38",
   "farmacie": {
     "turni": {
       "2026-12-19": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "19/12/2026 14:13",
+  "joyfit_aggiornata": "19/12/2026 14:38",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,9 +1477,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261218_1447",
     "giorni": {

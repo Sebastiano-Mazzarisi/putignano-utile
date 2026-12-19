@@ -616,6 +616,18 @@
     .srv-azioni a.srv-sito { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px;
       background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); white-space: nowrap; }
     .mt-allerta { margin-top: 12px; }
+    /* PULLMAN (FlixBus, Itabus, Marino): ricerca della corsa e compagnie */
+    .pm-cerca { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .pm-riga { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pm-riga label { flex: 0 0 62px; font-weight: 900; font-size: 0.92rem; }
+    .pm-riga select, .pm-riga input { flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 800; font-size: 1rem; padding: 8px 10px;
+      border: 2px solid var(--primary-dark); border-radius: 10px; background: #ffffff; color: var(--text); }
+    .pm-fisso { flex: 1 1 auto; font-weight: 900; font-size: 1rem; padding: 8px 10px; border-radius: 10px; background: var(--primary-soft); }
+    .pm-inverti { display: block; margin: 0 0 8px 70px; font: inherit; font-weight: 900; font-size: 0.9rem; padding: 6px 10px; border-radius: 10px;
+      background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); cursor: pointer; }
+    .pm-vai { display: block; text-align: center; text-decoration: none; background: #73d700; color: #ffffff; font-weight: 900; font-size: 1.02rem;
+      padding: 11px 12px; border-radius: 10px; margin-top: 4px; }
+    .pm-nota { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 8px; line-height: 1.35; }
     .allerta-segno { flex: 1 1 100%; display: flex; gap: 8px; font-size: 0.85rem; font-weight: 900; line-height: 1.25; }
     .allerta-segno > div { flex: 1; background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; }
     .allerta-segno .pallino { display: block; font-size: 1.6rem; }
@@ -2435,6 +2447,44 @@
         <div class="ae-piede">
           <span id="tb-aggiornato"></span>
           <span>Dati: <a href="http://www.viaggiatreno.it/infomobilita/index.jsp" target="_blank" rel="noopener">ViaggiaTreno</a> · Trenitalia e Ferrovie del Sud Est · binario giallo = cambiato</span>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- PULLMAN: autobus a lunga percorrenza da e per Putignano, Bari e Aeroporto di Bari (FlixBus, Itabus, Marino).
+       Nessun dato da scaricare: la ricerca apre il sito della compagnia con tratta e data già scelte. -->
+  <details class="card sez" id="sez-pullman" data-area="mobilita" data-tempo="Pullman">
+    <summary><span class="ico" data-icona="🚌">🚌</span><span class="sez-testo"><span class="sez-nome">Pullman</span></span></summary>
+    <div class="sez-corpo">
+      <div class="pm-cerca">
+        <div class="pm-riga"><label for="pm-qui" id="pm-l1">Da</label><select id="pm-qui" aria-label="Putignano o Bari"></select></div>
+        <div class="pm-riga"><label for="pm-dest" id="pm-l2">A</label><select id="pm-dest" aria-label="Città"></select></div>
+        <button type="button" class="pm-inverti" id="pm-inverti">⇅ Inverti andata e ritorno</button>
+        <div class="pm-riga"><label for="pm-data">Giorno</label><input type="date" id="pm-data" aria-label="Giorno del viaggio"></div>
+        <a class="pm-vai" id="pm-vai" href="https://www.flixbus.it/autobus/putignano" target="_blank" rel="noopener">Cerca su FlixBus</a>
+        <div class="pm-nota">Si apre FlixBus con tratta e giorno già scelti: orari, prezzi e posti liberi sono quelli del momento.</div>
+      </div>
+      <div class="link-list srv-std">
+        <div class="servizio">
+          <div class="srv-nome">🟢 FlixBus</div>
+          <div class="srv-desc">Putignano: Viale Cavalieri di Malta, 44 · Bari: Terminal Bus di Via Capruzzi · Italia ed estero</div>
+          <div class="srv-azioni"><a class="srv-sito" href="https://www.flixbus.it/autobus/putignano" target="_blank" rel="noopener">🌐 Sito</a><a class="mappa srv-mappa" href="https://www.google.com/maps/search/?api=1&query=40.852478%2C17.124428" target="_blank" rel="noopener" title="Fermata di Putignano" aria-label="Fermata di Putignano">📍 Putignano</a><a class="mappa srv-mappa" href="https://www.google.com/maps/search/?api=1&query=Terminal%20Bus%20Via%20Capruzzi%2C%20Bari" target="_blank" rel="noopener" title="Fermata di Bari" aria-label="Fermata di Bari">📍 Bari</a></div>
+        </div>
+        <div class="servizio">
+          <div class="srv-nome">🔵 Itabus</div>
+          <div class="srv-desc">Da Putignano e da Bari (Terminal Bus di Via Capruzzi) · Roma, Napoli, Firenze, Bologna, Milano</div>
+          <div class="srv-azioni"><a class="srv-sito" href="https://www.itabus.it/" target="_blank" rel="noopener">🌐 Sito</a></div>
+        </div>
+        <div class="servizio">
+          <div class="srv-nome">🟠 Marino Autolinee</div>
+          <div class="srv-desc">Da Putignano e da Bari (Terminal Bus di Via Capruzzi) · Milano, Torino e Nord Italia, corse notturne</div>
+          <div class="srv-azioni"><a class="srv-sito" href="https://www.marinobus.it/" target="_blank" rel="noopener">🌐 Sito</a></div>
+        </div>
+        <div class="servizio">
+          <div class="srv-nome">⚖️ Confronta tutte le compagnie</div>
+          <div class="srv-desc">Orari e prezzi di FlixBus, Itabus, Marino e altri insieme</div>
+          <div class="srv-azioni"><a class="srv-sito" href="https://www.omio.it/autobus/putignano-rdvxq" target="_blank" rel="noopener">🌐 Da Putignano</a><a class="srv-sito" href="https://www.omio.it/autobus/bari" target="_blank" rel="noopener">🌐 Da Bari</a></div>
         </div>
       </div>
     </div>
@@ -9447,7 +9497,8 @@
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
         auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
-        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", bari: "trenibari", baricentrale: "trenibari", trenibari: "trenibari", trenobari: "trenibari", trenitalia: "trenibari", trenoputignano: "treni", impostazione: "impostazioni"
+        rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", bari: "trenibari", baricentrale: "trenibari", trenibari: "trenibari", trenobari: "trenibari", trenitalia: "trenibari", trenoputignano: "treni", impostazione: "impostazioni",
+        flixbus: "pullman", flix: "pullman", itabus: "pullman", marino: "pullman", marinobus: "pullman", corriera: "pullman", corriere: "pullman", autolinee: "pullman", bus: "pullman"
       };
       const q = pulisci(chiesto);
       if (q === "test") return null;   // modalità test, non un servizio
@@ -10617,6 +10668,7 @@
       "sez-aeroporto": "aeroporto aereo aerei volo voli partenze arrivi bari palese karol wojtyla destinazione provenienza gate check in nastro bagagli stato imbarco decollato atterrato segui il volo tabellone",
       "sez-treni": "treno treni stazione fse ferrovie sud est partenze arrivi binario orari treni putignano destinazione provenienza stato linea via castellana casamassima martina franca segui il treno",
       "sez-trenibari": "treno treni bari centrale trenitalia frecciarossa frecce intercity regionale regionali binario destinazione provenienza stato partenze arrivi segui il treno",
+      "sez-pullman": "pullman bari terminal bus capruzzi aeroporto estero parigi londra monaco germania flixbus flix bus itabus marino marinobus autolinee corriera corriere autobus lunga percorrenza biglietto biglietti viaggio roma napoli milano torino firenze bologna fermata",
       "sez-supermercati": "supermercato supermercati spesa discount alimentari negozi negozio",
       "sez-rosticcerie": "rosticceria rosticcerie menu pranzo cena mangiare gastronomia cibo menu del giorno piatti primi secondi asporto",
       "sez-carnevale": "carnevale sfilata sfilate carri propaggini giovedi eventi festa feste",
@@ -12838,6 +12890,62 @@
     }
     window.addEventListener("message", (e) => ricevi(e.data));
     if (canale) canale.onmessage = (e) => ricevi(e.data);
+  })();
+</script>
+<script>
+  // --- Pullman: ricerca FlixBus da/per Putignano, Bari o Aeroporto di Bari. Gli identificativi delle città sono quelli di
+  //     FlixBus (global.api.flixbus.com, città raggiungibili da Putignano e da Bari, dicembre 2026). ---
+  (function () {
+    const QUI = [["Putignano", "9bb89cdc-a076-4d57-89dd-6fc34ec9ec05"], ["Bari", "40df3bba-8646-11e6-9066-549f350fcb0c"], ["Aeroporto di Bari", "1070a357-8a82-4805-85f3-e72d831a4246"]];
+    const GRUPPI = [
+      ["Italia", [
+        ["Roma", "40de90ff-8646-11e6-9066-549f350fcb0c"], ["Roma Fiumicino (aeroporto)", "105d8c7f-86c9-430f-85ea-5b502d2c21bc"], ["Roma Ciampino (aeroporto)", "661be483-28f7-4776-8d7b-1dfa08c6f288"],
+        ["Napoli", "40e096c1-8646-11e6-9066-549f350fcb0c"], ["Caserta", "40e1c491-8646-11e6-9066-549f350fcb0c"], ["Salerno", "40e1c543-8646-11e6-9066-549f350fcb0c"],
+        ["Pescara", "40df3966-8646-11e6-9066-549f350fcb0c"], ["Perugia", "40e2814b-8646-11e6-9066-549f350fcb0c"], ["Firenze", "40de71c6-8646-11e6-9066-549f350fcb0c"],
+        ["Siena", "40e10ab9-8646-11e6-9066-549f350fcb0c"], ["Pisa", "40e09bc2-8646-11e6-9066-549f350fcb0c"], ["Bologna", "40df3653-8646-11e6-9066-549f350fcb0c"],
+        ["Modena", "40e09e0a-8646-11e6-9066-549f350fcb0c"], ["Ferrara", "40e09774-8646-11e6-9066-549f350fcb0c"], ["Padova", "40de8868-8646-11e6-9066-549f350fcb0c"],
+        ["Venezia", "40dea03b-8646-11e6-9066-549f350fcb0c"], ["Verona", "40dea1ff-8646-11e6-9066-549f350fcb0c"], ["Brescia", "40df2b0e-8646-11e6-9066-549f350fcb0c"],
+        ["Milano", "40ddcc6e-8646-11e6-9066-549f350fcb0c"], ["Milano Malpensa (aeroporto)", "40e324e7-8646-11e6-9066-549f350fcb0c"], ["Bergamo Orio al Serio (aeroporto)", "e66b26bd-758d-4c59-ad1f-eddf72800f3e"],
+        ["Torino", "40deee02-8646-11e6-9066-549f350fcb0c"], ["Genova", "40df4521-8646-11e6-9066-549f350fcb0c"], ["Lamezia Terme", "d16a96de-9755-4588-847f-d25dedc241a4"]]],
+      ["Estero", [
+        ["Parigi", "40de8964-8646-11e6-9066-549f350fcb0c"], ["Londra", "40dfdfd8-8646-11e6-9066-549f350fcb0c"], ["Berlino", "40d8f682-8646-11e6-9066-549f350fcb0c"],
+        ["Monaco di Baviera", "40d901a5-8646-11e6-9066-549f350fcb0c"], ["Francoforte", "40d90407-8646-11e6-9066-549f350fcb0c"], ["Stoccarda", "40d90995-8646-11e6-9066-549f350fcb0c"],
+        ["Zurigo", "40d8fa3c-8646-11e6-9066-549f350fcb0c"], ["Ginevra", "40df585b-8646-11e6-9066-549f350fcb0c"], ["Vienna", "40de1f31-8646-11e6-9066-549f350fcb0c"],
+        ["Praga", "40de1ad1-8646-11e6-9066-549f350fcb0c"], ["Amsterdam", "40dde3b8-8646-11e6-9066-549f350fcb0c"], ["Bruxelles", "40de6287-8646-11e6-9066-549f350fcb0c"],
+        ["Barcellona", "40e086ed-8646-11e6-9066-549f350fcb0c"], ["Madrid", "9a07bb38-3596-48eb-a857-18fd01199c62"], ["Zagabria", "40dea87d-8646-11e6-9066-549f350fcb0c"]]],
+      ["Puglia", QUI]
+    ];
+    const qui = document.getElementById("pm-qui"), sel = document.getElementById("pm-dest"), data = document.getElementById("pm-data"), vai = document.getElementById("pm-vai");
+    if (!qui || !sel || !data || !vai) return;
+    let versoQui = false;
+    const leggi = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+    const scrivi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const opz = (c, scelto) => "<option value='" + c[1] + "'" + (c[1] === scelto ? " selected" : "") + ">" + c[0] + "</option>";
+    qui.innerHTML = QUI.map(c => opz(c, leggi("pu-pullman-qui"))).join("");
+    // l'altra città: tutte tranne quella scelta sopra (si può fare anche Putignano–Bari)
+    function riempiDest() {
+      const prima = sel.value || leggi("pu-pullman-citta");
+      sel.innerHTML = GRUPPI.map(g => "<optgroup label='" + g[0] + "'>" + g[1].filter(c => c[1] !== qui.value).map(c => opz(c, prima)).join("") + "</optgroup>").join("");
+    }
+    const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    data.min = iso(new Date()); data.value = iso(new Date());
+    function aggiorna() {
+      const [a, m, g] = (data.value || iso(new Date())).split("-");
+      const da = versoQui ? sel.value : qui.value, verso = versoQui ? qui.value : sel.value;
+      vai.href = "https://shop.flixbus.it/search?departureCity=" + da + "&arrivalCity=" + verso + "&rideDate=" + g + "." + m + "." + a + "&adult=1";
+      scrivi("pu-pullman-qui", qui.value); scrivi("pu-pullman-citta", sel.value);
+    }
+    document.getElementById("pm-inverti").addEventListener("click", () => {
+      versoQui = !versoQui;
+      document.getElementById("pm-l1").textContent = versoQui ? "A" : "Da";
+      document.getElementById("pm-l2").textContent = versoQui ? "Da" : "A";
+      aggiorna();
+    });
+    // a giorno nuovo (app lasciata aperta) la data non resta nel passato
+    vai.addEventListener("click", () => { if (data.value < iso(new Date())) data.value = iso(new Date()); aggiorna(); });
+    qui.addEventListener("change", () => { riempiDest(); aggiorna(); });
+    sel.addEventListener("change", aggiorna); data.addEventListener("change", aggiorna);
+    riempiDest(); aggiorna();
   })();
 </script>
 </body>
