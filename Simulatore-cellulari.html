@@ -25,6 +25,11 @@
   .telefono.android { border-radius: 38px; padding: 12px; }
   .telefono.pc { border-radius: 14px; padding: 12px 12px 30px; background: #1f2937; }
   .telefono.pc .schermo { border-radius: 4px; }
+  /* televisore: cornice sottile e piedistallo */
+  .telefono.tv { border-radius: 10px; padding: 14px 14px 18px; background: #0b0b0c; box-shadow: 0 18px 40px rgba(15,23,42,.35), inset 0 0 0 2px #2a2a2e; }
+  .telefono.tv .schermo { border-radius: 2px; }
+  .telefono.tv::before { content: "SONY"; position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); color: #9ca3af; font-size: 11px; letter-spacing: .25em; font-weight: 700; }
+  .telefono.tv::after { content: ""; position: absolute; left: 50%; bottom: -60px; width: 22%; margin-left: -11%; height: 60px; background: linear-gradient(#3f3f46, #18181b); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
   .telefono.pc::after { content: ""; position: absolute; left: 50%; bottom: -26px; width: 30%; margin-left: -15%; height: 26px; background: #9ca3af; border-radius: 0 0 10px 10px; }
   .schermo { position: relative; background: #fff; border-radius: 40px; overflow: hidden; }
   .telefono.android .schermo { border-radius: 28px; }
@@ -48,6 +53,7 @@
     <option value="http://localhost:8765/index.html#test">Putignano Utile — dal PC (senza pubblicare)</option>
     <option value="https://sebastiano-mazzarisi.github.io/putignano-utile/#test">Putignano Utile — online</option>
     <option value="https://sebastiano-mazzarisi.github.io/Menu/">Menu rosticcerie</option>
+    <option value="http://localhost:8770/">Treno-TV — pagina della TV (con Treno-TV acceso)</option>
   </select>
   <input type="text" id="indirizzo" placeholder="Indirizzo della pagina da provare">
   <button class="primario" id="apri">Apri</button>
@@ -55,6 +61,7 @@
   <button id="ruota" title="Verticale / orizzontale">⤾ Ruota</button>
   <label>Zoom <select id="zoom"><option value="auto">Adatta</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
   <button id="aggiungi" title="Aggiungi un altro schermo">＋ Schermo</button>
+  <button id="aggiungiTv" title="Aggiungi la TV Sony 65 pollici">＋ TV 65″</button>
   <label title="Quello che fai in uno schermo si ripete negli altri"><input type="checkbox" id="sincro"> Sincronizza</label>
 </header>
 <main id="banco"></main>
@@ -66,7 +73,10 @@
   di Safari (iPhone) si vedono solo sul telefono vero. Le barre di stato e di navigazione sono disegnate sopra il sito
   per mostrare lo spazio che occupano. Con "Sincronizza" tocchi, scorrimenti e testo scritto in uno schermo si ripetono
   negli altri (funziona con Putignano Utile, che ha il codice apposta; gli altri siti si vedono ma non si sincronizzano). Alcuni siti (es. Facebook, Google) non si lasciano aprire dentro un'altra pagina:
-  al loro posto compare una faccina triste. Per tornare alle tue app usa il menu "Le mie app…" in alto.
+  al loro posto compare una faccina triste. Per tornare alle tue app usa il menu "Le mie app…" in alto.<br>
+  <b>TV 65″:</b> con "＋ TV 65″" (o scegliendola nel menu di uno schermo) si aggiunge la TV Sony 65 pollici. Ci sono due misure:
+  1920×1080 è lo schermo vero; 960×540 è come di solito il browser della TV e Google Cast vedono le pagine (pixel doppi).
+  Con Treno-TV acceso, "Le mie app… → Treno-TV" mostra la pagina del treno come la vedrà la TV.
 </p>
 <script>
 // Modelli: larghezza x altezza in punti CSS, barra di stato in alto, spazio in basso (barra home / navigazione)
@@ -81,6 +91,10 @@ const MODELLI = [
   { id: "piccolo",       nome: "Android piccolo (360×640)", w: 360, h: 640, tipo: "android", stato: 24, basso: 48, forma: "foro" },
   { id: "pc-portatile",  nome: "PC portatile (1366×768)",  w: 1366, h: 657, tipo: "pc", stato: 0, basso: 0, forma: "" },
   { id: "pc-fullhd",     nome: "PC Full HD (1920×1080)",   w: 1920, h: 945, tipo: "pc", stato: 0, basso: 0, forma: "" },
+  // TV Sony 65" Android TV: lo schermo è 1920×1080; il browser della TV e Google Cast di solito disegnano le pagine
+  // come 960×540 punti (pixel doppi), quindi ci sono entrambe le misure
+  { id: "tv-65",         nome: "TV Sony 65″ Android (1920×1080)", w: 1920, h: 1080, tipo: "tv", stato: 0, basso: 0, forma: "" },
+  { id: "tv-65-browser", nome: "TV Sony 65″ — browser della TV (960×540)", w: 960, h: 540, tipo: "tv", stato: 0, basso: 0, forma: "" },
 ];
 const CHIAVE = "simulatore-cellulari";
 let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test", telefoni: ["iphone-15", "galaxy-a", "pc-portatile"], orizzontale: false, zoom: "auto", sincro: true };
@@ -113,7 +127,7 @@ function disegna() {
   const coppie = [];
   stato.telefoni.forEach((idModello, i) => {
     const m = MODELLI.find(x => x.id === idModello) || MODELLI[0];
-    const oriz = stato.orizzontale && m.tipo !== "pc";
+    const oriz = stato.orizzontale && m.tipo !== "pc" && m.tipo !== "tv";
     const W = oriz ? m.h : m.w, H = oriz ? m.w : m.h;
     const alto = oriz ? 0 : m.stato, basso = oriz ? (m.tipo === "ios" ? 21 : m.basso) : m.basso;
     const post = document.createElement("div");
@@ -127,7 +141,7 @@ function disegna() {
     });
     const misure = document.createElement("div");
     misure.className = "misure";
-    misure.textContent = m.tipo === "pc" ? `finestra del browser ${W} × ${H} punti` : `${W} × ${H} punti — area del sito ${W} × ${H - alto - basso}`;
+    misure.textContent = m.tipo === "pc" ? `finestra del browser ${W} × ${H} punti` : m.tipo === "tv" ? `schermo della TV ${W} × ${H} punti (16:9)` : `${W} × ${H} punti — area del sito ${W} × ${H - alto - basso}`;
     const tel = document.createElement("div");
     tel.className = "telefono " + m.tipo + (oriz ? " orizzontale" : "");
     const schermo = document.createElement("div");
@@ -189,7 +203,7 @@ function adattaTutti(coppie) {
     tel.style.transformOrigin = "top left";
     tel.style.transform = "scale(" + z + ")";
     scala.style.width = Math.ceil(W * z) + "px";
-    scala.style.height = Math.ceil(H * z + (tel.classList.contains("pc") ? 26 * z : 0)) + "px";
+    scala.style.height = Math.ceil(H * z + (tel.classList.contains("pc") ? 26 * z : tel.classList.contains("tv") ? 60 * z : 0)) + "px";
   });
 }
 
@@ -212,6 +226,7 @@ $("ricarica").addEventListener("click", disegna);
 $("ruota").addEventListener("click", () => { stato.orizzontale = !stato.orizzontale; salva(); disegna(); });
 $("zoom").addEventListener("change", () => { stato.zoom = $("zoom").value; salva(); disegna(); });
 $("aggiungi").addEventListener("click", () => { stato.telefoni.push("iphone-se"); salva(); disegna(); });
+$("aggiungiTv").addEventListener("click", () => { stato.telefoni.push("tv-65"); salva(); disegna(); });
 let attesa = null;
 // la finestra cambia misura: si riadatta solo la scala, SENZA ricaricare gli schermi (prima si ricaricavano
 // e si perdeva quello che c'era aperto, es. il QR che va a schermo intero spariva subito)
