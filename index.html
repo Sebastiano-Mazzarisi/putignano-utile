@@ -13129,7 +13129,7 @@
     disegnaFermate();
 
     // ---------------- Segui il pullman ----------------
-    let seguiId = null, seguiT = null, mappa = null, strati = null, leaflet = null, percorsi = {};
+    let seguiId = null, seguiT = null, mappa = null, strati = null, leaflet = null, percorsi = {}, ultimoV = null;
     function pannello() {
       let ov = document.getElementById("pmf-ov");
       if (ov) return ov;
@@ -13138,9 +13138,18 @@
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il pullman'><div class='segui-testa'><div><div class='segui-titolo' id='pmf-titolo'></div>" +
         "<div class='segui-sotto' id='pmf-sotto'></div></div><div class='segui-tasti'><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
         "<div class='volo-mappa treno-mappa' id='pmf-mappa' hidden></div><div class='segui-stato' id='pmf-stato'></div>" +
+        "<div class='segui-voce' id='pmf-voce' hidden><button type='button' id='pmf-voce-btn'></button>" +
+        "<label class='segui-voce-dove'>Scendo a <select id='pmf-voce-dove' aria-label='Fermata in cui scendi'></select></label>" +
+        "<label class='segui-voce-dove'>Voce <select id='pmf-voce-tipo' aria-label='Voce degli annunci'></select></label><span id='pmf-voce-nota'></span></div>" +
         "<ol class='segui-fermate' id='pmf-fermate'></ol><div class='segui-piede' id='pmf-piede'></div></div>";
       document.body.appendChild(ov);
-      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, a, button")) chiudi(); });
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .segui-voce, a, button, select, label")) chiudi(); });
+      ov.querySelector("#pmf-voce-btn").addEventListener("click", () => { if (voce.id && voce.id === seguiId) fermaVoce(); else avviaVoce(seguiId); });
+      ov.querySelector("#pmf-voce-dove").addEventListener("change", (e) => { if (seguiId) { voce.dest[seguiId] = e.target.value; if (ultimoV) disegnaSegui(ultimoV, percorsi[seguiId]); } });
+      ov.querySelector("#pmf-voce-tipo").addEventListener("change", (e) => {   // stessa voce scelta per i treni: si salva e si fa sentire subito
+        try { localStorage.setItem("putignano-utile-voce", e.target.value); } catch (x) {}
+        parla("Ciao, sono la voce degli annunci dei pullman di Putignano Utile.");
+      });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
       return ov;
     }
@@ -13221,9 +13230,14 @@
         (fa !== null ? "<br><small>Posizione GPS di " + (fa < 1 ? "meno di un minuto" : fa + " min") + " fa" + (moto ? " · " + moto : "") + "</small>" : "");
       else { const o = oreDi(primo); stato = "<b>Non ancora partito</b> da " + esc(breve(primo.stop.name)) + (primo.departure ? " (partenza prevista alle " + hm(primo.departure.scheduled) + ")" : "") +
         (o.d >= 1 ? " · <span class='" + classeRit(o.d) + "'>" + testoRit(o.d) + "</span>" : ""); }
+      // fermata in cui scendo (o in cui aspetto qualcuno): orario previsto di arrivo lì
+      ultimoV = v;
+      const dest = destinazione(v, v.id), cd = calls.find(c => breve(c.stop.name) === dest);
+      if (cd && cd !== ultimo && !arrivato && !passata(cd, v)) { const od = oreDi(cd); stato += "<br>Arrivo a <b>" + esc(dest) + "</b> previsto alle <b>" + hm(od.eff || od.prev) + "</b>" + (od.d >= 1 ? " <span class='" + classeRit(od.d) + "'>(+" + od.d + "')</span>" : ""); }
       document.getElementById("pmf-stato").innerHTML = stato;
+      statoVoce();
       const lista = document.getElementById("pmf-fermate");
-      const qui = /^(putignano|bari)\b/i;
+      const qui = { test: (n) => breve(n) === dest };
       lista.innerHTML = calls.map(c => {
         const fatta = passata(c, v), o = oreDi(c);
         const bus = inViaggio && prossima && c.sequence === prossima.sequence ? "<li class='segui-treno'><span class='segui-icona'>🚌</span> in viaggio</li>" : "";
@@ -13278,6 +13292,122 @@
           }
         }, 60);
       }).catch(() => { box.hidden = true; });
+    }
+    // ---------------- Annunci a voce (come per i treni) ----------------
+    // Ogni 5 minuti il telefono dice dove si trova il pullman e quando arriva alla fermata scelta ("Scendo a").
+    // Voce italiana del dispositivo; la voce scelta è la stessa dei treni. Lo schermo resta acceso finché gli annunci sono attivi.
+    const voce = { id: "", timer: null, lock: null, prossimo: 0, dest: {}, menu: "", menuVoci: "" };
+    const VOCE_OGNI_MS = 5 * 60000;
+    // fermata in cui scendo: scelta dall'utente; altrimenti Putignano o Bari se il pullman ci passa (e non ci parte), se no il capolinea
+    function destinazione(v, id) {
+      const F = (v && v.calls || []).map(c => breve(c.stop.name));
+      if (!F.length) return "";
+      if (voce.dest[id] && F.includes(voce.dest[id])) return voce.dest[id];
+      return F.slice(1).find(n => /^putignano$/i.test(n)) || F.slice(1).find(n => /^bari$/i.test(n)) || F[F.length - 1];
+    }
+    const nomeParlato = (v) => "pullman " + ((v.brand && v.brand.name) || "FlixBus") + " " + String((v.line && v.line.code) || "").replace(/^N/, "N ");
+    const ritParlato = (d) => !d || Math.abs(d) < 2 ? "in orario" : d > 0 ? "con " + d + " minuti di ritardo" : "con " + Math.abs(d) + " minuti di anticipo";
+    const aP = (n) => (/^a/i.test(n) ? "ad " : "a ") + n;   // "ad Andria", "a Bari"
+    function frasePullman(v) {
+      if (!v || !Array.isArray(v.calls) || !v.calls.length) return "";
+      const F = v.calls, st = v.status || {}, nome = nomeParlato(v), primo = F[0], ultimo = F[F.length - 1];
+      const dest = destinazione(v, v.id), cd = F.find(c => breve(c.stop.name) === dest);
+      if (cd && cd !== ultimo && passata(cd, v)) { const o = oreDi(cd); return "Il " + nome + " è arrivato " + aP(dest) + " alle " + hm(o.eff || o.prev) + ". Annunci terminati."; }
+      if (passata(ultimo, v)) { const o = oreDi(ultimo); return "Il " + nome + " è arrivato " + aP(breve(ultimo.stop.name)) + " alle " + hm(o.eff || o.prev) + ". Annunci terminati."; }
+      if (st.progress !== "IN_PROGRESS") { const o = oreDi(primo); return "Il " + nome + " non è ancora partito da " + breve(primo.stop.name) + ". Partenza prevista alle " + hm(o.eff || o.prev) + (o.d >= 2 ? ", " + ritParlato(o.d) : "") + "."; }
+      const prossima = F.find(c => !passata(c, v)), prima = [...F].reverse().find(c => passata(c, v));
+      let dove;
+      if (st.has_arrived_at_next_stop && prossima) dove = "Il " + nome + " è fermo alla fermata di " + breve(prossima.stop.name) + ".";
+      else if (prima && prossima) dove = "Il " + nome + " si trova tra " + breve(prima.stop.name) + " e " + breve(prossima.stop.name) + ".";
+      else dove = "Il " + nome + " è in viaggio verso " + breve((prossima || ultimo).stop.name) + ".";
+      const op = oreDi(prossima || ultimo);
+      let frase = dove + " Sarà " + aP(breve((prossima || ultimo).stop.name)) + " alle " + hm(op.eff || op.prev) + " " + ritParlato(op.d) + ".";
+      if (cd && prossima && cd.sequence > prossima.sequence) { const od = oreDi(cd); frase += " Arrivo " + aP(dest) + " previsto alle " + hm(od.eff || od.prev) + "."; }
+      return frase;
+    }
+    function parla(testo) {
+      if (!testo || !window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(testo);
+      u.lang = "it-IT"; u.rate = 1;
+      const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+      const punti = (x) => /premium/i.test(x.name) ? 100 : /avanzat|enhanced|migliorat/i.test(x.name) ? 90 : /natural|neural/i.test(x.name) ? 80 :
+        /google/i.test(x.name) ? 70 : /siri/i.test(x.name) ? 60 : /alice|federica|elsa|luca|isabella|diego/i.test(x.name) ? 40 : x.localService ? 20 : 10;
+      let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
+      const vv = voci.find(x => x.name === scelta) || voci.sort((a, b) => punti(b) - punti(a))[0];
+      if (vv) u.voice = vv;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+    async function tieniAcceso() {
+      try { if (navigator.wakeLock && !voce.lock && voce.id && !document.hidden) { voce.lock = await navigator.wakeLock.request("screen"); voce.lock.addEventListener("release", () => { voce.lock = null; }); } } catch (e) {}
+    }
+    if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", () => { voce.menuVoci = ""; statoVoce(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && voce.id) { tieniAcceso(); if (Date.now() >= voce.prossimo) annuncio(); } });
+    async function annuncio() {
+      const id = voce.id;
+      if (!id) return;
+      clearTimeout(voce.timer);
+      let v = null;
+      try { v = await chiedi("/gis/v3/ride/" + id); } catch (e) {}
+      if (voce.id !== id) return;
+      const frase = frasePullman(v);
+      if (frase) parla(frase);
+      voce.prossimo = Date.now() + VOCE_OGNI_MS;
+      if (/Annunci terminati/.test(frase)) { fermaVoce(true); return; }
+      voce.timer = setTimeout(annuncio, VOCE_OGNI_MS);
+      statoVoce();
+    }
+    function avviaVoce(id) {
+      if (!id || !window.speechSynthesis) { alert("Questo dispositivo non può leggere ad alta voce."); return; }
+      voce.id = id;
+      parla("Annunci attivi: ogni cinque minuti ti dirò dove si trova il pullman.");   // primo annuncio dentro il tocco: sblocca la voce su iPhone
+      tieniAcceso();
+      setTimeout(annuncio, 4000);
+      voce.prossimo = Date.now() + 4000;
+      statoVoce();
+    }
+    function fermaVoce(daSolo) {
+      voce.id = ""; clearTimeout(voce.timer);
+      if (!daSolo && window.speechSynthesis) speechSynthesis.cancel();
+      try { if (voce.lock) voce.lock.release(); } catch (e) {}
+      voce.lock = null;
+      statoVoce();
+    }
+    function statoVoce() {
+      const box = document.getElementById("pmf-voce");
+      if (!box) return;
+      const v = ultimoV && ultimoV.id === seguiId ? ultimoV : null;
+      const finito = v && passata(v.calls[v.calls.length - 1], v);
+      box.hidden = !window.speechSynthesis || !v || (finito && voce.id !== seguiId);
+      if (box.hidden) return;
+      const attivo = voce.id && voce.id === seguiId;
+      // "Scendo a": le fermate ancora da raggiungere (si ridisegna solo quando cambiano, per non disturbare chi lo sta usando)
+      const sel = document.getElementById("pmf-voce-dove");
+      const future = v.calls.filter((c, i) => i > 0 && !passata(c, v)).map(c => breve(c.stop.name));
+      const dest = destinazione(v, seguiId);
+      if (!future.includes(dest)) future.unshift(dest);
+      const firma = seguiId + "|" + future.join("|") + "|" + dest;
+      if (firma !== voce.menu && document.activeElement !== sel) {
+        voce.menu = firma;
+        sel.innerHTML = future.map(n => "<option" + (n === dest ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+      }
+      // "Voce": tutte le voci italiane del dispositivo
+      const selV = document.getElementById("pmf-voce-tipo");
+      if (selV && document.activeElement !== selV) {
+        const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+        let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
+        const firmaV = voci.map(x => x.name).join("|") + "#" + scelta;
+        if (firmaV !== voce.menuVoci) {
+          voce.menuVoci = firmaV;
+          selV.innerHTML = "<option value=''>Automatica (la migliore)</option>" + voci.map(x => "<option value=\"" + esc(x.name) + "\"" + (x.name === scelta ? " selected" : "") + ">" + esc(x.name) + "</option>").join("");
+          selV.parentElement.hidden = !voci.length;
+        }
+      }
+      const btn = document.getElementById("pmf-voce-btn");
+      btn.textContent = attivo ? "🔇 Ferma gli annunci a voce" : "🔊 Annunci a voce ogni 5 minuti";
+      btn.classList.toggle("attivo", !!attivo);
+      document.getElementById("pmf-voce-nota").textContent = attivo
+        ? (voce.prossimo > Date.now() + 5000 ? "Prossimo annuncio alle " + hm(new Date(voce.prossimo).toISOString()) + " · tieni l'app aperta" : "Tieni l'app aperta")
+        : (voce.id ? "Annunci attivi per un altro pullman" : "");
     }
     window.__puSeguiPullman = segui;
   })();

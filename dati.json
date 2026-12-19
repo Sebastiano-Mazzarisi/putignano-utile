@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "19/12/2026 14:54",
-  "carburanti_aggiornati": "19/12/2026 14:54",
-  "notizie_aggiornate": "19/12/2026 14:54",
+  "ultimo_aggiornamento": "19/12/2026 15:57",
+  "carburanti_aggiornati": "19/12/2026 15:57",
+  "notizie_aggiornate": "19/12/2026 15:57",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Noci - Domenica 20 dicembre torna la Fiera: le strade interessate",
+      "link": "https://www.informatissimo.net/appuntamenti/19479-noci-il-20-dicembre-torna-la-fiera-le-strade-interessate.html",
+      "data": "Sat, 19 Dec 2026 14:52:54 +0100",
+      "estratto": "Banchi in piazza Garibaldi e nelle vie del centro. Dalle 5 alle 15 cambiano sosta e viabilità; ai giardini di via Tommaso Fiore c’è anche Scinn Abbasce, è Natale.&nbsp; Domenica...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Putignano - L'archivio della Tessitura Mummolo alla Fondazione Di Vagno",
       "link": "https://www.informatissimo.net/appuntamenti/19478-putignano-l-archivio-della-tessitura-mummolo-alla-fondazione-di-vagno.html",
       "data": "Sat, 19 Dec 2026 11:48:55 +0100",
@@ -391,16 +398,9 @@
       "data": "Wed, 16 Dec 2026 15:46:29 +0100",
       "estratto": "Un grave incidente ha scosso la comunità locale: due diciannovenni hanno perso la vita e una ragazza è rimasta ferita. Le autorità stanno cercando di chiarire la dinamica dello...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Mobile Angels, a Bari più tutela per le donne a rischio di violenza",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19456-mobile-angels-a-bari-pi-tutela-per-le-donne-a-rischio-di-violenza.html",
-      "data": "Wed, 16 Dec 2026 07:01:33 +0100",
-      "estratto": "L'iniziativa dei Carabinieri di Bari, finanziata dalla Regione Puglia e realizzata con Soroptimist International Italia, punta a prevenire la violenza di genere attraverso dispo...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "19/12/2026 14:54",
+  "farmacie_aggiornate": "19/12/2026 15:57",
   "farmacie": {
     "turni": {
       "2026-12-19": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "19/12/2026 14:54",
+  "joyfit_aggiornata": "19/12/2026 15:57",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1479,9 +1479,9 @@
   },
   "errori": [],
   "allerta": {
-    "bollettino": "20261218_1447",
+    "bollettino": "20261219_1518",
     "giorni": {
-      "2026-12-18": {
+      "2026-12-19": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1491,7 +1491,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-19": {
+      "2026-12-20": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
