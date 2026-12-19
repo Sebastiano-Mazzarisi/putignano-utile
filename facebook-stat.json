@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-18T15:12",
+ "aggiornato": "2026-12-19T08:21",
  "metriche": {
   "visualizzazioni": {
    "oggi": 261,
@@ -28,6 +28,18 @@
  "mi_piace": 181,
  "post": [
   {
+   "id": "1458318357367327_122109346503568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#ambulanze ---------- Nella sezione Ambulanze di Putignano Utile trovi le associazioni e i servizi privati di trasporto infermi di Putignano e dintorni, con i numeri da …",
+   "data": "2026-12-18",
+   "link": "https://www.facebook.com/reel/1630024775071389/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 206,
+   "miniatura": "fb-miniature/1458318357367327_122109346503568520.jpg"
+  },
+  {
    "id": "1458318357367327_122109346533568520",
    "tipo": "video",
    "testo": "https://is.gd/putignanoutile_fb#pediatri ---------- Nella sezione Pediatri di Putignano Utile trovi i pediatri di Putignano con indirizzo, telefono e orari della settimana. L'app ti dice chi è in stud…",
@@ -36,7 +48,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 0,
+   "visualizzazioni": 1,
    "miniatura": "fb-miniature/1458318357367327_122109346533568520.jpg"
   },
   {
@@ -48,7 +60,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 227,
+   "visualizzazioni": 228,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
   },
   {
@@ -60,7 +72,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 236,
+   "visualizzazioni": 237,
    "miniatura": "fb-miniature/1458318357367327_122109346467568520.jpg"
   },
   {
@@ -72,7 +84,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 205,
+   "visualizzazioni": 206,
    "miniatura": "fb-miniature/1458318357367327_122109346461568520.jpg"
   },
   {
@@ -84,7 +96,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 8,
+   "visualizzazioni": 10,
    "miniatura": "fb-miniature/1458318357367327_122109346449568520.jpg"
   },
   {
@@ -96,7 +108,7 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 211,
+   "visualizzazioni": 212,
    "miniatura": "fb-miniature/1458318357367327_122109371943568520.jpg"
   },
   {
@@ -120,7 +132,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 21,
+   "visualizzazioni": 22,
    "miniatura": "fb-miniature/1458318357367327_122107810311568520.jpg"
   },
   {
@@ -132,7 +144,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 7,
+   "visualizzazioni": 8,
    "miniatura": "fb-miniature/1458318357367327_1216508140948972.jpg"
   },
   {
@@ -144,7 +156,7 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 15,
+   "visualizzazioni": 16,
    "miniatura": "fb-miniature/1458318357367327_122107594455568520.jpg"
   },
   {
@@ -168,7 +180,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 305,
+   "visualizzazioni": 306,
    "miniatura": "fb-miniature/1458318357367327_122104389699568520.jpg"
   },
   {
@@ -180,7 +192,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 28,
+   "visualizzazioni": 29,
    "miniatura": "fb-miniature/1458318357367327_122104388589568520.jpg"
   },
   {
@@ -192,25 +204,14 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 250,
+   "visualizzazioni": 251,
    "miniatura": "fb-miniature/1458318357367327_122104121007568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122103284373568520",
-   "tipo": "post",
-   "testo": "https://is.gd/putignanoutile_fb#parcheggio #PutignanoUtile #Putignano #ParcheggioPutignano #DoveHoParcheggiato #AppPutignano #ServiziPutignano",
-   "data": "2026-12-06",
-   "link": "https://www.facebook.com/122111693889568520/posts/122103284373568520",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 52,
-   "miniatura": "fb-miniature/1458318357367327_122103284373568520.jpg"
   }
  ],
  "storico": {
   "2026-12-16": 181,
   "2026-12-17": 181,
-  "2026-12-18": 181
+  "2026-12-18": 181,
+  "2026-12-19": 181
  }
 }
