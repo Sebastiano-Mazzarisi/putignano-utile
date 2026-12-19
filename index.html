@@ -492,6 +492,8 @@
     [data-pannello][hidden] { display: none !important; }
     .filter-bar.schede { flex-wrap: nowrap; gap: 8px; }
     .filter-bar.schede .filter-btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* scheda scelta: sempre il nome intero a grandezza normale (prende lo spazio che le serve, le altre si stringono) */
+    .filter-bar.schede .filter-btn.active { flex: 0 0 auto; overflow: visible; text-overflow: clip; }
     .farm-prossimi { margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--border); }
     .farm-prossimi-tit { font-size: 0.8rem; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
     summary.farm-prossimi-tit { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--primary-dark); }
@@ -6104,15 +6106,15 @@
       (ctrl.ultimo_controllo ? `<br>Ultimo controllo automatico: ${e(ctrl.ultimo_controllo)}.` : "") + `</div>`;
   }
 
-  // --- Testo che non entra: si riduce il carattere fino a farlo stare tutto (mai sotto il 55%) ---
-  function adattaTesto(el) {
+  // --- Testo che non entra: si riduce il carattere fino a farlo stare tutto (mai sotto il minimo, di norma il 55%) ---
+  function adattaTesto(el, minimo = 0.55) {
     if (!el) return;
     el.style.fontSize = "";
     if (!el.clientWidth) return;            // elemento non visibile: si adatta quando compare
     const base = parseFloat(getComputedStyle(el).fontSize);
     let dim = base;
-    while (el.scrollWidth > el.clientWidth + 1 && dim > base * 0.55) {
-      dim -= 1;
+    while (el.scrollWidth > el.clientWidth + 1 && dim > base * minimo) {
+      dim = Math.max(base * minimo, dim - 1);   // mai sotto il minimo
       el.style.fontSize = dim + "px";
     }
   }
@@ -6121,7 +6123,15 @@
       n.style.whiteSpace = "nowrap"; n.style.overflow = "hidden"; n.style.maxWidth = "100%";
       adattaTesto(n);
     });
-    document.querySelectorAll(".filter-bar.schede .filter-btn").forEach(adattaTesto);
+    document.querySelectorAll(".filter-bar.schede").forEach(adattaSchede);
+  }
+  // Pulsanti delle schede (tutti i servizi): la scheda scelta mostra sempre il nome intero a grandezza normale;
+  // le altre, se il nome non entra, rimpiccioliscono il carattere fino al -20% e poi, se serve, finiscono con "...".
+  function adattaSchede(barra) {
+    if (!barra) return;
+    const bottoni = Array.from(barra.querySelectorAll(".filter-btn"));
+    bottoni.forEach(b => { b.style.fontSize = ""; });
+    bottoni.filter(b => !b.classList.contains("active")).forEach(b => adattaTesto(b, 0.8));
   }
   window.addEventListener("resize", adattaNomiRiquadri);
 
@@ -6314,6 +6324,7 @@
   function attivaScheda(barra, nome) {
     barra.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.scheda === nome));
     barra.parentElement.querySelectorAll(":scope > [data-pannello]").forEach(p => { p.hidden = p.dataset.pannello !== nome; });
+    if (typeof adattaSchede === "function") requestAnimationFrame(() => adattaSchede(barra));
   }
   function primaScheda(contenitore) {
     contenitore.querySelectorAll(".filter-bar.schede").forEach(barra => {
