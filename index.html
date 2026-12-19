@@ -1279,6 +1279,31 @@
     .alb-titolo { font-size: 1rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
     .alb-info { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
     .alb-vuoto { text-align: center; font-weight: 700; color: var(--muted); padding: 14px 0; }
+    /* Nati (dati ISTAT, nati.json scritto da Nati.py) */
+    .nt-box { background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 14px; padding: 14px 12px; text-align: center; margin-bottom: 10px; }
+    .nt-tit { font-size: 0.95rem; font-weight: 800; color: #0c4a6e; }
+    .nt-num { font-size: 3rem; font-weight: 900; color: #0369a1; line-height: 1.1; margin: 4px 0; }
+    .nt-mf { font-size: 1rem; font-weight: 800; color: #334155; }
+    .nt-conf { margin-top: 8px; font-size: 0.9rem; font-weight: 700; color: #475569; }
+    .nt-conf b.su { color: #15803d; } .nt-conf b.giu { color: #b91c1c; }
+    .nt-ultimo { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-weight: 700; text-align: center; }
+    .nt-h { font-size: 1rem; font-weight: 900; color: #0c4a6e; margin: 14px 0 6px; text-align: left; }
+    .nt-leg { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-align: left; }
+    .nt-leg i { display: inline-block; width: 12px; height: 10px; border-radius: 3px; vertical-align: middle; margin: 0 3px 0 8px; }
+    .nt-riga { display: grid; grid-template-columns: 3.2em 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .nt-mese { font-size: 0.85rem; font-weight: 800; color: #334155; text-align: left; }
+    .nt-barre { display: flex; flex-direction: column; gap: 2px; }
+    .nt-b { display: flex; align-items: center; gap: 5px; line-height: 1; }
+    .nt-bar { height: 13px; border-radius: 4px; min-width: 2px; }
+    .nt-b span { font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+    .nt-b.a .nt-bar { background: #0ea5e9; } .nt-b.a span { color: #075985; }
+    .nt-b.b .nt-bar { background: #cbd5e1; height: 9px; } .nt-b.b span { color: #64748b; font-size: 0.68rem; }
+    .nt-tab { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; border-radius: 12px; overflow: hidden; }
+    .nt-tab th { background: #e0f2fe; color: #0c4a6e; font-weight: 900; padding: 6px 4px; }
+    .nt-tab td { padding: 6px 4px; border-top: 1px solid #e2e8f0; text-align: center; font-weight: 700; }
+    .nt-tab td.n { font-weight: 900; color: #0369a1; }
+    .nt-tab tr.parz td { color: #64748b; font-style: italic; }
+    .nt-nota { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 10px; text-align: left; }
     .alb-azioni { text-align: center; margin-top: 12px; }
     .alb-azioni a { display: inline-block; text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 14px; border-radius: 10px; background: #1e3a8a; color: #ffffff; }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -2219,6 +2244,14 @@
       <div id="allerta-segno" class="allerta-segno">…</div>
     </div>
   </div>
+  </details>
+
+  <!-- NATI: bambini nati a Putignano mese per mese, dati ufficiali ISTAT (nati.json, scritto da Nati.py sul PC) -->
+  <details class="card sez" id="sez-nati" data-area="civici" data-tempo="Nati">
+    <summary><span class="ico" data-icona="👶">👶</span><span class="sez-testo"><span class="sez-nome">Nati</span></span></summary>
+    <div class="sez-corpo">
+      <div id="nati-content">Caricamento...</div>
+    </div>
   </details>
 
   <!-- NECROLOGI (id interno: sez-decessi) -->
@@ -3396,6 +3429,7 @@
       "sez-parcheggio": () => document.getElementById("sez-parcheggio").classList.contains("pk-attivo"),
       "sez-contatti": () => !!(window.__puContattiPieni && window.__puContattiPieni()),
       "sez-avvisi": () => !!(window.__puAlboOggi && window.__puAlboOggi()),
+      "sez-nati": () => !!(window.__puNatiNovita && window.__puNatiNovita()),
       "sez-carnevale": () => (eventiCarnevale || []).some(e => e && e.data === oggiIso()),
       "sez-notizie": () => ((datiGlobali && datiGlobali.notizie) || []).some(n => { const d = new Date(n.data); return !isNaN(d) && isoLocale(d) === oggiIso(); })
     };
@@ -5758,6 +5792,74 @@
     if (window.__puAttenzione) window.__puAttenzione();
   }
 
+  // --- NATI: bambini nati a Putignano (dati ISTAT, nati.json scritto da Nati.py sul PC) ---
+  // In alto i nati dell'anno (fino all'ultimo mese disponibile) e il confronto con lo stesso periodo dell'anno prima;
+  // poi l'ultimo mese, le barre mese per mese (anno in corso e anno prima) e la tabella anno per anno.
+  // I dati ISTAT arrivano con 2-3 mesi di ritardo; i nomi dei bambini non sono pubblici.
+  // Evidenza gialla del servizio: per 3 giorni dall'arrivo di un mese nuovo (novita_dal).
+  const NT_MESI = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+  const NT_MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  window.__puNati = null;
+  window.__puNatiNovita = () => {
+    const d = window.__puNati;
+    if (!d || !d.novita_dal) return false;
+    const [a, m, g] = d.novita_dal.split("-").map(Number);
+    const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    const giorni = Math.round((oggi - new Date(a, m - 1, g)) / 86400000);
+    return giorni >= 0 && giorni < 3;
+  };
+  function disegnaNati() {
+    const box = document.getElementById("nati-content");
+    if (!box) return;
+    const d = window.__puNati;
+    if (!d || !(d.mesi || []).length) { box.innerHTML = "<p class='note'>Dati sui nati non disponibili al momento.</p>"; return; }
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const num = (n) => n == null ? "—" : Number(n).toLocaleString("it-IT");
+    const perMese = {}; d.mesi.forEach(m => { perMese[m.mese] = m; });
+    const [aU, mU] = d.ultimo_mese.split("-").map(Number);
+    const ultimo = perMese[d.ultimo_mese];
+    const somma = (anno, finoA) => { let s = { t: 0, m: 0, f: 0, n: 0 }; for (let k = 1; k <= finoA; k++) { const x = perMese[anno + "-" + String(k).padStart(2, "0")]; if (x) { s.t += x.tot; s.m += x.maschi || 0; s.f += x.femmine || 0; s.n++; } } return s; };
+    const ora = somma(aU, mU), prima = somma(aU - 1, mU);
+    const periodo = mU === 12 ? "" : (mU === 1 ? " · gennaio" : " · gennaio-" + NT_MESI_LUNGHI[mU - 1]);
+    let conf = "";
+    if (prima.n === mU) {
+      const diff = ora.t - prima.t;
+      conf = `<div class="nt-conf">Stesso periodo del ${aU - 1}: ${num(prima.t)} ` +
+        (diff === 0 ? "(uguale)" : `(<b class="${diff > 0 ? "su" : "giu"}">${diff > 0 ? "+" : ""}${diff}</b>)`) + "</div>";
+    }
+    let html = `<div class="nt-box"><div class="nt-tit">Nati a Putignano nel ${aU}${periodo}</div>` +
+      `<div class="nt-num">${num(ora.t)}</div><div class="nt-mf">👦 ${num(ora.m)} maschi · 👧 ${num(ora.f)} femmine</div>${conf}</div>`;
+    if (ultimo) html += `<div class="nt-ultimo">Ultimo mese disponibile: <b>${NT_MESI_LUNGHI[mU - 1]} ${aU}</b> · ${num(ultimo.tot)} ${ultimo.tot === 1 ? "nato" : "nati"}` +
+      (ultimo.maschi != null ? ` (${num(ultimo.maschi)} maschi, ${num(ultimo.femmine)} femmine)` : "") + "</div>";
+    // barre mese per mese: anno in corso (azzurro) e anno prima (grigio), stessa scala
+    let max = 1;
+    for (let k = 1; k <= 12; k++) [aU, aU - 1].forEach(a => { const x = perMese[a + "-" + String(k).padStart(2, "0")]; if (x) max = Math.max(max, x.tot); });
+    const barra = (x, cl) => x ? `<div class="nt-b ${cl}"><div class="nt-bar" style="width:${Math.max(1, Math.round(x.tot / max * 82))}%"></div><span>${x.tot}</span></div>` : "";
+    html += `<div class="nt-h">📅 Mese per mese</div><div class="nt-leg"><i style="background:#0ea5e9"></i>${aU}<i style="background:#cbd5e1"></i>${aU - 1}</div>`;
+    for (let k = 1; k <= 12; k++) {
+      const mm = String(k).padStart(2, "0");
+      html += `<div class="nt-riga"><div class="nt-mese">${NT_MESI[k - 1]}</div><div class="nt-barre">${barra(perMese[aU + "-" + mm], "a")}${barra(perMese[(aU - 1) + "-" + mm], "b")}</div></div>`;
+    }
+    // tabella anno per anno
+    const righe = (d.anni || []).map(a => `<tr class="${a.completo ? "" : "parz"}"><td>${a.anno}${a.completo ? "" : "*"}</td><td class="n">${num(a.nati)}</td>` +
+      `<td>${num(a.maschi)}</td><td>${num(a.femmine)}</td><td>${a.ogni_mille != null ? String(a.ogni_mille).replace(".", ",") : "—"}</td></tr>`).join("");
+    const parziale = (d.anni || []).find(a => !a.completo);
+    html += `<div class="nt-h">📊 Anno per anno</div><table class="nt-tab"><thead><tr><th>Anno</th><th>Nati</th><th>👦</th><th>👧</th><th>Ogni 1.000 abitanti</th></tr></thead><tbody>${righe}</tbody></table>` +
+      (parziale ? `<div class="nt-nota">* ${parziale.anno}: da gennaio a ${NT_MESI_LUNGHI[parziale.mesi - 1]}, dati provvisori.</div>` : "");
+    html += `<div class="nt-nota">👶 ${e(d.nota || "")}</div>` +
+      `<div class="ft-fonti">Fonte: <a href="${e(d.fonte_url || "https://demo.istat.it/")}" target="_blank" rel="noopener">${e(d.fonte || "ISTAT")}</a> · aggiornato al ${e(d.aggiornato || "—")}</div>`;
+    box.innerHTML = html;
+  }
+  async function caricaNati() {
+    try {
+      const res = await fetch("nati.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      window.__puNati = await res.json();
+    } catch (err) { window.__puNati = window.__puNati || null; }
+    disegnaNati();
+    if (window.__puAttenzione) window.__puAttenzione();
+  }
+
   // --- GUIDA TV ---
   // Dati: tv.json (oggi e domani, 9 canali). Si legge quando si apre il servizio; il programma in onda
   // si aggiorna ogni minuto finché il servizio è aperto. Fasce: Adesso, Matt. 06:00, Pom. 13:00, Sera 20:30.
@@ -6632,6 +6734,7 @@
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Avvisi del Comune": "Ordinanze, divieti di sosta, avvisi e bandi",
+      "Nati": "Bambini nati a Putignano, mese per mese (ISTAT)",
       "Che butto?": "Calendario raccolta rifiuti",
       "Necrologi": "Gli ultimi 10 necrologi e le agenzie funebri",
       "Notizie": "Aggiornate durante la giornata",
@@ -6644,7 +6747,7 @@
     const colori = {
       "Contatti": "blu", "Defibrillatori": "rosso", "Statistiche": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Supermercato": "azzurro", "Super": "azzurro",
-      "Carburanti": "giallo", "Servizi": "blu", "Avvisi del Comune": "blu", "Che butto?": "verde", "Notizie": "blu",
+      "Carburanti": "giallo", "Servizi": "blu", "Avvisi del Comune": "blu", "Nati": "azzurro", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Necrologi": "grigio", "Impostazioni": "grigio"
     };
     const servizi = Array.from(document.querySelectorAll("main details.sez > summary")).map((summary) => {
@@ -9179,6 +9282,7 @@
         chebutto: "rifiuti", differenziata: "rifiuti", raccolta: "rifiuti", spazzatura: "rifiuti",
         benzina: "carburanti", distributori: "carburanti", gasolio: "carburanti", tempo: "meteo", previsioni: "meteo",
         albo: "avvisi", albopretorio: "avvisi", ordinanze: "avvisi", ordinanza: "avvisi", divieti: "avvisi", bandi: "avvisi", concorsi: "avvisi", matrimoni: "avvisi", avviso: "avvisi", avvisidelcomune: "avvisi",
+        nascite: "nati", nato: "nati", nata: "nati", neonati: "nati", neonato: "nati", culle: "nati", natalita: "nati",
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
         auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
@@ -9276,7 +9380,7 @@
     renderDifferenziata();
     mostraDataOggi();
     return Promise.allSettled([caricaMeteo(), caricaDatiJson(), caricaCarnevale(), caricaAmbulanze(), caricaMedici(),
-      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati(), caricaAlbo()]);
+      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati(), caricaAlbo(), caricaNati()]);
   }
   caricaTutto();
 
@@ -10345,6 +10449,7 @@
       "sez-rifiuti": "rifiuti spazzatura immondizia differenziata raccolta che butto organico umido plastica carta cartone vetro indifferenziato secco metalli pannolini esporre mastello",
       "sez-meteo": "meteo tempo previsioni pioggia piove sole neve vento temperatura caldo freddo ombrello allerta",
       "sez-avvisi": "avvisi avviso comune albo pretorio ordinanza ordinanze divieto divieti sosta rimozione circolazione viabilita strade chiusura bando bandi concorso concorsi consiglio comunale matrimonio matrimoni pubblicazioni nozze",
+      "sez-nati": "nati nato nata nascite nascita neonati neonato bambini bambino fiocco fiocchi culle natalita maschi femmine istat anagrafe abitanti popolazione",
       "sez-decessi": "necrologi necrologio decessi defunti defunto morto morti morta lutto lutti funerale funerali manifesto agenzia funebre onoranze funebri",
       "sez-carburanti": "carburanti benzina gasolio diesel gpl metano distributore distributori pompa rifornimento prezzi elettrico colonnina ricarica auto elettrica",
       "sez-parcheggio": "parcheggio parcheggiato dove ho lasciato auto macchina posteggio sosta",
@@ -10999,7 +11104,8 @@
       { file: "dati.json", parti: { "carburanti": "sez-carburanti", "notizie": "sez-notizie", "farmacie/elenco": "sez-farmacia", "farmacie/turni_comune": "sez-farmacia", "joyfit/corsi": "sez-joyfit", "allerta": "sez-meteo" } },
       { file: "tv.json", parti: { "canali/giorni": "sez-tv" } },
       { file: "facebook-stat.json", parti: { "post": "sez-statistiche" } },
-      { file: "albo.json", parti: { "voci": "sez-avvisi" } }
+      { file: "albo.json", parti: { "voci": "sez-avvisi" } },
+      { file: "nati.json", parti: { "anni": "sez-nati" } }
     ];
     // come si chiama, in parole comuni, una voce di ciascun elenco ("telefono ambulanze", "indirizzo colonnine")
     const ETICHETTE = {
@@ -11009,7 +11115,7 @@
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
       "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione", "fermate": "fermata fermate treno treni stazione passa", "menu": "menu piatto piatti rosticceria mangiare pranzo", "rosticcerie": "rosticceria rosticcerie gastronomia menu",
       "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni", "allerta": "allerta meteo protezione civile",
-      "post": "post facebook video visite", "voci": "avviso avvisi ordinanza divieto sosta comune albo bando", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
+      "anni": "nati nascite bambini anno", "post": "post facebook video visite", "voci": "avviso avvisi ordinanza divieto sosta comune albo bando", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
     const CAMPI_TITOLO = ["nome", "titolo", "t", "attivita", "farmacia", "struttura", "bandiera", "operatore"];

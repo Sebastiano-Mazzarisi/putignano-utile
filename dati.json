@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "19/12/2026 08:20",
-  "carburanti_aggiornati": "19/12/2026 08:20",
-  "notizie_aggiornate": "19/12/2026 08:20",
+  "ultimo_aggiornamento": "19/12/2026 09:19",
+  "carburanti_aggiornati": "19/12/2026 09:19",
+  "notizie_aggiornate": "19/12/2026 09:19",
   "carburanti": [
     {
       "id": "27534",
@@ -15,39 +15,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.09,
+          "prezzo": 2.08,
           "self": false,
-          "aggiornamento": "17/12/2026 07:22:06"
+          "aggiornamento": "18/12/2026 07:42:26"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.88,
+          "prezzo": 1.87,
           "self": true,
-          "aggiornamento": "16/12/2026 18:25:04"
+          "aggiornamento": "18/12/2026 07:42:26"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.35,
+          "prezzo": 2.34,
           "self": false,
-          "aggiornamento": "17/12/2026 07:22:06"
+          "aggiornamento": "18/12/2026 07:42:26"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.14,
+          "prezzo": 2.13,
           "self": true,
-          "aggiornamento": "17/12/2026 07:22:06"
+          "aggiornamento": "18/12/2026 07:42:26"
         },
         {
           "carburante": "Blue Diesel",
-          "prezzo": 2.45,
+          "prezzo": 2.44,
           "self": false,
-          "aggiornamento": "17/12/2026 07:22:06"
+          "aggiornamento": "18/12/2026 07:42:26"
         },
         {
           "carburante": "Blue Diesel",
-          "prezzo": 2.24,
+          "prezzo": 2.23,
           "self": true,
-          "aggiornamento": "17/12/2026 07:22:06"
+          "aggiornamento": "18/12/2026 07:42:26"
         }
       ]
     },
@@ -65,25 +65,25 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "15/12/2026 08:38:52"
+          "aggiornamento": "17/12/2026 11:07:13"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "15/12/2026 08:38:52"
+          "aggiornamento": "17/12/2026 11:07:13"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.359,
+          "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "15/12/2026 08:38:52"
+          "aggiornamento": "17/12/2026 11:07:13"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "15/12/2026 08:38:52"
+          "aggiornamento": "17/12/2026 11:07:13"
         }
       ]
     },
@@ -149,7 +149,7 @@
           "carburante": "Benzina",
           "prezzo": 1.865,
           "self": true,
-          "aggiornamento": "14/12/2026 16:01:25"
+          "aggiornamento": "17/12/2026 21:43:42"
         },
         {
           "carburante": "Gasolio",
@@ -171,27 +171,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.109,
+          "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "11/12/2026 09:23:51"
+          "aggiornamento": "17/12/2026 12:04:22"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.899,
+          "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "11/12/2026 09:23:51"
+          "aggiornamento": "17/12/2026 12:04:22"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.409,
+          "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "11/12/2026 09:23:51"
+          "aggiornamento": "17/12/2026 12:04:22"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.199,
+          "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "11/12/2026 09:23:51"
+          "aggiornamento": "17/12/2026 12:04:22"
         }
       ]
     },
@@ -233,37 +233,37 @@
           "carburante": "Benzina",
           "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "16/12/2026 09:08:02"
+          "aggiornamento": "17/12/2026 09:23:18"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "16/12/2026 09:08:02"
+          "aggiornamento": "17/12/2026 09:23:18"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.369,
+          "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "16/12/2026 09:08:02"
+          "aggiornamento": "17/12/2026 09:23:19"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.159,
+          "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "16/12/2026 09:08:02"
+          "aggiornamento": "17/12/2026 09:23:18"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "16/12/2026 09:08:02"
+          "aggiornamento": "17/12/2026 09:23:19"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "16/12/2026 09:08:02"
+          "aggiornamento": "17/12/2026 09:23:19"
         }
       ]
     },
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "19/12/2026 08:20",
+  "farmacie_aggiornate": "19/12/2026 09:19",
   "farmacie": {
     "turni": {
       "2026-12-19": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "19/12/2026 08:20",
+  "joyfit_aggiornata": "19/12/2026 09:19",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

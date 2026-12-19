@@ -133,3 +133,8 @@ Manuale-Albo.md
 Pubblica-Albo.bat
 Pubblica-Albo-log.txt
 albo.tmp
+
+# Nati (dati ISTAT): script, manuale e file temporaneo restano sul PC; online va solo nati.json
+Nati.py
+Manuale-Nati.md
+nati.tmp

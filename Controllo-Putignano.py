@@ -268,6 +268,19 @@ def b2():
         esito("B Dati", "B2d", "albo.json (Avvisi del Comune) aggiornato nelle ultime 26 ore", "OK" if h < 26 else "ERRORE",
               f"aggiornato {al.get('aggiornato')} ({h:.0f} ore fa), {len(al.get('voci') or [])} voci")
         esito("B Dati", "B2e", "albo.json: tipi dell'Albo letti senza errori", "AVVISO" if al.get("errori") else "OK", "; ".join(al.get("errori") or []))
+    # Nati (nati.json, scritto da Nati.py con la pubblicazione del mattino): l'ISTAT esce con 2-3 mesi di ritardo,
+    # quindi e' un errore solo se l'ultimo mese ha piu' di 5 mesi o se il file non si aggiorna da piu' di 3 giorni
+    fn = SERVIZI / "nati.json"
+    if not fn.exists():
+        esito("B Dati", "B2f", "nati.json (Nati, dati ISTAT) presente e recente", "ERRORE", "nati.json manca: lanciare python Nati.py")
+    else:
+        na = json.loads(fn.read_text(encoding="utf-8"))
+        h = (time.time() - fn.stat().st_mtime) / 3600
+        um = str(na.get("ultimo_mese") or "0000-00")
+        oggi = datetime.now()
+        ritardo = (oggi.year - int(um[:4])) * 12 + oggi.month - int(um[5:7] or 0)
+        esito("B Dati", "B2f", "nati.json (Nati, dati ISTAT) presente e recente", "OK" if h < 72 and ritardo <= 5 else "ERRORE",
+              f"ultimo mese {um} ({ritardo} mesi fa), file aggiornato {h:.0f} ore fa")
 
 
 @prova("B Dati", "B3", "Ponte dei treni e dei voli acceso e dati presenti")

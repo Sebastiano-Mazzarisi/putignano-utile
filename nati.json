@@ -1,0 +1,853 @@
+{
+ "aggiornato": "19/12/2026 09:15",
+ "fonte": "ISTAT - Bilancio demografico mensile",
+ "fonte_url": "https://demo.istat.it/",
+ "comune": "072036",
+ "ultimo_mese": "2026-09",
+ "novita_dal": "2026-12-19",
+ "nota": "Dati ISTAT ufficiali, con circa 2-3 mesi di ritardo; quelli dell'anno in corso sono provvisori. I nomi dei bambini non sono pubblici.",
+ "anni": [
+  {
+   "anno": 2026,
+   "nati": 98,
+   "maschi": 55,
+   "femmine": 43,
+   "mesi": 9,
+   "pop": 25617,
+   "provv": true,
+   "ogni_mille": null,
+   "completo": false,
+   "titolo": "Nati nel 2026 (gennaio-settembre)"
+  },
+  {
+   "anno": 2025,
+   "nati": 131,
+   "maschi": 68,
+   "femmine": 63,
+   "mesi": 12,
+   "pop": 25702,
+   "provv": false,
+   "ogni_mille": 5.1,
+   "completo": true,
+   "titolo": "Nati nel 2025"
+  },
+  {
+   "anno": 2024,
+   "nati": 147,
+   "maschi": 75,
+   "femmine": 72,
+   "mesi": 12,
+   "pop": 25717,
+   "provv": false,
+   "ogni_mille": 5.7,
+   "completo": true,
+   "titolo": "Nati nel 2024"
+  },
+  {
+   "anno": 2023,
+   "nati": 169,
+   "maschi": 79,
+   "femmine": 90,
+   "mesi": 12,
+   "pop": 25875,
+   "provv": false,
+   "ogni_mille": 6.5,
+   "completo": true,
+   "titolo": "Nati nel 2023"
+  },
+  {
+   "anno": 2022,
+   "nati": 139,
+   "maschi": 79,
+   "femmine": 60,
+   "mesi": 12,
+   "pop": 25980,
+   "provv": false,
+   "ogni_mille": 5.4,
+   "completo": true,
+   "titolo": "Nati nel 2022"
+  },
+  {
+   "anno": 2021,
+   "nati": 137,
+   "maschi": 66,
+   "femmine": 71,
+   "mesi": 12,
+   "pop": 26001,
+   "provv": false,
+   "ogni_mille": 5.3,
+   "completo": true,
+   "titolo": "Nati nel 2021"
+  },
+  {
+   "anno": 2020,
+   "nati": 163,
+   "maschi": 85,
+   "femmine": 78,
+   "mesi": 12,
+   "pop": 25950,
+   "provv": false,
+   "ogni_mille": 6.3,
+   "completo": true,
+   "titolo": "Nati nel 2020"
+  },
+  {
+   "anno": 2019,
+   "nati": 150,
+   "maschi": 78,
+   "femmine": 72,
+   "mesi": 12,
+   "pop": 26096,
+   "provv": false,
+   "ogni_mille": 5.7,
+   "completo": true,
+   "titolo": "Nati nel 2019"
+  }
+ ],
+ "mesi": [
+  {
+   "mese": "2019-01",
+   "maschi": 8,
+   "femmine": 10,
+   "tot": 18,
+   "pop": 26115,
+   "provv": false
+  },
+  {
+   "mese": "2019-02",
+   "maschi": 2,
+   "femmine": 3,
+   "tot": 5,
+   "pop": 26100,
+   "provv": false
+  },
+  {
+   "mese": "2019-03",
+   "maschi": 6,
+   "femmine": 6,
+   "tot": 12,
+   "pop": 26089,
+   "provv": false
+  },
+  {
+   "mese": "2019-04",
+   "maschi": 7,
+   "femmine": 5,
+   "tot": 12,
+   "pop": 26084,
+   "provv": false
+  },
+  {
+   "mese": "2019-05",
+   "maschi": 4,
+   "femmine": 4,
+   "tot": 8,
+   "pop": 26078,
+   "provv": false
+  },
+  {
+   "mese": "2019-06",
+   "maschi": 7,
+   "femmine": 3,
+   "tot": 10,
+   "pop": 26078,
+   "provv": false
+  },
+  {
+   "mese": "2019-07",
+   "maschi": 9,
+   "femmine": 8,
+   "tot": 17,
+   "pop": 26080,
+   "provv": false
+  },
+  {
+   "mese": "2019-08",
+   "maschi": 7,
+   "femmine": 6,
+   "tot": 13,
+   "pop": 26082,
+   "provv": false
+  },
+  {
+   "mese": "2019-09",
+   "maschi": 6,
+   "femmine": 7,
+   "tot": 13,
+   "pop": 26064,
+   "provv": false
+  },
+  {
+   "mese": "2019-10",
+   "maschi": 6,
+   "femmine": 7,
+   "tot": 13,
+   "pop": 26071,
+   "provv": false
+  },
+  {
+   "mese": "2019-11",
+   "maschi": 10,
+   "femmine": 7,
+   "tot": 17,
+   "pop": 26104,
+   "provv": false
+  },
+  {
+   "mese": "2019-12",
+   "maschi": 6,
+   "femmine": 6,
+   "tot": 12,
+   "pop": 26096,
+   "provv": false
+  },
+  {
+   "mese": "2020-01",
+   "maschi": 5,
+   "femmine": 6,
+   "tot": 11,
+   "pop": 26045,
+   "provv": false
+  },
+  {
+   "mese": "2020-02",
+   "maschi": 8,
+   "femmine": 4,
+   "tot": 12,
+   "pop": 26013,
+   "provv": false
+  },
+  {
+   "mese": "2020-03",
+   "maschi": 9,
+   "femmine": 7,
+   "tot": 16,
+   "pop": 25997,
+   "provv": false
+  },
+  {
+   "mese": "2020-04",
+   "maschi": 7,
+   "femmine": 8,
+   "tot": 15,
+   "pop": 25998,
+   "provv": false
+  },
+  {
+   "mese": "2020-05",
+   "maschi": 5,
+   "femmine": 2,
+   "tot": 7,
+   "pop": 25988,
+   "provv": false
+  },
+  {
+   "mese": "2020-06",
+   "maschi": 11,
+   "femmine": 9,
+   "tot": 20,
+   "pop": 26000,
+   "provv": false
+  },
+  {
+   "mese": "2020-07",
+   "maschi": 6,
+   "femmine": 11,
+   "tot": 17,
+   "pop": 26001,
+   "provv": false
+  },
+  {
+   "mese": "2020-08",
+   "maschi": 11,
+   "femmine": 11,
+   "tot": 22,
+   "pop": 25991,
+   "provv": false
+  },
+  {
+   "mese": "2020-09",
+   "maschi": 8,
+   "femmine": 4,
+   "tot": 12,
+   "pop": 25988,
+   "provv": false
+  },
+  {
+   "mese": "2020-10",
+   "maschi": 1,
+   "femmine": 4,
+   "tot": 5,
+   "pop": 25974,
+   "provv": false
+  },
+  {
+   "mese": "2020-11",
+   "maschi": 9,
+   "femmine": 7,
+   "tot": 16,
+   "pop": 25969,
+   "provv": false
+  },
+  {
+   "mese": "2020-12",
+   "maschi": 5,
+   "femmine": 5,
+   "tot": 10,
+   "pop": 25950,
+   "provv": false
+  },
+  {
+   "mese": "2021-01",
+   "maschi": 9,
+   "femmine": 8,
+   "tot": 17,
+   "pop": 26141,
+   "provv": false
+  },
+  {
+   "mese": "2021-02",
+   "maschi": 6,
+   "femmine": 12,
+   "tot": 18,
+   "pop": 26126,
+   "provv": false
+  },
+  {
+   "mese": "2021-03",
+   "maschi": 4,
+   "femmine": 8,
+   "tot": 12,
+   "pop": 26078,
+   "provv": false
+  },
+  {
+   "mese": "2021-04",
+   "maschi": 4,
+   "femmine": 7,
+   "tot": 11,
+   "pop": 26068,
+   "provv": false
+  },
+  {
+   "mese": "2021-05",
+   "maschi": 2,
+   "femmine": 4,
+   "tot": 6,
+   "pop": 26056,
+   "provv": false
+  },
+  {
+   "mese": "2021-06",
+   "maschi": 2,
+   "femmine": 5,
+   "tot": 7,
+   "pop": 26050,
+   "provv": false
+  },
+  {
+   "mese": "2021-07",
+   "maschi": 6,
+   "femmine": 4,
+   "tot": 10,
+   "pop": 26063,
+   "provv": false
+  },
+  {
+   "mese": "2021-08",
+   "maschi": 10,
+   "femmine": 6,
+   "tot": 16,
+   "pop": 26045,
+   "provv": false
+  },
+  {
+   "mese": "2021-09",
+   "maschi": 3,
+   "femmine": 4,
+   "tot": 7,
+   "pop": 26056,
+   "provv": false
+  },
+  {
+   "mese": "2021-10",
+   "maschi": 6,
+   "femmine": 2,
+   "tot": 8,
+   "pop": 26032,
+   "provv": false
+  },
+  {
+   "mese": "2021-11",
+   "maschi": 7,
+   "femmine": 4,
+   "tot": 11,
+   "pop": 26017,
+   "provv": false
+  },
+  {
+   "mese": "2021-12",
+   "maschi": 7,
+   "femmine": 7,
+   "tot": 14,
+   "pop": 26001,
+   "provv": false
+  },
+  {
+   "mese": "2022-01",
+   "maschi": 8,
+   "femmine": 3,
+   "tot": 11,
+   "pop": 26088,
+   "provv": false
+  },
+  {
+   "mese": "2022-02",
+   "maschi": 4,
+   "femmine": 5,
+   "tot": 9,
+   "pop": 26069,
+   "provv": false
+  },
+  {
+   "mese": "2022-03",
+   "maschi": 8,
+   "femmine": 5,
+   "tot": 13,
+   "pop": 26045,
+   "provv": false
+  },
+  {
+   "mese": "2022-04",
+   "maschi": 2,
+   "femmine": 5,
+   "tot": 7,
+   "pop": 26031,
+   "provv": false
+  },
+  {
+   "mese": "2022-05",
+   "maschi": 6,
+   "femmine": 3,
+   "tot": 9,
+   "pop": 26020,
+   "provv": false
+  },
+  {
+   "mese": "2022-06",
+   "maschi": 7,
+   "femmine": 6,
+   "tot": 13,
+   "pop": 26017,
+   "provv": false
+  },
+  {
+   "mese": "2022-07",
+   "maschi": 5,
+   "femmine": 8,
+   "tot": 13,
+   "pop": 26000,
+   "provv": false
+  },
+  {
+   "mese": "2022-08",
+   "maschi": 11,
+   "femmine": 4,
+   "tot": 15,
+   "pop": 26006,
+   "provv": false
+  },
+  {
+   "mese": "2022-09",
+   "maschi": 5,
+   "femmine": 4,
+   "tot": 9,
+   "pop": 25976,
+   "provv": false
+  },
+  {
+   "mese": "2022-10",
+   "maschi": 6,
+   "femmine": 8,
+   "tot": 14,
+   "pop": 25966,
+   "provv": false
+  },
+  {
+   "mese": "2022-11",
+   "maschi": 7,
+   "femmine": 3,
+   "tot": 10,
+   "pop": 25975,
+   "provv": false
+  },
+  {
+   "mese": "2022-12",
+   "maschi": 10,
+   "femmine": 6,
+   "tot": 16,
+   "pop": 25980,
+   "provv": false
+  },
+  {
+   "mese": "2023-01",
+   "maschi": 7,
+   "femmine": 11,
+   "tot": 18,
+   "pop": 25957,
+   "provv": false
+  },
+  {
+   "mese": "2023-02",
+   "maschi": 4,
+   "femmine": 8,
+   "tot": 12,
+   "pop": 25957,
+   "provv": false
+  },
+  {
+   "mese": "2023-03",
+   "maschi": 4,
+   "femmine": 6,
+   "tot": 10,
+   "pop": 25934,
+   "provv": false
+  },
+  {
+   "mese": "2023-04",
+   "maschi": 11,
+   "femmine": 11,
+   "tot": 22,
+   "pop": 25918,
+   "provv": false
+  },
+  {
+   "mese": "2023-05",
+   "maschi": 8,
+   "femmine": 6,
+   "tot": 14,
+   "pop": 25914,
+   "provv": false
+  },
+  {
+   "mese": "2023-06",
+   "maschi": 4,
+   "femmine": 10,
+   "tot": 14,
+   "pop": 25908,
+   "provv": false
+  },
+  {
+   "mese": "2023-07",
+   "maschi": 5,
+   "femmine": 8,
+   "tot": 13,
+   "pop": 25898,
+   "provv": false
+  },
+  {
+   "mese": "2023-08",
+   "maschi": 6,
+   "femmine": 6,
+   "tot": 12,
+   "pop": 25897,
+   "provv": false
+  },
+  {
+   "mese": "2023-09",
+   "maschi": 7,
+   "femmine": 7,
+   "tot": 14,
+   "pop": 25900,
+   "provv": false
+  },
+  {
+   "mese": "2023-10",
+   "maschi": 4,
+   "femmine": 7,
+   "tot": 11,
+   "pop": 25867,
+   "provv": false
+  },
+  {
+   "mese": "2023-11",
+   "maschi": 7,
+   "femmine": 5,
+   "tot": 12,
+   "pop": 25867,
+   "provv": false
+  },
+  {
+   "mese": "2023-12",
+   "maschi": 12,
+   "femmine": 5,
+   "tot": 17,
+   "pop": 25875,
+   "provv": false
+  },
+  {
+   "mese": "2024-01",
+   "maschi": 7,
+   "femmine": 8,
+   "tot": 15,
+   "pop": 25846,
+   "provv": false
+  },
+  {
+   "mese": "2024-02",
+   "maschi": 9,
+   "femmine": 3,
+   "tot": 12,
+   "pop": 25834,
+   "provv": false
+  },
+  {
+   "mese": "2024-03",
+   "maschi": 6,
+   "femmine": 3,
+   "tot": 9,
+   "pop": 25842,
+   "provv": false
+  },
+  {
+   "mese": "2024-04",
+   "maschi": 3,
+   "femmine": 5,
+   "tot": 8,
+   "pop": 25818,
+   "provv": false
+  },
+  {
+   "mese": "2024-05",
+   "maschi": 4,
+   "femmine": 6,
+   "tot": 10,
+   "pop": 25808,
+   "provv": false
+  },
+  {
+   "mese": "2024-06",
+   "maschi": 12,
+   "femmine": 7,
+   "tot": 19,
+   "pop": 25797,
+   "provv": false
+  },
+  {
+   "mese": "2024-07",
+   "maschi": 5,
+   "femmine": 7,
+   "tot": 12,
+   "pop": 25795,
+   "provv": false
+  },
+  {
+   "mese": "2024-08",
+   "maschi": 4,
+   "femmine": 4,
+   "tot": 8,
+   "pop": 25766,
+   "provv": false
+  },
+  {
+   "mese": "2024-09",
+   "maschi": 9,
+   "femmine": 9,
+   "tot": 18,
+   "pop": 25753,
+   "provv": false
+  },
+  {
+   "mese": "2024-10",
+   "maschi": 11,
+   "femmine": 8,
+   "tot": 19,
+   "pop": 25742,
+   "provv": false
+  },
+  {
+   "mese": "2024-11",
+   "maschi": 5,
+   "femmine": 7,
+   "tot": 12,
+   "pop": 25742,
+   "provv": false
+  },
+  {
+   "mese": "2024-12",
+   "maschi": 0,
+   "femmine": 5,
+   "tot": 5,
+   "pop": 25717,
+   "provv": false
+  },
+  {
+   "mese": "2025-01",
+   "maschi": 5,
+   "femmine": 2,
+   "tot": 7,
+   "pop": 25710,
+   "provv": false
+  },
+  {
+   "mese": "2025-02",
+   "maschi": 5,
+   "femmine": 8,
+   "tot": 13,
+   "pop": 25711,
+   "provv": false
+  },
+  {
+   "mese": "2025-03",
+   "maschi": 5,
+   "femmine": 4,
+   "tot": 9,
+   "pop": 25705,
+   "provv": false
+  },
+  {
+   "mese": "2025-04",
+   "maschi": 1,
+   "femmine": 3,
+   "tot": 4,
+   "pop": 25697,
+   "provv": false
+  },
+  {
+   "mese": "2025-05",
+   "maschi": 7,
+   "femmine": 6,
+   "tot": 13,
+   "pop": 25689,
+   "provv": false
+  },
+  {
+   "mese": "2025-06",
+   "maschi": 9,
+   "femmine": 5,
+   "tot": 14,
+   "pop": 25701,
+   "provv": false
+  },
+  {
+   "mese": "2025-07",
+   "maschi": 5,
+   "femmine": 3,
+   "tot": 8,
+   "pop": 25709,
+   "provv": false
+  },
+  {
+   "mese": "2025-08",
+   "maschi": 9,
+   "femmine": 10,
+   "tot": 19,
+   "pop": 25713,
+   "provv": false
+  },
+  {
+   "mese": "2025-09",
+   "maschi": 3,
+   "femmine": 1,
+   "tot": 4,
+   "pop": 25710,
+   "provv": false
+  },
+  {
+   "mese": "2025-10",
+   "maschi": 6,
+   "femmine": 8,
+   "tot": 14,
+   "pop": 25702,
+   "provv": false
+  },
+  {
+   "mese": "2025-11",
+   "maschi": 3,
+   "femmine": 6,
+   "tot": 9,
+   "pop": 25714,
+   "provv": false
+  },
+  {
+   "mese": "2025-12",
+   "maschi": 10,
+   "femmine": 7,
+   "tot": 17,
+   "pop": 25702,
+   "provv": false
+  },
+  {
+   "mese": "2026-01",
+   "maschi": 8,
+   "provv": true,
+   "femmine": 2,
+   "tot": 10,
+   "pop": 25713
+  },
+  {
+   "mese": "2026-02",
+   "maschi": 3,
+   "provv": true,
+   "femmine": 0,
+   "tot": 3,
+   "pop": 25703
+  },
+  {
+   "mese": "2026-03",
+   "maschi": 7,
+   "provv": true,
+   "femmine": 5,
+   "tot": 12,
+   "pop": 25667
+  },
+  {
+   "mese": "2026-04",
+   "maschi": 6,
+   "provv": true,
+   "femmine": 3,
+   "tot": 9,
+   "pop": 25653
+  },
+  {
+   "mese": "2026-05",
+   "maschi": 11,
+   "provv": true,
+   "femmine": 2,
+   "tot": 13,
+   "pop": 25648
+  },
+  {
+   "mese": "2026-06",
+   "maschi": 4,
+   "provv": true,
+   "femmine": 3,
+   "tot": 7,
+   "pop": 25616
+  },
+  {
+   "mese": "2026-07",
+   "maschi": 6,
+   "provv": true,
+   "femmine": 14,
+   "tot": 20,
+   "pop": 25632
+  },
+  {
+   "mese": "2026-08",
+   "maschi": 4,
+   "provv": true,
+   "femmine": 6,
+   "tot": 10,
+   "pop": 25616
+  },
+  {
+   "mese": "2026-09",
+   "maschi": 6,
+   "provv": true,
+   "femmine": 8,
+   "tot": 14,
+   "pop": 25617
+  }
+ ]
+}

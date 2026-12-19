@@ -45,6 +45,11 @@ rem solo se albo.json manca o ha piu' di 8 ore (cosi' la pubblicazione resta vel
 echo [1d] Avvisi del Comune (Albo pretorio) >> "%LOG%"
 if exist "Albo.py" python Albo.py --se-vecchio 8 >> "%LOG%" 2>&1
 
+rem Nati (nati.json): numeri ISTAT dei bambini nati a Putignano; l'ISTAT li aggiorna una volta al mese,
+rem quindi si scaricano solo se nati.json ha piu' di 20 ore (una volta al giorno, con la pubblicazione del mattino)
+echo [1e] Nati (ISTAT) >> "%LOG%"
+if exist "Nati.py" python Nati.py --se-vecchio 20 >> "%LOG%" 2>&1
+
 echo [2] Workflow GitHub >> "%LOG%"
 if exist "aggiorna-workflow.yml" (
   if not exist ".github\workflows" mkdir ".github\workflows"
