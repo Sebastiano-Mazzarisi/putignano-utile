@@ -616,6 +616,12 @@
     .srv-azioni a.srv-sito { text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 6px 10px; border-radius: 10px;
       background: #ffffff; color: var(--primary-dark); border: 2px solid var(--primary-dark); white-space: nowrap; }
     .mt-allerta { margin-top: 12px; }
+    /* PULLMAN: tabellone FlixBus (partenze / arrivi) e pannello "Segui il pullman" con la posizione GPS */
+    .pm-box { margin-bottom: 12px; }
+    .pm-box .ae-tab tbody tr.in-volo td.ora::after { content: " 🚌"; }
+    .pm-box .tr-filtro .pm-x { margin-left: 4px; color: #64748b; }
+    .pm-segui-icona span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ecfccb; border: 2px solid #65a30d; font-size: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.35); animation: segui-pulsa 1.4s ease-in-out infinite; }
+    .pm-segui-icona.fermo span { animation: none; }
     /* PULLMAN (FlixBus, Itabus, Marino): ricerca della corsa e compagnie */
     .pm-cerca { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .pm-riga { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -2457,6 +2463,29 @@
   <details class="card sez" id="sez-pullman" data-area="mobilita" data-tempo="Pullman">
     <summary><span class="ico" data-icona="🚌">🚌</span><span class="sez-testo"><span class="sez-nome">Pullman</span></span></summary>
     <div class="sez-corpo">
+      <!-- tabellone FlixBus della fermata scelta: un tocco su una corsa apre "Segui il pullman" (posizione GPS, fermate, ritardi) -->
+      <div class="ae-box pm-box">
+        <div class="ae-barra">
+          <button type="button" class="ae-scheda pmt-scheda" data-tipo="departures">PARTENZE</button>
+          <button type="button" class="ae-scheda pmt-scheda" data-tipo="arrivals">ARRIVI</button>
+        </div>
+        <div class="tr-filtri" id="pmt-fermate"></div>
+        <form class="tr-cerca" id="pmt-cerca" autocomplete="off"><label for="pmt-cerca-in">🔎 <span class="tr-lungo">Altra </span>fermata</label><input id="pmt-cerca-in" list="pmt-lista" placeholder="Roma, Milano…" style="max-width:none;width:150px"><datalist id="pmt-lista"></datalist><button type="submit">Vai</button><span class="tr-cerca-nota">oppure tocca un pullman per seguirlo</span></form>
+        <div class="ae-barra" style="margin-top:6px">
+          <label class="ae-opz"><input type="checkbox" id="pmt-passati"> già partiti / arrivati</label>
+          <span class="ae-spazio"></span>
+          <span class="ae-orologio" id="pmt-orologio">--:--</span>
+          <button type="button" class="ae-tondo" id="pmt-aggiorna" title="Aggiorna adesso" aria-label="Aggiorna adesso">↻</button>
+        </div>
+        <table class="ae-tab">
+          <thead id="pmt-intestazione"></thead>
+          <tbody id="pmt-righe"><tr><td class="messaggio" colspan="4">Caricamento dei pullman…</td></tr></tbody>
+        </table>
+        <div class="ae-piede">
+          <span id="pmt-aggiornato"></span>
+          <span>Dati: <a href="https://global.flixbus.com/track" target="_blank" rel="noopener">FlixBus Bus Tracker</a> · posizione in tempo reale dei pullman FlixBus</span>
+        </div>
+      </div>
       <div class="pm-cerca">
         <div class="pm-riga"><label for="pm-qui" id="pm-l1">Da</label><select id="pm-qui" aria-label="Putignano o Bari"></select></div>
         <div class="pm-riga"><label for="pm-dest" id="pm-l2">A</label><select id="pm-dest" aria-label="Città"></select></div>
@@ -10668,7 +10697,7 @@
       "sez-aeroporto": "aeroporto aereo aerei volo voli partenze arrivi bari palese karol wojtyla destinazione provenienza gate check in nastro bagagli stato imbarco decollato atterrato segui il volo tabellone",
       "sez-treni": "treno treni stazione fse ferrovie sud est partenze arrivi binario orari treni putignano destinazione provenienza stato linea via castellana casamassima martina franca segui il treno",
       "sez-trenibari": "treno treni bari centrale trenitalia frecciarossa frecce intercity regionale regionali binario destinazione provenienza stato partenze arrivi segui il treno",
-      "sez-pullman": "pullman bari terminal bus capruzzi aeroporto estero parigi londra monaco germania flixbus flix bus itabus marino marinobus autolinee corriera corriere autobus lunga percorrenza biglietto biglietti viaggio roma napoli milano torino firenze bologna fermata",
+      "sez-pullman": "pullman segui pullman dove si trova posizione gps tabellone partenze arrivi ritardo in viaggio bari terminal bus capruzzi aeroporto estero parigi londra monaco germania flixbus flix bus itabus marino marinobus autolinee corriera corriere autobus lunga percorrenza biglietto biglietti viaggio roma napoli milano torino firenze bologna fermata",
       "sez-supermercati": "supermercato supermercati spesa discount alimentari negozi negozio",
       "sez-rosticcerie": "rosticceria rosticcerie menu pranzo cena mangiare gastronomia cibo menu del giorno piatti primi secondi asporto",
       "sez-carnevale": "carnevale sfilata sfilate carri propaggini giovedi eventi festa feste",
@@ -12946,6 +12975,311 @@
     qui.addEventListener("change", () => { riempiDest(); aggiorna(); });
     sel.addEventListener("change", aggiorna); data.addEventListener("change", aggiorna);
     riempiDest(); aggiorna();
+  })();
+</script>
+<script>
+  // --- Pullman: tabellone FlixBus della fermata (partenze / arrivi) e "Segui il pullman" con la posizione GPS in tempo reale.
+  //     Dati pubblici del Bus Tracker di FlixBus (global.flixbus.com/track): si leggono direttamente dal sito, senza il PC.
+  //     timetable: corse di una fermata (max 36 ore); ride: fermate, ritardi e posizione; route: il percorso sulle strade. ---
+  (function () {
+    const det = document.getElementById("sez-pullman");
+    const righe = document.getElementById("pmt-righe"), intest = document.getElementById("pmt-intestazione");
+    if (!det || !righe) return;
+    const API = "https://global.api.flixbus.com", CHIAVE = "7781b8fa-07cf-4ab7-8b62-1f3178523ba0";   // chiave pubblica del Bus Tracker
+    const FISSE = [["Putignano", "4bc0357d-c2bb-43d4-b192-205dd1d771a5"], ["Bari", "dcc051e2-9603-11e6-9066-549f350fcb0c"], ["Bari Aeroporto", "41d2679e-fabc-4f75-bd1d-d68b0f7267c7"]];
+    const leggi = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+    const scrivi = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const hm = (iso) => iso ? new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }) : "";
+    const giornoDi = (iso) => new Date(iso).toLocaleDateString("it-IT", { timeZone: "Europe/Rome" });
+    const breve = (n) => String(n || "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    const tra = (n) => { const m = /\(([^)]*)\)/.exec(n || ""); return m ? m[1] : ""; };
+    const minuti = (s) => Math.round((s || 0) / 60);
+    const testoRit = (m) => m >= 1 ? "ritardo " + m + "'" : m <= -1 ? "anticipo " + (-m) + "'" : "in orario";
+    const classeRit = (m) => m >= 15 ? "st-no" : m >= 5 ? "st-att" : "st-ok";
+    const vista = () => righe.offsetParent !== null;   // tabellone a schermo (servizio aperto)
+    async function chiedi(percorso) {
+      const r = await fetch(API + percorso + (percorso.includes("?") ? "&" : "?") + "apiKey=" + CHIAVE, { cache: "no-store" });
+      if (!r.ok) throw new Error("FlixBus " + r.status);
+      return r.json();
+    }
+
+    // ---------------- tabellone ----------------
+    let tipo = leggi("pu-pullman-tipo", "arrivals");
+    let altra = null; try { altra = JSON.parse(leggi("pu-pullman-altra", "null")); } catch (e) {}
+    let fermata = leggi("pu-pullman-fermata", FISSE[1][1]);
+    let corse = [], timer = null, caricando = false;
+    const nomeFermata = () => (FISSE.concat(altra ? [altra] : []).find(f => f[1] === fermata) || ["", ""])[0];
+    function disegnaFermate() {
+      const tutte = FISSE.concat(altra ? [altra] : []);
+      if (!tutte.some(f => f[1] === fermata)) fermata = FISSE[1][1];
+      document.getElementById("pmt-fermate").innerHTML = tutte.map(f =>
+        "<button type='button' class='tr-filtro" + (f[1] === fermata ? " attiva" : "") + "' data-id='" + esc(f[1]) + "'>" + esc(f[0]) +
+        (altra && f[1] === altra[1] ? "<span class='pm-x' data-togli='1' title='Togli questa fermata'>✕</span>" : "") + "</button>").join("");
+      document.querySelectorAll(".pmt-scheda").forEach(b => b.classList.toggle("attiva", b.dataset.tipo === tipo));
+    }
+    // la corsa vista dalla fermata scelta: orario previsto, orario aggiornato e stato
+    function allaFermata(r) {
+      const c = (r.calls || []).find(x => x.stop && x.stop.id === fermata) || (r.calls || [])[tipo === "departures" ? 0 : r.calls.length - 1];
+      const ev = c && (tipo === "departures" ? (c.departure || c.arrival) : (c.arrival || c.departure));
+      const prev = ev && ev.scheduled, dv = ev && ev.deviation;
+      const eff = dv && dv.deviation_timestamp ? dv.deviation_timestamp : null;
+      const fatto = !!(dv && dv.deviation_type === "ACTUAL");
+      // in viaggio: è già partito da una fermata precedente (orario effettivo) ma non è ancora qui
+      // (nel tabellone FlixBus "progress" è sempre vuoto: si guarda l'orario effettivo delle fermate)
+      const reale = (x) => ["departure", "arrival"].some(t => x[t] && x[t].deviation && x[t].deviation.deviation_type === "ACTUAL");
+      const viaggio = !fatto && (r.calls || []).some(x => x !== c && x.sequence < (c ? c.sequence : 0) && reale(x));
+      // già passato: con l'orario effettivo, oppure (senza dati in tempo reale) oltre 10 minuti dopo l'orario
+      const tempo = new Date(eff || prev).getTime();
+      const passato = fatto || (!viaggio && tempo < Date.now() - 10 * 60000);
+      return { c, prev, eff, dmin: dv ? minuti(dv.deviation_seconds) : null, fatto, viaggio, passato };
+    }
+    function disegna() {
+      intest.innerHTML = "<tr><th>Ora</th><th>Linea</th><th>" + (tipo === "departures" ? "Destinazione" : "Provenienza") + "</th><th>Stato</th></tr>";
+      const passati = document.getElementById("pmt-passati").checked;
+      const lista = corse.map(r => ({ r, f: allaFermata(r) })).filter(x => x.f.prev)
+        .sort((a, b) => new Date(a.f.prev) - new Date(b.f.prev))
+        .filter(x => passati || !x.f.passato);
+      if (!lista.length) {
+        righe.innerHTML = "<tr><td class='messaggio' colspan='4'>Nessun pullman FlixBus " + (tipo === "departures" ? "in partenza da " : "in arrivo a ") + esc(nomeFermata()) +
+          " nelle prossime 24 ore." + (fermata !== FISSE[1][1] ? " Prova con Bari." : "") + "</td></tr>";
+        return;
+      }
+      const oggi = giornoDi(new Date().toISOString());
+      let ultimoGiorno = oggi, html = "";
+      lista.forEach(({ r, f }) => {
+        const g = giornoDi(f.prev);
+        if (g !== ultimoGiorno) {
+          ultimoGiorno = g;
+          html += "<tr class='giorno'><td colspan='4'>" + esc(new Date(f.prev).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" })) + "</td></tr>";
+        }
+        const cambia = f.eff && Math.abs(new Date(f.eff) - new Date(f.prev)) >= 60000;
+        const ora = cambia ? "<s>" + hm(f.prev) + "</s>" + hm(f.eff) : hm(f.prev);
+        const calls = r.calls || [];
+        const altrove = tipo === "departures" ? (r.line && r.line.direction) || (calls[calls.length - 1] || {}).stop?.name : (calls[0] || {}).stop?.name;
+        let stato;
+        if (f.fatto) stato = "<span class='st-fatto'>" + (tipo === "departures" ? "Partito" : "Arrivato") + (f.dmin >= 1 ? " (+" + f.dmin + "')" : "") + "</span>";
+        else if (f.passato) stato = "<span class='st-fatto'>Senza dati in tempo reale</span>";
+        else if (f.viaggio) stato = "<span class='st-prog'>In viaggio</span><br><span class='" + classeRit(f.dmin || 0) + "'>" + testoRit(f.dmin || 0) + "</span>";
+        else stato = f.dmin === null ? "<span class='st-ok'>Previsto</span>" : "<span class='" + classeRit(f.dmin) + "'>" + testoRit(f.dmin) + "</span>";
+        html += "<tr class='tr-seguibile" + (f.passato ? " passato" : "") + (f.viaggio ? " in-volo" : "") + "' data-id='" + esc(r.id) + "' title='Segui il pullman'>" +
+          "<td class='ora'>" + ora + "</td>" +
+          "<td class='volo'>🚌 " + esc((r.line && r.line.code) || "") + "<small>" + esc((r.brand && r.brand.name) || (r.line && r.line.brand && r.line.brand.name) || "FlixBus") + "</small></td>" +
+          "<td class='citta'>" + esc(breve(altrove)) + (tra(altrove) ? "<small>" + esc(tra(altrove)) + "</small>" : "") + "</td>" +
+          "<td class='stato'>" + stato + "</td></tr>";
+      });
+      righe.innerHTML = html;
+    }
+    async function carica(forza) {
+      if (caricando && !forza) return;
+      caricando = true;
+      disegnaFermate();
+      const from = new Date(Date.now() - 4 * 3600e3).toISOString(), to = new Date(Date.now() + 24 * 3600e3).toISOString();
+      const voluta = fermata + tipo;
+      try {
+        const j = await chiedi("/gis/v2/timetable/" + fermata + "/" + tipo + "?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to));
+        if (voluta !== fermata + tipo) return;
+        corse = Array.isArray(j.rides) ? j.rides : [];
+        disegna();
+        document.getElementById("pmt-aggiornato").textContent = "Aggiornato alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " · si aggiorna da solo ogni minuto";
+      } catch (e) {
+        if (!corse.length) righe.innerHTML = "<tr><td class='messaggio' colspan='4'>Tabellone FlixBus non raggiungibile in questo momento: riprova tra poco.</td></tr>";
+      } finally { caricando = false; }
+    }
+    function orologio() { document.getElementById("pmt-orologio").textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); }
+    function avvia() {
+      clearInterval(timer);
+      orologio(); carica(true);
+      timer = setInterval(() => { if (!vista()) { clearInterval(timer); timer = null; return; } orologio(); carica(); }, 60000);
+    }
+    document.querySelectorAll(".pmt-scheda").forEach(b => b.addEventListener("click", () => { tipo = b.dataset.tipo; scrivi("pu-pullman-tipo", tipo); corse = []; avvia(); }));
+    document.getElementById("pmt-fermate").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-id]"); if (!b) return;
+      if (e.target.closest("[data-togli]")) { altra = null; scrivi("pu-pullman-altra", null); if (fermata === b.dataset.id) fermata = FISSE[1][1]; }
+      else fermata = b.dataset.id;
+      scrivi("pu-pullman-fermata", fermata); corse = []; avvia();
+    });
+    document.getElementById("pmt-passati").addEventListener("change", disegna);
+    document.getElementById("pmt-aggiorna").addEventListener("click", () => { orologio(); carica(true); });
+    righe.addEventListener("click", (e) => { const r = e.target.closest("tr[data-id]"); if (r) segui(r.dataset.id); });
+    // ricerca di un'altra fermata FlixBus (Roma, Milano, Monaco…): suggerimenti dal sito di FlixBus
+    const inCerca = document.getElementById("pmt-cerca-in"), lista = document.getElementById("pmt-lista");
+    let trovate = [], tCerca = null;
+    async function suggerisci() {
+      const q = inCerca.value.trim(); if (q.length < 2) return;
+      try {
+        const r = await fetch(API + "/search/autocomplete/stations?q=" + encodeURIComponent(q) + "&lang=it&country=it&limit=10");
+        trovate = (await r.json()).map(s => [s.name, s.id]);
+        lista.innerHTML = trovate.map(s => "<option value='" + esc(s[0]) + "'>").join("");
+      } catch (e) {}
+    }
+    inCerca.addEventListener("input", () => { clearTimeout(tCerca); tCerca = setTimeout(suggerisci, 250); });
+    document.getElementById("pmt-cerca").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = inCerca.value.trim().toLowerCase(); if (!q) return;
+      if (!trovate.length) await suggerisci();
+      const s = trovate.find(x => x[0].toLowerCase() === q) || trovate[0];
+      if (!s) { righe.innerHTML = "<tr><td class='messaggio' colspan='4'>Nessuna fermata FlixBus trovata per «" + esc(inCerca.value) + "».</td></tr>"; return; }
+      const fissa = FISSE.find(f => f[1] === s[1]);
+      if (!fissa) { altra = [breve(s[0]), s[1]]; scrivi("pu-pullman-altra", JSON.stringify(altra)); }
+      fermata = s[1]; scrivi("pu-pullman-fermata", fermata); inCerca.value = ""; corse = []; avvia();
+    });
+    document.addEventListener("pu:sezione-aperta", (ev) => { if (ev.detail === det) avvia(); });
+    det.addEventListener("toggle", () => { if (det.open) avvia(); });
+    disegnaFermate();
+
+    // ---------------- Segui il pullman ----------------
+    let seguiId = null, seguiT = null, mappa = null, strati = null, leaflet = null, percorsi = {};
+    function pannello() {
+      let ov = document.getElementById("pmf-ov");
+      if (ov) return ov;
+      ov = document.createElement("div");
+      ov.id = "pmf-ov"; ov.className = "segui-ov"; ov.hidden = true;
+      ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il pullman'><div class='segui-testa'><div><div class='segui-titolo' id='pmf-titolo'></div>" +
+        "<div class='segui-sotto' id='pmf-sotto'></div></div><div class='segui-tasti'><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
+        "<div class='volo-mappa treno-mappa' id='pmf-mappa' hidden></div><div class='segui-stato' id='pmf-stato'></div>" +
+        "<ol class='segui-fermate' id='pmf-fermate'></ol><div class='segui-piede' id='pmf-piede'></div></div>";
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, a, button")) chiudi(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
+      return ov;
+    }
+    function chiudi() { const ov = document.getElementById("pmf-ov"); if (ov) ov.hidden = true; clearTimeout(seguiT); seguiId = null; }
+    function caricaLeaflet() {
+      if (window.L) return Promise.resolve();
+      if (leaflet) return leaflet;
+      leaflet = new Promise((ok, no) => {
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+        const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.onload = ok; js.onerror = no; document.head.appendChild(js);
+      });
+      return leaflet;
+    }
+    // percorso stradale di FlixBus: una linea codificata (polyline, precisione 5 decimali) per ogni tratta tra due fermate
+    function decodifica(s) {
+      let i = 0, lat = 0, lng = 0; const out = [];
+      while (i < s.length) {
+        for (let k = 0; k < 2; k++) {
+          let b, sh = 0, r = 0;
+          do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32 && i < s.length);
+          const d = (r & 1) ? ~(r >> 1) : (r >> 1);
+          if (k === 0) lat += d; else lng += d;
+        }
+        out.push([lat / 1e5, lng / 1e5]);
+      }
+      return out;
+    }
+    // una fermata è già stata passata se ha l'orario effettivo, oppure se il pullman è già oltre
+    function passata(c, v) {
+      const st = v.status || {};
+      if ((c.departure && c.departure.deviation && c.departure.deviation.deviation_type === "ACTUAL") ||
+          (c.arrival && c.arrival.deviation && c.arrival.deviation.deviation_type === "ACTUAL" && !c.departure)) return true;
+      return st.progress === "IN_PROGRESS" && st.next_stop_sequence && c.sequence < st.next_stop_sequence;
+    }
+    function oreDi(c) {
+      const ev = c.arrival || c.departure, prev = ev && ev.scheduled, dv = ev && ev.deviation;
+      const eff = dv && dv.deviation_timestamp;
+      const d = dv ? minuti(dv.deviation_seconds) : null;
+      return { prev, eff: eff && Math.abs(new Date(eff) - new Date(prev)) >= 60000 ? eff : null, d, reale: !!(dv && dv.deviation_type === "ACTUAL") };
+    }
+    async function segui(id) {
+      const ov = pannello(); ov.hidden = false;
+      if (seguiId !== id) {
+        document.getElementById("pmf-titolo").textContent = "Pullman FlixBus";
+        document.getElementById("pmf-sotto").textContent = "";
+        document.getElementById("pmf-stato").textContent = "Caricamento…";
+        document.getElementById("pmf-fermate").innerHTML = "";
+        document.getElementById("pmf-piede").textContent = "";
+        delete document.getElementById("pmf-mappa").dataset.centrata;
+      }
+      seguiId = id; clearTimeout(seguiT);
+      let v = null;
+      try { v = await chiedi("/gis/v3/ride/" + id); } catch (e) {}
+      if (seguiId !== id) return;
+      if (!v || !Array.isArray(v.calls)) {
+        document.getElementById("pmf-stato").textContent = "FlixBus non risponde in questo momento: riprovo tra poco.";
+      } else {
+        if (!percorsi[id]) { try { percorsi[id] = await chiedi("/gis/v3/ride/" + id + "/route"); } catch (e) { percorsi[id] = { segments: [] }; } }
+        if (seguiId !== id) return;
+        disegnaSegui(v, percorsi[id]);
+      }
+      seguiT = setTimeout(() => { if (seguiId === id && !ov.hidden) segui(id); }, 20000);
+    }
+    function disegnaSegui(v, rotta) {
+      const calls = v.calls, st = v.status || {}, primo = calls[0], ultimo = calls[calls.length - 1];
+      document.getElementById("pmf-titolo").textContent = ((v.brand && v.brand.name) || (v.line && v.line.brand && v.line.brand.name) || "FlixBus") + " " + ((v.line && v.line.code) || "");
+      document.getElementById("pmf-sotto").textContent = breve(primo.stop.name) + " → " + breve(ultimo.stop.name);
+      const rit = st.deviation ? minuti(st.deviation.deviation_seconds) : 0;
+      const arrivato = passata(ultimo, v) || !!(ultimo.arrival && ultimo.arrival.deviation && ultimo.arrival.deviation.deviation_type === "ACTUAL");
+      const inViaggio = st.progress === "IN_PROGRESS" && !arrivato;
+      const prossima = calls.find(c => !passata(c, v));
+      const loc = v.location && v.location.coordinates, quando = v.location && v.location.updated_at;
+      const fa = quando ? Math.max(0, Math.round((Date.now() - new Date(quando)) / 60000)) : null;
+      const moto = { STATIONARY: "fermo", SLOW: "va piano", FAST: "in marcia" }[(v.location || {}).speed_category] || "";
+      let stato;
+      if (arrivato) { const o = oreDi(ultimo); stato = "<b>Arrivato a " + esc(breve(ultimo.stop.name)) + "</b>" + (o.eff || o.prev ? " alle " + hm(o.eff || o.prev) : "") + (o.d >= 1 ? " con " + o.d + "' di ritardo" : ""); }
+      else if (inViaggio) stato = "<b>In viaggio verso " + esc(breve(prossima ? prossima.stop.name : ultimo.stop.name)) + "</b> · <span class='" + classeRit(rit) + "'>" + testoRit(rit) + "</span>" +
+        (fa !== null ? "<br><small>Posizione GPS di " + (fa < 1 ? "meno di un minuto" : fa + " min") + " fa" + (moto ? " · " + moto : "") + "</small>" : "");
+      else { const o = oreDi(primo); stato = "<b>Non ancora partito</b> da " + esc(breve(primo.stop.name)) + (primo.departure ? " (partenza prevista alle " + hm(primo.departure.scheduled) + ")" : "") +
+        (o.d >= 1 ? " · <span class='" + classeRit(o.d) + "'>" + testoRit(o.d) + "</span>" : ""); }
+      document.getElementById("pmf-stato").innerHTML = stato;
+      const lista = document.getElementById("pmf-fermate");
+      const qui = /^(putignano|bari)\b/i;
+      lista.innerHTML = calls.map(c => {
+        const fatta = passata(c, v), o = oreDi(c);
+        const bus = inViaggio && prossima && c.sequence === prossima.sequence ? "<li class='segui-treno'><span class='segui-icona'>🚌</span> in viaggio</li>" : "";
+        const ora = o.prev ? (o.eff ? "<s>" + hm(o.prev) + "</s> " + hm(o.eff) : hm(o.prev)) : "";
+        const diff = o.d ? " <span class='segui-diff " + (o.d >= 5 ? "dt-rit" : o.d > 0 ? "dt-poco" : "dt-ok") + "'>" + (o.d > 0 ? "+" : "−") + Math.abs(o.d) + "'</span>" : "";
+        return bus + "<li class='" + (fatta ? "passata" : "futura") + (qui.test(c.stop.name) ? " qui" : "") + "'><span class='segui-punto'>▼</span>" +
+          "<span class='segui-nome'>" + esc(breve(c.stop.name)) + (tra(c.stop.name) ? " <small>" + esc(tra(c.stop.name)) + "</small>" : "") + "</span>" +
+          "<span class='segui-ore'>" + ora + diff + "</span></li>";
+      }).join("");
+      // la prima volta l'elenco si posiziona sul pullman (o sull'ultima fermata passata)
+      if (lista.dataset.id !== v.id) {
+        lista.dataset.id = v.id;
+        const segno = lista.querySelector(".segui-treno") || [...lista.querySelectorAll(".passata")].pop();
+        if (segno) setTimeout(() => segno.scrollIntoView({ block: "center" }), 50);
+      }
+      document.getElementById("pmf-piede").innerHTML = "Dati <a href='https://global.flixbus.com/track/ride/" + esc(v.id) + "' target='_blank' rel='noopener'>FlixBus Bus Tracker</a>" +
+        " · videata aggiornata alle " + new Date().toLocaleTimeString("it-IT") + " (ogni 20 secondi)";
+      mappaPullman(v, rotta, inViaggio ? loc : null, moto === "fermo");
+    }
+    function mappaPullman(v, rotta, loc, fermo) {
+      const box = document.getElementById("pmf-mappa");
+      const fermate = v.calls.filter(c => c.stop && c.stop.location);
+      if (fermate.length < 2) { box.hidden = true; return; }
+      box.hidden = false;
+      caricaLeaflet().then(() => {
+        if (!mappa) {
+          mappa = L.map(box, { zoomControl: true, attributionControl: true });
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 17, attribution: "© Esri · dati FlixBus" }).addTo(mappa);
+        }
+        if (strati) strati.remove();
+        strati = L.layerGroup().addTo(mappa);
+        const segmento = (v.status && v.status.segment) || 0, fatto = [], daFare = [];
+        (rotta && rotta.segments || []).forEach(s => { const p = decodifica(s.polyline || ""); (s.segment_sequence < segmento || (!loc && passata(v.calls[v.calls.length - 1], v)) ? fatto : daFare).push(p); });
+        const tutte = fermate.map(c => [c.stop.location.latitude, c.stop.location.longitude]);
+        if (!fatto.length && !daFare.length) L.polyline(tutte, { color: "#64748b", weight: 3, dashArray: "6 6" }).addTo(strati);
+        daFare.forEach(p => L.polyline(p, { color: "#64748b", weight: 4, dashArray: "6 6" }).addTo(strati));
+        fatto.forEach(p => L.polyline(p, { color: "#15803d", weight: 5 }).addTo(strati));
+        fermate.forEach((c, i) => {
+          const f = passata(c, v), o = oreDi(c), col = f ? "#15803d" : "#1e3a8a";
+          const m = L.circleMarker([c.stop.location.latitude, c.stop.location.longitude], { radius: i === 0 || i === fermate.length - 1 ? 7 : 5, color: col, fillColor: f ? col : "#ffffff", fillOpacity: 1, weight: 3 }).addTo(strati);
+          const testo = "<b>" + esc(breve(c.stop.name)) + "</b> " + hm(o.prev) + (o.eff ? " → " + hm(o.eff) : "");
+          if (i === 0 || i === fermate.length - 1) m.bindTooltip(esc(breve(c.stop.name)), { permanent: true, direction: "top", offset: [0, -8], className: "treno-etichetta" });
+          else m.bindTooltip(testo, { direction: "top", className: "treno-etichetta" });
+        });
+        if (loc) L.marker([loc.latitude, loc.longitude], { icon: L.divIcon({ className: "pm-segui-icona" + (fermo ? " fermo" : ""), html: "<span>🚌</span>", iconSize: [32, 32], iconAnchor: [16, 16] }), zIndexOffset: 1000 }).addTo(strati);
+        setTimeout(() => {
+          mappa.invalidateSize();
+          if (!box.dataset.centrata) {
+            if (loc) mappa.setView([loc.latitude, loc.longitude], 8); else mappa.fitBounds(tutte, { padding: [28, 28], maxZoom: 12 });
+            box.dataset.centrata = "1";
+          }
+        }, 60);
+      }).catch(() => { box.hidden = true; });
+    }
+    window.__puSeguiPullman = segui;
   })();
 </script>
 </body>
