@@ -3819,17 +3819,13 @@
         "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div>" +
         "<div class='segui-voce' id='segui-voce' hidden><button type='button' id='segui-voce-btn'></button>" +
         "<label class='segui-voce-dove'>Scendo a <select id='segui-voce-dove' aria-label='Stazione in cui scendi'></select></label>" +
-        "<label class='segui-voce-dove'>Voce <select id='segui-voce-tipo' aria-label='Voce degli annunci'></select></label><span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
+        "<span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
       // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
       const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-causa, .segui-voce, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudiSegui(); });
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
-      ov.querySelector("#segui-voce-tipo").addEventListener("change", (e) => {   // voce scelta: si salva e si fa sentire subito
-        try { localStorage.setItem("putignano-utile-voce", e.target.value); } catch (x) {}
-        parla("Ciao, sono la voce degli annunci dei treni di Putignano Utile.");
-      });
       ov.querySelector("#segui-voce-dove").addEventListener("change", (e) => { if (seguiK) { voce.dest[seguiK] = e.target.value; statoVoce(); } });
       ov.querySelector("#segui-voce-btn").addEventListener("click", () => { if (voce.k && voce.k === seguiK) fermaVoce(); else avviaVoce(seguiK); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
@@ -3938,6 +3934,8 @@
       return dove + " Saremo a " + fp.s + " alle " + hhmm(ora) + " " + ritParlato(o.diff !== null && o.diff !== undefined ? o.diff : rit) + "." +
         (fd && iDest > prossima ? " Arrivo a " + dest + " previsto alle " + hhmm(od.eff || od.prev) + "." : "");
     }
+    // voce degli annunci (treni, pullman, voli): sempre la voce italiana migliore del dispositivo, scelta in automatico
+    try { localStorage.removeItem("putignano-utile-voce"); } catch (e) {}   // vecchia scelta manuale, non più usata
     function parla(testo) {
       if (!testo || !window.speechSynthesis) return;
       const u = new SpeechSynthesisUtterance(testo);
@@ -3947,11 +3945,11 @@
       // e Google (PC), poi le voci italiane note; per ultime quelle di base (più metalliche)
       const punti = (x) => /premium/i.test(x.name) ? 100 : /avanzat|enhanced|migliorat/i.test(x.name) ? 90 : /natural|neural/i.test(x.name) ? 80 :
         /google/i.test(x.name) ? 70 : /siri/i.test(x.name) ? 60 : /alice|federica|elsa|luca|isabella|diego/i.test(x.name) ? 40 : x.localService ? 20 : 10;
-      let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
-      const v = voci.find(x => x.name === scelta) || voci.sort((a, b) => punti(b) - punti(a))[0];
+      const v = voci.sort((a, b) => punti(b) - punti(a))[0];
       if (v) u.voice = v;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     }
+    window.__puParla = parla;
     async function tieniAcceso() {
       try { if (navigator.wakeLock && !voce.lock && voce.k && !document.hidden) { voce.lock = await navigator.wakeLock.request("screen"); voce.lock.addEventListener("release", () => { voce.lock = null; }); } } catch (e) {}
     }
@@ -4005,18 +4003,6 @@
         if (firma !== voce.menu && document.activeElement !== sel) {
           voce.menu = firma;
           sel.innerHTML = future.map(n => "<option" + (n === dest ? " selected" : "") + ">" + esc(n) + "</option>").join("");
-        }
-      }
-      // menu "Voce": tutte le voci italiane del dispositivo (quelle scaricate compaiono qui)
-      const selV = document.getElementById("segui-voce-tipo");
-      if (selV && window.speechSynthesis && document.activeElement !== selV) {
-        const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
-        let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
-        const firmaV = voci.map(x => x.name).join("|") + "#" + scelta;
-        if (firmaV !== voce.menuVoci) {
-          voce.menuVoci = firmaV;
-          selV.innerHTML = "<option value=''>Automatica (la migliore)</option>" + voci.map(x => "<option value=\"" + esc(x.name) + "\"" + (x.name === scelta ? " selected" : "") + ">" + esc(x.name) + "</option>").join("");
-          selV.parentElement.hidden = !voci.length;
         }
       }
       const btn = document.getElementById("segui-voce-btn");
@@ -4692,13 +4678,14 @@
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il volo'><div class='segui-testa'><div><div class='segui-titolo' id='volo-titolo'></div>" +
         "<div class='segui-sotto' id='volo-sotto'></div></div><div class='segui-tasti'><button type='button' class='volo-pdf' id='volo-pdf' title='Foglio riepilogativo del volo (PDF)' aria-label='PDF' hidden>" +
         "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
-        "<div class='segui-stato' id='volo-stato'></div><div class='volo-corpo'><div class='volo-dati' id='volo-dati'></div><div class='volo-mappa' id='volo-mappa' hidden></div>" +
+        "<div class='segui-stato' id='volo-stato'></div><div class='segui-voce' id='volo-voce' hidden><button type='button' id='volo-voce-btn'></button><span id='volo-voce-nota'></span></div><div class='volo-corpo'><div class='volo-dati' id='volo-dati'></div><div class='volo-mappa' id='volo-mappa' hidden></div>" +
         "<div class='volo-video' id='volo-video'></div><ol class='volo-eventi' id='volo-eventi'></ol></div><div class='segui-piede' id='volo-piede'></div></div>";
       document.body.appendChild(ov);
       // un tocco in qualunque punto dei dettagli li chiude; restano attivi cartina, PDF, video, collegamenti e pulsanti
-      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, a, button, input, select, label, textarea");
+      const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-voce, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudi(); });
       ov.querySelector("#volo-pdf").addEventListener("click", () => { if (ultimoVolo) pdfVolo(ultimoVolo); });
+      ov.querySelector("#volo-voce-btn").addEventListener("click", () => { if (vv.k && vv.k === k) fermaVoceVolo(); else avviaVoceVolo(k); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
       return ov;
     }
@@ -4712,6 +4699,7 @@
       document.getElementById("volo-mappa").hidden = true; document.getElementById("volo-piede").textContent = "";
       document.getElementById("volo-video").innerHTML = "";
       document.getElementById("volo-pdf").hidden = true; ultimoVolo = null;
+      const vb = document.getElementById("volo-voce"); if (vb) vb.hidden = !(vv.k && vv.k === k);
     }
     async function cerca(testo) {
       const m = String(testo || "").toUpperCase().replace(/\s+/g, "").match(/^([A-Z0-9]{2})(\d{1,4})$/);
@@ -4891,6 +4879,81 @@
       }
     }
     let ultimoVolo = null;
+    // ---- Annunci a voce del volo (come per treni e pullman): ogni 5 minuti dove si trova l'aereo e a che ora arriva.
+    // Voce italiana migliore del dispositivo (window.__puParla); lo schermo resta acceso finché gli annunci sono attivi.
+    const vv = { k: "", timer: null, lock: null, prossimo: 0 };
+    const VOCE_VOLO_MS = 5 * 60000;
+    const parlaVolo = (t) => { if (window.__puParla) window.__puParla(t); };
+    async function leggiVolo(chiave) {
+      let v = null;
+      try { v = await fetch(BASE + "/" + encodeURIComponent(chiave) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+      if (!v) try { v = await fetch(BASE.replace(/aerei$/, "archivio") + "/" + encodeURIComponent(chiave) + ".json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
+      return v;
+    }
+    const aV = (n) => (/^a/i.test(n || "") ? "ad " : "a ") + (n || "");
+    function fraseVolo(v, chiave) {
+      const nome = "Il volo " + (v && v.volo ? v.volo : chiave.split("_").slice(1, 3).join(" ")) + (v && v.compagnia ? " di " + v.compagnia : "");
+      if (!v) return "";
+      if (v.canc) return nome + " risulta cancellato. Annunci terminati.";
+      if (v.atterrato) return nome + " è atterrato " + aV(v.a) + " alle " + hhmm(v.atterrato) + (v.nastro ? ". Bagagli al nastro " + v.nastro : "") + ". Annunci terminati.";
+      const p = v.pos, fresca = p && Date.now() - p.t < 5 * 60000;
+      if (p && fresca && !p.terra) {
+        return nome + " è in volo verso " + (v.a || "la destinazione") + ", a " + Math.round(p.alt * 0.3048 / 100) * 100 + " metri di quota e " + p.vel + " chilometri all'ora." +
+          (p.restano != null ? " Mancano " + p.restano + " chilometri." : "") + (p.eta ? " Arrivo stimato alle " + hhmm(p.eta) + "." : "");
+      }
+      if (v.tipo === "partenza") {
+        const ora = v.et || v.st;
+        return nome + " per " + (v.a || "") + ": " + (v.stato || "programmato") + ". Partenza prevista alle " + hhmm(ora) +
+          (v.et && v.st && Math.abs(v.et - v.st) >= 5 * 60000 ? ", invece delle " + hhmm(v.st) : "") + "." + (v.gate ? " Imbarco al gate " + v.gate + "." : "");
+      }
+      return nome + " da " + (v.da || "") + ": " + (v.stato || "programmato") + ". Arrivo previsto alle " + hhmm(v.et || v.st) + ".";
+    }
+    async function tieniAccesoVolo() {
+      try { if (navigator.wakeLock && !vv.lock && vv.k && !document.hidden) { vv.lock = await navigator.wakeLock.request("screen"); vv.lock.addEventListener("release", () => { vv.lock = null; }); } } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && vv.k) { tieniAccesoVolo(); if (Date.now() >= vv.prossimo) annuncioVolo(); } });
+    async function annuncioVolo() {
+      const chiave = vv.k;
+      if (!chiave) return;
+      clearTimeout(vv.timer);
+      const v = await leggiVolo(chiave);
+      if (vv.k !== chiave) return;
+      const frase = fraseVolo(v, chiave);
+      if (frase) parlaVolo(frase);
+      vv.prossimo = Date.now() + VOCE_VOLO_MS;
+      if (/Annunci terminati/.test(frase)) { fermaVoceVolo(true); return; }
+      vv.timer = setTimeout(annuncioVolo, VOCE_VOLO_MS);
+      statoVoceVolo();
+    }
+    function avviaVoceVolo(chiave) {
+      if (!chiave || !window.speechSynthesis) { alert("Questo dispositivo non può leggere ad alta voce."); return; }
+      vv.k = chiave;
+      parlaVolo("Annunci attivi: ogni cinque minuti ti dirò dove si trova l'aereo.");   // primo annuncio dentro il tocco: sblocca la voce su iPhone
+      tieniAccesoVolo();
+      setTimeout(annuncioVolo, 4000);
+      vv.prossimo = Date.now() + 4000;
+      statoVoceVolo();
+    }
+    function fermaVoceVolo(daSolo) {
+      vv.k = ""; clearTimeout(vv.timer);
+      if (!daSolo && window.speechSynthesis) speechSynthesis.cancel();
+      try { if (vv.lock) vv.lock.release(); } catch (e) {}
+      vv.lock = null;
+      statoVoceVolo();
+    }
+    function statoVoceVolo() {
+      const box = document.getElementById("volo-voce");
+      if (!box) return;
+      const v = ultimoVolo, finito = !v || v.canc || v.atterrato;
+      box.hidden = !window.speechSynthesis || (finito && vv.k !== k);
+      const attivo = vv.k && vv.k === k;
+      const btn = document.getElementById("volo-voce-btn");
+      btn.textContent = attivo ? "🔇 Ferma gli annunci a voce" : "🔊 Annunci a voce ogni 5 minuti";
+      btn.classList.toggle("attivo", !!attivo);
+      document.getElementById("volo-voce-nota").textContent = attivo
+        ? (vv.prossimo > Date.now() + 5000 ? "Prossimo annuncio alle " + hhmm(vv.prossimo) + " · tieni l'app aperta" : "Tieni l'app aperta")
+        : (vv.k ? "Annunci attivi per un altro volo" : "");
+    }
     function disegna(v, nuovo) {
       ultimoVolo = v;
       document.getElementById("volo-pdf").hidden = !pdfDisponibile(v);
@@ -4904,6 +4967,7 @@
       else stato = "<b>" + esc(v.stato || "Programmato") + "</b>" + (v.tipo === "partenza" ? " · partenza " + (v.et && Math.abs(v.et - v.st) >= 5 * 60000 ? "<s>" + hhmm(v.st) + "</s> " + hhmm(v.et) : hhmm(v.st)) :
         " · arrivo previsto " + hhmm(v.et || v.st));
       document.getElementById("volo-stato").innerHTML = stato;
+      statoVoceVolo();
       const caselle = [];
       if (v.tipo === "partenza" && v.checkin) caselle.push(["Check-in", v.checkin]);
       if (v.tipo === "partenza" && v.gate) caselle.push(["Gate", v.gate]);
@@ -13140,16 +13204,13 @@
         "<div class='volo-mappa treno-mappa' id='pmf-mappa' hidden></div><div class='segui-stato' id='pmf-stato'></div>" +
         "<div class='segui-voce' id='pmf-voce' hidden><button type='button' id='pmf-voce-btn'></button>" +
         "<label class='segui-voce-dove'>Scendo a <select id='pmf-voce-dove' aria-label='Fermata in cui scendi'></select></label>" +
-        "<label class='segui-voce-dove'>Voce <select id='pmf-voce-tipo' aria-label='Voce degli annunci'></select></label><span id='pmf-voce-nota'></span></div>" +
+        "<span id='pmf-voce-nota'></span></div>" +
         "<ol class='segui-fermate' id='pmf-fermate'></ol><div class='segui-piede' id='pmf-piede'></div></div>";
       document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .segui-voce, a, button, select, label")) chiudi(); });
       ov.querySelector("#pmf-voce-btn").addEventListener("click", () => { if (voce.id && voce.id === seguiId) fermaVoce(); else avviaVoce(seguiId); });
       ov.querySelector("#pmf-voce-dove").addEventListener("change", (e) => { if (seguiId) { voce.dest[seguiId] = e.target.value; if (ultimoV) disegnaSegui(ultimoV, percorsi[seguiId]); } });
-      ov.querySelector("#pmf-voce-tipo").addEventListener("change", (e) => {   // stessa voce scelta per i treni: si salva e si fa sentire subito
-        try { localStorage.setItem("putignano-utile-voce", e.target.value); } catch (x) {}
-        parla("Ciao, sono la voce degli annunci dei pullman di Putignano Utile.");
-      });
+
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
       return ov;
     }
@@ -13325,22 +13386,10 @@
       if (cd && prossima && cd.sequence > prossima.sequence) { const od = oreDi(cd); frase += " Arrivo " + aP(dest) + " previsto alle " + hm(od.eff || od.prev) + "."; }
       return frase;
     }
-    function parla(testo) {
-      if (!testo || !window.speechSynthesis) return;
-      const u = new SpeechSynthesisUtterance(testo);
-      u.lang = "it-IT"; u.rate = 1;
-      const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
-      const punti = (x) => /premium/i.test(x.name) ? 100 : /avanzat|enhanced|migliorat/i.test(x.name) ? 90 : /natural|neural/i.test(x.name) ? 80 :
-        /google/i.test(x.name) ? 70 : /siri/i.test(x.name) ? 60 : /alice|federica|elsa|luca|isabella|diego/i.test(x.name) ? 40 : x.localService ? 20 : 10;
-      let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
-      const vv = voci.find(x => x.name === scelta) || voci.sort((a, b) => punti(b) - punti(a))[0];
-      if (vv) u.voice = vv;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    }
+    const parla = (testo) => { if (window.__puParla) window.__puParla(testo); };   // voce migliore del dispositivo, come per i treni
     async function tieniAcceso() {
       try { if (navigator.wakeLock && !voce.lock && voce.id && !document.hidden) { voce.lock = await navigator.wakeLock.request("screen"); voce.lock.addEventListener("release", () => { voce.lock = null; }); } } catch (e) {}
     }
-    if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", () => { voce.menuVoci = ""; statoVoce(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && voce.id) { tieniAcceso(); if (Date.now() >= voce.prossimo) annuncio(); } });
     async function annuncio() {
       const id = voce.id;
@@ -13389,18 +13438,6 @@
       if (firma !== voce.menu && document.activeElement !== sel) {
         voce.menu = firma;
         sel.innerHTML = future.map(n => "<option" + (n === dest ? " selected" : "") + ">" + esc(n) + "</option>").join("");
-      }
-      // "Voce": tutte le voci italiane del dispositivo
-      const selV = document.getElementById("pmf-voce-tipo");
-      if (selV && document.activeElement !== selV) {
-        const voci = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
-        let scelta = ""; try { scelta = localStorage.getItem("putignano-utile-voce") || ""; } catch (e) {}
-        const firmaV = voci.map(x => x.name).join("|") + "#" + scelta;
-        if (firmaV !== voce.menuVoci) {
-          voce.menuVoci = firmaV;
-          selV.innerHTML = "<option value=''>Automatica (la migliore)</option>" + voci.map(x => "<option value=\"" + esc(x.name) + "\"" + (x.name === scelta ? " selected" : "") + ">" + esc(x.name) + "</option>").join("");
-          selV.parentElement.hidden = !voci.length;
-        }
       }
       const btn = document.getElementById("pmf-voce-btn");
       btn.textContent = attivo ? "🔇 Ferma gli annunci a voce" : "🔊 Annunci a voce ogni 5 minuti";
