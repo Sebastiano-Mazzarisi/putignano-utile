@@ -1304,6 +1304,14 @@
     .nt-tab td.n { font-weight: 900; color: #0369a1; }
     .nt-tab tr.parz td { color: #64748b; font-style: italic; }
     .nt-nota { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 10px; text-align: left; }
+    .nt-box.grigio { background: #f8fafc; border-color: #cbd5e1; } .nt-box.grigio .nt-num { color: #334155; }
+    .nt-box.verde { background: #f0fdf4; border-color: #86efac; } .nt-box.verde .nt-num { color: #15803d; }
+    .nt-comp { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; background: #fff; border: 1px solid #d8dee6; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; text-align: left; font-weight: 700; }
+    .nt-comp b { text-align: right; } .nt-comp .tot { border-top: 1px solid #e2e8f0; padding-top: 4px; font-weight: 900; }
+    .nt-comp .su { color: #15803d; } .nt-comp .giu { color: #b91c1c; }
+    .nt-b.c .nt-bar { background: #10b981; } .nt-b.c span { color: #065f46; }
+    .nt-b.d .nt-bar { background: #f59e0b; height: 9px; } .nt-b.d span { color: #92400e; font-size: 0.68rem; }
+    .nt-tab td.su { color: #15803d; } .nt-tab td.giu { color: #b91c1c; }
     .alb-azioni { text-align: center; margin-top: 12px; }
     .alb-azioni a { display: inline-block; text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 14px; border-radius: 10px; background: #1e3a8a; color: #ffffff; }
     .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -2246,11 +2254,21 @@
   </div>
   </details>
 
-  <!-- NATI: bambini nati a Putignano mese per mese, dati ufficiali ISTAT (nati.json, scritto da Nati.py sul PC) -->
-  <details class="card sez" id="sez-nati" data-area="civici" data-tempo="Nati">
-    <summary><span class="ico" data-icona="👶">👶</span><span class="sez-testo"><span class="sez-nome">Nati</span></span></summary>
+  <!-- PUTIGNANO IN NUMERI (id interno: sez-nati): abitanti, nati, decessi, arrivati e partiti, dati ufficiali ISTAT
+       (nati.json, scritto da Nati.py sul PC con la pubblicazione del mattino) -->
+  <details class="card sez" id="sez-nati" data-area="civici" data-tempo="Putignano in numeri">
+    <summary><span class="ico" data-icona="👥">👥</span><span class="sez-testo"><span class="sez-nome">Putignano in numeri</span></span></summary>
     <div class="sez-corpo">
-      <div id="nati-content">Caricamento...</div>
+      <div class="filter-bar schede">
+        <button type="button" class="filter-btn active" data-scheda="abitanti">Abitanti</button>
+        <button type="button" class="filter-btn" data-scheda="nati">Nati</button>
+        <button type="button" class="filter-btn" data-scheda="decessi">Decessi</button>
+        <button type="button" class="filter-btn" data-scheda="movimenti">Movimenti</button>
+      </div>
+      <div data-pannello="abitanti" id="num-abitanti">Caricamento...</div>
+      <div data-pannello="nati" id="num-nati" hidden>Caricamento...</div>
+      <div data-pannello="decessi" id="num-decessi" hidden>Caricamento...</div>
+      <div data-pannello="movimenti" id="num-movimenti" hidden>Caricamento...</div>
     </div>
   </details>
 
@@ -5792,10 +5810,10 @@
     if (window.__puAttenzione) window.__puAttenzione();
   }
 
-  // --- NATI: bambini nati a Putignano (dati ISTAT, nati.json scritto da Nati.py sul PC) ---
-  // In alto i nati dell'anno (fino all'ultimo mese disponibile) e il confronto con lo stesso periodo dell'anno prima;
-  // poi l'ultimo mese, le barre mese per mese (anno in corso e anno prima) e la tabella anno per anno.
-  // I dati ISTAT arrivano con 2-3 mesi di ritardo; i nomi dei bambini non sono pubblici.
+  // --- PUTIGNANO IN NUMERI (id interno sez-nati): dati ISTAT, nati.json scritto da Nati.py sul PC ---
+  // Schede: Abitanti (quanti siamo e come cambia), Nati, Decessi, Movimenti (arrivati e partiti).
+  // In ogni scheda: l'anno in corso fino all'ultimo mese disponibile, il confronto con lo stesso periodo dell'anno
+  // prima, le barre mese per mese e la tabella anno per anno (dal 2019). I dati ISTAT arrivano con 2-3 mesi di ritardo.
   // Evidenza gialla del servizio: per 3 giorni dall'arrivo di un mese nuovo (novita_dal).
   const NT_MESI = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
   const NT_MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -5809,46 +5827,104 @@
     return giorni >= 0 && giorni < 3;
   };
   function disegnaNati() {
-    const box = document.getElementById("nati-content");
-    if (!box) return;
+    const PANNELLI = { abitanti: "num-abitanti", nati: "num-nati", decessi: "num-decessi", movimenti: "num-movimenti" };
     const d = window.__puNati;
-    if (!d || !(d.mesi || []).length) { box.innerHTML = "<p class='note'>Dati sui nati non disponibili al momento.</p>"; return; }
+    if (!d || !(d.mesi || []).length || d.versione !== 2) {
+      Object.values(PANNELLI).forEach(id => { const b = document.getElementById(id); if (b) b.innerHTML = "<p class='note'>Dati non disponibili al momento.</p>"; });
+      return;
+    }
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const num = (n) => n == null ? "—" : Number(n).toLocaleString("it-IT");
+    const segno = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + num(Math.abs(n));
+    const virgola = (n) => n == null ? "—" : String(n).replace(".", ",");
     const perMese = {}; d.mesi.forEach(m => { perMese[m.mese] = m; });
+    const chiave = (a, k) => a + "-" + String(k).padStart(2, "0");
     const [aU, mU] = d.ultimo_mese.split("-").map(Number);
     const ultimo = perMese[d.ultimo_mese];
-    const somma = (anno, finoA) => { let s = { t: 0, m: 0, f: 0, n: 0 }; for (let k = 1; k <= finoA; k++) { const x = perMese[anno + "-" + String(k).padStart(2, "0")]; if (x) { s.t += x.tot; s.m += x.maschi || 0; s.f += x.femmine || 0; s.n++; } } return s; };
-    const ora = somma(aU, mU), prima = somma(aU - 1, mU);
     const periodo = mU === 12 ? "" : (mU === 1 ? " · gennaio" : " · gennaio-" + NT_MESI_LUNGHI[mU - 1]);
-    let conf = "";
-    if (prima.n === mU) {
-      const diff = ora.t - prima.t;
-      conf = `<div class="nt-conf">Stesso periodo del ${aU - 1}: ${num(prima.t)} ` +
-        (diff === 0 ? "(uguale)" : `(<b class="${diff > 0 ? "su" : "giu"}">${diff > 0 ? "+" : ""}${diff}</b>)`) + "</div>";
-    }
-    let html = `<div class="nt-box"><div class="nt-tit">Nati a Putignano nel ${aU}${periodo}</div>` +
-      `<div class="nt-num">${num(ora.t)}</div><div class="nt-mf">👦 ${num(ora.m)} maschi · 👧 ${num(ora.f)} femmine</div>${conf}</div>`;
-    if (ultimo) html += `<div class="nt-ultimo">Ultimo mese disponibile: <b>${NT_MESI_LUNGHI[mU - 1]} ${aU}</b> · ${num(ultimo.tot)} ${ultimo.tot === 1 ? "nato" : "nati"}` +
-      (ultimo.maschi != null ? ` (${num(ultimo.maschi)} maschi, ${num(ultimo.femmine)} femmine)` : "") + "</div>";
-    // barre mese per mese: anno in corso (azzurro) e anno prima (grigio), stessa scala
-    let max = 1;
-    for (let k = 1; k <= 12; k++) [aU, aU - 1].forEach(a => { const x = perMese[a + "-" + String(k).padStart(2, "0")]; if (x) max = Math.max(max, x.tot); });
-    const barra = (x, cl) => x ? `<div class="nt-b ${cl}"><div class="nt-bar" style="width:${Math.max(1, Math.round(x.tot / max * 82))}%"></div><span>${x.tot}</span></div>` : "";
-    html += `<div class="nt-h">📅 Mese per mese</div><div class="nt-leg"><i style="background:#0ea5e9"></i>${aU}<i style="background:#cbd5e1"></i>${aU - 1}</div>`;
-    for (let k = 1; k <= 12; k++) {
-      const mm = String(k).padStart(2, "0");
-      html += `<div class="nt-riga"><div class="nt-mese">${NT_MESI[k - 1]}</div><div class="nt-barre">${barra(perMese[aU + "-" + mm], "a")}${barra(perMese[(aU - 1) + "-" + mm], "b")}</div></div>`;
-    }
-    // tabella anno per anno
-    const righe = (d.anni || []).map(a => `<tr class="${a.completo ? "" : "parz"}"><td>${a.anno}${a.completo ? "" : "*"}</td><td class="n">${num(a.nati)}</td>` +
-      `<td>${num(a.maschi)}</td><td>${num(a.femmine)}</td><td>${a.ogni_mille != null ? String(a.ogni_mille).replace(".", ",") : "—"}</td></tr>`).join("");
-    const parziale = (d.anni || []).find(a => !a.completo);
-    html += `<div class="nt-h">📊 Anno per anno</div><table class="nt-tab"><thead><tr><th>Anno</th><th>Nati</th><th>👦</th><th>👧</th><th>Ogni 1.000 abitanti</th></tr></thead><tbody>${righe}</tbody></table>` +
-      (parziale ? `<div class="nt-nota">* ${parziale.anno}: da gennaio a ${NT_MESI_LUNGHI[parziale.mesi - 1]}, dati provvisori.</div>` : "");
-    html += `<div class="nt-nota">👶 ${e(d.nota || "")}</div>` +
+    const somma = (anno, f) => { let s = 0, n = 0; for (let k = 1; k <= mU; k++) { const x = perMese[chiave(anno, k)]; if (x) { s += f(x); n++; } } return n === mU ? s : null; };
+    const anni = d.anni || [];
+    const parziale = anni.find(a => !a.completo);
+    const notaParz = parziale ? `<div class="nt-nota">* ${parziale.anno}: da gennaio a ${NT_MESI_LUNGHI[parziale.mesi - 1]}, dati provvisori.</div>` : "";
+    const piede = `<div class="nt-nota">ℹ️ ${e(d.nota || "")}</div>` +
       `<div class="ft-fonti">Fonte: <a href="${e(d.fonte_url || "https://demo.istat.it/")}" target="_blank" rel="noopener">${e(d.fonte || "ISTAT")}</a> · aggiornato al ${e(d.aggiornato || "—")}</div>`;
-    box.innerHTML = html;
+    // confronto con lo stesso periodo dell'anno prima (verde se va bene, rosso se va male)
+    const confronto = (ora, prima, buonoSeSale) => {
+      if (prima == null) return "";
+      const diff = ora - prima, bene = buonoSeSale ? diff > 0 : diff < 0;
+      return `<div class="nt-conf">Stesso periodo del ${aU - 1}: ${num(prima)} ` + (diff === 0 ? "(uguale)" : `(<b class="${bene ? "su" : "giu"}">${segno(diff)}</b>)`) + "</div>";
+    };
+    // barre mese per mese di due serie (stessa scala)
+    const barre = (serie) => {
+      let max = 1;
+      for (let k = 1; k <= 12; k++) serie.forEach(s => { const x = perMese[chiave(s.anno, k)]; if (x) max = Math.max(max, s.val(x)); });
+      const barra = (x, s) => x ? `<div class="nt-b ${s.cl}"><div class="nt-bar" style="width:${Math.max(1, Math.round(s.val(x) / max * 82))}%"></div><span>${num(s.val(x))}</span></div>` : "";
+      let h = `<div class="nt-h">📅 Mese per mese</div><div class="nt-leg">` + serie.map(s => `<i style="background:${s.col}"></i>${e(s.nome)}`).join("") + "</div>";
+      // se le serie sono tutte dell'anno in corso, i mesi non ancora usciti non si mostrano
+      const fino = serie.every(s => s.anno === aU) ? mU : 12;
+      for (let k = 1; k <= fino; k++) h += `<div class="nt-riga"><div class="nt-mese">${NT_MESI[k - 1]}</div><div class="nt-barre">${serie.map(s => barra(perMese[chiave(s.anno, k)], s)).join("")}</div></div>`;
+      return h;
+    };
+    const tabella = (testate, riga) => `<div class="nt-h">📊 Anno per anno</div><table class="nt-tab"><thead><tr>${testate.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>` +
+      anni.map(a => `<tr class="${a.completo ? "" : "parz"}"><td>${a.anno}${a.completo ? "" : "*"}</td>${riga(a)}</tr>`).join("") + "</tbody></table>" + notaParz;
+    const cl = (n, buonoSeSale = true) => n === 0 ? "" : ((n > 0) === buonoSeSale ? "su" : "giu");
+
+    // NATI e DECESSI: stessa impaginazione
+    const eventi = (k, cfg) => {
+      const ora = somma(aU, x => x[k].t), om = somma(aU, x => x[k].m || 0), of = somma(aU, x => x[k].f || 0);
+      let h = `<div class="nt-box${cfg.box}"><div class="nt-tit">${cfg.titolo} a Putignano nel ${aU}${periodo}</div><div class="nt-num">${num(ora)}</div>` +
+        `<div class="nt-mf">${cfg.im} ${num(om)} ${cfg.m} · ${cfg.iff} ${num(of)} ${cfg.f}</div>${confronto(ora, somma(aU - 1, x => x[k].t), cfg.buono)}</div>`;
+      if (ultimo) h += `<div class="nt-ultimo">Ultimo mese disponibile: <b>${NT_MESI_LUNGHI[mU - 1]} ${aU}</b> · ${num(ultimo[k].t)} ${ultimo[k].t === 1 ? cfg.uno : cfg.molti}` +
+        (ultimo[k].m != null ? ` (${num(ultimo[k].m)} ${cfg.m}, ${num(ultimo[k].f)} ${cfg.f})` : "") + "</div>";
+      h += barre([{ anno: aU, nome: String(aU), cl: "a", col: "#0ea5e9", val: x => x[k].t }, { anno: aU - 1, nome: String(aU - 1), cl: "b", col: "#cbd5e1", val: x => x[k].t }]);
+      h += tabella(["Anno", cfg.titolo, cfg.im, cfg.iff, "Ogni 1.000 abitanti"], a => `<td class="n">${num(a[cfg.chiaveAnno])}</td><td>${num(a[cfg.chiaveAnno + "_m"])}</td><td>${num(a[cfg.chiaveAnno + "_f"])}</td><td>${virgola(a[cfg.chiaveAnno + "_ogni_mille"])}</td>`);
+      return h + `<div class="nt-nota">${cfg.nota}</div>` + piede;
+    };
+    const html = {};
+    html.nati = eventi("nati", { titolo: "Nati", box: "", im: "👦", iff: "👧", m: "maschi", f: "femmine", uno: "nato", molti: "nati", buono: true, chiaveAnno: "nati",
+      nota: "👶 I nomi dei bambini non sono pubblici: ci sono solo i numeri." });
+    html.decessi = eventi("morti", { titolo: "Decessi", box: " grigio", im: "👨", iff: "👩", m: "uomini", f: "donne", uno: "decesso", molti: "decessi", buono: false, chiaveAnno: "morti",
+      nota: "🕊️ Sono i residenti di Putignano morti nel mese, ovunque sia avvenuto il decesso. Per i necrologi c'è il servizio Necrologi." });
+
+    // ABITANTI
+    {
+      const fineAnnoPrima = (anni.find(a => a.anno === aU - 1) || {}).pop_fine;
+      const primo = anni[anni.length - 1];
+      const nat = somma(aU, x => x.nati.t - x.morti.t), mig = somma(aU, x => x.da_comuni + x.da_estero - x.verso_comuni - x.verso_estero);
+      const varAnno = fineAnnoPrima != null ? ultimo.pop - fineAnnoPrima : null;
+      const altre = varAnno != null && nat != null && mig != null ? varAnno - nat - mig : null;
+      let h = `<div class="nt-box verde"><div class="nt-tit">Abitanti di Putignano a fine ${NT_MESI_LUNGHI[mU - 1]} ${aU}</div><div class="nt-num">${num(ultimo.pop)}</div>` +
+        (varAnno != null ? `<div class="nt-conf">Da inizio anno: <b class="${cl(varAnno)}">${segno(varAnno)}</b>` + (primo && primo.pop_inizio ? ` · dal 2019: <b class="${cl(ultimo.pop - primo.pop_inizio)}">${segno(ultimo.pop - primo.pop_inizio)}</b>` : "") + "</div>" : "") + "</div>";
+      if (varAnno != null) h += `<div class="nt-h">🔄 Come è cambiata nel ${aU}${periodo}</div><div class="nt-comp">` +
+        `<span>👶 Nati meno decessi</span><b class="${cl(nat)}">${segno(nat)}</b>` +
+        `<span>🚚 Arrivati meno partiti</span><b class="${cl(mig)}">${segno(mig)}</b>` +
+        (altre ? `<span>📋 Altre variazioni dell'anagrafe</span><b class="${cl(altre)}">${segno(altre)}</b>` : "") +
+        `<span class="tot">Totale</span><b class="tot ${cl(varAnno)}">${segno(varAnno)}</b></div>`;
+      // barre: abitanti a fine anno (scala dal 97% del minimo, così le differenze si vedono)
+      const compl = anni.slice().reverse();
+      const min = Math.min(...compl.map(a => a.pop_fine)), max = Math.max(...compl.map(a => a.pop_fine)), base = Math.floor(min * 0.97);
+      h += `<div class="nt-h">📈 Abitanti a fine anno</div>` + compl.map(a => `<div class="nt-riga"><div class="nt-mese">${a.anno}${a.completo ? "" : "*"}</div><div class="nt-barre"><div class="nt-b c"><div class="nt-bar" style="width:${Math.max(2, Math.round((a.pop_fine - base) / (max - base) * 80))}%"></div><span>${num(a.pop_fine)}</span></div></div></div>`).join("");
+      h += tabella(["Anno", "Abitanti", "Nati − decessi", "Arrivati − partiti"], a => `<td class="n">${num(a.pop_fine)}</td><td class="${cl(a.saldo_naturale)}">${segno(a.saldo_naturale)}</td><td class="${cl(a.saldo_migratorio)}">${segno(a.saldo_migratorio)}</td>`);
+      h += `<div class="nt-nota">📋 Le altre variazioni sono le correzioni dell'anagrafe (per esempio dopo il censimento): per questo la somma non sempre torna esatta.</div>` + piede;
+      html.abitanti = h;
+    }
+
+    // MOVIMENTI: arrivati e partiti
+    {
+      const arr = somma(aU, x => x.da_comuni + x.da_estero), par = somma(aU, x => x.verso_comuni + x.verso_estero);
+      const dc = somma(aU, x => x.da_comuni), de = somma(aU, x => x.da_estero), vc = somma(aU, x => x.verso_comuni), ve = somma(aU, x => x.verso_estero);
+      const arrP = somma(aU - 1, x => x.da_comuni + x.da_estero), parP = somma(aU - 1, x => x.verso_comuni + x.verso_estero);
+      let h = `<div class="nt-box"><div class="nt-tit">Cambi di residenza nel ${aU}${periodo}</div><div class="nt-num">${segno(arr - par)}</div>` +
+        `<div class="nt-mf">🏠 ${num(arr)} arrivati · 🧳 ${num(par)} partiti</div>` +
+        (arrP != null ? `<div class="nt-conf">Stesso periodo del ${aU - 1}: ${num(arrP)} arrivati, ${num(parP)} partiti (saldo ${segno(arrP - parP)})</div>` : "") + "</div>";
+      h += `<div class="nt-comp"><span>🏠 Arrivati da altri comuni</span><b>${num(dc)}</b><span>✈️ Arrivati dall'estero</span><b>${num(de)}</b>` +
+        `<span>🧳 Partiti verso altri comuni</span><b>${num(vc)}</b><span>🌍 Partiti verso l'estero</span><b>${num(ve)}</b></div>`;
+      h += barre([{ anno: aU, nome: "Arrivati " + aU, cl: "c", col: "#10b981", val: x => x.da_comuni + x.da_estero }, { anno: aU, nome: "Partiti " + aU, cl: "d", col: "#f59e0b", val: x => x.verso_comuni + x.verso_estero }]);
+      h += tabella(["Anno", "Arrivati", "Partiti", "Saldo"], a => `<td>${num(a.arrivati)}</td><td>${num(a.partiti)}</td><td class="n ${cl(a.saldo_migratorio)}">${segno(a.saldo_migratorio)}</td>`);
+      h += `<div class="nt-nota">🚚 Sono i cambi di residenza registrati all'anagrafe: chi prende la residenza a Putignano e chi la sposta altrove.</div>` + piede;
+      html.movimenti = h;
+    }
+    Object.entries(PANNELLI).forEach(([k, id]) => { const b = document.getElementById(id); if (b) b.innerHTML = html[k]; });
   }
   async function caricaNati() {
     try {
@@ -6734,7 +6810,7 @@
       "Carburanti": "Prezzi e distributori",
       "Servizi": "Comune, guasti, acqua, luce e treni",
       "Avvisi del Comune": "Ordinanze, divieti di sosta, avvisi e bandi",
-      "Nati": "Bambini nati a Putignano, mese per mese (ISTAT)",
+      "Putignano in numeri": "Abitanti, nati, decessi, arrivi e partenze (ISTAT)",
       "Che butto?": "Calendario raccolta rifiuti",
       "Necrologi": "Gli ultimi 10 necrologi e le agenzie funebri",
       "Notizie": "Aggiornate durante la giornata",
@@ -6747,7 +6823,7 @@
     const colori = {
       "Contatti": "blu", "Defibrillatori": "rosso", "Statistiche": "blu", "Emergenze": "rosso", "Farmacie": "rosa", "Ambulanze": "rosso", "Medici": "rosso", "Pediatri": "rosso", "Veterinari": "rosso",
       "Meteo": "giallo", "Carnevale": "viola", "Palestra": "arancio", "Supermercati": "azzurro", "Supermercato": "azzurro", "Super": "azzurro",
-      "Carburanti": "giallo", "Servizi": "blu", "Avvisi del Comune": "blu", "Nati": "azzurro", "Che butto?": "verde", "Notizie": "blu",
+      "Carburanti": "giallo", "Servizi": "blu", "Avvisi del Comune": "blu", "Putignano in numeri": "azzurro", "Che butto?": "verde", "Notizie": "blu",
       "Rosticcerie": "arancio", "Necrologi": "grigio", "Impostazioni": "grigio"
     };
     const servizi = Array.from(document.querySelectorAll("main details.sez > summary")).map((summary) => {
@@ -8499,7 +8575,7 @@
     // prova a impaginarlo su una o due colonne e sceglie la soluzione con i caratteri più grandi.
     const SCALA_MEDICI_PEDIATRI = 1.22;   // ingrandimento comune ai PDF di Medici e Pediatri (i 16 medici entrano in un A4)
     // Servizi con schede da stampare tutte, un foglio per scheda (Farmacie: Turno, Guardia, Elenco)
-    const PDF_TUTTE_LE_SCHEDE = ["sez-farmacia"];
+    const PDF_TUTTE_LE_SCHEDE = ["sez-farmacia", "sez-nati"];
     // Palestra: prima del PDF si sceglie cosa stampare (Giorno, Settimana, Istruttori, Annulla)
     function sceltaPdfPalestra() {
       return new Promise(fine => {
@@ -9282,7 +9358,7 @@
         chebutto: "rifiuti", differenziata: "rifiuti", raccolta: "rifiuti", spazzatura: "rifiuti",
         benzina: "carburanti", distributori: "carburanti", gasolio: "carburanti", tempo: "meteo", previsioni: "meteo",
         albo: "avvisi", albopretorio: "avvisi", ordinanze: "avvisi", ordinanza: "avvisi", divieti: "avvisi", bandi: "avvisi", concorsi: "avvisi", matrimoni: "avvisi", avviso: "avvisi", avvisidelcomune: "avvisi",
-        nascite: "nati", nato: "nati", nata: "nati", neonati: "nati", neonato: "nati", culle: "nati", natalita: "nati",
+        nascite: "nati", nato: "nati", nata: "nati", neonati: "nati", neonato: "nati", culle: "nati", natalita: "nati", putignanoinnumeri: "nati", abitanti: "nati", popolazione: "nati", residenti: "nati", istat: "nati",
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
         auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
@@ -10449,7 +10525,7 @@
       "sez-rifiuti": "rifiuti spazzatura immondizia differenziata raccolta che butto organico umido plastica carta cartone vetro indifferenziato secco metalli pannolini esporre mastello",
       "sez-meteo": "meteo tempo previsioni pioggia piove sole neve vento temperatura caldo freddo ombrello allerta",
       "sez-avvisi": "avvisi avviso comune albo pretorio ordinanza ordinanze divieto divieti sosta rimozione circolazione viabilita strade chiusura bando bandi concorso concorsi consiglio comunale matrimonio matrimoni pubblicazioni nozze",
-      "sez-nati": "nati nato nata nascite nascita neonati neonato bambini bambino fiocco fiocchi culle natalita maschi femmine istat anagrafe abitanti popolazione",
+      "sez-nati": "putignano in numeri numeri abitanti popolazione residenti quanti siamo nati nato nata nascite nascita neonati neonato fiocco culle natalita decessi morti mortalita immigrati emigrati trasferiti residenza arrivati partiti istat anagrafe demografia",
       "sez-decessi": "necrologi necrologio decessi defunti defunto morto morti morta lutto lutti funerale funerali manifesto agenzia funebre onoranze funebri",
       "sez-carburanti": "carburanti benzina gasolio diesel gpl metano distributore distributori pompa rifornimento prezzi elettrico colonnina ricarica auto elettrica",
       "sez-parcheggio": "parcheggio parcheggiato dove ho lasciato auto macchina posteggio sosta",
@@ -11115,7 +11191,7 @@
       "decessi": "defunto defunti necrologio morto", "eventi": "evento eventi carnevale", "carburanti": "distributore distributori benzinaio",
       "notizie": "notizia notizie", "voli": "volo voli aereo aerei aeroporto", "treni": "treno treni stazione", "fermate": "fermata fermate treno treni stazione passa", "menu": "menu piatto piatti rosticceria mangiare pranzo", "rosticcerie": "rosticceria rosticcerie gastronomia menu",
       "raccolta": "raccolta rifiuti differenziata esporre esponi butto mastello", "meteo": "meteo tempo previsioni", "allerta": "allerta meteo protezione civile",
-      "anni": "nati nascite bambini anno", "post": "post facebook video visite", "voci": "avviso avvisi ordinanza divieto sosta comune albo bando", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
+      "anni": "anno abitanti nati decessi arrivati partiti", "post": "post facebook video visite", "voci": "avviso avvisi ordinanza divieto sosta comune albo bando", "farmacie/elenco": "farmacia farmacie", "farmacie/turni_comune": "turno farmacia", "joyfit/corsi": "corso corsi palestra", "canali/giorni": "programma tv"
     };
     window.__puFonti = FONTI.map(f => f.file);   // per Controllo-Putignano.py
     const CAMPI_TITOLO = ["nome", "titolo", "t", "attivita", "farmacia", "struttura", "bandiera", "operatore"];

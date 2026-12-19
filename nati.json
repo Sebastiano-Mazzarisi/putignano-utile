@@ -1,853 +1,2377 @@
 {
- "aggiornato": "19/12/2026 09:15",
+ "versione": 2,
+ "aggiornato": "19/12/2026 09:29",
  "fonte": "ISTAT - Bilancio demografico mensile",
  "fonte_url": "https://demo.istat.it/",
  "comune": "072036",
  "ultimo_mese": "2026-09",
  "novita_dal": "2026-12-19",
- "nota": "Dati ISTAT ufficiali, con circa 2-3 mesi di ritardo; quelli dell'anno in corso sono provvisori. I nomi dei bambini non sono pubblici.",
+ "nota": "Dati ISTAT ufficiali, con circa 2-3 mesi di ritardo; quelli dell'anno in corso sono provvisori. I nomi delle persone non sono pubblici.",
  "anni": [
   {
    "anno": 2026,
-   "nati": 98,
-   "maschi": 55,
-   "femmine": 43,
    "mesi": 9,
-   "pop": 25617,
    "provv": true,
-   "ogni_mille": null,
+   "nati": 98,
+   "nati_m": 55,
+   "nati_f": 43,
+   "morti": 222,
+   "morti_m": 96,
+   "morti_f": 126,
+   "da_comuni": 246,
+   "da_estero": 64,
+   "altri_iscr": 8,
+   "verso_comuni": 251,
+   "verso_estero": 34,
+   "altri_canc": 25,
+   "correzione": 0,
+   "pop_inizio": 25716,
+   "pop_fine": 25617,
    "completo": false,
-   "titolo": "Nati nel 2026 (gennaio-settembre)"
+   "arrivati": 310,
+   "partiti": 285,
+   "saldo_naturale": -124,
+   "saldo_migratorio": 25,
+   "nati_ogni_mille": null,
+   "morti_ogni_mille": null,
+   "titolo": "Putignano nel 2026 (gennaio-settembre)"
   },
   {
    "anno": 2025,
-   "nati": 131,
-   "maschi": 68,
-   "femmine": 63,
    "mesi": 12,
-   "pop": 25702,
    "provv": false,
-   "ogni_mille": 5.1,
+   "nati": 131,
+   "nati_m": 68,
+   "nati_f": 63,
+   "morti": 270,
+   "morti_m": 140,
+   "morti_f": 130,
+   "da_comuni": 359,
+   "da_estero": 102,
+   "altri_iscr": 0,
+   "verso_comuni": 297,
+   "verso_estero": 41,
+   "altri_canc": 0,
+   "correzione": 14,
+   "pop_inizio": 25718,
+   "pop_fine": 25702,
    "completo": true,
-   "titolo": "Nati nel 2025"
+   "arrivati": 461,
+   "partiti": 338,
+   "saldo_naturale": -139,
+   "saldo_migratorio": 123,
+   "nati_ogni_mille": 5.1,
+   "morti_ogni_mille": 10.5,
+   "titolo": "Putignano nel 2025"
   },
   {
    "anno": 2024,
-   "nati": 147,
-   "maschi": 75,
-   "femmine": 72,
    "mesi": 12,
-   "pop": 25717,
    "provv": false,
-   "ogni_mille": 5.7,
+   "nati": 147,
+   "nati_m": 75,
+   "nati_f": 72,
+   "morti": 308,
+   "morti_m": 160,
+   "morti_f": 148,
+   "da_comuni": 325,
+   "da_estero": 92,
+   "altri_iscr": 0,
+   "verso_comuni": 312,
+   "verso_estero": 78,
+   "altri_canc": 0,
+   "correzione": 1,
+   "pop_inizio": 25851,
+   "pop_fine": 25717,
    "completo": true,
-   "titolo": "Nati nel 2024"
+   "arrivati": 417,
+   "partiti": 390,
+   "saldo_naturale": -161,
+   "saldo_migratorio": 27,
+   "nati_ogni_mille": 5.7,
+   "morti_ogni_mille": 11.9,
+   "titolo": "Putignano nel 2024"
   },
   {
    "anno": 2023,
-   "nati": 169,
-   "maschi": 79,
-   "femmine": 90,
    "mesi": 12,
-   "pop": 25875,
    "provv": false,
-   "ogni_mille": 6.5,
+   "nati": 169,
+   "nati_m": 79,
+   "nati_f": 90,
+   "morti": 307,
+   "morti_m": 171,
+   "morti_f": 136,
+   "da_comuni": 315,
+   "da_estero": 113,
+   "altri_iscr": 0,
+   "verso_comuni": 335,
+   "verso_estero": 52,
+   "altri_canc": 0,
+   "correzione": -24,
+   "pop_inizio": 25972,
+   "pop_fine": 25875,
    "completo": true,
-   "titolo": "Nati nel 2023"
+   "arrivati": 428,
+   "partiti": 387,
+   "saldo_naturale": -138,
+   "saldo_migratorio": 41,
+   "nati_ogni_mille": 6.5,
+   "morti_ogni_mille": 11.8,
+   "titolo": "Putignano nel 2023"
   },
   {
    "anno": 2022,
-   "nati": 139,
-   "maschi": 79,
-   "femmine": 60,
    "mesi": 12,
-   "pop": 25980,
    "provv": false,
-   "ogni_mille": 5.4,
+   "nati": 139,
+   "nati_m": 79,
+   "nati_f": 60,
+   "morti": 309,
+   "morti_m": 159,
+   "morti_f": 150,
+   "da_comuni": 294,
+   "da_estero": 129,
+   "altri_iscr": 0,
+   "verso_comuni": 296,
+   "verso_estero": 64,
+   "altri_canc": 0,
+   "correzione": -8,
+   "pop_inizio": 26087,
+   "pop_fine": 25980,
    "completo": true,
-   "titolo": "Nati nel 2022"
+   "arrivati": 423,
+   "partiti": 360,
+   "saldo_naturale": -170,
+   "saldo_migratorio": 63,
+   "nati_ogni_mille": 5.3,
+   "morti_ogni_mille": 11.9,
+   "titolo": "Putignano nel 2022"
   },
   {
    "anno": 2021,
-   "nati": 137,
-   "maschi": 66,
-   "femmine": 71,
    "mesi": 12,
-   "pop": 26001,
    "provv": false,
-   "ogni_mille": 5.3,
+   "nati": 137,
+   "nati_m": 66,
+   "nati_f": 71,
+   "morti": 305,
+   "morti_m": 137,
+   "morti_f": 168,
+   "da_comuni": 314,
+   "da_estero": 94,
+   "altri_iscr": 0,
+   "verso_comuni": 341,
+   "verso_estero": 41,
+   "altri_canc": 0,
+   "correzione": 86,
+   "pop_inizio": 26143,
+   "pop_fine": 26001,
    "completo": true,
-   "titolo": "Nati nel 2021"
+   "arrivati": 408,
+   "partiti": 382,
+   "saldo_naturale": -168,
+   "saldo_migratorio": 26,
+   "nati_ogni_mille": 5.3,
+   "morti_ogni_mille": 11.7,
+   "titolo": "Putignano nel 2021"
   },
   {
    "anno": 2020,
-   "nati": 163,
-   "maschi": 85,
-   "femmine": 78,
    "mesi": 12,
-   "pop": 25950,
    "provv": false,
-   "ogni_mille": 6.3,
+   "nati": 163,
+   "nati_m": 85,
+   "nati_f": 78,
+   "morti": 236,
+   "morti_m": 125,
+   "morti_f": 111,
+   "da_comuni": 270,
+   "da_estero": 50,
+   "altri_iscr": 0,
+   "verso_comuni": 306,
+   "verso_estero": 47,
+   "altri_canc": 0,
+   "correzione": 193,
+   "pop_inizio": 26056,
+   "pop_fine": 25950,
    "completo": true,
-   "titolo": "Nati nel 2020"
+   "arrivati": 320,
+   "partiti": 353,
+   "saldo_naturale": -73,
+   "saldo_migratorio": -33,
+   "nati_ogni_mille": 6.3,
+   "morti_ogni_mille": 9.1,
+   "titolo": "Putignano nel 2020"
   },
   {
    "anno": 2019,
-   "nati": 150,
-   "maschi": 78,
-   "femmine": 72,
    "mesi": 12,
-   "pop": 26096,
    "provv": false,
-   "ogni_mille": 5.7,
+   "nati": 150,
+   "nati_m": 78,
+   "nati_f": 72,
+   "morti": 248,
+   "morti_m": 119,
+   "morti_f": 129,
+   "da_comuni": 378,
+   "da_estero": 63,
+   "altri_iscr": 0,
+   "verso_comuni": 289,
+   "verso_estero": 73,
+   "altri_canc": 0,
+   "correzione": -40,
+   "pop_inizio": 26115,
+   "pop_fine": 26096,
    "completo": true,
-   "titolo": "Nati nel 2019"
+   "arrivati": 441,
+   "partiti": 362,
+   "saldo_naturale": -98,
+   "saldo_migratorio": 79,
+   "nati_ogni_mille": 5.7,
+   "morti_ogni_mille": 9.5,
+   "titolo": "Putignano nel 2019"
   }
  ],
  "mesi": [
   {
    "mese": "2019-01",
-   "maschi": 8,
-   "femmine": 10,
-   "tot": 18,
+   "nati": {
+    "m": 8,
+    "f": 10,
+    "t": 18
+   },
+   "morti": {
+    "m": 13,
+    "f": 10,
+    "t": 23
+   },
+   "pop_inizio": 26115,
+   "verso_comuni": 27,
+   "verso_estero": 6,
    "pop": 26115,
+   "da_comuni": 33,
+   "da_estero": 5,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-02",
-   "maschi": 2,
-   "femmine": 3,
-   "tot": 5,
+   "nati": {
+    "m": 2,
+    "f": 3,
+    "t": 5
+   },
+   "morti": {
+    "m": 12,
+    "f": 11,
+    "t": 23
+   },
+   "pop_inizio": 26115,
+   "verso_comuni": 24,
+   "verso_estero": 8,
    "pop": 26100,
+   "da_comuni": 31,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-03",
-   "maschi": 6,
-   "femmine": 6,
-   "tot": 12,
+   "nati": {
+    "m": 6,
+    "f": 6,
+    "t": 12
+   },
+   "morti": {
+    "m": 13,
+    "f": 12,
+    "t": 25
+   },
+   "pop_inizio": 26100,
+   "verso_comuni": 18,
+   "verso_estero": 11,
    "pop": 26089,
+   "da_comuni": 31,
+   "da_estero": 0,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-04",
-   "maschi": 7,
-   "femmine": 5,
-   "tot": 12,
+   "nati": {
+    "m": 7,
+    "f": 5,
+    "t": 12
+   },
+   "morti": {
+    "m": 7,
+    "f": 8,
+    "t": 15
+   },
+   "pop_inizio": 26089,
+   "verso_comuni": 20,
+   "verso_estero": 9,
    "pop": 26084,
+   "da_comuni": 23,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-05",
-   "maschi": 4,
-   "femmine": 4,
-   "tot": 8,
+   "nati": {
+    "m": 4,
+    "f": 4,
+    "t": 8
+   },
+   "morti": {
+    "m": 10,
+    "f": 10,
+    "t": 20
+   },
+   "pop_inizio": 26084,
+   "verso_comuni": 25,
+   "verso_estero": 7,
    "pop": 26078,
+   "da_comuni": 29,
+   "da_estero": 9,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-06",
-   "maschi": 7,
-   "femmine": 3,
-   "tot": 10,
+   "nati": {
+    "m": 7,
+    "f": 3,
+    "t": 10
+   },
+   "morti": {
+    "m": 6,
+    "f": 14,
+    "t": 20
+   },
+   "pop_inizio": 26078,
+   "verso_comuni": 23,
+   "verso_estero": 8,
    "pop": 26078,
+   "da_comuni": 38,
+   "da_estero": 3,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-07",
-   "maschi": 9,
-   "femmine": 8,
-   "tot": 17,
+   "nati": {
+    "m": 9,
+    "f": 8,
+    "t": 17
+   },
+   "morti": {
+    "m": 10,
+    "f": 9,
+    "t": 19
+   },
+   "pop_inizio": 26078,
+   "verso_comuni": 31,
+   "verso_estero": 7,
    "pop": 26080,
+   "da_comuni": 30,
+   "da_estero": 12,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-08",
-   "maschi": 7,
-   "femmine": 6,
-   "tot": 13,
+   "nati": {
+    "m": 7,
+    "f": 6,
+    "t": 13
+   },
+   "morti": {
+    "m": 6,
+    "f": 9,
+    "t": 15
+   },
+   "pop_inizio": 26080,
+   "verso_comuni": 28,
+   "verso_estero": 3,
    "pop": 26082,
+   "da_comuni": 29,
+   "da_estero": 6,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-09",
-   "maschi": 6,
-   "femmine": 7,
-   "tot": 13,
+   "nati": {
+    "m": 6,
+    "f": 7,
+    "t": 13
+   },
+   "morti": {
+    "m": 12,
+    "f": 11,
+    "t": 23
+   },
+   "pop_inizio": 26082,
+   "verso_comuni": 31,
+   "verso_estero": 8,
    "pop": 26064,
+   "da_comuni": 24,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-10",
-   "maschi": 6,
-   "femmine": 7,
-   "tot": 13,
+   "nati": {
+    "m": 6,
+    "f": 7,
+    "t": 13
+   },
+   "morti": {
+    "m": 13,
+    "f": 13,
+    "t": 26
+   },
+   "pop_inizio": 26064,
+   "verso_comuni": 28,
+   "verso_estero": 3,
    "pop": 26071,
+   "da_comuni": 44,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-11",
-   "maschi": 10,
-   "femmine": 7,
-   "tot": 17,
+   "nati": {
+    "m": 10,
+    "f": 7,
+    "t": 17
+   },
+   "morti": {
+    "m": 6,
+    "f": 11,
+    "t": 17
+   },
+   "pop_inizio": 26071,
+   "verso_comuni": 10,
+   "verso_estero": 1,
    "pop": 26104,
+   "da_comuni": 41,
+   "da_estero": 3,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2019-12",
-   "maschi": 6,
-   "femmine": 6,
-   "tot": 12,
+   "nati": {
+    "m": 6,
+    "f": 6,
+    "t": 12
+   },
+   "morti": {
+    "m": 11,
+    "f": 11,
+    "t": 22
+   },
+   "pop_inizio": 26104,
+   "verso_comuni": 24,
+   "verso_estero": 2,
    "pop": 26096,
+   "da_comuni": 25,
+   "da_estero": 3,
+   "correzione": -40,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2020-01",
-   "maschi": 5,
-   "femmine": 6,
-   "tot": 11,
+   "nati": {
+    "m": 5,
+    "f": 6,
+    "t": 11
+   },
+   "morti": {
+    "m": 12,
+    "f": 10,
+    "t": 22
+   },
+   "pop_inizio": 26056,
+   "verso_comuni": 24,
+   "verso_estero": 2,
    "pop": 26045,
+   "da_comuni": 25,
+   "da_estero": 1,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-02",
-   "maschi": 8,
-   "femmine": 4,
-   "tot": 12,
+   "nati": {
+    "m": 8,
+    "f": 4,
+    "t": 12
+   },
+   "morti": {
+    "m": 11,
+    "f": 14,
+    "t": 25
+   },
+   "pop_inizio": 26045,
+   "verso_comuni": 32,
+   "verso_estero": 3,
    "pop": 26013,
+   "da_comuni": 14,
+   "da_estero": 2,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-03",
-   "maschi": 9,
-   "femmine": 7,
-   "tot": 16,
+   "nati": {
+    "m": 9,
+    "f": 7,
+    "t": 16
+   },
+   "morti": {
+    "m": 15,
+    "f": 10,
+    "t": 25
+   },
+   "pop_inizio": 26013,
+   "verso_comuni": 10,
+   "verso_estero": 7,
    "pop": 25997,
+   "da_comuni": 8,
+   "da_estero": 2,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-04",
-   "maschi": 7,
-   "femmine": 8,
-   "tot": 15,
+   "nati": {
+    "m": 7,
+    "f": 8,
+    "t": 15
+   },
+   "morti": {
+    "m": 9,
+    "f": 6,
+    "t": 15
+   },
+   "pop_inizio": 25997,
+   "verso_comuni": 12,
+   "verso_estero": 2,
    "pop": 25998,
+   "da_comuni": 13,
+   "da_estero": 2,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-05",
-   "maschi": 5,
-   "femmine": 2,
-   "tot": 7,
+   "nati": {
+    "m": 5,
+    "f": 2,
+    "t": 7
+   },
+   "morti": {
+    "m": 4,
+    "f": 10,
+    "t": 14
+   },
+   "pop_inizio": 25998,
+   "verso_comuni": 28,
+   "verso_estero": 1,
    "pop": 25988,
+   "da_comuni": 21,
+   "da_estero": 5,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-06",
-   "maschi": 11,
-   "femmine": 9,
-   "tot": 20,
+   "nati": {
+    "m": 11,
+    "f": 9,
+    "t": 20
+   },
+   "morti": {
+    "m": 6,
+    "f": 8,
+    "t": 14
+   },
+   "pop_inizio": 25988,
+   "verso_comuni": 17,
+   "verso_estero": 3,
    "pop": 26000,
+   "da_comuni": 24,
+   "da_estero": 2,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-07",
-   "maschi": 6,
-   "femmine": 11,
-   "tot": 17,
+   "nati": {
+    "m": 6,
+    "f": 11,
+    "t": 17
+   },
+   "morti": {
+    "m": 15,
+    "f": 9,
+    "t": 24
+   },
+   "pop_inizio": 26000,
+   "verso_comuni": 31,
+   "verso_estero": 4,
    "pop": 26001,
+   "da_comuni": 37,
+   "da_estero": 6,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-08",
-   "maschi": 11,
-   "femmine": 11,
-   "tot": 22,
+   "nati": {
+    "m": 11,
+    "f": 11,
+    "t": 22
+   },
+   "morti": {
+    "m": 9,
+    "f": 9,
+    "t": 18
+   },
+   "pop_inizio": 26001,
+   "verso_comuni": 27,
+   "verso_estero": 6,
    "pop": 25991,
+   "da_comuni": 13,
+   "da_estero": 6,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-09",
-   "maschi": 8,
-   "femmine": 4,
-   "tot": 12,
+   "nati": {
+    "m": 8,
+    "f": 4,
+    "t": 12
+   },
+   "morti": {
+    "m": 10,
+    "f": 7,
+    "t": 17
+   },
+   "pop_inizio": 25991,
+   "verso_comuni": 34,
+   "verso_estero": 3,
    "pop": 25988,
+   "da_comuni": 29,
+   "da_estero": 10,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-10",
-   "maschi": 1,
-   "femmine": 4,
-   "tot": 5,
+   "nati": {
+    "m": 1,
+    "f": 4,
+    "t": 5
+   },
+   "morti": {
+    "m": 13,
+    "f": 8,
+    "t": 21
+   },
+   "pop_inizio": 25988,
+   "verso_comuni": 26,
+   "verso_estero": 5,
    "pop": 25974,
+   "da_comuni": 30,
+   "da_estero": 3,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-11",
-   "maschi": 9,
-   "femmine": 7,
-   "tot": 16,
+   "nati": {
+    "m": 9,
+    "f": 7,
+    "t": 16
+   },
+   "morti": {
+    "m": 9,
+    "f": 11,
+    "t": 20
+   },
+   "pop_inizio": 25974,
+   "verso_comuni": 31,
+   "verso_estero": 7,
    "pop": 25969,
+   "da_comuni": 29,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2020-12",
-   "maschi": 5,
-   "femmine": 5,
-   "tot": 10,
+   "nati": {
+    "m": 5,
+    "f": 5,
+    "t": 10
+   },
+   "morti": {
+    "m": 12,
+    "f": 9,
+    "t": 21
+   },
+   "pop_inizio": 25969,
+   "verso_comuni": 34,
+   "verso_estero": 4,
    "pop": 25950,
+   "da_comuni": 27,
+   "da_estero": 3,
+   "correzione": 193,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2021-01",
-   "maschi": 9,
-   "femmine": 8,
-   "tot": 17,
+   "nati": {
+    "m": 9,
+    "f": 8,
+    "t": 17
+   },
+   "morti": {
+    "m": 8,
+    "f": 20,
+    "t": 28
+   },
+   "pop_inizio": 26143,
+   "verso_comuni": 26,
+   "verso_estero": 6,
    "pop": 26141,
+   "da_comuni": 37,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-02",
-   "maschi": 6,
-   "femmine": 12,
-   "tot": 18,
+   "nati": {
+    "m": 6,
+    "f": 12,
+    "t": 18
+   },
+   "morti": {
+    "m": 16,
+    "f": 11,
+    "t": 27
+   },
+   "pop_inizio": 26141,
+   "verso_comuni": 31,
+   "verso_estero": 6,
    "pop": 26126,
+   "da_comuni": 20,
+   "da_estero": 11,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-03",
-   "maschi": 4,
-   "femmine": 8,
-   "tot": 12,
+   "nati": {
+    "m": 4,
+    "f": 8,
+    "t": 12
+   },
+   "morti": {
+    "m": 12,
+    "f": 20,
+    "t": 32
+   },
+   "pop_inizio": 26126,
+   "verso_comuni": 39,
+   "verso_estero": 4,
    "pop": 26078,
+   "da_comuni": 13,
+   "da_estero": 2,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-04",
-   "maschi": 4,
-   "femmine": 7,
-   "tot": 11,
+   "nati": {
+    "m": 4,
+    "f": 7,
+    "t": 11
+   },
+   "morti": {
+    "m": 9,
+    "f": 13,
+    "t": 22
+   },
+   "pop_inizio": 26078,
+   "verso_comuni": 26,
+   "verso_estero": 5,
    "pop": 26068,
+   "da_comuni": 21,
+   "da_estero": 11,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-05",
-   "maschi": 2,
-   "femmine": 4,
-   "tot": 6,
+   "nati": {
+    "m": 2,
+    "f": 4,
+    "t": 6
+   },
+   "morti": {
+    "m": 14,
+    "f": 12,
+    "t": 26
+   },
+   "pop_inizio": 26068,
+   "verso_comuni": 28,
+   "verso_estero": 4,
    "pop": 26056,
+   "da_comuni": 32,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-06",
-   "maschi": 2,
-   "femmine": 5,
-   "tot": 7,
+   "nati": {
+    "m": 2,
+    "f": 5,
+    "t": 7
+   },
+   "morti": {
+    "m": 10,
+    "f": 10,
+    "t": 20
+   },
+   "pop_inizio": 26056,
+   "verso_comuni": 30,
+   "verso_estero": 0,
    "pop": 26050,
+   "da_comuni": 36,
+   "da_estero": 1,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-07",
-   "maschi": 6,
-   "femmine": 4,
-   "tot": 10,
+   "nati": {
+    "m": 6,
+    "f": 4,
+    "t": 10
+   },
+   "morti": {
+    "m": 8,
+    "f": 12,
+    "t": 20
+   },
+   "pop_inizio": 26050,
+   "verso_comuni": 22,
+   "verso_estero": 3,
    "pop": 26063,
+   "da_comuni": 38,
+   "da_estero": 10,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-08",
-   "maschi": 10,
-   "femmine": 6,
-   "tot": 16,
+   "nati": {
+    "m": 10,
+    "f": 6,
+    "t": 16
+   },
+   "morti": {
+    "m": 10,
+    "f": 14,
+    "t": 24
+   },
+   "pop_inizio": 26063,
+   "verso_comuni": 18,
+   "verso_estero": 2,
    "pop": 26045,
+   "da_comuni": 5,
+   "da_estero": 5,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-09",
-   "maschi": 3,
-   "femmine": 4,
-   "tot": 7,
+   "nati": {
+    "m": 3,
+    "f": 4,
+    "t": 7
+   },
+   "morti": {
+    "m": 9,
+    "f": 14,
+    "t": 23
+   },
+   "pop_inizio": 26045,
+   "verso_comuni": 23,
+   "verso_estero": 2,
    "pop": 26056,
+   "da_comuni": 40,
+   "da_estero": 12,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-10",
-   "maschi": 6,
-   "femmine": 2,
-   "tot": 8,
+   "nati": {
+    "m": 6,
+    "f": 2,
+    "t": 8
+   },
+   "morti": {
+    "m": 10,
+    "f": 11,
+    "t": 21
+   },
+   "pop_inizio": 26056,
+   "verso_comuni": 51,
+   "verso_estero": 2,
    "pop": 26032,
+   "da_comuni": 36,
+   "da_estero": 6,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-11",
-   "maschi": 7,
-   "femmine": 4,
-   "tot": 11,
+   "nati": {
+    "m": 7,
+    "f": 4,
+    "t": 11
+   },
+   "morti": {
+    "m": 14,
+    "f": 14,
+    "t": 28
+   },
+   "pop_inizio": 26032,
+   "verso_comuni": 27,
+   "verso_estero": 4,
    "pop": 26017,
+   "da_comuni": 19,
+   "da_estero": 14,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2021-12",
-   "maschi": 7,
-   "femmine": 7,
-   "tot": 14,
+   "nati": {
+    "m": 7,
+    "f": 7,
+    "t": 14
+   },
+   "morti": {
+    "m": 17,
+    "f": 17,
+    "t": 34
+   },
+   "pop_inizio": 26017,
+   "verso_comuni": 20,
+   "verso_estero": 3,
    "pop": 26001,
+   "da_comuni": 17,
+   "da_estero": 10,
+   "correzione": 86,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2022-01",
-   "maschi": 8,
-   "femmine": 3,
-   "tot": 11,
+   "nati": {
+    "m": 8,
+    "f": 3,
+    "t": 11
+   },
+   "morti": {
+    "m": 11,
+    "f": 8,
+    "t": 19
+   },
+   "pop_inizio": 26087,
+   "verso_comuni": 31,
+   "verso_estero": 5,
    "pop": 26088,
+   "da_comuni": 27,
+   "da_estero": 18,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-02",
-   "maschi": 4,
-   "femmine": 5,
-   "tot": 9,
+   "nati": {
+    "m": 4,
+    "f": 5,
+    "t": 9
+   },
+   "morti": {
+    "m": 9,
+    "f": 14,
+    "t": 23
+   },
+   "pop_inizio": 26088,
+   "verso_comuni": 30,
+   "verso_estero": 5,
    "pop": 26069,
+   "da_comuni": 18,
+   "da_estero": 12,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-03",
-   "maschi": 8,
-   "femmine": 5,
-   "tot": 13,
+   "nati": {
+    "m": 8,
+    "f": 5,
+    "t": 13
+   },
+   "morti": {
+    "m": 20,
+    "f": 15,
+    "t": 35
+   },
+   "pop_inizio": 26069,
+   "verso_comuni": 17,
+   "verso_estero": 5,
    "pop": 26045,
+   "da_comuni": 15,
+   "da_estero": 5,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-04",
-   "maschi": 2,
-   "femmine": 5,
-   "tot": 7,
+   "nati": {
+    "m": 2,
+    "f": 5,
+    "t": 7
+   },
+   "morti": {
+    "m": 13,
+    "f": 17,
+    "t": 30
+   },
+   "pop_inizio": 26045,
+   "verso_comuni": 22,
+   "verso_estero": 2,
    "pop": 26031,
+   "da_comuni": 18,
+   "da_estero": 15,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-05",
-   "maschi": 6,
-   "femmine": 3,
-   "tot": 9,
+   "nati": {
+    "m": 6,
+    "f": 3,
+    "t": 9
+   },
+   "morti": {
+    "m": 14,
+    "f": 14,
+    "t": 28
+   },
+   "pop_inizio": 26031,
+   "verso_comuni": 41,
+   "verso_estero": 3,
    "pop": 26020,
+   "da_comuni": 37,
+   "da_estero": 15,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-06",
-   "maschi": 7,
-   "femmine": 6,
-   "tot": 13,
+   "nati": {
+    "m": 7,
+    "f": 6,
+    "t": 13
+   },
+   "morti": {
+    "m": 11,
+    "f": 17,
+    "t": 28
+   },
+   "pop_inizio": 26020,
+   "verso_comuni": 20,
+   "verso_estero": 6,
    "pop": 26017,
+   "da_comuni": 30,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-07",
-   "maschi": 5,
-   "femmine": 8,
-   "tot": 13,
+   "nati": {
+    "m": 5,
+    "f": 8,
+    "t": 13
+   },
+   "morti": {
+    "m": 19,
+    "f": 15,
+    "t": 34
+   },
+   "pop_inizio": 26017,
+   "verso_comuni": 16,
+   "verso_estero": 12,
    "pop": 26000,
+   "da_comuni": 28,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-08",
-   "maschi": 11,
-   "femmine": 4,
-   "tot": 15,
+   "nati": {
+    "m": 11,
+    "f": 4,
+    "t": 15
+   },
+   "morti": {
+    "m": 16,
+    "f": 5,
+    "t": 21
+   },
+   "pop_inizio": 26000,
+   "verso_comuni": 11,
+   "verso_estero": 5,
    "pop": 26006,
+   "da_comuni": 22,
+   "da_estero": 6,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-09",
-   "maschi": 5,
-   "femmine": 4,
-   "tot": 9,
+   "nati": {
+    "m": 5,
+    "f": 4,
+    "t": 9
+   },
+   "morti": {
+    "m": 16,
+    "f": 13,
+    "t": 29
+   },
+   "pop_inizio": 26006,
+   "verso_comuni": 39,
+   "verso_estero": 1,
    "pop": 25976,
+   "da_comuni": 16,
+   "da_estero": 14,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-10",
-   "maschi": 6,
-   "femmine": 8,
-   "tot": 14,
+   "nati": {
+    "m": 6,
+    "f": 8,
+    "t": 14
+   },
+   "morti": {
+    "m": 10,
+    "f": 9,
+    "t": 19
+   },
+   "pop_inizio": 25976,
+   "verso_comuni": 26,
+   "verso_estero": 9,
    "pop": 25966,
+   "da_comuni": 19,
+   "da_estero": 11,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-11",
-   "maschi": 7,
-   "femmine": 3,
-   "tot": 10,
+   "nati": {
+    "m": 7,
+    "f": 3,
+    "t": 10
+   },
+   "morti": {
+    "m": 9,
+    "f": 12,
+    "t": 21
+   },
+   "pop_inizio": 25966,
+   "verso_comuni": 29,
+   "verso_estero": 7,
    "pop": 25975,
+   "da_comuni": 42,
+   "da_estero": 14,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2022-12",
-   "maschi": 10,
-   "femmine": 6,
-   "tot": 16,
+   "nati": {
+    "m": 10,
+    "f": 6,
+    "t": 16
+   },
+   "morti": {
+    "m": 11,
+    "f": 11,
+    "t": 22
+   },
+   "pop_inizio": 25975,
+   "verso_comuni": 14,
+   "verso_estero": 4,
    "pop": 25980,
+   "da_comuni": 22,
+   "da_estero": 7,
+   "correzione": -8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2023-01",
-   "maschi": 7,
-   "femmine": 11,
-   "tot": 18,
+   "nati": {
+    "m": 7,
+    "f": 11,
+    "t": 18
+   },
+   "morti": {
+    "m": 14,
+    "f": 17,
+    "t": 31
+   },
+   "pop_inizio": 25972,
+   "verso_comuni": 38,
+   "verso_estero": 3,
    "pop": 25957,
+   "da_comuni": 23,
+   "da_estero": 16,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-02",
-   "maschi": 4,
-   "femmine": 8,
-   "tot": 12,
+   "nati": {
+    "m": 4,
+    "f": 8,
+    "t": 12
+   },
+   "morti": {
+    "m": 11,
+    "f": 11,
+    "t": 22
+   },
+   "pop_inizio": 25957,
+   "verso_comuni": 21,
+   "verso_estero": 6,
    "pop": 25957,
+   "da_comuni": 29,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-03",
-   "maschi": 4,
-   "femmine": 6,
-   "tot": 10,
+   "nati": {
+    "m": 4,
+    "f": 6,
+    "t": 10
+   },
+   "morti": {
+    "m": 15,
+    "f": 16,
+    "t": 31
+   },
+   "pop_inizio": 25957,
+   "verso_comuni": 23,
+   "verso_estero": 6,
    "pop": 25934,
+   "da_comuni": 17,
+   "da_estero": 10,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-04",
-   "maschi": 11,
-   "femmine": 11,
-   "tot": 22,
+   "nati": {
+    "m": 11,
+    "f": 11,
+    "t": 22
+   },
+   "morti": {
+    "m": 15,
+    "f": 6,
+    "t": 21
+   },
+   "pop_inizio": 25934,
+   "verso_comuni": 28,
+   "verso_estero": 5,
    "pop": 25918,
+   "da_comuni": 13,
+   "da_estero": 3,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-05",
-   "maschi": 8,
-   "femmine": 6,
-   "tot": 14,
+   "nati": {
+    "m": 8,
+    "f": 6,
+    "t": 14
+   },
+   "morti": {
+    "m": 12,
+    "f": 12,
+    "t": 24
+   },
+   "pop_inizio": 25918,
+   "verso_comuni": 21,
+   "verso_estero": 6,
    "pop": 25914,
+   "da_comuni": 16,
+   "da_estero": 17,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-06",
-   "maschi": 4,
-   "femmine": 10,
-   "tot": 14,
+   "nati": {
+    "m": 4,
+    "f": 10,
+    "t": 14
+   },
+   "morti": {
+    "m": 14,
+    "f": 5,
+    "t": 19
+   },
+   "pop_inizio": 25914,
+   "verso_comuni": 28,
+   "verso_estero": 7,
    "pop": 25908,
+   "da_comuni": 22,
+   "da_estero": 12,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-07",
-   "maschi": 5,
-   "femmine": 8,
-   "tot": 13,
+   "nati": {
+    "m": 5,
+    "f": 8,
+    "t": 13
+   },
+   "morti": {
+    "m": 16,
+    "f": 14,
+    "t": 30
+   },
+   "pop_inizio": 25908,
+   "verso_comuni": 34,
+   "verso_estero": 5,
    "pop": 25898,
+   "da_comuni": 38,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-08",
-   "maschi": 6,
-   "femmine": 6,
-   "tot": 12,
+   "nati": {
+    "m": 6,
+    "f": 6,
+    "t": 12
+   },
+   "morti": {
+    "m": 13,
+    "f": 15,
+    "t": 28
+   },
+   "pop_inizio": 25898,
+   "verso_comuni": 20,
+   "verso_estero": 1,
    "pop": 25897,
+   "da_comuni": 33,
+   "da_estero": 3,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-09",
-   "maschi": 7,
-   "femmine": 7,
-   "tot": 14,
+   "nati": {
+    "m": 7,
+    "f": 7,
+    "t": 14
+   },
+   "morti": {
+    "m": 17,
+    "f": 11,
+    "t": 28
+   },
+   "pop_inizio": 25897,
+   "verso_comuni": 25,
+   "verso_estero": 6,
    "pop": 25900,
+   "da_comuni": 42,
+   "da_estero": 6,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-10",
-   "maschi": 4,
-   "femmine": 7,
-   "tot": 11,
+   "nati": {
+    "m": 4,
+    "f": 7,
+    "t": 11
+   },
+   "morti": {
+    "m": 15,
+    "f": 9,
+    "t": 24
+   },
+   "pop_inizio": 25900,
+   "verso_comuni": 55,
+   "verso_estero": 1,
    "pop": 25867,
+   "da_comuni": 31,
+   "da_estero": 5,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-11",
-   "maschi": 7,
-   "femmine": 5,
-   "tot": 12,
+   "nati": {
+    "m": 7,
+    "f": 5,
+    "t": 12
+   },
+   "morti": {
+    "m": 13,
+    "f": 10,
+    "t": 23
+   },
+   "pop_inizio": 25867,
+   "verso_comuni": 26,
+   "verso_estero": 6,
    "pop": 25867,
+   "da_comuni": 33,
+   "da_estero": 10,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2023-12",
-   "maschi": 12,
-   "femmine": 5,
-   "tot": 17,
+   "nati": {
+    "m": 12,
+    "f": 5,
+    "t": 17
+   },
+   "morti": {
+    "m": 16,
+    "f": 10,
+    "t": 26
+   },
+   "pop_inizio": 25867,
+   "verso_comuni": 16,
+   "verso_estero": 0,
    "pop": 25875,
+   "da_comuni": 18,
+   "da_estero": 15,
+   "correzione": -24,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2024-01",
-   "maschi": 7,
-   "femmine": 8,
-   "tot": 15,
+   "nati": {
+    "m": 7,
+    "f": 8,
+    "t": 15
+   },
+   "morti": {
+    "m": 14,
+    "f": 15,
+    "t": 29
+   },
+   "pop_inizio": 25851,
+   "verso_comuni": 30,
+   "verso_estero": 9,
    "pop": 25846,
+   "da_comuni": 41,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-02",
-   "maschi": 9,
-   "femmine": 3,
-   "tot": 12,
+   "nati": {
+    "m": 9,
+    "f": 3,
+    "t": 12
+   },
+   "morti": {
+    "m": 11,
+    "f": 13,
+    "t": 24
+   },
+   "pop_inizio": 25846,
+   "verso_comuni": 29,
+   "verso_estero": 6,
    "pop": 25834,
+   "da_comuni": 34,
+   "da_estero": 1,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-03",
-   "maschi": 6,
-   "femmine": 3,
-   "tot": 9,
+   "nati": {
+    "m": 6,
+    "f": 3,
+    "t": 9
+   },
+   "morti": {
+    "m": 14,
+    "f": 9,
+    "t": 23
+   },
+   "pop_inizio": 25834,
+   "verso_comuni": 23,
+   "verso_estero": 0,
    "pop": 25842,
+   "da_comuni": 37,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-04",
-   "maschi": 3,
-   "femmine": 5,
-   "tot": 8,
+   "nati": {
+    "m": 3,
+    "f": 5,
+    "t": 8
+   },
+   "morti": {
+    "m": 13,
+    "f": 17,
+    "t": 30
+   },
+   "pop_inizio": 25842,
+   "verso_comuni": 21,
+   "verso_estero": 9,
    "pop": 25818,
+   "da_comuni": 24,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-05",
-   "maschi": 4,
-   "femmine": 6,
-   "tot": 10,
+   "nati": {
+    "m": 4,
+    "f": 6,
+    "t": 10
+   },
+   "morti": {
+    "m": 10,
+    "f": 11,
+    "t": 21
+   },
+   "pop_inizio": 25818,
+   "verso_comuni": 15,
+   "verso_estero": 7,
    "pop": 25808,
+   "da_comuni": 16,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-06",
-   "maschi": 12,
-   "femmine": 7,
-   "tot": 19,
+   "nati": {
+    "m": 12,
+    "f": 7,
+    "t": 19
+   },
+   "morti": {
+    "m": 16,
+    "f": 13,
+    "t": 29
+   },
+   "pop_inizio": 25808,
+   "verso_comuni": 25,
+   "verso_estero": 1,
    "pop": 25797,
+   "da_comuni": 14,
+   "da_estero": 11,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-07",
-   "maschi": 5,
-   "femmine": 7,
-   "tot": 12,
+   "nati": {
+    "m": 5,
+    "f": 7,
+    "t": 12
+   },
+   "morti": {
+    "m": 13,
+    "f": 12,
+    "t": 25
+   },
+   "pop_inizio": 25797,
+   "verso_comuni": 25,
+   "verso_estero": 1,
    "pop": 25795,
+   "da_comuni": 27,
+   "da_estero": 10,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-08",
-   "maschi": 4,
-   "femmine": 4,
-   "tot": 8,
+   "nati": {
+    "m": 4,
+    "f": 4,
+    "t": 8
+   },
+   "morti": {
+    "m": 15,
+    "f": 14,
+    "t": 29
+   },
+   "pop_inizio": 25795,
+   "verso_comuni": 28,
+   "verso_estero": 17,
    "pop": 25766,
+   "da_comuni": 29,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-09",
-   "maschi": 9,
-   "femmine": 9,
-   "tot": 18,
+   "nati": {
+    "m": 9,
+    "f": 9,
+    "t": 18
+   },
+   "morti": {
+    "m": 14,
+    "f": 12,
+    "t": 26
+   },
+   "pop_inizio": 25766,
+   "verso_comuni": 26,
+   "verso_estero": 10,
    "pop": 25753,
+   "da_comuni": 23,
+   "da_estero": 8,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-10",
-   "maschi": 11,
-   "femmine": 8,
-   "tot": 19,
+   "nati": {
+    "m": 11,
+    "f": 8,
+    "t": 19
+   },
+   "morti": {
+    "m": 10,
+    "f": 9,
+    "t": 19
+   },
+   "pop_inizio": 25753,
+   "verso_comuni": 36,
+   "verso_estero": 4,
    "pop": 25742,
+   "da_comuni": 25,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-11",
-   "maschi": 5,
-   "femmine": 7,
-   "tot": 12,
+   "nati": {
+    "m": 5,
+    "f": 7,
+    "t": 12
+   },
+   "morti": {
+    "m": 14,
+    "f": 13,
+    "t": 27
+   },
+   "pop_inizio": 25742,
+   "verso_comuni": 21,
+   "verso_estero": 8,
    "pop": 25742,
+   "da_comuni": 29,
+   "da_estero": 15,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2024-12",
-   "maschi": 0,
-   "femmine": 5,
-   "tot": 5,
+   "nati": {
+    "m": 0,
+    "f": 5,
+    "t": 5
+   },
+   "morti": {
+    "m": 16,
+    "f": 10,
+    "t": 26
+   },
+   "pop_inizio": 25742,
+   "verso_comuni": 33,
+   "verso_estero": 6,
    "pop": 25717,
+   "da_comuni": 26,
+   "da_estero": 9,
+   "correzione": 1,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2025-01",
-   "maschi": 5,
-   "femmine": 2,
-   "tot": 7,
+   "nati": {
+    "m": 5,
+    "f": 2,
+    "t": 7
+   },
+   "morti": {
+    "m": 14,
+    "f": 13,
+    "t": 27
+   },
+   "pop_inizio": 25718,
+   "verso_comuni": 25,
+   "verso_estero": 5,
    "pop": 25710,
+   "da_comuni": 30,
+   "da_estero": 12,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-02",
-   "maschi": 5,
-   "femmine": 8,
-   "tot": 13,
+   "nati": {
+    "m": 5,
+    "f": 8,
+    "t": 13
+   },
+   "morti": {
+    "m": 14,
+    "f": 20,
+    "t": 34
+   },
+   "pop_inizio": 25710,
+   "verso_comuni": 17,
+   "verso_estero": 3,
    "pop": 25711,
+   "da_comuni": 38,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-03",
-   "maschi": 5,
-   "femmine": 4,
-   "tot": 9,
+   "nati": {
+    "m": 5,
+    "f": 4,
+    "t": 9
+   },
+   "morti": {
+    "m": 10,
+    "f": 13,
+    "t": 23
+   },
+   "pop_inizio": 25711,
+   "verso_comuni": 24,
+   "verso_estero": 1,
    "pop": 25705,
+   "da_comuni": 24,
+   "da_estero": 9,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-04",
-   "maschi": 1,
-   "femmine": 3,
-   "tot": 4,
+   "nati": {
+    "m": 1,
+    "f": 3,
+    "t": 4
+   },
+   "morti": {
+    "m": 6,
+    "f": 9,
+    "t": 15
+   },
+   "pop_inizio": 25705,
+   "verso_comuni": 23,
+   "verso_estero": 4,
    "pop": 25697,
+   "da_comuni": 23,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-05",
-   "maschi": 7,
-   "femmine": 6,
-   "tot": 13,
+   "nati": {
+    "m": 7,
+    "f": 6,
+    "t": 13
+   },
+   "morti": {
+    "m": 15,
+    "f": 8,
+    "t": 23
+   },
+   "pop_inizio": 25697,
+   "verso_comuni": 26,
+   "verso_estero": 4,
    "pop": 25689,
+   "da_comuni": 28,
+   "da_estero": 4,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-06",
-   "maschi": 9,
-   "femmine": 5,
-   "tot": 14,
+   "nati": {
+    "m": 9,
+    "f": 5,
+    "t": 14
+   },
+   "morti": {
+    "m": 16,
+    "f": 11,
+    "t": 27
+   },
+   "pop_inizio": 25689,
+   "verso_comuni": 19,
+   "verso_estero": 1,
    "pop": 25701,
+   "da_comuni": 38,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-07",
-   "maschi": 5,
-   "femmine": 3,
-   "tot": 8,
+   "nati": {
+    "m": 5,
+    "f": 3,
+    "t": 8
+   },
+   "morti": {
+    "m": 10,
+    "f": 7,
+    "t": 17
+   },
+   "pop_inizio": 25701,
+   "verso_comuni": 36,
+   "verso_estero": 2,
    "pop": 25709,
+   "da_comuni": 42,
+   "da_estero": 13,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-08",
-   "maschi": 9,
-   "femmine": 10,
-   "tot": 19,
+   "nati": {
+    "m": 9,
+    "f": 10,
+    "t": 19
+   },
+   "morti": {
+    "m": 11,
+    "f": 6,
+    "t": 17
+   },
+   "pop_inizio": 25709,
+   "verso_comuni": 21,
+   "verso_estero": 3,
    "pop": 25713,
+   "da_comuni": 19,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-09",
-   "maschi": 3,
-   "femmine": 1,
-   "tot": 4,
+   "nati": {
+    "m": 3,
+    "f": 1,
+    "t": 4
+   },
+   "morti": {
+    "m": 12,
+    "f": 5,
+    "t": 17
+   },
+   "pop_inizio": 25713,
+   "verso_comuni": 23,
+   "verso_estero": 4,
    "pop": 25710,
+   "da_comuni": 27,
+   "da_estero": 10,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-10",
-   "maschi": 6,
-   "femmine": 8,
-   "tot": 14,
+   "nati": {
+    "m": 6,
+    "f": 8,
+    "t": 14
+   },
+   "morti": {
+    "m": 7,
+    "f": 16,
+    "t": 23
+   },
+   "pop_inizio": 25710,
+   "verso_comuni": 37,
+   "verso_estero": 3,
    "pop": 25702,
+   "da_comuni": 34,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-11",
-   "maschi": 3,
-   "femmine": 6,
-   "tot": 9,
+   "nati": {
+    "m": 3,
+    "f": 6,
+    "t": 9
+   },
+   "morti": {
+    "m": 11,
+    "f": 13,
+    "t": 24
+   },
+   "pop_inizio": 25702,
+   "verso_comuni": 22,
+   "verso_estero": 4,
    "pop": 25714,
+   "da_comuni": 40,
+   "da_estero": 13,
+   "altri_iscr": 0,
+   "altri_canc": 0,
+   "correzione": 0,
    "provv": false
   },
   {
    "mese": "2025-12",
-   "maschi": 10,
-   "femmine": 7,
-   "tot": 17,
+   "nati": {
+    "m": 10,
+    "f": 7,
+    "t": 17
+   },
+   "morti": {
+    "m": 14,
+    "f": 9,
+    "t": 23
+   },
+   "pop_inizio": 25714,
+   "verso_comuni": 24,
+   "verso_estero": 7,
    "pop": 25702,
+   "da_comuni": 16,
+   "da_estero": 9,
+   "correzione": 14,
+   "altri_iscr": 0,
+   "altri_canc": 0,
    "provv": false
   },
   {
    "mese": "2026-01",
-   "maschi": 8,
+   "nati": {
+    "m": 8,
+    "f": 2,
+    "t": 10
+   },
+   "morti": {
+    "m": 7,
+    "f": 18,
+    "t": 25
+   },
    "provv": true,
-   "femmine": 2,
-   "tot": 10,
-   "pop": 25713
+   "pop_inizio": 25716,
+   "verso_comuni": 38,
+   "verso_estero": 0,
+   "altri_canc": 0,
+   "pop": 25713,
+   "da_comuni": 38,
+   "da_estero": 12,
+   "altri_iscr": 1,
+   "correzione": 0
   },
   {
    "mese": "2026-02",
-   "maschi": 3,
+   "nati": {
+    "m": 3,
+    "f": 0,
+    "t": 3
+   },
+   "morti": {
+    "m": 11,
+    "f": 14,
+    "t": 25
+   },
    "provv": true,
-   "femmine": 0,
-   "tot": 3,
-   "pop": 25703
+   "pop_inizio": 25713,
+   "verso_comuni": 19,
+   "verso_estero": 5,
+   "altri_canc": 0,
+   "pop": 25703,
+   "da_comuni": 22,
+   "da_estero": 14,
+   "altri_iscr": 2,
+   "correzione": 0
   },
   {
    "mese": "2026-03",
-   "maschi": 7,
+   "nati": {
+    "m": 7,
+    "f": 5,
+    "t": 12
+   },
+   "morti": {
+    "m": 10,
+    "f": 17,
+    "t": 27
+   },
    "provv": true,
-   "femmine": 5,
-   "tot": 12,
-   "pop": 25667
+   "pop_inizio": 25703,
+   "verso_comuni": 32,
+   "verso_estero": 11,
+   "altri_canc": 0,
+   "pop": 25667,
+   "da_comuni": 16,
+   "da_estero": 6,
+   "altri_iscr": 2,
+   "correzione": 0
   },
   {
    "mese": "2026-04",
-   "maschi": 6,
+   "nati": {
+    "m": 6,
+    "f": 3,
+    "t": 9
+   },
+   "morti": {
+    "m": 13,
+    "f": 14,
+    "t": 27
+   },
    "provv": true,
-   "femmine": 3,
-   "tot": 9,
-   "pop": 25653
+   "pop_inizio": 25667,
+   "verso_comuni": 32,
+   "verso_estero": 5,
+   "altri_canc": 2,
+   "pop": 25653,
+   "da_comuni": 30,
+   "da_estero": 11,
+   "altri_iscr": 0,
+   "correzione": 0
   },
   {
    "mese": "2026-05",
-   "maschi": 11,
+   "nati": {
+    "m": 11,
+    "f": 2,
+    "t": 13
+   },
+   "morti": {
+    "m": 5,
+    "f": 13,
+    "t": 18
+   },
    "provv": true,
-   "femmine": 2,
-   "tot": 13,
-   "pop": 25648
+   "pop_inizio": 25653,
+   "verso_comuni": 29,
+   "verso_estero": 4,
+   "altri_canc": 0,
+   "pop": 25648,
+   "da_comuni": 26,
+   "da_estero": 7,
+   "altri_iscr": 0,
+   "correzione": 0
   },
   {
    "mese": "2026-06",
-   "maschi": 4,
+   "nati": {
+    "m": 4,
+    "f": 3,
+    "t": 7
+   },
+   "morti": {
+    "m": 12,
+    "f": 18,
+    "t": 30
+   },
    "provv": true,
-   "femmine": 3,
-   "tot": 7,
-   "pop": 25616
+   "pop_inizio": 25648,
+   "verso_comuni": 35,
+   "verso_estero": 5,
+   "altri_canc": 9,
+   "pop": 25616,
+   "da_comuni": 28,
+   "da_estero": 3,
+   "altri_iscr": 1,
+   "correzione": 0
   },
   {
    "mese": "2026-07",
-   "maschi": 6,
+   "nati": {
+    "m": 6,
+    "f": 14,
+    "t": 20
+   },
+   "morti": {
+    "m": 10,
+    "f": 16,
+    "t": 26
+   },
    "provv": true,
-   "femmine": 14,
-   "tot": 20,
-   "pop": 25632
+   "pop_inizio": 25616,
+   "verso_comuni": 25,
+   "verso_estero": 0,
+   "altri_canc": 0,
+   "pop": 25632,
+   "da_comuni": 41,
+   "da_estero": 6,
+   "altri_iscr": 1,
+   "correzione": 0
   },
   {
    "mese": "2026-08",
-   "maschi": 4,
+   "nati": {
+    "m": 4,
+    "f": 6,
+    "t": 10
+   },
+   "morti": {
+    "m": 15,
+    "f": 13,
+    "t": 28
+   },
    "provv": true,
-   "femmine": 6,
-   "tot": 10,
-   "pop": 25616
+   "pop_inizio": 25632,
+   "verso_comuni": 13,
+   "verso_estero": 3,
+   "altri_canc": 7,
+   "pop": 25616,
+   "da_comuni": 15,
+   "da_estero": 3,
+   "altri_iscr": 1,
+   "correzione": 0
   },
   {
    "mese": "2026-09",
-   "maschi": 6,
+   "nati": {
+    "m": 6,
+    "f": 8,
+    "t": 14
+   },
+   "morti": {
+    "m": 13,
+    "f": 3,
+    "t": 16
+   },
    "provv": true,
-   "femmine": 8,
-   "tot": 14,
-   "pop": 25617
+   "pop_inizio": 25616,
+   "verso_comuni": 28,
+   "verso_estero": 1,
+   "altri_canc": 7,
+   "pop": 25617,
+   "da_comuni": 30,
+   "da_estero": 2,
+   "altri_iscr": 0,
+   "correzione": 0
   }
  ]
 }
