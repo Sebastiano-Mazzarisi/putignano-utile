@@ -3947,7 +3947,9 @@
         /google/i.test(x.name) ? 70 : /siri/i.test(x.name) ? 60 : /alice|federica|elsa|luca|isabella|diego/i.test(x.name) ? 40 : x.localService ? 20 : 10;
       const v = voci.sort((a, b) => punti(b) - punti(a))[0];
       if (v) u.voice = v;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      // nessuna interruzione: se la voce sta ancora parlando (es. "Annunci attivi…" appena toccato il pulsante),
+      // la frase nuova aspetta la fine di quella in corso, così nessuna frase viene troncata
+      speechSynthesis.speak(u);
     }
     window.__puParla = parla;
     async function tieniAcceso() {
