@@ -8359,6 +8359,27 @@
     const sezioni = () => Array.from(document.querySelectorAll("main details.sez:not(.cerca-nascosto):not(.area-fuori)"));   // frecce: solo i servizi dell'area aperta
     let sezAttiva = null, spostatoCorpo = null, parentOriginale = null;
 
+    // Pagine di menu.pdf da mostrare in Putignano Utile: la prima (riepilogo), quelle dei locali e quelle con soli
+    // collegamenti interni al PDF (es. le statistiche). Si saltano i fogli in fondo che non sono menu (farmacia di
+    // turno, meteo, notizie...): in Putignano Utile hanno già il loro servizio. Una pagina è di un locale se ha il
+    // collegamento alla sua pagina (menurosticcerie.github.io/r/<locale>/ oppure /<locale>.pdf).
+    // Risultato: elenco dei numeri di pagina tenuti (memorizzato su pdf.__puPagine).
+    async function pagineMenuPU(pdf) {
+      if (pdf.__puPagine) return pdf.__puPagine;
+      const LOCALE = /menurosticcerie\.github\.io\/(?:r\/[\w-]+|(?!menu\.pdf)[\w-]+\.pdf)/i;
+      const tenute = [];
+      for (let n = 1; n <= pdf.numPages; n++) {
+        if (n === 1) { tenute.push(n); continue; }
+        try {
+          const link = (await (await pdf.getPage(n)).getAnnotations()).filter(a => a.subtype === "Link");
+          const esterni = link.map(a => a.url || a.unsafeUrl || "").filter(Boolean);
+          if (esterni.some(u => LOCALE.test(u)) || (link.length && !esterni.length)) tenute.push(n);
+        } catch (e) { tenute.push(n); }
+      }
+      pdf.__puPagine = tenute;
+      return tenute;
+    }
+
     async function renderMenuRosticcerie(contenitore, det) {
       contenitore.innerHTML = '<div class="vs-pdf-stato">Caricamento di tutte le pagine del menu…</div>';
       try {
@@ -8373,7 +8394,8 @@
         const idPagina = {};          // numero di pagina -> id del locale (dal suo pulsante "PDF")
         let prima = null;             // prima pagina: riquadri dei locali da etichettare alla fine
         contenitore.innerHTML = "";
-        for (let numero = 1; numero <= pdf.numPages; numero++) {
+        const tenute = await pagineMenuPU(pdf);
+        for (const numero of tenute) {
           if (sezAttiva !== det) return;
           const pagina = await pdf.getPage(numero);
           const base = pagina.getViewport({ scale: 1 });
@@ -8385,7 +8407,7 @@
           canvas.width = Math.ceil(viewport.width);
           canvas.height = Math.ceil(viewport.height);
           canvas.style.width = Math.round(viewport.width / qualita) + "px";
-          canvas.setAttribute("aria-label", "Pagina " + numero + " di " + pdf.numPages);
+          canvas.setAttribute("aria-label", "Pagina " + (tenute.indexOf(numero) + 1) + " di " + tenute.length);
           const foglio = document.createElement("div");
           foglio.className = "vs-pdf-pg";
           foglio.style.width = canvas.style.width;
@@ -8452,6 +8474,7 @@
     }
     async function primaPaginaMenu(pdf, numero, larghezzaPx) {
       pdf = pdf || await pdfMenu();
+      const tenute = await pagineMenuPU(pdf);
       const pagina = await pdf.getPage(numero || 1);
       const base = pagina.getViewport({ scale: 1 });
       const viewport = pagina.getViewport({ scale: (larghezzaPx || 1400) / base.width });
@@ -8477,11 +8500,12 @@
           if (!url) continue;
           const [x1, y1, x2, y2] = a.rect;
           const link = { x: x1 / base.width, y: (base.height - y2) / base.height, w: (x2 - x1) / base.width, h: (y2 - y1) / base.height, url };
-          if (arrivo) link.pagina = arrivo;
+          // pagina di arrivo nel PDF di Putignano Utile (senza i fogli saltati); se è un foglio saltato resta solo l'indirizzo
+          if (arrivo && tenute.includes(arrivo)) link.pagina = tenute.indexOf(arrivo) + 1;
           canvas.__link.push(link);
         }
       } catch (e) {}
-      canvas.__pagine = pdf.numPages;
+      canvas.__pagine = tenute.length;
       return canvas;
     }
 
@@ -9296,7 +9320,8 @@
         // Rosticcerie, PDF del solo servizio: dopo la prima pagina vengono tutte le pagine del menu e i
         // riquadri dei locali portano alla loro pagina DENTRO questo PDF (nel PDF completo di tutti i
         // servizi resta la sola prima pagina, con i riquadri che aprono menu.pdf su internet)
-        const tuttoIlMenu = !!(pdfRost && !window.__pdfRaccolta && pdfRost.numPages > 1);
+        const pagineRost = pdfRost ? await pagineMenuPU(pdfRost) : [];
+        const tuttoIlMenu = !!(pdfRost && !window.__pdfRaccolta && pagineRost.length > 1);
         if (linkMenu.length) {
           const ri = copia.getBoundingClientRect();
           linkMenu.forEach(l => {
@@ -9322,8 +9347,9 @@
         if (tuttoIlMenu) {
           // le altre pagine del menu, una per foglio A4, con i loro collegamenti (Inizio, Fine, Mappa, Chiama...)
           const fogli = [{ immagine, zone }];
-          for (let n = 2; n <= pdfRost.numPages; n++) {
-            btnPdfSez.textContent = n + "/" + pdfRost.numPages;
+          for (const [k, n] of pagineRost.entries()) {
+            if (k === 0) continue;   // la prima pagina è già nel foglio 1
+            btnPdfSez.textContent = (k + 1) + "/" + pagineRost.length;
             const tela2 = await primaPaginaMenu(pdfRost, n, 1240);
             const img2 = tela2.toDataURL("image/jpeg", qualitaJpeg());
             const k = tela2.height / tela2.width, alto = Math.min(297, 210 * k), largo = alto / k, sx = (210 - largo) / 2;
