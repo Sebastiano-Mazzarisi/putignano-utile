@@ -856,6 +856,7 @@
     .segui-voce button { appearance: none; border: 2px solid #1e40af; background: #ffffff; color: #1e40af; font: inherit; font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
     .segui-voce button.attivo { background: #1e40af; color: #ffffff; }
     /* menu a tendina "Annuncia voce": no / su PC / su cellulare / su TV */
+    .segui-voce .voce-altro { appearance: none; border: none; background: none; padding: 0; font: inherit; font-weight: 800; color: #1d4ed8; text-decoration: underline; cursor: pointer; }
     .segui-voce span { font-size: .8rem; color: var(--muted); }
     .segui-voce-dove { font-size: .85rem; font-weight: 700; color: #1e3a8a; display: inline-flex; align-items: center; gap: 6px; }
     .segui-voce-dove[hidden] { display: none; }
@@ -3829,6 +3830,7 @@
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
       ov.querySelector("#segui-voce-dove").addEventListener("change", (e) => { if (seguiK) { voce.dest[seguiK] = e.target.value; statoVoce(); } });
       ov.querySelector("#segui-voce-scelte").addEventListener("change", (e) => scegliVoce(e.target.value));
+      ov.querySelector("#segui-voce-nota").addEventListener("click", (e) => { const b = e.target.closest(".voce-altro"); if (b) seguiTreno(b.dataset.k); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
     }
@@ -3972,9 +3974,11 @@
       voce.timer = setTimeout(annuncio, VOCE_OGNI_MS);
       statoVoce();
     }
+    // nome di ciò che è aperto nel pannello (titolo · percorso): serve a dire QUALE treno ha già gli annunci attivi
+    const etichetta = (pre) => [pre + "-titolo", pre + "-sotto"].map(id => { const e = document.getElementById(id); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }).filter(Boolean).join(" · ");
     function avviaVoce(k) {
       if (!k || !window.speechSynthesis) { alert("Questo dispositivo non può leggere ad alta voce."); return; }
-      voce.k = k;
+      voce.k = k; voce.nome = etichetta("segui");
       parla("Annunci attivi: ogni cinque minuti ti dirò dove si trova il treno.");   // primo annuncio dentro il tocco: sblocca la voce su iPhone
       tieniAcceso();
       setTimeout(annuncio, 3500);
@@ -4048,7 +4052,7 @@
       if ((prima === "pc" || prima === "tv") && dove !== "pc" && dove !== "tv") { remota = {}; salvaRemota(); mandaRemota("no", k); }
       if (dove === "cell") { notaRemota = ""; avviaVoce(k); return; }
       if (dove === "pc" || dove === "tv") {
-        remota = { k, dove, t: Date.now() }; salvaRemota(); statoVoce();
+        remota = { k, dove, t: Date.now(), nome: etichetta("segui") }; salvaRemota(); statoVoce();
         if (!(await mandaRemota(dove, k)) && remota.k === k && remota.dove === dove) { remota = {}; salvaRemota(); statoVoce(); }
       }
       statoVoce();
@@ -4083,10 +4087,17 @@
         scelte.innerHTML = opz.map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
       scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
-      document.getElementById("segui-voce-nota").textContent = attivo
+      const nota = document.getElementById("segui-voce-nota");
+      // annunci già attivi per un ALTRO treno: si dice quale (toccandolo si apre) e che scegliendo qui passano a questo
+      const altro = voce.k && voce.k !== seguiK ? { k: voce.k, nome: voce.nome, dove: "sul cellulare" }
+        : remota.k && remota.k !== seguiK ? { k: remota.k, nome: remota.nome, dove: remota.dove === "tv" ? "sulla TV" : "sul PC" } : null;
+      if (ora === "no" && altro) {
+        nota.innerHTML = "Annunci " + altro.dove + " già attivi per <button type='button' class='voce-altro' data-k='" + esc(altro.k) + "'>" +
+          esc(altro.nome || "treno " + String(altro.k).split("_")[0]) + "</button>. Se scegli qui, passano a questo treno.";
+      } else nota.textContent = attivo
         ? (voce.prossimo > Date.now() + 5000 ? "Ogni 5 minuti · prossimo annuncio alle " + hhmm(voce.prossimo) + " · tieni l'app aperta" : "Ogni 5 minuti · tieni l'app aperta")
         : (ora === "pc" || ora === "tv") ? (notaRemota || (ora === "tv" ? "Annunci e cartina sulla TV" : "Annunci dalle casse del PC"))
-        : (voce.k ? "Annunci attivi per un altro treno" : remota.k ? "Annunci " + (remota.dove === "tv" ? "sulla TV" : "sul PC") + " per un altro treno" : notaRemota);
+        : notaRemota;
     }
     // treno seguito: resta in "I tuoi servizi" (primo pulsante) fino a un'ora dopo l'arrivo, per riaprirne subito la scheda
     const CHIAVE_SEGUITO = "putignano-utile-treno-seguito";
@@ -4761,6 +4772,7 @@
       const tocca = (e) => e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .volo-pdf, .volo-video, .segui-voce, a, button, input, select, label, textarea");
       ov.addEventListener("click", (e) => { if (tocca(e)) chiudi(); });
       ov.querySelector("#volo-pdf").addEventListener("click", () => { if (ultimoVolo) pdfVolo(ultimoVolo); });
+      ov.querySelector("#volo-voce-nota").addEventListener("click", (e) => { const b = e.target.closest(".voce-altro"); if (b && window.__puSeguiVolo) window.__puSeguiVolo(b.dataset.k); });
       ov.querySelector("#volo-voce-scelte").addEventListener("change", (e) => {
         const attivo = vv.k && vv.k === k;
         if (e.target.value === "cell" && !attivo) avviaVoceVolo(k); else if (e.target.value === "no" && attivo) fermaVoceVolo();
@@ -5005,9 +5017,10 @@
       vv.timer = setTimeout(annuncioVolo, VOCE_VOLO_MS);
       statoVoceVolo();
     }
+    const etichetta = (pre) => [pre + "-titolo", pre + "-sotto"].map(id => { const e = document.getElementById(id); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }).filter(Boolean).join(" · ");
     function avviaVoceVolo(chiave) {
       if (!chiave || !window.speechSynthesis) { alert("Questo dispositivo non può leggere ad alta voce."); return; }
-      vv.k = chiave;
+      vv.k = chiave; vv.nome = etichetta("volo");
       parlaVolo("Annunci attivi: ogni cinque minuti ti dirò dove si trova l'aereo.");   // primo annuncio dentro il tocco: sblocca la voce su iPhone
       tieniAccesoVolo();
       setTimeout(annuncioVolo, 4000);
@@ -5033,9 +5046,13 @@
         scelte.innerHTML = [["no", "no"], ["cell", "su cellulare"]].map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
       scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
-      document.getElementById("volo-voce-nota").textContent = attivo
+      const nota = document.getElementById("volo-voce-nota");
+      if (!attivo && vv.k) {
+        nota.innerHTML = "Annunci già attivi per <button type='button' class='voce-altro' data-k='" + esc(vv.k) + "'>" + esc(vv.nome || "un altro volo") +
+          "</button>. Se scegli qui, passano a questo volo.";
+      } else nota.textContent = attivo
         ? (vv.prossimo > Date.now() + 5000 ? "Ogni 5 minuti · prossimo annuncio alle " + hhmm(vv.prossimo) + " · tieni l'app aperta" : "Ogni 5 minuti · tieni l'app aperta")
-        : (vv.k ? "Annunci attivi per un altro volo" : "");
+        : "";
     }
     function disegna(v, nuovo) {
       ultimoVolo = v;
@@ -13291,6 +13308,7 @@
         "<ol class='segui-fermate' id='pmf-fermate'></ol><div class='segui-piede' id='pmf-piede'></div></div>";
       document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".segui-chiudi") || !e.target.closest(".volo-mappa, .segui-voce, a, button, select, label")) chiudi(); });
+      ov.querySelector("#pmf-voce-nota").addEventListener("click", (e) => { const b = e.target.closest(".voce-altro"); if (b) segui(b.dataset.k); });
       ov.querySelector("#pmf-voce-scelte").addEventListener("change", (e) => {
         const attivo = voce.id && voce.id === seguiId;
         if (e.target.value === "cell" && !attivo) avviaVoce(seguiId); else if (e.target.value === "no" && attivo) fermaVoce();
@@ -13492,9 +13510,10 @@
       voce.timer = setTimeout(annuncio, VOCE_OGNI_MS);
       statoVoce();
     }
+    const etichetta = (pre) => [pre + "-titolo", pre + "-sotto"].map(id => { const e = document.getElementById(id); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }).filter(Boolean).join(" · ");
     function avviaVoce(id) {
       if (!id || !window.speechSynthesis) { alert("Questo dispositivo non può leggere ad alta voce."); return; }
-      voce.id = id;
+      voce.id = id; voce.nome = etichetta("pmf");
       parla("Annunci attivi: ogni cinque minuti ti dirò dove si trova il pullman.");   // primo annuncio dentro il tocco: sblocca la voce su iPhone
       tieniAcceso();
       setTimeout(annuncio, 4000);
@@ -13532,9 +13551,13 @@
         scelte.innerHTML = [["no", "no"], ["cell", "su cellulare"]].map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
       scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
-      document.getElementById("pmf-voce-nota").textContent = attivo
+      const nota = document.getElementById("pmf-voce-nota");
+      if (!attivo && voce.id) {
+        nota.innerHTML = "Annunci già attivi per <button type='button' class='voce-altro' data-k='" + esc(voce.id) + "'>" + esc(voce.nome || "un altro pullman") +
+          "</button>. Se scegli qui, passano a questo pullman.";
+      } else nota.textContent = attivo
         ? (voce.prossimo > Date.now() + 5000 ? "Ogni 5 minuti · prossimo annuncio alle " + hm(new Date(voce.prossimo).toISOString()) + " · tieni l'app aperta" : "Ogni 5 minuti · tieni l'app aperta")
-        : (voce.id ? "Annunci attivi per un altro pullman" : "");
+        : "";
     }
     window.__puSeguiPullman = segui;
   })();
