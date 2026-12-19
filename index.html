@@ -2058,7 +2058,7 @@
       <button type="button" id="btn-condividi" class="btn-condividi" title="Condividi / Salva sulla Home" aria-label="Condividi o salva sulla Home">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
-      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea e scarica i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png)" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
+      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png). Sul PC sostituisce i file nella cartella scelta; Maiusc+clic per cambiare cartella" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
       <button type="button" id="btn-cerca" class="btn-condividi btn-cerca" hidden title="Cerca in tutti i servizi" aria-label="Cerca in tutti i servizi">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
       </button>
@@ -7122,8 +7122,54 @@
     doc.setProperties({ title: "Putignano Utile - Volantino " + (orizzontale ? "orizzontale" : "verticale") });
     return doc;
   }
+  // --- Cartella dei volantini (solo PC con Chrome/Edge): i file si scrivono direttamente nella cartella scelta,
+  // SOSTITUENDO quelli vecchi. Con il download normale il browser non sovrascrive mai e aggiunge "(1)", "(2)"...
+  // La cartella si sceglie una volta sola (la prima volta) e resta memorizzata; Maiusc+clic su PDF per cambiarla.
+  const CARTELLA_DB = "pu-cartella-volantini";
+  function cartellaDb(modo, valore) {
+    return new Promise((ok) => {
+      try {
+        const rq = indexedDB.open(CARTELLA_DB, 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore("c");
+        rq.onerror = () => ok(null);
+        rq.onsuccess = () => {
+          const tx = rq.result.transaction("c", modo === "leggi" ? "readonly" : "readwrite"), st = tx.objectStore("c");
+          const r = modo === "leggi" ? st.get("cartella") : modo === "scrivi" ? st.put(valore, "cartella") : st.delete("cartella");
+          r.onsuccess = () => ok(modo === "leggi" ? r.result || null : true);
+          r.onerror = () => ok(null);
+        };
+      } catch (e) { ok(null); }
+    });
+  }
+  // va chiamata subito al clic (il browser chiede il permesso solo durante un clic). null = download normale
+  async function cartellaVolantini(cambia) {
+    if (PDF_MOBILE || !window.showDirectoryPicker) return null;
+    try {
+      let h = cambia ? null : await cartellaDb("leggi");
+      if (h) {
+        let perm = await h.queryPermission({ mode: "readwrite" });
+        if (perm !== "granted") perm = await h.requestPermission({ mode: "readwrite" });
+        if (perm === "granted") return h;
+        h = null;
+      }
+      h = await window.showDirectoryPicker({ id: "volantini-pu", mode: "readwrite", startIn: "downloads" });
+      await cartellaDb("scrivi", h);
+      return h;
+    } catch (e) { return null; }   // scelta annullata: si scarica come prima
+  }
+  async function scriviInCartella(cartella, files) {
+    for (const f of files) {
+      const fh = await cartella.getFileHandle(f.name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(f); await w.close();
+    }
+  }
   // scarica (o, sul telefono, condivide/salva in un colpo solo) un gruppo di file
-  async function scaricaFile(files) {
+  async function scaricaFile(files, cartella) {
+    if (cartella) {
+      try { await scriviInCartella(cartella, files); return "salvati"; }
+      catch (e) { await cartellaDb("cancella"); }   // cartella spostata o cancellata: si torna al download normale
+    }
     if (PDF_MOBILE && navigator.canShare && navigator.share) {
       try { if (navigator.canShare({ files })) { await navigator.share({ files, title: "Volantini di Putignano Utile" }); return "condivisi"; } }
       catch (e) { if (e && e.name === "AbortError") return "annullato"; }
@@ -7149,9 +7195,11 @@
   //   Volantino-v.pdf (A4 verticale), Volantino-v.png, Volantino-o.pdf (A4 orizzontale), Volantino-o.png
   //   e Copertina.png (copertina della pagina Facebook, 1640x624).
   // Dentro il PDF completo (solo gestore) serve invece il solo foglio verticale, come copertina.
-  async function creaPDF() {
+  async function creaPDF(ev) {
     // ricerca aperta (solo gestore): l'icona PDF crea la sintesi di tutto ciò che la ricerca ha trovato
     if (!window.__pdfRaccolta && window.__puSintesiRicerca && window.__puSintesiRicerca()) return;
+    // PC: cartella dove scrivere i 5 file sostituendo i vecchi (chiesta subito, finché vale il clic)
+    const cartella = window.__pdfRaccolta ? null : await cartellaVolantini(!!(ev && ev.shiftKey));
     const btn = document.getElementById("btn-pdf");
     btn.disabled = true; btn.textContent = "Creo i volantini...";
     try {
@@ -7178,8 +7226,8 @@
         new File([o.png], "Volantino-o.png", { type: "image/png" }),
         new File([c.png], "Copertina.png", { type: "image/png" })   // copertina della pagina Facebook (1640x624)
       ];
-      const esito = await scaricaFile(files);
-      avvisoCentro(esito === "scaricati" ? "5 file scaricati!" : esito === "condivisi" ? "Volantini pronti!" : "Operazione annullata", 2500);
+      const esito = await scaricaFile(files, cartella);
+      avvisoCentro(esito === "salvati" ? "5 file aggiornati in " + cartella.name + "!" : esito === "scaricati" ? "5 file scaricati!" : esito === "condivisi" ? "Volantini pronti!" : "Operazione annullata", 3000);
     } catch (e) {
       avvisoCentro("", 1);
       if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
