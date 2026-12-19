@@ -4111,7 +4111,7 @@
         }
       }
       const ora = doveVoce();
-      const opz = SU_COMPUTER ? [["no", "no"], ["cell", "su PC"]]
+      const opz = SU_COMPUTER ? [["no", "no"], ["cell", "su PC"]].concat(VOCE_GESTORE ? [["tv", "su TV"]] : [])
         : [["no", "no"]].concat(VOCE_GESTORE ? [["pc", "su PC"]] : [], [["cell", "su cellulare"]], VOCE_GESTORE ? [["tv", "su TV"]] : []);
       const scelte = document.getElementById("segui-voce-scelte");
       const firmaScelte = opz.map(o => o[0]).join(",");
