@@ -3820,6 +3820,7 @@
         "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
         "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div>" +
         "<div class='segui-voce' id='segui-voce' hidden><label class='segui-voce-dove'>Annuncia voce <select id='segui-voce-scelte' aria-label='Dove annunciare a voce il treno'></select></label>" +
+        "<label class='segui-voce-dove' id='segui-voce-tvbox' hidden>Dispositivo <select id='segui-voce-tv' aria-label='Dispositivo su cui mostrare il treno'></select></label>" +
         "<label class='segui-voce-dove'>Scendo a <select id='segui-voce-dove' aria-label='Stazione in cui scendi'></select></label>" +
         "<span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
@@ -3830,6 +3831,7 @@
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
       ov.querySelector("#segui-voce-dove").addEventListener("change", (e) => { if (seguiK) { voce.dest[seguiK] = e.target.value; statoVoce(); } });
       ov.querySelector("#segui-voce-scelte").addEventListener("change", (e) => scegliVoce(e.target.value));
+      ov.querySelector("#segui-voce-tv").addEventListener("change", (e) => { if (e.target.value !== "") avviaSuTv(seguiK, Number(e.target.value)); });
       ov.querySelector("#segui-voce-nota").addEventListener("click", (e) => { const b = e.target.closest(".voce-altro"); if (b) seguiTreno(b.dataset.k); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
@@ -4006,54 +4008,79 @@
       const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(segreto + ":" + minuto));
       return Array.from(new Uint8Array(b)).slice(0, 4).map(x => x.toString(16).padStart(2, "0")).join("");
     }
-    async function mandaRemota(dove, k) {
-      if (!window.crypto || !crypto.subtle) { alert("Da questo browser non si possono mandare comandi al PC."); return false; }
+    // comando al PC; dove: pc / tv / no / tl (= elenco dei dispositivi accesi); nTv: numero del dispositivo scelto.
+    // Restituisce la risposta del PC (treni/dati/voce_remota) oppure null se il comando non è andato a buon fine.
+    async function mandaRemota(dove, k, nTv) {
+      if (!window.crypto || !crypto.subtle) { alert("Da questo browser non si possono mandare comandi al PC."); return null; }
       let segreto = "";
       try { segreto = localStorage.getItem(K_CODICE) || ""; } catch (e) {}
       if (!segreto) {
         segreto = (prompt("Codice voce del PC (si scrive una volta sola su questo dispositivo).\nLo trovi in Dropbox → Cloud → Codice-voce-PC.txt") || "").trim();
-        if (!segreto) return false;
+        if (!segreto) return null;
         try { localStorage.setItem(K_CODICE, segreto); } catch (e) {}
       }
       const t = ultimoTreno, F = t && Array.isArray(t.fermate) ? t.fermate : [];
       const i = t && seguiK === k ? F.findIndex(f => f.s === destinazione(t, k)) : -1;
-      const chiave = dove + "-" + k + "-" + i + "-" + await codiceMinuto(segreto, Math.floor(Date.now() / 60000));
+      const chiave = dove + "-" + k + "-" + i + (nTv >= 0 ? "-" + nTv : "") + "-" + await codiceMinuto(segreto, Math.floor(Date.now() / 60000));
       const inviato = Date.now();
       try {
         const r = await fetch(URL_RICH + encodeURIComponent(chiave) + ".json", { method: "PUT", body: JSON.stringify(inviato), cache: "no-store" });
+        if (r.status === 401 || r.status === 403) { notaRemota = "Il database non accetta comandi: vanno inserite le regole \"treni_richieste\" su Firebase"; statoVoce(); return null; }
         if (!r.ok) throw new Error();
-      } catch (e) { notaRemota = "Comando non inviato: controlla la connessione"; statoVoce(); return false; }
-      notaRemota = dove === "no" ? "Fermo gli annunci sul PC…" : "Comando inviato al PC…";
+      } catch (e) { notaRemota = "Comando non inviato: controlla la connessione"; statoVoce(); return null; }
+      notaRemota = dove === "no" ? "Fermo gli annunci sul PC…" : dove === "tl" ? "Cerco i dispositivi accesi…" : "Comando inviato al PC…";
       statoVoce();
-      for (let n = 0; n < 15; n++) {                  // risposta del PC: fino a 30 secondi
+      for (let n = 0; n < 20; n++) {                  // risposta del PC: fino a 40 secondi (la ricerca dei dispositivi ne richiede una decina)
         await new Promise(r => setTimeout(r, 2000));
         let r = null;
         try { r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json()); } catch (e) {}
-        if (r && r.k === k && r.t >= inviato - 60000) {
+        if (r && r.k === k && r.dove === dove && r.t >= inviato - 60000) {
           if (r.stato === "errore" && /codice/i.test(r.msg || "")) { try { localStorage.removeItem(K_CODICE); } catch (e) {} }
           notaRemota = r.msg || "";
           statoVoce();
-          return r.stato !== "errore";
+          return r.stato === "errore" ? null : r;
         }
       }
       notaRemota = "Il PC non risponde: è acceso, con Treni-Putignano attivo?";
       statoVoce();
-      return false;
+      return null;
     }
     function doveVoce() {
       if (voce.k && voce.k === seguiK) return "cell";
       if (remota.k && remota.k === seguiK) return remota.dove;
       return "no";
     }
+    // "su TV": prima si chiede al PC l'elenco dei dispositivi accesi, poi si sceglie quale nel menu "Dispositivo"
+    let elencoTv = { k: "", lista: [] };
+    const K_ULTIMA_TV = "putignano-utile-ultima-tv";
+    async function avviaSuTv(k, n) {
+      const d = elencoTv.lista[n];
+      if (!d) return;
+      remota = { k, dove: "tv", t: Date.now(), nome: etichetta("segui"), tv: d.n }; salvaRemota();
+      try { localStorage.setItem(K_ULTIMA_TV, d.n); } catch (e) {}
+      statoVoce();
+      if (!(await mandaRemota("tv", k, n)) && remota.k === k) { remota = {}; salvaRemota(); statoVoce(); }
+    }
     async function scegliVoce(dove) {
       const k = seguiK, prima = doveVoce();
       if (!k || dove === prima) return;
       if (prima === "cell") fermaVoce();
-      if ((prima === "pc" || prima === "tv") && dove !== "pc" && dove !== "tv") { remota = {}; salvaRemota(); mandaRemota("no", k); }
+      if ((prima === "pc" || prima === "tv") && dove !== "pc" && dove !== "tv") { remota = {}; salvaRemota(); elencoTv = { k: "", lista: [] }; mandaRemota("no", k); }
       if (dove === "cell") { notaRemota = ""; avviaVoce(k); return; }
-      if (dove === "pc" || dove === "tv") {
+      if (dove === "pc") {
+        elencoTv = { k: "", lista: [] };
         remota = { k, dove, t: Date.now(), nome: etichetta("segui") }; salvaRemota(); statoVoce();
-        if (!(await mandaRemota(dove, k)) && remota.k === k && remota.dove === dove) { remota = {}; salvaRemota(); statoVoce(); }
+        if (!(await mandaRemota("pc", k)) && remota.k === k && remota.dove === "pc") { remota = {}; salvaRemota(); }
+      }
+      if (dove === "tv") {
+        remota = { k, dove: "tv", t: Date.now(), nome: etichetta("segui"), scelta: true }; salvaRemota(); statoVoce();
+        const r = await mandaRemota("tl", k);
+        if (remota.k !== k || remota.dove !== "tv") return;          // nel frattempo si è scelto altro
+        if (!r || !Array.isArray(r.tv) || !r.tv.length) { remota = {}; salvaRemota(); statoVoce(); return; }
+        elencoTv = { k, lista: r.tv };
+        notaRemota = r.tv.length === 1 ? "Un solo dispositivo acceso: avvio su quello" : "Scegli il dispositivo";
+        statoVoce();
+        if (r.tv.length === 1) await avviaSuTv(k, 0);
       }
       statoVoce();
     }
@@ -4087,6 +4114,22 @@
         scelte.innerHTML = opz.map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
       scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
+      // menu "Dispositivo": compare con "su TV", con i dispositivi accesi trovati dal PC
+      const tvBox = document.getElementById("segui-voce-tvbox"), tvSel = document.getElementById("segui-voce-tv");
+      const conTv = ora === "tv" && elencoTv.k === seguiK && elencoTv.lista.length > 0;
+      tvBox.hidden = !conTv;
+      if (conTv) {
+        const firmaTv = elencoTv.lista.map(d => d.n).join("|");
+        if (tvSel.dataset.f !== firmaTv) {
+          tvSel.dataset.f = firmaTv;
+          tvSel.innerHTML = "<option value=''>scegli…</option>" + elencoTv.lista.map((d, n) => "<option value='" + n + "'>" + esc(d.n) + (d.m ? " (" + esc(d.m) + ")" : "") + "</option>").join("");
+        }
+        let ultima = ""; try { ultima = localStorage.getItem(K_ULTIMA_TV) || ""; } catch (e) {}
+        const n = elencoTv.lista.findIndex(d => d.n === (remota.tv || ""));
+        tvSel.value = n >= 0 ? String(n) : "";
+        // l'ultima TV usata si ricorda nel suggerimento
+        if (n < 0 && ultima && elencoTv.lista.some(d => d.n === ultima) && !remota.tv) notaRemota = "Scegli il dispositivo (l'ultima volta: " + ultima + ")";
+      }
       const nota = document.getElementById("segui-voce-nota");
       // annunci già attivi per un ALTRO treno: si dice quale (toccandolo si apre) e che scegliendo qui passano a questo
       const altro = voce.k && voce.k !== seguiK ? { k: voce.k, nome: voce.nome, dove: "sul cellulare" }
