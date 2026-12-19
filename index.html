@@ -42,6 +42,8 @@
     // MODALITÀ TEST: indirizzo con "#test" (o "?test"). L'app si comporta come per un utente qualsiasi
     // (anche sul PC o sull'iPhone di Nino: niente PDF completo dal titolo né statistiche dalla data),
     // ma le sessioni non entrano nelle statistiche (come per il gestore). Vale fino alla chiusura della scheda.
+    // computer (Windows, Mac, Linux) e non telefono o tablet (l'iPad si presenta come Mac ma ha lo schermo tattile)
+    window.__puSuComputer = !/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     window.PU_TEST = (function () {
       try {
         // anche l'anteprima locale dal PC (localhost, .Anteprima-locale.bat) è sempre in modalità test
@@ -3999,6 +4001,9 @@
     // cambia ogni minuto ed è calcolato dal codice segreto del PC (inserito una volta su ogni dispositivo), così nessun altro
     // può comandare il PC. Il ponte (Treni-Putignano.py) avvia Treno-TV e risponde in treni/dati/voce_remota.
     const VOCE_GESTORE = (() => { try { return localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) { return false; } })();
+    // app aperta su un computer: la voce del dispositivo è già quella del PC, subito, senza comandi a distanza;
+    // il menu mostra allora solo "no" e "su PC"
+    const SU_COMPUTER = window.__puSuComputer;
     const K_REMOTA = "putignano-utile-voce-remota", K_CODICE = "putignano-utile-codice-voce";
     let remota = (() => { try { return JSON.parse(localStorage.getItem(K_REMOTA) || "{}") || {}; } catch (e) { return {}; } })();
     if (!remota.t || Date.now() - remota.t > 6 * 3600000) remota = {};      // dopo 6 ore il viaggio è certamente finito
@@ -4106,14 +4111,15 @@
         }
       }
       const ora = doveVoce();
-      const opz = [["no", "no"]].concat(VOCE_GESTORE ? [["pc", "su PC"]] : [], [["cell", "su cellulare"]], VOCE_GESTORE ? [["tv", "su TV"]] : []);
+      const opz = SU_COMPUTER ? [["no", "no"], ["cell", "su PC"]]
+        : [["no", "no"]].concat(VOCE_GESTORE ? [["pc", "su PC"]] : [], [["cell", "su cellulare"]], VOCE_GESTORE ? [["tv", "su TV"]] : []);
       const scelte = document.getElementById("segui-voce-scelte");
       const firmaScelte = opz.map(o => o[0]).join(",");
       if (scelte.dataset.f !== firmaScelte) {
         scelte.dataset.f = firmaScelte;
         scelte.innerHTML = opz.map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
-      scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
+      scelte.value = opz.some(o => o[0] === ora) ? ora : "no";   // sempre lo stato vero (anche se un comando non riesce)
       // menu "Dispositivo": compare con "su TV", con i dispositivi accesi trovati dal PC
       const tvBox = document.getElementById("segui-voce-tvbox"), tvSel = document.getElementById("segui-voce-tv");
       const conTv = ora === "tv" && elencoTv.k === seguiK && elencoTv.lista.length > 0;
@@ -4132,7 +4138,7 @@
       }
       const nota = document.getElementById("segui-voce-nota");
       // annunci già attivi per un ALTRO treno: si dice quale (toccandolo si apre) e che scegliendo qui passano a questo
-      const altro = voce.k && voce.k !== seguiK ? { k: voce.k, nome: voce.nome, dove: "sul cellulare" }
+      const altro = voce.k && voce.k !== seguiK ? { k: voce.k, nome: voce.nome, dove: window.__puSuComputer ? "sul PC" : "sul cellulare" }
         : remota.k && remota.k !== seguiK ? { k: remota.k, nome: remota.nome, dove: remota.dove === "tv" ? "sulla TV" : "sul PC" } : null;
       if (ora === "no" && altro) {
         nota.innerHTML = "Annunci " + altro.dove + " già attivi per <button type='button' class='voce-altro' data-k='" + esc(altro.k) + "'>" +
@@ -5086,7 +5092,7 @@
       const scelte = document.getElementById("volo-voce-scelte"), ora = attivo ? "cell" : "no";
       if (scelte.dataset.f !== "1") {
         scelte.dataset.f = "1";
-        scelte.innerHTML = [["no", "no"], ["cell", "su cellulare"]].map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
+        scelte.innerHTML = [["no", "no"], ["cell", window.__puSuComputer ? "su PC" : "su cellulare"]].map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
       scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
       const nota = document.getElementById("volo-voce-nota");
@@ -13591,7 +13597,7 @@
       const scelte = document.getElementById("pmf-voce-scelte"), ora = attivo ? "cell" : "no";
       if (scelte.dataset.f !== "1") {
         scelte.dataset.f = "1";
-        scelte.innerHTML = [["no", "no"], ["cell", "su cellulare"]].map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
+        scelte.innerHTML = [["no", "no"], ["cell", window.__puSuComputer ? "su PC" : "su cellulare"]].map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
       }
       scelte.value = ora;                              // sempre lo stato vero (anche se un comando non riesce)
       const nota = document.getElementById("pmf-voce-nota");
