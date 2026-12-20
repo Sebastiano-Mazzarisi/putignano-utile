@@ -868,7 +868,7 @@
     .segui-annunci.attivo-dev.attivo-tv { background: linear-gradient(135deg, #16a34a 50%, #7c3aed 50%); }
     .segui-annunci .segui-badge { position: absolute; right: -6px; bottom: -6px; font-size: 18px; line-height: 1; }
     .segui-annunci .segui-badge[hidden] { display: none; }
-    .segui-voce.segui-pannello { position: absolute; left: 10px; right: 10px; z-index: 30; flex-direction: column; align-items: stretch; gap: 10px;
+    .segui-voce.segui-pannello { position: fixed; left: 10px; right: 10px; z-index: 2000; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; flex-direction: column; align-items: stretch; gap: 10px;
       padding: 12px 14px; border: 2px solid #1e40af; border-radius: 16px; background: #ffffff; box-shadow: 0 10px 30px rgba(15, 23, 42, .35); }
     .segui-pannello .sp-testa { display: flex; align-items: center; justify-content: space-between; font-size: 1.05rem; color: #1e3a8a; }
     .segui-pannello .sp-chiudi { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 1rem; }
@@ -4165,14 +4165,29 @@
     }
     // la finestra "Segui il treno" sotto la testata; aprendola si cercano da sole le TV accese (se non già cercate da poco)
     function apriPannelloVoce(apri) {
-      const pan = document.getElementById("segui-voce"), testa = document.querySelector("#segui-ov .segui-testa");
+      const pan = document.getElementById("segui-voce"), ov = document.getElementById("segui-ov"),
+            box = document.querySelector("#segui-ov .segui-box"), testa = document.querySelector("#segui-ov .segui-testa");
       if (!pan) return;
+      // la finestra sta sopra a tutto (anche sopra la cartina): la sposto direttamente nello sfondo della finestra del treno
+      if (ov && pan.parentNode !== ov) ov.appendChild(pan);
       pan.hidden = !apri;
       if (!apri) return;
-      if (testa) pan.style.top = (testa.offsetTop + testa.offsetHeight + 8) + "px";
+      posizionaPannelloVoce();
       statoVoce();
       if (tvDisponibile() && seguiK && (elencoTv.k !== seguiK || Date.now() - elencoTv.t > 120000)) cercaTv(seguiK);
     }
+    // la finestra "Segui il treno" si allinea alla finestra del treno, subito sotto la sua testata
+    function posizionaPannelloVoce() {
+      const pan = document.getElementById("segui-voce"), box = document.querySelector("#segui-ov .segui-box"), testa = document.querySelector("#segui-ov .segui-testa");
+      if (!pan || pan.hidden || !box) return;
+      const rb = box.getBoundingClientRect(), rt = testa ? testa.getBoundingClientRect() : rb;
+      pan.style.left = (rb.left + 10) + "px";
+      pan.style.right = "auto";
+      pan.style.width = Math.max(260, rb.width - 20) + "px";
+      pan.style.top = Math.max(8, rt.bottom + 8) + "px";
+      pan.style.maxHeight = Math.max(200, window.innerHeight - rt.bottom - 20) + "px";
+    }
+    window.addEventListener("resize", posizionaPannelloVoce);
     // segui fermato dalla TV con il telecomando: il PC lo scrive in treni/dati/voce_remota (controllo ogni 20 secondi)
     let ultimoControlloRemota = 0;
     async function controllaRemota() {
@@ -4286,7 +4301,7 @@
       const m = document.getElementById("segui-msg");
       if (m) { m.textContent = ok ? "Copiato: incollalo in un messaggio" : "Non riesco a copiare"; m.hidden = false; clearTimeout(m.t); m.t = setTimeout(() => { m.hidden = true; }, 3500); }
     }
-    function chiudiSegui() { const ov = document.getElementById("segui-ov"); if (ov) ov.hidden = true; clearTimeout(seguiT); seguiK = ""; }
+    function chiudiSegui() { const ov = document.getElementById("segui-ov"), pv = document.getElementById("segui-voce"); if (pv) pv.hidden = true; if (ov) ov.hidden = true; clearTimeout(seguiT); seguiK = ""; }
     async function cercaTreno(testo) {
       const n = String(testo || "").replace(/\D/g, "");
       if (!n) return;
