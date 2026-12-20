@@ -886,7 +886,10 @@
     .segui-pannello .sp-dispositivo small { display: block; font-size: .78rem; font-weight: 600; color: inherit; opacity: .8; }
     /* tasto 📺 della prima videata e finestra "Putignano Utile sulla TV" */
     .btn-tv svg { display: block; }
-    .btn-tv.attivo { background: #7c3aed !important; color: #ffffff !important; border-color: #7c3aed !important; }
+    /* tasto 📺: bianco = in attesa · arancione = mi collego alla TV (riprova da solo) · verde = sulla TV */
+    .btn-tv.collego { background: #f97316 !important; color: #ffffff !important; border-color: #f97316 !important; animation: tv-collego 1.2s ease-in-out infinite; }
+    @keyframes tv-collego { 50% { opacity: .65; } }
+    .btn-tv.attivo { background: #16a34a !important; color: #ffffff !important; border-color: #16a34a !important; }
     .btn-tv[hidden] { display: none !important; }
     .tvc-ov { z-index: 1200; }
     .tvc-ov[hidden] { display: none; }
@@ -5008,8 +5011,52 @@
       function colora() {
         const att = leggiAttiva();
         btn.hidden = false;                              // la bacheca si può mandare anche senza PC (Google Cast o browser della TV)
-        btn.classList.toggle("attivo", !!att);
-        btn.title = att ? "Putignano Utile è sulla TV «" + att.n + "»" : "Putignano Utile sulla TV di casa";
+        btn.classList.toggle("attivo", !!att && !collego);
+        btn.classList.toggle("collego", collego);
+        btn.title = collego ? "Mi collego alla TV… (tocca per annullare)" + (nota ? " · " + nota : "")
+          : att ? "Putignano Utile è sulla TV «" + att.n + "» (tocca per toglierla)" : "Putignano Utile sulla TV di casa (tocca per mandarla)";
+      }
+      // ---- un tocco solo: bianco → arancione (si collega da solo, riprovando finché la TV risponde) → verde; tocco sul
+      // verde = via dalla TV; tocco sull'arancione = annulla. Tenendo premuto si apre la finestra con anteprima e scelte.
+      let collego = false, giro = 0;
+      const K_PREF = "putignano-utile-tv-preferita";
+      const scegliTv = (lista) => {
+        let pref = ""; try { pref = localStorage.getItem(K_PREF) || ""; } catch (e) {}
+        const adatte = lista.map((d, n) => ({ d, n })).filter(x => (x.d.c === undefined ? "schermo" : x.d.c) === "schermo");
+        return adatte.find(x => x.d.n === pref) || adatte.find(x => /tv|bravia|sony/i.test([x.d.n, x.d.t, x.d.m].join(" "))) || adatte[0] || null;
+      };
+      async function collegaDaSolo() {
+        const mio = ++giro, fine = Date.now() + 10 * 60000;          // si riprova per 10 minuti al massimo
+        collego = true; nota = "Cerco la TV…"; colora();
+        if (!tvDisponibile() && CAST_POSSIBILE) { collego = false; colora(); return trasmetti(); }   // senza PC: Google Cast dal telefono
+        while (collego && mio === giro && Date.now() < fine) {
+          const r = await mandaRemota("tl", K);
+          if (!collego || mio !== giro) return;
+          if (r === null && !tvDisponibile()) break;                   // codice del PC non inserito: non si può continuare
+          const lista = (r && Array.isArray(r.tv)) ? r.tv : [];
+          elenco = { lista, t: Date.now(), cerca: false };
+          const tv = scegliTv(lista);
+          if (tv) {
+            nota = "Invio a «" + tv.d.n + "»…"; colora();
+            const ok = await mandaRemota("ca", K, tv.n);
+            if (!collego || mio !== giro) return;
+            if (ok) {
+              salvaAttiva({ n: tv.d.n, t: Date.now() });
+              try { localStorage.setItem(K_PREF, tv.d.n); } catch (e) {}
+              collego = false; nota = ok.msg || "Fatto"; colora(); disegna();
+              return;
+            }
+          }
+          nota = (notaRemota || "TV non trovata") + " · riprovo tra poco"; colora();
+          for (let i = 0; i < 15 && collego && mio === giro; i++) await new Promise(z => setTimeout(z, 1000));
+        }
+        if (mio === giro) { collego = false; nota = "TV non raggiunta: riprova"; colora(); }
+      }
+      function tocco() {
+        const att = leggiAttiva();
+        if (collego) { collego = false; giro++; nota = "Annullato"; colora(); return; }
+        if (att) { (att.cast ? fermaCast() : ferma()).then(() => colora()); return; }
+        collegaDaSolo();
       }
       function disegna() {
         if (!ov) return;
@@ -5169,7 +5216,12 @@
         c.querySelector("iframe").style.transform = "scale(" + k + ")";
       }
       window.addEventListener("resize", () => { scala(); adatta(); });
-      btn.addEventListener("click", apri);
+      // tocco breve: collega/scollega; pressione lunga (o tasto destro): finestra con anteprima e scelte
+      let premuto = 0, lungo = false;
+      btn.addEventListener("pointerdown", () => { lungo = false; clearTimeout(premuto); premuto = setTimeout(() => { lungo = true; apri(); }, 700); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => clearTimeout(premuto)));
+      btn.addEventListener("contextmenu", (e) => { e.preventDefault(); clearTimeout(premuto); if (!lungo) { lungo = true; apri(); } });
+      btn.addEventListener("click", (e) => { if (lungo) { lungo = false; return; } tocco(); });
       colora();
       setInterval(() => { colora(); controlla(); }, 60000);
     })();
@@ -14175,6 +14227,36 @@
     #tv-bacheca .tv-em1 b { font-size: 52px; color: #b91c1c; }
     #tv-bacheca .tv-em1 > div.unico { grid-column: 1 / -1; background: #fee2e2; box-shadow: inset 0 0 0 3px #dc2626; }
     #tv-bacheca .tv-em1 > div.unico b { font-size: 76px; }
+    /* segnaposto semplici (Pediatri, Veterinari, Defibrillatori): il posto scelto diventa giallo, sulla cartina e nell'elenco */
+    #tv-bacheca .tv-cartello.giallo { background: #fde047; border-color: #a16207 !important; z-index: 8; }
+    #tv-bacheca .tv-pin.giallo { background: #facc15 !important; border-color: #a16207; z-index: 7; }
+    #tv-bacheca .tv-staz.giallo { background: #fde047; border-color: transparent; }
+    /* Medici: elenco a tutta larghezza in colonne */
+    #tv-bacheca #tv-offerta.tabella .tv-staz { display: grid; grid-template-columns: 2.1fr 2.6fr 2.4fr 1.3fr; gap: 16px; align-items: center; padding: 9px 14px; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz > * { font-size: 24px; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz b { font-size: 27px; color: #0f172a; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz.tv-cornice b { color: #ffffff; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz .st { font-weight: 900; text-align: right; color: #334155; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz .st.si { color: #15803d; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz .or { font-weight: 800; color: #0f172a; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz .ind { color: #475569; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz.tv-cornice .or, #tv-bacheca #tv-offerta.tabella .tv-staz.tv-cornice .ind, #tv-bacheca #tv-offerta.tabella .tv-staz.tv-cornice .st { color: #e2e8f0; }
+    #tv-bacheca #tv-offerta.tabella .tv-staz.tv-cornice .st.si { color: #4ade80; }
+    /* Emergenze: schede su fondo scuro (la cornice bianca del focus si vede bene) */
+    #tv-bacheca .tv-box.scuro { background: #0f2a5f; }
+    #tv-bacheca #tv-offerta.schede { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; align-content: start; padding: 8px; }
+    #tv-bacheca #tv-offerta.schede .tv-gtit { background: none; color: #93c5fd; font-size: 26px; padding: 0; margin: 10px 0 0; }
+    #tv-bacheca #tv-offerta.schede .tv-staz { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px; background: #ffffff; border: 0; min-height: 96px; }
+    #tv-bacheca #tv-offerta.schede .tv-staz i { font-style: normal; font-size: 46px; line-height: 1; flex: none; }
+    #tv-bacheca #tv-offerta.schede .tv-staz span { flex: 1; font-size: 24px; font-weight: 800; color: #334155; line-height: 1.15; }
+    #tv-bacheca #tv-offerta.schede .tv-staz b { font-size: 34px; font-weight: 900; color: #b91c1c; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #tv-bacheca #tv-offerta.schede .tv-staz b.lungo { font-size: 25px; }
+    #tv-bacheca #tv-offerta.schede .tv-staz.unico { grid-column: span 2; background: #fee2e2; }
+    #tv-bacheca #tv-offerta.schede .tv-staz.unico b { font-size: 64px; }
+    #tv-bacheca #tv-offerta.schede .tv-staz.unico span { font-size: 32px; color: #7f1d1d; }
+    #tv-bacheca #tv-offerta.schede .tv-staz.tv-cornice { background: #ffffff; outline-offset: 5px; }
+    #tv-bacheca #tv-offerta.schede .tv-staz.unico.tv-cornice { background: #fee2e2; }
+    #tv-bacheca .tv-box.scuro h2 { color: #ffffff; }
     #tv-bacheca .tv-gtit { grid-column: 1 / -1; font-size: 22px; font-weight: 900; color: #fff; background: #475569; border-radius: 8px; padding: 4px 12px; margin: 8px 0 4px; }
     #tv-bacheca .tv-gtit:first-child { margin-top: 0; }
     #tv-bacheca #tv-offerta.due { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-content: start; }
@@ -14435,7 +14517,7 @@
     // i punti si mettono tutti prima: nessun cartello deve coprire un punto
     const XY = P0.map(p => [p[0] * scala - ox, p[1] * scala - oy]);
     const presi = XY.map(([x, y]) => [x - 14, y - 14, x + 14, y + 14]);
-    XY.forEach(([x, y], i) => { const pin = document.createElement("div"); pin.className = "tv-pin"; pin.style.left = x + "px"; pin.style.top = y + "px";
+    XY.forEach(([x, y], i) => { const pin = document.createElement("div"); pin.className = "tv-pin"; pin.style.left = x + "px"; pin.style.top = y + "px"; pin.dataset.id = punti[i].id;
       if (punti[i].colore) { pin.style.background = punti[i].colore; pin.style.width = pin.style.height = "30px"; pin.style.margin = "-15px 0 0 -15px"; }
       el.appendChild(pin); });
     punti.forEach((p, i) => {
@@ -14484,13 +14566,13 @@
   const fasceTesto = (fasce) => (fasce && fasce.length) ? fasce.join(" · ") : "chiuso";
   function elencoConCartina(cfg) {
     return {
-      // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto)
-      aree: cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
+      semplice: !!cfg.semplice,
+      // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
+      aree: cfg.senzaCartina ? '"lista lista lista lista" "lista lista lista lista"' : cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
       righe: "1fr 1fr",
-      riquadri: () => [
-        ["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`],
-        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta"${cfg.dueColonne ? ' class="due"' : ""}></div>`],
-      ],
+      riquadri: () => (cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]]).concat([
+        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta" class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}"></div>`],
+      ]),
       // si richiama anche a ogni aggiornamento (ogni 30 secondi): ridisegna solo quello che è cambiato
       dopo: () => {
         const voci = cfg.voci() || [];
@@ -14510,10 +14592,12 @@
           const h = voci.map(v => {
             const tit = v.tit && v.tit !== prima ? `<div class="tv-gtit">${v.tit}</div>` : "";   // intestazione del gruppo (lo studio)
             prima = v.tit || prima;
+            if (cfg.riga) return tit + `<div class="tv-staz${v.unico ? " unico" : ""}" data-id="${esc(v.id)}" data-g="${esc(v.g || "")}">${cfg.riga(v)}</div>`;
             return tit + `<div class="tv-staz" data-id="${esc(v.id)}" data-g="${esc(v.g || "")}"><div class="r1"><b>${esc(v.nome)}</b>` +
               `<span class="${v.destraCl || ""}">${v.destra || ""}</span></div><div class="via">${v.via || ""}</div></div>`;
           }).join("");
           if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h || "<div class='tv-medio'>Dati non disponibili</div>"; }
+          if (cfg.schede) box.closest(".tv-box").classList.add("scuro");
         }
         if (!voci.some(v => v.id === V.staz)) V.staz = voci.length ? voci[0].id : null;
         mostraElenco();
@@ -14521,12 +14605,15 @@
     };
   }
   function mostraElenco() {
+    const sem = !!(DETTAGLI[b.dataset.dett] || {}).semplice;
     const rigo = [...document.querySelectorAll("#tv-offerta .tv-staz")].find(r => r.dataset.id === V.staz);
-    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => r.classList.toggle("tv-cornice", r === rigo));
+    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => { r.classList.toggle(sem ? "giallo" : "tv-cornice", r === rigo); });
     const g = rigo ? rigo.dataset.g : null, mappa = $("tv-mappa");
+    document.querySelectorAll("#tv-mappa .tv-pin").forEach(p => p.classList.toggle("giallo", sem && !!g && p.dataset.id === g));
     document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
       const si = !!g && c.dataset.id === g;
-      c.classList.toggle("scelto", si);
+      c.classList.toggle(sem ? "giallo" : "scelto", si);
+      if (sem) return;                                   // segnaposto semplice: resta com'è, cambia solo colore
       if (c.dataset.l == null) { c.dataset.l = parseFloat(c.style.left); c.dataset.t = parseFloat(c.style.top); }
       let l = +c.dataset.l, t = +c.dataset.t;
       if (si && mappa) {                                   // il cartellino allargato non deve uscire dalla cartina
@@ -14563,7 +14650,8 @@
       return { id: "m" + i + m.indirizzo, nome: cognomeNome(m), lat: c && c.lat, lon: c && c.lon, cognome: m.cognome || cognomeNome(m),
         studio: (insieme ? "0" : "1") + k, studioNome: nomeStudio(m.indirizzo), insieme,
         tit: !Object.values(conta).some(n => n > 1) ? "" : insieme ? esc(nomeStudio(m.indirizzo)) + (nomeStudio(m.indirizzo) !== String(m.indirizzo).trim() ? " · " + esc(String(m.indirizzo).replace(/^[^,]*,\s*/, "")) : "") : "Studi singoli",
-        via: (insieme ? "" : esc(m.indirizzo || "") + " · ") + orario, destra: aperto ? "in studio" : esc(m.telefono || ""), destraCl: aperto ? "si" : "tel" };
+        via: (insieme ? "" : esc(m.indirizzo || "") + " · ") + orario, destra: aperto ? "in studio" : esc(m.telefono || ""), destraCl: aperto ? "si" : "tel",
+        orario, tel: m.telefono || "" };
     }).sort((a, b) => a.studio.localeCompare(b.studio) || a.nome.localeCompare(b.nome, "it"));   // prima gli studi con più medici
   };
   // cartellino di uno studio: con più persone il nome dello studio e quante sono, altrimenti il cognome
@@ -14634,7 +14722,7 @@
     },
     // DEFIBRILLATORI: spillo colorato secondo quando si può usare (verde 24 ore su 24, arancio orari limitati, grigio da verificare)
     defibrillatori: elencoConCartina({
-      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)",
+      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", semplice: true,
       titoloLista: "<span style='font-size:30px'><span style='color:#15803d'>● 24 ore</span> &nbsp;<span style='color:#ea580c'>● orari limitati</span> &nbsp;<span style='color:#64748b'>● da verificare</span></span>",
       voci: () => {
         const ST = (D.dati && D.dati.defibrillatori && D.dati.defibrillatori.stato_postazioni) || {};
@@ -14649,22 +14737,26 @@
           return esc(q ? q[1] : p ? p[1] : n.replace(/^(Chiesa|Scuola|Istituto|Liceo)\s+(di\s+)?/i, "")); }).join(" / ") +
         `<small>${vv.map(v => esc(v.x.nome) + " · " + esc(v.destra)).join("<br>")}</small>`,
     }),
-    // EMERGENZE: i numeri si leggono dal servizio Emergenze dell'app (un numero aggiunto lì compare da solo)
-    emergenze: {
-      aree: '"g1 g1 g1 g2" "g1 g1 g1 g3"',
-      righe: "1fr 1fr",
-      riquadri: () => {
-        const gruppo = (sel) => [...document.querySelectorAll(sel + " .call-btn")].map(a => {
-          const n = (a.querySelector(".num") || {}).textContent || "";
-          return `<div class="${a.classList.contains("em-unico") ? "unico" : ""}"><span>${esc(a.textContent.replace(n, "").trim())}</span><b>${esc(n.trim())}</b></div>`;
-        }).join("");
-        return [
-          ["g1", "#dc2626", "🚨 Numeri di emergenza", `<div class="tv-em tv-em1">${gruppo(".em-g1")}</div>`],
-          ["g2", "#2563eb", "📞 Pubblica utilità", `<div class="tv-em">${gruppo(".em-g2")}</div>`],
-          ["g3", "#475569", "🏛️ Numeri di Putignano", `<div class="tv-em">${gruppo(".em-g3")}</div>`],
-        ];
+    // EMERGENZE: i numeri si leggono dal servizio Emergenze dell'app (un numero aggiunto lì compare da solo); una scheda per
+    // numero su fondo scuro, divise in tre gruppi; le frecce passano da una scheda all'altra con la cornice bianca
+    emergenze: elencoConCartina({
+      colore: "#dc2626", senzaCartina: true, schede: true,
+      titoloLista: "🚨 Emergenze · numeri utili",
+      voci: () => {
+        const ICO = [[/unico/i, "🆘"], [/carabinieri/i, "🚓"], [/polizia locale/i, "🚔"], [/polizia/i, "👮"], [/infanzia/i, "🧒"], [/fuoco/i, "🚒"],
+          [/finanza/i, "💶"], [/sanitaria|118/i, "🚑"], [/ospedale/i, "🏥"], [/forestale/i, "🌲"], [/viaggiare/i, "🛣️"], [/violenza/i, "💜"],
+          [/costiera/i, "⚓"], [/stradale/i, "🛻"], [/vigila/i, "🛡️"]];
+        const G = [[".em-g1", "Numeri di emergenza"], [".em-g2", "Pubblica utilità"], [".em-g3", "Numeri di Putignano"]];
+        const out = [];
+        G.forEach(([sel, tit], gi) => document.querySelectorAll(sel + " .call-btn").forEach((a, i) => {
+          const n = ((a.querySelector(".num") || {}).textContent || "").trim(), nome = a.textContent.replace(n, "").trim();
+          out.push({ id: "e" + gi + "-" + i, nome, num: n, tit, unico: a.classList.contains("em-unico"), ico: (ICO.find(([r]) => r.test(nome)) || [0, "📞"])[1] });
+        }));
+        return out;
       },
-    },
+      riga: (v) => `<i>${v.ico}</i><span>${esc(v.nome)}</span><b${v.num.length > 6 && !v.unico ? ' class="lungo"' : ""}>${esc(v.num)}</b>`,
+      cartello: () => "",
+    }),
     carburanti: elencoConCartina({
       colore: "#ca8a04", coloreLista: "#15803d", titoloMappa: "⛽ Distributori di Putignano", stretto: true,
       titoloLista: "💶 Prezzi <span class='tv-piccolo' style='font-weight:700'>· benzina self</span>",
@@ -14689,16 +14781,20 @@
       cartello: (vv) => vv.map(v => esc(v.nome)).join(" / ") + `<small>${vv.map(v => esc(v.x.indirizzo || "") + " · " + esc(v.destra)).join("<br>")}</small>`,
     }),
     medici: elencoConCartina({
-      colore: "#dc2626", titoloMappa: "🩺 Medici di base · studi", dueColonne: true,
-      titoloLista: "🕒 Medici e orari di oggi <span class='tv-piccolo' style='font-weight:700'>· in fila per studio</span>",
-      voci: () => vociMedici(D.medici && D.medici.medici), cartello: cartelloPersone,
+      colore: "#dc2626", senzaCartina: true, tabella: true,
+      titoloLista: "🩺 Medici di base · orari di " + GG[new Date().getDay()],
+      voci: () => vociMedici(D.medici && D.medici.medici).map(v => Object.assign(v, { tit: "", lat: null }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "it")),                                   // in ordine alfabetico
+      riga: (v) => `<b>${esc(v.nome)}</b><span class="ind">${esc(v.studioNome)}</span><span class="or">${v.orario}</span>` +
+        `<span class="st${v.destraCl === "si" ? " si" : ""}">${v.destraCl === "si" ? "in studio" : esc(v.tel)}</span>`,
+      cartello: () => "",
     }),
     pediatri: elencoConCartina({
-      colore: "#db2777", titoloMappa: "🧸 Pediatri · studi", titoloLista: "🕒 Pediatri e orari di oggi",
+      colore: "#db2777", titoloMappa: "🧸 Pediatri · studi", semplice: true, titoloLista: "🕒 Pediatri e orari di oggi",
       voci: () => vociMedici(D.medici && D.medici.pediatri), cartello: cartelloPersone,
     }),
     veterinari: elencoConCartina({
-      colore: "#16a34a", titoloMappa: "🐾 Veterinari", titoloLista: "📞 Ambulatori veterinari",
+      colore: "#16a34a", titoloMappa: "🐾 Veterinari", semplice: true, titoloLista: "📞 Ambulatori veterinari",
       voci: () => ((D.vet && D.vet.veterinari) || []).filter(v => !v.citta || /putignano/i.test(v.citta) || coordDi(v.indirizzo)).map((v, i) => {
         const c = coordDi(v.indirizzo);
         return { id: "v" + i, nome: v.nome, lat: c && c.lat, lon: c && c.lon, v, via: `${esc(v.indirizzo || "")}${v.citta ? " · " + esc(v.citta) : ""}`,
