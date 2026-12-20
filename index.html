@@ -4054,10 +4054,17 @@
       } catch (e) { notaRemota = "Comando non inviato: controlla la connessione"; statoVoce(); return null; }
       notaRemota = dove === "no" ? "Fermo gli annunci sul PC…" : dove === "tl" ? "Cerco i dispositivi accesi…" : "Comando inviato al PC…";
       statoVoce();
-      for (let n = 0; n < 20; n++) {                  // risposta del PC: fino a 40 secondi (la ricerca dei dispositivi ne richiede una decina)
+      // risposta del PC: fino a 40 secondi; per la TV fino a 2 minuti, perché il PC verifica che la TV abbia davvero
+      // aperto la pagina e intanto risponde "in corso"
+      let ultimaInCorso = 0;
+      for (let n = 0, max = dove === "tv" ? 60 : 20; n < max; n++) {
         await new Promise(r => setTimeout(r, 2000));
         let r = null;
         try { r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json()); } catch (e) {}
+        if (r && r.k === k && r.dove === dove && r.t >= inviato - 60000 && r.stato === "in corso") {
+          if (r.t !== ultimaInCorso) { ultimaInCorso = r.t; notaRemota = r.msg || "In corso…"; statoVoce(); }
+          continue;
+        }
         if (r && r.k === k && r.dove === dove && r.t >= inviato - 60000) {
           if (r.stato === "errore" && /codice/i.test(r.msg || "")) { try { localStorage.removeItem(K_CODICE); } catch (e) {} }
           notaRemota = r.msg || "";
