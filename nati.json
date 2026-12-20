@@ -1,6 +1,6 @@
 {
  "versione": 2,
- "aggiornato": "19/12/2026 09:29",
+ "aggiornato": "20/12/2026 08:20",
  "fonte": "ISTAT - Bilancio demografico mensile",
  "fonte_url": "https://demo.istat.it/",
  "comune": "072036",
@@ -2178,8 +2178,8 @@
     "f": 18,
     "t": 25
    },
-   "provv": true,
    "pop_inizio": 25716,
+   "provv": true,
    "verso_comuni": 38,
    "verso_estero": 0,
    "altri_canc": 0,
