@@ -14175,8 +14175,12 @@
     #tv-bacheca .tv-box { transition: box-shadow .15s; }
     /* cornice del riquadro scelto: bianca, lampeggia piano (una volta al secondo); appena si sposta parte accesa */
     /* cornice sottile, staccata di poco dal riquadro, su tutti e 4 i lati; i riquadri hanno attorno lo spazio per contenerla */
-    #tv-bacheca .tv-cornice { z-index: 4; outline: 5px solid #ffffff; outline-offset: 5px; animation: tv-lampeggio 1s ease-in-out infinite; }
-    @keyframes tv-lampeggio { 0%, 100% { outline-color: #ffffff; } 50% { outline-color: rgba(255,255,255,.2); } }
+    /* FOCUS: lampeggia di giallo la cornice dell'elemento stesso (riquadri, righi, schede); dove non c'è, si crea gialla */
+    #tv-bacheca .tv-cornice, #tv-bacheca .fuoco { z-index: 4; animation: tv-giallo 1s ease-in-out infinite; }
+    @keyframes tv-giallo { 0%, 100% { box-shadow: inset 0 0 0 7px #facc15; } 50% { box-shadow: inset 0 0 0 7px rgba(250,204,21,.18); } }
+    /* cartellini sulla cartina: è il loro bordo che lampeggia di giallo */
+    #tv-bacheca .tv-cartello.fuoco { border-width: 5px; animation: tv-bordo 1s ease-in-out infinite; }
+    @keyframes tv-bordo { 0%, 100% { border-color: #facc15; } 50% { border-color: var(--bc, #ca8a04); } }
     #tv-bacheca .tv-griglia, #tv-bacheca .tv-dett { padding: 12px; margin: -12px; gap: 26px 30px !important; }
     /* cartina dei carburanti: tessere della mappa stradale e cartelli con il nome dei distributori */
     #tv-bacheca .tv-mappa { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #e5e7eb; }
@@ -14239,7 +14243,7 @@
     #tv-bacheca .tv-staz.giallo { background: #fde047; border-color: transparent; }
     /* focus fatto solo dalla cornice bianca lampeggiante (con un bordino scuro perché si veda anche sul chiaro) */
     #tv-bacheca .cornice2 { outline: 5px solid #ffffff; outline-offset: 3px; box-shadow: 0 0 0 11px #0f172a; z-index: 9; animation: tv-lampeggio 1s ease-in-out infinite; }
-    #tv-bacheca .tv-staz.cornice2 { border-radius: 8px; }
+    #tv-bacheca .tv-staz { border-radius: 8px; }
     #tv-bacheca .tv-staz .r1 span.gi { color: #ca8a04; }
     /* Medici: elenco a tutta larghezza in colonne */
     #tv-bacheca #tv-offerta.tabella .tv-staz { display: grid; grid-template-columns: 2.1fr 2.6fr 2.4fr 1.3fr; gap: 16px; align-items: center; padding: 9px 14px; }
@@ -14305,9 +14309,9 @@
     #tv-bacheca .tv-staz .tutti div { display: flex; justify-content: space-between; font-size: 21px; font-weight: 700; padding: 2px 0; }
     #tv-bacheca .tv-staz .tutti div span { color: #4ade80; font-weight: 900; font-variant-numeric: tabular-nums; }
     /* distributore scelto: sulla cartina chiara la cornice bianca non basta, il cartello diventa pieno e più grande */
-    #tv-bacheca .tv-cartello.scelto { z-index: 8; background: #1e293b; border-color: #ffffff; color: #ffffff; transform: scale(1.15); padding: 6px 14px; }
-    #tv-bacheca .tv-cartello.scelto small { color: #e2e8f0; }
-    #tv-bacheca .tv-cartello.scelto b { color: #4ade80; }
+    #tv-bacheca .tv-cartello.scelto { z-index: 8; transform: scale(1.15); padding: 6px 14px; }
+    #tv-bacheca .tv-cartello.scelto small { color: #475569; }
+    #tv-bacheca .tv-cartello.scelto b { color: #15803d; }
     /* videata di dettaglio di un riquadro (OK sul riquadro con la cornice): tutto lo schermo sotto la testata,
        diviso in rettangoli grandi; il rettangolo piccolo con la ✕ torna alla bacheca */
     #tv-bacheca .tv-dett { flex: 1; min-height: 0; display: none; gap: 21.6px 26.88px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -14548,7 +14552,7 @@
       el.appendChild(pin); });
     punti.forEach((p, i) => {
       const [x, y] = XY[i];
-      const c = document.createElement("div"); c.className = "tv-cartello"; c.innerHTML = p.testo; if (p.colore) c.style.borderColor = p.colore; if (p.id) c.dataset.id = p.id; c.dataset.x = x; c.dataset.y = y; el.appendChild(c);
+      const c = document.createElement("div"); c.className = "tv-cartello"; c.innerHTML = p.testo; if (p.colore) { c.style.borderColor = p.colore; c.style.setProperty("--bc", p.colore); } if (p.id) c.dataset.id = p.id; c.dataset.x = x; c.dataset.y = y; el.appendChild(c);
       const w = c.offsetWidth, hh = c.offsetHeight;
       // posizioni provate: sopra, sotto, ai lati e in diagonale, sempre più lontano; se il cartello è staccato dal punto
       // una linea li collega
@@ -14593,11 +14597,12 @@
   function elencoConCartina(cfg) {
     return {
       semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda,
+      colonne: cfg.treColonne ? "repeat(3, minmax(0, 1fr))" : "",
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
-      aree: cfg.scheda ? '"det det lista lista" "det det lista lista"' : cfg.senzaCartina ? '"lista lista lista lista" "lista lista lista lista"' : cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
+      aree: cfg.treColonne ? '"mappa det lista" "mappa det lista"' : cfg.scheda ? '"det det lista lista" "det det lista lista"' : cfg.senzaCartina ? '"lista lista lista lista" "lista lista lista lista"' : cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
       righe: "1fr 1fr",
-      riquadri: () => (cfg.scheda ? [["det", cfg.colore, cfg.titoloScheda || "", `<div id="tv-scheda" class="tv-scheda"></div>`]] :
-          cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]]).concat([
+      riquadri: () => (cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]])
+        .concat(cfg.scheda ? [["det", cfg.colore, cfg.titoloScheda || "", `<div id="tv-scheda" class="tv-scheda"></div>`]] : []).concat([
         ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta" class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}${cfg.fitto ? " fitto" : ""}"></div>`],
       ]),
       // si richiama anche a ogni aggiornamento (ogni 30 secondi): ridisegna solo quello che è cambiato
@@ -14633,17 +14638,16 @@
     };
   }
   function mostraElenco() {
-    const def = DETTAGLI[b.dataset.dett] || {}, sem = !!def.semplice, sc = !!def.soloCornice;
-    const segno = sem ? "giallo" : sc ? "cornice2" : null;   // giallo (Pediatri, Veterinari) · solo cornice bianca (Defibrillatori)
+    const def = DETTAGLI[b.dataset.dett] || {}, sem = !!def.semplice || !!def.soloCornice;
     const rigo = [...document.querySelectorAll("#tv-offerta .tv-staz")].find(r => r.dataset.id === V.staz);
-    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => { r.classList.toggle(segno || "tv-cornice", r === rigo); });
+    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => r.classList.toggle("fuoco", r === rigo));   // focus: cornice gialla lampeggiante
     const g = rigo ? rigo.dataset.g : null, mappa = $("tv-mappa");
     if (def.scheda && $("tv-scheda")) { const v = (V.voci || []).find(x => x.id === V.staz); $("tv-scheda").innerHTML = v ? def.scheda(v) : ""; }
-    document.querySelectorAll("#tv-mappa .tv-pin").forEach(p => p.classList.toggle("giallo", sem && !!g && p.dataset.id === g));
     document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
       const si = !!g && c.dataset.id === g;
-      c.classList.toggle(segno || "scelto", si);
-      if (segno) return;                                 // segnaposto semplice: resta com'è (cambia solo colore o cornice)
+      c.classList.toggle("fuoco", si);                   // il bordo del cartellino lampeggia di giallo
+      if (sem) return;                                   // segnaposto semplice: resta com'è
+      c.classList.toggle("scelto", si);                  // Carburanti e Supermercati: il cartellino si allarga
       if (c.dataset.l == null) { c.dataset.l = parseFloat(c.style.left); c.dataset.t = parseFloat(c.style.top); }
       let l = +c.dataset.l, t = +c.dataset.t;
       if (si && mappa) {                                   // il cartellino allargato non deve uscire dalla cartina
@@ -14789,18 +14793,22 @@
     }),
     // AMBULANZE private: schede su fondo scuro, prima Putignano, poi i paesi vicini, poi i servizi su chiamata (H24)
     ambulanze: elencoConCartina({
-      colore: "#dc2626", senzaCartina: true, schede: true, fitto: true,
-      titoloLista: "🚑 Ambulanze private <span class='tv-piccolo' style='font-weight:700;color:#fecaca'>· per le emergenze chiama sempre il 112</span>",
+      colore: "#dc2626", senzaCartina: true, dueColonne: true, titoloScheda: "🚑 Ambulanza privata",
+      titoloLista: "🚑 Ambulanze private <span class='tv-piccolo' style='font-weight:700'>· per le emergenze chiama il 112</span>",
       voci: () => {
         const L = ((D.amb && D.amb.associazioni) || []).map((a, i) => {
           const z = String(a.zona || ""), servizio = /H24|NAZIONALE|PROVINCIA|AREA|CENTRALE|SUD-EST/i.test(z);
           const gruppo = /PUTIGNANO/i.test(z) && !servizio ? 0 : servizio ? 2 : 1;
-          return { id: "a" + i, nome: a.nome, a, gruppo, tit: ["A Putignano", "Nei paesi vicini", "Servizi su chiamata e H24"][gruppo],
-            zona: z.toLowerCase().replace(/(^|[\s(\/-])\p{L}/gu, m => m.toUpperCase()).replace(/\bH24\b/i, "H24") };
+          const zona = z.toLowerCase().replace(/(^|[\s(\/-])\p{L}/gu, m => m.toUpperCase()).replace(/\bH24\b/i, "H24");
+          return { id: "a" + i, nome: a.nome, a, gruppo, zona, tit: ["A Putignano", "Nei paesi vicini", "Servizi su chiamata e H24"][gruppo],
+            via: "", destra: esc(zona), destraCl: "or" };
         });
         return L.sort((x, y) => x.gruppo - y.gruppo || x.zona.localeCompare(y.zona, "it") || x.nome.localeCompare(y.nome, "it"));
       },
-      riga: (v) => `<i>🚑</i><span>${esc(v.nome)}<small>${esc(v.zona)}</small></span><b class="lungo">${(v.a.telefoni || []).map(esc).join("<br>")}</b>`,
+      scheda: (v) => `<div class="nome" style="font-size:44px">${esc(v.nome)}</div><div class="ind">${esc(v.zona)}</div>` +
+        `<div class="ind">${(v.a.indirizzo || []).map(esc).join("<br>")}</div>` +
+        (v.a.telefoni || []).map(t => `<div class="tel">📞 ${esc(t)}</div>`).join("") +
+        `<div class="ind" style="margin-top:auto;color:#b91c1c">Trasporto infermi privato e programmato. Per le emergenze: 112.</div>`,
       cartello: () => "",
     }),
     carburanti: elencoConCartina({
@@ -14848,13 +14856,15 @@
       voci: () => vociMedici(D.medici && D.medici.pediatri), cartello: cartelloPersone,
     }),
     veterinari: elencoConCartina({
-      colore: "#16a34a", titoloMappa: "🐾 Veterinari", semplice: true, titoloLista: "📞 Ambulatori veterinari",
+      colore: "#16a34a", titoloMappa: "🐾 Veterinari", semplice: true, treColonne: true, titoloScheda: "🐾 Veterinario",
+      scheda: (v) => `<div class="nome" style="font-size:40px">${esc(v.v.nome)}</div><div class="ind">${esc(v.v.indirizzo || "")}${v.v.cap ? "<br>" + esc(v.v.cap) : v.v.citta ? " · " + esc(v.v.citta) : ""}</div>` +
+        `<div class="tel">📞 ${esc(v.v.telefono || "–")}</div>${v.v.note ? `<div class="ind">${esc(v.v.note)}</div>` : ""}`, titoloLista: "📋 Veterinari",
       voci: () => ((D.vet && D.vet.veterinari) || []).filter(v => !v.citta || /putignano/i.test(v.citta) || coordDi(v.indirizzo)).map((v, i) => {
         const c = coordDi(v.indirizzo);
-        return { id: "v" + i, nome: v.nome, lat: c && c.lat, lon: c && c.lon, v, via: `${esc(v.indirizzo || "")}${v.citta ? " · " + esc(v.citta) : ""}`,
-          destra: esc(v.telefono || ""), destraCl: "tel" };
-      }),
-      cartello: (vv) => vv.map(v => esc(String(v.nome).trim().split(/\s+/).pop())).join(" / "),   // solo il cognome (ultima parola)
+        // nell'elenco e sulla cartina il nome sintetico (il cognome, ultima parola); il nome intero è nella scheda
+        return { id: "v" + i, nome: String(v.nome || "").trim().split(/\s+/).pop(), lat: c && c.lat, lon: c && c.lon, v, via: "", destra: "", destraCl: "" };
+      }).sort((a, b) => a.nome.localeCompare(b.nome, "it")),
+      cartello: (vv) => vv.map(v => esc(v.nome)).join(" / "),   // solo il cognome
     }),
     farmacia: {
       aree: '"turno turno guardia guardia" "elenco elenco elenco prossimi"',
@@ -14910,6 +14920,7 @@
     const prima = (box.querySelector(".tv-cornice") || {}).dataset;
     const area = prima ? prima.area : "turno";
     box.style.gridTemplateAreas = def.aree;
+    box.style.gridTemplateColumns = def.colonne || "";
     box.style.gridTemplateRows = def.righe;
     let h = "";
     try {
