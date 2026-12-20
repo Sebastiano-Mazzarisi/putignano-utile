@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "20/12/2026 14:43",
-  "carburanti_aggiornati": "20/12/2026 14:43",
-  "notizie_aggiornate": "20/12/2026 14:43",
+  "ultimo_aggiornamento": "20/12/2026 17:49",
+  "carburanti_aggiornati": "20/12/2026 17:49",
+  "notizie_aggiornate": "20/12/2026 17:49",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "20/12/2026 14:43",
+  "farmacie_aggiornate": "20/12/2026 17:49",
   "farmacie": {
     "turni": {
       "2026-12-20": [
@@ -414,28 +414,22 @@
       ],
       "2026-12-21": [
         {
-          "nome": "Comunale di Putignano",
-          "indirizzo": "Piazza Padre Pio",
-          "telefono": "0804911513",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "8:30-24:00"
-        },
-        {
           "nome": "Laera",
           "indirizzo": "Via Carlo Rosselli, 2",
           "telefono": "0804911151",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "0:00-13:00 16:30-20:00"
+        },
+        {
+          "nome": "Comunale di Putignano",
+          "indirizzo": "Piazza Padre Pio",
+          "telefono": "0804911513",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "8:30-24:00"
         }
       ]
     },
     "elenco": [
-      {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
       {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
@@ -452,6 +446,12 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "20/12/2026 14:43",
+  "joyfit_aggiornata": "20/12/2026 17:49",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1486,23 +1486,13 @@
   },
   "errori": [],
   "allerta": {
-    "bollettino": "20261219_1518",
+    "bollettino": "20261220_1428",
     "giorni": {
       "2026-12-19": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
-        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
-        "rischi": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        },
-        "livello_dpc": "verde",
-        "rischi_dpc": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        }
+        "testo": "",
+        "rischi": {}
       },
       "2026-12-20": {
         "zona": "Puglia Centrale Adriatica",
@@ -1532,6 +1522,22 @@
         "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
         "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 19/12/2026",
         "pdf": "https://www.regione.puglia.it/documents/3171874/13827139/20261219_Messaggio+di+Allerta_1.pdf/190236f7-b178-427d-c850-768ebad486e3?t=1797691131737"
+      },
+      "2026-12-21": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
       }
     },
     "messaggio_puglia": "n.1 del 19/12/2026"

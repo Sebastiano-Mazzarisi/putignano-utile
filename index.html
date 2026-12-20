@@ -1717,7 +1717,7 @@
     /* icona della posizione: accanto al segnaposto c'è sempre la scritta "Mappe" (vedi etichettaMappe) */
     a.mappa-etich::after { content: "Mappe"; margin-left: 5px; }
     /* frecce cerchiate accanto al titolo: sfondo giallo tenue */
-    #vs-prec, #vs-succ { background: #fef3c7; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+    #vs-prec, #vs-succ { background: #ffffff; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
     #vs-prec svg, #vs-succ svg { width: 22px; height: 22px; display: block; }
     .vs-corpo {
       flex: 1;
@@ -14054,14 +14054,15 @@
     #tv-bacheca .tv-defunto .tv-piccolo { font-size: 2vh; line-height: 1.25; }
     #tv-bacheca .tv-defunto .tv-ag { max-width: 100%; }
     #tv-bacheca .tv-evento .tv-medio { font-size: 2.6vh; }
-    #tv-bacheca .tv-ag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* bacheca TV: nessun testo tagliato con i "...": se non entra va sul rigo successivo (poi disegna() toglie le ultime voci se il riquadro è pieno) */
+    #tv-bacheca .tv-ag { white-space: normal; overflow-wrap: anywhere; }
     #tv-bacheca .tv-viaggio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1vh .9vw; align-items: baseline; padding: .7vh 0; border-bottom: .2vh solid #e2e8f0; }
     #tv-bacheca .tv-viaggio:last-child { border-bottom: none; }
     #tv-bacheca .tv-viaggio .tv-hm { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; min-width: 9vh; }
     #tv-bacheca .tv-viaggio .tv-hm s { display: block; font-size: 1.9vh; line-height: 1; color: #94a3b8; font-weight: 700; }
-    #tv-bacheca .tv-viaggio .tv-dove { font-size: 2.7vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #tv-bacheca .tv-viaggio .tv-st { font-size: 2vh; font-weight: 800; white-space: nowrap; }
-    #tv-bacheca .tv-viaggio .tv-sotto { grid-column: 2; font-size: 1.9vh; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .tv-viaggio .tv-dove { font-size: 2.7vh; font-weight: 800; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+    #tv-bacheca .tv-viaggio .tv-st { font-size: 2vh; font-weight: 800; white-space: normal; }
+    #tv-bacheca .tv-viaggio .tv-sotto { grid-column: 2; font-size: 1.9vh; color: #64748b; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
     #tv-bacheca .st-ok { color: #15803d; } #tv-bacheca .st-att { color: #b45309; } #tv-bacheca .st-no { color: #b91c1c; }
     #tv-bacheca .tv-carb { align-items: center; padding: .5vh 0; }
     #tv-bacheca .tv-carb .tv-medio { font-size: 2.8vh; }
