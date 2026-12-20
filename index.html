@@ -3865,7 +3865,7 @@
       ov.id = "segui-ov"; ov.className = "segui-ov"; ov.hidden = true;
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il treno'><div class='segui-testa'><div><div class='segui-titolo' id='segui-titolo'></div>" +
         "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'>" +
-        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Segui: annunci a voce e TV' aria-label='Segui il treno' hidden><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z M10 20a2 2 0 0 0 4 0' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden>📺</span></button>" +
+        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Segui sulla TV' aria-label='Segui il treno sulla TV' hidden><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='2.5' y='5' width='19' height='12.5' rx='2' fill='none' stroke='currentColor' stroke-width='2.2'/><path d='M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden></span></button>" +
         "<button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
         "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button>" +
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
@@ -4211,7 +4211,7 @@
       icona.hidden = !mostra && !suDev && !suTv;
       icona.classList.toggle("attivo-dev", suDev);
       icona.classList.toggle("attivo-tv", suTv);
-      icona.title = suDev && suTv ? "Segui: annunci attivi e treno sulla TV" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: treno sulla TV" : "Segui: annunci a voce e TV";
+      icona.title = suDev && suTv ? "Segui: treno sulla TV e annunci su questo dispositivo" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: il treno è sulla TV" : "Segui sulla TV";
       document.getElementById("segui-annunci-tv").hidden = !suTv;
       if (icona.hidden) pan.hidden = true;
       // annunci su questo dispositivo
