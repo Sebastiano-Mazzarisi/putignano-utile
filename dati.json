@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "20/12/2026 11:51",
+  "ultimo_aggiornamento": "20/12/2026 14:17",
   "carburanti_aggiornati": "20/12/2026 11:51",
-  "notizie_aggiornate": "20/12/2026 11:51",
+  "notizie_aggiornate": "20/12/2026 14:17",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "20/12/2026 11:51",
+  "farmacie_aggiornate": "20/12/2026 14:17",
   "farmacie": {
     "turni": {
       "2026-12-20": [
@@ -414,22 +414,28 @@
       ],
       "2026-12-21": [
         {
-          "nome": "Laera",
-          "indirizzo": "Via Carlo Rosselli, 2",
-          "telefono": "0804911151",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
-        },
-        {
           "nome": "Comunale di Putignano",
           "indirizzo": "Piazza Padre Pio",
           "telefono": "0804911513",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "8:30-24:00"
+        },
+        {
+          "nome": "Laera",
+          "indirizzo": "Via Carlo Rosselli, 2",
+          "telefono": "0804911151",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-13:00 16:30-20:00"
         }
       ]
     },
     "elenco": [
+      {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
       {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
@@ -446,12 +452,6 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "20/12/2026 11:51",
+  "joyfit_aggiornata": "20/12/2026 14:17",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1484,7 +1484,11 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore carburanti MIMIT: <urlopen error timed out> (mantenuti i dati precedenti)",
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>; PDF protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+  ],
   "allerta": {
     "bollettino": "20261219_1518",
     "giorni": {
@@ -1506,35 +1510,21 @@
       },
       "2026-12-20": {
         "zona": "Puglia Centrale Adriatica",
-        "livello": "gialla",
-        "testo": "Vento gialla dalle 00:00 alle 18:00",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
         "rischi": {
           "idraulico": "verde",
           "temporali": "verde",
-          "idrogeologico": "verde",
-          "vento": "gialla"
+          "idrogeologico": "verde"
         },
         "livello_dpc": "verde",
         "rischi_dpc": {
           "idraulico": "verde",
           "temporali": "verde",
           "idrogeologico": "verde"
-        },
-        "dettagli": [
-          {
-            "rischio": "vento",
-            "livello": "gialla",
-            "dalle": "00:00",
-            "alle": "18:00"
-          }
-        ],
-        "evento": "Venti da forti a burrasca dai quadranti meridionali su Puglia meridionale; forti meridionali, con rinforzi fino a burrasca sui restanti settori della regione.",
-        "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
-        "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 19/12/2026",
-        "pdf": "https://www.regione.puglia.it/documents/3171874/13827139/20261219_Messaggio+di+Allerta_1.pdf/190236f7-b178-427d-c850-768ebad486e3?t=1797691131737"
+        }
       }
-    },
-    "messaggio_puglia": "n.1 del 19/12/2026"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "20/12/2026 00:04",
