@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "20/12/2026 08:20",
-  "carburanti_aggiornati": "20/12/2026 08:20",
-  "notizie_aggiornate": "20/12/2026 08:20",
+  "ultimo_aggiornamento": "20/12/2026 08:50",
+  "carburanti_aggiornati": "20/12/2026 08:50",
+  "notizie_aggiornate": "20/12/2026 08:50",
   "carburanti": [
     {
       "id": "27534",
@@ -155,7 +155,7 @@
           "carburante": "Gasolio",
           "prezzo": 2.119,
           "self": true,
-          "aggiornamento": "15/12/2026 11:07:28"
+          "aggiornamento": "18/12/2026 09:52:12"
         }
       ]
     },
@@ -207,15 +207,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.869,
+          "prezzo": 1.859,
           "self": true,
-          "aggiornamento": "15/12/2026 01:45:06"
+          "aggiornamento": "19/12/2026 01:37:03"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.129,
+          "prezzo": 2.119,
           "self": true,
-          "aggiornamento": "15/12/2026 01:45:06"
+          "aggiornamento": "19/12/2026 01:37:03"
         }
       ]
     },
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "20/12/2026 08:20",
+  "farmacie_aggiornate": "20/12/2026 08:50",
   "farmacie": {
     "turni": {
       "2026-12-20": [
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "20/12/2026 08:20",
+  "joyfit_aggiornata": "20/12/2026 08:50",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1484,7 +1484,9 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore messaggio di allerta Protezione Civile Puglia: HTTP Error 421: Misdirected Request"
+  ],
   "allerta": {
     "bollettino": "20261219_1518",
     "giorni": {
@@ -1496,6 +1498,12 @@
           "idraulico": "verde",
           "temporali": "verde",
           "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
         }
       },
       "2026-12-20": {
@@ -1503,6 +1511,12 @@
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
         "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
           "idraulico": "verde",
           "temporali": "verde",
           "idrogeologico": "verde"

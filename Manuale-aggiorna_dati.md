@@ -6,7 +6,14 @@ Scarica i dati "variabili" della web app **Putignano Utile** e li salva in `dati
 - **Prezzi carburanti** dei distributori di Putignano (BA), dagli open data MIMIT (file CSV pubblicati ogni giorno verso le 8:00).
 - **Turni delle farmacie** dal calendario ufficiale del Comune ("Turnazione Farmacie - anno AAAA", PDF pubblicato sul sito del Comune). Lo script trova da solo il PDF dell'anno in corso e, quando il Comune lo pubblica, quello dell'anno successivo. I turni riguardano sabati, domeniche e festivi; nei giorni feriali la pagina indica che tutte le farmacie sono aperte e quale farmacia è reperibile a battenti chiusi (dal lunedì pomeriggio della settimana prima del suo turno fino alle 8:30 del lunedì dopo, solo con ricetta urgente).
 - **Elenco di tutte le farmacie** di Putignano con indirizzo, telefono e orari, da farmaciediturno.org (usato anche per correggere indirizzi e telefoni del calendario).
-- **Allerte meteo** per Putignano (zona "Puglia Centrale Adriatica") di oggi e domani, dai bollettini ufficiali della Protezione Civile pubblicati su GitHub (pcm-dpc): verde = nessuna allerta, poi gialla, arancione, rossa.
+- **Allerte meteo** per Putignano (zona "Puglia Centrale Adriatica", PUGLIA-C) di oggi e domani, da due fonti ufficiali:
+  - il bollettino nazionale della Protezione Civile pubblicato su GitHub (pcm-dpc): rischio idrogeologico, idraulico e temporali;
+  - il **Messaggio di Allerta della Protezione Civile Puglia** (dal 20/12/2026): l'unico che comprende il **vento** (D.G.R. 619/2026).
+    Il programma apre la homepage protezionecivile.regione.puglia.it, prende il PDF del messaggio "in corso di validità",
+    legge per la zona PUGLIA-C ogni rischio con livello e orari (dalle/alle), l'evento previsto e le cautele.
+  Il livello del giorno è il più alto tra le due fonti (verde = nessuna allerta, poi gialla, arancione, rossa); nell'app sotto il
+  livello compaiono rischio e orari (es. "Vento · 00:00–18:00") e, tenendoci sopra il dito o il mouse, evento previsto e cautele.
+  Se il messaggio regionale viene ritirato, il livello torna quello del solo bollettino nazionale.
 - **Orari dei corsi della palestra Joy Fit**, letti dal PDF "Palestra-orari.pdf" sul Google Drive di Nino (deve restare condiviso con link). Quando il PDF viene aggiornato su Drive, l'app mostra da sola i nuovi orari. La pagina evidenzia le attività del giorno (in corso, prossima, già passate). Lo stesso PDF viene copiato nella cartella del sito come `joyfit-settimana.pdf` (solo quando cambia): è il PDF che l'app mostra con Palestra → PDF → **Settimana**.
 - **Ultime notizie locali** dal feed RSS di Informatissimo (le prime 10).
 - **Controllo dei defibrillatori (DAE)**, una volta al giorno: verifica che le fonti delle postazioni di `defibrillatori.json` siano ancora consultabili e cerca nuovi DAE su OpenStreetMap entro 4 km dal centro di Putignano (vedi la sezione "Defibrillatori").
@@ -52,7 +59,7 @@ Fatto! File salvato in: ...\dati.json
 | `ultimo_aggiornamento` | data/ora italiana dell'ultimo aggiornamento |
 | `carburanti` | elenco distributori con `bandiera`, `nome`, `indirizzo`, `telefono` (con `telefono_nota` se è un numero verde o degli uffici del marchio), `lat`, `lon` e `prezzi` (carburante, prezzo, self/servito, data comunicazione) |
 | `farmacie` | `turni_comune` (calendario ufficiale: data, farmacia, indirizzo, telefono), `elenco` (tutte le farmacie) e `turni` (dati di farmaciediturno.org, di riserva) |
-| `allerta` | `bollettino` (ultimo bollettino letto) e `giorni` (per data: zona, livello verde/gialla/arancione/rossa, dettaglio per rischio) |
+| `allerta` | `bollettino` (ultimo bollettino nazionale letto), `messaggio_puglia` (es. "n.1 del 19/12/2026") e `giorni` (per data: zona, livello verde/gialla/arancione/rossa, dettaglio per rischio; con il messaggio regionale anche `dettagli` con rischio/livello/dalle/alle, `evento`, `cautele`, `fonte`, `pdf`) |
 | `carburanti_aggiornati`, `farmacie_aggiornate`, `notizie_aggiornate` | quando ciascuna fonte ha risposto l'ultima volta |
 | `joyfit` | `data_pdf` (data indicata nel PDF) e `corsi` per giorno (ora, attività, istruttore, sala) |
 | `notizie` | elenco notizie con `titolo`, `link`, `data`, `estratto`, `fonte` |
@@ -81,6 +88,8 @@ L'anagrafica del Ministero non contiene i numeri di telefono. Per questo nello s
 - **`carburanti` vuoto**: guardare il campo `errori`. Lo script riconosce da solo il separatore (`|` o `;`) e riallinea le righe in cui l'indirizzo contiene il separatore.
 - **"Calendario turni non disponibile"**: il sito del Comune non ha risposto o il PDF ha cambiato impaginazione (va adattata la funzione `leggi_turni_comune`). A inizio anno, se il Comune non ha ancora pubblicato il nuovo calendario, i turni del nuovo anno mancano finché non esce il PDF. La pagina mostra comunque l'elenco di tutte le farmacie con il pulsante per chiamarle.
 - **Allerta "non disponibile"**: il bollettino della Protezione Civile non è stato letto; si conservano gli ultimi dati validi.
+- **"Errore messaggio di allerta Protezione Civile Puglia"** nel registro: il sito regionale non ha risposto o il formato del PDF è cambiato
+  ("formato non riconosciuto"); in questo caso il vento non viene aggiunto e va controllato il PDF indicato nell'errore.
 - **Orari Joy Fit non aggiornati**: controllare in `errori`. Se dice che il file non è un PDF, su Google Drive il file "Palestra-orari.pdf" non è più condiviso con "Chiunque abbia il link". Se il PDF cambia impaginazione (non più tabelle con i giorni come intestazione), va adattata la funzione `leggi_orari_joyfit`. Se il file viene sostituito con uno nuovo (ID diverso), aggiornare `ID_PDF_JOYFIT`.
 - **`notizie` vuoto**: il feed di Informatissimo può essere momentaneamente giù.
 - **Su GitHub il workflow fallisce con "Permission denied" sul push**: repository → Settings → Actions → General → Workflow permissions → **Read and write permissions** → Save.

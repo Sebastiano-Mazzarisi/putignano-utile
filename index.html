@@ -637,6 +637,7 @@
       padding: 11px 12px; border-radius: 10px; margin-top: 4px; }
     .pm-nota { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 8px; line-height: 1.35; }
     .allerta-segno { flex: 1 1 100%; display: flex; gap: 8px; font-size: 0.85rem; font-weight: 900; line-height: 1.25; }
+    .allerta-segno .allerta-dett { display: block; font-size: .82em; font-weight: 700; color: #92400e; margin-top: 2px; }
     .allerta-segno > div { flex: 1; background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; }
     .allerta-segno .pallino { display: block; font-size: 1.6rem; }
     .allerta-segno small { display: block; font-weight: 700; color: var(--muted); }
@@ -6884,7 +6885,11 @@
     const aO = al[isoLocale(oggi)], aD = al[isoLocale(dom)];
     if (!aO && !aD) { el.innerHTML = "<small>Non disponibile</small>"; return; }
     // se il bollettino di domani non è ancora uscito (la Protezione Civile lo pubblica nel primo pomeriggio) lo si dice
-    const blocco = (a, quando) => a && ALLERTA[a.livello] ? `<div><span class="pallino">${ALLERTA[a.livello][0]}</span>${ALLERTA[a.livello][1]}<small>${quando}</small></div>`
+    // rischi e orari dal messaggio di allerta regionale (es. "Vento · 00:00–18:00"); le cautele nel suggerimento
+    const dett = (a) => (a.dettagli || []).map(r => r.rischio.charAt(0).toUpperCase() + r.rischio.slice(1) + " · " + r.dalle + "–" + r.alle).join("<br>");
+    const suggerimento = (a) => [a.evento, a.cautele && "Cautele: " + a.cautele, a.fonte].filter(Boolean).join("\n").replace(/"/g, "&quot;");
+    const blocco = (a, quando) => a && ALLERTA[a.livello] ? `<div title="${suggerimento(a)}"><span class="pallino">${ALLERTA[a.livello][0]}</span>${ALLERTA[a.livello][1]}` +
+        (a.dettagli && a.dettagli.length ? `<span class="allerta-dett">${dett(a)}</span>` : "") + `<small>${quando}</small></div>`
       : `<div><span class="pallino">⚪</span>Bollettino non ancora pubblicato<small>${quando}</small></div>`;
     el.innerHTML = blocco(aO, "oggi") + blocco(aD, "domani");
   }
@@ -6971,7 +6976,8 @@
     const al = ((dati.allerta || {}).giorni) || {};
     const domAl = new Date(ora); domAl.setDate(ora.getDate() + 1);
     const aO = al[oggiIso], aD = al[isoLocale(domAl)];
-    const allerta = (aO || aD) ? [aO && ALLERTA[aO.livello] && `${ALLERTA[aO.livello][0]} ${ALLERTA[aO.livello][1]} oggi`, aD && ALLERTA[aD.livello] && `${ALLERTA[aD.livello][0]} ${ALLERTA[aD.livello][1]} domani`].filter(Boolean).join(" · ") : "non disponibile";
+    const dettPdf = (a) => (a.dettagli || []).length ? " (" + a.dettagli.map(r => r.rischio + " " + r.dalle + "–" + r.alle).join(", ") + ")" : "";
+    const allerta = (aO || aD) ? [aO && ALLERTA[aO.livello] && `${ALLERTA[aO.livello][0]} ${ALLERTA[aO.livello][1]} oggi${dettPdf(aO)}`, aD && ALLERTA[aD.livello] && `${ALLERTA[aD.livello][0]} ${ALLERTA[aD.livello][1]} domani${dettPdf(aD)}`].filter(Boolean).join(" · ") : "non disponibile";
     const rigoAllerta = `<div class="p-nota"><b>Allerta meteo:</b> ${allerta}</div>`;
 
     // Meteo

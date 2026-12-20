@@ -1,7 +1,7 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 11/12/2026 16:30
+# Data e ora ultima modifica: 20/12/2026 09:30
 # Descrizione: Scarica i dati aggiornati di Putignano Utile, compresi il controllo delle fonti e la ricerca quotidiana delle postazioni DAE, salvando tutto in dati.json
-# File di input: feed XMLTV della guida TV (epgshare01 / epg.lat), defibrillatori.json (elenco base dei DAE), OpenStreetMap (Overpass), Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
+# File di input: feed XMLTV della guida TV (epgshare01 / epg.lat), defibrillatori.json (elenco base dei DAE), OpenStreetMap (Overpass), Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, messaggio di allerta della Protezione Civile Puglia (PDF, vento compreso), PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
 # File di output: dati.json, tv.json (guida TV) e joyfit-settimana.pdf, nella stessa cartella dello script
 # Parametri: Nessuno
 
@@ -48,6 +48,13 @@ URL_BASE_HALLEY = "https://www.halleyweb.com"
 URL_DPC_ALBERO = "https://api.github.com/repos/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/git/trees/master"
 URL_DPC_RAW = "https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/master/files/"
 COMUNE_ALLERTA = "Putignano"
+# Messaggio di Allerta della Protezione Civile Puglia: l'unico che comprende il rischio VENTO (D.G.R. 619/2026);
+# la homepage indica sempre il messaggio in corso di validità con il link al PDF
+URL_PC_PUGLIA = "https://protezionecivile.regione.puglia.it/"
+ZONA_ALLERTA_PUGLIA = "PUGLIA-C"          # Puglia Centrale Adriatica, la zona di Putignano
+ZONE_PUGLIA = {"Gargano e Tremiti": "PUGLIA-A", "Tavoliere": "PUGLIA-B", "Puglia Centrale Adriatica": "PUGLIA-C",
+               "Salento": "PUGLIA-D", "Bacini del Lato e del Lenne": "PUGLIA-E", "Puglia Centrale Bradanica": "PUGLIA-F",
+               "Basso Ofanto": "PUGLIA-G", "Sub-Appennino Dauno": "PUGLIA-H", "Basso Fortore": "PUGLIA-I"}
 URL_FARMACIE_OGGI = "https://www.farmaciediturno.org/comune.asp?cod=72036"
 URL_FARMACIE_DOMANI = "https://www.farmaciediturno.org/comune.asp?cod=72036&domani=1"
 
@@ -561,8 +568,105 @@ def carica_allerta():
             "testo": zona.get("Rappresentata nella mappa", ""),
             "rischi": {k: livello_allerta(v) for k, v in rischi.items()},
         }
+        g = risultato["giorni"][(giorno_emissione + timedelta(days=scarto)).isoformat()]
+        g["livello_dpc"], g["rischi_dpc"] = g["livello"], dict(g["rischi"])   # solo bollettino nazionale
     print("  " + ", ".join(f"{d}: {v['livello']}" for d, v in risultato["giorni"].items()))
     return risultato
+
+
+ORDINE_LIVELLI = ["verde", "gialla", "arancione", "rossa"]
+NOMI_RISCHI_PUGLIA = {"vento": "vento", "idrogeologico per temporali": "temporali", "idrogeologico": "idrogeologico",
+                      "idraulico": "idraulico", "neve": "neve", "mareggiate": "mareggiate"}
+
+
+def leggi_messaggio_puglia(testo, zona=ZONA_ALLERTA_PUGLIA):
+    """Dal testo del PDF del Messaggio di Allerta: per ogni giorno della zona, i rischi con livello e orari,
+    l'evento previsto e le cautele. Funziona con il formato 2026 (DALLE/ALLE) e con quello vecchio (INIZIO/DURATA)."""
+    t = re.sub(r"\s+", " ", testo or "")
+    giorni = {}
+    # spazi facoltativi tra le colonne: le librerie PDF a volte attaccano le parole
+    rischio_re = re.compile(r"(Idrogeologico\s*per\s*temporali|Idrogeologico|Idraulico|Vento|Neve|Mareggiate)\s*(\d{2})-(\d{2})-(\d{4})\s*"
+                            r"(VERDE|GIALL[OA]|ARANCIONE|ROSS[OA])\s*(?:\(\s*\w+\s*\))?\s*(\d{1,2}:\d{2})\s*(\d{1,2}:\d{2}|\d{1,2}\s?h)", re.I)
+    for m in re.finditer(r"SITUAZIONE PREVISTA PER (?:OGGI|DOMANI) (\d{2})/(\d{2})/(\d{4})", t, re.I):
+        giorno = f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+        fine = re.search(r"SITUAZIONE PREVISTA PER|MAPPA SINOTTICA|ZONE INTERESSATE|AFFECTED ZONES", t[m.end():], re.I)
+        tratto = t[m.end(): m.end() + (fine.start() if fine else len(t))]
+        pezzi = re.split(r"(PUGLIA-[A-I])", tratto)
+        blocco = next((pezzi[i + 1] for i in range(1, len(pezzi) - 1, 2) if pezzi[i].upper() == zona), None)
+        if blocco is None:
+            continue
+        rischi = []
+        for r in rischio_re.finditer(blocco):
+            dalle, alle = r.group(6), r.group(7)
+            if alle.lower().endswith("h"):            # formato vecchio: inizio + durata in ore
+                h, mi = map(int, dalle.split(":"))
+                fine_h = h + int(re.sub(r"\D", "", alle))
+                alle = f"{fine_h:02d}:{mi:02d}" if fine_h < 24 else "24:00"
+            nome = re.sub(r"\s+", "", r.group(1).lower())
+            rischi.append({"rischio": next((v for k, v in NOMI_RISCHI_PUGLIA.items() if k.replace(" ", "") == nome), nome),
+                           "livello": livello_allerta(r.group(5).upper().replace("GIALLO", "GIALLA").replace("ROSSO", "ROSSA")),
+                           "dalle": dalle, "alle": alle})
+        giorni[giorno] = {"rischi": rischi}
+    for m in re.finditer(r"Evento Previsto per (?:oggi|domani) (\d{2})/(\d{2})/(\d{4}) (.*?)(?= Evento Previsto per| SI DICHIARA|$)", t, re.I):
+        giorno = f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+        if giorno in giorni:
+            giorni[giorno]["evento"] = m.group(4).strip()[:400]
+    cautele = re.search(r"Descrizione:\s*(.*?)\s*Cautele:\s*(.*?)(?= PUGLIA-| CIVIL PROTECTION| DIPARTIMENTO|$)", t, re.I)
+    numero = re.search(r"MESSAGGIO DI ALLERTA\s*N\W*\s*(\d+)\s*del\s*(\d{2}[-./]\d{2}[-./]\d{4})", t, re.I)
+    return {"giorni": giorni, "numero": f"n.{numero.group(1)} del {numero.group(2).replace('-', '/').replace('.', '/')}" if numero else "",
+            "descrizione": cautele.group(1).strip()[:300] if cautele else "", "cautele": cautele.group(2).strip()[:300] if cautele else ""}
+
+
+def carica_allerta_puglia():
+    """Messaggio di Allerta in corso di validità della Protezione Civile Puglia (vento compreso).
+    Restituisce None se in questo momento non c'è nessun messaggio valido."""
+    print("Scarico messaggio di allerta Protezione Civile Puglia...")
+    pagina = scarica_bytes(URL_PC_PUGLIA).decode("utf-8", errors="replace")
+    link = re.search(r"href=['\"]([^'\"]*Messaggio(?:\+|%20|_|\s)di(?:\+|%20|_|\s)Allerta[^'\"]*\.pdf[^'\"]*)['\"]", pagina, re.I)
+    if not link:
+        print("  nessun messaggio di allerta in corso di validità")
+        return None
+    url = urllib.parse.urljoin(URL_PC_PUGLIA, link.group(1).replace("&amp;", "&"))
+    dati = scarica_bytes(url, timeout=90)
+    if not dati.startswith(b"%PDF"):
+        raise ValueError("il messaggio di allerta non è un PDF")
+    from pypdf import PdfReader
+    testo = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(dati)).pages)
+    msg = leggi_messaggio_puglia(testo)
+    msg["pdf"] = url
+    if not msg["giorni"]:
+        raise ValueError(f"formato del messaggio di allerta non riconosciuto ({url})")
+    print("  " + (msg["numero"] or "messaggio") + ": " + (", ".join(
+        f"{g}: " + (", ".join(f"{r['rischio']} {r['livello']} {r['dalle']}-{r['alle']}" for r in v["rischi"]) or "verde")
+        for g, v in msg["giorni"].items()) or "nessun giorno letto"))
+    return msg
+
+
+def unisci_allerta_puglia(giorni, msg):
+    """Aggiunge ai giorni del bollettino nazionale i rischi del messaggio regionale (vento compreso);
+    il livello del giorno diventa il più alto tra tutti."""
+    for g, v in (msg or {}).get("giorni", {}).items():
+        d = giorni.setdefault(g, {"zona": "Puglia Centrale Adriatica", "livello": "verde", "testo": "", "rischi": {}})
+        # si riparte sempre dal solo bollettino nazionale: un'allerta regionale ritirata non resta appesa
+        d["livello"] = d.get("livello_dpc", d.get("livello", "verde"))
+        d["rischi"] = dict(d.get("rischi_dpc") or d.get("rischi") or {})
+        for k in ("dettagli", "evento", "cautele", "fonte", "pdf"):
+            d.pop(k, None)
+        for r in v["rischi"]:
+            if ORDINE_LIVELLI.index(r["livello"]) >= ORDINE_LIVELLI.index(d["rischi"].get(r["rischio"], "verde")):
+                d["rischi"][r["rischio"]] = r["livello"]
+        dettagli = [r for r in v["rischi"] if r["livello"] != "verde"]
+        if dettagli:
+            d["dettagli"] = dettagli
+        livelli = [d.get("livello", "verde")] + [r["livello"] for r in dettagli]
+        d["livello"] = max(livelli, key=ORDINE_LIVELLI.index)
+        if dettagli:
+            d["testo"] = "; ".join(f"{r['rischio'].capitalize()} {r['livello']} dalle {r['dalle']} alle {r['alle']}" for r in dettagli)
+            d["evento"] = v.get("evento", "")
+            d["cautele"] = msg.get("cautele", "")
+            d["fonte"] = "Protezione Civile Puglia, messaggio di allerta " + msg.get("numero", "")
+            d["pdf"] = msg.get("pdf", "")
+    return giorni
 
 
 def _dominio_istituzionale(url):
@@ -891,6 +995,17 @@ def main():
         risultato["allerta"] = {"bollettino": nuova["bollettino"], "giorni": dict(sorted(giorni.items()))}
     except Exception as e:
         msg = f"Errore allerte Protezione Civile: {e} (mantenuti i dati precedenti)"
+        print(msg)
+        risultato["errori"].append(msg)
+    # messaggio di allerta regionale: aggiunge il vento (che il bollettino nazionale non comprende)
+    try:
+        msg_puglia = carica_allerta_puglia()
+        if msg_puglia:
+            unisci_allerta_puglia(risultato["allerta"].setdefault("giorni", {}), msg_puglia)
+            risultato["allerta"]["giorni"] = dict(sorted(risultato["allerta"]["giorni"].items()))
+            risultato["allerta"]["messaggio_puglia"] = msg_puglia.get("numero", "")
+    except Exception as e:
+        msg = f"Errore messaggio di allerta Protezione Civile Puglia: {e}"
         print(msg)
         risultato["errori"].append(msg)
 
