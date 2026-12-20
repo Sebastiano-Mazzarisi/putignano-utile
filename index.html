@@ -889,6 +889,7 @@
     /* tasto 📺: bianco = in attesa · arancione = mi collego alla TV (riprova da solo) · verde = sulla TV */
     .btn-tv.collego { background: #f97316 !important; color: #ffffff !important; border-color: #f97316 !important; animation: tv-collego 1.2s ease-in-out infinite; }
     @keyframes tv-collego { 50% { opacity: .65; } }
+    .btn-tv.chiudo { animation: tv-collego .8s ease-in-out infinite; }
     .btn-tv.attivo { background: #16a34a !important; color: #ffffff !important; border-color: #16a34a !important; }
     .btn-tv[hidden] { display: none !important; }
     .tvc-ov { z-index: 1200; }
@@ -5055,7 +5056,12 @@
       function tocco() {
         const att = leggiAttiva();
         if (collego) { collego = false; giro++; nota = "Annullato"; colora(); return; }
-        if (att) { (att.cast ? fermaCast() : ferma()).then(() => colora()); return; }
+        if (att) {                                       // verde: lampeggia finché la bacheca non è tolta dalla TV (poi bianco)
+          if (btn.classList.contains("chiudo")) return;
+          btn.classList.add("chiudo");
+          (att.cast ? fermaCast() : ferma()).finally(() => { btn.classList.remove("chiudo"); colora(); });
+          return;
+        }
         collegaDaSolo();
       }
       function disegna() {
@@ -14231,6 +14237,10 @@
     #tv-bacheca .tv-cartello.giallo { background: #fde047; border-color: #a16207 !important; z-index: 8; }
     #tv-bacheca .tv-pin.giallo { background: #facc15 !important; border-color: #a16207; z-index: 7; }
     #tv-bacheca .tv-staz.giallo { background: #fde047; border-color: transparent; }
+    /* focus fatto solo dalla cornice bianca lampeggiante (con un bordino scuro perché si veda anche sul chiaro) */
+    #tv-bacheca .cornice2 { outline: 5px solid #ffffff; outline-offset: 3px; box-shadow: 0 0 0 11px #0f172a; z-index: 9; animation: tv-lampeggio 1s ease-in-out infinite; }
+    #tv-bacheca .tv-staz.cornice2 { border-radius: 8px; }
+    #tv-bacheca .tv-staz .r1 span.gi { color: #ca8a04; }
     /* Medici: elenco a tutta larghezza in colonne */
     #tv-bacheca #tv-offerta.tabella .tv-staz { display: grid; grid-template-columns: 2.1fr 2.6fr 2.4fr 1.3fr; gap: 16px; align-items: center; padding: 9px 14px; }
     #tv-bacheca #tv-offerta.tabella .tv-staz > * { font-size: 24px; }
@@ -14250,13 +14260,29 @@
     #tv-bacheca #tv-offerta.schede .tv-staz i { font-style: normal; font-size: 46px; line-height: 1; flex: none; }
     #tv-bacheca #tv-offerta.schede .tv-staz span { flex: 1; font-size: 24px; font-weight: 800; color: #334155; line-height: 1.15; }
     #tv-bacheca #tv-offerta.schede .tv-staz b { font-size: 34px; font-weight: 900; color: #b91c1c; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    #tv-bacheca #tv-offerta.schede .tv-staz b.lungo { font-size: 25px; }
-    #tv-bacheca #tv-offerta.schede .tv-staz.unico { grid-column: span 2; background: #fee2e2; }
-    #tv-bacheca #tv-offerta.schede .tv-staz.unico b { font-size: 64px; }
-    #tv-bacheca #tv-offerta.schede .tv-staz.unico span { font-size: 32px; color: #7f1d1d; }
+    #tv-bacheca #tv-offerta.schede .tv-staz b.lungo { font-size: 25px; text-align: right; }
+    #tv-bacheca #tv-offerta.schede .tv-staz span small { display: block; font-size: 19px; font-weight: 700; color: #64748b; margin-top: 3px; }
+    #tv-bacheca #tv-offerta.schede .tv-staz.unico { background: #fee2e2; }
+    #tv-bacheca #tv-offerta.schede.fitto { gap: 12px 18px; }
+    #tv-bacheca #tv-offerta.schede.fitto .tv-staz { min-height: 0; padding: 9px 14px; gap: 10px; }
+    #tv-bacheca #tv-offerta.schede.fitto .tv-staz i { font-size: 32px; }
+    #tv-bacheca #tv-offerta.schede.fitto .tv-staz span { font-size: 22px; }
+    #tv-bacheca #tv-offerta.schede.fitto .tv-gtit { margin-top: 4px; font-size: 24px; }
+    #tv-bacheca .tv-staz .r1 span.or { color: #334155; font-size: 22px; }
+    #tv-bacheca .tv-staz.tv-cornice .r1 span.or { color: #e2e8f0; }
     #tv-bacheca #tv-offerta.schede .tv-staz.tv-cornice { background: #ffffff; outline-offset: 5px; }
     #tv-bacheca #tv-offerta.schede .tv-staz.unico.tv-cornice { background: #fee2e2; }
     #tv-bacheca .tv-box.scuro h2 { color: #ffffff; }
+    /* scheda del medico scelto */
+    #tv-bacheca .tv-scheda { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+    #tv-bacheca .tv-scheda .nome { font-size: 52px; font-weight: 900; color: #0f172a; line-height: 1.05; }
+    #tv-bacheca .tv-scheda .ind { font-size: 28px; color: #475569; font-weight: 700; }
+    #tv-bacheca .tv-scheda .tel { font-size: 46px; font-weight: 900; color: #15803d; margin: 6px 0; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-scheda table { width: 100%; border-collapse: collapse; }
+    #tv-bacheca .tv-scheda td { font-size: 30px; padding: 9px 12px; border-top: 2px solid #e2e8f0; font-weight: 700; color: #334155; }
+    #tv-bacheca .tv-scheda td:first-child { width: 34%; font-weight: 900; }
+    #tv-bacheca .tv-scheda tr.oggi td { background: #fef9c3; color: #0f172a; }
+    #tv-bacheca .tv-scheda .ora-si { font-size: 30px; font-weight: 900; color: #15803d; margin-top: 6px; }
     #tv-bacheca .tv-gtit { grid-column: 1 / -1; font-size: 22px; font-weight: 900; color: #fff; background: #475569; border-radius: 8px; padding: 4px 12px; margin: 8px 0 4px; }
     #tv-bacheca .tv-gtit:first-child { margin-top: 0; }
     #tv-bacheca #tv-offerta.due { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-content: start; }
@@ -14328,10 +14354,10 @@
 
   async function leggi(f) { try { const r = await fetch(f + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
   async function caricaDati() {
-    const [a, c, e, f, g, h, i, l, n] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json"), leggi("agenzie-funebri.json"),
-      leggi("supermercati.json"), leggi("medici.json"), leggi("veterinari.json"), leggi("coordinate.json"), leggi("defibrillatori.json")]);
+    const [a, c, e, f, g, h, i, l, n, o] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json"), leggi("agenzie-funebri.json"),
+      leggi("supermercati.json"), leggi("medici.json"), leggi("veterinari.json"), leggi("coordinate.json"), leggi("defibrillatori.json"), leggi("ambulanze.json")]);
     if (a) D.dati = a; if (c) D.decessi = c; if (e) D.carnevale = e; if (f) D.agenzie = f;
-    if (g) D.super = g; if (h) D.medici = h; if (i) D.vet = i; if (l) D.coord = l; if (n) D.dae = n;
+    if (g) D.super = g; if (h) D.medici = h; if (i) D.vet = i; if (l) D.coord = l; if (n) D.dae = n; if (o) D.amb = o;
     D.letti = Date.now();
     disegna();
   }
@@ -14566,16 +14592,18 @@
   const fasceTesto = (fasce) => (fasce && fasce.length) ? fasce.join(" · ") : "chiuso";
   function elencoConCartina(cfg) {
     return {
-      semplice: !!cfg.semplice,
+      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda,
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
-      aree: cfg.senzaCartina ? '"lista lista lista lista" "lista lista lista lista"' : cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
+      aree: cfg.scheda ? '"det det lista lista" "det det lista lista"' : cfg.senzaCartina ? '"lista lista lista lista" "lista lista lista lista"' : cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
       righe: "1fr 1fr",
-      riquadri: () => (cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]]).concat([
-        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta" class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}"></div>`],
+      riquadri: () => (cfg.scheda ? [["det", cfg.colore, cfg.titoloScheda || "", `<div id="tv-scheda" class="tv-scheda"></div>`]] :
+          cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]]).concat([
+        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta" class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}${cfg.fitto ? " fitto" : ""}"></div>`],
       ]),
       // si richiama anche a ogni aggiornamento (ogni 30 secondi): ridisegna solo quello che è cambiato
       dopo: () => {
         const voci = cfg.voci() || [];
+        V.voci = voci;
         const gruppi = new Map();
         voci.forEach(v => {
           if (v.lat == null || !isFinite(v.lat)) return;
@@ -14605,15 +14633,17 @@
     };
   }
   function mostraElenco() {
-    const sem = !!(DETTAGLI[b.dataset.dett] || {}).semplice;
+    const def = DETTAGLI[b.dataset.dett] || {}, sem = !!def.semplice, sc = !!def.soloCornice;
+    const segno = sem ? "giallo" : sc ? "cornice2" : null;   // giallo (Pediatri, Veterinari) · solo cornice bianca (Defibrillatori)
     const rigo = [...document.querySelectorAll("#tv-offerta .tv-staz")].find(r => r.dataset.id === V.staz);
-    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => { r.classList.toggle(sem ? "giallo" : "tv-cornice", r === rigo); });
+    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => { r.classList.toggle(segno || "tv-cornice", r === rigo); });
     const g = rigo ? rigo.dataset.g : null, mappa = $("tv-mappa");
+    if (def.scheda && $("tv-scheda")) { const v = (V.voci || []).find(x => x.id === V.staz); $("tv-scheda").innerHTML = v ? def.scheda(v) : ""; }
     document.querySelectorAll("#tv-mappa .tv-pin").forEach(p => p.classList.toggle("giallo", sem && !!g && p.dataset.id === g));
     document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
       const si = !!g && c.dataset.id === g;
-      c.classList.toggle(sem ? "giallo" : "scelto", si);
-      if (sem) return;                                   // segnaposto semplice: resta com'è, cambia solo colore
+      c.classList.toggle(segno || "scelto", si);
+      if (segno) return;                                 // segnaposto semplice: resta com'è (cambia solo colore o cornice)
       if (c.dataset.l == null) { c.dataset.l = parseFloat(c.style.left); c.dataset.t = parseFloat(c.style.top); }
       let l = +c.dataset.l, t = +c.dataset.t;
       if (si && mappa) {                                   // il cartellino allargato non deve uscire dalla cartina
@@ -14651,7 +14681,7 @@
         studio: (insieme ? "0" : "1") + k, studioNome: nomeStudio(m.indirizzo), insieme,
         tit: !Object.values(conta).some(n => n > 1) ? "" : insieme ? esc(nomeStudio(m.indirizzo)) + (nomeStudio(m.indirizzo) !== String(m.indirizzo).trim() ? " · " + esc(String(m.indirizzo).replace(/^[^,]*,\s*/, "")) : "") : "Studi singoli",
         via: (insieme ? "" : esc(m.indirizzo || "") + " · ") + orario, destra: aperto ? "in studio" : esc(m.telefono || ""), destraCl: aperto ? "si" : "tel",
-        orario, tel: m.telefono || "" };
+        orario, tel: m.telefono || "", m };
     }).sort((a, b) => a.studio.localeCompare(b.studio) || a.nome.localeCompare(b.nome, "it"));   // prima gli studi con più medici
   };
   // cartellino di uno studio: con più persone il nome dello studio e quante sono, altrimenti il cognome
@@ -14722,13 +14752,13 @@
     },
     // DEFIBRILLATORI: spillo colorato secondo quando si può usare (verde 24 ore su 24, arancio orari limitati, grigio da verificare)
     defibrillatori: elencoConCartina({
-      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", semplice: true,
-      titoloLista: "<span style='font-size:30px'><span style='color:#15803d'>● 24 ore</span> &nbsp;<span style='color:#ea580c'>● orari limitati</span> &nbsp;<span style='color:#64748b'>● da verificare</span></span>",
+      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", soloCornice: true,
+      titoloLista: "<span style='font-size:30px'><span style='color:#15803d'>● 24 ore</span> &nbsp;<span style='color:#ea580c'>● orari limitati</span> &nbsp;<span style='color:#ca8a04'>● da verificare</span></span>",
       voci: () => {
         const ST = (D.dati && D.dati.defibrillatori && D.dati.defibrillatori.stato_postazioni) || {};
-        const CAT = { pubblico_24h: ["#16a34a", "24 ore", "si", 0], accesso_limitato: ["#ea580c", "orari limitati", "ar", 1] };
+        const CAT = { pubblico_24h: ["#16a34a", "24 ore", "si", 0], accesso_limitato: ["#ea580c", "orari limitati", "ar", 1] };   // gli altri: giallo
         return ((D.dae && D.dae.postazioni) || []).map(x => {
-          const st = ST[x.id] || {}, c = st.lat ? st : coordDi(x.indirizzo), k = CAT[x.categoria] || ["#64748b", "da verificare", "gr", 2];
+          const st = ST[x.id] || {}, c = st.lat ? st : coordDi(x.indirizzo), k = CAT[x.categoria] || ["#eab308", "da verificare", "gi", 2];
           return { id: x.id, nome: x.nome, lat: c && c.lat, lon: c && c.lon, colore: k[0], ord: k[3], x,
             via: `${esc(x.indirizzo || "")} · ${esc(x.accesso || "")}`, destra: k[1], destraCl: k[2] };
         }).sort((a, b) => a.ord - b.ord || a.nome.localeCompare(b.nome, "it"));
@@ -14757,6 +14787,22 @@
       riga: (v) => `<i>${v.ico}</i><span>${esc(v.nome)}</span><b${v.num.length > 6 && !v.unico ? ' class="lungo"' : ""}>${esc(v.num)}</b>`,
       cartello: () => "",
     }),
+    // AMBULANZE private: schede su fondo scuro, prima Putignano, poi i paesi vicini, poi i servizi su chiamata (H24)
+    ambulanze: elencoConCartina({
+      colore: "#dc2626", senzaCartina: true, schede: true, fitto: true,
+      titoloLista: "🚑 Ambulanze private <span class='tv-piccolo' style='font-weight:700;color:#fecaca'>· per le emergenze chiama sempre il 112</span>",
+      voci: () => {
+        const L = ((D.amb && D.amb.associazioni) || []).map((a, i) => {
+          const z = String(a.zona || ""), servizio = /H24|NAZIONALE|PROVINCIA|AREA|CENTRALE|SUD-EST/i.test(z);
+          const gruppo = /PUTIGNANO/i.test(z) && !servizio ? 0 : servizio ? 2 : 1;
+          return { id: "a" + i, nome: a.nome, a, gruppo, tit: ["A Putignano", "Nei paesi vicini", "Servizi su chiamata e H24"][gruppo],
+            zona: z.toLowerCase().replace(/(^|[\s(\/-])\p{L}/gu, m => m.toUpperCase()).replace(/\bH24\b/i, "H24") };
+        });
+        return L.sort((x, y) => x.gruppo - y.gruppo || x.zona.localeCompare(y.zona, "it") || x.nome.localeCompare(y.nome, "it"));
+      },
+      riga: (v) => `<i>🚑</i><span>${esc(v.nome)}<small>${esc(v.zona)}</small></span><b class="lungo">${(v.a.telefoni || []).map(esc).join("<br>")}</b>`,
+      cartello: () => "",
+    }),
     carburanti: elencoConCartina({
       colore: "#ca8a04", coloreLista: "#15803d", titoloMappa: "⛽ Distributori di Putignano", stretto: true,
       titoloLista: "💶 Prezzi <span class='tv-piccolo' style='font-weight:700'>· benzina self</span>",
@@ -14781,12 +14827,20 @@
       cartello: (vv) => vv.map(v => esc(v.nome)).join(" / ") + `<small>${vv.map(v => esc(v.x.indirizzo || "") + " · " + esc(v.destra)).join("<br>")}</small>`,
     }),
     medici: elencoConCartina({
-      colore: "#dc2626", senzaCartina: true, tabella: true,
-      titoloLista: "🩺 Medici di base · orari di " + GG[new Date().getDay()],
-      voci: () => vociMedici(D.medici && D.medici.medici).map(v => Object.assign(v, { tit: "", lat: null }))
+      colore: "#dc2626", senzaCartina: true, titoloScheda: "🩺 Medico di base",
+      titoloLista: "🕒 Medici · orari di " + GG[new Date().getDay()],
+      voci: () => vociMedici(D.medici && D.medici.medici).map(v => Object.assign(v, { tit: "", lat: null, via: "",
+          destra: v.destraCl === "si" ? "in studio" : v.orario.replace(/^oggi /, "").replace(/ · domani.*$/, ""), destraCl: v.destraCl === "si" ? "si" : "or" }))
         .sort((a, b) => a.nome.localeCompare(b.nome, "it")),                                   // in ordine alfabetico
-      riga: (v) => `<b>${esc(v.nome)}</b><span class="ind">${esc(v.studioNome)}</span><span class="or">${v.orario}</span>` +
-        `<span class="st${v.destraCl === "si" ? " si" : ""}">${v.destraCl === "si" ? "in studio" : esc(v.tel)}</span>`,
+      scheda: (v) => {
+        const NOMI = { lun: "Lunedì", mar: "Martedì", mer: "Mercoledì", gio: "Giovedì", ven: "Venerdì", sab: "Sabato", dom: "Domenica" };
+        const oggi = GIORNI3[new Date().getDay()], o = v.m.orari || {};
+        const giorni = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"].filter(g => (o[g] && o[g].length) || ["lun", "mar", "mer", "gio", "ven"].includes(g));
+        return `<div class="nome">${esc(v.nome)}</div><div class="ind">${esc(v.m.indirizzo || "")}</div>` +
+          `<div class="tel">📞 ${esc(v.tel || "–")}</div><table>${giorni.map(g => `<tr class="${g === oggi ? "oggi" : ""}"><td>${NOMI[g]}</td>` +
+          `<td>${o[g] && o[g].length ? esc(o[g].join(" · ")) : "—"}</td></tr>`).join("")}</table>` +
+          (v.destraCl === "si" ? `<div class="ora-si">● Adesso è in studio</div>` : "");
+      },
       cartello: () => "",
     }),
     pediatri: elencoConCartina({
@@ -14800,8 +14854,7 @@
         return { id: "v" + i, nome: v.nome, lat: c && c.lat, lon: c && c.lon, v, via: `${esc(v.indirizzo || "")}${v.citta ? " · " + esc(v.citta) : ""}`,
           destra: esc(v.telefono || ""), destraCl: "tel" };
       }),
-      cartello: (vv) => vv.map(v => esc(String(v.nome).replace(/\s+(della|del|dei|di)\s+dott.*$/i, "").slice(0, 26))).join(" / ") +
-        `<small>${vv.map(v => esc(v.nome) + (v.v.telefono ? " · 📞 " + esc(v.v.telefono) : "")).join("<br>")}</small>`,
+      cartello: (vv) => vv.map(v => esc(String(v.nome).trim().split(/\s+/).pop())).join(" / "),   // solo il cognome (ultima parola)
     }),
     farmacia: {
       aree: '"turno turno guardia guardia" "elenco elenco elenco prossimi"',
@@ -14885,7 +14938,7 @@
   };
   // servizi senza dati sul riquadro ma con una videata propria (OK)
   const DETT_DI = { "sez-meteo": "meteo", "sez-supermercati": "supermercati", "sez-medici": "medici", "sez-pediatri": "pediatri", "sez-veterinari": "veterinari",
-    "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze" };
+    "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze", "sez-ambulanze": "ambulanze" };
   const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Voli da Bari", "sez-farmacia": "💊 Farmacia di turno" };
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
