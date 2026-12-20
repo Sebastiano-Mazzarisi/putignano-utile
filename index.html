@@ -14094,6 +14094,21 @@
     #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 1.9vh; text-align: right; height: 2.4vh; }
     #tv-bacheca .tv-box { transition: box-shadow .15s; }
     #tv-bacheca .tv-box.tv-cornice { box-shadow: 0 0 0 .9vh #f5a314, 0 0 4vh 1vh rgba(245,163,20,.75); z-index: 2; }
+    /* videata di dettaglio di un riquadro (OK sul riquadro con la cornice): tutto lo schermo sotto la testata,
+       diviso in rettangoli grandi; il rettangolo piccolo con la ✕ torna alla bacheca */
+    #tv-bacheca .tv-dett { flex: 1; min-height: 0; display: none; gap: 2vh 1.4vw; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #tv-bacheca.dettaglio .tv-griglia { display: none; }
+    #tv-bacheca.dettaglio .tv-dett { display: grid; }
+    #tv-bacheca .tv-dett .tv-box h2 { font-size: 3.6vh; }
+    #tv-bacheca .tv-x { display: flex; align-items: center; justify-content: center; font-size: 7vh; font-weight: 900; color: #b91c1c; border-top-color: #b91c1c; padding: 0; }
+    #tv-bacheca .tv-elenco { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 1.4vh 1.2vw; }
+    #tv-bacheca .tv-fa { border-left: .6vh solid #cbd5e1; padding: .2vh 0 .2vh 1vw; }
+    #tv-bacheca .tv-fa.turno { border-left-color: #15803d; background: #f0fdf4; }
+    #tv-bacheca .tv-fa b { font-size: 2.6vh; }
+    #tv-bacheca .tv-fa .tv-piccolo { font-size: 1.95vh; line-height: 1.2; }
+    #tv-bacheca .tv-gm td { font-size: 2.1vh; padding: .3vh .8vw .3vh 0; vertical-align: top; border-top: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-gm td:first-child { font-weight: 800; white-space: nowrap; }
+    #tv-bacheca .tv-tel { font-size: 4.4vh; font-weight: 900; color: #15803d; font-variant-numeric: tabular-nums; }
     #tv-chiudi { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(2,6,23,.7); }
     #tv-chiudi.aperta { display: flex; }
     #tv-chiudi .tv-dom { background: #ffffff; border-radius: 3vh; padding: 5vh 4vw; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
@@ -14109,7 +14124,7 @@
       <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div>
       <div class="tv-meteo-ora" id="tv-meteo"></div><div class="tv-ora" id="tv-ora"></div></div>
     <div class="tv-griglia">
-      <div class="tv-box" style="grid-area:farmacia;--c:#15803d"><h2>💊 Farmacia di turno</h2><div id="tv-farmacia"></div></div>
+      <div class="tv-box" data-dett="farmacia" style="grid-area:farmacia;--c:#15803d"><h2>💊 Farmacia di turno</h2><div id="tv-farmacia"></div></div>
       <div class="tv-box" style="grid-area:butto;--c:#0f766e"><h2>♻️ Che butto?</h2><div id="tv-butto"></div></div>
       <div class="tv-box" style="grid-area:carburanti;--c:#ca8a04"><h2>⛽ Carburanti</h2><div id="tv-carburanti"></div></div>
       <div class="tv-box" style="grid-area:necrologi;--c:#334155"><h2>🕊️ Necrologi</h2><div class="tv-necro1" id="tv-necrologi"></div></div>
@@ -14118,6 +14133,7 @@
       <div class="tv-box" style="grid-area:pullman;--c:#16a34a"><h2 id="tv-pullman-tit">🚌 Pullman</h2><div id="tv-pullman"></div></div>
       <div class="tv-box" style="grid-area:aerei;--c:#0369a1"><h2>✈️ Voli da Bari</h2><div id="tv-aerei"></div></div>
     </div>
+    <div class="tv-dett" id="tv-dett"></div>
     <div class="tv-piede" id="tv-piede"></div>
     <div id="tv-chiudi"><div class="tv-dom"><p>Chiudere la bacheca sulla TV?</p>
       <button type="button" data-v="no" class="scelto">Continua</button><button type="button" data-v="si">Chiudi</button></div></div>`;
@@ -14290,6 +14306,70 @@
     return [["Follower", F.follower], ["Persone raggiunte", v28("persone")], ["Visite/Pagina", v28("visite_pagina")], ["Visualizzazioni", v28("visualizzazioni")]]
       .map(([et, v]) => `<div><span>${et}</span><b>${n(v)}</b></div>`).join("");
   }
+  // ---- VIDEATE DI DETTAGLIO: per ogni riquadro che ne ha una, la disposizione (grid-template-areas su 4 colonne,
+  // righe) e il contenuto dei rettangoli. Ogni videata ha il rettangolo piccolo "x" con la ✕ che torna alla bacheca.
+  const telTv = (t) => String(t || "").replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3");
+  const DETTAGLI = {
+    farmacia: {
+      aree: '"turno turno guardia guardia" "elenco elenco elenco prossimi" "elenco elenco elenco x"',
+      righe: "1.45fr 1fr .36fr",
+      riquadri: () => {
+        const F = (D.dati && D.dati.farmacie) || {};
+        const T = F.turni || {}, ora = new Date();
+        const oggi = (T[iso(ora)] || []), adesso = oggi.filter(f => inTurno(f, ora));
+        const turno = (adesso.length ? adesso : oggi).map(f => `<div class="tv-grande" style="font-size:5.4vh">${esc(f.nome)}</div>
+          <div class="tv-medio" style="font-size:3vh">${esc(f.indirizzo)}</div><div class="tv-tel">📞 ${esc(telTv(f.telefono))}</div>
+          <div class="tv-medio">Turno: ${esc(f.turno || "")}</div>${f.apertura ? `<div class="tv-piccolo">Apertura: ${esc(f.apertura)}</div>` : ""}`).join("<div class='tv-sep'></div>")
+          || "<div class='tv-medio'>Turno di oggi non disponibile</div>";
+        // prossimi turni (calendario del Comune): i giorni dopo oggi
+        const oggiIso = iso(ora);
+        const prossimi = (F.turni_comune || []).filter(t => t.data > oggiIso).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 4).map(t => {
+          const d = new Date(t.data + "T12:00:00");
+          return `<div class="tv-riga"><span class="tv-medio">${GG[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1}</span><b class="tv-medio">${esc(t.farmacia)}</b></div>`;
+        }).join("") || "<div class='tv-piccolo'>Calendario non disponibile</div>";
+        const nomiTurno = oggi.map(f => f.nome);
+        const elenco = (F.elenco || []).slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), "it")).map(f =>
+          `<div class="tv-fa${nomiTurno.includes(f.nome) ? " turno" : ""}"><b>${esc(f.nome)}</b>${nomiTurno.includes(f.nome) ? " <span class='tv-piccolo' style='color:#15803d;font-weight:800'>di turno</span>" : ""}
+            <div class="tv-piccolo tv-ag">${esc(f.indirizzo)}</div><div class="tv-piccolo">📞 ${esc(telTv(f.telefono))}</div></div>`).join("");
+        const gmOggi = typeof orariGuardiaMedica === "function" ? orariGuardiaMedica(ora, (F.turni_comune || [])) : "";
+        return [
+          ["turno", "#15803d", "💊 Farmacia di turno", turno],
+          ["guardia", "#b91c1c", "🩺 Guardia medica <span class='tv-medio' style='color:#0f172a'>· Via Cappuccini, 7</span>", `
+            ${gmOggi ? `<div class="tv-medio" style="color:#b91c1c;margin-bottom:.4vh">${esc(gmOggi)}</div>` : ""}
+            <table class="tv-gm"><tr><td>Feriali</td><td>20:00–22:30 in ambulatorio, poi al telefono fino alle 8:00</td></tr>
+            <tr><td>Sabato e prefestivi</td><td>10:00–13:00 · 15:30–22:30</td></tr><tr><td>Domenica e festivi</td><td>8:00–13:00 · 15:30–22:30</td></tr></table>
+            <div class="tv-tel" style="color:#b91c1c;margin-top:.4vh">📞 080 584 0815</div>
+            <div class="tv-piccolo">116 117 cure non urgenti (24 ore) · emergenze 112</div>`],
+          ["elenco", "#334155", "🏥 Farmacie di Putignano", `<div class="tv-elenco">${elenco || "<div class='tv-medio'>Elenco non disponibile</div>"}</div>`],
+          ["prossimi", "#15803d", "📅 Prossimi turni", prossimi],
+        ];
+      },
+    },
+  };
+  function disegnaDettaglio() {
+    const chi = b.dataset.dett, def = DETTAGLI[chi], box = $("tv-dett");
+    if (!def || !box) return;
+    const prima = (box.querySelector(".tv-cornice") || {}).dataset;
+    const area = prima ? prima.area : "x";
+    box.style.gridTemplateAreas = def.aree;
+    box.style.gridTemplateRows = def.righe;
+    let h = "";
+    try {
+      h = def.riquadri().map(([a, c, tit, corpo]) => `<div class="tv-box" data-area="${a}" style="grid-area:${a};--c:${c}"><h2>${tit}</h2><div style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">${corpo}</div></div>`).join("");
+    } catch (e) {}
+    h += `<div class="tv-box tv-x" data-area="x" style="grid-area:x" aria-label="Torna alla bacheca">✕</div>`;
+    if (box.dataset.h === h) return;
+    box.dataset.h = h; box.innerHTML = h;
+    (box.querySelector(`[data-area="${area}"]`) || box.querySelector('[data-area="x"]')).classList.add("tv-cornice");
+  }
+  function apriDettaglio(chi) {
+    if (!DETTAGLI[chi]) return false;
+    b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = "";
+    b.classList.add("dettaglio");
+    disegnaDettaglio();
+    return true;
+  }
+  function chiudiDettaglio() { b.classList.remove("dettaglio"); delete b.dataset.dett; }
   function meteo() {
     let h = "";
     const A = D.dati && D.dati.allerta && D.dati.allerta.giorni && D.dati.allerta.giorni[iso(new Date())];
@@ -14321,8 +14401,9 @@
         }
       } catch (e) {}
     }
+    if (b.classList.contains("dettaglio")) disegnaDettaglio();
     const agg = D.dati && D.dati.ultimo_aggiornamento;
-    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · sul telecomando OK per chiudere") : "";
+    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire") : "";
   }
   function orologio() {
     const d = new Date();
@@ -14370,7 +14451,8 @@
   // cornice arancione sui riquadri, spostata con le frecce in modo circolare: destra/sinistra passano da un riquadro
   // al successivo/precedente (dopo l'ultimo si torna al primo, e viceversa); su/giù restano nella colonna e girano
   function muoviCornice(k) {
-    const boxes = [...document.querySelectorAll("#tv-bacheca .tv-box")].map(x => ({ x, r: x.getBoundingClientRect() }))
+    const dove = b.classList.contains("dettaglio") ? "#tv-dett" : "#tv-bacheca .tv-griglia";
+    const boxes = [...document.querySelectorAll(dove + " > .tv-box")].map(x => ({ x, r: x.getBoundingClientRect() }))
       .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 5 ? a.r.top - b.r.top : a.r.left - b.r.left));   // ordine di lettura
     if (!boxes.length) return;
     let i = boxes.findIndex(o => o.x.classList.contains("tv-cornice"));
@@ -14397,7 +14479,14 @@
     try { if (window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
+    if (b.classList.contains("dettaglio")) {                        // videata di dettaglio
+      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
+      else if (indietro || (ok && document.querySelector("#tv-dett .tv-cornice.tv-x"))) chiudiDettaglio();   // ✕ o Indietro: alla bacheca
+      return;
+    }
     if (!d.classList.contains("aperta")) {
+      const scelto = document.querySelector("#tv-bacheca .tv-griglia > .tv-cornice");
+      if (ok && scelto && apriDettaglio(scelto.dataset.dett)) return;   // OK sul riquadro: la sua videata a tutto schermo
       if (ok) d.classList.add("aperta");
       else if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
       else if (indietro) document.querySelectorAll("#tv-bacheca .tv-cornice").forEach(x => x.classList.remove("tv-cornice"));
