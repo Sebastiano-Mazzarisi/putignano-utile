@@ -1,0 +1,181 @@
+{
+ "nota": "Posizioni (OpenStreetMap/Nominatim) degli indirizzi dei servizi, usate dalle cartine della bacheca TV. Le crea e aggiorna Coordinate.py; le voci con \"manuale\": true non vengono mai cambiate dal programma.",
+ "aggiornato": "20/12/2026",
+ "indirizzi": {
+  "Via Anna Frank 33": {
+   "lat": 40.845775,
+   "lon": 17.124924,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Brenta 23": {
+   "lat": 40.847264,
+   "lon": 17.125202,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Giacomo Puccini, 5": {
+   "lat": 40.848111,
+   "lon": 17.133172,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Giovanni Tateo, 10": {
+   "lat": 40.849964,
+   "lon": 17.121121,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Nazario Sauro 22": {
+   "lat": 40.851499,
+   "lon": 17.116394,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Richard Wagner, 2": {
+   "lat": 40.850503,
+   "lon": 17.132035,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Turi, 1": {
+   "lat": 40.853737,
+   "lon": 17.11665,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Turi, snc": {
+   "lat": 40.853737,
+   "lon": 17.11665,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Valentino Dalessandro, 22": {
+   "lat": 40.855876,
+   "lon": 17.113381,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Vincenzo Laterza, 42": {
+   "lat": 40.847207,
+   "lon": 17.12689,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Viale della Repubblica, 15/A": {
+   "lat": 40.855821,
+   "lon": 17.11574,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Viale Cristoforo Colombo, 21": {
+   "lat": 40.85264,
+   "lon": 17.13006,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Via per Castellana": {
+   "lat": 40.85512,
+   "lon": 17.13147,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Viale Federico II, 32": {
+   "lat": 40.84973,
+   "lon": 17.12705,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Viale Gioacchino Murat, 59": {
+   "lat": 40.844996,
+   "lon": 17.125321,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Casa di Comunità, Via Pasquale De Cataldo 1": {
+   "lat": 40.852187,
+   "lon": 17.118339,
+   "precisione": "vicino",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Via G.B. Carafa Balì 18": {
+   "lat": 40.848449,
+   "lon": 17.129006,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Giambattista Carafa Balì, 30": {
+   "lat": 40.847585,
+   "lon": 17.129075,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Roma, 8": {
+   "lat": 40.848937,
+   "lon": 17.118878,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via G.B. Carafa Balì": {
+   "lat": 40.846973,
+   "lon": 17.129523,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Piazza San Domenico, 19": {
+   "lat": 40.848393,
+   "lon": 17.125903,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Via Vincenzo Petruzzi, 18": {
+   "lat": 40.853455,
+   "lon": 17.121343,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Via Diaz, 30": {
+   "lat": 40.856507,
+   "lon": 17.118526,
+   "precisione": "via",
+   "fonte": "OpenStreetMap",
+   "manuale": false
+  },
+  "Via Eroi del Mare, 3": {
+   "lat": 40.848229,
+   "lon": 17.127506,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  },
+  "Via Foggia La Rosa, 3": {
+   "lat": 40.859978,
+   "lon": 17.118483,
+   "precisione": "luogo",
+   "fonte": "OpenStreetMap",
+   "manuale": true
+  }
+ }
+}

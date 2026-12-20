@@ -45,6 +45,10 @@ rem solo se albo.json manca o ha piu' di 8 ore (cosi' la pubblicazione resta vel
 echo [1d] Avvisi del Comune (Albo pretorio) >> "%LOG%"
 if exist "Albo.py" python Albo.py --se-vecchio 8 >> "%LOG%" 2>&1
 
+rem posizioni sulla cartina (bacheca TV) degli indirizzi nuovi di supermercati, medici, veterinari, defibrillatori
+echo [1f] Posizioni degli indirizzi (Coordinate.py) >> "%LOG%"
+if exist "Coordinate.py" python Coordinate.py >> "%LOG%" 2>&1
+
 rem Nati (nati.json): numeri ISTAT dei bambini nati a Putignano; l'ISTAT li aggiorna una volta al mese,
 rem quindi si scaricano solo se nati.json ha piu' di 20 ore (una volta al giorno, con la pubblicazione del mattino)
 echo [1e] Nati (ISTAT) >> "%LOG%"

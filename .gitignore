@@ -138,3 +138,8 @@ albo.tmp
 Nati.py
 Manuale-Nati.md
 nati.tmp
+
+# Posizioni degli indirizzi per le cartine della bacheca TV: script e manuale restano sul PC; online va solo coordinate.json
+Coordinate.py
+Manuale-Coordinate.md
+coordinate.tmp
