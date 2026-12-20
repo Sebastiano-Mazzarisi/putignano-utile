@@ -14627,13 +14627,14 @@
   function elencoConCartina(cfg) {
     return {
       semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda,
-      colonne: cfg.treColonne ? "repeat(3, minmax(0, 1fr))" : "",
+      // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
+      colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
       aree: cfg.treColonne ? '"mappa det lista" "mappa det lista"' : cfg.scheda ? '"det det lista lista" "det det lista lista"' : cfg.senzaCartina ? '"lista lista lista lista" "lista lista lista lista"' : cfg.stretto ? '"mappa mappa mappa lista" "mappa mappa mappa lista"' : '"mappa mappa lista lista" "mappa mappa lista lista"',
       righe: "1fr 1fr",
       riquadri: () => (cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]])
         .concat(cfg.scheda ? [["det", cfg.colore, cfg.titoloScheda || "", `<div id="tv-scheda" class="tv-scheda"></div>`]] : []).concat([
-        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta" class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}${cfg.fitto ? " fitto" : ""}"></div>`],
+        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta"${cfg.colonneElenco ? ` style="grid-template-columns:${cfg.colonneElenco}"` : ""} class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}${cfg.fitto ? " fitto" : ""}"></div>`],
       ]),
       // si richiama anche a ogni aggiornamento (ogni 30 secondi): ridisegna solo quello che è cambiato
       dopo: () => {
@@ -14796,7 +14797,7 @@
     },
     // DEFIBRILLATORI: spillo colorato secondo quando si può usare (verde 24 ore su 24, arancio orari limitati, grigio da verificare)
     defibrillatori: elencoConCartina({
-      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", soloCornice: true, treColonne: true, titoloScheda: "💓 Defibrillatore",
+      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", soloCornice: true, treColonne: true, colonne: "repeat(3, minmax(0, 1fr))", titoloScheda: "💓 Defibrillatore",
       scheda: (v) => `<div class="nome" style="font-size:40px">${esc(v.x.nome)}</div><div class="ind">${esc(v.x.indirizzo || "")}</div>` +
         `<div class="tel" style="color:${v.colore === "#eab308" ? "#a16207" : v.colore}">● ${esc(v.destra)}</div><div class="ind">${esc(v.x.accesso || "")}</div>` +
         (v.x.installato ? `<div class="ind" style="font-weight:600">Installato: ${esc(v.x.installato)}</div>` : ""),
@@ -14835,7 +14836,7 @@
     }),
     // AMBULANZE private: schede su fondo scuro, prima Putignano, poi i paesi vicini, poi i servizi su chiamata (H24)
     ambulanze: elencoConCartina({
-      colore: "#dc2626", senzaCartina: true, dueColonne: true, titoloScheda: "🚑 Ambulanza privata",
+      colore: "#dc2626", senzaCartina: true, dueColonne: true, colonne: "minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 1.3fr) minmax(0, 1.3fr)", titoloScheda: "🚑 Ambulanza privata",
       titoloLista: "🚑 Ambulanze private <span class='tv-piccolo' style='font-weight:700'>· per le emergenze chiama il 112</span>",
       voci: () => {
         const L = ((D.amb && D.amb.associazioni) || []).map((a, i) => {

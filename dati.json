@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "21/12/2026 00:17",
-  "carburanti_aggiornati": "21/12/2026 00:17",
-  "notizie_aggiornate": "21/12/2026 00:17",
+  "ultimo_aggiornamento": "21/12/2026 00:31",
+  "carburanti_aggiornati": "21/12/2026 00:31",
+  "notizie_aggiornate": "21/12/2026 00:31",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "21/12/2026 00:17",
+  "farmacie_aggiornate": "21/12/2026 00:31",
   "farmacie": {
     "turni": {
       "2026-12-21": [
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "21/12/2026 00:17",
+  "joyfit_aggiornata": "21/12/2026 00:31",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1484,9 +1484,7 @@
       ]
     }
   },
-  "errori": [
-    "Ricerca DAE OpenStreetMap: Expecting value: line 1 column 1 (char 0)"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261220_1428",
     "giorni": {
@@ -1545,9 +1543,9 @@
     "messaggio_puglia": "n.1 del 19/12/2026"
   },
   "defibrillatori": {
-    "ultimo_controllo": "21/12/2026 00:18",
+    "ultimo_controllo": "21/12/2026 00:31",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
-    "stato_controllo": "parziale",
+    "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
         "fonte_verificata": "21/12/2026",
@@ -1573,7 +1571,7 @@
       "parini": {
         "fonte_verificata": "21/12/2026",
         "fonte_non_trovata": "",
-        "riscontro_osm": "20/12/2026",
+        "riscontro_osm": "21/12/2026",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
@@ -1601,8 +1599,6 @@
     },
     "nuove_postazioni": [],
     "candidati_da_verificare": [],
-    "errori_controllo": [
-      "Ricerca DAE OpenStreetMap: Expecting value: line 1 column 1 (char 0)"
-    ]
+    "errori_controllo": []
   }
 }
