@@ -14113,7 +14113,38 @@
     #tv-bacheca .tv-allerta { padding: 6.48px 19.2px; border-radius: 10.8px; font-weight: 900; font-size: 25.92px; }
     #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 20.52px; text-align: right; height: 25.92px; }
     #tv-bacheca .tv-box { transition: box-shadow .15s; }
-    #tv-bacheca .tv-box.tv-cornice { box-shadow: 0 0 0 9.72px #f5a314, 0 0 43.2px 10.8px rgba(245,163,20,.75); z-index: 2; }
+    /* cornice del riquadro scelto: bianca, lampeggia piano (una volta al secondo); appena si sposta parte accesa */
+    #tv-bacheca .tv-box.tv-cornice, #tv-bacheca .tv-cartello.tv-cornice { z-index: 4; animation: tv-lampeggio 1s ease-in-out infinite; }
+    @keyframes tv-lampeggio {
+      0%, 100% { box-shadow: 0 0 0 10px #ffffff, 0 0 40px 14px rgba(255,255,255,.75); }
+      50%      { box-shadow: 0 0 0 10px rgba(255,255,255,.25), 0 0 40px 14px rgba(255,255,255,0); }
+    }
+    /* cartina dei carburanti: tessere della mappa stradale e cartelli con il nome dei distributori */
+    #tv-bacheca .tv-mappa { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #e5e7eb; }
+    #tv-bacheca .tv-mappa img { position: absolute; display: block; max-width: none; }
+    #tv-bacheca .tv-pin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #ca8a04; border: 4px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.45); z-index: 2; }
+    #tv-bacheca .tv-cartello { position: absolute; z-index: 3; background: #fff; border: 3px solid #ca8a04; border-radius: 10px; padding: 3px 10px; white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,.35); font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.15; text-align: center; }
+    #tv-bacheca .tv-cartello small { display: none; font-size: 16px; font-weight: 700; color: #475569; }
+    #tv-bacheca .tv-cartello.tv-cornice small { display: block; }
+    #tv-bacheca .tv-cartello b { color: #15803d; }
+    #tv-bacheca .tv-staz { padding: 7px 10px; border-radius: 10px; border-bottom: 2px solid #e2e8f0; }
+    #tv-bacheca .tv-staz .r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    #tv-bacheca .tv-staz .r1 b { font-size: 25px; color: #0f172a; display: inline; }
+    #tv-bacheca .tv-staz.scelta .r1 b { color: #ffffff; }
+    #tv-bacheca .tv-staz .r1 span { font-size: 25px; font-weight: 900; color: #15803d; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-staz .via { font-size: 18px; color: #64748b; }
+    #tv-bacheca .tv-staz .tutti { display: none; margin-top: 6px; }
+    #tv-bacheca .tv-staz.scelta { background: #1e293b; color: #fff; border-color: transparent; box-shadow: 0 0 0 4px #ffffff, 0 0 18px rgba(0,0,0,.4); }
+    #tv-bacheca .tv-staz.scelta .via { color: #cbd5e1; }
+    #tv-bacheca .tv-staz.scelta .r1 span { color: #4ade80; }
+    #tv-bacheca .tv-staz.scelta .tutti { display: block; }
+    #tv-bacheca .tv-staz .tutti div { display: flex; justify-content: space-between; font-size: 21px; font-weight: 700; padding: 2px 0; }
+    #tv-bacheca .tv-staz .tutti div span { color: #4ade80; font-weight: 900; font-variant-numeric: tabular-nums; }
+    /* distributore scelto: sulla cartina chiara la cornice bianca non basta, il cartello diventa pieno e più grande */
+    #tv-bacheca .tv-cartello.tv-cornice { background: #1e293b; border-color: #ffffff; color: #ffffff; transform: scale(1.15); padding: 6px 14px; }
+    #tv-bacheca .tv-cartello.tv-cornice small { color: #e2e8f0; }
+    #tv-bacheca .tv-cartello.tv-cornice b { color: #4ade80; }
     /* videata di dettaglio di un riquadro (OK sul riquadro con la cornice): tutto lo schermo sotto la testata,
        diviso in rettangoli grandi; il rettangolo piccolo con la ✕ torna alla bacheca */
     #tv-bacheca .tv-dett { flex: 1; min-height: 0; display: none; gap: 21.6px 26.88px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -14325,7 +14356,114 @@
   // ---- VIDEATE DI DETTAGLIO: per ogni riquadro che ne ha una, la disposizione (grid-template-areas su 4 colonne,
   // righe) e il contenuto dei rettangoli. Ogni videata ha il rettangolo piccolo "x" con la ✕ che torna alla bacheca.
   const telTv = (t) => String(t || "").replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3");
+  // cartina stradale (tessere ArcGIS World Street Map, come nell'app) che contiene tutti i punti, con un cartello per punto;
+  // i cartelli che si sovrappongono si spostano sotto, a destra o a sinistra del punto
+  function cartina(el, punti) {
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H || !punti.length) return;
+    const px = (lat, lon, z) => { const n = 256 * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180);
+      return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+    const P0 = punti.map(p => px(p.lat, p.lon, 0));
+    const xs = P0.map(p => p[0]), ys = P0.map(p => p[1]);
+    const dx = Math.max(...xs) - Math.min(...xs) || 1e-6, dy = Math.max(...ys) - Math.min(...ys) || 1e-6;
+    const scala = Math.min(W * 0.78 / dx, H * 0.72 / dy, 256 * Math.pow(2, 17) / 256);   // margine per i cartelli
+    const z = Math.min(17, Math.floor(Math.log2(scala))), k = scala / Math.pow(2, z);   // tessere di livello z ingrandite di k (1..2)
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2 * scala, cy = (Math.max(...ys) + Math.min(...ys)) / 2 * scala;
+    const ox = cx - W / 2, oy = cy - H / 2, lato = 256 * k;
+    let h = "";
+    for (let tx = Math.floor(ox / lato); tx * lato < ox + W; tx++)
+      for (let ty = Math.floor(oy / lato); ty * lato < oy + H; ty++)
+        h += `<img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${tx}" style="left:${(tx * lato - ox).toFixed(1)}px;top:${(ty * lato - oy).toFixed(1)}px;width:${(lato + 0.6).toFixed(1)}px;height:${(lato + 0.6).toFixed(1)}px">`;
+    el.innerHTML = h;
+    // i punti si mettono tutti prima: nessun cartello deve coprire un punto
+    const XY = P0.map(p => [p[0] * scala - ox, p[1] * scala - oy]);
+    const presi = XY.map(([x, y]) => [x - 14, y - 14, x + 14, y + 14]);
+    XY.forEach(([x, y]) => { const pin = document.createElement("div"); pin.className = "tv-pin"; pin.style.left = x + "px"; pin.style.top = y + "px"; el.appendChild(pin); });
+    punti.forEach((p, i) => {
+      const [x, y] = XY[i];
+      const c = document.createElement("div"); c.className = "tv-cartello"; c.innerHTML = p.testo; if (p.id) c.dataset.id = p.id; c.dataset.x = x; c.dataset.y = y; el.appendChild(c);
+      const w = c.offsetWidth, hh = c.offsetHeight;
+      // posizioni provate: sopra, sotto, ai lati e in diagonale, sempre più lontano; se il cartello è staccato dal punto
+      // una linea li collega
+      const prove = [];
+      [16, 60, 110, 170, 240].forEach(r => [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]].forEach(([a, bb]) => {
+        prove.push([x + a * (r + (a ? 0 : 0)) - (a > 0 ? 0 : a < 0 ? w : w / 2), y + bb * r - (bb > 0 ? 0 : bb < 0 ? hh : hh / 2)]);
+      }));
+      const libero = ([l, t]) => l >= 2 && t >= 2 && l + w <= W - 2 && t + hh <= H - 2 && !presi.some(r => l < r[2] + 4 && l + w + 4 > r[0] && t < r[3] + 4 && t + hh + 4 > r[1]);
+      const [l, t] = prove.find(libero) || prove[0];
+      c.style.left = l + "px"; c.style.top = t + "px";
+      presi.push([l, t, l + w, t + hh]);
+      const vx = Math.min(Math.max(x, l), l + w), vy = Math.min(Math.max(y, t), t + hh);   // punto del cartello più vicino
+      if (Math.hypot(vx - x, vy - y) > 20) {
+        const ln = document.createElement("div");
+        ln.style.cssText = `position:absolute;z-index:1;left:${x}px;top:${y - 2}px;width:${Math.hypot(vx - x, vy - y)}px;height:4px;background:#ca8a04;` +
+          `transform-origin:0 2px;transform:rotate(${Math.atan2(vy - y, vx - x)}rad);border-radius:2px`;
+        el.appendChild(ln);
+      }
+    });
+  }
+  // carburanti: le frecce passano da un distributore all'altro sulla cartina (cornice bianca sul cartello) e a destra
+  // compare la sua offerta; senza distributore scelto a destra ci sono i prezzi più bassi di Putignano
+  function mostraOfferta() {
+    const C = ((D.dati && D.dati.carburanti) || []).filter(x => +x.lat && +x.lon);
+    const mappa = $("tv-mappa");
+    document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
+      const si = c.dataset.id === V.staz;
+      c.classList.toggle("tv-cornice", si);
+      if (c.dataset.l == null) { c.dataset.l = parseFloat(c.style.left); c.dataset.t = parseFloat(c.style.top); }
+      let l = +c.dataset.l, t = +c.dataset.t;
+      if (si && mappa) {                                   // il cartello allargato non deve uscire dalla cartina
+        const w = c.offsetWidth * 1.15, hh = c.offsetHeight * 1.15, W = mappa.clientWidth, H = mappa.clientHeight;
+        l = Math.min(Math.max(l, 10 + (w - c.offsetWidth) / 2), W - c.offsetWidth - (w - c.offsetWidth) / 2 - 10);
+        t = Math.min(Math.max(t, 10 + (hh - c.offsetHeight) / 2), H - c.offsetHeight - (hh - c.offsetHeight) / 2 - 10);
+      }
+      c.style.left = l + "px"; c.style.top = t + "px";
+    });
+    const box = $("tv-offerta");
+    if (!box) return;
+    const prezzo = (s, t) => { const p = (s.prezzi || []).filter(x => x.carburante === t && x.prezzo > 0).sort((a, b) => (b.self - a.self) || a.prezzo - b.prezzo)[0]; return p ? p.prezzo : null; };
+    const ordine = ["Benzina", "Gasolio", "GPL", "Metano"], o = (x) => { const i = ordine.indexOf(x.carburante); return i < 0 ? 99 : i; };
+    // tutti i distributori, dal più economico (benzina self); il rigo di quello scelto si evidenzia e mostra tutti i prezzi
+    const L = C.slice().sort((a, b) => (prezzo(a, "Benzina") || 99) - (prezzo(b, "Benzina") || 99));
+    const h = L.map(s => {
+      const id = s.id || s.indirizzo, pb = prezzo(s, "Benzina");
+      const tutti = (s.prezzi || []).filter(p => p.prezzo > 0).sort((a, b) => (o(a) - o(b)) || (b.self - a.self))
+        .map(p => `<div>${esc(p.carburante)} ${p.self ? "self" : "servito"}<span>${euro(p.prezzo)}</span></div>`).join("");
+      return `<div class="tv-staz${id === V.staz ? " scelta" : ""}"><div class="r1"><b>${esc(s.bandiera || s.nome || "")}</b><span>${pb ? euro(pb) : "–"}</span></div>
+        <div class="via">${esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim())}</div><div class="tutti">${s.telefono ? `<div>📞 ${esc(s.telefono)}</div>` : ""}${tutti}</div></div>`;
+    }).join("");
+    if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h || "<div class='tv-medio'>Prezzi non disponibili</div>"; stringi(box.closest(".tv-box")); }
+  }
+  function muoviStazione(k) {
+    const cart = [...document.querySelectorAll("#tv-mappa .tv-cartello")];
+    if (!cart.length) return;
+    const pos = (c) => [+c.dataset.x, +c.dataset.y];       // posizione del distributore (il punto), non del cartello
+    const asse = /Left|Right/.test(k) ? 0 : 1;               // destra/sinistra in ordine da ovest a est, su/giù da nord a sud
+    const ord = cart.slice().sort((a, b) => pos(a)[asse] - pos(b)[asse] || pos(a)[1 - asse] - pos(b)[1 - asse]);
+    const i = ord.findIndex(c => c.dataset.id === V.staz);
+    const avanti = k === "ArrowRight" || k === "ArrowDown";
+    const j = i < 0 ? (avanti ? 0 : ord.length - 1) : (i + (avanti ? 1 : -1) + ord.length) % ord.length;   // circolare
+    V.staz = ord[j].dataset.id;
+    mostraOfferta();
+  }
   const DETTAGLI = {
+    carburanti: {
+      aree: '"mappa mappa mappa prezzi" "mappa mappa mappa prezzi"',
+      righe: "1fr 1fr",
+      riquadri: () => [
+        ["mappa", "#ca8a04", "⛽ Distributori di Putignano", `<div class="tv-mappa" id="tv-mappa"></div>`],
+        ["prezzi", "#15803d", "💶 Prezzi <span id='tv-offerta-tit' class='tv-piccolo' style='font-weight:700'>· benzina self</span>", `<div id="tv-offerta"></div>`],
+      ],
+      dopo: () => {
+        const C = (D.dati && D.dati.carburanti) || [];
+        const self = (s, t) => { const p = (s.prezzi || []).filter(x => x.carburante === t && x.prezzo > 0).sort((a, b) => (b.self - a.self) || a.prezzo - b.prezzo)[0]; return p ? euro(p.prezzo) : ""; };
+        const punti = C.filter(s => +s.lat && +s.lon).map(s => ({ lat: +s.lat, lon: +s.lon,
+          id: s.id || s.indirizzo, testo: `${esc(s.bandiera || s.nome || "")}<small>${esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/,?\s*km.*$/i, "").split(",")[0].trim())}${self(s, "Benzina") ? " · <b>" + self(s, "Benzina") + "</b>" : ""}</small>` }));
+        const el = $("tv-mappa");
+        if (el) cartina(el, punti);
+        mostraOfferta();
+      },
+    },
     farmacia: {
       aree: '"turno turno guardia guardia" "elenco elenco elenco prossimi"',
       righe: "1.3fr 1fr",
@@ -14387,9 +14525,10 @@
     } catch (e) {}
     if (box.dataset.h === h) return;
     box.dataset.h = h; box.innerHTML = h;
-    box.querySelectorAll(":scope > .tv-box").forEach(stringi);
+    box.querySelectorAll(":scope > .tv-box").forEach(x => { if (!x.querySelector(".tv-mappa")) stringi(x); });
+    if (def.dopo) try { def.dopo(); } catch (e) {}
     const sel = box.querySelector(`[data-area="${area}"]`) || box.querySelector(".tv-box");
-    if (sel) sel.classList.add("tv-cornice");
+    if (sel && !def.dopo) sel.classList.add("tv-cornice");     // carburanti: la cornice va sui distributori
   }
   // ---- GRUPPI E SERVIZI (gli stessi della prima videata dell'app, letti dalla pagina: un servizio nuovo compare da solo)
   const GRUPPI = [
@@ -14401,7 +14540,7 @@
   ];
   // servizi con dati dal vivo sulla TV: id del riquadro dell'app → [contenitore, colore, videata di dettaglio]
   const DAL_VIVO = {
-    "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e"], "sez-carburanti": ["tv-carburanti", "#ca8a04"],
+    "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e"], "sez-carburanti": ["tv-carburanti", "#ca8a04", "carburanti"],
     "sez-decessi": ["tv-necrologi", "#334155"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c"],
     "sez-pullman": ["tv-pullman", "#16a34a"], "sez-aeroporto": ["tv-aerei", "#0369a1"]
   };
@@ -14471,7 +14610,7 @@
   }
   function apriDettaglio(chi) {
     if (!DETTAGLI[chi]) return false;
-    b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = "";
+    b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = ""; V.staz = null;
     b.classList.add("dettaglio");
     disegnaDettaglio();
     return true;
@@ -14511,7 +14650,7 @@
         stringi(box);
       } catch (e) {}
     }
-    if (b.classList.contains("dettaglio")) disegnaDettaglio();
+    if (b.classList.contains("dettaglio")) { disegnaDettaglio(); if (b.dataset.dett === "carburanti") mostraOfferta(); }
     const agg = D.dati && D.dati.ultimo_aggiornamento;
     $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
   }
@@ -14590,7 +14729,7 @@
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
     if (b.classList.contains("dettaglio")) {                        // videata di dettaglio: Indietro torna ai servizi del gruppo
-      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
+      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { if (b.dataset.dett === "carburanti") muoviStazione(k); else muoviCornice(k); }
       else if (indietro) chiudiDettaglio();
       return;
     }
