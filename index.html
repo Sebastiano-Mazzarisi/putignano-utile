@@ -164,8 +164,10 @@
     /* pulsante PDF: verde chiaro come i riquadri Carnevale/Palestra, in prima videata e in ogni servizio */
     #btn-pdf, #vs-pdf { background: #f3fbf5; border: 2px solid #f3fbf5; color: var(--primary-dark); }
     /* prima videata: icona PDF al posto del confetto con la scritta (durante la creazione torna la scritta) */
-    #btn-pdf:has(img), #vs-pdf:has(img) { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; min-width: 0; line-height: 0; }
-    #btn-pdf img, #vs-pdf img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+    /* PDF: come le altre icone, scritta scura su fondo bianco */
+    #btn-pdf, #vs-pdf { background: #ffffff; border: 2px solid #ffffff; width: 40px; height: 40px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .ico-pdf { font-weight: 900; font-size: .74rem; letter-spacing: .02em; line-height: 1; color: var(--primary-dark); font-family: inherit; }
 
     /* testata: una sola riga di pulsanti, tutti alti 40 px */
     .riga-testata.riga-nascosta { display: none !important; }
@@ -181,7 +183,7 @@
     .vs-btn.vs-lente[hidden] { display: none !important; }
     .riga-testata { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-tondo { appearance: none; border: 2px solid #facc15; background: #facc15; color: #0f172a; font-size: 0.95rem; font-weight: 900; min-width: 52px; min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-    .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
+    .btn-facebook { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #ffffff; color: var(--primary-dark); border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-decoration: none; flex: 0 0 auto; }
     .btn-facebook:active { transform: scale(0.96); }
     .st-graf { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
     .st-graf .st-card { background: #ffffff; border: 1px solid #0f172a; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
@@ -2133,12 +2135,12 @@
       <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
       <button type="button" id="btn-tv" class="btn-condividi btn-tv" hidden title="Putignano Utile sulla TV di casa" aria-label="Mostra Putignano Utile sulla TV"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
       </a>
       <button type="button" id="btn-condividi" class="btn-condividi" title="Condividi / Salva sulla Home" aria-label="Condividi o salva sulla Home">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
-      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png). Sul PC sostituisce i file nella cartella scelta; Maiusc+clic per cambiare cartella" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
+      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png). Sul PC sostituisce i file nella cartella scelta; Maiusc+clic per cambiare cartella" aria-label="PDF"><span class="ico-pdf">PDF</span></button>
       <button type="button" id="btn-cerca" class="btn-condividi btn-cerca" hidden title="Cerca in tutti i servizi" aria-label="Cerca in tutti i servizi">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
       </button>
@@ -2717,7 +2719,7 @@
       <button type="button" class="vs-btn" id="vs-succ" aria-label="Sezione successiva" title="Sezione successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="#1e3a8a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="vs-nav">
-      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina" aria-label="PDF"><img src="icona-pdf.png" alt="PDF" width="40" height="40"></button>
+      <button type="button" class="vs-btn" id="vs-pdf" title="Crea il PDF di questa pagina" aria-label="PDF"><span class="ico-pdf">PDF</span></button>
       <button type="button" class="vs-btn vs-lente" id="vs-lente" title="Cerca in tutti i servizi" aria-label="Cerca in tutti i servizi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
     </div>
   </div>
@@ -3889,7 +3891,7 @@
         "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'>" +
         "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Segui sulla TV' aria-label='Segui il treno sulla TV' hidden><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='2.5' y='5' width='19' height='12.5' rx='2' fill='none' stroke='currentColor' stroke-width='2.2'/><path d='M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden></span></button>" +
         "<button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
-        "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button>" +
+        "<span class='ico-pdf'>PDF</span></button>" +
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
         "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>" +
         "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
@@ -5042,7 +5044,7 @@
       ov.id = "volo-ov"; ov.className = "segui-ov"; ov.hidden = true;
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il volo'><div class='segui-testa'><div><div class='segui-titolo' id='volo-titolo'></div>" +
         "<div class='segui-sotto' id='volo-sotto'></div></div><div class='segui-tasti'><button type='button' class='volo-pdf' id='volo-pdf' title='Foglio riepilogativo del volo (PDF)' aria-label='PDF' hidden>" +
-        "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
+        "<span class='ico-pdf'>PDF</span></button><button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div></div>" +
         "<div class='segui-stato' id='volo-stato'></div><div class='segui-voce' id='volo-voce' hidden><label class='segui-voce-dove'>Annuncia voce <select id='volo-voce-scelte' aria-label='Dove annunciare a voce il volo'></select></label><span id='volo-voce-nota'></span></div><div class='volo-corpo'><div class='volo-dati' id='volo-dati'></div><div class='volo-mappa' id='volo-mappa' hidden></div>" +
         "<div class='volo-video' id='volo-video'></div><ol class='volo-eventi' id='volo-eventi'></ol></div><div class='segui-piede' id='volo-piede'></div></div>";
       document.body.appendChild(ov);
@@ -7759,7 +7761,7 @@
       if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
       else alert("Non è stato possibile creare i volantini. Controlla la connessione e riprova.\n(" + ((e && e.message) || e) + ")");
     } finally {
-      btn.disabled = false; btn.innerHTML = '<img src="icona-pdf.png" alt="PDF" width="40" height="40">';
+      btn.disabled = false; btn.innerHTML = '<span class="ico-pdf">PDF</span>';
     }
   }
   // Il PDF è creato al momento dell'apertura: l'anteprima e il file scaricato coincidono.
@@ -9234,7 +9236,7 @@
       } catch (e) {
         window.open(JF_PDF_DRIVE, "_blank", "noopener");   // non ancora pubblicato o senza rete: si apre quello su Drive
       } finally {
-        btnPdfSez.disabled = false; btnPdfSez.innerHTML = '<img src="icona-pdf.png" alt="PDF" width="40" height="40">';
+        btnPdfSez.disabled = false; btnPdfSez.innerHTML = '<span class="ico-pdf">PDF</span>';
       }
     }
     async function creaPdfSezione() {
@@ -9949,7 +9951,7 @@
       } finally {
         if (foglio) foglio.remove();
         if (cornice) cornice.chiudi();
-        btnPdfSez.disabled = false; btnPdfSez.innerHTML = '<img src="icona-pdf.png" alt="PDF" width="40" height="40">';
+        btnPdfSez.disabled = false; btnPdfSez.innerHTML = '<span class="ico-pdf">PDF</span>';
       }
     }
     btnPdfSez.addEventListener("click", creaPdfSezione);
@@ -13872,15 +13874,15 @@
     #tv-bacheca .tv-meteo-ora b { font-size: 6vh; }
     #tv-bacheca .tv-ora { font-size: 8.5vh; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 2vw; }
     #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 2vh 1.4vw;
-      grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr;
-      grid-template-areas: "farmacia butto carburanti" "necrologi necrologi carnevale"; }
+      grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr;
+      grid-template-areas: "farmacia butto carburanti carnevale" "necrologi necrologi pullman aerei"; }
     #tv-bacheca .tv-box { background: #ffffff; border-radius: 2.2vh; padding: 2vh 1.4vw; box-shadow: 0 1vh 3vh rgba(0,0,0,.35);
       display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-top: 1.1vh solid var(--c, #1e40af); }
     #tv-bacheca .tv-box h2 { margin: 0 0 1.2vh; font-size: 3.4vh; font-weight: 900; color: var(--c, #1e40af); display: flex; align-items: center; gap: .6vw; }
-    #tv-bacheca .tv-grande { font-size: 5.2vh; font-weight: 900; line-height: 1.1; }
-    #tv-bacheca .tv-medio { font-size: 3vh; font-weight: 700; line-height: 1.25; }
+    #tv-bacheca .tv-grande { font-size: 4.6vh; font-weight: 900; line-height: 1.1; }
+    #tv-bacheca .tv-medio { font-size: 2.7vh; font-weight: 700; line-height: 1.25; }
     #tv-bacheca .tv-piccolo { font-size: 2.3vh; color: #475569; line-height: 1.3; }
-    #tv-bacheca .tv-sep { border-top: .3vh dashed #cbd5e1; margin: 1.4vh 0; }
+    #tv-bacheca .tv-sep { border-top: .3vh dashed #cbd5e1; margin: 1vh 0; }
     #tv-bacheca .tv-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 1vw; padding: .7vh 0; border-bottom: .2vh solid #e2e8f0; }
     #tv-bacheca .tv-riga:last-child { border-bottom: none; }
     #tv-bacheca .tv-prezzo { font-size: 4vh; font-weight: 900; color: #15803d; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -13893,6 +13895,14 @@
     #tv-bacheca .tv-defunto .tv-ag { max-width: 100%; }
     #tv-bacheca .tv-evento .tv-medio { font-size: 2.6vh; }
     #tv-bacheca .tv-ag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .tv-viaggio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1vh .9vw; align-items: baseline; padding: .7vh 0; border-bottom: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-viaggio:last-child { border-bottom: none; }
+    #tv-bacheca .tv-viaggio .tv-hm { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; min-width: 9vh; }
+    #tv-bacheca .tv-viaggio .tv-hm s { display: block; font-size: 1.9vh; line-height: 1; color: #94a3b8; font-weight: 700; }
+    #tv-bacheca .tv-viaggio .tv-dove { font-size: 2.7vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .tv-viaggio .tv-st { font-size: 2vh; font-weight: 800; white-space: nowrap; }
+    #tv-bacheca .tv-viaggio .tv-sotto { grid-column: 2; font-size: 1.9vh; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .st-ok { color: #15803d; } #tv-bacheca .st-att { color: #b45309; } #tv-bacheca .st-no { color: #b91c1c; }
     #tv-bacheca .tv-carb { align-items: center; padding: .5vh 0; }
     #tv-bacheca .tv-carb .tv-medio { font-size: 2.8vh; }
     #tv-bacheca .tv-carb .tv-piccolo { font-size: 2vh; }
@@ -13920,9 +13930,11 @@
     <div class="tv-griglia">
       <div class="tv-box" style="grid-area:farmacia;--c:#15803d"><h2>💊 Farmacia di turno</h2><div id="tv-farmacia"></div></div>
       <div class="tv-box" style="grid-area:butto;--c:#0f766e"><h2>♻️ Che butto?</h2><div id="tv-butto"></div></div>
-      <div class="tv-box" style="grid-area:carburanti;--c:#ca8a04"><h2>⛽ Carburanti <span class="tv-piccolo" style="font-weight:600">· i più convenienti</span></h2><div id="tv-carburanti"></div></div>
+      <div class="tv-box" style="grid-area:carburanti;--c:#ca8a04"><h2>⛽ Carburanti</h2><div id="tv-carburanti"></div></div>
       <div class="tv-box" style="grid-area:necrologi;--c:#334155"><h2>🕊️ Necrologi</h2><div class="tv-necro" id="tv-necrologi"></div></div>
       <div class="tv-box" style="grid-area:carnevale;--c:#c2410c"><h2>🎭 Carnevale</h2><div id="tv-carnevale"></div></div>
+      <div class="tv-box" style="grid-area:pullman;--c:#16a34a"><h2 id="tv-pullman-tit">🚌 Pullman</h2><div id="tv-pullman"></div></div>
+      <div class="tv-box" style="grid-area:aerei;--c:#0369a1"><h2>✈️ Voli da Bari</h2><div id="tv-aerei"></div></div>
     </div>
     <div class="tv-piede" id="tv-piede"></div>
     <div id="tv-chiudi"><div class="tv-dom"><p>Chiudere la bacheca sulla TV?</p>
@@ -13994,7 +14006,7 @@
     L.sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || "")));
     return L.slice(0, 5).map(d => `<div class="tv-defunto">${d.foto ? `<img src="${esc(d.foto)}" alt="" onerror="this.outerHTML='<div class=&quot;tv-nofoto&quot;>🕊️</div>'">` : "<div class='tv-nofoto'>🕊️</div>"}
       <b>${esc(d.nome || d.titolo)}</b><div class="tv-piccolo">${d.eta ? esc(d.eta) + " anni · " : ""}${esc(d.data_it || "")}</div>
-      <div class="tv-piccolo tv-ag">${esc(d.agenzia || "")}</div></div>`).join("");
+</div>`).join("");
   }
   function carnevale() {
     const C = D.carnevale;
@@ -14009,6 +14021,73 @@
       const quando = g === 0 ? "<b>oggi</b>" : g === 1 ? "<b>domani</b>" : `<b>${d.getDate()}</b>${d.toLocaleDateString("it-IT", { month: "short" })}`;
       return `<div class="tv-evento"><div class="tv-quando">${quando}</div><div><div class="tv-medio">${esc(e.titolo)}</div>
         <div class="tv-piccolo">${esc([e.ora, e.dettaglio, g > 1 ? "tra " + g + " giorni" : ""].filter(Boolean).join(" · "))}</div></div></div>`;
+    }).join("");
+  }
+  // ---- pullman: partenze FlixBus da Putignano nelle prossime 24 ore (se nessuna, da Bari) — stesso Bus Tracker dell'app
+  const FLIX = { api: "https://global.api.flixbus.com", chiave: "7781b8fa-07cf-4ab7-8b62-1f3178523ba0",
+    fermate: [["Putignano", "4bc0357d-c2bb-43d4-b192-205dd1d771a5"], ["Bari", "dcc051e2-9603-11e6-9066-549f350fcb0c"]] };
+  const hmIso = (x) => x ? new Date(x).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }) : "";
+  async function caricaPullman() {
+    const from = new Date(Date.now() - 30 * 60000).toISOString(), to = new Date(Date.now() + 24 * 3600e3).toISOString();
+    for (const [nome, id] of FLIX.fermate) {
+      try {
+        const r = await fetch(FLIX.api + "/gis/v2/timetable/" + id + "/departures?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to) + "&apiKey=" + FLIX.chiave, { cache: "no-store" });
+        if (!r.ok) continue;
+        const j = await r.json();
+        const corse = (Array.isArray(j.rides) ? j.rides : []).map(x => {
+          const calls = x.calls || [], c = calls.find(k => k.stop && k.stop.id === id) || calls[0] || {};
+          const ev = c.departure || c.arrival || {}, dv = ev.deviation;
+          const partito = !!(dv && dv.deviation_type === "ACTUAL");
+          return { prev: ev.scheduled, eff: dv && dv.deviation_timestamp, rit: dv ? Math.round((dv.deviation_seconds || 0) / 60) : null, partito,
+            linea: (x.line && x.line.code) || "", dest: (x.line && x.line.direction) || ((calls[calls.length - 1] || {}).stop || {}).name || "" };
+        }).filter(x => x.prev && !x.partito && new Date(x.eff || x.prev).getTime() > Date.now() - 5 * 60000)
+          .sort((a, b) => new Date(a.prev) - new Date(b.prev));
+        if (corse.length || nome === "Bari") { D.pullman = { nome, corse }; break; }
+      } catch (e) {}
+    }
+    disegna();
+  }
+  function pullman() {
+    const P = D.pullman;
+    if ($("tv-pullman-tit")) $("tv-pullman-tit").innerHTML = "🚌 Pullman <span class='tv-piccolo' style='font-weight:600'>da " + esc(P ? P.nome : "Putignano") + "</span>";
+    if (!P) return "<div class='tv-medio'>Caricamento…</div>";
+    if (!P.corse.length) return "<div class='tv-medio'>Nessun pullman FlixBus nelle prossime 24 ore</div>";
+    const oggi = new Date().toDateString();
+    return P.corse.slice(0, 8).map(c => {
+      const cambia = c.eff && Math.abs(new Date(c.eff) - new Date(c.prev)) >= 60000;
+      const giorno = new Date(c.prev).toDateString() !== oggi ? new Date(c.prev).toLocaleDateString("it-IT", { weekday: "short" }) + " " : "";
+      const st = c.rit === null ? "<span class='st-ok'>previsto</span>" : c.rit >= 1 ? "<span class='" + (c.rit >= 15 ? "st-no" : "st-att") + "'>+" + c.rit + "'</span>" : "<span class='st-ok'>in orario</span>";
+      return `<div class="tv-viaggio"><div class="tv-hm">${cambia ? "<s>" + hmIso(c.prev) + "</s>" + hmIso(c.eff) : giorno + hmIso(c.prev)}</div>
+        <div class="tv-dove">${esc(String(c.dest).replace(/\s*\([^)]*\)\s*/g, " ").trim())}</div>
+        <div class="tv-sotto"><span class="tv-st">${st}</span> · FlixBus ${esc(c.linea)}</div></div>`;
+    }).join("");
+  }
+  // ---- aerei: prossime partenze dall'aeroporto di Bari (tabellone di Aeroporti di Puglia, come nell'app)
+  const dataVolo = (x) => { const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/.exec(x || ""); return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]).getTime() : null; };
+  const hmMs = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  async function caricaAerei() {
+    try {
+      const r = await fetch("https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php", { method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=getVoliPartenze", cache: "no-store" });
+      const j = await r.json();
+      const voli = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || "") && !/decoll|partito/i.test(v.NOTE_ITA || ""))
+        .map(v => ({ v, st: dataVolo(v.ST), et: dataVolo(v.ET) })).filter(x => x.st && (x.et || x.st) > Date.now() - 10 * 60000)
+        .sort((a, b) => a.st - b.st);
+      if (voli.length || !D.aerei) D.aerei = voli;
+    } catch (e) {}
+    disegna();
+  }
+  function aerei() {
+    const A = D.aerei;
+    if (!A) return "<div class='tv-medio'>Caricamento…</div>";
+    if (!A.length) return "<div class='tv-medio'>Nessun volo in partenza</div>";
+    return A.slice(0, 8).map(({ v, st, et }) => {
+      const nota = String(v.NOTE_ITA || "").trim();
+      const cls = /cancell/i.test(nota) ? "st-no" : /ritard/i.test(nota) || (et && et - st >= 15 * 60000) ? "st-att" : "st-ok";
+      const cambia = et && Math.abs(et - st) >= 5 * 60000;
+      return `<div class="tv-viaggio"><div class="tv-hm">${cambia ? "<s>" + hmMs(st) + "</s>" + hmMs(et) : hmMs(st)}</div>
+        <div class="tv-dove">${esc(v.PROVDESTITA || v.PROVDEST || "")}</div>
+        <div class="tv-sotto"><span class="tv-st ${cls}">${esc(nota || "in orario")}</span> · ${esc(v.VOLO || "")}${v.GATE ? " · gate " + esc(v.GATE) : ""}</div></div>`;
     }).join("");
   }
   function meteo() {
@@ -14026,7 +14105,8 @@
   }
   function disegna() {
     if (!$("tv-farmacia")) return;
-    const pezzi = { "tv-farmacia": farmacia, "tv-butto": butto, "tv-carburanti": carburanti, "tv-necrologi": necrologi, "tv-carnevale": carnevale, "tv-meteo": meteo };
+    const pezzi = { "tv-farmacia": farmacia, "tv-butto": butto, "tv-carburanti": carburanti, "tv-necrologi": necrologi, "tv-carnevale": carnevale,
+      "tv-pullman": pullman, "tv-aerei": aerei, "tv-meteo": meteo };
     for (const id in pezzi) {
       try {
         const h = pezzi[id]();
@@ -14035,7 +14115,7 @@
         // nessun riquadro deve tagliare le righe a metà: si tolgono le ultime voci finché tutto ci sta
         const box = $(id).closest(".tv-box");
         while (box && box.scrollHeight > box.clientHeight + 1) {
-          const voci = $(id).querySelectorAll(".tv-evento, .tv-carb");
+          const voci = $(id).querySelectorAll(".tv-evento, .tv-carb, .tv-viaggio");
           if (voci.length <= 1) break;
           voci[voci.length - 1].remove();
         }
@@ -14054,6 +14134,8 @@
     setInterval(orologio, 1000);
     setInterval(disegna, 30000);                      // farmacia, che butto e meteo cambiano con l'ora
     setInterval(caricaDati, 5 * 60000);               // dati nuovi ogni 5 minuti
+    caricaPullman(); caricaAerei();
+    setInterval(() => { caricaPullman(); caricaAerei(); }, 2 * 60000);   // pullman e voli ogni 2 minuti
     setInterval(() => { if (typeof caricaMeteo === "function") caricaMeteo(); }, 30 * 60000);
     setTimeout(() => location.reload(), 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
     setTimeout(disegna, 4000);                        // il meteo arriva dopo i file
