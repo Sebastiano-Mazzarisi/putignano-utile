@@ -14039,14 +14039,16 @@
     #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; }
     #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px; }
     /* prima videata: i 5 gruppi come nell'app (due per riga, Strumenti su tutta la larghezza) con i loro servizi */
-    #tv-bacheca .tv-griglia.aree { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr .6fr; gap: 20px 26px; }
-    #tv-bacheca .tv-box.tv-gruppo { background: var(--chiaro, #fff); border-top: 0; border-left: 14px solid var(--c); padding: 24px 28px; }
+    #tv-bacheca .tv-griglia.aree { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr .72fr; }
+    #tv-bacheca .tv-gruppo[data-k="strumenti"] .tv-gico { width: 84px; height: 84px; font-size: 54px; }
+    #tv-bacheca .tv-gruppo[data-k="strumenti"] h2 { margin-bottom: 10px; }
+    #tv-bacheca .tv-box.tv-gruppo { background: var(--chiaro, #fff); border-top: 0; border-left: 14px solid var(--c); padding: 18px 26px; }
     #tv-bacheca .tv-gruppo h2 { font-size: 38px; color: var(--scuro, var(--c)); margin-bottom: 18px; white-space: nowrap; }
     #tv-bacheca .tv-gcorpo { flex: 1; min-height: 0; display: flex; gap: 26px; align-items: center; }
     #tv-bacheca .tv-gico { flex: none; width: 120px; height: 120px; border-radius: 24px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.12);
       display: flex; align-items: center; justify-content: center; font-size: 76px; line-height: 1; }
-    #tv-bacheca .tv-chips { display: flex; flex-wrap: wrap; gap: 14px; align-content: center; }
-    #tv-bacheca .tv-chips span { font-size: 30px; font-weight: 800; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 999px; padding: 6px 22px; white-space: nowrap; }
+    #tv-bacheca .tv-chips { display: flex; flex-wrap: wrap; gap: 12px; align-content: center; }
+    #tv-bacheca .tv-chips span { font-size: 28px; font-weight: 800; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 999px; padding: 6px 22px; white-space: nowrap; }
     #tv-bacheca .tv-chips span.pu-attenzione { background: #fef08a; border-color: #eab308; color: #713f12; }
     #tv-bacheca .tv-chips span.pu-allerta-arancione { background: #fed7aa; border-color: #ea580c; color: #7c2d12; }
     #tv-bacheca .tv-chips span.pu-allerta-rossa { background: #fecaca; border-color: #dc2626; color: #7f1d1d; }
@@ -14114,11 +14116,10 @@
     #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 20.52px; text-align: right; height: 25.92px; }
     #tv-bacheca .tv-box { transition: box-shadow .15s; }
     /* cornice del riquadro scelto: bianca, lampeggia piano (una volta al secondo); appena si sposta parte accesa */
-    #tv-bacheca .tv-box.tv-cornice, #tv-bacheca .tv-cartello.tv-cornice { z-index: 4; animation: tv-lampeggio 1s ease-in-out infinite; }
-    @keyframes tv-lampeggio {
-      0%, 100% { box-shadow: 0 0 0 10px #ffffff, 0 0 40px 14px rgba(255,255,255,.75); }
-      50%      { box-shadow: 0 0 0 10px rgba(255,255,255,.25), 0 0 40px 14px rgba(255,255,255,0); }
-    }
+    /* cornice sottile, staccata di poco dal riquadro, su tutti e 4 i lati; i riquadri hanno attorno lo spazio per contenerla */
+    #tv-bacheca .tv-cornice { z-index: 4; outline: 5px solid #ffffff; outline-offset: 5px; animation: tv-lampeggio 1s ease-in-out infinite; }
+    @keyframes tv-lampeggio { 0%, 100% { outline-color: #ffffff; } 50% { outline-color: rgba(255,255,255,.2); } }
+    #tv-bacheca .tv-griglia, #tv-bacheca .tv-dett { padding: 12px; margin: -12px; gap: 26px 30px !important; }
     /* cartina dei carburanti: tessere della mappa stradale e cartelli con il nome dei distributori */
     #tv-bacheca .tv-mappa { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #e5e7eb; }
     #tv-bacheca .tv-mappa img { position: absolute; display: block; max-width: none; }
@@ -14126,25 +14127,39 @@
     #tv-bacheca .tv-cartello { position: absolute; z-index: 3; background: #fff; border: 3px solid #ca8a04; border-radius: 10px; padding: 3px 10px; white-space: nowrap;
       box-shadow: 0 3px 8px rgba(0,0,0,.35); font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.15; text-align: center; }
     #tv-bacheca .tv-cartello small { display: none; font-size: 16px; font-weight: 700; color: #475569; }
-    #tv-bacheca .tv-cartello.tv-cornice small { display: block; }
+    #tv-bacheca .tv-cartello.scelto small { display: block; }
     #tv-bacheca .tv-cartello b { color: #15803d; }
+    /* necrologi a tutto schermo: gli ultimi 10, i 5 più recenti evidenziati; a destra le agenzie funebri */
+    #tv-bacheca .tv-n10 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 16px 14px; }
+    #tv-bacheca .tv-n10 > div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 8px; border-radius: 16px; background: #f8fafc; min-height: 0; }
+    #tv-bacheca .tv-n10 > div.recente { background: #fef9c3; box-shadow: inset 0 0 0 3px #eab308; }
+    #tv-bacheca .tv-n10 img, #tv-bacheca .tv-n10 .tv-nofoto { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; flex: none; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 54px; }
+    #tv-bacheca .tv-n10 > div.recente img, #tv-bacheca .tv-n10 > div.recente .tv-nofoto { width: 120px; height: 120px; font-size: 64px; }
+    #tv-bacheca .tv-n10 b { font-size: 24px; line-height: 1.15; }
+    #tv-bacheca .tv-n10 .recente b { font-size: 28px; }
+    #tv-bacheca .tv-n10 span { font-size: 19px; color: #475569; line-height: 1.25; }
+    #tv-bacheca .tv-ag1 { padding: 10px 0; border-bottom: 2px solid #e2e8f0; }
+    #tv-bacheca .tv-ag1:last-child { border-bottom: 0; }
+    #tv-bacheca .tv-ag1 b { font-size: 26px; display: block; }
+    #tv-bacheca .tv-ag1 span { display: block; font-size: 20px; color: #475569; }
+    #tv-bacheca .tv-ag1 i { display: block; font-style: normal; font-size: 22px; font-weight: 800; color: #334155; }
     #tv-bacheca .tv-staz { padding: 7px 10px; border-radius: 10px; border-bottom: 2px solid #e2e8f0; }
     #tv-bacheca .tv-staz .r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
     #tv-bacheca .tv-staz .r1 b { font-size: 25px; color: #0f172a; display: inline; }
-    #tv-bacheca .tv-staz.scelta .r1 b { color: #ffffff; }
+    #tv-bacheca .tv-staz.tv-cornice .r1 b { color: #ffffff; }
     #tv-bacheca .tv-staz .r1 span { font-size: 25px; font-weight: 900; color: #15803d; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #tv-bacheca .tv-staz .via { font-size: 18px; color: #64748b; }
     #tv-bacheca .tv-staz .tutti { display: none; margin-top: 6px; }
-    #tv-bacheca .tv-staz.scelta { background: #1e293b; color: #fff; border-color: transparent; box-shadow: 0 0 0 4px #ffffff, 0 0 18px rgba(0,0,0,.4); }
-    #tv-bacheca .tv-staz.scelta .via { color: #cbd5e1; }
-    #tv-bacheca .tv-staz.scelta .r1 span { color: #4ade80; }
-    #tv-bacheca .tv-staz.scelta .tutti { display: block; }
+    #tv-bacheca .tv-staz.tv-cornice { background: #1e293b; color: #fff; border-color: transparent; outline-offset: -6px; }
+    #tv-bacheca .tv-staz.tv-cornice .via { color: #cbd5e1; }
+    #tv-bacheca .tv-staz.tv-cornice .r1 span { color: #4ade80; }
+    #tv-bacheca .tv-staz.tv-cornice .tutti { display: block; }
     #tv-bacheca .tv-staz .tutti div { display: flex; justify-content: space-between; font-size: 21px; font-weight: 700; padding: 2px 0; }
     #tv-bacheca .tv-staz .tutti div span { color: #4ade80; font-weight: 900; font-variant-numeric: tabular-nums; }
     /* distributore scelto: sulla cartina chiara la cornice bianca non basta, il cartello diventa pieno e più grande */
-    #tv-bacheca .tv-cartello.tv-cornice { background: #1e293b; border-color: #ffffff; color: #ffffff; transform: scale(1.15); padding: 6px 14px; }
-    #tv-bacheca .tv-cartello.tv-cornice small { color: #e2e8f0; }
-    #tv-bacheca .tv-cartello.tv-cornice b { color: #4ade80; }
+    #tv-bacheca .tv-cartello.scelto { z-index: 8; background: #1e293b; border-color: #ffffff; color: #ffffff; transform: scale(1.15); padding: 6px 14px; }
+    #tv-bacheca .tv-cartello.scelto small { color: #e2e8f0; }
+    #tv-bacheca .tv-cartello.scelto b { color: #4ade80; }
     /* videata di dettaglio di un riquadro (OK sul riquadro con la cornice): tutto lo schermo sotto la testata,
        diviso in rettangoli grandi; il rettangolo piccolo con la ✕ torna alla bacheca */
     #tv-bacheca .tv-dett { flex: 1; min-height: 0; display: none; gap: 21.6px 26.88px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -14191,8 +14206,8 @@
 
   async function leggi(f) { try { const r = await fetch(f + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
   async function caricaDati() {
-    const [a, c, e] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json")]);
-    if (a) D.dati = a; if (c) D.decessi = c; if (e) D.carnevale = e;
+    const [a, c, e, f] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json"), leggi("agenzie-funebri.json")]);
+    if (a) D.dati = a; if (c) D.decessi = c; if (e) D.carnevale = e; if (f) D.agenzie = f;
     D.letti = Date.now();
     disegna();
   }
@@ -14409,7 +14424,7 @@
     const mappa = $("tv-mappa");
     document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
       const si = c.dataset.id === V.staz;
-      c.classList.toggle("tv-cornice", si);
+      c.classList.toggle("scelto", si);
       if (c.dataset.l == null) { c.dataset.l = parseFloat(c.style.left); c.dataset.t = parseFloat(c.style.top); }
       let l = +c.dataset.l, t = +c.dataset.t;
       if (si && mappa) {                                   // il cartello allargato non deve uscire dalla cartina
@@ -14427,26 +14442,40 @@
     const L = C.slice().sort((a, b) => (prezzo(a, "Benzina") || 99) - (prezzo(b, "Benzina") || 99));
     const h = L.map(s => {
       const id = s.id || s.indirizzo, pb = prezzo(s, "Benzina");
-      const tutti = (s.prezzi || []).filter(p => p.prezzo > 0).sort((a, b) => (o(a) - o(b)) || (b.self - a.self))
-        .map(p => `<div>${esc(p.carburante)} ${p.self ? "self" : "servito"}<span>${euro(p.prezzo)}</span></div>`).join("");
-      return `<div class="tv-staz${id === V.staz ? " scelta" : ""}"><div class="r1"><b>${esc(s.bandiera || s.nome || "")}</b><span>${pb ? euro(pb) : "–"}</span></div>
-        <div class="via">${esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim())}</div><div class="tutti">${s.telefono ? `<div>📞 ${esc(s.telefono)}</div>` : ""}${tutti}</div></div>`;
+      return `<div class="tv-staz${id === V.staz ? " tv-cornice" : ""}" data-id="${esc(id)}"><div class="r1"><b>${esc(s.bandiera || s.nome || "")}</b><span>${pb ? euro(pb) : "–"}</span></div>
+        <div class="via">${esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim())}</div></div>`;
     }).join("");
     if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h || "<div class='tv-medio'>Prezzi non disponibili</div>"; stringi(box.closest(".tv-box")); }
   }
   function muoviStazione(k) {
-    const cart = [...document.querySelectorAll("#tv-mappa .tv-cartello")];
-    if (!cart.length) return;
-    const pos = (c) => [+c.dataset.x, +c.dataset.y];       // posizione del distributore (il punto), non del cartello
-    const asse = /Left|Right/.test(k) ? 0 : 1;               // destra/sinistra in ordine da ovest a est, su/giù da nord a sud
-    const ord = cart.slice().sort((a, b) => pos(a)[asse] - pos(b)[asse] || pos(a)[1 - asse] - pos(b)[1 - asse]);
-    const i = ord.findIndex(c => c.dataset.id === V.staz);
+    const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")];
+    if (!righi.length) return;
+    const i = righi.findIndex(r => r.dataset.id === V.staz);
     const avanti = k === "ArrowRight" || k === "ArrowDown";
-    const j = i < 0 ? (avanti ? 0 : ord.length - 1) : (i + (avanti ? 1 : -1) + ord.length) % ord.length;   // circolare
-    V.staz = ord[j].dataset.id;
+    V.staz = righi[i < 0 ? 0 : (i + (avanti ? 1 : -1) + righi.length) % righi.length].dataset.id;   // circolare
     mostraOfferta();
   }
   const DETTAGLI = {
+    necrologi: {
+      aree: '"lista lista lista agenzie" "lista lista lista agenzie"',
+      righe: "1fr 1fr",
+      riquadri: () => {
+        const L = (D.decessi && Array.isArray(D.decessi.decessi) ? D.decessi.decessi.slice() : [])
+          .sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || ""))).slice(0, 10);
+        // in evidenza chi è morto negli ultimi 5 giorni, oggi compreso (come nel servizio Necrologi dell'app)
+        const oggi0 = new Date(iso(new Date()) + "T12:00:00");
+        const recente = (d) => { const g = Math.round((oggi0 - new Date(String(d.data_iso || "") + "T12:00:00")) / 86400000); return g >= 0 && g < 5; };
+        const lista = L.map((d, i) => `<div class="${recente(d) ? "recente" : ""}">${d.foto ? `<img src="${esc(d.foto)}" alt="" onerror="this.outerHTML='<div class=&quot;tv-nofoto&quot;>🕊️</div>'">` : "<div class='tv-nofoto'>🕊️</div>"}
+          <b>${esc(d.nome || d.titolo)}</b><span>${d.eta ? esc(d.eta) + " anni · " : ""}${esc(d.data_it || "")}</span>${d.agenzia ? `<span>${esc(d.agenzia)}</span>` : ""}</div>`).join("");
+        const A = (D.agenzie && D.agenzie.agenzie) || [];
+        const agenzie = A.map(a => `<div class="tv-ag1"><b>${esc(a.nome)}</b><span>${esc(a.indirizzo || "")}</span>` +
+          (a.telefoni || []).slice(0, 2).map(t => `<i>📞 ${esc(t.numero)}${t.etichetta && !/ufficio/i.test(t.etichetta) ? " <span style='display:inline;font-size:18px'>(" + esc(t.etichetta) + ")</span>" : ""}</i>`).join("") + `</div>`).join("");
+        return [
+          ["lista", "#334155", "🕊️ Necrologi <span class='tv-piccolo' style='font-weight:700'>· gli ultimi 10, in giallo quelli degli ultimi 5 giorni</span>", `<div class="tv-n10">${lista || "<div>Nessun necrologio recente</div>"}</div>`],
+          ["agenzie", "#475569", "⚱️ Agenzie funebri", agenzie || "<div class='tv-medio'>Elenco non disponibile</div>"],
+        ];
+      },
+    },
     carburanti: {
       aree: '"mappa mappa mappa prezzi" "mappa mappa mappa prezzi"',
       righe: "1fr 1fr",
@@ -14462,6 +14491,7 @@
         const el = $("tv-mappa");
         if (el) cartina(el, punti);
         mostraOfferta();
+        if (!V.staz) { const r = document.querySelector("#tv-offerta .tv-staz"); if (r) { V.staz = r.dataset.id; mostraOfferta(); } }
       },
     },
     farmacia: {
@@ -14506,8 +14536,8 @@
     if (!dentro) return;
     dentro.style.zoom = "";
     let z = 1;
-    const fuori = () => box.scrollHeight > box.clientHeight + 1 || dentro.scrollHeight > dentro.clientHeight + 1 ||
-      dentro.scrollWidth > dentro.clientWidth + 1 || [...dentro.children].some(c => c.scrollHeight > c.clientHeight + 1 && getComputedStyle(c).overflow !== "visible");
+    const fuori = () => box.scrollHeight > box.clientHeight + 3 || dentro.scrollHeight > dentro.clientHeight + 3 ||
+      dentro.scrollWidth > dentro.clientWidth + 1 || [...dentro.children].some(c => c.scrollHeight > c.clientHeight + 3 && getComputedStyle(c).overflow !== "visible");
     while (fuori() && z > 0.56) {
       z -= 0.05; dentro.style.zoom = z.toFixed(2);
     }
@@ -14541,7 +14571,7 @@
   // servizi con dati dal vivo sulla TV: id del riquadro dell'app → [contenitore, colore, videata di dettaglio]
   const DAL_VIVO = {
     "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e"], "sez-carburanti": ["tv-carburanti", "#ca8a04", "carburanti"],
-    "sez-decessi": ["tv-necrologi", "#334155"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c"],
+    "sez-decessi": ["tv-necrologi", "#334155", "necrologi"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c"],
     "sez-pullman": ["tv-pullman", "#16a34a"], "sez-aeroporto": ["tv-aerei", "#0369a1"]
   };
   const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Voli da Bari", "sez-farmacia": "💊 Farmacia di turno" };
