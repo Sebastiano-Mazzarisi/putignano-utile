@@ -859,6 +859,34 @@
     .segui-voce button { appearance: none; border: 2px solid #1e40af; background: #ffffff; color: #1e40af; font: inherit; font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
     .segui-voce button.attivo { background: #1e40af; color: #ffffff; }
     /* menu a tendina "Annuncia voce": no / su PC / su cellulare / su TV */
+    /* icona "Segui" nella testata e finestra di scelta */
+    .segui-box { position: relative; }
+    .segui-annunci { color: #1e40af; position: relative; }
+    .segui-annunci svg { width: 28px; height: 28px; display: block; }
+    .segui-annunci.attivo-dev { background: #16a34a; color: #ffffff; }
+    .segui-annunci.attivo-tv { background: #7c3aed; color: #ffffff; }
+    .segui-annunci.attivo-dev.attivo-tv { background: linear-gradient(135deg, #16a34a 50%, #7c3aed 50%); }
+    .segui-annunci .segui-badge { position: absolute; right: -6px; bottom: -6px; font-size: 18px; line-height: 1; }
+    .segui-annunci .segui-badge[hidden] { display: none; }
+    .segui-voce.segui-pannello { position: absolute; left: 10px; right: 10px; z-index: 30; flex-direction: column; align-items: stretch; gap: 10px;
+      padding: 12px 14px; border: 2px solid #1e40af; border-radius: 16px; background: #ffffff; box-shadow: 0 10px 30px rgba(15, 23, 42, .35); }
+    .segui-pannello .sp-testa { display: flex; align-items: center; justify-content: space-between; font-size: 1.05rem; color: #1e3a8a; }
+    .segui-pannello .sp-chiudi { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 1rem; }
+    .segui-pannello .sp-riga { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border-radius: 12px; padding: 10px 12px; }
+    .segui-pannello .sp-riga.si { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .segui-pannello .sp-riga:disabled { opacity: .5; }
+    .segui-pannello .sp-stato { font-weight: 900; }
+    .segui-pannello .sp-tv { display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed #cbd5e1; padding-top: 10px; }
+    .segui-pannello .sp-tv[hidden] { display: none; }
+    .segui-pannello .sp-sez { font-weight: 800; color: #1e3a8a; }
+    .segui-pannello .sp-tv-lista { display: flex; flex-direction: column; gap: 6px; }
+    .segui-pannello .sp-dispositivo { text-align: left; border-radius: 12px; padding: 8px 12px; border-color: #7c3aed; color: #5b21b6; }
+    .segui-pannello .sp-dispositivo small { display: block; font-size: .78rem; font-weight: 600; color: inherit; opacity: .8; }
+    .segui-pannello .sp-dispositivo.in-onda { background: #7c3aed; color: #ffffff; }
+    .segui-pannello .sp-tv-tasti { display: flex; gap: 8px; flex-wrap: wrap; }
+    .segui-pannello .sp-tasto { font-size: .85rem; padding: 5px 12px; }
+    .segui-pannello .sp-ferma { border-color: #dc2626; color: #dc2626; }
+    .segui-pannello #segui-voce-nota { font-size: .85rem; color: #334155; }
     .segui-voce .voce-altro { appearance: none; border: none; background: none; padding: 0; font: inherit; font-weight: 800; color: #1d4ed8; text-decoration: underline; cursor: pointer; }
     .segui-voce span { font-size: .8rem; color: var(--muted); }
     .segui-voce-dove { font-size: .85rem; font-weight: 700; color: #1e3a8a; display: inline-flex; align-items: center; gap: 6px; }
@@ -3834,14 +3862,20 @@
       ov = document.createElement("div");
       ov.id = "segui-ov"; ov.className = "segui-ov"; ov.hidden = true;
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il treno'><div class='segui-testa'><div><div class='segui-titolo' id='segui-titolo'></div>" +
-        "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'><button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
+        "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'>" +
+        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Segui: annunci a voce e TV' aria-label='Segui il treno' hidden><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z M10 20a2 2 0 0 0 4 0' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden>📺</span></button>" +
+        "<button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
         "<img src='icona-pdf.png' alt='PDF' width='40' height='40'></button>" +
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
         "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>" +
         "<button type='button' class='segui-chiudi' aria-label='Chiudi'>✕</button></div><div class='segui-msg' id='segui-msg' hidden></div></div>" +
         "<div class='volo-mappa treno-mappa' id='segui-mappa' hidden></div><div class='segui-stato' id='segui-stato'></div><div class='segui-causa' id='segui-causa' hidden></div>" +
-        "<div class='segui-voce' id='segui-voce' hidden><label class='segui-voce-dove'>Annuncia voce <select id='segui-voce-scelte' aria-label='Dove annunciare a voce il treno'></select></label>" +
-        "<label class='segui-voce-dove' id='segui-voce-tvbox' hidden>Dispositivo <select id='segui-voce-tv' aria-label='Dispositivo su cui mostrare il treno'></select></label>" +
+        "<div class='segui-voce segui-pannello' id='segui-voce' hidden role='dialog' aria-label='Segui il treno'>" +
+        "<div class='sp-testa'><b id='sp-titolo'>Segui il treno</b><button type='button' class='sp-chiudi' id='segui-voce-chiudi' aria-label='Chiudi'>✕</button></div>" +
+        "<button type='button' class='sp-riga' id='segui-ann-dev'></button>" +
+        "<div class='sp-tv' id='segui-tv' hidden><div class='sp-sez'>📺 Sulla TV</div><div class='sp-tv-lista' id='segui-tv-lista'></div>" +
+        "<div class='sp-tv-tasti'><button type='button' class='sp-tasto' id='segui-tv-cerca'>Cerca le TV accese</button>" +
+        "<button type='button' class='sp-tasto sp-ferma' id='segui-tv-ferma' hidden>Ferma la TV</button></div></div>" +
         "<label class='segui-voce-dove'>Scendo a <select id='segui-voce-dove' aria-label='Stazione in cui scendi'></select></label>" +
         "<span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
@@ -3851,8 +3885,29 @@
       ov.querySelector("#segui-pdf").addEventListener("click", () => { if (ultimoTreno) pdfTreno(ultimoTreno); });
       ov.querySelector("#segui-condividi").addEventListener("click", condividiTreno);
       ov.querySelector("#segui-voce-dove").addEventListener("change", (e) => { if (seguiK) { voce.dest[seguiK] = e.target.value; statoVoce(); } });
-      ov.querySelector("#segui-voce-scelte").addEventListener("change", (e) => scegliVoce(e.target.value));
-      ov.querySelector("#segui-voce-tv").addEventListener("change", (e) => { if (e.target.value !== "") avviaSuTv(seguiK, Number(e.target.value)); });
+      // icona "Segui" nella testata: apre/chiude la finestra di scelta
+      ov.querySelector("#segui-annunci").addEventListener("click", () => apriPannelloVoce(document.getElementById("segui-voce").hidden));
+      ov.querySelector("#segui-voce-chiudi").addEventListener("click", () => apriPannelloVoce(false));
+      // annunci a voce su questo dispositivo: sì/no
+      ov.querySelector("#segui-ann-dev").addEventListener("click", () => {
+        if (!seguiK) return;
+        if (voce.k === seguiK) fermaVoce(); else { notaRemota = ""; avviaVoce(seguiK); }
+        statoVoce();
+      });
+      // TV: scelta del dispositivo, ricerca, fine
+      ov.querySelector("#segui-tv-lista").addEventListener("click", (e) => { const b = e.target.closest("button[data-n]"); if (b) avviaSuTv(seguiK, Number(b.dataset.n)); });
+      ov.querySelector("#segui-tv-cerca").addEventListener("click", () => cercaTv(seguiK));
+      ov.querySelector("#segui-tv-ferma").addEventListener("click", () => fermaTv(seguiK));
+      // 5 tocchi veloci sul titolo "Segui il treno": si sblocca la TV su questo dispositivo (chiede il codice voce del PC)
+      let tocchiTitolo = [];
+      ov.querySelector("#sp-titolo").addEventListener("click", () => {
+        const ora = Date.now(); tocchiTitolo = tocchiTitolo.filter(t => ora - t < 2500).concat(ora);
+        if (tocchiTitolo.length >= 5) {
+          tocchiTitolo = [];
+          const c = (prompt("Codice voce del PC (lo trovi in Dropbox → Cloud → Codice-voce-PC.txt)") || "").trim();
+          if (c) { try { localStorage.setItem(K_CODICE, c); } catch (e) {} statoVoce(); cercaTv(seguiK); }
+        }
+      });
       ov.querySelector("#segui-voce-nota").addEventListener("click", (e) => { const b = e.target.closest(".voce-altro"); if (b) seguiTreno(b.dataset.k); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden && !document.getElementById("vista-pdf")) { e.preventDefault(); e.stopImmediatePropagation(); chiudiSegui(); } }, true);
       return ov;
@@ -4081,48 +4136,73 @@
       if (remota.k && remota.k === seguiK) return remota.dove;
       return "no";
     }
-    // "su TV": prima si chiede al PC l'elenco dei dispositivi accesi, poi si sceglie quale nel menu "Dispositivo"
-    let elencoTv = { k: "", lista: [] };
+    // ---- TV: elenco dei dispositivi accesi (lo cerca il PC) e scelta di quello su cui mostrare il treno
+    let elencoTv = { k: "", lista: [], t: 0, cerca: false };
     const K_ULTIMA_TV = "putignano-utile-ultima-tv";
+    const conCodice = () => { try { return !!localStorage.getItem(K_CODICE); } catch (e) { return false; } };
+    const tvDisponibile = () => VOCE_GESTORE || conCodice();
+    async function cercaTv(k) {
+      if (!k || elencoTv.cerca) return;
+      elencoTv.cerca = true; statoVoce();
+      const r = await mandaRemota("tl", k);
+      elencoTv.cerca = false;
+      if (r && Array.isArray(r.tv)) { elencoTv = { k, lista: r.tv, t: Date.now(), cerca: false }; notaRemota = r.tv.length ? "Tocca la TV su cui mostrare il treno" : "Nessuna TV accesa trovata"; }
+      statoVoce();
+    }
     async function avviaSuTv(k, n) {
       const d = elencoTv.lista[n];
-      if (!d) return;
+      if (!d || !k) return;
       remota = { k, dove: "tv", t: Date.now(), nome: etichetta("segui"), tv: d.n }; salvaRemota();
       try { localStorage.setItem(K_ULTIMA_TV, d.n); } catch (e) {}
       statoVoce();
       if (!(await mandaRemota("tv", k, n)) && remota.k === k) { remota = {}; salvaRemota(); statoVoce(); }
     }
-    async function scegliVoce(dove) {
-      const k = seguiK, prima = doveVoce();
-      if (!k || dove === prima) return;
-      if (prima === "cell") fermaVoce();
-      if ((prima === "pc" || prima === "tv") && dove !== "pc" && dove !== "tv") { remota = {}; salvaRemota(); elencoTv = { k: "", lista: [] }; mandaRemota("no", k); }
-      if (dove === "cell") { notaRemota = ""; avviaVoce(k); return; }
-      if (dove === "pc") {
-        elencoTv = { k: "", lista: [] };
-        remota = { k, dove, t: Date.now(), nome: etichetta("segui") }; salvaRemota(); statoVoce();
-        if (!(await mandaRemota("pc", k)) && remota.k === k && remota.dove === "pc") { remota = {}; salvaRemota(); }
-      }
-      if (dove === "tv") {
-        remota = { k, dove: "tv", t: Date.now(), nome: etichetta("segui"), scelta: true }; salvaRemota(); statoVoce();
-        const r = await mandaRemota("tl", k);
-        if (remota.k !== k || remota.dove !== "tv") return;          // nel frattempo si è scelto altro
-        if (!r || !Array.isArray(r.tv) || !r.tv.length) { remota = {}; salvaRemota(); statoVoce(); return; }
-        elencoTv = { k, lista: r.tv };
-        notaRemota = r.tv.length === 1 ? "Un solo dispositivo acceso: avvio su quello" : "Scegli il dispositivo";
-        statoVoce();
-        if (r.tv.length === 1) await avviaSuTv(k, 0);
-      }
+    async function fermaTv(k) {
+      if (!k) return;
+      remota = {}; salvaRemota(); statoVoce();
+      await mandaRemota("no", k);
       statoVoce();
     }
+    // la finestra "Segui il treno" sotto la testata; aprendola si cercano da sole le TV accese (se non già cercate da poco)
+    function apriPannelloVoce(apri) {
+      const pan = document.getElementById("segui-voce"), testa = document.querySelector("#segui-ov .segui-testa");
+      if (!pan) return;
+      pan.hidden = !apri;
+      if (!apri) return;
+      if (testa) pan.style.top = (testa.offsetTop + testa.offsetHeight + 8) + "px";
+      statoVoce();
+      if (tvDisponibile() && seguiK && (elencoTv.k !== seguiK || Date.now() - elencoTv.t > 120000)) cercaTv(seguiK);
+    }
+    // segui fermato dalla TV con il telecomando: il PC lo scrive in treni/dati/voce_remota (controllo ogni 20 secondi)
+    let ultimoControlloRemota = 0;
+    async function controllaRemota() {
+      if (!remota.k || Date.now() - ultimoControlloRemota < 20000) return;
+      ultimoControlloRemota = Date.now();
+      try {
+        const r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json());
+        if (r && r.k === remota.k && r.stato === "fermato" && r.t > (remota.t || 0)) { remota = {}; salvaRemota(); notaRemota = r.msg || ""; statoVoce(); }
+      } catch (e) {}
+    }
     function statoVoce() {
-      const box = document.getElementById("segui-voce");
-      if (!box) return;
+      const pan = document.getElementById("segui-voce"), icona = document.getElementById("segui-annunci");
+      if (!pan || !icona) return;
       const t = ultimoTreno;
-      // la voce del dispositivo serve solo per "su cellulare": PC e TV (gestore) funzionano anche senza
-      const mostra = (!!window.speechSynthesis || VOCE_GESTORE) && !!t && !t.arrivato && !t.canc;
-      box.hidden = !mostra && voce.k !== seguiK && remota.k !== seguiK;
-      const attivo = voce.k && voce.k === seguiK;
+      controllaRemota();
+      const suDev = !!(voce.k && voce.k === seguiK), suTv = !!(remota.k && remota.k === seguiK && remota.dove === "tv");
+      // icona "Segui": visibile se c'è qualcosa da seguire; colorata se gli annunci sono attivi (verde) o il treno è sulla TV (viola)
+      const mostra = (!!window.speechSynthesis || tvDisponibile()) && !!t && !t.arrivato && !t.canc;
+      icona.hidden = !mostra && !suDev && !suTv;
+      icona.classList.toggle("attivo-dev", suDev);
+      icona.classList.toggle("attivo-tv", suTv);
+      icona.title = suDev && suTv ? "Segui: annunci attivi e treno sulla TV" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: treno sulla TV" : "Segui: annunci a voce e TV";
+      document.getElementById("segui-annunci-tv").hidden = !suTv;
+      if (icona.hidden) pan.hidden = true;
+      // annunci su questo dispositivo
+      const disp = SU_COMPUTER ? "questo PC" : "questo telefono";
+      const riga = document.getElementById("segui-ann-dev");
+      riga.classList.toggle("si", suDev);
+      riga.innerHTML = "🔊 Annunci a voce su " + disp + "<span class='sp-stato'>" + (suDev ? "Sì" : "No") + "</span>";
+      riga.disabled = !window.speechSynthesis;
       // menu "Scendo a": le fermate ancora da raggiungere (si ridisegna solo quando cambiano, per non disturbare chi lo sta usando)
       const sel = document.getElementById("segui-voce-dove");
       if (sel && t && Array.isArray(t.fermate)) {
@@ -4136,44 +4216,32 @@
           sel.innerHTML = future.map(n => "<option" + (n === dest ? " selected" : "") + ">" + esc(n) + "</option>").join("");
         }
       }
-      const ora = doveVoce();
-      const opz = SU_COMPUTER ? [["no", "no"], ["cell", "su PC"]].concat(VOCE_GESTORE ? [["tv", "su TV"]] : [])
-        : [["no", "no"]].concat(VOCE_GESTORE ? [["pc", "su PC"]] : [], [["cell", "su cellulare"]], VOCE_GESTORE ? [["tv", "su TV"]] : []);
-      const scelte = document.getElementById("segui-voce-scelte");
-      const firmaScelte = opz.map(o => o[0]).join(",");
-      if (scelte.dataset.f !== firmaScelte) {
-        scelte.dataset.f = firmaScelte;
-        scelte.innerHTML = opz.map(([v, n]) => "<option value='" + v + "'>" + n + "</option>").join("");
+      // TV: elenco dei dispositivi accesi, quello in uso evidenziato
+      const sezTv = document.getElementById("segui-tv");
+      sezTv.hidden = !tvDisponibile();
+      if (!sezTv.hidden) {
+        const lista = elencoTv.k === seguiK ? elencoTv.lista : [];
+        document.getElementById("segui-tv-lista").innerHTML = lista.map((d, n) => {
+          const inOnda = suTv && remota.tv === d.n;
+          return "<button type='button' data-n='" + n + "' class='sp-dispositivo" + (inOnda ? " in-onda" : "") + "'>" + (inOnda ? "▶ " : "") + esc(d.n) +
+            (d.m ? "<small>" + esc(d.m) + "</small>" : "") + "</button>";
+        }).join("");
+        const cerca = document.getElementById("segui-tv-cerca");
+        cerca.textContent = elencoTv.cerca ? "Cerco le TV accese…" : lista.length ? "Cerca di nuovo" : "Cerca le TV accese";
+        cerca.disabled = elencoTv.cerca;
+        document.getElementById("segui-tv-ferma").hidden = !suTv;
       }
-      scelte.value = opz.some(o => o[0] === ora) ? ora : "no";   // sempre lo stato vero (anche se un comando non riesce)
-      // menu "Dispositivo": compare con "su TV", con i dispositivi accesi trovati dal PC
-      const tvBox = document.getElementById("segui-voce-tvbox"), tvSel = document.getElementById("segui-voce-tv");
-      const conTv = ora === "tv" && elencoTv.k === seguiK && elencoTv.lista.length > 0;
-      tvBox.hidden = !conTv;
-      if (conTv) {
-        const firmaTv = elencoTv.lista.map(d => d.n).join("|");
-        if (tvSel.dataset.f !== firmaTv) {
-          tvSel.dataset.f = firmaTv;
-          tvSel.innerHTML = "<option value=''>scegli…</option>" + elencoTv.lista.map((d, n) => "<option value='" + n + "'>" + esc(d.n) + (d.m ? " (" + esc(d.m) + ")" : "") + "</option>").join("");
-        }
-        let ultima = ""; try { ultima = localStorage.getItem(K_ULTIMA_TV) || ""; } catch (e) {}
-        const n = elencoTv.lista.findIndex(d => d.n === (remota.tv || ""));
-        tvSel.value = n >= 0 ? String(n) : "";
-        // l'ultima TV usata si ricorda nel suggerimento
-        if (n < 0 && ultima && elencoTv.lista.some(d => d.n === ultima) && !remota.tv) notaRemota = "Scegli il dispositivo (l'ultima volta: " + ultima + ")";
-      }
+      // nota: risposte del PC, annunci attivi per un ALTRO treno (toccandolo si apre)
       const nota = document.getElementById("segui-voce-nota");
-      // annunci già attivi per un ALTRO treno: si dice quale (toccandolo si apre) e che scegliendo qui passano a questo
-      const altro = voce.k && voce.k !== seguiK ? { k: voce.k, nome: voce.nome, dove: window.__puSuComputer ? "sul PC" : "sul cellulare" }
-        : remota.k && remota.k !== seguiK ? { k: remota.k, nome: remota.nome, dove: remota.dove === "tv" ? "sulla TV" : "sul PC" } : null;
-      if (ora === "no" && altro) {
-        nota.innerHTML = "Annunci " + altro.dove + " già attivi per <button type='button' class='voce-altro' data-k='" + esc(altro.k) + "'>" +
-          esc(altro.nome || "treno " + String(altro.k).split("_")[0]) + "</button>. Se scegli qui, passano a questo treno.";
-      } else nota.textContent = attivo
-        ? (voce.prossimo > Date.now() + 5000 ? "Ogni 5 minuti · prossimo annuncio alle " + hhmm(voce.prossimo) + " · tieni l'app aperta" : "Ogni 5 minuti · tieni l'app aperta")
-        : (ora === "pc" || ora === "tv") ? (notaRemota || (ora === "tv" ? "Annunci e cartina sulla TV" : "Annunci dalle casse del PC"))
-        : notaRemota;
+      const altro = voce.k && voce.k !== seguiK ? { k: voce.k, nome: voce.nome, dove: "su " + disp }
+        : remota.k && remota.k !== seguiK ? { k: remota.k, nome: remota.nome, dove: "sulla TV" } : null;
+      const prossimo = suDev ? (voce.prossimo > Date.now() + 5000 ? "Annunci ogni 5 minuti · prossimo alle " + hhmm(voce.prossimo) + " · tieni l'app aperta" : "Annunci ogni 5 minuti · tieni l'app aperta") : "";
+      if (altro) {
+        nota.innerHTML = [esc(notaRemota), esc(prossimo), "Annunci " + altro.dove + " già attivi per <button type='button' class='voce-altro' data-k='" + esc(altro.k) + "'>" +
+          esc(altro.nome || "treno " + String(altro.k).split("_")[0]) + "</button>: se li attivi qui, passano a questo treno."].filter(Boolean).join("<br>");
+      } else nota.innerHTML = [esc(notaRemota), esc(prossimo)].filter(Boolean).join("<br>");
     }
+
     // treno seguito: resta in "I tuoi servizi" (primo pulsante) fino a un'ora dopo l'arrivo, per riaprirne subito la scheda
     const CHIAVE_SEGUITO = "putignano-utile-treno-seguito";
     function ricordaSeguito(k, v) {
