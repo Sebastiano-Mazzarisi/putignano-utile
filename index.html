@@ -14037,9 +14037,27 @@
     #tv-bacheca .tv-meteo-ora { margin-left: auto; display: flex; align-items: center; gap: 23.04px; font-size: 32.4px; }
     #tv-bacheca .tv-meteo-ora b { font-size: 64.8px; }
     #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; }
-    #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px;
-      grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr;
-      grid-template-areas: "farmacia butto carburanti carnevale" "necrologi statistiche pullman aerei"; }
+    #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px; }
+    /* prima videata: i 5 gruppi come nell'app (due per riga, Strumenti su tutta la larghezza) con i loro servizi */
+    #tv-bacheca .tv-griglia.aree { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr .6fr; gap: 20px 26px; }
+    #tv-bacheca .tv-box.tv-gruppo { background: var(--chiaro, #fff); border-top: 0; border-left: 14px solid var(--c); padding: 24px 28px; }
+    #tv-bacheca .tv-gruppo h2 { font-size: 38px; color: var(--scuro, var(--c)); margin-bottom: 18px; white-space: nowrap; }
+    #tv-bacheca .tv-gcorpo { flex: 1; min-height: 0; display: flex; gap: 26px; align-items: center; }
+    #tv-bacheca .tv-gico { flex: none; width: 120px; height: 120px; border-radius: 24px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.12);
+      display: flex; align-items: center; justify-content: center; font-size: 76px; line-height: 1; }
+    #tv-bacheca .tv-chips { display: flex; flex-wrap: wrap; gap: 14px; align-content: center; }
+    #tv-bacheca .tv-chips span { font-size: 30px; font-weight: 800; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 999px; padding: 6px 22px; white-space: nowrap; }
+    #tv-bacheca .tv-chips span.pu-attenzione { background: #fef08a; border-color: #eab308; color: #713f12; }
+    #tv-bacheca .tv-chips span.pu-allerta-arancione { background: #fed7aa; border-color: #ea580c; color: #7c2d12; }
+    #tv-bacheca .tv-chips span.pu-allerta-rossa { background: #fecaca; border-color: #dc2626; color: #7f1d1d; }
+    /* servizio senza dati da mostrare sulla TV: icona, nome e cosa contiene */
+    #tv-bacheca .tv-semplice { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+    #tv-bacheca .tv-semplice .i { font-size: 110px; line-height: 1; }
+    #tv-bacheca .tv-semplice .tv-medio { color: #475569; font-weight: 600; }
+    #tv-bacheca .tv-titarea { color: #fff; font-size: 34px; font-weight: 900; margin: -8px 0 0; display: none; align-items: center; gap: 14px; }
+    #tv-bacheca .tv-titarea small { font-size: 22px; font-weight: 600; opacity: .75; }
+    #tv-bacheca.in-area .tv-titarea { display: flex; }
+    #tv-bacheca.dettaglio .tv-titarea { display: none; }
     #tv-bacheca .tv-box { background: #ffffff; border-radius: 23.76px; padding: 21.6px 26.88px; box-shadow: 0 10.8px 32.4px rgba(0,0,0,.35);
       display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-top: 11.88px solid var(--c, #1e40af); }
     #tv-bacheca .tv-box h2 { margin: 0 0 12.96px; font-size: 36.72px; font-weight: 900; color: var(--c, #1e40af); display: flex; align-items: center; gap: 11.52px; }
@@ -14102,7 +14120,6 @@
     #tv-bacheca.dettaglio .tv-griglia { display: none; }
     #tv-bacheca.dettaglio .tv-dett { display: grid; }
     #tv-bacheca .tv-dett .tv-box h2 { font-size: 38.88px; }
-    #tv-bacheca .tv-x { display: flex; align-items: center; justify-content: center; font-size: 75.6px; font-weight: 900; color: #b91c1c; border-top-color: #b91c1c; padding: 0; }
     #tv-bacheca .tv-elenco { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 15.12px 23.04px; }
     #tv-bacheca .tv-fa { border-left: 6.48px solid #cbd5e1; padding: 2.16px 0 2.16px 19.2px; }
     #tv-bacheca .tv-fa.turno { border-left-color: #15803d; background: #f0fdf4; }
@@ -14125,16 +14142,8 @@
     <div class="tv-testa"><img class="tv-logo" src="logo-marchio.png" alt="">
       <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div>
       <div class="tv-meteo-ora" id="tv-meteo"></div><div class="tv-ora" id="tv-ora"></div></div>
-    <div class="tv-griglia">
-      <div class="tv-box" data-dett="farmacia" style="grid-area:farmacia;--c:#15803d"><h2>💊 Farmacia di turno</h2><div id="tv-farmacia"></div></div>
-      <div class="tv-box" style="grid-area:butto;--c:#0f766e"><h2>♻️ Che butto?</h2><div id="tv-butto"></div></div>
-      <div class="tv-box" style="grid-area:carburanti;--c:#ca8a04"><h2>⛽ Carburanti</h2><div id="tv-carburanti"></div></div>
-      <div class="tv-box" style="grid-area:necrologi;--c:#334155"><h2>🕊️ Necrologi</h2><div class="tv-necro1" id="tv-necrologi"></div></div>
-      <div class="tv-box" style="grid-area:statistiche;--c:#1e40af"><h2 style="font-size:33.48px;white-space:nowrap">📊 Statistiche Facebook</h2><div id="tv-statistiche" class="tv-fbg"></div></div>
-      <div class="tv-box" style="grid-area:carnevale;--c:#c2410c"><h2>🎭 Carnevale</h2><div id="tv-carnevale"></div></div>
-      <div class="tv-box" style="grid-area:pullman;--c:#16a34a"><h2 id="tv-pullman-tit">🚌 Pullman</h2><div id="tv-pullman"></div></div>
-      <div class="tv-box" style="grid-area:aerei;--c:#0369a1"><h2>✈️ Voli da Bari</h2><div id="tv-aerei"></div></div>
-    </div>
+    <div class="tv-titarea" id="tv-titarea"></div>
+    <div class="tv-griglia" id="tv-griglia"></div>
     <div class="tv-dett" id="tv-dett"></div>
     <div class="tv-piede" id="tv-piede"></div>
     <div id="tv-chiudi"><div class="tv-dom"><p>Chiudere la bacheca sulla TV?</p>
@@ -14318,8 +14327,8 @@
   const telTv = (t) => String(t || "").replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3");
   const DETTAGLI = {
     farmacia: {
-      aree: '"turno turno guardia guardia" "elenco elenco elenco prossimi" "elenco elenco elenco x"',
-      righe: "1.45fr 1fr .36fr",
+      aree: '"turno turno guardia guardia" "elenco elenco elenco prossimi"',
+      righe: "1.3fr 1fr",
       riquadri: () => {
         const F = (D.dati && D.dati.farmacie) || {};
         const T = F.turni || {}, ora = new Date();
@@ -14356,10 +14365,12 @@
   // un rettangolo il cui testo non ci sta: il contenuto si rimpicciolisce a passi del 5% (fino al 55%) finché entra
   function stringi(box) {
     const dentro = box && box.lastElementChild;
-    if (!dentro || box.classList.contains("tv-x")) return;
+    if (!dentro) return;
     dentro.style.zoom = "";
     let z = 1;
-    while ((box.scrollHeight > box.clientHeight + 1 || dentro.scrollWidth > dentro.clientWidth + 1) && z > 0.56) {
+    const fuori = () => box.scrollHeight > box.clientHeight + 1 || dentro.scrollHeight > dentro.clientHeight + 1 ||
+      dentro.scrollWidth > dentro.clientWidth + 1 || [...dentro.children].some(c => c.scrollHeight > c.clientHeight + 1 && getComputedStyle(c).overflow !== "visible");
+    while (fuori() && z > 0.56) {
       z -= 0.05; dentro.style.zoom = z.toFixed(2);
     }
   }
@@ -14367,18 +14378,96 @@
     const chi = b.dataset.dett, def = DETTAGLI[chi], box = $("tv-dett");
     if (!def || !box) return;
     const prima = (box.querySelector(".tv-cornice") || {}).dataset;
-    const area = prima ? prima.area : "x";
+    const area = prima ? prima.area : "turno";
     box.style.gridTemplateAreas = def.aree;
     box.style.gridTemplateRows = def.righe;
     let h = "";
     try {
       h = def.riquadri().map(([a, c, tit, corpo]) => `<div class="tv-box" data-area="${a}" style="grid-area:${a};--c:${c}"><h2>${tit}</h2><div style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">${corpo}</div></div>`).join("");
     } catch (e) {}
-    h += `<div class="tv-box tv-x" data-area="x" style="grid-area:x" aria-label="Torna alla bacheca">✕</div>`;
     if (box.dataset.h === h) return;
     box.dataset.h = h; box.innerHTML = h;
     box.querySelectorAll(":scope > .tv-box").forEach(stringi);
-    (box.querySelector(`[data-area="${area}"]`) || box.querySelector('[data-area="x"]')).classList.add("tv-cornice");
+    const sel = box.querySelector(`[data-area="${area}"]`) || box.querySelector(".tv-box");
+    if (sel) sel.classList.add("tv-cornice");
+  }
+  // ---- GRUPPI E SERVIZI (gli stessi della prima videata dell'app, letti dalla pagina: un servizio nuovo compare da solo)
+  const GRUPPI = [
+    { k: "salute",    nome: "Salute, Sicurezza ed Emergenze",      ico: "⚕️", c: "#dc2626", chiaro: "#fef2f2", scuro: "#991b1b" },
+    { k: "civici",    nome: "Servizi Civici, Utility e Territorio", ico: "🏛️", c: "#2563eb", chiaro: "#eff6ff", scuro: "#1e3a8a" },
+    { k: "mobilita",  nome: "Mobilità, Spesa e Vita Quotidiana",    ico: "🚦", c: "#ea580c", chiaro: "#fff7ed", scuro: "#9a3412" },
+    { k: "tempo",     nome: "Tempo Libero, Eventi e Informazione",  ico: "🎈", c: "#7c3aed", chiaro: "#f5f3ff", scuro: "#5b21b6" },
+    { k: "strumenti", nome: "Strumenti Personali e Gestione App",   ico: "🛠️", c: "#475569", chiaro: "#f1f5f9", scuro: "#1e293b" }
+  ];
+  // servizi con dati dal vivo sulla TV: id del riquadro dell'app → [contenitore, colore, videata di dettaglio]
+  const DAL_VIVO = {
+    "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e"], "sez-carburanti": ["tv-carburanti", "#ca8a04"],
+    "sez-decessi": ["tv-necrologi", "#334155"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c"],
+    "sez-pullman": ["tv-pullman", "#16a34a"], "sez-aeroporto": ["tv-aerei", "#0369a1"]
+  };
+  const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Voli da Bari", "sez-farmacia": "💊 Farmacia di turno" };
+  const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
+  const COSA = {
+    "Contatti": "I tuoi numeri, sempre a portata di mano", "Defibrillatori": "Dove trovare un defibrillatore (DAE)",
+    "Emergenze": "112 · 118 · 115 · Polizia Locale", "Ambulanze": "Servizi privati a Putignano e dintorni",
+    "Medici": "Medici di base: orari e telefoni", "Pediatri": "Pediatri: orari e telefoni", "Veterinari": "Ambulatori e contatti",
+    "Meteo": "Previsioni, temperature e allerte", "Parcheggio": "Ricorda dove hai lasciato l'auto", "Palestra": "Orari, corsi e attività",
+    "Supermercati": "Orari feriali e festivi", "Servizi": "Comune, guasti, acqua, luce", "Avvisi del Comune": "Ordinanze, divieti, avvisi e bandi",
+    "Putignano in numeri": "Abitanti, nati, decessi (ISTAT)", "Notizie": "Aggiornate durante la giornata", "Rosticcerie": "Menu del giorno",
+    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Suggerimenti": "Idee e segnalazioni al gestore",
+    "Impostazioni": "Condivisioni sui dispositivi", "Treni-Putignano": "Partenze e arrivi a Putignano", "Treni-Bari": "Partenze e arrivi a Bari"
+  };
+  const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (d.dataset.area || "strumenti") === k);
+  const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
+  const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
+  const V = { livello: "aree", area: null, scelta: {} };     // videata attuale e riquadro scelto in ogni videata
+  function griglia() { return $("tv-griglia"); }
+  function disegnaLivello() {
+    const g = griglia();
+    if (!g) return;
+    let h = "", chiave = V.livello === "aree" ? "aree" : V.area;
+    b.classList.toggle("in-area", V.livello === "area");
+    if (V.livello === "aree") {
+      g.className = "tv-griglia aree"; g.style.gridTemplateColumns = ""; g.style.gridTemplateRows = "";
+      h = GRUPPI.map((a, i) => {
+        const chips = serviziDi(a.k).map(d => {
+          const app = document.querySelector(`#aree-griglia .area-sez[data-sez="${d.id}"]`);
+          const cl = app ? [...app.classList].filter(c => /^pu-/.test(c)).join(" ") : "";
+          return `<span class="${cl}">${esc(nomeDi(d))}</span>`;
+        }).join("");
+        return `<div class="tv-box tv-gruppo" data-k="${a.k}" style="${i === 4 ? "grid-column:1 / -1;" : ""}--c:${a.c};--chiaro:${a.chiaro};--scuro:${a.scuro}">
+          <h2>${esc(a.nome)}</h2><div class="tv-gcorpo"><div class="tv-gico">${a.ico}</div><div class="tv-chips">${chips}</div></div></div>`;
+      }).join("");
+    } else {
+      const a = GRUPPI.find(x => x.k === V.area) || GRUPPI[0];
+      $("tv-titarea").innerHTML = `${a.ico} ${esc(a.nome)} <small>· Indietro per tornare ai gruppi</small>`;
+      const sz = serviziDi(a.k), n = sz.length;
+      const col = n <= 2 ? n : n <= 4 ? 2 : n <= 6 ? 3 : 4, righe = Math.ceil(n / col);
+      g.className = "tv-griglia"; g.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${righe}, minmax(0, 1fr))`;
+      h = sz.map(d => {
+        const v = DAL_VIVO[d.id], nome = nomeDi(d), ico = icoDi(d);
+        if (v) return `<div class="tv-box" data-k="${d.id}" ${v[2] ? `data-dett="${v[2]}"` : ""} style="--c:${v[1]}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>${esc(TITOLI_VIVO[d.id] || ico + " " + nome)}</h2>` +
+          `<div id="${v[0]}"${CLASSI_VIVO[v[0]] ? ` class="${CLASSI_VIVO[v[0]]}"` : ""}></div></div>`;
+        return `<div class="tv-box" data-k="${d.id}" style="--c:${a.c}"><h2>${esc(nome)}</h2><div class="tv-semplice"><div class="i">${ico}</div>` +
+          `<div class="tv-medio">${esc(COSA[nome] || "")}</div></div></div>`;
+      }).join("");
+    }
+    if (g.dataset.h !== h || g.dataset.chiave !== chiave) {
+      g.dataset.h = h; g.dataset.chiave = chiave; g.innerHTML = h;
+      const k = V.scelta[chiave];
+      const sel = (k && g.querySelector(`[data-k="${k}"]`)) || (V.livello === "area" ? g.querySelector(".tv-box") : null);
+      if (sel) sel.classList.add("tv-cornice");
+      g.querySelectorAll(":scope > .tv-box").forEach(x => { if (!x.querySelector("[id^='tv-']")) stringi(x); });
+      return true;                                    // contenitori nuovi: i dati vanno ridisegnati
+    }
+    return false;
+  }
+  function vaiA(livello, area) {
+    const g = griglia(), sel = g && g.querySelector(".tv-cornice");
+    if (sel) V.scelta[V.livello === "aree" ? "aree" : V.area] = sel.dataset.k;   // si ricorda dove si era
+    V.livello = livello; V.area = area || V.area;
+    if (livello === "aree") V.area = null;
+    if (disegnaLivello()) disegna();
   }
   function apriDettaglio(chi) {
     if (!DETTAGLI[chi]) return false;
@@ -14402,11 +14491,13 @@
     return h;
   }
   function disegna() {
-    if (!$("tv-farmacia")) return;
+    if (!griglia()) return;
+    disegnaLivello();
     const pezzi = { "tv-farmacia": farmacia, "tv-butto": butto, "tv-carburanti": carburanti, "tv-necrologi": necrologi, "tv-carnevale": carnevale,
       "tv-pullman": pullman, "tv-aerei": aerei, "tv-statistiche": statistiche, "tv-meteo": meteo };
     for (const id in pezzi) {
       try {
+        if (!$(id)) continue;                          // servizio non presente nella videata attuale
         const h = pezzi[id]();
         if ($(id).dataset.h === h) continue;
         $(id).dataset.h = h; $(id).innerHTML = h;
@@ -14422,7 +14513,7 @@
     }
     if (b.classList.contains("dettaglio")) disegnaDettaglio();
     const agg = D.dati && D.dati.ultimo_aggiornamento;
-    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire") : "";
+    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
   }
   function orologio() {
     const d = new Date();
@@ -14470,7 +14561,7 @@
   // cornice arancione sui riquadri, spostata con le frecce in modo circolare: destra/sinistra passano da un riquadro
   // al successivo/precedente (dopo l'ultimo si torna al primo, e viceversa); su/giù restano nella colonna e girano
   function muoviCornice(k) {
-    const dove = b.classList.contains("dettaglio") ? "#tv-dett" : "#tv-bacheca .tv-griglia";
+    const dove = b.classList.contains("dettaglio") ? "#tv-dett" : "#tv-griglia";
     const boxes = [...document.querySelectorAll(dove + " > .tv-box")].map(x => ({ x, r: x.getBoundingClientRect() }))
       .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 5 ? a.r.top - b.r.top : a.r.left - b.r.left));   // ordine di lettura
     if (!boxes.length) return;
@@ -14498,17 +14589,19 @@
     try { if (window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
-    if (b.classList.contains("dettaglio")) {                        // videata di dettaglio
+    if (b.classList.contains("dettaglio")) {                        // videata di dettaglio: Indietro torna ai servizi del gruppo
       if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
-      else if (indietro || (ok && document.querySelector("#tv-dett .tv-cornice.tv-x"))) chiudiDettaglio();   // ✕ o Indietro: alla bacheca
+      else if (indietro) chiudiDettaglio();
       return;
     }
     if (!d.classList.contains("aperta")) {
-      const scelto = document.querySelector("#tv-bacheca .tv-griglia > .tv-cornice");
-      if (ok && scelto && apriDettaglio(scelto.dataset.dett)) return;   // OK sul riquadro: la sua videata a tutto schermo
-      if (ok) d.classList.add("aperta");
-      else if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
-      else if (indietro) document.querySelectorAll("#tv-bacheca .tv-cornice").forEach(x => x.classList.remove("tv-cornice"));
+      const scelto = document.querySelector("#tv-griglia > .tv-cornice");
+      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
+      else if (ok && scelto && V.livello === "aree") vaiA("area", scelto.dataset.k);          // OK su un gruppo: i suoi servizi
+      else if (ok && scelto && scelto.dataset.dett) apriDettaglio(scelto.dataset.dett);      // OK su un servizio con videata propria
+      else if (ok && !scelto) d.classList.add("aperta");                                     // OK senza scelta: chiudere la bacheca?
+      else if (indietro && V.livello === "area") vaiA("aree");                               // Indietro: ai gruppi
+      else if (indietro) document.querySelectorAll("#tv-griglia .tv-cornice").forEach(x => x.classList.remove("tv-cornice"));
       return;
     }
     const bt = d.querySelectorAll("button");
