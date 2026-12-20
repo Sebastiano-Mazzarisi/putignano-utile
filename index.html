@@ -895,6 +895,24 @@
     .tvc-testa { display: flex; align-items: center; justify-content: space-between; font-size: 1.1rem; color: #1e3a8a; }
     .tvc-chiudi { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1e40af; background: #fff; color: #1e40af; font-weight: 900; cursor: pointer; }
     .tvc-spiega { font-size: .88rem; color: #475569; }
+    .tvc-sez { font-weight: 900; color: #1e3a8a; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+    .tvc-pc[hidden] { display: none; }
+    .tvc-pc { display: flex; flex-direction: column; gap: 8px; }
+    .tvc-trasmetti { appearance: none; font: inherit; font-weight: 900; font-size: 1rem; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer;
+      background: #7c3aed; color: #ffffff; box-shadow: 0 3px 8px rgba(124,58,237,.35); }
+    .tvc-indirizzo { word-break: break-all; color: #0f172a; }
+    .tvc-anteprima { position: relative; width: 100%; aspect-ratio: 16 / 9; flex: none; border-radius: 10px; overflow: hidden; background: #0b1f4d;
+      box-shadow: 0 0 0 3px #1e293b, 0 6px 16px rgba(15,23,42,.35); }
+    .tvc-anteprima { cursor: zoom-in; }
+    .tvc-ingrandisci { position: absolute; right: 6px; bottom: 6px; z-index: 2; background: rgba(15,23,42,.75); color: #fff; font-size: .72rem; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; pointer-events: none; }
+    .tvc-schermo { position: fixed; inset: 0; z-index: 3000; background: #000; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+    .tvc-cornice { position: relative; overflow: hidden; background: #0b1f4d; }
+    .tvc-cornice::before { content: "Caricamento…"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-weight: 800; }
+    .tvc-cornice iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .tvc-schermo-chiudi { position: fixed; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff;
+      background: rgba(15,23,42,.7); color: #fff; font-weight: 900; font-size: 1rem; cursor: pointer; }
+    .tvc-anteprima iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
     .tvc-lista { display: flex; flex-direction: column; gap: 6px; }
     .tvc-disp { appearance: none; text-align: left; font: inherit; font-weight: 800; border: 2px solid #7c3aed; color: #5b21b6; background: #fff; border-radius: 12px; padding: 8px 12px; cursor: pointer; }
     .tvc-disp small { display: block; font-size: .78rem; font-weight: 600; opacity: .85; }
@@ -4924,16 +4942,68 @@
     // ---- Tasto 📺 della prima videata: la BACHECA di Putignano Utile sulla TV di casa (riquadri con farmacia di turno,
     // necrologi, che butto, carburanti, carnevale, meteo). Il PC (Treni-Putignano + Treno-TV --bacheca) la apre sul
     // dispositivo scelto; si chiude da qui o dalla TV con il telecomando (OK → Chiudi).
+    // SENZA PC: da Chrome (Android o computer) il telefono trasmette DA SOLO alla TV con Google Cast: apre sulla TV il
+    // ricevitore di pagine web DashCast con l'indirizzo della bacheca. Su iPhone (Safari non ha Google Cast) si apre
+    // l'indirizzo della bacheca nel browser della TV.
     (function () {
       const btn = document.getElementById("btn-tv");
       if (!btn) return;
+      const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const CAST_POSSIBILE = !IOS && !!window.chrome && /Chrome\//.test(navigator.userAgent) && window.isSecureContext;
+      const URL_TV = location.origin + location.pathname + "?tv=1";
+      const APP_DASHCAST = "84912283", NS_DASHCAST = "urn:x-cast:com.madmod.dashcast";
+      let castPronto = null;
+      function caricaCast() {
+        if (!CAST_POSSIBILE) return Promise.resolve(false);
+        if (castPronto) return castPronto;
+        castPronto = new Promise((ok) => {
+          window.__onGCastApiAvailable = (si) => {
+            try {
+              if (si && window.cast && cast.framework) {
+                cast.framework.CastContext.getInstance().setOptions({ receiverApplicationId: APP_DASHCAST, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED });
+                return ok(true);
+              }
+            } catch (e) {}
+            ok(false);
+          };
+          const sc = document.createElement("script");
+          sc.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+          sc.onerror = () => ok(false);
+          document.head.appendChild(sc);
+          setTimeout(() => ok(false), 15000);
+        });
+        return castPronto;
+      }
+      async function trasmetti() {
+        if (!(await caricaCast())) { nota = "Questo browser non può trasmettere alla TV: usa Chrome"; disegna(); return; }
+        const ctx = cast.framework.CastContext.getInstance();
+        try {
+          const err = await ctx.requestSession();          // elenco delle TV e dei Chromecast (scelta nel telefono)
+          if (err) { nota = err === "cancel" ? "" : "Trasmissione non avviata (" + err + ")"; disegna(); return; }
+        } catch (e) { nota = e === "cancel" ? "" : "Trasmissione non avviata"; disegna(); return; }
+        const sess = ctx.getCurrentSession();
+        if (!sess) return;
+        try {
+          await sess.sendMessage(NS_DASHCAST, { url: URL_TV, force: true, reload: false, reload_time: 0 });
+          const nome = (sess.getCastDevice() && sess.getCastDevice().friendlyName) || "TV";
+          salvaAttiva({ n: nome, t: Date.now(), cast: true });
+          nota = "Sulla TV «" + nome + "» compare Putignano Utile (trasmessa da questo dispositivo)";
+        } catch (e) { nota = "La TV non ha aperto la bacheca"; }
+        colora(); disegna();
+      }
+      async function fermaCast() {
+        try { if (await caricaCast()) cast.framework.CastContext.getInstance().endCurrentSession(true); } catch (e) {}
+        salvaAttiva(null);
+        nota = "Bacheca chiusa (se è ancora sulla TV, premi Home sul telecomando)";
+        colora(); disegna();
+      }
       const K = "bacheca_0", K_ATTIVA = "putignano-utile-bacheca-tv";
       const leggiAttiva = () => { try { return JSON.parse(localStorage.getItem(K_ATTIVA) || "null"); } catch (e) { return null; } };
       const salvaAttiva = (v) => { try { v ? localStorage.setItem(K_ATTIVA, JSON.stringify(v)) : localStorage.removeItem(K_ATTIVA); } catch (e) {} };
       let elenco = { lista: [], t: 0, cerca: false }, nota = "", ov = null;
       function colora() {
         const att = leggiAttiva();
-        btn.hidden = !tvDisponibile();
+        btn.hidden = false;                              // la bacheca si può mandare anche senza PC (Google Cast o browser della TV)
         btn.classList.toggle("attivo", !!att);
         btn.title = att ? "Putignano Utile è sulla TV «" + att.n + "»" : "Putignano Utile sulla TV di casa";
       }
@@ -4980,7 +5050,7 @@
       // bacheca chiusa dalla TV con il telecomando: il PC lo scrive in treni/dati/voce_remota
       async function controlla() {
         const att = leggiAttiva();
-        if (!att) return;
+        if (!att || att.cast) return;
         try {
           const r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json());
           if (r && r.k === K && r.stato === "fermato" && r.t > att.t) { salvaAttiva(null); nota = r.msg || ""; colora(); disegna(); }
@@ -4992,23 +5062,84 @@
           ov.className = "segui-ov tvc-ov";
           ov.innerHTML = "<div class='tvc-box' role='dialog' aria-label='Putignano Utile sulla TV'>" +
             "<div class='tvc-testa'><b>📺 Putignano Utile sulla TV</b><button type='button' class='tvc-chiudi' aria-label='Chiudi'>✕</button></div>" +
-            "<div class='tvc-spiega'>Sulla TV di casa compaiono in grandi riquadri: farmacia di turno, che butto, carburanti, necrologi, carnevale e meteo, aggiornati da soli.</div>" +
+            "<div class='tvc-anteprima' role='button' tabindex='0' aria-label='Anteprima della TV: tocca per vederla a tutto schermo'><span class='tvc-ingrandisci'>⤢ Tocca per vederla come sulla TV</span></div>" +
+            "<div class='tvc-spiega'>Anteprima di quello che comparirà sulla TV (si aggiorna da sola).</div>" +
+            (CAST_POSSIBILE ? "<div class='tvc-sez'>📱 Da questo " + (window.__puSuComputer ? "computer" : "telefono") + ", senza PC</div>" +
+              "<button type='button' class='tvc-trasmetti'>📺 Trasmetti alla TV</button>" +
+              "<div class='tvc-spiega'>Si apre l'elenco delle TV e dei Chromecast di casa (stessa rete Wi-Fi): tocca la tua TV.</div>" : "") +
+            (IOS ? "<div class='tvc-sez'>📱 Da iPhone</div><div class='tvc-spiega'>Safari non può trasmettere alla TV. Sulla TV apri il browser e vai a<br>" +
+              "<b class='tvc-indirizzo'>" + esc(URL_TV.replace(/^https?:\/\//, "")) + "</b><br>(salvalo tra i preferiti della TV: la prossima volta basta un clic).</div>" +
+              "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-copia'>Copia l'indirizzo</button></div>" : "") +
+            "<div class='tvc-pc'" + (tvDisponibile() ? "" : " hidden") + "><div class='tvc-sez'>🖥️ Tramite il PC di casa</div>" +
             "<div class='tvc-lista'></div>" +
-            "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-cerca'></button><button type='button' class='tvc-tasto tvc-ferma' hidden>Chiudi la bacheca sulla TV</button></div>" +
+            "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-cerca'></button></div></div>" +
+            "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-ferma' hidden>Chiudi la bacheca sulla TV</button></div>" +
             "<div class='tvc-nota'></div></div>";
           document.body.appendChild(ov);
           ov.addEventListener("click", (e) => {
-            if (e.target === ov || e.target.closest(".tvc-chiudi")) { ov.hidden = true; return; }
+            if (e.target === ov || e.target.closest(".tvc-chiudi")) { ov.hidden = true; anteprima(false); return; }
+            if (e.target.closest(".tvc-anteprima")) return grande(true);
             const b = e.target.closest(".tvc-disp");
             if (b && !b.disabled) return invia(Number(b.dataset.n));
             if (e.target.closest(".tvc-cerca")) return cerca();
-            if (e.target.closest(".tvc-ferma")) return ferma();
+            if (e.target.closest(".tvc-trasmetti")) return trasmetti();
+            if (e.target.closest(".tvc-copia")) {
+              try { navigator.clipboard.writeText(URL_TV).then(() => { nota = "Indirizzo copiato"; disegna(); }); } catch (x) {}
+              return;
+            }
+            if (e.target.closest(".tvc-ferma")) return (leggiAttiva() || {}).cast ? fermaCast() : ferma();
           });
         }
         ov.hidden = false;
+        anteprima(true);
         nota = ""; disegna(); controlla();
-        if (Date.now() - elenco.t > 120000) cerca();
+        caricaCast();                                    // pronto per "Trasmetti alla TV" (e ritrova una trasmissione in corso)
+        if (tvDisponibile() && Date.now() - elenco.t > 120000) cerca();
       }
+      // miniatura: la stessa bacheca della TV (l'app in modalità TV, 1920×1080) rimpicciolita nella finestra;
+      // si carica solo a finestra aperta e si toglie alla chiusura
+      function anteprima(si) {
+        const box = ov && ov.querySelector(".tvc-anteprima");
+        if (!box) return;
+        if (!si) { const f = box.querySelector("iframe"); if (f) f.remove(); grande(false); return; }
+        if (!box.querySelector("iframe")) {
+          const f = document.createElement("iframe");
+          f.src = location.pathname + "?tv=1&anteprima=1";
+          f.title = "Anteprima della bacheca sulla TV";
+          f.setAttribute("tabindex", "-1"); f.setAttribute("scrolling", "no");
+          box.appendChild(f);
+        }
+        scala();
+      }
+      function scala() {
+        const box = ov && ov.querySelector(".tvc-anteprima"), f = box && box.querySelector("iframe");
+        if (f) f.style.transform = "scale(" + (box.clientWidth / 1920) + ")";
+      }
+      // tocco sulla miniatura: la stessa immagine della TV a tutto schermo (16:9, adattata allo schermo); si chiude
+      // con ✕, con un tocco o con Esc
+      let schermo = null;
+      function grande(si) {
+        if (!si) { if (schermo) { schermo.remove(); schermo = null; document.removeEventListener("keydown", esci, true); } return; }
+        if (schermo) return;
+        schermo = document.createElement("div");
+        schermo.className = "tvc-schermo";
+        schermo.innerHTML = "<div class='tvc-cornice'><iframe src='" + location.pathname + "?tv=1&anteprima=1' title='Come comparirà sulla TV' tabindex='-1' scrolling='no'></iframe></div>" +
+          "<button type='button' class='tvc-schermo-chiudi' aria-label='Chiudi'>✕</button>";
+        document.body.appendChild(schermo);
+        schermo.addEventListener("click", () => grande(false));
+        document.addEventListener("keydown", esci, true);
+        adatta();
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+      }
+      function esci(e) { if (e.key === "Escape") { e.preventDefault(); grande(false); } }
+      function adatta() {
+        if (!schermo) return;
+        const k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const c = schermo.querySelector(".tvc-cornice");
+        c.style.width = Math.floor(1920 * k) + "px"; c.style.height = Math.floor(1080 * k) + "px";
+        c.querySelector("iframe").style.transform = "scale(" + k + ")";
+      }
+      window.addEventListener("resize", () => { scala(); adatta(); });
       btn.addEventListener("click", apri);
       colora();
       setInterval(() => { colora(); controlla(); }, 60000);
@@ -14154,8 +14285,11 @@
       const s = d.querySelector("button.scelto");
       d.classList.remove("aperta"); bt[0].classList.add("scelto"); bt[1].classList.remove("scelto");
       if (s && s.dataset.v === "si") {
-        try { parent.postMessage({ pu: "ferma" }, "*"); } catch (e) {}
-        b.innerHTML = "<div style='margin:auto;color:#fff;font-size:6vh;font-weight:900'>Bacheca chiusa. Arrivederci!</div>";
+        // aperta dal PC (pagina del PC che la contiene): il PC chiude tutto; trasmessa dal telefono: resta solo il tasto Home
+        const dalPc = window.parent !== window;
+        try { if (dalPc) parent.postMessage({ pu: "ferma" }, "*"); } catch (e) {}
+        b.innerHTML = "<div style='margin:auto;color:#fff;font-size:6vh;font-weight:900;text-align:center'>Bacheca chiusa. Arrivederci!" +
+          (dalPc ? "" : "<div style='font-size:3.4vh;font-weight:600;margin-top:2vh'>Premi Home sul telecomando</div>") + "</div>";
       }
     }
   }
