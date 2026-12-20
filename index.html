@@ -882,6 +882,27 @@
     .segui-pannello .sp-tv-lista { display: flex; flex-direction: column; gap: 6px; }
     .segui-pannello .sp-dispositivo { text-align: left; border-radius: 12px; padding: 8px 12px; border-color: #7c3aed; color: #5b21b6; }
     .segui-pannello .sp-dispositivo small { display: block; font-size: .78rem; font-weight: 600; color: inherit; opacity: .8; }
+    /* tasto 📺 della prima videata e finestra "Putignano Utile sulla TV" */
+    .btn-tv svg { display: block; }
+    .btn-tv.attivo { background: #7c3aed !important; color: #ffffff !important; border-color: #7c3aed !important; }
+    .btn-tv[hidden] { display: none !important; }
+    .tvc-ov { z-index: 1200; }
+    .tvc-ov[hidden] { display: none; }
+    .tvc-box { background: #ffffff; color: var(--text); width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 16px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 40px rgba(15,23,42,.35); box-sizing: border-box; }
+    .tvc-testa { display: flex; align-items: center; justify-content: space-between; font-size: 1.1rem; color: #1e3a8a; }
+    .tvc-chiudi { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1e40af; background: #fff; color: #1e40af; font-weight: 900; cursor: pointer; }
+    .tvc-spiega { font-size: .88rem; color: #475569; }
+    .tvc-lista { display: flex; flex-direction: column; gap: 6px; }
+    .tvc-disp { appearance: none; text-align: left; font: inherit; font-weight: 800; border: 2px solid #7c3aed; color: #5b21b6; background: #fff; border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+    .tvc-disp small { display: block; font-size: .78rem; font-weight: 600; opacity: .85; }
+    .tvc-disp.su { background: #7c3aed; color: #fff; }
+    .tvc-disp.no { border-color: #cbd5e1; color: #64748b; opacity: .75; cursor: default; }
+    .tvc-tasti { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tvc-tasto { appearance: none; font: inherit; font-weight: 800; font-size: .88rem; border: 2px solid #1e40af; color: #1e40af; background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .tvc-tasto[hidden] { display: none; }
+    .tvc-ferma { border-color: #dc2626; color: #dc2626; }
+    .tvc-nota { font-size: .85rem; color: #334155; min-height: 1em; }
     .segui-pannello .sp-dispositivo.sp-no { border-color: #cbd5e1; color: #64748b; cursor: default; opacity: .75; }
     .segui-pannello .sp-tv-lista { max-height: 40vh; overflow-y: auto; }
     .segui-pannello .sp-dispositivo.in-onda { background: #7c3aed; color: #ffffff; }
@@ -2110,6 +2131,7 @@
     <div class="riga-testata">
       <!-- ordine uguale in tutte le barre: prima i pulsanti fissi, poi PDF e per ultima, sempre a destra, la lente -->
       <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
+      <button type="button" id="btn-tv" class="btn-condividi btn-tv" hidden title="Putignano Utile sulla TV di casa" aria-label="Mostra Putignano Utile sulla TV"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ffffff" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
       </a>
@@ -4114,7 +4136,7 @@
       // risposta del PC: fino a 40 secondi; per la TV fino a 2 minuti, perché il PC verifica che la TV abbia davvero
       // aperto la pagina e intanto risponde "in corso"
       let ultimaInCorso = 0;
-      for (let n = 0, max = dove === "tv" ? 60 : dove === "tl" ? 30 : 20; n < max; n++) {
+      for (let n = 0, max = (dove === "tv" || dove === "ca") ? 60 : dove === "tl" ? 30 : 20; n < max; n++) {
         await new Promise(r => setTimeout(r, 2000));
         let r = null;
         try { r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json()); } catch (e) {}
@@ -4897,6 +4919,99 @@
         "<td class='cen solo-pc'>" + binario(v, esc) + "</td>",
       rigaPdf: (v, t, esc) => "<td><b>" + esc(v.n) + "</b></td><td class='c'>" + esc(v.citta) + "</td><td class='m'>" + esc(v.bin) + (v.binCambiato ? " *" : "") + "</td>"
     });
+    // ---- Tasto 📺 della prima videata: la BACHECA di Putignano Utile sulla TV di casa (riquadri con farmacia di turno,
+    // necrologi, che butto, carburanti, carnevale, meteo). Il PC (Treni-Putignano + Treno-TV --bacheca) la apre sul
+    // dispositivo scelto; si chiude da qui o dalla TV con il telecomando (OK → Chiudi).
+    (function () {
+      const btn = document.getElementById("btn-tv");
+      if (!btn) return;
+      const K = "bacheca_0", K_ATTIVA = "putignano-utile-bacheca-tv";
+      const leggiAttiva = () => { try { return JSON.parse(localStorage.getItem(K_ATTIVA) || "null"); } catch (e) { return null; } };
+      const salvaAttiva = (v) => { try { v ? localStorage.setItem(K_ATTIVA, JSON.stringify(v)) : localStorage.removeItem(K_ATTIVA); } catch (e) {} };
+      let elenco = { lista: [], t: 0, cerca: false }, nota = "", ov = null;
+      function colora() {
+        const att = leggiAttiva();
+        btn.hidden = !tvDisponibile();
+        btn.classList.toggle("attivo", !!att);
+        btn.title = att ? "Putignano Utile è sulla TV «" + att.n + "»" : "Putignano Utile sulla TV di casa";
+      }
+      function disegna() {
+        if (!ov) return;
+        const att = leggiAttiva();
+        const COSA = { schermo: "📺 può mostrare la bacheca", voce: "🔊 solo audio: non adatto" };
+        ov.querySelector(".tvc-lista").innerHTML = elenco.lista.map((d, n) => {
+          const c = d.c === undefined ? "schermo" : d.c, ok = c === "schermo", su = !!(att && att.n === d.n);
+          return "<button type='button' data-n='" + n + "' class='tvc-disp" + (su ? " su" : "") + (ok ? "" : " no") + "'" + (ok ? "" : " disabled") + ">" +
+            (su ? "▶ " : "") + esc(d.n) + "<small>" + esc([COSA[c] || "non può ricevere", d.t, d.m].filter(Boolean).join(" · ")) + "</small></button>";
+        }).join("");
+        const cerca = ov.querySelector(".tvc-cerca");
+        cerca.textContent = elenco.cerca ? "Cerco i dispositivi accesi…" : elenco.lista.length ? "Cerca di nuovo" : "Cerca i dispositivi accesi";
+        cerca.disabled = elenco.cerca;
+        ov.querySelector(".tvc-ferma").hidden = !att;
+        ov.querySelector(".tvc-nota").textContent = nota;
+      }
+      async function cerca() {
+        if (elenco.cerca) return;
+        elenco.cerca = true; nota = "Il PC cerca i dispositivi accesi (circa 15 secondi)…"; disegna();
+        const r = await mandaRemota("tl", K);
+        elenco.cerca = false;
+        if (r && Array.isArray(r.tv)) { elenco = { lista: r.tv, t: Date.now(), cerca: false }; nota = r.tv.length ? "Tocca la TV su cui mostrare Putignano Utile" : "Nessun dispositivo acceso trovato"; }
+        else nota = notaRemota || "Il PC non risponde";
+        disegna();
+      }
+      async function invia(n) {
+        const d = elenco.lista[n];
+        if (!d) return;
+        nota = "Invio a «" + d.n + "» in corso…"; disegna();
+        const r = await mandaRemota("ca", K, n);
+        if (r) { salvaAttiva({ n: d.n, t: Date.now() }); nota = r.msg || "Fatto"; }
+        else nota = notaRemota || "Invio non riuscito";
+        colora(); disegna();
+      }
+      async function ferma() {
+        nota = "Chiudo la bacheca sulla TV…"; disegna();
+        const r = await mandaRemota("no", K);
+        salvaAttiva(null);
+        nota = r ? "Bacheca chiusa" : (notaRemota || "Il PC non risponde");
+        colora(); disegna();
+      }
+      // bacheca chiusa dalla TV con il telecomando: il PC lo scrive in treni/dati/voce_remota
+      async function controlla() {
+        const att = leggiAttiva();
+        if (!att) return;
+        try {
+          const r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json());
+          if (r && r.k === K && r.stato === "fermato" && r.t > att.t) { salvaAttiva(null); nota = r.msg || ""; colora(); disegna(); }
+        } catch (e) {}
+      }
+      function apri() {
+        if (!ov) {
+          ov = document.createElement("div");
+          ov.className = "segui-ov tvc-ov";
+          ov.innerHTML = "<div class='tvc-box' role='dialog' aria-label='Putignano Utile sulla TV'>" +
+            "<div class='tvc-testa'><b>📺 Putignano Utile sulla TV</b><button type='button' class='tvc-chiudi' aria-label='Chiudi'>✕</button></div>" +
+            "<div class='tvc-spiega'>Sulla TV di casa compaiono in grandi riquadri: farmacia di turno, che butto, carburanti, necrologi, carnevale e meteo, aggiornati da soli.</div>" +
+            "<div class='tvc-lista'></div>" +
+            "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-cerca'></button><button type='button' class='tvc-tasto tvc-ferma' hidden>Chiudi la bacheca sulla TV</button></div>" +
+            "<div class='tvc-nota'></div></div>";
+          document.body.appendChild(ov);
+          ov.addEventListener("click", (e) => {
+            if (e.target === ov || e.target.closest(".tvc-chiudi")) { ov.hidden = true; return; }
+            const b = e.target.closest(".tvc-disp");
+            if (b && !b.disabled) return invia(Number(b.dataset.n));
+            if (e.target.closest(".tvc-cerca")) return cerca();
+            if (e.target.closest(".tvc-ferma")) return ferma();
+          });
+        }
+        ov.hidden = false;
+        nota = ""; disegna(); controlla();
+        if (Date.now() - elenco.t > 120000) cerca();
+      }
+      btn.addEventListener("click", apri);
+      colora();
+      setInterval(() => { colora(); controlla(); }, 60000);
+    })();
+
   })();
 
   // --- Segui il volo (aeroporto di Bari): da circa un'ora prima dell'imbarco a un'ora dopo l'atterraggio.
@@ -13729,6 +13844,242 @@
     }
     window.__puSeguiPullman = segui;
   })();
+</script>
+<!-- ===== MODALITÀ TV ("?tv=1"): bacheca a riquadri per la TV di casa (la apre Treno-TV.py --bacheca sul PC) =====
+     Usa gli stessi dati e gli stessi calcoli dell'app: farmacia di turno, necrologi, che butto, carburanti, carnevale, meteo.
+     Telecomando: OK apre la domanda "Chiudere la bacheca?", frecce per scegliere, OK per confermare. -->
+<script>
+(function () {
+  if (!/[?&]tv=1\b/.test(location.search)) return;
+  document.documentElement.classList.add("pu-tv");
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const GG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+  const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const euro = (n) => n.toFixed(3).replace(".", ",") + " €";
+  const stile = document.createElement("style");
+  stile.textContent = `
+    html.pu-tv, html.pu-tv body { margin: 0; padding: 0; overflow: hidden; background: #0b1f4d; height: 100%; }
+    html.pu-tv body > *:not(#tv-bacheca) { display: none !important; }
+    #tv-bacheca { position: fixed; inset: 0; box-sizing: border-box; padding: 2.6vh 2.4vw; display: flex; flex-direction: column; gap: 2vh;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a;
+      background: radial-gradient(circle at 15% 0%, #1e40af 0%, #0b1f4d 60%); }
+    #tv-bacheca .tv-testa { display: flex; align-items: center; gap: 1.6vw; color: #ffffff; height: 12vh; }
+    #tv-bacheca .tv-logo { height: 11vh; width: 11vh; object-fit: contain; background: #ffffff; border-radius: 2vh; padding: .6vh; box-sizing: border-box; }
+    #tv-bacheca .tv-titolo { font-family: "Titolo PU", "Segoe UI", Arial, sans-serif; font-weight: 900; font-size: 6vh; line-height: 1; }
+    #tv-bacheca .tv-titolo span { color: #f5a314; }
+    #tv-bacheca .tv-data { font-size: 2.6vh; opacity: .85; margin-top: .6vh; text-transform: capitalize; }
+    #tv-bacheca .tv-meteo-ora { margin-left: auto; display: flex; align-items: center; gap: 1.2vw; font-size: 3vh; }
+    #tv-bacheca .tv-meteo-ora b { font-size: 6vh; }
+    #tv-bacheca .tv-ora { font-size: 8.5vh; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 2vw; }
+    #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 2vh 1.4vw;
+      grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr;
+      grid-template-areas: "farmacia butto carburanti" "necrologi necrologi carnevale"; }
+    #tv-bacheca .tv-box { background: #ffffff; border-radius: 2.2vh; padding: 2vh 1.4vw; box-shadow: 0 1vh 3vh rgba(0,0,0,.35);
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-top: 1.1vh solid var(--c, #1e40af); }
+    #tv-bacheca .tv-box h2 { margin: 0 0 1.2vh; font-size: 3.4vh; font-weight: 900; color: var(--c, #1e40af); display: flex; align-items: center; gap: .6vw; }
+    #tv-bacheca .tv-grande { font-size: 5.2vh; font-weight: 900; line-height: 1.1; }
+    #tv-bacheca .tv-medio { font-size: 3vh; font-weight: 700; line-height: 1.25; }
+    #tv-bacheca .tv-piccolo { font-size: 2.3vh; color: #475569; line-height: 1.3; }
+    #tv-bacheca .tv-sep { border-top: .3vh dashed #cbd5e1; margin: 1.4vh 0; }
+    #tv-bacheca .tv-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 1vw; padding: .7vh 0; border-bottom: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-riga:last-child { border-bottom: none; }
+    #tv-bacheca .tv-prezzo { font-size: 4vh; font-weight: 900; color: #15803d; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-necro { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1vw; flex: 1; min-height: 0; }
+    #tv-bacheca .tv-defunto { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .8vh; min-height: 0; }
+    #tv-bacheca .tv-defunto img, #tv-bacheca .tv-defunto .tv-nofoto { width: 10.5vh; height: 10.5vh; border-radius: 50%; flex: none; object-fit: cover; background: #e2e8f0; border: .4vh solid #e2e8f0; }
+    #tv-bacheca .tv-defunto .tv-nofoto { display: flex; align-items: center; justify-content: center; font-size: 6vh; }
+    #tv-bacheca .tv-defunto b { font-size: 2.5vh; line-height: 1.15; }
+    #tv-bacheca .tv-defunto .tv-piccolo { font-size: 2vh; line-height: 1.25; }
+    #tv-bacheca .tv-defunto .tv-ag { max-width: 100%; }
+    #tv-bacheca .tv-evento .tv-medio { font-size: 2.6vh; }
+    #tv-bacheca .tv-ag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .tv-carb { align-items: center; padding: .5vh 0; }
+    #tv-bacheca .tv-carb .tv-medio { font-size: 2.8vh; }
+    #tv-bacheca .tv-carb .tv-piccolo { font-size: 2vh; }
+    #tv-bacheca .tv-carb .tv-prezzo { font-size: 3.6vh; }
+    #tv-bacheca .tv-evento { display: flex; gap: 1vw; align-items: center; padding: .6vh 0; border-bottom: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-evento:last-child { border-bottom: none; }
+    #tv-bacheca .tv-quando { min-width: 9vh; text-align: center; background: #fef3c7; color: #92400e; border-radius: 1.2vh; padding: .6vh .4vw; font-weight: 900; font-size: 2.2vh; line-height: 1.1; }
+    #tv-bacheca .tv-quando b { display: block; font-size: 3.6vh; }
+    #tv-bacheca .tv-allerta { padding: .6vh 1vw; border-radius: 1vh; font-weight: 900; font-size: 2.4vh; }
+    #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 1.9vh; text-align: right; height: 2.4vh; }
+    #tv-chiudi { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(2,6,23,.7); }
+    #tv-chiudi.aperta { display: flex; }
+    #tv-chiudi .tv-dom { background: #ffffff; border-radius: 3vh; padding: 5vh 4vw; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
+    #tv-chiudi .tv-dom p { font-size: 4.6vh; font-weight: 900; margin: 0 0 4vh; color: #0f172a; }
+    #tv-chiudi button { font: inherit; font-size: 3.6vh; font-weight: 900; padding: 1.6vh 3vw; margin: 0 1vw; border-radius: 2vh; border: .5vh solid #1e40af; background: #ffffff; color: #1e40af; }
+    #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: .6vh solid #f5a314; }`;
+  document.head.appendChild(stile);
+
+  const b = document.createElement("div");
+  b.id = "tv-bacheca";
+  b.innerHTML = `
+    <div class="tv-testa"><img class="tv-logo" src="logo-marchio.png" alt="">
+      <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div>
+      <div class="tv-meteo-ora" id="tv-meteo"></div><div class="tv-ora" id="tv-ora"></div></div>
+    <div class="tv-griglia">
+      <div class="tv-box" style="grid-area:farmacia;--c:#15803d"><h2>💊 Farmacia di turno</h2><div id="tv-farmacia"></div></div>
+      <div class="tv-box" style="grid-area:butto;--c:#0f766e"><h2>♻️ Che butto?</h2><div id="tv-butto"></div></div>
+      <div class="tv-box" style="grid-area:carburanti;--c:#ca8a04"><h2>⛽ Carburanti <span class="tv-piccolo" style="font-weight:600">· i più convenienti</span></h2><div id="tv-carburanti"></div></div>
+      <div class="tv-box" style="grid-area:necrologi;--c:#334155"><h2>🕊️ Necrologi</h2><div class="tv-necro" id="tv-necrologi"></div></div>
+      <div class="tv-box" style="grid-area:carnevale;--c:#c2410c"><h2>🎭 Carnevale</h2><div id="tv-carnevale"></div></div>
+    </div>
+    <div class="tv-piede" id="tv-piede"></div>
+    <div id="tv-chiudi"><div class="tv-dom"><p>Chiudere la bacheca sulla TV?</p>
+      <button type="button" data-v="no" class="scelto">Continua</button><button type="button" data-v="si">Chiudi</button></div></div>`;
+  const metti = () => { document.body.appendChild(b); };
+  if (document.body) metti(); else document.addEventListener("DOMContentLoaded", metti);
+  const $ = (id) => document.getElementById(id);
+  const D = { dati: null, decessi: null, carnevale: null, letti: 0 };
+
+  async function leggi(f) { try { const r = await fetch(f + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+  async function caricaDati() {
+    const [a, c, e] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json")]);
+    if (a) D.dati = a; if (c) D.decessi = c; if (e) D.carnevale = e;
+    D.letti = Date.now();
+    disegna();
+  }
+
+  // farmacia: quella di turno adesso (orari "8:30-24:00", "0:00-13:00 16:30-20:00", "Tutto il giorno...") e quella di domani
+  function inTurno(f, ora) {
+    const t = String(f.turno || "");
+    if (/tutto il giorno|24 ore/i.test(t)) return true;
+    const min = ora.getHours() * 60 + ora.getMinutes();
+    const fasce = [...t.matchAll(/(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/g)];
+    if (!fasce.length) return true;
+    return fasce.some(m => { const a = +m[1] * 60 + +m[2], z = +m[3] * 60 + +m[4]; return min >= a && min < (z === 0 ? 1440 : z); });
+  }
+  function farmacia() {
+    const T = D.dati && D.dati.farmacie && D.dati.farmacie.turni;
+    if (!T) return "<div class='tv-medio'>Dati non disponibili</div>";
+    const ora = new Date(), dom = new Date(ora); dom.setDate(ora.getDate() + 1);
+    const oggi = T[iso(ora)] || [];
+    const adesso = oggi.filter(f => inTurno(f, ora));
+    const mostra = (adesso.length ? adesso : oggi).slice(0, 2);
+    let h = mostra.map(f => `<div class="tv-grande">${esc(f.nome)}</div><div class="tv-medio">${esc(f.indirizzo)}</div>
+      <div class="tv-medio">📞 ${esc(String(f.telefono || "").replace(/^(\d{3})(\d+)/, "$1 $2"))}</div><div class="tv-piccolo">Turno: ${esc(f.turno || "")}</div>`).join("<div class='tv-sep'></div>");
+    if (!mostra.length) h = "<div class='tv-medio'>Turno di oggi non disponibile</div>";
+    const domani = (T[iso(dom)] || []).map(f => f.nome).filter((n, i, a) => a.indexOf(n) === i);
+    if (domani.length) h += `<div class="tv-sep"></div><div class="tv-piccolo">Domani: <b>${esc(domani.join(", "))}</b></div>`;
+    return h;
+  }
+  function butto() {
+    if (typeof ritiroDel !== "function") return "<div class='tv-medio'>Calendario non disponibile</div>";
+    const oggi = new Date(), dom = new Date(oggi); dom.setDate(oggi.getDate() + 1);
+    const dopo = new Date(oggi); dopo.setDate(oggi.getDate() + 2);
+    const sera = (rit) => { const r = ritiroDel(rit); return { testo: r.voci.length ? r.voci.join(" + ") : "Niente da esporre", colore: r.colore }; };
+    const s1 = sera(dom), s2 = sera(dopo);
+    return `<div class="tv-piccolo">Stasera (${GG[oggi.getDay()]}) esponi:</div>
+      <div class="tv-grande" style="color:${s1.colore}">${esc(s1.testo)}</div><div class="tv-piccolo">Ritiro ${GG[dom.getDay()]} mattina</div>
+      <div class="tv-sep"></div><div class="tv-piccolo">Domani sera (${GG[dom.getDay()]}):</div>
+      <div class="tv-medio" style="color:${s2.colore}">${esc(s2.testo)}</div>`;
+  }
+  function carburanti() {
+    const C = D.dati && D.dati.carburanti;
+    if (!Array.isArray(C)) return "<div class='tv-medio'>Prezzi non disponibili</div>";
+    const righe = ["Benzina", "Gasolio", "GPL", "Metano"].map(tipo => {
+      let best = null;
+      C.forEach(s => (s.prezzi || []).forEach(p => {
+        if (p.carburante === tipo && p.prezzo > 0 && (p.self || tipo === "GPL" || tipo === "Metano") && (!best || p.prezzo < best.p.prezzo)) best = { s, p };
+      }));
+      return best ? `<div class="tv-riga tv-carb"><div style="min-width:0"><div class="tv-medio">${tipo}${best.p.self ? " <span class='tv-piccolo'>self</span>" : ""}</div>
+        <div class="tv-piccolo tv-ag">${esc(best.s.bandiera || "")} · ${esc(String(best.s.indirizzo || "").replace(/[\s,]*\b\d{5}\b\s*$/, ""))}</div></div>
+        <div class="tv-prezzo">${euro(best.p.prezzo)}</div></div>` : "";
+    }).join("");
+    return righe || "<div class='tv-medio'>Prezzi non disponibili</div>";
+  }
+  function necrologi() {
+    const L = D.decessi && Array.isArray(D.decessi.decessi) ? D.decessi.decessi.slice() : [];
+    if (!L.length) return "<div class='tv-medio'>Nessun necrologio recente</div>";
+    L.sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || "")));
+    return L.slice(0, 5).map(d => `<div class="tv-defunto">${d.foto ? `<img src="${esc(d.foto)}" alt="" onerror="this.outerHTML='<div class=&quot;tv-nofoto&quot;>🕊️</div>'">` : "<div class='tv-nofoto'>🕊️</div>"}
+      <b>${esc(d.nome || d.titolo)}</b><div class="tv-piccolo">${d.eta ? esc(d.eta) + " anni · " : ""}${esc(d.data_it || "")}</div>
+      <div class="tv-piccolo tv-ag">${esc(d.agenzia || "")}</div></div>`).join("");
+  }
+  function carnevale() {
+    const C = D.carnevale;
+    if (!C || !Array.isArray(C.eventi)) return "<div class='tv-medio'>Programma non disponibile</div>";
+    const oggi = iso(new Date());
+    const prossimi = C.eventi.filter(e => e.data >= oggi).slice(0, 4);
+    const testa = `<div class="tv-piccolo tv-ag" style="margin-bottom:.4vh"><b>${esc(C.edizione || "")}</b> · ${esc(C.tema || "")}</div>`;
+    if (!prossimi.length) return testa + "<div class='tv-medio'>Nessun evento in programma</div>";
+    return testa + prossimi.map(e => {
+      const g = Math.round((new Date(e.data + "T12:00:00") - new Date(oggi + "T12:00:00")) / 86400000);
+      const d = new Date(e.data + "T12:00:00");
+      const quando = g === 0 ? "<b>oggi</b>" : g === 1 ? "<b>domani</b>" : `<b>${d.getDate()}</b>${d.toLocaleDateString("it-IT", { month: "short" })}`;
+      return `<div class="tv-evento"><div class="tv-quando">${quando}</div><div><div class="tv-medio">${esc(e.titolo)}</div>
+        <div class="tv-piccolo">${esc([e.ora, e.dettaglio, g > 1 ? "tra " + g + " giorni" : ""].filter(Boolean).join(" · "))}</div></div></div>`;
+    }).join("");
+  }
+  function meteo() {
+    let h = "";
+    const A = D.dati && D.dati.allerta && D.dati.allerta.giorni && D.dati.allerta.giorni[iso(new Date())];
+    const COL = { gialla: ["#fef08a", "#713f12"], arancione: ["#fed7aa", "#7c2d12"], rossa: ["#fecaca", "#7f1d1d"] };
+    if (A && COL[A.livello]) h += `<span class="tv-allerta" style="background:${COL[A.livello][0]};color:${COL[A.livello][1]}">⚠️ Allerta ${esc(A.livello)}</span>`;
+    const m = typeof meteoDati !== "undefined" ? meteoDati : null;
+    if (m && m.current && m.daily) {
+      const [ico, descr] = typeof meteoDi === "function" ? meteoDi(m.current.weather_code) : ["", ""];
+      h += `<span style="font-size:6vh">${ico}</span><b>${Math.round(m.current.temperature_2m)}°</b>
+        <span>${esc(descr)}<br><span style="opacity:.8">max ${Math.round(m.daily.temperature_2m_max[0])}° · min ${Math.round(m.daily.temperature_2m_min[0])}°</span></span>`;
+    }
+    return h;
+  }
+  function disegna() {
+    if (!$("tv-farmacia")) return;
+    const pezzi = { "tv-farmacia": farmacia, "tv-butto": butto, "tv-carburanti": carburanti, "tv-necrologi": necrologi, "tv-carnevale": carnevale, "tv-meteo": meteo };
+    for (const id in pezzi) {
+      try {
+        const h = pezzi[id]();
+        if ($(id).dataset.h === h) continue;
+        $(id).dataset.h = h; $(id).innerHTML = h;
+        // nessun riquadro deve tagliare le righe a metà: si tolgono le ultime voci finché tutto ci sta
+        const box = $(id).closest(".tv-box");
+        while (box && box.scrollHeight > box.clientHeight + 1) {
+          const voci = $(id).querySelectorAll(".tv-evento, .tv-carb");
+          if (voci.length <= 1) break;
+          voci[voci.length - 1].remove();
+        }
+      } catch (e) {}
+    }
+    const agg = D.dati && D.dati.ultimo_aggiornamento;
+    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + " · sul telecomando OK per chiudere" : "";
+  }
+  function orologio() {
+    const d = new Date();
+    if ($("tv-ora")) $("tv-ora").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    if ($("tv-data")) $("tv-data").textContent = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  window.addEventListener("load", () => {
+    orologio(); caricaDati();
+    setInterval(orologio, 1000);
+    setInterval(disegna, 30000);                      // farmacia, che butto e meteo cambiano con l'ora
+    setInterval(caricaDati, 5 * 60000);               // dati nuovi ogni 5 minuti
+    setInterval(() => { if (typeof caricaMeteo === "function") caricaMeteo(); }, 30 * 60000);
+    setTimeout(() => location.reload(), 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
+    setTimeout(disegna, 4000);                        // il meteo arriva dopo i file
+  });
+
+  // telecomando: OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
+  function tasto(k) {
+    const d = $("tv-chiudi");
+    if (!d) return;
+    const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
+    if (!d.classList.contains("aperta")) { if (ok) d.classList.add("aperta"); return; }
+    const bt = d.querySelectorAll("button");
+    if (/Arrow(Left|Right|Up|Down)/.test(k)) { bt.forEach(x => x.classList.toggle("scelto")); return; }
+    if (k === "Escape" || k === "Backspace" || k === "GoBack") { d.classList.remove("aperta"); return; }
+    if (ok) {
+      const s = d.querySelector("button.scelto");
+      d.classList.remove("aperta"); bt[0].classList.add("scelto"); bt[1].classList.remove("scelto");
+      if (s && s.dataset.v === "si") {
+        try { parent.postMessage({ pu: "ferma" }, "*"); } catch (e) {}
+        b.innerHTML = "<div style='margin:auto;color:#fff;font-size:6vh;font-weight:900'>Bacheca chiusa. Arrivederci!</div>";
+      }
+    }
+  }
+  document.addEventListener("keydown", (e) => { tasto(e.key); e.preventDefault(); }, true);
+  window.addEventListener("message", (e) => { if (e.data && e.data.pu === "tasto") tasto(e.data.k); });
+})();
 </script>
 </body>
 </html>
