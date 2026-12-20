@@ -1773,6 +1773,11 @@
     /* cornice gialla "evidenziatore": c'è qualcosa da guardare (riquadro del servizio e della sua area) */
     details.sez.pu-attenzione { border-color: #eab308 !important; box-shadow: inset 0 0 0 4px #facc15, 0 2px 10px rgba(234, 179, 8, 0.45) !important; }
     .area-servizi span.area-sez.pu-attenzione { background: #fef08a; border-color: #eab308; color: #713f12; }
+    /* Meteo con allerta arancione o rossa: stesso evidenziatore, nel colore dell'allerta (la gialla resta il giallo delle attenzioni) */
+    details.sez.pu-allerta-arancione { border-color: #ea580c !important; box-shadow: inset 0 0 0 4px #fb923c, 0 2px 10px rgba(234, 88, 12, 0.45) !important; }
+    .area-servizi span.area-sez.pu-allerta-arancione { background: #fed7aa; border-color: #ea580c; color: #7c2d12; }
+    details.sez.pu-allerta-rossa { border-color: #dc2626 !important; box-shadow: inset 0 0 0 4px #f87171, 0 2px 10px rgba(220, 38, 38, 0.45) !important; }
+    .area-servizi span.area-sez.pu-allerta-rossa { background: #fecaca; border-color: #dc2626; color: #7f1d1d; }
     details.sez#sez-parcheggio.pk-attivo { border-color: #eab308 !important; box-shadow: inset 0 0 0 4px #eab308, 0 2px 8px rgba(234, 179, 8, 0.35) !important; }
     #sez-parcheggio > summary .sez-testo { max-width: 100%; text-align: center; }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
@@ -3544,8 +3549,21 @@
         let si = false; try { si = !!regola(); } catch (e) {}
         det.classList.toggle("pu-attenzione", si);
       });
+      // Meteo: colore dell'allerta più alta tra oggi e domani (gialla = giallo delle attenzioni, poi arancione e rossa)
+      const met = document.getElementById("sez-meteo");
+      let livMeteo = "verde";
+      try {
+        const g = (datiGlobali && datiGlobali.allerta && datiGlobali.allerta.giorni) || {}, ordine = ["verde", "gialla", "arancione", "rossa"];
+        [oggiIso(), domaniIso()].forEach(k => { const l = g[k] && g[k].livello; if (ordine.indexOf(l) > ordine.indexOf(livMeteo)) livMeteo = l; });
+      } catch (e) {}
+      if (met) { met.classList.toggle("pu-allerta-arancione", livMeteo === "arancione"); met.classList.toggle("pu-allerta-rossa", livMeteo === "rossa"); }
       // prima pagina: nel riquadro dell'area si evidenzia in giallo il nome del servizio da guardare (il riquadro resta senza cornice)
-      document.querySelectorAll(".area-sez").forEach(v => { const d = document.getElementById(v.dataset.sez); v.classList.toggle("pu-attenzione", !!d && d.classList.contains("pu-attenzione")); });
+      document.querySelectorAll(".area-sez").forEach(v => {
+        const d = document.getElementById(v.dataset.sez);
+        v.classList.toggle("pu-attenzione", !!d && d.classList.contains("pu-attenzione"));
+        v.classList.toggle("pu-allerta-arancione", !!d && d.classList.contains("pu-allerta-arancione"));
+        v.classList.toggle("pu-allerta-rossa", !!d && d.classList.contains("pu-allerta-rossa"));
+      });
     }
     async function caricaFonti() {
       const json = (u) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);

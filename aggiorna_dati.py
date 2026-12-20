@@ -1,5 +1,5 @@
 # Nome.py: aggiorna_dati.py
-# Data e ora ultima modifica: 20/12/2026 09:30
+# Data e ora ultima modifica: 20/12/2026 09:00
 # Descrizione: Scarica i dati aggiornati di Putignano Utile, compresi il controllo delle fonti e la ricerca quotidiana delle postazioni DAE, salvando tutto in dati.json
 # File di input: feed XMLTV della guida TV (epgshare01 / epg.lat), defibrillatori.json (elenco base dei DAE), OpenStreetMap (Overpass), Feed CSV MIMIT (anagrafica + prezzi), PDF turni farmacie del Comune, elenco farmacie di farmaciediturno.org, bollettini DPC su GitHub, messaggio di allerta della Protezione Civile Puglia (PDF, vento compreso), PDF orari Joy Fit su Google Drive e RSS Informatissimo (via HTTPS)
 # File di output: dati.json, tv.json (guida TV) e joyfit-settimana.pdf, nella stessa cartella dello script
@@ -50,7 +50,10 @@ URL_DPC_RAW = "https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticit
 COMUNE_ALLERTA = "Putignano"
 # Messaggio di Allerta della Protezione Civile Puglia: l'unico che comprende il rischio VENTO (D.G.R. 619/2026);
 # la homepage indica sempre il messaggio in corso di validità con il link al PDF
-URL_PC_PUGLIA = "https://protezionecivile.regione.puglia.it/"
+# il server protezionecivile.regione.puglia.it a volte risponde "421 Misdirected Request": la stessa pagina e gli stessi
+# PDF si leggono dal sito principale della Regione, che si prova per primo
+URL_PC_PUGLIA = "https://www.regione.puglia.it/web/protezionecivile"
+URL_PC_PUGLIA_RISERVA = "https://protezionecivile.regione.puglia.it/"
 ZONA_ALLERTA_PUGLIA = "PUGLIA-C"          # Puglia Centrale Adriatica, la zona di Putignano
 ZONE_PUGLIA = {"Gargano e Tremiti": "PUGLIA-A", "Tavoliere": "PUGLIA-B", "Puglia Centrale Adriatica": "PUGLIA-C",
                "Salento": "PUGLIA-D", "Bacini del Lato e del Lenne": "PUGLIA-E", "Puglia Centrale Bradanica": "PUGLIA-F",
@@ -621,15 +624,34 @@ def carica_allerta_puglia():
     """Messaggio di Allerta in corso di validità della Protezione Civile Puglia (vento compreso).
     Restituisce None se in questo momento non c'è nessun messaggio valido."""
     print("Scarico messaggio di allerta Protezione Civile Puglia...")
-    pagina = scarica_bytes(URL_PC_PUGLIA).decode("utf-8", errors="replace")
+    pagina, base, errori = None, None, []
+    for indirizzo in (URL_PC_PUGLIA, URL_PC_PUGLIA_RISERVA):
+        try:
+            pagina, base = scarica_bytes(indirizzo).decode("utf-8", errors="replace"), indirizzo
+            break
+        except Exception as e:
+            errori.append(f"{urllib.parse.urlparse(indirizzo).hostname}: {e}")
+    if pagina is None:
+        raise ValueError("; ".join(errori))
     link = re.search(r"href=['\"]([^'\"]*Messaggio(?:\+|%20|_|\s)di(?:\+|%20|_|\s)Allerta[^'\"]*\.pdf[^'\"]*)['\"]", pagina, re.I)
     if not link:
         print("  nessun messaggio di allerta in corso di validità")
         return None
-    url = urllib.parse.urljoin(URL_PC_PUGLIA, link.group(1).replace("&amp;", "&"))
-    dati = scarica_bytes(url, timeout=90)
-    if not dati.startswith(b"%PDF"):
-        raise ValueError("il messaggio di allerta non è un PDF")
+    url = urllib.parse.urljoin(base, link.group(1).replace("&amp;", "&"))
+    # il PDF: prima dal sito principale della Regione, poi dall'indirizzo originale
+    percorso = urllib.parse.urlparse(url)
+    dati = None
+    for u in dict.fromkeys(["https://www.regione.puglia.it" + percorso.path + ("?" + percorso.query if percorso.query else ""), url]):
+        try:
+            dati = scarica_bytes(u, timeout=90)
+            if dati.startswith(b"%PDF"):
+                url = u
+                break
+        except Exception as e:
+            errori.append(f"PDF {urllib.parse.urlparse(u).hostname}: {e}")
+        dati = None
+    if not dati:
+        raise ValueError("PDF del messaggio di allerta non scaricato: " + "; ".join(errori))
     from pypdf import PdfReader
     testo = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(dati)).pages)
     msg = leggi_messaggio_puglia(testo)
