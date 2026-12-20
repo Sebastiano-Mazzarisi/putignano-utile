@@ -14009,7 +14009,9 @@
 </script>
 <!-- ===== MODALITÀ TV ("?tv=1"): bacheca a riquadri per la TV di casa (la apre Treno-TV.py --bacheca sul PC) =====
      Usa gli stessi dati e gli stessi calcoli dell'app: farmacia di turno, necrologi, che butto, carburanti, carnevale, meteo.
-     Telecomando: OK apre la domanda "Chiudere la bacheca?", frecce per scegliere, OK per confermare. -->
+     Telecomando: frecce = cornice arancione che si sposta da un riquadro all'altro (Indietro la toglie);
+     OK apre la domanda "Chiudere la bacheca?", frecce per scegliere, OK per confermare.
+     Il tasto giallo lo manda il PC ogni 2 minuti contro lo screensaver: qui viene ignorato. -->
 <script>
 (function () {
   if (!/[?&]tv=1\b/.test(location.search)) return;
@@ -14074,6 +14076,8 @@
     #tv-bacheca .tv-quando b { display: block; font-size: 3.6vh; }
     #tv-bacheca .tv-allerta { padding: .6vh 1vw; border-radius: 1vh; font-weight: 900; font-size: 2.4vh; }
     #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 1.9vh; text-align: right; height: 2.4vh; }
+    #tv-bacheca .tv-box { transition: box-shadow .15s, transform .15s; }
+    #tv-bacheca .tv-box.tv-cornice { box-shadow: 0 0 0 .9vh #f5a314, 0 0 4vh 1vh rgba(245,163,20,.75); transform: scale(1.015); z-index: 2; }
     #tv-chiudi { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(2,6,23,.7); }
     #tv-chiudi.aperta { display: flex; }
     #tv-chiudi .tv-dom { background: #ffffff; border-radius: 3vh; padding: 5vh 4vw; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
@@ -14327,15 +14331,55 @@
     });
   }
 
-  // telecomando: OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
+  // cornice arancione sui riquadri, spostata con le frecce: va al riquadro più vicino nella direzione della freccia
+  function muoviCornice(k) {
+    const boxes = [...document.querySelectorAll("#tv-bacheca .tv-box")];
+    if (!boxes.length) return;
+    const ora = boxes.find(x => x.classList.contains("tv-cornice"));
+    if (!ora) { boxes[0].classList.add("tv-cornice"); muoviCornice.punto = null; return; }   // prima freccia: compare sul primo riquadro
+    const r = ora.getBoundingClientRect();
+    // punto di riferimento: la colonna/riga da cui si è arrivati (su e giù dai necrologi si torna dove si era)
+    const pt = muoviCornice.punto || { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const cx = Math.min(Math.max(pt.x, r.left), r.right), cy = Math.min(Math.max(pt.y, r.top), r.bottom);
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    let migliore = null, punti = Infinity;
+    boxes.forEach(x => {
+      if (x === ora) return;
+      const q = x.getBoundingClientRect();
+      // distanza fra i bordi (non fra i centri): così dal riquadro largo dei necrologi si va bene a destra e in alto
+      const dx = dir[0] ? (dir[0] > 0 ? q.left - r.right : r.left - q.right) : Math.max(0, Math.max(q.left, r.left) - Math.min(q.right, r.right));
+      const dy = dir[1] ? (dir[1] > 0 ? q.top - r.bottom : r.top - q.bottom) : Math.max(0, Math.max(q.top, r.top) - Math.min(q.bottom, r.bottom));
+      const avanti = dir[0] ? dx : dy, lato = dir[0] ? dy : dx;
+      if (avanti < -2) return;                                      // non è in quella direzione
+      const centro = dir[0] ? Math.abs(q.top + q.height / 2 - cy) : Math.abs(q.left + q.width / 2 - cx);
+      const p = avanti + lato * 3 + centro * 0.01;
+      if (p < punti) { punti = p; migliore = x; }
+    });
+    if (migliore) {
+      ora.classList.remove("tv-cornice"); migliore.classList.add("tv-cornice");
+      const q = migliore.getBoundingClientRect();
+      muoviCornice.punto = dir[0] ? { x: q.left + q.width / 2, y: cy } : { x: cx, y: q.top + q.height / 2 };
+    }
+  }
+
+  // telecomando: frecce = cornice; OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
   function tasto(k) {
     const d = $("tv-chiudi");
     if (!d) return;
+    k = String(k || "");
+    if (/^Color|Yellow|^F\d/i.test(k)) return;                      // tasto giallo del PC contro lo screensaver: ignorato
+    try { if (window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
-    if (!d.classList.contains("aperta")) { if (ok) d.classList.add("aperta"); return; }
+    const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
+    if (!d.classList.contains("aperta")) {
+      if (ok) d.classList.add("aperta");
+      else if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
+      else if (indietro) document.querySelectorAll("#tv-bacheca .tv-cornice").forEach(x => x.classList.remove("tv-cornice"));
+      return;
+    }
     const bt = d.querySelectorAll("button");
     if (/Arrow(Left|Right|Up|Down)/.test(k)) { bt.forEach(x => x.classList.toggle("scelto")); return; }
-    if (k === "Escape" || k === "Backspace" || k === "GoBack") { d.classList.remove("aperta"); return; }
+    if (indietro) { d.classList.remove("aperta"); return; }
     if (ok) {
       const s = d.querySelector("button.scelto");
       d.classList.remove("aperta"); bt[0].classList.add("scelto"); bt[1].classList.remove("scelto");
