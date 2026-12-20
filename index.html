@@ -882,6 +882,8 @@
     .segui-pannello .sp-tv-lista { display: flex; flex-direction: column; gap: 6px; }
     .segui-pannello .sp-dispositivo { text-align: left; border-radius: 12px; padding: 8px 12px; border-color: #7c3aed; color: #5b21b6; }
     .segui-pannello .sp-dispositivo small { display: block; font-size: .78rem; font-weight: 600; color: inherit; opacity: .8; }
+    .segui-pannello .sp-dispositivo.sp-no { border-color: #cbd5e1; color: #64748b; cursor: default; opacity: .75; }
+    .segui-pannello .sp-tv-lista { max-height: 40vh; overflow-y: auto; }
     .segui-pannello .sp-dispositivo.in-onda { background: #7c3aed; color: #ffffff; }
     .segui-pannello .sp-tv-tasti { display: flex; gap: 8px; flex-wrap: wrap; }
     .segui-pannello .sp-tasto { font-size: .85rem; padding: 5px 12px; }
@@ -3873,9 +3875,9 @@
         "<div class='segui-voce segui-pannello' id='segui-voce' hidden role='dialog' aria-label='Segui il treno'>" +
         "<div class='sp-testa'><b id='sp-titolo'>Segui il treno</b><button type='button' class='sp-chiudi' id='segui-voce-chiudi' aria-label='Chiudi'>✕</button></div>" +
         "<button type='button' class='sp-riga' id='segui-ann-dev'></button>" +
-        "<div class='sp-tv' id='segui-tv' hidden><div class='sp-sez'>📺 Sulla TV</div><div class='sp-tv-lista' id='segui-tv-lista'></div>" +
-        "<div class='sp-tv-tasti'><button type='button' class='sp-tasto' id='segui-tv-cerca'>Cerca le TV accese</button>" +
-        "<button type='button' class='sp-tasto sp-ferma' id='segui-tv-ferma' hidden>Ferma la TV</button></div></div>" +
+        "<div class='sp-tv' id='segui-tv' hidden><div class='sp-sez'>📺 Sulla TV o altri dispositivi</div><div class='sp-tv-lista' id='segui-tv-lista'></div>" +
+        "<div class='sp-tv-tasti'><button type='button' class='sp-tasto' id='segui-tv-cerca'>Cerca i dispositivi accesi</button>" +
+        "<button type='button' class='sp-tasto sp-ferma' id='segui-tv-ferma' hidden>Ferma l'invio</button></div></div>" +
         "<label class='segui-voce-dove'>Scendo a <select id='segui-voce-dove' aria-label='Stazione in cui scendi'></select></label>" +
         "<span id='segui-voce-nota'></span></div><ol class='segui-fermate' id='segui-fermate'></ol><div class='segui-piede' id='segui-piede'></div></div>";
       document.body.appendChild(ov);
@@ -4112,7 +4114,7 @@
       // risposta del PC: fino a 40 secondi; per la TV fino a 2 minuti, perché il PC verifica che la TV abbia davvero
       // aperto la pagina e intanto risponde "in corso"
       let ultimaInCorso = 0;
-      for (let n = 0, max = dove === "tv" ? 60 : 20; n < max; n++) {
+      for (let n = 0, max = dove === "tv" ? 60 : dove === "tl" ? 30 : 20; n < max; n++) {
         await new Promise(r => setTimeout(r, 2000));
         let r = null;
         try { r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json()); } catch (e) {}
@@ -4146,7 +4148,7 @@
       elencoTv.cerca = true; statoVoce();
       const r = await mandaRemota("tl", k);
       elencoTv.cerca = false;
-      if (r && Array.isArray(r.tv)) { elencoTv = { k, lista: r.tv, t: Date.now(), cerca: false }; notaRemota = r.tv.length ? "Tocca la TV su cui mostrare il treno" : "Nessuna TV accesa trovata"; }
+      if (r && Array.isArray(r.tv)) { elencoTv = { k, lista: r.tv, t: Date.now(), cerca: false }; notaRemota = r.tv.length ? "Tocca il dispositivo a cui mandare il treno" : "Nessun dispositivo acceso trovato"; }
       statoVoce();
     }
     async function avviaSuTv(k, n) {
@@ -4236,13 +4238,16 @@
       sezTv.hidden = !tvDisponibile();
       if (!sezTv.hidden) {
         const lista = elencoTv.k === seguiK ? elencoTv.lista : [];
+        // TUTTI i dispositivi trovati sulla rete: "c" dice cosa possono fare (schermo = cartina e voce, voce = solo voce, "" = niente)
+        const COSA = { schermo: "📺 cartina e voce", voce: "🔊 solo voce" };
         document.getElementById("segui-tv-lista").innerHTML = lista.map((d, n) => {
-          const inOnda = suTv && remota.tv === d.n;
-          return "<button type='button' data-n='" + n + "' class='sp-dispositivo" + (inOnda ? " in-onda" : "") + "'>" + (inOnda ? "▶ " : "") + esc(d.n) +
-            (d.m ? "<small>" + esc(d.m) + "</small>" : "") + "</button>";
+          const inOnda = suTv && remota.tv === d.n, c = d.c === undefined ? "schermo" : d.c;
+          const dett = [COSA[c] || "non può ricevere", d.t, d.m].filter(Boolean).join(" · ");
+          return "<button type='button' data-n='" + n + "' class='sp-dispositivo" + (inOnda ? " in-onda" : "") + (c ? "" : " sp-no") + "'" + (c ? "" : " disabled") + ">" +
+            (inOnda ? "▶ " : "") + esc(d.n) + "<small>" + esc(dett) + "</small></button>";
         }).join("");
         const cerca = document.getElementById("segui-tv-cerca");
-        cerca.textContent = elencoTv.cerca ? "Cerco le TV accese…" : lista.length ? "Cerca di nuovo" : "Cerca le TV accese";
+        cerca.textContent = elencoTv.cerca ? "Cerco i dispositivi accesi…" : lista.length ? "Cerca di nuovo" : "Cerca i dispositivi accesi";
         cerca.disabled = elencoTv.cerca;
         document.getElementById("segui-tv-ferma").hidden = !suTv;
       }
