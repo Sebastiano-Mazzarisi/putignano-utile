@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore TV · Putignano Utile</title>
+<!--
+  Simulatore TV di Putignano Utile
+  Mostra la bacheca come compare sulla TV di casa (1920×1080, la stessa pagina "?tv=1" che riceve la TV) dentro
+  una TV disegnata, con un telecomando a lato: frecce, OK, Indietro, Home. Funzionano anche i tasti della tastiera
+  (frecce, Invio, Esc/Backspace, H per Home).
+  - "Online": la versione pubblicata su GitHub Pages (quella che vede la TV).
+  - "Anteprima locale": la versione nel PC non ancora pubblicata (prima lancia .Anteprima-locale.bat, porta 8765).
+  Le visite fatte dal simulatore non entrano nelle statistiche (#test).
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: radial-gradient(circle at 30% 10%, #2a3446 0%, #0d1117 70%); font-family: "Segoe UI", Arial, sans-serif; color: #e5e7eb; overflow: hidden; }
+  #pagina { display: flex; height: 100%; gap: 28px; padding: 18px 24px; align-items: center; }
+  #zona-tv { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #tv { position: relative; background: #050505; border-radius: 14px; padding: 14px 14px 14px; box-shadow: 0 0 0 2px #2b2b2b, 0 30px 60px rgba(0,0,0,.6); }
+  #schermo { position: relative; overflow: hidden; background: #000; border-radius: 4px; }
+  #schermo iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; background: #0b1f4d; }
+  #spento, #home { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; }
+  #home { background: linear-gradient(135deg, #1f2937, #111827); display: none; }
+  #home.si { display: flex; }
+  #home b { font-size: 28px; } #home span { color: #9ca3af; }
+  #marchio { color: #9ca3af; font-size: 12px; letter-spacing: 6px; text-align: center; margin-top: 6px; }
+  #piede { width: 34%; height: 16px; background: linear-gradient(#1a1a1a, #0a0a0a); border-radius: 0 0 10px 10px; }
+  #barra { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+  #barra button, #barra select { font: inherit; font-size: 14px; background: #1f2937; color: #e5e7eb; border: 1px solid #374151; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #barra .nota { font-size: 13px; color: #9ca3af; }
+  /* telecomando */
+  #telecomando { flex: none; width: 190px; background: linear-gradient(#2b2f36, #16181c); border-radius: 60px 60px 40px 40px; padding: 26px 18px 30px; box-shadow: 0 20px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .tasto { background: #3a3f48; color: #fff; border: 0; border-radius: 12px; font: 700 15px "Segoe UI", Arial; padding: 10px 0; width: 100%; cursor: pointer; box-shadow: 0 3px 0 #111; }
+  .tasto:active, .tasto.premuto { transform: translateY(2px); box-shadow: 0 1px 0 #111; background: #4b5563; }
+  #croce { position: relative; width: 150px; height: 150px; border-radius: 50%; background: #3a3f48; box-shadow: 0 3px 0 #111; }
+  #croce button { position: absolute; width: 50px; height: 50px; border: 0; background: transparent; color: #fff; font-size: 22px; cursor: pointer; border-radius: 50%; }
+  #croce button:active, #croce button.premuto { background: rgba(255,255,255,.12); }
+  #su { left: 50px; top: 2px; } #giu { left: 50px; bottom: 2px; } #sx { left: 2px; top: 50px; } #dx { right: 2px; top: 50px; }
+  #ok { left: 40px !important; top: 40px !important; width: 70px !important; height: 70px !important; background: #1f2328 !important; font-size: 17px !important; font-weight: 800; box-shadow: inset 0 0 0 2px #555; }
+  .riga2 { display: flex; gap: 12px; width: 100%; }
+  .riga2 .tasto { flex: 1; }
+  #accensione { width: 44px; height: 44px; border-radius: 50%; background: #b91c1c; padding: 0; font-size: 18px; }
+  #suggerimento { font-size: 12px; color: #9ca3af; text-align: center; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="pagina">
+  <div id="zona-tv">
+    <div id="tv">
+      <div id="schermo">
+        <iframe id="app" title="Schermo della TV" allow="autoplay; screen-wake-lock" scrolling="no"></iframe>
+        <div id="home"><b>Schermata Home della TV</b><span>La bacheca è stata chiusa con il tasto Home.<br>Premi OK per riaprirla.</span></div>
+      </div>
+      <div id="marchio">SONY</div>
+    </div>
+    <div id="piede"></div>
+    <div id="barra">
+      <select id="fonte" title="Quale versione mostrare">
+        <option value="online">Online (quella pubblicata, come la TV)</option>
+        <option value="locale">Anteprima locale (prima di pubblicare)</option>
+      </select>
+      <button id="ricarica" title="Ricarica la pagina della TV">⟳ Ricarica</button>
+      <span class="nota" id="nota"></span>
+    </div>
+  </div>
+  <div id="telecomando" aria-label="Telecomando">
+    <button class="tasto" id="accensione" title="Ricarica (come spegnere e riaccendere)">⏻</button>
+    <div class="riga2"><button class="tasto" data-k="Home" title="Home (tasto H)">⌂ Home</button><button class="tasto" data-k="Escape" title="Indietro (Esc o Backspace)">↩ Indietro</button></div>
+    <div id="croce">
+      <button id="su" data-k="ArrowUp" title="Su">▲</button>
+      <button id="sx" data-k="ArrowLeft" title="Sinistra">◀</button>
+      <button id="ok" data-k="Enter" title="OK (Invio)">OK</button>
+      <button id="dx" data-k="ArrowRight" title="Destra">▶</button>
+      <button id="giu" data-k="ArrowDown" title="Giù">▼</button>
+    </div>
+    <div id="suggerimento">Puoi usare anche la tastiera:<br>frecce · Invio = OK<br>Esc o Backspace = Indietro<br>H = Home</div>
+  </div>
+</div>
+<script>
+  const URL_ONLINE = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  const URL_LOCALE = "http://localhost:8765/";
+  const app = document.getElementById("app"), schermo = document.getElementById("schermo"), home = document.getElementById("home");
+  const fonte = document.getElementById("fonte"), nota = document.getElementById("nota");
+  try { fonte.value = localStorage.getItem("simulatore-tv-fonte") || "online"; } catch (e) {}
+  function carica() {
+    const base = fonte.value === "locale" ? URL_LOCALE : URL_ONLINE;
+    app.src = base + "?tv=1&anteprima=1&t=" + Date.now() + "#test";      // #test: le visite del simulatore non contano
+    home.classList.remove("si");
+    nota.textContent = fonte.value === "locale" ? "Versione del PC: serve .Anteprima-locale.bat acceso" : "Versione pubblicata";
+  }
+  // la TV disegnata occupa tutto lo spazio libero mantenendo il 16:9; la pagina dentro è sempre 1920×1080, rimpicciolita
+  function adatta() {
+    const zona = document.getElementById("zona-tv");
+    const W = zona.clientWidth - 40, H = zona.clientHeight - 120;
+    const w = Math.max(320, Math.min(W, H * 16 / 9)), h = w * 9 / 16;
+    schermo.style.width = w + "px"; schermo.style.height = h + "px";
+    app.style.transform = "scale(" + (w / 1920) + ")";
+  }
+  // un tasto del telecomando: la bacheca lo riceve come dalla TV vera (stesso messaggio che le manda la pagina del PC)
+  function tasto(k) {
+    if (k === "Home") { home.classList.add("si"); return; }                // Android: la pagina sparisce
+    if (home.classList.contains("si")) { if (k === "Enter") carica(); return; }
+    try { app.contentWindow.postMessage({ pu: "tasto", k }, "*"); } catch (e) {}
+  }
+  document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { tasto(b.dataset.k); app.focus && 0; }));
+  document.getElementById("accensione").addEventListener("click", carica);
+  document.getElementById("ricarica").addEventListener("click", carica);
+  fonte.addEventListener("change", () => { try { localStorage.setItem("simulatore-tv-fonte", fonte.value); } catch (e) {} carica(); });
+  const MAPPA = { ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight", Enter: "Enter", " ": "Enter",
+    Escape: "Escape", Backspace: "Escape", h: "Home", H: "Home" };
+  document.addEventListener("keydown", (e) => {
+    if (e.target === fonte) return;
+    const k = MAPPA[e.key];
+    if (!k) return;
+    e.preventDefault();
+    tasto(k);
+    const b = document.querySelector(`[data-k="${k}"]`);
+    if (b) { b.classList.add("premuto"); setTimeout(() => b.classList.remove("premuto"), 120); }
+  });
+  // se si clicca dentro lo schermo, i tasti vanno alla pagina della TV: si riporta il focus qui
+  setInterval(() => { if (document.activeElement === app) window.focus(); }, 500);
+  window.addEventListener("resize", adatta);
+  adatta(); carica();
+</script>
+</body>
+</html>

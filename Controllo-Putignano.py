@@ -787,7 +787,7 @@ def prova_dispositivo(ctx, base, disp, veloce):
         if not page.query_selector("#ae-voli tr:not(.giorno) td.ora"):
             testo = page.inner_text("#ae-voli")[:160]
             esterno = "non riesco" in testo.lower()
-            esito(G, f"D8-{disp}", "Aeroporto: dettaglio del volo", "AVVISO" if esterno else "ERRORE",
+            esito(G, f"D8-{disp}", "Aerei-Palese: dettaglio del volo", "AVVISO" if esterno else "ERRORE",
                   ("il sito di Aeroporti di Puglia non ha risposto: " if esterno else "nessun volo nel tabellone: ") + testo)
             raise StopIteration
         page.click("#ae-voli tr:not(.giorno)", timeout=5000)
@@ -795,18 +795,18 @@ def prova_dispositivo(ctx, base, disp, veloce):
         page.wait_for_timeout(3000)
         info = page.evaluate("""() => ({ titolo: document.getElementById('volo-titolo').textContent,
             stato: document.getElementById('volo-stato').textContent, pdf: !document.getElementById('volo-pdf').hidden })""")
-        esito(G, f"D8-{disp}", f"Aeroporto: dettaglio del volo ({info['titolo']})", "ERRORE" if errori_js else "OK",
+        esito(G, f"D8-{disp}", f"Aerei-Palese: dettaglio del volo ({info['titolo']})", "ERRORE" if errori_js else "OK",
               info["stato"][:120] + ("; " + " | ".join(errori_js[:3]) if errori_js else ""))
         if info["pdf"] and not veloce:
-            prova_pdf(page, G, f"D8p-{disp}", "Aeroporto: PDF del volo", "#volo-pdf", errori_js, console_err)
+            prova_pdf(page, G, f"D8p-{disp}", "Aerei-Palese: PDF del volo", "#volo-pdf", errori_js, console_err)
         page.keyboard.press("Escape")
         page.wait_for_timeout(500)
         aperto = page.evaluate("() => !document.getElementById('volo-ov').hidden")
-        esito(G, f"D8e-{disp}", "Aeroporto: ESC chiude il dettaglio del volo", "ERRORE" if aperto else "OK")
+        esito(G, f"D8e-{disp}", "Aerei-Palese: ESC chiude il dettaglio del volo", "ERRORE" if aperto else "OK")
     except StopIteration:
         pass
     except Exception as e:
-        esito(G, f"D8-{disp}", "Aeroporto: dettaglio del volo", "ERRORE", f"{type(e).__name__}: {str(e)[:300]}")
+        esito(G, f"D8-{disp}", "Aerei-Palese: dettaglio del volo", "ERRORE", f"{type(e).__name__}: {str(e)[:300]}")
     page.close()
 
 
