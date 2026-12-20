@@ -14024,97 +14024,99 @@
   stile.textContent = `
     html.pu-tv, html.pu-tv body { margin: 0; padding: 0; overflow: hidden; background: #0b1f4d; height: 100%; }
     html.pu-tv body > *:not(#tv-bacheca) { display: none !important; }
-    #tv-bacheca { position: fixed; inset: 0; box-sizing: border-box; padding: 2.6vh 2.4vw; display: flex; flex-direction: column; gap: 2vh;
+    /* la bacheca si disegna sempre a 1920×1080 e poi si rimpicciolisce/ingrandisce per stare nello schermo:
+       sulla TV, sul PC e nell'anteprima la disposizione e gli a capo sono identici */
+    #tv-bacheca { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; box-sizing: border-box; padding: 28.08px 46.08px; display: flex; flex-direction: column; gap: 21.6px;
       font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a;
       background: radial-gradient(circle at 15% 0%, #1e40af 0%, #0b1f4d 60%); }
-    #tv-bacheca .tv-testa { display: flex; align-items: center; gap: 1.6vw; color: #ffffff; height: 12vh; }
-    #tv-bacheca .tv-logo { height: 11vh; width: 11vh; object-fit: contain; background: #ffffff; border-radius: 2vh; padding: .6vh; box-sizing: border-box; }
-    #tv-bacheca .tv-titolo { font-family: "Titolo PU", "Segoe UI", Arial, sans-serif; font-weight: 900; font-size: 6vh; line-height: 1; }
+    #tv-bacheca .tv-testa { display: flex; align-items: center; gap: 30.72px; color: #ffffff; height: 129.6px; }
+    #tv-bacheca .tv-logo { height: 118.8px; width: 118.8px; object-fit: contain; background: #ffffff; border-radius: 21.6px; padding: 6.48px; box-sizing: border-box; }
+    #tv-bacheca .tv-titolo { font-family: "Titolo PU", "Segoe UI", Arial, sans-serif; font-weight: 900; font-size: 64.8px; line-height: 1; }
     #tv-bacheca .tv-titolo span { color: #f5a314; }
-    #tv-bacheca .tv-data { font-size: 2.6vh; opacity: .85; margin-top: .6vh; text-transform: capitalize; }
-    #tv-bacheca .tv-meteo-ora { margin-left: auto; display: flex; align-items: center; gap: 1.2vw; font-size: 3vh; }
-    #tv-bacheca .tv-meteo-ora b { font-size: 6vh; }
-    #tv-bacheca .tv-ora { font-size: 8.5vh; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 2vw; }
-    #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 2vh 1.4vw;
+    #tv-bacheca .tv-data { font-size: 28.08px; opacity: .85; margin-top: 6.48px; text-transform: capitalize; }
+    #tv-bacheca .tv-meteo-ora { margin-left: auto; display: flex; align-items: center; gap: 23.04px; font-size: 32.4px; }
+    #tv-bacheca .tv-meteo-ora b { font-size: 64.8px; }
+    #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; }
+    #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px;
       grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr;
       grid-template-areas: "farmacia butto carburanti carnevale" "necrologi statistiche pullman aerei"; }
-    #tv-bacheca .tv-box { background: #ffffff; border-radius: 2.2vh; padding: 2vh 1.4vw; box-shadow: 0 1vh 3vh rgba(0,0,0,.35);
-      display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-top: 1.1vh solid var(--c, #1e40af); }
-    #tv-bacheca .tv-box h2 { margin: 0 0 1.2vh; font-size: 3.4vh; font-weight: 900; color: var(--c, #1e40af); display: flex; align-items: center; gap: .6vw; }
-    #tv-bacheca .tv-grande { font-size: 4.6vh; font-weight: 900; line-height: 1.1; }
-    #tv-bacheca .tv-medio { font-size: 2.7vh; font-weight: 700; line-height: 1.25; }
-    #tv-bacheca .tv-piccolo { font-size: 2.3vh; color: #475569; line-height: 1.3; }
-    #tv-bacheca .tv-sep { border-top: .3vh dashed #cbd5e1; margin: 1vh 0; }
-    #tv-bacheca .tv-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 1vw; padding: .7vh 0; border-bottom: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-box { background: #ffffff; border-radius: 23.76px; padding: 21.6px 26.88px; box-shadow: 0 10.8px 32.4px rgba(0,0,0,.35);
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-top: 11.88px solid var(--c, #1e40af); }
+    #tv-bacheca .tv-box h2 { margin: 0 0 12.96px; font-size: 36.72px; font-weight: 900; color: var(--c, #1e40af); display: flex; align-items: center; gap: 11.52px; }
+    #tv-bacheca .tv-grande { font-size: 49.68px; font-weight: 900; line-height: 1.1; }
+    #tv-bacheca .tv-medio { font-size: 29.16px; font-weight: 700; line-height: 1.25; }
+    #tv-bacheca .tv-piccolo { font-size: 24.84px; color: #475569; line-height: 1.3; }
+    #tv-bacheca .tv-sep { border-top: 3.24px dashed #cbd5e1; margin: 10.8px 0; }
+    #tv-bacheca .tv-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 19.2px; padding: 7.56px 0; border-bottom: 2.16px solid #e2e8f0; }
     #tv-bacheca .tv-riga:last-child { border-bottom: none; }
-    #tv-bacheca .tv-prezzo { font-size: 4vh; font-weight: 900; color: #15803d; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    #tv-bacheca .tv-necro { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1vw; flex: 1; min-height: 0; }
-    #tv-bacheca .tv-defunto { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .8vh; min-height: 0; }
-    #tv-bacheca .tv-defunto img, #tv-bacheca .tv-defunto .tv-nofoto { width: 10.5vh; height: 10.5vh; border-radius: 50%; flex: none; object-fit: cover; background: #e2e8f0; border: .4vh solid #e2e8f0; }
-    #tv-bacheca .tv-defunto .tv-nofoto { display: flex; align-items: center; justify-content: center; font-size: 6vh; }
-    #tv-bacheca .tv-defunto b { font-size: 2.5vh; line-height: 1.15; }
-    #tv-bacheca .tv-defunto .tv-piccolo { font-size: 2vh; line-height: 1.25; }
+    #tv-bacheca .tv-prezzo { font-size: 43.2px; font-weight: 900; color: #15803d; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-necro { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 19.2px; flex: 1; min-height: 0; }
+    #tv-bacheca .tv-defunto { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8.64px; min-height: 0; }
+    #tv-bacheca .tv-defunto img, #tv-bacheca .tv-defunto .tv-nofoto { width: 113.4px; height: 113.4px; border-radius: 50%; flex: none; object-fit: cover; background: #e2e8f0; border: 4.32px solid #e2e8f0; }
+    #tv-bacheca .tv-defunto .tv-nofoto { display: flex; align-items: center; justify-content: center; font-size: 64.8px; }
+    #tv-bacheca .tv-defunto b { font-size: 27px; line-height: 1.15; }
+    #tv-bacheca .tv-defunto .tv-piccolo { font-size: 21.6px; line-height: 1.25; }
     #tv-bacheca .tv-defunto .tv-ag { max-width: 100%; }
-    #tv-bacheca .tv-evento .tv-medio { font-size: 2.6vh; }
-    #tv-bacheca .tv-necro1 { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: .8vh; }
-    #tv-bacheca .tv-necro1 img, #tv-bacheca .tv-necro1 .tv-nofoto { width: 13vh; height: 13vh; border-radius: 50%; object-fit: cover; flex: none; background: #e2e8f0; border: .5vh solid #e2e8f0; }
-    #tv-bacheca .tv-necro1 .tv-nofoto { display: flex; align-items: center; justify-content: center; font-size: 7vh; }
-    #tv-bacheca .tv-necro1 b { font-size: 3.4vh; line-height: 1.1; }
-    #tv-bacheca .tv-necro1 .tv-medio { font-size: 2.5vh; }
-    #tv-bacheca .tv-fbg { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.4vh 1vw; }
-    #tv-bacheca .tv-fbg > div { background: #eff6ff; border-radius: 1.6vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: .6vh .4vw; }
-    #tv-bacheca .tv-fbg span { white-space: nowrap; font-size: 2.1vh; font-weight: 700; color: #475569; line-height: 1.15; }
-    #tv-bacheca .tv-fbg b { font-size: 4.6vh; font-weight: 900; color: #1877f2; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    #tv-bacheca .tv-evento .tv-medio { font-size: 28.08px; }
+    #tv-bacheca .tv-necro1 { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 8.64px; }
+    #tv-bacheca .tv-necro1 img, #tv-bacheca .tv-necro1 .tv-nofoto { width: 140.4px; height: 140.4px; border-radius: 50%; object-fit: cover; flex: none; background: #e2e8f0; border: 5.4px solid #e2e8f0; }
+    #tv-bacheca .tv-necro1 .tv-nofoto { display: flex; align-items: center; justify-content: center; font-size: 75.6px; }
+    #tv-bacheca .tv-necro1 b { font-size: 36.72px; line-height: 1.1; }
+    #tv-bacheca .tv-necro1 .tv-medio { font-size: 27px; }
+    #tv-bacheca .tv-fbg { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 15.12px 19.2px; }
+    #tv-bacheca .tv-fbg > div { background: #eff6ff; border-radius: 17.28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6.48px 7.68px; }
+    #tv-bacheca .tv-fbg span { white-space: nowrap; font-size: 22.68px; font-weight: 700; color: #475569; line-height: 1.15; }
+    #tv-bacheca .tv-fbg b { font-size: 49.68px; font-weight: 900; color: #1877f2; font-variant-numeric: tabular-nums; line-height: 1.1; }
     #tv-bacheca .tv-stat { width: 100%; border-collapse: collapse; }
-    #tv-bacheca .tv-stat th { font-size: 2vh; color: #64748b; font-weight: 700; text-align: right; padding: 0 0 .6vh; }
+    #tv-bacheca .tv-stat th { font-size: 21.6px; color: #64748b; font-weight: 700; text-align: right; padding: 0 0 6.48px; }
     #tv-bacheca .tv-stat th:first-child { text-align: left; }
-    #tv-bacheca .tv-stat td { font-size: 2.5vh; font-weight: 700; padding: .4vh 0; border-top: .2vh solid #e2e8f0; }
-    #tv-bacheca .tv-stat td.n { text-align: right; font-size: 3.3vh; font-weight: 900; color: #1e40af; font-variant-numeric: tabular-nums; }
-    #tv-bacheca .tv-fb { margin-top: auto; padding-top: 1vh; border-top: .3vh dashed #cbd5e1; display: flex; justify-content: space-between; align-items: baseline; font-size: 2.4vh; font-weight: 700; color: #475569; }
-    #tv-bacheca .tv-fb b { font-size: 3.3vh; color: #1877f2; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-stat td { font-size: 27px; font-weight: 700; padding: 4.32px 0; border-top: 2.16px solid #e2e8f0; }
+    #tv-bacheca .tv-stat td.n { text-align: right; font-size: 35.64px; font-weight: 900; color: #1e40af; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-fb { margin-top: auto; padding-top: 10.8px; border-top: 3.24px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: baseline; font-size: 25.92px; font-weight: 700; color: #475569; }
+    #tv-bacheca .tv-fb b { font-size: 35.64px; color: #1877f2; font-variant-numeric: tabular-nums; }
     /* bacheca TV: nessun testo tagliato con i "...": se non entra va sul rigo successivo (poi disegna() toglie le ultime voci se il riquadro è pieno) */
     #tv-bacheca .tv-ag { white-space: normal; overflow-wrap: anywhere; }
-    #tv-bacheca .tv-viaggio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1vh .9vw; align-items: baseline; padding: .7vh 0; border-bottom: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-viaggio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.08px 17.28px; align-items: baseline; padding: 7.56px 0; border-bottom: 2.16px solid #e2e8f0; }
     #tv-bacheca .tv-viaggio:last-child { border-bottom: none; }
-    #tv-bacheca .tv-viaggio .tv-hm { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; min-width: 9vh; }
-    #tv-bacheca .tv-viaggio .tv-hm s { display: block; font-size: 1.9vh; line-height: 1; color: #94a3b8; font-weight: 700; }
-    #tv-bacheca .tv-viaggio .tv-dove { font-size: 2.7vh; font-weight: 800; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
-    #tv-bacheca .tv-viaggio .tv-st { font-size: 2vh; font-weight: 800; white-space: normal; }
-    #tv-bacheca .tv-viaggio .tv-sotto { grid-column: 2; font-size: 1.9vh; color: #64748b; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+    #tv-bacheca .tv-viaggio .tv-hm { font-size: 36.72px; font-weight: 900; font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; min-width: 97.2px; }
+    #tv-bacheca .tv-viaggio .tv-hm s { display: block; font-size: 20.52px; line-height: 1; color: #94a3b8; font-weight: 700; }
+    #tv-bacheca .tv-viaggio .tv-dove { font-size: 29.16px; font-weight: 800; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+    #tv-bacheca .tv-viaggio .tv-st { font-size: 21.6px; font-weight: 800; white-space: normal; }
+    #tv-bacheca .tv-viaggio .tv-sotto { grid-column: 2; font-size: 20.52px; color: #64748b; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
     #tv-bacheca .st-ok { color: #15803d; } #tv-bacheca .st-att { color: #b45309; } #tv-bacheca .st-no { color: #b91c1c; }
-    #tv-bacheca .tv-carb { align-items: center; padding: .5vh 0; }
-    #tv-bacheca .tv-carb .tv-medio { font-size: 2.8vh; }
-    #tv-bacheca .tv-carb .tv-piccolo { font-size: 2vh; }
-    #tv-bacheca .tv-carb .tv-prezzo { font-size: 3.6vh; }
-    #tv-bacheca .tv-evento { display: flex; gap: 1vw; align-items: center; padding: .6vh 0; border-bottom: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-carb { align-items: center; padding: 5.4px 0; }
+    #tv-bacheca .tv-carb .tv-medio { font-size: 30.24px; }
+    #tv-bacheca .tv-carb .tv-piccolo { font-size: 21.6px; }
+    #tv-bacheca .tv-carb .tv-prezzo { font-size: 38.88px; }
+    #tv-bacheca .tv-evento { display: flex; gap: 19.2px; align-items: center; padding: 6.48px 0; border-bottom: 2.16px solid #e2e8f0; }
     #tv-bacheca .tv-evento:last-child { border-bottom: none; }
-    #tv-bacheca .tv-quando { min-width: 9vh; text-align: center; background: #fef3c7; color: #92400e; border-radius: 1.2vh; padding: .6vh .4vw; font-weight: 900; font-size: 2.2vh; line-height: 1.1; }
-    #tv-bacheca .tv-quando b { display: block; font-size: 3.6vh; }
-    #tv-bacheca .tv-allerta { padding: .6vh 1vw; border-radius: 1vh; font-weight: 900; font-size: 2.4vh; }
-    #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 1.9vh; text-align: right; height: 2.4vh; }
+    #tv-bacheca .tv-quando { min-width: 97.2px; text-align: center; background: #fef3c7; color: #92400e; border-radius: 12.96px; padding: 6.48px 7.68px; font-weight: 900; font-size: 23.76px; line-height: 1.1; }
+    #tv-bacheca .tv-quando b { display: block; font-size: 38.88px; }
+    #tv-bacheca .tv-allerta { padding: 6.48px 19.2px; border-radius: 10.8px; font-weight: 900; font-size: 25.92px; }
+    #tv-bacheca .tv-piede { color: #cbd5e1; font-size: 20.52px; text-align: right; height: 25.92px; }
     #tv-bacheca .tv-box { transition: box-shadow .15s; }
-    #tv-bacheca .tv-box.tv-cornice { box-shadow: 0 0 0 .9vh #f5a314, 0 0 4vh 1vh rgba(245,163,20,.75); z-index: 2; }
+    #tv-bacheca .tv-box.tv-cornice { box-shadow: 0 0 0 9.72px #f5a314, 0 0 43.2px 10.8px rgba(245,163,20,.75); z-index: 2; }
     /* videata di dettaglio di un riquadro (OK sul riquadro con la cornice): tutto lo schermo sotto la testata,
        diviso in rettangoli grandi; il rettangolo piccolo con la ✕ torna alla bacheca */
-    #tv-bacheca .tv-dett { flex: 1; min-height: 0; display: none; gap: 2vh 1.4vw; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #tv-bacheca .tv-dett { flex: 1; min-height: 0; display: none; gap: 21.6px 26.88px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     #tv-bacheca.dettaglio .tv-griglia { display: none; }
     #tv-bacheca.dettaglio .tv-dett { display: grid; }
-    #tv-bacheca .tv-dett .tv-box h2 { font-size: 3.6vh; }
-    #tv-bacheca .tv-x { display: flex; align-items: center; justify-content: center; font-size: 7vh; font-weight: 900; color: #b91c1c; border-top-color: #b91c1c; padding: 0; }
-    #tv-bacheca .tv-elenco { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 1.4vh 1.2vw; }
-    #tv-bacheca .tv-fa { border-left: .6vh solid #cbd5e1; padding: .2vh 0 .2vh 1vw; }
+    #tv-bacheca .tv-dett .tv-box h2 { font-size: 38.88px; }
+    #tv-bacheca .tv-x { display: flex; align-items: center; justify-content: center; font-size: 75.6px; font-weight: 900; color: #b91c1c; border-top-color: #b91c1c; padding: 0; }
+    #tv-bacheca .tv-elenco { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 15.12px 23.04px; }
+    #tv-bacheca .tv-fa { border-left: 6.48px solid #cbd5e1; padding: 2.16px 0 2.16px 19.2px; }
     #tv-bacheca .tv-fa.turno { border-left-color: #15803d; background: #f0fdf4; }
-    #tv-bacheca .tv-fa b { font-size: 2.6vh; }
-    #tv-bacheca .tv-fa .tv-piccolo { font-size: 1.95vh; line-height: 1.2; }
-    #tv-bacheca .tv-gm td { font-size: 2.1vh; padding: .3vh .8vw .3vh 0; vertical-align: top; border-top: .2vh solid #e2e8f0; }
+    #tv-bacheca .tv-fa b { font-size: 28.08px; }
+    #tv-bacheca .tv-fa .tv-piccolo { font-size: 21.06px; line-height: 1.2; }
+    #tv-bacheca .tv-gm td { font-size: 22.68px; padding: 3.24px 15.36px 3.24px 0; vertical-align: top; border-top: 2.16px solid #e2e8f0; }
     #tv-bacheca .tv-gm td:first-child { font-weight: 800; white-space: nowrap; }
-    #tv-bacheca .tv-tel { font-size: 4.4vh; font-weight: 900; color: #15803d; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-tel { font-size: 47.52px; font-weight: 900; color: #15803d; font-variant-numeric: tabular-nums; }
     #tv-chiudi { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(2,6,23,.7); }
     #tv-chiudi.aperta { display: flex; }
-    #tv-chiudi .tv-dom { background: #ffffff; border-radius: 3vh; padding: 5vh 4vw; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
-    #tv-chiudi .tv-dom p { font-size: 4.6vh; font-weight: 900; margin: 0 0 4vh; color: #0f172a; }
-    #tv-chiudi button { font: inherit; font-size: 3.6vh; font-weight: 900; padding: 1.6vh 3vw; margin: 0 1vw; border-radius: 2vh; border: .5vh solid #1e40af; background: #ffffff; color: #1e40af; }
-    #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: .6vh solid #f5a314; }`;
+    #tv-chiudi .tv-dom { background: #ffffff; border-radius: 32.4px; padding: 54px 76.8px; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
+    #tv-chiudi .tv-dom p { font-size: 49.68px; font-weight: 900; margin: 0 0 43.2px; color: #0f172a; }
+    #tv-chiudi button { font: inherit; font-size: 38.88px; font-weight: 900; padding: 17.28px 57.6px; margin: 0 19.2px; border-radius: 21.6px; border: 5.4px solid #1e40af; background: #ffffff; color: #1e40af; }
+    #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: 6.48px solid #f5a314; }`;
   document.head.appendChild(stile);
 
   const b = document.createElement("div");
@@ -14128,7 +14130,7 @@
       <div class="tv-box" style="grid-area:butto;--c:#0f766e"><h2>♻️ Che butto?</h2><div id="tv-butto"></div></div>
       <div class="tv-box" style="grid-area:carburanti;--c:#ca8a04"><h2>⛽ Carburanti</h2><div id="tv-carburanti"></div></div>
       <div class="tv-box" style="grid-area:necrologi;--c:#334155"><h2>🕊️ Necrologi</h2><div class="tv-necro1" id="tv-necrologi"></div></div>
-      <div class="tv-box" style="grid-area:statistiche;--c:#1e40af"><h2 style="font-size:3.1vh;white-space:nowrap">📊 Statistiche Facebook</h2><div id="tv-statistiche" class="tv-fbg"></div></div>
+      <div class="tv-box" style="grid-area:statistiche;--c:#1e40af"><h2 style="font-size:33.48px;white-space:nowrap">📊 Statistiche Facebook</h2><div id="tv-statistiche" class="tv-fbg"></div></div>
       <div class="tv-box" style="grid-area:carnevale;--c:#c2410c"><h2>🎭 Carnevale</h2><div id="tv-carnevale"></div></div>
       <div class="tv-box" style="grid-area:pullman;--c:#16a34a"><h2 id="tv-pullman-tit">🚌 Pullman</h2><div id="tv-pullman"></div></div>
       <div class="tv-box" style="grid-area:aerei;--c:#0369a1"><h2>✈️ Voli da Bari</h2><div id="tv-aerei"></div></div>
@@ -14137,7 +14139,12 @@
     <div class="tv-piede" id="tv-piede"></div>
     <div id="tv-chiudi"><div class="tv-dom"><p>Chiudere la bacheca sulla TV?</p>
       <button type="button" data-v="no" class="scelto">Continua</button><button type="button" data-v="si">Chiudi</button></div></div>`;
-  const metti = () => { document.body.appendChild(b); };
+  const adatta = () => {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    b.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+  };
+  window.addEventListener("resize", adatta);
+  const metti = () => { document.body.appendChild(b); adatta(); };
   if (document.body) metti(); else document.addEventListener("DOMContentLoaded", metti);
   const $ = (id) => document.getElementById(id);
   const D = { dati: null, decessi: null, carnevale: null, letti: 0 };
@@ -14213,7 +14220,7 @@
     if (!C || !Array.isArray(C.eventi)) return "<div class='tv-medio'>Programma non disponibile</div>";
     const oggi = iso(new Date());
     const prossimi = C.eventi.filter(e => e.data >= oggi).slice(0, 4);
-    const testa = `<div class="tv-piccolo tv-ag" style="margin-bottom:.4vh"><b>${esc(C.edizione || "")}</b> · ${esc(C.tema || "")}</div>`;
+    const testa = `<div class="tv-piccolo tv-ag" style="margin-bottom:4.32px"><b>${esc(C.edizione || "")}</b> · ${esc(C.tema || "")}</div>`;
     if (!prossimi.length) return testa + "<div class='tv-medio'>Nessun evento in programma</div>";
     return testa + prossimi.map(e => {
       const g = Math.round((new Date(e.data + "T12:00:00") - new Date(oggi + "T12:00:00")) / 86400000);
@@ -14317,8 +14324,8 @@
         const F = (D.dati && D.dati.farmacie) || {};
         const T = F.turni || {}, ora = new Date();
         const oggi = (T[iso(ora)] || []), adesso = oggi.filter(f => inTurno(f, ora));
-        const turno = (adesso.length ? adesso : oggi).map(f => `<div class="tv-grande" style="font-size:5.4vh">${esc(f.nome)}</div>
-          <div class="tv-medio" style="font-size:3vh">${esc(f.indirizzo)}</div><div class="tv-tel">📞 ${esc(telTv(f.telefono))}</div>
+        const turno = (adesso.length ? adesso : oggi).map(f => `<div class="tv-grande" style="font-size:58.32px">${esc(f.nome)}</div>
+          <div class="tv-medio" style="font-size:32.4px">${esc(f.indirizzo)}</div><div class="tv-tel">📞 ${esc(telTv(f.telefono))}</div>
           <div class="tv-medio">Turno: ${esc(f.turno || "")}</div>${f.apertura ? `<div class="tv-piccolo">Apertura: ${esc(f.apertura)}</div>` : ""}`).join("<div class='tv-sep'></div>")
           || "<div class='tv-medio'>Turno di oggi non disponibile</div>";
         // prossimi turni (calendario del Comune): i giorni dopo oggi
@@ -14335,10 +14342,10 @@
         return [
           ["turno", "#15803d", "💊 Farmacia di turno", turno],
           ["guardia", "#b91c1c", "🩺 Guardia medica <span class='tv-medio' style='color:#0f172a'>· Via Cappuccini, 7</span>", `
-            ${gmOggi ? `<div class="tv-medio" style="color:#b91c1c;margin-bottom:.4vh">${esc(gmOggi)}</div>` : ""}
+            ${gmOggi ? `<div class="tv-medio" style="color:#b91c1c;margin-bottom:4.32px">${esc(gmOggi)}</div>` : ""}
             <table class="tv-gm"><tr><td>Feriali</td><td>20:00–22:30 in ambulatorio, poi al telefono fino alle 8:00</td></tr>
             <tr><td>Sabato e prefestivi</td><td>10:00–13:00 · 15:30–22:30</td></tr><tr><td>Domenica e festivi</td><td>8:00–13:00 · 15:30–22:30</td></tr></table>
-            <div class="tv-tel" style="color:#b91c1c;margin-top:.4vh">📞 080 584 0815</div>
+            <div class="tv-tel" style="color:#b91c1c;margin-top:4.32px">📞 080 584 0815</div>
             <div class="tv-piccolo">116 117 cure non urgenti (24 ore) · emergenze 112</div>`],
           ["elenco", "#334155", "🏥 Farmacie di Putignano", `<div class="tv-elenco">${elenco || "<div class='tv-medio'>Elenco non disponibile</div>"}</div>`],
           ["prossimi", "#15803d", "📅 Prossimi turni", prossimi],
@@ -14346,6 +14353,16 @@
       },
     },
   };
+  // un rettangolo il cui testo non ci sta: il contenuto si rimpicciolisce a passi del 5% (fino al 55%) finché entra
+  function stringi(box) {
+    const dentro = box && box.lastElementChild;
+    if (!dentro || box.classList.contains("tv-x")) return;
+    dentro.style.zoom = "";
+    let z = 1;
+    while ((box.scrollHeight > box.clientHeight + 1 || dentro.scrollWidth > dentro.clientWidth + 1) && z > 0.56) {
+      z -= 0.05; dentro.style.zoom = z.toFixed(2);
+    }
+  }
   function disegnaDettaglio() {
     const chi = b.dataset.dett, def = DETTAGLI[chi], box = $("tv-dett");
     if (!def || !box) return;
@@ -14360,6 +14377,7 @@
     h += `<div class="tv-box tv-x" data-area="x" style="grid-area:x" aria-label="Torna alla bacheca">✕</div>`;
     if (box.dataset.h === h) return;
     box.dataset.h = h; box.innerHTML = h;
+    box.querySelectorAll(":scope > .tv-box").forEach(stringi);
     (box.querySelector(`[data-area="${area}"]`) || box.querySelector('[data-area="x"]')).classList.add("tv-cornice");
   }
   function apriDettaglio(chi) {
@@ -14378,7 +14396,7 @@
     const m = typeof meteoDati !== "undefined" ? meteoDati : null;
     if (m && m.current && m.daily) {
       const [ico, descr] = typeof meteoDi === "function" ? meteoDi(m.current.weather_code) : ["", ""];
-      h += `<span style="font-size:6vh">${ico}</span><b>${Math.round(m.current.temperature_2m)}°</b>
+      h += `<span style="font-size:64.8px">${ico}</span><b>${Math.round(m.current.temperature_2m)}°</b>
         <span>${esc(descr)}<br><span style="opacity:.8">max ${Math.round(m.daily.temperature_2m_max[0])}° · min ${Math.round(m.daily.temperature_2m_min[0])}°</span></span>`;
     }
     return h;
@@ -14399,6 +14417,7 @@
           if (voci.length <= 1) break;
           voci[voci.length - 1].remove();
         }
+        stringi(box);
       } catch (e) {}
     }
     if (b.classList.contains("dettaglio")) disegnaDettaglio();
@@ -14502,8 +14521,8 @@
         // aperta dal PC (pagina del PC che la contiene): il PC chiude tutto; trasmessa dal telefono: resta solo il tasto Home
         const dalPc = window.parent !== window;
         try { if (dalPc) parent.postMessage({ pu: "ferma" }, "*"); } catch (e) {}
-        b.innerHTML = "<div style='margin:auto;color:#fff;font-size:6vh;font-weight:900;text-align:center'>Bacheca chiusa. Arrivederci!" +
-          (dalPc ? "" : "<div style='font-size:3.4vh;font-weight:600;margin-top:2vh'>Premi Home sul telecomando</div>") + "</div>";
+        b.innerHTML = "<div style='margin:auto;color:#fff;font-size:64.8px;font-weight:900;text-align:center'>Bacheca chiusa. Arrivederci!" +
+          (dalPc ? "" : "<div style='font-size:36.72px;font-weight:600;margin-top:21.6px'>Premi Home sul telecomando</div>") + "</div>";
       }
     }
   }
