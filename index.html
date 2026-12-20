@@ -896,11 +896,15 @@
     .tvc-chiudi { appearance: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1e40af; background: #fff; color: #1e40af; font-weight: 900; cursor: pointer; }
     .tvc-spiega { font-size: .88rem; color: #475569; }
     .tvc-sez { font-weight: 900; color: #1e3a8a; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
-    .tvc-pc[hidden] { display: none; }
+    .tvc-pc[hidden], .tvc-sblocca[hidden] { display: none; }
+    .tvc-sblocca { display: flex; flex-direction: column; gap: 6px; }
+    .tvc-cons { font-size: .7rem; font-weight: 900; color: #fff; background: #16a34a; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
     .tvc-pc { display: flex; flex-direction: column; gap: 8px; }
     .tvc-trasmetti { appearance: none; font: inherit; font-weight: 900; font-size: 1rem; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer;
       background: #7c3aed; color: #ffffff; box-shadow: 0 3px 8px rgba(124,58,237,.35); }
     .tvc-indirizzo { word-break: break-all; color: #0f172a; }
+    .tvc-passi { margin: 0; padding-left: 1.3em; font-size: .9rem; color: #1e293b; display: flex; flex-direction: column; gap: 4px; }
+    .tvc-altro summary { cursor: pointer; font-weight: 800; color: #1e40af; font-size: .88rem; }
     .tvc-anteprima { position: relative; width: 100%; aspect-ratio: 16 / 9; flex: none; border-radius: 10px; overflow: hidden; background: #0b1f4d;
       box-shadow: 0 0 0 3px #1e293b, 0 6px 16px rgba(15,23,42,.35); }
     .tvc-anteprima { cursor: zoom-in; }
@@ -5021,6 +5025,8 @@
         cerca.disabled = elenco.cerca;
         ov.querySelector(".tvc-ferma").hidden = !att;
         ov.querySelector(".tvc-nota").textContent = nota;
+        ov.querySelector(".tvc-pc").hidden = !tvDisponibile();          // codice sbagliato o cancellato: si richiede
+        ov.querySelector(".tvc-sblocca").hidden = tvDisponibile();
       }
       async function cerca() {
         if (elenco.cerca) return;
@@ -5064,15 +5070,28 @@
             "<div class='tvc-testa'><b>📺 Putignano Utile sulla TV</b><button type='button' class='tvc-chiudi' aria-label='Chiudi'>✕</button></div>" +
             "<div class='tvc-anteprima' role='button' tabindex='0' aria-label='Anteprima della TV: tocca per vederla a tutto schermo'><span class='tvc-ingrandisci'>⤢ Tocca per vederla come sulla TV</span></div>" +
             "<div class='tvc-spiega'>Anteprima di quello che comparirà sulla TV (si aggiorna da sola).</div>" +
+            "<div class='tvc-sez'>🖥️ Tramite il PC di casa <span class='tvc-cons'>consigliato</span></div>" +
+            "<div class='tvc-spiega'>Dai il via da qui e poi puoi anche uscire di casa: la bacheca resta sulla TV (sempre accesa) finché non la chiudi, " +
+            "anche da fuori casa. Serve solo il PC acceso.</div>" +
+            "<div class='tvc-pc'" + (tvDisponibile() ? "" : " hidden") + ">" +
+            "<div class='tvc-lista'></div>" +
+            "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-cerca'></button></div></div>" +
+            "<div class='tvc-sblocca'" + (tvDisponibile() ? " hidden" : "") + "><button type='button' class='tvc-trasmetti tvc-codice'>🔒 Inserisci il codice del PC</button>" +
+            "<div class='tvc-spiega'>Va inserito una volta sola su questo dispositivo: lo trovi in Dropbox → Cloud → Codice-voce-PC.txt.</div></div>" +
             (CAST_POSSIBILE ? "<div class='tvc-sez'>📱 Da questo " + (window.__puSuComputer ? "computer" : "telefono") + ", senza PC</div>" +
               "<button type='button' class='tvc-trasmetti'>📺 Trasmetti alla TV</button>" +
               "<div class='tvc-spiega'>Si apre l'elenco delle TV e dei Chromecast di casa (stessa rete Wi-Fi): tocca la tua TV.</div>" : "") +
-            (IOS ? "<div class='tvc-sez'>📱 Da iPhone</div><div class='tvc-spiega'>Safari non può trasmettere alla TV. Sulla TV apri il browser e vai a<br>" +
+            (IOS ? "<div class='tvc-sez'>📱 Da iPhone, senza PC (AirPlay): solo finché l'iPhone resta a casa e acceso</div>" +
+              "<ol class='tvc-passi'><li>Tocca <b>Apri la bacheca</b> e gira l'iPhone <b>in orizzontale</b>.</li>" +
+              "<li>Apri il <b>Centro di Controllo</b> (scorri dall'angolo in alto a destra) → <b>Duplica schermo</b> → scegli la <b>TV</b> (o l'Apple TV).</li>" +
+              "<li>Per finire: <b>Interrompi duplicazione</b> nel Centro di Controllo e tocca <b>✕</b> sulla bacheca.</li></ol>" +
+              "<button type='button' class='tvc-trasmetti tvc-airplay'>📺 Apri la bacheca</button>" +
+              "<div class='tvc-spiega'>Serve una TV compatibile AirPlay (molte Sony BRAVIA recenti lo sono) o una Apple TV, sulla stessa rete Wi-Fi. " +
+              "L'iPhone resta acceso finché la bacheca è aperta.</div>" +
+              "<details class='tvc-altro'><summary>Oppure dal browser della TV</summary><div class='tvc-spiega'>Sulla TV apri il browser e vai a<br>" +
               "<b class='tvc-indirizzo'>" + esc(URL_TV.replace(/^https?:\/\//, "")) + "</b><br>(salvalo tra i preferiti della TV: la prossima volta basta un clic).</div>" +
-              "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-copia'>Copia l'indirizzo</button></div>" : "") +
-            "<div class='tvc-pc'" + (tvDisponibile() ? "" : " hidden") + "><div class='tvc-sez'>🖥️ Tramite il PC di casa</div>" +
-            "<div class='tvc-lista'></div>" +
-            "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-cerca'></button></div></div>" +
+              "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-copia'>Copia l'indirizzo</button></div></details>" : "") +
+
             "<div class='tvc-tasti'><button type='button' class='tvc-tasto tvc-ferma' hidden>Chiudi la bacheca sulla TV</button></div>" +
             "<div class='tvc-nota'></div></div>";
           document.body.appendChild(ov);
@@ -5082,6 +5101,16 @@
             const b = e.target.closest(".tvc-disp");
             if (b && !b.disabled) return invia(Number(b.dataset.n));
             if (e.target.closest(".tvc-cerca")) return cerca();
+            if (e.target.closest(".tvc-airplay")) { location.href = URL_TV + "&specchio=1"; return; }
+            if (e.target.closest(".tvc-codice")) {
+              const c = (prompt("Codice del PC (Dropbox → Cloud → Codice-voce-PC.txt)") || "").trim();
+              if (c) {
+                try { localStorage.setItem(K_CODICE, c); } catch (x) {}
+                ov.querySelector(".tvc-pc").hidden = false; ov.querySelector(".tvc-sblocca").hidden = true;
+                cerca();
+              }
+              return;
+            }
             if (e.target.closest(".tvc-trasmetti")) return trasmetti();
             if (e.target.closest(".tvc-copia")) {
               try { navigator.clipboard.writeText(URL_TV).then(() => { nota = "Indirizzo copiato"; disegna(); }); } catch (x) {}
@@ -14253,7 +14282,7 @@
       } catch (e) {}
     }
     const agg = D.dati && D.dati.ultimo_aggiornamento;
-    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + " · sul telecomando OK per chiudere" : "";
+    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · sul telecomando OK per chiudere") : "";
   }
   function orologio() {
     const d = new Date();
@@ -14271,6 +14300,31 @@
     setTimeout(() => location.reload(), 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
     setTimeout(disegna, 4000);                        // il meteo arriva dopo i file
   });
+
+  // schermo sempre acceso (Wake Lock): sul browser della TV e sull'iPhone che la duplica con AirPlay
+  let blocco = null;
+  const tieniAcceso = () => {
+    try {
+      if (/anteprima=1/.test(location.search) || !navigator.wakeLock || document.visibilityState !== "visible" || blocco) return;
+      navigator.wakeLock.request("screen").then(l => { blocco = l; l.addEventListener("release", () => { blocco = null; }); }).catch(() => {});
+    } catch (e) {}
+  };
+  window.addEventListener("load", tieniAcceso);
+  document.addEventListener("visibilitychange", tieniAcceso);
+  document.addEventListener("click", tieniAcceso);
+  // aperta sul telefono per duplicarla sulla TV (AirPlay): un ✕ discreto per tornare all'app
+  if (/specchio=1/.test(location.search)) {
+    window.addEventListener("load", () => {
+      const x = document.createElement("button");
+      x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Torna all'app");
+      x.style.cssText = "position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));z-index:20;width:36px;height:36px;border-radius:50%;" +
+        "border:2px solid rgba(255,255,255,.7);background:rgba(15,23,42,.45);color:#fff;font-weight:900;font-size:16px;opacity:.55";
+      x.addEventListener("click", (e) => { e.stopPropagation(); location.href = location.pathname; });
+      b.appendChild(x);
+      const v = document.querySelector('meta[name="viewport"]');
+      if (v) v.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
+    });
+  }
 
   // telecomando: OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
   function tasto(k) {
