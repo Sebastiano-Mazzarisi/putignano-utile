@@ -16,43 +16,59 @@
  },
  {
   "focus": "emergenze",
-  "testo": "In Emergenze ci sono i numeri da chiamare subito, a partire dal numero unico, uno uno due. Sotto trovate quelli di pubblica utilità e quelli di Putignano, come la Polizia Locale.",
-  "file": "emergenze-948069ea.mp3"
+  "testo": "Ci sono i numeri da chiamare subito, a partire dal numero unico, uno uno due. Sotto trovate quelli di pubblica utilità e quelli di Putignano, come la Polizia Locale.",
+  "file": "emergenze-87f09578.mp3",
+  "annuncio": "Emergenze.",
+  "fileAnnuncio": "emergenze-dac8d990.mp3"
  },
  {
   "focus": "defibrillatori",
-  "testo": "Qui vedete dove sono i defibrillatori. Il verde indica quelli disponibili ventiquattro ore su ventiquattro, l'arancione quelli con orari limitati, il giallo quelli da verificare.",
-  "file": "defibrillatori-9bf9942b.mp3"
+  "testo": "Sulla cartina vedete dove si trovano. Il verde indica quelli disponibili ventiquattro ore su ventiquattro, l'arancione quelli con orari limitati, il giallo quelli da verificare.",
+  "file": "defibrillatori-a9bb4658.mp3",
+  "annuncio": "Defibrillatori.",
+  "fileAnnuncio": "defibrillatori-84617c1e.mp3"
  },
  {
   "focus": "farmacia",
   "testo": "Ecco la farmacia di turno, con indirizzo, telefono e orari. Accanto c'è la guardia medica, e sotto l'elenco delle farmacie di Putignano con i prossimi turni.",
-  "file": "farmacia-4cc05679.mp3"
+  "file": "farmacia-4cc05679.mp3",
+  "annuncio": "Farmacie.",
+  "fileAnnuncio": "farmacia-f3117f4a.mp3"
  },
  {
   "focus": "medici",
-  "testo": "Per i medici di base trovate l'elenco con gli orari di oggi. Scorrendo i nomi, a sinistra compaiono l'indirizzo, il telefono e gli orari di tutta la settimana.",
-  "file": "medici-3e9eeaf7.mp3"
+  "testo": "È l'elenco dei medici di base, con gli orari di oggi. Scorrendo i nomi, a sinistra compaiono l'indirizzo, il telefono e gli orari di tutta la settimana.",
+  "file": "medici-9aeea545.mp3",
+  "annuncio": "Medici.",
+  "fileAnnuncio": "medici-bfb7a951.mp3"
  },
  {
   "focus": "pediatri",
-  "testo": "Lo stesso vale per i pediatri, con la cartina che mostra dove si trova ogni studio.",
-  "file": "pediatri-60f6eb9c.mp3"
+  "testo": "Anche qui orari, indirizzo e telefono, con la cartina che mostra dove si trova ogni studio.",
+  "file": "pediatri-389d726e.mp3",
+  "annuncio": "Pediatri.",
+  "fileAnnuncio": "pediatri-bc1fbfe7.mp3"
  },
  {
   "focus": "ambulanze",
   "testo": "Questi sono i servizi privati di ambulanza, a Putignano e nei paesi vicini, per i trasporti programmati. Per le emergenze si chiama sempre l'uno uno due.",
-  "file": "ambulanze-07edd4db.mp3"
+  "file": "ambulanze-07edd4db.mp3",
+  "annuncio": "Ambulanze.",
+  "fileAnnuncio": "ambulanze-2dceab9c.mp3"
  },
  {
   "focus": "veterinari",
-  "testo": "E per gli amici a quattro zampe, i veterinari: dove sono e come contattarli.",
-  "file": "veterinari-f7b8168c.mp3"
+  "testo": "Per gli amici a quattro zampe: dove sono gli ambulatori e come contattarli.",
+  "file": "veterinari-9d3ff8b2.mp3",
+  "annuncio": "Veterinari.",
+  "fileAnnuncio": "veterinari-256a0383.mp3"
  },
  {
   "focus": "qr-pu",
   "testo": "Volete Putignano Utile anche sul telefono? Inquadrate questo codice con la fotocamera e l'app si apre subito.",
-  "file": "qr-pu-d4ec3e91.mp3"
+  "file": "qr-pu-d4ec3e91.mp3",
+  "annuncio": "QR Code.",
+  "fileAnnuncio": "qr-pu-c693ae0c.mp3"
  },
  {
   "focus": "civici",
@@ -61,33 +77,45 @@
  },
  {
   "focus": "servizi",
-  "testo": "In Servizi ci sono i numeri del Comune, quelli per i guasti dell'acqua e della luce, e quello per treni e bus.",
-  "file": "servizi-9b4b61a6.mp3"
+  "testo": "Ci sono i numeri del Comune, quelli per i guasti dell'acqua e della luce, e quello per treni e bus.",
+  "file": "servizi-007402a8.mp3",
+  "annuncio": "Servizi.",
+  "fileAnnuncio": "servizi-9365d755.mp3"
  },
  {
   "focus": "avvisi",
-  "testo": "Gli Avvisi del Comune arrivano dall'Albo pretorio: strade chiuse e divieti, avvisi, bandi, consigli comunali e pubblicazioni di matrimonio. A sinistra si legge l'avviso scelto.",
-  "file": "avvisi-95d75f62.mp3"
+  "testo": "Arrivano dall'Albo pretorio: strade chiuse e divieti, avvisi, bandi, consigli comunali e pubblicazioni di matrimonio. A sinistra si legge l'avviso scelto.",
+  "file": "avvisi-479e0782.mp3",
+  "annuncio": "Avvisi del Comune.",
+  "fileAnnuncio": "avvisi-7d832675.mp3"
  },
  {
   "focus": "rifiuti",
-  "testo": "Che butto? Qui c'è la risposta: che cosa esporre stasera, che cosa domani e nei prossimi sette giorni. In basso, gli orari del Centro Comunale di Raccolta.",
-  "file": "rifiuti-1eec09d2.mp3"
+  "testo": "Qui c'è la risposta: che cosa esporre stasera, che cosa domani e nei prossimi sette giorni. In basso, gli orari del Centro Comunale di Raccolta.",
+  "file": "rifiuti-4321e56c.mp3",
+  "annuncio": "Che butto?",
+  "fileAnnuncio": "rifiuti-0bbcb1c1.mp3"
  },
  {
   "focus": "meteo",
-  "testo": "Il meteo di Putignano: com'è il tempo adesso, nelle prossime ore e nei prossimi giorni, con le eventuali allerte della Protezione Civile.",
-  "file": "meteo-a7f738bd.mp3"
+  "testo": "Com'è il tempo a Putignano adesso, nelle prossime ore e nei prossimi giorni, con le eventuali allerte della Protezione Civile.",
+  "file": "meteo-ef44514f.mp3",
+  "annuncio": "Meteo.",
+  "fileAnnuncio": "meteo-381f7477.mp3"
  },
  {
   "focus": "nati",
-  "testo": "Putignano in numeri racconta la città con i dati dell'Istat: quanti siamo, quanti sono nati, quanti ci hanno lasciato, chi è arrivato e chi è partito, anno per anno.",
-  "file": "nati-5e4e005e.mp3"
+  "testo": "La nostra città raccontata con i dati dell'Istat: quanti siamo, quanti sono nati, quanti ci hanno lasciato, chi è arrivato e chi è partito, anno per anno.",
+  "file": "nati-abdb1f16.mp3",
+  "annuncio": "Putignano in numeri.",
+  "fileAnnuncio": "nati-7a04785d.mp3"
  },
  {
   "focus": "decessi",
-  "testo": "Nei Necrologi ci sono le ultime dieci persone scomparse, con in evidenza quelle degli ultimi cinque giorni. A destra, i recapiti delle agenzie funebri.",
-  "file": "decessi-d624cf9d.mp3"
+  "testo": "Ci sono le ultime dieci persone scomparse, con in evidenza quelle degli ultimi cinque giorni. A destra, i recapiti delle agenzie funebri.",
+  "file": "decessi-f999e1dd.mp3",
+  "annuncio": "Necrologi.",
+  "fileAnnuncio": "decessi-c45886cd.mp3"
  },
  {
   "focus": "mobilita",
@@ -96,43 +124,59 @@
  },
  {
   "focus": "carburanti",
-  "testo": "I prezzi dei carburanti, distributore per distributore, dal più conveniente al più caro. In alto si sceglie il tipo di rifornimento, e la cartina mostra dove andare.",
-  "file": "carburanti-21cbe825.mp3"
+  "testo": "I prezzi, distributore per distributore, dal più conveniente al più caro. In alto si sceglie il tipo di rifornimento, e la cartina mostra dove andare.",
+  "file": "carburanti-86bc797c.mp3",
+  "annuncio": "Carburanti.",
+  "fileAnnuncio": "carburanti-a9dabe32.mp3"
  },
  {
   "focus": "parcheggio",
   "testo": "Dove parcheggiare? In blu le strisce a pagamento, in verde i parcheggi gratuiti, in grigio quelli di cui non è indicato il costo.",
-  "file": "parcheggio-b0e3feb4.mp3"
+  "file": "parcheggio-b0e3feb4.mp3",
+  "annuncio": "Parcheggio.",
+  "fileAnnuncio": "parcheggio-a7f49640.mp3"
  },
  {
   "focus": "aeroporto",
-  "testo": "Aerei Bari è il tabellone dell'aeroporto: partenze e arrivi, con lo stato di ogni volo e la sua rotta sulla cartina.",
-  "file": "aeroporto-e757164d.mp3"
+  "testo": "È il tabellone dell'aeroporto: partenze e arrivi, con lo stato di ogni volo e la sua rotta sulla cartina.",
+  "file": "aeroporto-afbf7cd3.mp3",
+  "annuncio": "Aerei Bari.",
+  "fileAnnuncio": "aeroporto-2075a5a0.mp3"
  },
  {
   "focus": "treni",
-  "testo": "Treni Putignano mostra le partenze e gli arrivi della nostra stazione. Scegliendo un treno se ne vedono il percorso, le fermate e gli eventuali ritardi.",
-  "file": "treni-adfc10b8.mp3"
+  "testo": "Mostra le partenze e gli arrivi della nostra stazione. Scegliendo un treno se ne vedono il percorso, le fermate e gli eventuali ritardi.",
+  "file": "treni-c5c00e94.mp3",
+  "annuncio": "Treni Putignano.",
+  "fileAnnuncio": "treni-902d33f5.mp3"
  },
  {
   "focus": "trenibari",
-  "testo": "Treni Bari fa lo stesso per la stazione di Bari Centrale: comodo per chi deve prendere una coincidenza o aspetta qualcuno.",
-  "file": "trenibari-fa29a4ac.mp3"
+  "testo": "Fa lo stesso per la stazione di Bari Centrale: comodo per chi deve prendere una coincidenza o aspetta qualcuno.",
+  "file": "trenibari-f7d4f02c.mp3",
+  "annuncio": "Treni Bari.",
+  "fileAnnuncio": "trenibari-bd998dd3.mp3"
  },
  {
   "focus": "pullman",
-  "testo": "Ci sono anche i pullman FlixBus, in partenza e in arrivo, con orari e percorso.",
-  "file": "pullman-2653cebe.mp3"
+  "testo": "Sono i pullman FlixBus, in partenza e in arrivo, con orari e percorso.",
+  "file": "pullman-fcd885bd.mp3",
+  "annuncio": "Pullman.",
+  "fileAnnuncio": "pullman-5dff2e01.mp3"
  },
  {
   "focus": "supermercati",
-  "testo": "I supermercati di Putignano, con gli orari di oggi: si vede a colpo d'occhio quali sono aperti in questo momento e dove si trovano.",
-  "file": "supermercati-2492c39b.mp3"
+  "testo": "Ecco gli orari di oggi: si vede a colpo d'occhio quali sono aperti in questo momento e dove si trovano.",
+  "file": "supermercati-ccb87e04.mp3",
+  "annuncio": "Supermercati.",
+  "fileAnnuncio": "supermercati-f636a120.mp3"
  },
  {
   "focus": "rosticcerie",
   "testo": "Non avete voglia di cucinare? Qui trovate il menu del giorno delle rosticcerie.",
-  "file": "rosticcerie-0284067d.mp3"
+  "file": "rosticcerie-0284067d.mp3",
+  "annuncio": "Rosticcerie.",
+  "fileAnnuncio": "rosticcerie-21d0f079.mp3"
  },
  {
   "focus": "tempo",
@@ -141,33 +185,45 @@
  },
  {
   "focus": "carnevale",
-  "testo": "Il Carnevale di Putignano, con tutto il programma: a destra gli appuntamenti, a sinistra quanti giorni mancano a quello scelto.",
-  "file": "carnevale-4f3da393.mp3"
+  "testo": "Tutto il programma del Carnevale di Putignano: a destra gli appuntamenti, a sinistra quanti giorni mancano a quello scelto.",
+  "file": "carnevale-2b61f618.mp3",
+  "annuncio": "Carnevale.",
+  "fileAnnuncio": "carnevale-6d871f85.mp3"
  },
  {
   "focus": "joyfit",
   "testo": "La palestra Joy Fit: i corsi di ogni giorno con i loro orari, gli istruttori e i recapiti.",
-  "file": "joyfit-659380b7.mp3"
+  "file": "joyfit-659380b7.mp3",
+  "annuncio": "Palestra.",
+  "fileAnnuncio": "joyfit-5ad19398.mp3"
  },
  {
   "focus": "notizie",
   "testo": "Le ultime notizie della zona, aggiornate durante la giornata. Con il codice a sinistra si continua a leggere sul telefono.",
-  "file": "notizie-38942ed6.mp3"
+  "file": "notizie-38942ed6.mp3",
+  "annuncio": "Notizie.",
+  "fileAnnuncio": "notizie-08c4883b.mp3"
  },
  {
   "focus": "tv",
-  "testo": "La guida TV: che cosa c'è in onda adesso, che cosa c'è in prima serata e il palinsesto di ogni canale.",
-  "file": "tv-1c00b383.mp3"
+  "testo": "Che cosa c'è in onda adesso, che cosa c'è in prima serata e il palinsesto di ogni canale.",
+  "file": "tv-6e4cad6b.mp3",
+  "annuncio": "Guida TV.",
+  "fileAnnuncio": "tv-9e3bdc4b.mp3"
  },
  {
   "focus": "video-pu",
-  "testo": "Nei Video ci sono brevi filmati che presentano i servizi uno per uno: si sceglie un titolo e si preme OK.",
-  "file": "video-pu-7b1fdbb3.mp3"
+  "testo": "Sono brevi filmati che presentano i servizi uno per uno: si sceglie un titolo e si preme OK.",
+  "file": "video-pu-adcab35f.mp3",
+  "annuncio": "Video.",
+  "fileAnnuncio": "video-pu-33b4493b.mp3"
  },
  {
   "focus": "statistiche",
-  "testo": "Infine le statistiche della nostra pagina Facebook: quante persone ci seguono e quante ne abbiamo raggiunte.",
-  "file": "statistiche-3ef5f936.mp3"
+  "testo": "Sono i numeri della nostra pagina Facebook: quante persone ci seguono e quante ne abbiamo raggiunte.",
+  "file": "statistiche-bec27c5c.mp3",
+  "annuncio": "Statistiche.",
+  "fileAnnuncio": "statistiche-00542a2a.mp3"
  },
  {
   "focus": "salute",

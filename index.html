@@ -14381,16 +14381,30 @@
     /* cornice sottile, staccata di poco dal riquadro, su tutti e 4 i lati; i riquadri hanno attorno lo spazio per contenerla */
     /* FOCUS: lampeggia di giallo la cornice dell'elemento stesso (riquadri, righi, schede); dove non c'è, si crea gialla */
     #tv-bacheca .tv-cornice, #tv-bacheca .fuoco { z-index: 4; animation: tv-giallo 1s ease-in-out infinite; }
-    @keyframes tv-giallo { 0%, 100% { box-shadow: inset 0 0 0 7px #facc15; } 50% { box-shadow: inset 0 0 0 7px rgba(250,204,21,.18); } }
+    /* accesa per più di metà del tempo, poi si spegne del tutto; un filetto scuro la stacca dai fondi chiari */
+    @keyframes tv-giallo {
+      0%, 55%, 100% { box-shadow: inset 0 0 0 7px #ffd400, inset 0 0 0 9px #0f172a; }
+      70%, 85% { box-shadow: inset 0 0 0 7px rgba(255,212,0,0), inset 0 0 0 9px rgba(15,23,42,0); }
+    }
     /* riquadri: lampeggia TUTTA la cornice, compresa la fascia colorata già presente (in alto, o a sinistra nei gruppi) */
     #tv-bacheca .tv-box.tv-cornice { animation: tv-giallo-box 1s ease-in-out infinite; }
+    /* cornice larga (fuori e dentro il bordo) con un alone giallo attorno: si vede anche da lontano */
+    #tv-bacheca .tv-box { position: relative; }
     @keyframes tv-giallo-box {
-      0%, 100% { border-color: #facc15; box-shadow: inset 0 0 0 7px #facc15; }
-      50% { border-color: var(--c, #1e40af); box-shadow: inset 0 0 0 7px rgba(250,204,21,.18); }
+      0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 8px #ffd400, 0 0 46px 16px rgba(255,212,0,.75), inset 0 0 0 8px #ffd400, inset 0 0 0 11px #0f172a; }
+      70%, 85% { border-color: var(--c, #1e40af); box-shadow: 0 0 0 8px rgba(255,212,0,0), 0 0 46px 16px rgba(255,212,0,0), inset 0 0 0 8px rgba(255,212,0,0), inset 0 0 0 11px rgba(15,23,42,0); }
+    }
+    #tv-bacheca .tv-marchio.tv-cornice { animation: tv-giallo-marchio 1s ease-in-out infinite; }
+    @keyframes tv-giallo-marchio {
+      0%, 55%, 100% { box-shadow: 0 0 0 5px #ffd400, 0 0 46px 14px rgba(255,212,0,.75), inset 0 0 0 7px #ffd400; }
+      70%, 85% { box-shadow: 0 0 0 5px rgba(255,212,0,0), 0 0 46px 14px rgba(255,212,0,0), inset 0 0 0 7px rgba(255,212,0,0); }
     }
     /* cartellini sulla cartina: è il loro bordo che lampeggia di giallo */
-    #tv-bacheca .tv-cartello.fuoco { border-width: 5px; animation: tv-bordo 1s ease-in-out infinite; }
-    @keyframes tv-bordo { 0%, 100% { border-color: #facc15; } 50% { border-color: var(--bc, #ca8a04); } }
+    #tv-bacheca .tv-cartello.fuoco { border-width: 6px; animation: tv-bordo 1s ease-in-out infinite; }
+    @keyframes tv-bordo {
+      0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 3px #0f172a, 0 0 22px 9px rgba(255,212,0,.9); }
+      70%, 85% { border-color: var(--bc, #ca8a04); box-shadow: 0 0 0 3px rgba(15,23,42,0), 0 0 22px 9px rgba(255,212,0,0); }
+    }
     #tv-bacheca .tv-griglia, #tv-bacheca .tv-dett { padding: 12px; margin: -12px; gap: 26px 30px !important; }
     /* cartina dei carburanti: tessere della mappa stradale e cartelli con il nome dei distributori */
     #tv-bacheca .tv-mappa { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #e5e7eb; }
@@ -14618,7 +14632,7 @@
     #tv-bacheca .tv-tipo { font-size: 23px; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 3px solid #cbd5e1; color: #334155; background: #f8fafc; }
     #tv-bacheca .tv-tipo.sel { background: #15803d; border-color: #15803d; color: #ffffff; }
     #tv-bacheca .tv-tipo.fuoco { animation: tv-bordo-tipo 1s ease-in-out infinite; }
-    @keyframes tv-bordo-tipo { 0%, 100% { border-color: #facc15; box-shadow: 0 0 0 3px #facc15; } 50% { border-color: #15803d; box-shadow: 0 0 0 3px transparent; } }
+    @keyframes tv-bordo-tipo { 0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 3px #ffd400, 0 0 0 5px #0f172a; } 70%, 85% { border-color: #15803d; box-shadow: 0 0 0 3px transparent, 0 0 0 5px transparent; } }
     #tv-bacheca .tv-tipi-nota { font-size: 20px; color: #64748b; margin: -4px 0 8px; }
     #tv-bacheca #tv-griglia > .tv-gruppo::after, #tv-bacheca #tv-griglia > .tv-box[data-dett]::after {
       content: ""; position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%;
@@ -16269,16 +16283,16 @@
   // videate dei servizi) e la voce spiega quello che si vede. Tappe, testi e file audio: voce-tv/tour.json, creato sul PC da
   // Voce-TV.py a partire da Tour-TV.txt. Se un file audio manca si prova con la voce del televisore.
   // ▶ ◀ tappa dopo / prima; OK o Indietro fermano e si resta dove si è; ▲ ▼ fermano e spostano il focus.
-  const TOUR = { giro: 0, attivo: false, audio: null, ferma: null, passo: 1, apri: 0 };
+  const TOUR = { giro: 0, attivo: false, audio: null, ferma: null, passo: 1 };
+  const TOUR_RIQUADRO = 5000;                                       // millisecondi di sosta sul riquadro di un servizio prima di aprirne la videata
   function fuocoSu(k) {                                             // k: "titolo" o la chiave di un gruppo
     V.scelta.aree = k;
     $("tv-titolo").classList.toggle("tv-cornice", k === "titolo");
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === k));
   }
-  // porta la bacheca sulla tappa: titolo e gruppi nella prima videata; un servizio nel suo gruppo, e dopo un attimo si apre
-  // la sua videata. false = servizio che sulla TV non c'è (la tappa si salta)
+  // porta la bacheca sulla tappa: titolo e gruppi nella prima videata; un servizio nel riquadro del suo gruppo.
+  // false = servizio che sulla TV non c'è (la tappa si salta)
   function vaiTappa(k) {
-    clearTimeout(TOUR.apri);
     const id = "sez-" + k, g = GRUPPI.find(a => serviziDi(a.k).some(d => d.id === id));
     const base = k === "titolo" || GRUPPI.some(a => a.k === k);
     if (!base && !g) return false;
@@ -16292,16 +16306,15 @@
     if (V.livello !== "area" || V.area !== g.k) vaiA("area", g.k);
     V.scelta[g.k] = id;
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === id));
-    const box = document.querySelector("#tv-griglia > .tv-cornice");
-    if (box && box.dataset.dett) TOUR.apri = setTimeout(() => apriDettaglio(box.dataset.dett), 1200);
     return true;
   }
   function notaTour(t) { TOUR.nota = t; disegnaPiede(); }
   function suonaFile(f) {                                           // true = letto fino in fondo
     return new Promise(fine => {
       const a = TOUR.audio = TOUR.audio || new Audio();
-      let guardia = 0, ultimo = -1;
-      const esci = (v) => { clearInterval(guardia); a.onended = a.onerror = null; TOUR.ferma = null; fine(v); };
+      let guardia = 0, ultimo = -1, finito = false;
+      // una volta sola: l'interruzione di un audio arriva anche in ritardo e non deve toccare quello della tappa dopo
+      const esci = (v) => { if (finito) return; finito = true; clearInterval(guardia); a.onended = a.onerror = null; TOUR.ferma = null; fine(v); };
       TOUR.ferma = () => { a.pause(); esci(true); };
       a.onended = () => esci(true); a.onerror = () => esci(false);
       guardia = setInterval(() => { if (a.currentTime === ultimo) { a.pause(); esci(false); } ultimo = a.currentTime; }, 8000);   // audio bloccato: non si resta fermi
@@ -16315,14 +16328,25 @@
       if (!vv.length) return fine(false);
       const u = TOUR.frase = new SpeechSynthesisUtterance(testo);
       const limite = setTimeout(() => esci(false), 5000 + testo.length * 120);
-      const esci = (v) => { clearTimeout(limite); u.onend = u.onerror = null; TOUR.ferma = null; fine(v); };
+      let finito = false;
+      const esci = (v) => { if (finito) return; finito = true; clearTimeout(limite); u.onend = u.onerror = null; TOUR.ferma = null; fine(v); };
       TOUR.ferma = () => { esci(true); speechSynthesis.cancel(); };
       u.lang = "it-IT"; u.voice = vv[0]; u.rate = 0.95; u.onend = () => esci(true); u.onerror = () => esci(false);
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     });
   }
+  function pausaTour(ms) {                                          // attesa che le frecce, OK e Indietro interrompono subito
+    return new Promise(fine => {
+      if (ms <= 0) return fine();
+      const esci = () => { clearTimeout(t); TOUR.ferma = null; fine(); }, t = setTimeout(esci, ms);
+      TOUR.ferma = esci;
+    });
+  }
+  async function dilloTour(file, testo, interrotto) {               // file audio, o in mancanza la voce del televisore
+    return (file && await suonaFile(file)) || (!interrotto() && await leggiVoceTv(testo));
+  }
   function fermaTour() {
-    TOUR.giro++; TOUR.attivo = false; clearTimeout(TOUR.apri);
+    TOUR.giro++; TOUR.attivo = false;
     if (TOUR.ferma) TOUR.ferma();
     notaTour("");
   }
@@ -16335,12 +16359,21 @@
       if (mio !== TOUR.giro) return;
       const t = tappe[i];
       TOUR.salto = 0;
+      const interrotto = () => mio !== TOUR.giro || !!TOUR.salto, inizio = Date.now();
       if (!vaiTappa(t.focus)) { i = Math.max(0, i + TOUR.passo); if (!i) TOUR.passo = 1; continue; }
       notaTour(`🔊 Tour guidato ${i + 1}/${tappe.length} · ◀ ▶ tappa prima o dopo · OK per fermarlo`);
-      const letto = (t.file && await suonaFile(t.file)) || (mio === TOUR.giro && !TOUR.salto && await leggiVoceTv(t.testo));
+      let letto = true;
+      if (V.livello === "area") {                                   // servizio: prima il riquadro (la voce ne dice il nome), poi la sua videata
+        const box = document.querySelector("#tv-griglia > .tv-cornice"), dett = box && box.dataset.dett;
+        if (t.annuncio) letto = await dilloTour(t.fileAnnuncio, t.annuncio, interrotto);
+        if (dett && !interrotto()) await pausaTour(TOUR_RIQUADRO - (Date.now() - inizio));
+        if (dett && !interrotto()) apriDettaglio(dett);
+        if (!interrotto()) await pausaTour(800);                    // il tempo di guardare la videata prima che la voce la descriva
+      }
+      if (letto && !interrotto()) letto = await dilloTour(t.file, t.testo, interrotto);
       if (mio !== TOUR.giro) return;
       if (!letto && !TOUR.salto) { muto = true; break; }
-      if (!TOUR.salto) await new Promise(z => setTimeout(z, 700));   // un respiro tra una tappa e l'altra
+      if (!TOUR.salto) await pausaTour(1500);                       // un respiro tra una tappa e l'altra
       if (mio !== TOUR.giro) return;
       TOUR.passo = TOUR.salto || 1;
       i = Math.max(0, i + TOUR.passo);
