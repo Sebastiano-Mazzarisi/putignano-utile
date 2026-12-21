@@ -1,15 +1,16 @@
 {
- "aggiornato": "2026-12-21T10:00",
+ "aggiornato": "2026-12-21T10:10",
  "metriche": {
   "visualizzazioni": {
    "oggi": 252,
    "nome": "page_media_view",
-   "28_giorni": 3248
+   "28_giorni": 3248,
+   "da_sempre": 3503
   },
   "persone": {
-   "oggi": 234,
+   "28_giorni": 2164,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 2164
+   "da_sempre": 2367
   },
   "interazioni": {
    "oggi": 0,
@@ -20,7 +21,8 @@
   "visite_pagina": {
    "oggi": 0,
    "nome": "page_views_total",
-   "28_giorni": 291
+   "28_giorni": 291,
+   "da_sempre": 291
   }
  },
  "pagina": "Putignano Utile",
@@ -37,7 +39,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 231,
+   "visualizzazioni": 238,
    "miniatura": "fb-miniature/1458318357367327_122109346455568520.jpg"
   },
   {
@@ -49,7 +51,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 223,
+   "visualizzazioni": 214,
    "miniatura": "fb-miniature/1458318357367327_122109346527568520.jpg"
   },
   {
@@ -73,7 +75,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 234,
+   "visualizzazioni": 235,
    "miniatura": "fb-miniature/1458318357367327_122109346503568520.jpg"
   },
   {
@@ -157,7 +159,7 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 117,
+   "visualizzazioni": 98,
    "miniatura": "fb-miniature/1458318357367327_122108899071568520.jpg"
   },
   {
@@ -169,6 +171,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
+   "visualizzazioni": 71,
    "miniatura": "fb-miniature/1458318357367327_122107810311568520.jpg"
   },
   {
@@ -180,6 +183,7 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
+   "visualizzazioni": 16,
    "miniatura": "fb-miniature/1458318357367327_122107594455568520.jpg"
   },
   {
@@ -203,7 +207,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 367,
+   "visualizzazioni": 308,
    "miniatura": "fb-miniature/1458318357367327_122104389699568520.jpg"
   }
  ],

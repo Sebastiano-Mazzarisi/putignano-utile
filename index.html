@@ -14541,7 +14541,7 @@
     #tv-bacheca .tv-not-testo { flex: none; font-size: 30px; line-height: 1.4; color: #334155; }
     #tv-bacheca .tv-not-qr { width: 220px; text-align: center; font-size: 18px; color: #64748b; } #tv-bacheca .tv-not-qr svg { width: 220px; height: 220px; display: block; }
     #tv-bacheca .tv-not-qr.centro { align-self: center; margin-top: 18px; width: 240px; } #tv-bacheca .tv-not-qr.centro svg { width: 240px; height: 240px; margin: 0 auto 4px; }
-    #tv-bacheca .tv-vpu { flex: 1; min-height: 0; width: 100%; background: #000; border-radius: 12px; }
+    #tv-bacheca .tv-vpu { flex: 1; min-height: 0; width: 100%; background: #000; border-radius: 12px; box-shadow: 0 10px 28px rgba(15,23,42,.55), 0 3px 8px rgba(15,23,42,.35); margin: 6px 0 14px; }
     #tv-bacheca .tv-vpu-tit { font-size: 36px; font-weight: 900; color: #0f172a; }
     #tv-bacheca .tv-vpu-nota { font-size: 22px; color: #64748b; min-height: 26px; }
     #tv-bacheca .tv-vpu-vuoto { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; color: #475569; gap: 10px; }
@@ -15392,20 +15392,29 @@
       return { id: "v_" + f, src: "video/" + encodeURIComponent(f), nome, ico: icoNome(nome) };
     });
     out.push({ id: "v_istruttori", src: "istruttori/video-istruttori.mp4", nome: "Palestra: gli istruttori", ico: "🏋️" });
-    return out.map(v => Object.assign(v, { lat: null, destra: v.id === VPU.k ? "▶ in onda" : "", destraCl: "si", via: "" }));
+    const el = $("tv-vpu-video");
+    const gira = el && !el.paused && !el.ended;
+    return out.map(v => Object.assign(v, { lat: null, destra: v.id !== VPU.k ? "" : (gira ? "⏸ pausa" : "▶ riprendi"), destraCl: "si", via: "" }));
   }
   function schedaVideoTv() {
     const v = (V.voci || []).find(x => x.id === VPU.k);
     if (!v) return `<div class="tv-vpu-vuoto"><div>🎬</div>Scegli un video a destra e premi <b>OK</b></div>`;
-    return `<div class="tv-vpu-tit">${esc(v.ico)} ${esc(v.nome)}</div><video id="tv-vpu-video" class="tv-vpu" src="${esc(v.src)}" playsinline></video><div class="tv-vpu-nota" id="tv-vpu-nota"></div>`;
+    return `<video id="tv-vpu-video" class="tv-vpu" src="${esc(v.src)}" playsinline></video><div class="tv-vpu-nota" id="tv-vpu-nota"></div>`;
   }
   function avviaVideoTv(v) {
+    const vecchio = $("tv-vpu-video");
+    if (vecchio && VPU.k === v.id) {                     // OK sul video già scelto: pausa / riprendi
+      if (vecchio.paused || vecchio.ended) vecchio.play().catch(() => {}); else vecchio.pause();
+      return;
+    }
     VPU.k = v.id; DETTAGLI.videopu.dopo();
     setTimeout(() => {
       const el = $("tv-vpu-video"); if (!el) return;
       el.muted = false;
       el.play().catch(() => { el.muted = true; el.play().catch(() => {}); if ($("tv-vpu-nota")) $("tv-vpu-nota").textContent = "🔇 audio disattivato dal televisore"; });
-      el.onended = () => { if ($("tv-vpu-nota")) $("tv-vpu-nota").textContent = "Fine del video · OK per rivederlo"; };
+      const agg = () => { try { DETTAGLI.videopu.dopo(); } catch (e) {} };   // il rigo mostra ⏸ o ▶
+      el.onplay = agg; el.onpause = agg;
+      el.onended = () => { agg(); if ($("tv-vpu-nota")) $("tv-vpu-nota").textContent = "Fine del video · OK per rivederlo"; };
     }, 50);
   }
   function elencoConCartina(cfg) {
@@ -15680,7 +15689,7 @@
     }),
     // VIDEO PUTIGNANO UTILE: a sinistra il video, a destra l'elenco (OK = parte)
     videopu: elencoConCartina({
-      colore: "#db2777", senzaCartina: true, soloCornice: true, titoloScheda: "🎬 Video", titoloLista: "🎬 Video dei servizi",
+      colore: "#db2777", senzaCartina: true, soloCornice: true, titoloScheda: "", titoloLista: "🎬 Video dei servizi",
       colonne: "minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 0.9fr) minmax(0, 0.9fr)",
       voci: vociVideoTv, scheda: schedaVideoTv, ok: avviaVideoTv, cartello: () => "",
       riga: (v) => `<div class="r1" style="font-size:32px;padding:8px 0"><b>${esc(v.ico)} ${esc(v.nome)}</b><span class="si">${v.destra}</span></div>`,
@@ -15997,7 +16006,7 @@
     box.dataset.vista = chi;   // per lo stile proprio di una videata (es. Avvisi senza grassetti)
     let h = "";
     try {
-      h = def.riquadri().map(([a, c, tit, corpo]) => `<div class="tv-box" data-area="${a}" style="grid-area:${a};--c:${c}"><h2>${tit}</h2><div style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">${corpo}</div></div>`).join("");
+      h = def.riquadri().map(([a, c, tit, corpo]) => `<div class="tv-box" data-area="${a}" style="grid-area:${a};--c:${c}">${tit ? `<h2>${tit}</h2>` : ""}<div style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">${corpo}</div></div>`).join("");
     } catch (e) {}
     // disposizione dopo i riquadri: una videata può calcolarla in base a quanti sono (es. Servizi)
     box.style.gridTemplateAreas = def.aree;
