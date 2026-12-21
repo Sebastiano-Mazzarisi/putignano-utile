@@ -14418,6 +14418,8 @@
     #tv-bacheca .tv-mt-ora .t { font-size: 110px; font-weight: 900; line-height: 1; color: #0f172a; }
     #tv-bacheca .tv-mt-info { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 18px; font-size: 30px; font-weight: 800; color: #334155; }
     #tv-bacheca .tv-mt-ore, #tv-bacheca .tv-mt-giorni { flex: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+    #tv-bacheca .tv-mt-ore.sei { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    #tv-bacheca .tv-mt-ore.sei span { font-size: 26px; } #tv-bacheca .tv-mt-ore.sei i { font-size: 60px; } #tv-bacheca .tv-mt-ore.sei b { font-size: 40px; }
     #tv-bacheca .tv-mt-giorni { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
     #tv-bacheca .tv-mt-ore > div, #tv-bacheca .tv-mt-giorni > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #f0f9ff; border-radius: 14px; padding: 8px 2px; }
     #tv-bacheca .tv-mt-ore span, #tv-bacheca .tv-mt-giorni span { font-size: 24px; font-weight: 800; color: #334155; }
@@ -14522,11 +14524,22 @@
     #tv-bacheca .tv-numt .bar { display: inline-block; height: 18px; border-radius: 6px; margin-right: 10px; vertical-align: middle; }
     /* pallino verde in alto a destra: il riquadro si apre con OK (o con un clic nel simulatore) */
     #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
+    #tv-bacheca #tv-griglia > .tv-gruppo.tv-cornice::after, #tv-bacheca #tv-griglia > .tv-box[data-dett].tv-cornice::after { animation: tv-pallino 1s ease-in-out infinite; }
+    @keyframes tv-pallino { 0%, 100% { background: #22c55e; transform: scale(1); } 50% { background: #bbf7d0; transform: scale(1.35); } }
+    /* Carburanti: scelta del tipo di rifornimento sopra l'elenco */
+    #tv-bacheca .tv-tipi { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    #tv-bacheca .tv-tipo { font-size: 23px; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 3px solid #cbd5e1; color: #334155; background: #f8fafc; }
+    #tv-bacheca .tv-tipo.sel { background: #15803d; border-color: #15803d; color: #ffffff; }
+    #tv-bacheca .tv-tipo.fuoco { animation: tv-bordo-tipo 1s ease-in-out infinite; }
+    @keyframes tv-bordo-tipo { 0%, 100% { border-color: #facc15; box-shadow: 0 0 0 3px #facc15; } 50% { border-color: #15803d; box-shadow: 0 0 0 3px transparent; } }
+    #tv-bacheca .tv-tipi-nota { font-size: 20px; color: #64748b; margin: -4px 0 8px; }
     #tv-bacheca #tv-griglia > .tv-gruppo::after, #tv-bacheca #tv-griglia > .tv-box[data-dett]::after {
       content: ""; position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%;
       background: #22c55e; box-shadow: 0 0 0 3px #ffffff, 0 1px 4px rgba(0, 0, 0, 0.35); z-index: 3; pointer-events: none; }
     #tv-bacheca .tv-gtit { grid-column: 1 / -1; font-size: 22px; font-weight: 900; color: #fff; background: #475569; border-radius: 8px; padding: 4px 12px; margin: 8px 0 4px; }
     #tv-bacheca .tv-gtit:first-child { margin-top: 0; }
+    #tv-bacheca #tv-offerta.gruppi .tv-gtit { margin-top: 26px; }
+    #tv-bacheca #tv-offerta.gruppi .tv-gtit:first-child { margin-top: 0; }
     #tv-bacheca #tv-offerta.due { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-content: start; }
     #tv-bacheca .tv-staz .r1 span.si { color: #15803d; }
     #tv-bacheca .tv-staz .r1 span.no { color: #b91c1c; }
@@ -14835,7 +14848,7 @@
   const fasceTesto = (fasce) => (fasce && fasce.length) ? fasce.join(" · ") : "chiuso";
   function elencoConCartina(cfg) {
     return {
-      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso,
+      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
@@ -14843,7 +14856,7 @@
       righe: "1fr 1fr",
       riquadri: () => (cfg.senzaCartina ? [] : [["mappa", cfg.colore, cfg.titoloMappa, `<div class="tv-mappa" id="tv-mappa"></div>`]])
         .concat(cfg.scheda ? [["det", cfg.colore, cfg.titoloScheda || "", `<div id="tv-scheda" class="tv-scheda"></div>`]] : []).concat([
-        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, `<div id="tv-offerta"${cfg.colonneElenco ? ` style="grid-template-columns:${cfg.colonneElenco}"` : ""} class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}${cfg.fitto ? " fitto" : ""}"></div>`],
+        ["lista", cfg.coloreLista || cfg.colore, cfg.titoloLista, (cfg.tipi ? `<div class="tv-tipi" id="tv-tipi"></div><div class="tv-tipi-nota" id="tv-tipi-nota"></div>` : "") + `<div id="tv-offerta"${cfg.colonneElenco ? ` style="grid-template-columns:${cfg.colonneElenco}"` : ""} class="${cfg.dueColonne ? "due" : ""}${cfg.tabella ? " tabella" : ""}${cfg.schede ? " schede" : ""}${cfg.fitto ? " fitto" : ""}${cfg.gruppi ? " gruppi" : ""}"></div>`],
       ]),
       // si richiama anche a ogni aggiornamento (ogni 30 secondi): ridisegna solo quello che è cambiato
       dopo: () => {
@@ -14857,8 +14870,9 @@
           gruppi.get(v.g).push(v);
         });
         const punti = [...gruppi].map(([k, vv]) => ({ lat: +vv[0].lat, lon: +vv[0].lon, id: k, testo: cfg.cartello(vv), colore: vv[0].colore }));
+        V.punti = punti;
         const el = $("tv-mappa"), firma = JSON.stringify(punti);
-        if (el && el.dataset.firma !== firma && el.clientWidth) { el.dataset.firma = firma; cartina(el, punti); }
+        if (!cfg.soloFuoco && el && el.dataset.firma !== firma && el.clientWidth) { el.dataset.firma = firma; cartina(el, punti); }
         const box = $("tv-offerta");
         if (box) {
           let prima = null;
@@ -14874,6 +14888,10 @@
         }
         if (!voci.some(v => v.id === V.staz)) V.staz = voci.length ? voci[0].id : null;
         if (cfg.fisso) V.staz = null;                       // videata da sola lettura: nessun rigo scelto
+        if (cfg.tipi && $("tv-tipi")) {                     // Carburanti: prima si sceglie il tipo, poi si scorre l'elenco
+          $("tv-tipi").innerHTML = cfg.tipi().map(t => `<span class="tv-tipo${t === V.tipo ? " sel" : ""}${t === V.tipo && V.inTipi ? " fuoco" : ""}" data-t="${esc(t)}">${esc(t)}</span>`).join("");
+          $("tv-tipi-nota").textContent = V.inTipi ? "◀ ▶ scegli il rifornimento · ▼ o OK per scorrere i prezzi" : "▲ sul primo rigo o Indietro per cambiare rifornimento";
+        }
         mostraElenco();
       },
     };
@@ -14881,8 +14899,12 @@
   function mostraElenco() {
     const def = DETTAGLI[b.dataset.dett] || {}, sem = !!def.semplice || !!def.soloCornice;
     const rigo = [...document.querySelectorAll("#tv-offerta .tv-staz")].find(r => r.dataset.id === V.staz);
-    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => r.classList.toggle("fuoco", r === rigo));   // focus: cornice gialla lampeggiante
-    const g = rigo ? rigo.dataset.g : null, mappa = $("tv-mappa");
+    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => r.classList.toggle("fuoco", r === rigo && !(def.tipi && V.inTipi)));   // focus: cornice gialla lampeggiante
+    const g = rigo && !(def.tipi && V.inTipi) ? rigo.dataset.g : null, mappa = $("tv-mappa");
+    if (def.soloFuoco && mappa && mappa.clientWidth && V.punti) {   // cartina pulita: il nome solo sul posto col focus
+      const pp = V.punti.map(p => Object.assign({}, p, { testo: p.id === g ? p.testo : "" })), firma = JSON.stringify(pp);
+      if (mappa.dataset.firma !== firma) { mappa.dataset.firma = firma; cartina(mappa, pp); }
+    }
     if (def.scheda && $("tv-scheda")) { const v = (V.voci || []).find(x => x.id === V.staz); $("tv-scheda").innerHTML = v ? def.scheda(v) : ""; }
     document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
       const si = !!g && c.dataset.id === g;
@@ -14900,6 +14922,21 @@
     });
     const box = $("tv-offerta");
     if (box && !box.dataset.stretto) { box.dataset.stretto = 1; stringi(box.closest(".tv-box")); }
+  }
+  // Carburanti: con il focus sui tipi ◀ ▶ cambiano rifornimento, ▼/OK entrano nell'elenco; nell'elenco ▲ sul primo rigo
+  // e Indietro tornano ai tipi. Restituisce true se il tasto è stato usato qui.
+  function tastoTipi(df, k, ok, indietro) {
+    const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")];
+    if (V.inTipi) {
+      if (k === "ArrowLeft" || k === "ArrowRight") {
+        const T = df.tipi(), i = Math.max(0, T.indexOf(V.tipo));
+        V.tipo = T[(i + (k === "ArrowRight" ? 1 : -1) + T.length) % T.length]; V.staz = null; clic(); df.dopo(); return true;
+      }
+      if ((k === "ArrowDown" || ok) && righi.length) { V.inTipi = false; V.staz = righi[0].dataset.id; clic(); df.dopo(); return true; }
+      return k === "ArrowUp" || ok;
+    }
+    if ((k === "ArrowUp" && righi.length && righi[0].dataset.id === V.staz) || indietro) { V.inTipi = true; clic(); df.dopo(); return true; }
+    return false;
   }
   function muoviStazione(k) {
     const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")];
@@ -14981,9 +15018,11 @@
             <div class="tv-mt-info"><span>💨 ${Math.round(m.current.wind_speed_10m)} km/h ${VENTI[Math.round(((m.current.wind_direction_10m || 0) % 360) / 45) % 8]}</span>
             <span>☔ ${d.precipitation_probability_max ? d.precipitation_probability_max[0] + "%" : "–"}</span><span>🌅 ${hm(d.sunrise[0])}</span><span>🌇 ${hm(d.sunset[0])}</span></div>`;
           const h = m.hourly || {}, adessoMs = Date.now() - 3600000;
-          const idx = (h.time || []).map((t, i) => [new Date(t).getTime(), i]).filter(([t]) => t >= adessoMs).slice(0, 12).map(x => x[1]);
-          ore = `<div class="tv-mt-ore">${idx.map(i => `<div><span>${hm(h.time[i])}</span><i>${md(h.weather_code[i])[0]}</i><b>${Math.round(h.temperature_2m[i])}°</b>` +
-            `<small>${h.precipitation_probability ? h.precipitation_probability[i] + "%" : ""}</small></div>`).join("")}</div>`;
+          // prossime 12 ore in 6 fasce di 2 ore: ora d'inizio, tempo e temperatura dell'inizio, pioggia = la più alta delle due ore
+          const idx = (h.time || []).map((t, i) => [new Date(t).getTime(), i]).filter(([t]) => t >= adessoMs).slice(0, 12).map(x => x[1]).filter((x, n) => n % 2 === 0);
+          const pp = (i) => h.precipitation_probability ? Math.max(h.precipitation_probability[i] || 0, h.precipitation_probability[i + 1] || 0) + "%" : "";
+          ore = `<div class="tv-mt-ore sei">${idx.map(i => `<div><span>${hm(h.time[i]).slice(0, 2)}–${String((+hm(h.time[i]).slice(0, 2) + 2) % 24).padStart(2, "0")}</span><i>${md(h.weather_code[i])[0]}</i><b>${Math.round(h.temperature_2m[i])}°</b>` +
+            `<small>☔ ${pp(i)}</small></div>`).join("")}</div>`;
           giorni = `<div class="tv-mt-giorni">${d.time.slice(0, 5).map((t, i) => { const g = new Date(t + "T12:00:00");
             return `<div><span>${i === 0 ? "Oggi" : i === 1 ? "Domani" : GG[g.getDay()].slice(0, 3) + " " + g.getDate()}</span><i>${md(d.weather_code[i])[0]}</i>` +
               `<b>${Math.round(d.temperature_2m_max[i])}° <em>${Math.round(d.temperature_2m_min[i])}°</em></b><small>☔ ${d.precipitation_probability_max ? d.precipitation_probability_max[i] + "%" : "–"}</small></div>`; }).join("")}</div>`;
@@ -15007,7 +15046,7 @@
     },
     // DEFIBRILLATORI: spillo colorato secondo quando si può usare (verde 24 ore su 24, arancio orari limitati, grigio da verificare)
     defibrillatori: elencoConCartina({
-      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", soloCornice: true, treColonne: true, colonne: "repeat(3, minmax(0, 1fr))", titoloScheda: "💓 Defibrillatore",
+      colore: "#dc2626", titoloMappa: "💓 Defibrillatori (DAE)", soloCornice: true, treColonne: true, gruppi: true, colonne: "repeat(3, minmax(0, 1fr))", titoloScheda: "💓 Defibrillatore",
       scheda: (v) => `<div class="nome" style="font-size:40px">${esc(v.x.nome)}</div><div class="ind">${esc(v.x.indirizzo || "")}</div>` +
         `<div class="tel" style="color:${v.colore === "#eab308" ? "#a16207" : v.colore}">● ${esc(v.destra)}</div><div class="ind">${esc(v.x.accesso || "")}</div>` +
         (v.x.installato ? `<div class="ind" style="font-weight:600">Installato: ${esc(v.x.installato)}</div>` : ""),
@@ -15019,14 +15058,15 @@
           const st = ST[x.id] || {}, c = st.lat ? st : coordDi(x.indirizzo), k = CAT[x.categoria] || ["#eab308", "da verificare", "gi", 2];
           const n = String(x.nome), q = /["“](.+?)["”]/.exec(n), p = /\(([^)]+)\)/.exec(n);
           const breve = q ? q[1] : p ? p[1] : n.replace(/^(Chiesa|Scuola|Istituto|Liceo)\s+(di\s+)?/i, "");   // nome sintetico
-          return { id: x.id, nome: breve, lat: c && c.lat, lon: c && c.lon, colore: k[0], ord: k[3], x, via: "", destra: k[1], destraCl: k[2] };
+          return { id: x.id, nome: breve, lat: c && c.lat, lon: c && c.lon, colore: k[0], ord: k[3], x, via: "", destra: k[1], destraCl: k[2],
+            tit: ["Aperti 24 ore", "Orari limitati", "Da verificare"][k[3]] };
         }).sort((a, b) => a.ord - b.ord || a.nome.localeCompare(b.nome, "it"));
       },
       cartello: (vv) => vv.map(v => esc(v.nome)).join(" / "),
     }),
     // PARCHEGGI: cartina · scheda · elenco (strisce blu, gratuiti, a pagamento, costo non indicato) da parcheggi.json
     parcheggi: elencoConCartina({
-      colore: "#2563eb", titoloMappa: "🅿️ Dove parcheggiare", soloCornice: true, treColonne: true, dueColonne: true, colonne: "minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.1fr)",
+      colore: "#2563eb", titoloMappa: "🅿️ Dove parcheggiare", soloCornice: true, soloFuoco: true, treColonne: true, dueColonne: true, colonne: "minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.1fr)",
       titoloScheda: "🅿️ Parcheggio",
       scheda: (v) => {
         const s = (D.pk && D.pk.strisce_blu) || {};
@@ -15057,7 +15097,7 @@
         return out.map(v => Object.assign(v, { colore: K[v.cat][0], tipoT: K[v.cat][1], ord: K[v.cat][2], tit: K[v.cat][3], dist: m(v.lat, v.lon), via: "", destra: "", destraCl: "" }))
           .sort((a, b) => a.ord - b.ord || a.dist - b.dist);
       },
-      cartello: (vv) => vv.filter(v => v.cat !== "ignoto").map(v => esc(v.nome)).join(" / "),   // costo non indicato: solo lo spillo
+      cartello: (vv) => vv.map(v => esc(v.nome)).join(" / "),   // sulla cartina si vede solo quello col focus (soloFuoco)
     }),
     // EMERGENZE: i numeri si leggono dal servizio Emergenze dell'app (un numero aggiunto lì compare da solo); una scheda per
     // numero su fondo scuro, divise in tre gruppi; le frecce passano da una scheda all'altra con la cornice bianca
@@ -15201,12 +15241,17 @@
     },
     carburanti: elencoConCartina({
       colore: "#ca8a04", coloreLista: "#15803d", titoloMappa: "⛽ Distributori di Putignano", stretto: true,
-      titoloLista: "💶 Prezzi <span class='tv-piccolo' style='font-weight:700'>· benzina self</span>",
+      titoloLista: "💶 Prezzi <span class='tv-piccolo' style='font-weight:700'>· self se c'è</span>",
+      // tipi di rifornimento venduti da almeno un distributore, nell'ordine più usato
+      tipi: () => { const ci = new Set(); ((D.dati && D.dati.carburanti) || []).forEach(s => (s.prezzi || []).forEach(p => p.prezzo > 0 && ci.add(p.carburante)));
+        const T = ["Benzina", "Gasolio", "GPL", "Metano"].filter(t => ci.has(t)); return T.length ? T : ["Benzina"]; },
       voci: () => {
+        const tipo = V.tipo || "Benzina";
         const prezzo = (s, t) => { const p = (s.prezzi || []).filter(x => x.carburante === t && x.prezzo > 0).sort((a, b) => (b.self - a.self) || a.prezzo - b.prezzo)[0]; return p ? p.prezzo : null; };
         return ((D.dati && D.dati.carburanti) || []).filter(s => +s.lat && +s.lon).map(s => ({ id: s.id || s.indirizzo, lat: +s.lat, lon: +s.lon, s,
-          nome: s.bandiera || s.nome || "", pb: prezzo(s, "Benzina"), via: esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim()) }))
-          .map(v => Object.assign(v, { destra: v.pb ? euro(v.pb) : "–" })).sort((a, b) => (a.pb || 99) - (b.pb || 99));
+          nome: s.bandiera || s.nome || "", pb: prezzo(s, tipo), via: esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim()) }))
+          .filter(v => v.pb)                                          // solo chi vende quel rifornimento
+          .map(v => Object.assign(v, { destra: euro(v.pb) })).sort((a, b) => a.pb - b.pb);
       },
       cartello: (vv) => vv.map(v => esc(v.nome)).join(" / ") + `<small>${vv.map(v => esc(String(v.s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/,?\s*km.*$/i, "").split(",")[0].trim()) + (v.pb ? " · <b>" + euro(v.pb) + "</b>" : "")).join("<br>")}</small>`,
     }),
@@ -15402,6 +15447,7 @@
   function apriDettaglio(chi) {
     if (!DETTAGLI[chi]) return false;
     b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = ""; V.staz = null;
+    V.inTipi = !!DETTAGLI[chi].tipi; if (!V.tipo) V.tipo = "Benzina";        // Carburanti: si parte dalla scelta del rifornimento
     b.classList.add("dettaglio");
     disegnaDettaglio();
     return true;
@@ -15521,7 +15567,9 @@
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
     if (b.classList.contains("dettaglio")) {                        // videata di dettaglio: Indietro torna ai servizi del gruppo
-      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { const df = DETTAGLI[b.dataset.dett]; if (df && df.dopo && !df.fisso) muoviStazione(k); }   // senza elenco: frecce ignorate
+      const df = DETTAGLI[b.dataset.dett];
+      if (df && df.tipi && tastoTipi(df, k, ok, indietro)) return;   // Carburanti: scelta del rifornimento
+      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { if (df && df.dopo && !df.fisso) muoviStazione(k); }   // senza elenco: frecce ignorate
       else if (indietro) chiudiDettaglio();
       return;
     }
@@ -15560,8 +15608,9 @@
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if (d && d.classList.contains("aperta")) return;
     if (b.classList.contains("dettaglio")) {
-      const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz");
-      if (r && df && df.dopo && !df.fisso && r.dataset.id !== V.staz) { V.staz = r.dataset.id; clic(); mostraElenco(); }
+      const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz"), t = e.target.closest("#tv-tipi .tv-tipo");
+      if (t && df && df.tipi) { V.tipo = t.dataset.t; V.inTipi = true; V.staz = null; clic(); df.dopo(); return; }   // Carburanti: tipo scelto col mouse
+      if (r && df && df.dopo && !df.fisso && (r.dataset.id !== V.staz || V.inTipi)) { V.staz = r.dataset.id; if (df.tipi) { V.inTipi = false; df.dopo(); } clic(); mostraElenco(); }
       return;
     }
     const box = e.target.closest("#tv-griglia > .tv-box");
