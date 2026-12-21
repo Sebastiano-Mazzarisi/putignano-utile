@@ -14546,6 +14546,18 @@
     #tv-bacheca .tv-vpu-nota { font-size: 22px; color: #64748b; min-height: 26px; }
     #tv-bacheca .tv-vpu-vuoto { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; color: #475569; gap: 10px; }
     #tv-bacheca .tv-vpu-vuoto div { font-size: 140px; }
+    #tv-bacheca .tv-chips span.tv-chip-qr { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+    #tv-bacheca .tv-qrpu { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    #tv-bacheca .tv-qrpu-qr { width: 520px; height: 520px; max-height: 85%; aspect-ratio: 1; }
+    #tv-bacheca .tv-qrpu-qr svg { width: 100%; height: 100%; display: block; }
+    #tv-bacheca .tv-qrpu-sotto { font-size: 34px; font-weight: 800; color: #1e3a8a; }
+    #tv-bacheca .tv-qrpu-marchio { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+    #tv-bacheca .tv-qrpu-marchio img { width: 240px; height: 240px; object-fit: contain; margin-bottom: 10px; }
+    #tv-bacheca .tv-qrpu-marchio .t { font-size: 84px; font-weight: 900; color: #1e40af; line-height: 1.05; }
+    #tv-bacheca .tv-qrpu-marchio .t span { color: #f5a314; }
+    #tv-bacheca .tv-qrpu-marchio .m { font-size: 48px; font-weight: 800; color: #0f172a; margin-top: 14px; }
+    #tv-bacheca .tv-qrpu-marchio .m2 { font-size: 36px; color: #475569; }
+    #tv-bacheca .tv-qrpu-marchio .u { font-size: 26px; color: #64748b; margin-top: 22px; }
     #tv-bacheca .tv-gtv-can { font-size: 44px; font-weight: 900; margin-bottom: 4px; }
     #tv-bacheca .tv-gtv-p { display: flex; gap: 18px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
     #tv-bacheca .tv-gtv-p .o { font-size: 30px; font-weight: 900; color: #1d4ed8; width: 92px; flex: none; }
@@ -15378,6 +15390,14 @@
     d.innerHTML = '<summary><span class="ico" data-icona="🎬">🎬</span><span class="sez-testo"><span class="sez-nome">Video</span></span></summary>';
     return d;
   })();
+  // riquadro "QRCode" (solo sulla TV, nel primo gruppo): QR per aprire Putignano Utile sul telefono, col logo e il motto
+  const URL_PU_TV = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  const QR_SEZ = (() => {
+    const d = document.createElement("details");
+    d.className = "sez"; d.id = "sez-qr-pu"; d.dataset.area = "salute";
+    d.innerHTML = '<summary><span class="ico" data-icona="📲">📲</span><span class="sez-testo"><span class="sez-nome">QRCode</span></span></summary>';
+    return d;
+  })();
   function vociVideoTv() {
     if (Date.now() - VPU.letto > 10 * 60000 && !VPU.inCorso) {
       VPU.inCorso = true;
@@ -15614,6 +15634,16 @@
       },
     },
     // METEO a tutto schermo: adesso, prossime ore, prossimi giorni, allerta della Protezione Civile (oggi e domani)
+    // QRCODE: a sinistra il QR per aprire Putignano Utile sul telefono, a destra logo e motto (nessuna scelta: solo Indietro)
+    qrpu: {
+      aree: '"qr marchio"', colonne: "minmax(0, 1fr) minmax(0, 1.25fr)", righe: "1fr",
+      riquadri: () => [
+        ["qr", "#2563eb", "", `<div class="tv-qrpu"><div class="tv-qrpu-qr" id="tv-qrpu-qr"></div><div class="tv-qrpu-sotto">📱 Inquadralo con il telefono</div></div>`],
+        ["marchio", "#f5a314", "", `<div class="tv-qrpu-marchio"><img src="logo-marchio.png" alt=""><div class="t">Putignano <span>Utile</span></div>
+          <div class="m">Servizi a portata di clic</div><div class="m2">Il tuo Comune in un’app</div><div class="u">${esc(URL_PU_TV.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</div></div>`]
+      ],
+      dopo: () => { const el = $("tv-qrpu-qr"); if (el && !el.firstChild) qrTv(el, URL_PU_TV); }
+    },
     meteo: {
       aree: '"adesso adesso giorni giorni" "ore ore allerta allerta"',
       righe: "1fr 1fr",
@@ -16041,7 +16071,7 @@
     "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze", "sez-ambulanze": "ambulanze",
     "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi",
     "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie", "sez-joyfit": "palestra",
-    "sez-notizie": "notizie", "sez-tv": "guidatv", "sez-video-pu": "videopu" };
+    "sez-notizie": "notizie", "sez-tv": "guidatv", "sez-video-pu": "videopu", "sez-qr-pu": "qrpu" };
   const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Bari", "sez-farmacia": "💊 Farmacia di turno" };
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
@@ -16051,12 +16081,12 @@
     "Meteo": "Previsioni, temperature e allerte", "Parcheggio": "Parcheggi, strisce blu e la tua auto", "Palestra": "Orari, corsi e attività",
     "Supermercati": "Orari feriali e festivi", "Servizi": "Comune, guasti, acqua, luce", "Avvisi del Comune": "Ordinanze, divieti, avvisi e bandi",
     "Putignano in numeri": "Abitanti, nati, decessi (ISTAT)", "Notizie": "Aggiornate durante la giornata", "Rosticcerie": "Menu del giorno",
-    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Video": "Video di presentazione dei servizi", "Suggerimenti": "Idee e segnalazioni al gestore",
+    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Video": "Video di presentazione dei servizi", "QRCode": "Inquadralo per avere l'app sul telefono", "Suggerimenti": "Idee e segnalazioni al gestore",
     "Impostazioni": "Condivisioni sui dispositivi", "Aerei-Bari": "Voli in partenza e in arrivo a Bari-Palese", "Treni-Putignano": "Partenze e arrivi a Putignano", "Treni-Bari": "Partenze e arrivi a Bari"
   };
   // sulla TV Esatto! (gioco da telefono) è sostituito dal riquadro "Video Putignano Utile"
   const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (AREA_TV[d.id] || d.dataset.area || "strumenti") === k)
-    .map(d => d.id === "sez-esatto" ? VIDEO_SEZ : d);
+    .map(d => d.id === "sez-esatto" ? VIDEO_SEZ : d).concat(k === GRUPPI[0].k ? [QR_SEZ] : []);
   const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
   const V = { livello: "aree", area: null, scelta: {}, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
@@ -16071,7 +16101,7 @@
       h = GRUPPI.map((a, i) => {
         const chips = serviziDi(a.k).map(d => {
           const app = document.querySelector(`#aree-griglia .area-sez[data-sez="${d.id}"]`);
-          const cl = app ? [...app.classList].filter(c => /^pu-/.test(c)).join(" ") : "";
+          const cl = d === QR_SEZ ? "tv-chip-qr" : app ? [...app.classList].filter(c => /^pu-/.test(c)).join(" ") : "";
           return `<span class="${cl}">${esc(nomeDi(d))}</span>`;
         }).join("");
         return `<div class="tv-box tv-gruppo" data-k="${a.k}" style="--c:${a.c};--chiaro:${a.chiaro};--scuro:${a.scuro}">
@@ -16118,7 +16148,12 @@
     disegnaDettaglio();
     return true;
   }
-  function chiudiDettaglio() { b.classList.remove("dettaglio"); delete b.dataset.dett; }
+  function chiudiDettaglio() {
+    b.classList.remove("dettaglio"); delete b.dataset.dett;
+    const v = $("tv-vpu-video");                          // uscendo dai Video, il video si ferma
+    if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} }
+    VPU.k = null;
+  }
   function meteo() {
     let h = "";
     const A = D.dati && D.dati.allerta && D.dati.allerta.giorni && D.dati.allerta.giorni[iso(new Date())];
