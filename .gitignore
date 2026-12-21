@@ -143,3 +143,9 @@ nati.tmp
 Coordinate.py
 Manuale-Coordinate.md
 coordinate.tmp
+# Parcheggi (Parcheggi.py): script, manuale e elenco scritto a mano delle strisce blu restano sul PC; online va solo parcheggi.json
+Parcheggi.py
+Manuale-Parcheggi.md
+strisce-blu.json
+strisce-blu.tmp
+parcheggi.tmp

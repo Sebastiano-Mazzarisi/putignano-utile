@@ -49,6 +49,10 @@ rem posizioni sulla cartina (bacheca TV) degli indirizzi nuovi di supermercati, 
 echo [1f] Posizioni degli indirizzi (Coordinate.py) >> "%LOG%"
 if exist "Coordinate.py" python Coordinate.py >> "%LOG%" 2>&1
 
+rem Parcheggi (parcheggi.json): parcheggi da OpenStreetMap (una volta alla settimana) + vie con le strisce blu (strisce-blu.json)
+echo [1g] Parcheggi e strisce blu (Parcheggi.py) >> "%LOG%"
+if exist "Parcheggi.py" python Parcheggi.py --se-vecchio 168 >> "%LOG%" 2>&1
+
 rem Nati (nati.json): numeri ISTAT dei bambini nati a Putignano; l'ISTAT li aggiorna una volta al mese,
 rem quindi si scaricano solo se nati.json ha piu' di 20 ore (una volta al giorno, con la pubblicazione del mattino)
 echo [1e] Nati (ISTAT) >> "%LOG%"
