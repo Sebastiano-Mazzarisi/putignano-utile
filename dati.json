@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "21/12/2026 11:18",
-  "carburanti_aggiornati": "21/12/2026 11:18",
-  "notizie_aggiornate": "21/12/2026 11:18",
+  "ultimo_aggiornamento": "21/12/2026 14:58",
+  "carburanti_aggiornati": "21/12/2026 14:58",
+  "notizie_aggiornate": "21/12/2026 14:58",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "A Putignano De Angelis presenta \"Servire il popolo\"",
+      "link": "https://www.informatissimo.net/attualita/19483-a-putignano-de-angelis-presenta-servire-il-popolo.html",
+      "data": "Mon, 21 Dec 2026 13:26:49 +0100",
+      "estratto": "Non un incontro di sola critica, ma una domanda di progetto: come ricostruire un legame politico con il popolo senza cavarne le fragilità. Putignano - Nella serata di ieri, la c...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Noci - Domenica 20 dicembre torna la Fiera: le strade interessate",
       "link": "https://www.informatissimo.net/appuntamenti/19479-noci-il-20-dicembre-torna-la-fiera-le-strade-interessate.html",
       "data": "Sat, 19 Dec 2026 14:52:54 +0100",
@@ -391,26 +398,12 @@
       "data": "Wed, 16 Dec 2026 15:51:30 +0100",
       "estratto": "L'episodio riaccende l'attenzione sulla violenza domestica e sulle misure di protezione per le vittime. L'uomo è stato fermato dalla polizia con accuse gravi, mentre la posizion...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Incidente auto-moto tra Monopoli e Alberobello: morti due 19enni, ferita una ragazza",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19462-incidente-auto-moto-tra-monopoli-e-alberobello-morti-due-19enni-ferita-una-ragazza.html",
-      "data": "Wed, 16 Dec 2026 15:46:29 +0100",
-      "estratto": "Un grave incidente ha scosso la comunità locale: due diciannovenni hanno perso la vita e una ragazza è rimasta ferita. Le autorità stanno cercando di chiarire la dinamica dello...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "21/12/2026 11:18",
+  "farmacie_aggiornate": "21/12/2026 14:58",
   "farmacie": {
     "turni": {
       "2026-12-21": [
-        {
-          "nome": "Laera",
-          "indirizzo": "Via Carlo Rosselli, 2",
-          "telefono": "0804911151",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
-        },
         {
           "nome": "Comunale di Putignano",
           "indirizzo": "Piazza Padre Pio",
@@ -431,6 +424,12 @@
     },
     "elenco": [
       {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -446,12 +445,6 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1154,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "21/12/2026 11:18",
+  "joyfit_aggiornata": "21/12/2026 14:58",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1486,9 +1479,15 @@
   },
   "errori": [],
   "allerta": {
-    "bollettino": "20261220_1428",
+    "bollettino": "20261221_1431",
     "giorni": {
       "2026-12-20": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "",
+        "rischi": {}
+      },
+      "2026-12-21": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1504,7 +1503,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-21": {
+      "2026-12-22": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
