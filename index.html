@@ -14526,9 +14526,27 @@
     #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
     #tv-bacheca #tv-griglia > .tv-gruppo.tv-cornice::after, #tv-bacheca #tv-griglia > .tv-box[data-dett].tv-cornice::after { animation: tv-pallino 1s ease-in-out infinite; }
     @keyframes tv-pallino { 0%, 100% { background: #22c55e; transform: scale(1); } 50% { background: #bbf7d0; transform: scale(1.35); } }
+    /* Palestra: istruttori che scorrono, logo e recapiti, corso col focus */
+    #tv-bacheca .jf-tv-ist { height: 100%; display: flex; flex-direction: column; align-items: center; background: #f5f3ff; padding: 14px; box-sizing: border-box; }
+    #tv-bacheca .tv-mappa .jf-tv-ist img { position: static; width: 100%; height: 58%; flex: none; object-fit: contain; border-radius: 14px; animation: jf-entra .6s ease; }
+    #tv-bacheca .jf-tv-sf { flex: 1; display: flex; align-items: center; font-size: 140px; }
+    @keyframes jf-entra { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+    #tv-bacheca .jf-tv-nome { font-size: 44px; font-weight: 900; color: #5b21b6; margin-top: 8px; }
+    #tv-bacheca .jf-tv-corsi { font-size: 22px; text-align: center; color: #334155; line-height: 1.35; }
+    #tv-bacheca .jf-tv-corsi span { color: #64748b; }
+    #tv-bacheca .jf-tv-pall { display: flex; gap: 6px; margin-top: 8px; } #tv-bacheca .jf-tv-pall i { width: 10px; height: 10px; border-radius: 50%; background: #ddd6fe; }
+    #tv-bacheca .jf-tv-pall i.si { background: #7c3aed; }
+    #tv-bacheca .jf-tv-testa { display: flex; gap: 16px; align-items: center; border-bottom: 2px solid #ede9fe; padding-bottom: 12px; }
+    #tv-bacheca .jf-tv-testa img { height: 120px; width: 120px; object-fit: contain; }
+    #tv-bacheca .jf-tv-ind, #tv-bacheca .jf-tv-tel { font-size: 27px; font-weight: 800; color: #334155; } #tv-bacheca .jf-tv-fit { font-size: 23px; color: #475569; margin-top: 4px; }
+    #tv-bacheca .jf-tv-corso { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    #tv-bacheca .jf-tv-ora { font-size: 36px; font-weight: 900; color: #7c3aed; } #tv-bacheca .jf-tv-ora.si { color: #15803d; }
+    #tv-bacheca .jf-tv-chi { display: flex; gap: 16px; align-items: center; } #tv-bacheca .jf-tv-chi img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; border: 5px solid #ede9fe; }
     /* Rosticcerie: menu del giorno (foto o testo) */
     #tv-bacheca .tv-mt { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
     #tv-bacheca .tv-mt-stato { font-size: 28px; font-weight: 900; white-space: nowrap; }
+    #tv-bacheca .tv-mt-stato.grigio, #tv-bacheca .tv-staz .grigio { color: #64748b !important; }
+    #tv-bacheca .tv-staz span.or { color: #c2410c !important; }
     #tv-bacheca .tv-mt-stato.si { color: #15803d; } #tv-bacheca .tv-mt-stato.or { color: #c2410c; } #tv-bacheca .tv-mt-stato.no { color: #64748b; }
     #tv-bacheca .tv-menu-foto { flex: 1; min-height: 0; margin-top: 10px; display: flex; justify-content: center; background: #f8fafc; border-radius: 12px; overflow: hidden; }
     #tv-bacheca .tv-menu-foto img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
@@ -15155,7 +15173,7 @@
       const haMenu = !!(r.image || (r.sections || []).length || String(r.testo || "").trim());
       const delGiorno = r.menu_date === oggi;
       const stato = chiuso && delGiorno ? ["chiuso oggi", "or"] : delGiorno && haMenu ? ["menu di oggi", "si"]
-        : r.menu_date ? ["menu del " + r.menu_date.split("-").reverse().slice(0, 2).join("/"), ""] : ["nessun menu", ""];   // vecchio: colore normale
+        : sh.ora_media ? ["previsto " + sh.ora_media, "grigio"] : ["in attesa", "grigio"];   // non ancora uscito: si vede il menu della settimana prima
       return { id: r.id || "m" + k, nome: sh.nome, sh, r, chiuso, delGiorno, haMenu, destra: stato[0], destraCl: stato[1],
         via: esc(sh.indirizzo_breve || sh.indirizzo || "").replace(/\s*-\s*Putignano$/, ""), lat: null };
     });
@@ -15165,16 +15183,81 @@
     const testa = `<div class="tv-mt"><div><div class="nome" style="font-size:40px">${esc(v.nome)}</div>` +
       `<div class="ind">${esc(v.sh.indirizzo_breve || "")}${v.sh.telefono ? " · 📞 " + esc(v.sh.telefono) : ""}</div></div>` +
       `<div class="tv-mt-stato ${v.destraCl}">${esc(v.destra)}</div></div>`;
-    if (r.image) return testa + `<div class="tv-menu-foto"><img alt="" src="${MENU_TV.url + esc(r.image)}?v=${esc(r.v || Dm.v || "")}"></div>`;
+    // foglio della rosticceria preparato dal sito Menu (menurosticcerie.github.io/r/<id>/menu.jpg): il menu di oggi oppure,
+    // finché non esce, quello dello stesso giorno della settimana prima con l'ora prevista; se manca, foto o testo del locale
+    const altro = r.image ? `${MENU_TV.url + esc(r.image)}?v=${esc(r.v || Dm.v || "")}` : "";
+    const testaBreve = `<div class="tv-mt"><div class="nome" style="font-size:34px">${esc(v.nome)}</div><div class="tv-mt-stato ${v.destraCl}">${esc(v.destra)}</div></div>`;
+    if (v.id && !/^m\d+$/.test(v.id)) return testaBreve + `<div class="tv-menu-foto"><img alt="" src="https://menurosticcerie.github.io/r/${encodeURIComponent(v.id)}/menu.jpg?v=${esc(Dm.v || "")}${esc(Dm.ora || "")}"` +
+      ` onerror="${altro ? `if(!this.dataset.b){this.dataset.b=1;this.src='${altro}'}else ` : ""}this.parentNode.innerHTML='<div class=&quot;tv-medio&quot;>Menu non disponibile</div>'"></div>`;
+    if (r.image) return testa + `<div class="tv-menu-foto"><img alt="" src="${altro}"></div>`;
     if ((r.sections || []).length) return testa + `<div class="tv-menu-testo">${r.sections.map(sz => `<div class="tv-ms"><div class="tv-ms-t">${esc(sz.titolo || "")}</div>` +
       (sz.piatti || []).map(p => `<div class="tv-mp"><span>${esc(p.nome)}${p.descrizione ? ` <small>${esc(p.descrizione)}</small>` : ""}</span><b>${esc(p.prezzo || "")}</b></div>`).join("") + "</div>").join("")}</div>`;
     if (String(r.testo || "").trim()) return testa + `<div class="tv-menu-testo">${esc(r.testo).replace(/\n+/g, "<br>")}</div>`;
     return testa + `<div class="tv-medio" style="margin-top:30px">${v.delGiorno ? "Menu di oggi non ancora disponibile" : "Il menu di oggi non è ancora stato pubblicato"}</div>`;
   }
+  // ===== PALESTRA (Joy Fit) sulla TV: a sinistra le foto degli istruttori che scorrono (nome e corsi), al centro logo,
+  // indirizzo, telefoni e il corso col focus, a destra i corsi del giorno (◀ ▶ cambia giorno, ▼ scorre i corsi; si parte
+  // da quello in corso o dal prossimo). Dati: dati.json → joyfit.corsi; foto: istruttori/<nome>.jpg (come nell'app).
+  const JF_TV = { giorni: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], lunghi: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
+    fitness: ["07:00 – 21:00", "07:00 – 21:00", "07:00 – 21:00", "07:00 – 21:00", "07:00 – 21:00", "09:00 – 12:00 · 15:00 – 18:00", null],
+    durata: 60, foto: {}, giro: 0, timer: null };
+  const jfOggi = () => (new Date().getDay() + 6) % 7;                     // 0 = lunedì
+  const jfMin = (hm) => { const m = /(\d{1,2})[:.](\d{2})/.exec(hm || ""); return m ? +m[1] * 60 + +m[2] : 0; };
+  const jfFile = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  function jfCorsi() { return ((D.dati && D.dati.joyfit) || {}).corsi || {}; }
+  function vociPalestra() {
+    const gi = Math.max(0, JF_TV.giorni.indexOf(V.tipiMem.palestra || JF_TV.giorni[jfOggi()]));
+    const oggi = gi === jfOggi(), ora = new Date().getHours() * 60 + new Date().getMinutes();
+    return (jfCorsi()[JF_TV.lunghi[gi]] || []).slice().sort((a, c) => jfMin(a.ora) - jfMin(c.ora)).map((c, i) => {
+      const ini = jfMin(c.ora), adesso = oggi && ora >= ini && ora < ini + JF_TV.durata, finito = oggi && ora >= ini + JF_TV.durata;
+      return { id: "c" + gi + "_" + i, c, gi, adesso, fatto: finito, lat: null, ora: c.ora,
+        nome: c.attivita, destra: adesso ? "in corso" : c.ora, destraCl: adesso ? "si" : finito ? "grigio" : "",
+        via: esc(c.istruttore || "") + (c.sala ? " · sala " + esc(c.sala) : "") };
+    });
+  }
+  // istruttori con i loro corsi (per le foto che scorrono)
+  function jfIstruttori() {
+    const m = new Map();
+    JF_TV.lunghi.forEach((g, gi) => (jfCorsi()[g] || []).forEach(c => {
+      const n = String(c.istruttore || "").trim(); if (!n) return;
+      if (!m.has(n)) m.set(n, new Map());
+      const a = m.get(n); if (!a.has(c.attivita)) a.set(c.attivita, []);
+      a.get(c.attivita).push(JF_TV.giorni[gi] + " " + c.ora);
+    }));
+    return [...m].map(([nome, att]) => ({ nome, corsi: [...att].map(([a, q]) => ({ a, q })) })).sort((x, y) => x.nome.localeCompare(y.nome, "it"));
+  }
+  // foto degli istruttori: si provano tutte, restano solo quelle che esistono; una nuova ogni 6 secondi
+  function jfCarosello() {
+    const el = $("tv-mappa");
+    if (!el) { clearInterval(JF_TV.timer); JF_TV.timer = null; return; }
+    const tutti = jfIstruttori();
+    tutti.forEach(x => { const f = jfFile(x.nome);
+      if (f && JF_TV.foto[f] === undefined) { JF_TV.foto[f] = null; const im = new Image(); im.onload = () => { JF_TV.foto[f] = true; }; im.onerror = () => { JF_TV.foto[f] = false; }; im.src = "istruttori/" + f + ".jpg"; } });
+    const conFoto = tutti.filter(x => JF_TV.foto[jfFile(x.nome)] === true), lista = conFoto.length ? conFoto : tutti;
+    if (!lista.length) { el.innerHTML = "<div class='tv-medio' style='padding:20px'>Istruttori non disponibili</div>"; return; }
+    const x = lista[JF_TV.giro % lista.length], f = jfFile(x.nome);
+    const h = `<div class="jf-tv-ist">${JF_TV.foto[f] ? `<img alt="" src="istruttori/${f}.jpg">` : `<div class="jf-tv-sf">🏋️</div>`}` +
+      `<div class="jf-tv-nome">${esc(x.nome)}</div><div class="jf-tv-corsi">${x.corsi.map(k => `<div><b>${esc(k.a)}</b> <span>${esc(k.q.join(" · "))}</span></div>`).join("")}</div>` +
+      `<div class="jf-tv-pall">${lista.map((y, i) => `<i class="${i === JF_TV.giro % lista.length ? "si" : ""}"></i>`).join("")}</div></div>`;
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+  }
+  function schedaPalestra(v) {
+    if (!JF_TV.timer) { JF_TV.timer = setInterval(() => { JF_TV.giro++; jfCarosello(); }, 6000); }
+    setTimeout(jfCarosello, 0);
+    const gi = Math.max(0, JF_TV.giorni.indexOf(V.tipiMem.palestra || JF_TV.giorni[jfOggi()])), fit = JF_TV.fitness[gi];
+    let h = `<div class="jf-tv-testa"><img alt="Joy Fit" src="logo-joyfit.png"><div><div class="jf-tv-ind">📍 Via Giacomo Leopardi, 56 · Putignano</div>` +
+      `<div class="jf-tv-tel">📞 080 491 2223 · 366 400 6050</div><div class="jf-tv-fit">Sala fitness ${JF_TV.lunghi[gi].toLowerCase()}: <b>${fit || "chiusa"}</b></div></div></div>`;
+    if (!v) return h + `<div class="tv-medio" style="margin-top:20px">Nessun corso ${JF_TV.lunghi[gi].toLowerCase()}</div>`;
+    const f = jfFile(v.c.istruttore);
+    return h + `<div class="jf-tv-corso"><div class="jf-tv-ora ${v.adesso ? "si" : ""}">${esc(v.c.ora)}${v.adesso ? " · in corso" : v.fatto ? " · finito" : ""}</div>` +
+      `<div class="nome" style="font-size:52px">${esc(v.c.attivita)}</div>` +
+      `<div class="jf-tv-chi">${JF_TV.foto[f] ? `<img alt="" src="istruttori/${f}.jpg">` : ""}<div><div class="ind">con <b>${esc(v.c.istruttore || "")}</b></div>` +
+      `${v.c.sala ? `<div class="ind">Sala ${esc(v.c.sala)}</div>` : ""}</div></div></div>`;
+  }
   function elencoConCartina(cfg) {
     return {
       semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco,
-      finestra: cfg.finestra || 0, voce: !!cfg.voce, primo: cfg.primo,
+      finestra: cfg.finestra || 0, voce: !!cfg.voce, primo: cfg.primo, tipoIniziale: cfg.tipoIniziale,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
@@ -15226,6 +15309,7 @@
             (cfg.voce ? `<span class="tv-tipo voce${V.voce ? " sel" : ""}${fu === "__voce" && V.inTipi ? " fuoco" : ""}" data-t="__voce">🔊 Voce: ${V.voce ? "SÌ" : "NO"}</span>` : "");
           $("tv-tipi-nota").textContent = cfg.voce
             ? (V.inTipi ? "◀ ▶ Partenze, Arrivi o Voce · OK sulla voce = sì/no · ▼ per scorrere l'elenco" : "▲ in cima all'elenco o Indietro per tornare alle scelte")
+            : cfg.notaTipi ? cfg.notaTipi[V.inTipi ? 0 : 1]
             : (V.inTipi ? "◀ ▶ scegli il rifornimento · ▼ o OK per scorrere i prezzi" : "▲ sul primo rigo o Indietro per cambiare rifornimento");
         }
         mostraElenco();
@@ -15428,6 +15512,15 @@
     trenip: tabellone({ chi: "trenip", colore: "#2563eb", titoloMappa: "🗺️ Percorso", titoloScheda: "🚆 Treno", titoloLista: "🚆 Treni-Putignano" }),
     trenib: tabellone({ chi: "trenib", colore: "#1d4ed8", titoloMappa: "🗺️ Percorso", titoloScheda: "🚆 Treno", titoloLista: "🚆 Treni-Bari" }),
     pullman: tabellone({ chi: "pullman", colore: "#16a34a", titoloMappa: "🗺️ Percorso", titoloScheda: "🚌 Pullman", titoloLista: "🚌 Pullman FlixBus" }),
+    // PALESTRA: istruttori che scorrono · logo, recapiti e corso col focus · corsi del giorno (si sceglie il giorno)
+    palestra: elencoConCartina({
+      colore: "#7c3aed", titoloMappa: "👥 Istruttori", titoloScheda: "🏋️ Palestra Joy Fit", titoloLista: "🗓️ Corsi",
+      treColonne: true, soloCornice: true, colonne: "minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.9fr)",
+      tipi: () => JF_TV.giorni, tipoIniziale: () => JF_TV.giorni[jfOggi()],
+      notaTipi: ["◀ ▶ scegli il giorno · ▼ o OK per scorrere i corsi", "▲ sul primo corso o Indietro per cambiare giorno"],
+      primo: (voci) => { const p = voci.find(v => v.adesso) || voci.find(v => !v.fatto); return (p || voci[0]).id; },   // in corso o il prossimo
+      voci: vociPalestra, scheda: schedaPalestra, cartello: () => "",
+    }),
     // ROSTICCERIE: a sinistra il menu del giorno (grande), a destra l'elenco delle rosticcerie seguite
     rosticcerie: elencoConCartina({
       colore: "#ea580c", senzaCartina: true, soloCornice: true, titoloScheda: "🍗 Menu del giorno", titoloLista: "🍗 Rosticcerie",
@@ -15749,7 +15842,7 @@
   const DETT_DI = { "sez-meteo": "meteo", "sez-supermercati": "supermercati", "sez-medici": "medici", "sez-pediatri": "pediatri", "sez-veterinari": "veterinari",
     "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze", "sez-ambulanze": "ambulanze",
     "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi",
-    "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie" };
+    "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie", "sez-joyfit": "palestra" };
   const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Bari", "sez-farmacia": "💊 Farmacia di turno" };
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
@@ -15818,7 +15911,8 @@
   function apriDettaglio(chi) {
     if (!DETTAGLI[chi]) return false;
     b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = ""; V.staz = null;
-    V.inTipi = !!DETTAGLI[chi].tipi; V.tipoFuoco = null;                    // Carburanti e tabelloni: si parte dalle scelte sopra l'elenco
+    V.inTipi = !!DETTAGLI[chi].tipi; V.tipoFuoco = null;
+    if (DETTAGLI[chi].tipoIniziale) V.tipiMem[chi] = DETTAGLI[chi].tipoIniziale();   // Palestra: si parte da oggi                    // Carburanti e tabelloni: si parte dalle scelte sopra l'elenco
     b.classList.add("dettaglio");
     disegnaDettaglio();
     return true;
