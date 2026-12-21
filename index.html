@@ -14546,7 +14546,6 @@
     #tv-bacheca .tv-vpu-nota { font-size: 22px; color: #64748b; min-height: 26px; }
     #tv-bacheca .tv-vpu-vuoto { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; color: #475569; gap: 10px; }
     #tv-bacheca .tv-vpu-vuoto div { font-size: 140px; }
-    #tv-bacheca .tv-chips span.tv-chip-qr { background: #2563eb; border-color: #1d4ed8; color: #fff; }
     #tv-bacheca .tv-qrpu { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
     #tv-bacheca .tv-qrpu-qr { width: 520px; height: 520px; max-height: 85%; aspect-ratio: 1; }
     #tv-bacheca .tv-qrpu-qr svg { width: 100%; height: 100%; display: block; }
@@ -15391,7 +15390,7 @@
     return d;
   })();
   // riquadro "QRCode" (solo sulla TV, nel primo gruppo): QR per aprire Putignano Utile sul telefono, col logo e il motto
-  const URL_PU_TV = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+  const URL_PU_TV = "https://is.gd/putignanoutile";   // link breve, anche nel QR
   const QR_SEZ = (() => {
     const d = document.createElement("details");
     d.className = "sez"; d.id = "sez-qr-pu"; d.dataset.area = "salute";
@@ -16101,7 +16100,7 @@
       h = GRUPPI.map((a, i) => {
         const chips = serviziDi(a.k).map(d => {
           const app = document.querySelector(`#aree-griglia .area-sez[data-sez="${d.id}"]`);
-          const cl = d === QR_SEZ ? "tv-chip-qr" : app ? [...app.classList].filter(c => /^pu-/.test(c)).join(" ") : "";
+          const cl = d === QR_SEZ ? "" : app ? [...app.classList].filter(c => /^pu-/.test(c)).join(" ") : "";
           return `<span class="${cl}">${esc(nomeDi(d))}</span>`;
         }).join("");
         return `<div class="tv-box tv-gruppo" data-k="${a.k}" style="--c:${a.c};--chiaro:${a.chiaro};--scuro:${a.scuro}">
