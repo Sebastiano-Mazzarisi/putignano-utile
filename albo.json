@@ -1,8 +1,41 @@
 {
- "aggiornato": "21/12/2026 07:41",
+ "aggiornato": "21/12/2026 12:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6487,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla viabilità in alcune strade del centro abitato, mercoledì 30 deicembre 2026, per operazioni di sfalcio e diserbo vegetazione spontanea.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "926",
+   "data_atto": "2026-12-18",
+   "pubblicato_dal": "2026-12-21",
+   "pubblicato_al": "2027-01-05",
+   "periodi": []
+  },
+  {
+   "n": 6486,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla viabilità stradale in alcune vie del centro abitato, dal 22 al 27 dicembre 2026, in occasione della manifestazione denominata \"Propaggini 2026 - 26 Dicembre 2026\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "925",
+   "data_atto": "2026-12-18",
+   "pubblicato_dal": "2026-12-21",
+   "pubblicato_al": "2027-01-05",
+   "periodi": [
+    [
+     "2026-12-22",
+     "2026-12-27"
+    ],
+    [
+     "2026-12-26",
+     "2026-12-26"
+    ]
+   ]
+  },
   {
    "n": 6476,
    "scheda": "viabilita",
