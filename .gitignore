@@ -149,3 +149,7 @@ Manuale-Parcheggi.md
 strisce-blu.json
 strisce-blu.tmp
 parcheggi.tmp
+
+# Video dei servizi per la TV (Video-TV.py): script e manuale restano sul PC; online vanno video\*.mp4 compressi e video\elenco.json
+Video-TV.py
+Manuale-Video-TV.md

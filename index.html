@@ -14298,16 +14298,16 @@
     #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; }
     #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px; }
     /* prima videata: i 5 gruppi come nell'app (due per riga, Strumenti su tutta la larghezza) con i loro servizi */
-    #tv-bacheca .tv-griglia.aree { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr .72fr; }
+    #tv-bacheca .tv-griglia.aree { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
     #tv-bacheca .tv-gruppo[data-k="strumenti"] .tv-gico { width: 84px; height: 84px; font-size: 54px; }
     #tv-bacheca .tv-gruppo[data-k="strumenti"] h2 { margin-bottom: 10px; }
     #tv-bacheca .tv-box.tv-gruppo { background: var(--chiaro, #fff); border-top: 0; border-left: 14px solid var(--c); padding: 18px 26px; }
-    #tv-bacheca .tv-gruppo h2 { font-size: 38px; color: var(--scuro, var(--c)); margin-bottom: 18px; white-space: nowrap; }
-    #tv-bacheca .tv-gcorpo { flex: 1; min-height: 0; display: flex; gap: 26px; align-items: center; }
-    #tv-bacheca .tv-gico { flex: none; width: 120px; height: 120px; border-radius: 24px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.12);
-      display: flex; align-items: center; justify-content: center; font-size: 76px; line-height: 1; }
-    #tv-bacheca .tv-chips { display: flex; flex-wrap: wrap; gap: 12px; align-content: center; }
-    #tv-bacheca .tv-chips span { font-size: 28px; font-weight: 800; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 999px; padding: 6px 22px; white-space: nowrap; }
+    #tv-bacheca .tv-gruppo h2 { font-size: 40px; color: var(--scuro, var(--c)); margin-bottom: 10px; white-space: nowrap; }
+    #tv-bacheca .tv-gcorpo { flex: 1; min-height: 0; display: flex; gap: 30px; align-items: center; }
+    #tv-bacheca .tv-gico { flex: none; width: 150px; height: 150px; border-radius: 28px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.12);
+      display: flex; align-items: center; justify-content: center; font-size: 96px; line-height: 1; }
+    #tv-bacheca .tv-chips { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-content: center; }
+    #tv-bacheca .tv-chips span { text-align: center; overflow: hidden; text-overflow: ellipsis; font-size: 27px; font-weight: 800; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 999px; padding: 6px 6px; white-space: nowrap; }
     #tv-bacheca .tv-chips span.pu-attenzione { background: #fef08a; border-color: #eab308; color: #713f12; }
     #tv-bacheca .tv-chips span.pu-allerta-arancione { background: #fed7aa; border-color: #ea580c; color: #7c2d12; }
     #tv-bacheca .tv-chips span.pu-allerta-rossa { background: #fecaca; border-color: #dc2626; color: #7f1d1d; }
@@ -15375,7 +15375,7 @@
   const VIDEO_SEZ = (() => {                              // riquadro "Video Putignano Utile": solo sulla TV, non nell'app
     const d = document.createElement("details");
     d.className = "sez"; d.id = "sez-video-pu"; d.dataset.area = "tempo";
-    d.innerHTML = '<summary><span class="ico" data-icona="🎬">🎬</span><span class="sez-testo"><span class="sez-nome">Video Putignano Utile</span></span></summary>';
+    d.innerHTML = '<summary><span class="ico" data-icona="🎬">🎬</span><span class="sez-testo"><span class="sez-nome">Video</span></span></summary>';
     return d;
   })();
   function vociVideoTv() {
@@ -15385,10 +15385,13 @@
         .then(j => { VPU.elenco = Array.isArray(j) ? j : []; VPU.letto = Date.now(); })
         .finally(() => { VPU.inCorso = false; if (b.dataset.dett === "videopu") try { DETTAGLI.videopu.dopo(); } catch (e) {} });
     }
-    const icoNome = (n) => { const d = [...document.querySelectorAll("details.sez")].find(x => nomeDi(x).toLowerCase() === n.toLowerCase()); return d ? icoDi(d) : "🎬"; };
+    const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, "");
+    const ICO_EXTRA = { gruppoeventi: "🎈", gruppomobilità: "🚦", grupposalute: "⚕️", grupposervizi: "🏛️", gruppostrumenti: "🛠️", gruppotrasporti: "🚆",
+      installazione: "📲", condividi: "🔗", aeroporto: "✈️", esatto: "🎯", statistiche: "📊", suggerimenti: "💡", contatti: "📇" };
+    const icoNome = (n) => { const d = [...document.querySelectorAll("details.sez")].find(x => norm(nomeDi(x)) === norm(n)); return d ? icoDi(d) : (ICO_EXTRA[norm(n)] || "🎬"); };
     if (VPU.elenco === null) return [];                   // elenco in arrivo: il primo rigo sarà il primo video
     const out = VPU.elenco.map(f => {
-      const nome = String(f).replace(/\.mp4$/i, "").replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").trim();
+      const nome = String(f).replace(/\.mp4$/i, "").replace(/^\d+[-_ ]*/, "").replace(/_+/g, " ").trim();
       return { id: "v_" + f, src: "video/" + encodeURIComponent(f), nome, ico: icoNome(nome) };
     });
     out.push({ id: "v_istruttori", src: "istruttori/video-istruttori.mp4", nome: "Palestra: gli istruttori", ico: "🏋️" });
@@ -15689,7 +15692,7 @@
     }),
     // VIDEO PUTIGNANO UTILE: a sinistra il video, a destra l'elenco (OK = parte)
     videopu: elencoConCartina({
-      colore: "#db2777", senzaCartina: true, soloCornice: true, titoloScheda: "", titoloLista: "🎬 Video dei servizi",
+      colore: "#db2777", senzaCartina: true, soloCornice: true, finestra: 11, titoloScheda: "", titoloLista: "🎬 Video dei servizi",
       colonne: "minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 0.9fr) minmax(0, 0.9fr)",
       voci: vociVideoTv, scheda: schedaVideoTv, ok: avviaVideoTv, cartello: () => "",
       riga: (v) => `<div class="r1" style="font-size:32px;padding:8px 0"><b>${esc(v.ico)} ${esc(v.nome)}</b><span class="si">${v.destra}</span></div>`,
@@ -16024,9 +16027,9 @@
     { k: "salute",    nome: "Salute, Sicurezza ed Emergenze",      ico: "⚕️", c: "#dc2626", chiaro: "#fef2f2", scuro: "#991b1b" },
     { k: "civici",    nome: "Servizi Civici, Utility e Territorio", ico: "🏛️", c: "#2563eb", chiaro: "#eff6ff", scuro: "#1e3a8a" },
     { k: "mobilita",  nome: "Mobilità, Spesa e Vita Quotidiana",    ico: "🚦", c: "#ea580c", chiaro: "#fff7ed", scuro: "#9a3412" },
-    { k: "tempo",     nome: "Tempo Libero, Eventi e Informazione",  ico: "🎈", c: "#7c3aed", chiaro: "#f5f3ff", scuro: "#5b21b6" },
-    { k: "strumenti", nome: "Strumenti Personali e Gestione App",   ico: "🛠️", c: "#475569", chiaro: "#f1f5f9", scuro: "#1e293b" }
-  ];
+    { k: "tempo",     nome: "Tempo Libero, Eventi e Informazione",  ico: "🎈", c: "#7c3aed", chiaro: "#f5f3ff", scuro: "#5b21b6" }
+  ];   // sulla TV niente gruppo "Strumenti Personali e Gestione App" (Contatti, Suggerimenti, Impostazioni servono solo sul telefono)
+  const AREA_TV = { "sez-statistiche": "tempo" };        // sulla TV Statistiche sta nel Tempo libero
   // servizi con dati dal vivo sulla TV: id del riquadro dell'app → [contenitore, colore, videata di dettaglio]
   const DAL_VIVO = {
     "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e", "butto"], "sez-carburanti": ["tv-carburanti", "#ca8a04", "carburanti"],
@@ -16048,11 +16051,11 @@
     "Meteo": "Previsioni, temperature e allerte", "Parcheggio": "Parcheggi, strisce blu e la tua auto", "Palestra": "Orari, corsi e attività",
     "Supermercati": "Orari feriali e festivi", "Servizi": "Comune, guasti, acqua, luce", "Avvisi del Comune": "Ordinanze, divieti, avvisi e bandi",
     "Putignano in numeri": "Abitanti, nati, decessi (ISTAT)", "Notizie": "Aggiornate durante la giornata", "Rosticcerie": "Menu del giorno",
-    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Video Putignano Utile": "Video di presentazione dei servizi", "Suggerimenti": "Idee e segnalazioni al gestore",
+    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Video": "Video di presentazione dei servizi", "Suggerimenti": "Idee e segnalazioni al gestore",
     "Impostazioni": "Condivisioni sui dispositivi", "Aerei-Bari": "Voli in partenza e in arrivo a Bari-Palese", "Treni-Putignano": "Partenze e arrivi a Putignano", "Treni-Bari": "Partenze e arrivi a Bari"
   };
   // sulla TV Esatto! (gioco da telefono) è sostituito dal riquadro "Video Putignano Utile"
-  const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (d.dataset.area || "strumenti") === k)
+  const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (AREA_TV[d.id] || d.dataset.area || "strumenti") === k)
     .map(d => d.id === "sez-esatto" ? VIDEO_SEZ : d);
   const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
@@ -16071,7 +16074,7 @@
           const cl = app ? [...app.classList].filter(c => /^pu-/.test(c)).join(" ") : "";
           return `<span class="${cl}">${esc(nomeDi(d))}</span>`;
         }).join("");
-        return `<div class="tv-box tv-gruppo" data-k="${a.k}" style="${i === 4 ? "grid-column:1 / -1;" : ""}--c:${a.c};--chiaro:${a.chiaro};--scuro:${a.scuro}">
+        return `<div class="tv-box tv-gruppo" data-k="${a.k}" style="--c:${a.c};--chiaro:${a.chiaro};--scuro:${a.scuro}">
           <h2>${esc(a.nome)}</h2><div class="tv-gcorpo"><div class="tv-gico">${a.ico}</div><div class="tv-chips">${chips}</div></div></div>`;
       }).join("");
     } else {

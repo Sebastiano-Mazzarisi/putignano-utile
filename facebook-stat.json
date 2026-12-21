@@ -1,22 +1,23 @@
 {
- "aggiornato": "2026-12-21T10:10",
+ "aggiornato": "2026-12-21T10:34",
  "metriche": {
   "visualizzazioni": {
    "oggi": 252,
    "nome": "page_media_view",
    "28_giorni": 3248,
-   "da_sempre": 3503
+   "da_sempre": 3504
   },
   "persone": {
-   "28_giorni": 2164,
+   "oggi": 234,
    "nome": "page_total_media_view_unique",
+   "28_giorni": 2164,
    "da_sempre": 2367
   },
   "interazioni": {
-   "oggi": 0,
+   "oggi": 1,
    "nome": "page_post_engagements",
    "28_giorni": 67,
-   "da_sempre": 0
+   "da_sempre": 67
   },
   "visite_pagina": {
    "oggi": 0,
@@ -39,7 +40,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 238,
+   "visualizzazioni": 231,
    "miniatura": "fb-miniature/1458318357367327_122109346455568520.jpg"
   },
   {
@@ -63,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 16,
+   "visualizzazioni": 14,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -75,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 235,
+   "visualizzazioni": 224,
    "miniatura": "fb-miniature/1458318357367327_122109346503568520.jpg"
   },
   {
@@ -99,7 +100,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 241,
+   "visualizzazioni": 229,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
   },
   {
@@ -171,7 +172,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 71,
+   "visualizzazioni": 22,
    "miniatura": "fb-miniature/1458318357367327_122107810311568520.jpg"
   },
   {
@@ -195,7 +196,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 278,
+   "visualizzazioni": 211,
    "miniatura": "fb-miniature/1458318357367327_122104551579568520.jpg"
   },
   {
