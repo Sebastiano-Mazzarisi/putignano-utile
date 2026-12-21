@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "21/12/2026 15:08",
-  "carburanti_aggiornati": "21/12/2026 15:08",
-  "notizie_aggiornate": "21/12/2026 15:08",
+  "ultimo_aggiornamento": "21/12/2026 17:51",
+  "carburanti_aggiornati": "21/12/2026 17:51",
+  "notizie_aggiornate": "21/12/2026 17:51",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,27 @@
   ],
   "notizie": [
     {
+      "titolo": "Rapina in tabaccheria durante i domiciliari: 39enne arrestato a Cerignola",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19486-rapina-in-tabaccheria-durante-i-domiciliari-39enne-arrestato-a-cerignola.html",
+      "data": "Mon, 21 Dec 2026 15:36:29 +0100",
+      "estratto": "L'operazione dei carabinieri, coordinata dalla Procura di Foggia, ha portato all'arresto di un uomo già ai domiciliari. Le indagini proseguono per identificare i complici.&nbsp;...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Rivendevano auto con pezzi riciclati: tre arresti domiciliari nel Foggiano",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19485-rivendevano-auto-con-pezzi-riciclati-tre-arresti-domiciliari-nel-foggiano.html",
+      "data": "Mon, 21 Dec 2026 15:31:34 +0100",
+      "estratto": "L'operazione della polizia di Foggia e Cerignola ha portato a tre misure cautelari e al sequestro di 104 veicoli sospettati di essere riciclati. L'indagine ha fatto emergere anc...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "\"Natale con i tuoi\": treni straordinari per under 30, Decaro sale a bordo",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19484-natale-con-i-tuoi-treni-straordinari-per-under-30-decaro-sale-a-bordo.html",
+      "data": "Mon, 21 Dec 2026 15:26:30 +0100",
+      "estratto": "L'iniziativa della Regione Puglia con Trenitalia offre sconti dell'80% per i viaggiatori under 30. Il presidente Decaro ha accompagnato i giovani in un tratto di viaggio, sottol...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "A Putignano De Angelis presenta \"Servire il popolo\"",
       "link": "https://www.informatissimo.net/attualita/19483-a-putignano-de-angelis-presenta-servire-il-popolo.html",
       "data": "Mon, 21 Dec 2026 13:26:49 +0100",
@@ -377,30 +398,9 @@
       "data": "Thu, 17 Dec 2026 14:34:24 +0100",
       "estratto": "I funerali della 26enne, originaria di Conversano e residente a Monopoli, si terranno alle 15 nella Nuova Chiesa di Sant’Antonio in Madonna d’Alto Mare.&nbsp; POLIGNANO A MARE –...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Sequestrata una tonnellata di fuochi d'artificio in Salento: 7 denunciati",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19465-sequestrata-una-tonnellata-di-fuochi-d-artificio-in-salento-7-denunciati.html",
-      "data": "Wed, 16 Dec 2026 16:06:49 +0100",
-      "estratto": "L'operazione della Questura di Lecce, con i commissariati di Galatina, Taurisano, Gallipoli e Otranto e gli artificieri di Brindisi, ha portato al sequestro di una tonnellata di...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Nel Leccese lo spaccio è digitale: droga pagata con il bancomat",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19464-nel-leccese-lo-spaccio-e-digitale-droga-pagata-con-il-bancomat.html",
-      "data": "Wed, 16 Dec 2026 16:01:31 +0100",
-      "estratto": "L'operazione dei carabinieri di Gallipoli e Galatone ha portato all'arresto di due uomini e al sequestro di oltre un chilo di droga. L'uso del Pos per pagare gli stupefacenti se...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "San Severo, 24enne ferito per salvare la madre dall'ex: tragedia sventata",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19463-san-severo-24enne-ferito-per-salvare-la-madre-dall-ex-tragedia-sventata.html",
-      "data": "Wed, 16 Dec 2026 15:51:30 +0100",
-      "estratto": "L'episodio riaccende l'attenzione sulla violenza domestica e sulle misure di protezione per le vittime. L'uomo è stato fermato dalla polizia con accuse gravi, mentre la posizion...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "21/12/2026 15:08",
+  "farmacie_aggiornate": "21/12/2026 17:51",
   "farmacie": {
     "turni": {
       "2026-12-21": [
@@ -424,12 +424,6 @@
     },
     "elenco": [
       {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -445,6 +439,12 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "21/12/2026 15:08",
+  "joyfit_aggiornata": "21/12/2026 17:51",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,16 +1477,13 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+  ],
   "allerta": {
     "bollettino": "20261221_1431",
     "giorni": {
-      "2026-12-20": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "",
-        "rischi": {}
-      },
       "2026-12-21": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1519,8 +1516,7 @@
           "idrogeologico": "verde"
         }
       }
-    },
-    "messaggio_puglia": "n.1 del 20/12/2026"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "21/12/2026 00:31",
