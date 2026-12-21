@@ -14526,6 +14526,27 @@
     #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
     #tv-bacheca #tv-griglia > .tv-gruppo.tv-cornice::after, #tv-bacheca #tv-griglia > .tv-box[data-dett].tv-cornice::after { animation: tv-pallino 1s ease-in-out infinite; }
     @keyframes tv-pallino { 0%, 100% { background: #22c55e; transform: scale(1); } 50% { background: #bbf7d0; transform: scale(1.35); } }
+    /* Carnevale */
+    #tv-bacheca .tv-carn-ed { font-size: 30px; font-weight: 900; color: #9a3412; } #tv-bacheca .tv-carn-ed span { font-size: 24px; color: #64748b; font-weight: 700; }
+    #tv-bacheca .tv-carn-manca { font-size: 40px; color: #c2410c; margin-top: 10px; } #tv-bacheca .tv-carn-manca b { font-size: 64px; }
+    #tv-bacheca .tv-carn-manca.oggi { color: #15803d; font-weight: 900; font-size: 56px; }
+    #tv-bacheca .tv-carn-tit { font-size: 50px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    #tv-bacheca .tv-carn-data { font-size: 32px; font-weight: 800; color: #334155; text-transform: capitalize; }
+    #tv-bacheca .tv-carn-det { font-size: 30px; color: #475569; }
+    #tv-bacheca .tv-carn-piede { margin-top: auto; display: flex; gap: 20px; align-items: flex-end; } #tv-bacheca .tv-carn-nota { flex: 1; font-size: 22px; color: #64748b; }
+    /* Notizie e Guida TV */
+    #tv-bacheca .tv-not-fonte { font-size: 26px; font-weight: 800; color: #0f766e; }
+    #tv-bacheca .tv-not-tit { font-size: 46px; font-weight: 900; color: #0f172a; line-height: 1.12; }
+    #tv-bacheca .tv-not-corpo { display: flex; gap: 24px; align-items: flex-start; margin-top: 8px; }
+    #tv-bacheca .tv-not-testo { flex: 1; font-size: 30px; line-height: 1.4; color: #334155; }
+    #tv-bacheca .tv-not-qr { width: 220px; text-align: center; font-size: 18px; color: #64748b; } #tv-bacheca .tv-not-qr svg { width: 220px; height: 220px; display: block; }
+    #tv-bacheca .tv-gtv-can { font-size: 44px; font-weight: 900; margin-bottom: 4px; }
+    #tv-bacheca .tv-gtv-p { display: flex; gap: 18px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    #tv-bacheca .tv-gtv-p .o { font-size: 30px; font-weight: 900; color: #1d4ed8; width: 92px; flex: none; }
+    #tv-bacheca .tv-gtv-p .t { font-size: 30px; font-weight: 800; color: #0f172a; }
+    #tv-bacheca .tv-gtv-p.primo .t { font-size: 36px; } #tv-bacheca .tv-gtv-p .d { font-size: 23px; color: #475569; line-height: 1.3; margin-top: 4px; }
+    #tv-bacheca .tv-gtv-p.onda { background: #eff6ff; border-radius: 10px; }
+    #tv-bacheca .tv-gtv-p .bar { height: 8px; background: #dbeafe; border-radius: 4px; margin-top: 8px; } #tv-bacheca .tv-gtv-p .bar i { display: block; height: 100%; background: #1d4ed8; border-radius: 4px; }
     /* Palestra: istruttori che scorrono, logo e recapiti, corso col focus */
     #tv-bacheca .jf-tv-ist { height: 100%; display: flex; flex-direction: column; background: #f5f3ff; padding: 16px; box-sizing: border-box; gap: 12px; }
     #tv-bacheca .jf-tv-qui { font-size: 30px; font-weight: 900; color: #5b21b6; background: #ede9fe; border-radius: 10px; padding: 6px 14px; }
@@ -15262,8 +15283,84 @@
   function schedaPalestra(v) {
     setTimeout(jfCarosello, 0);
     const gi = jfIstr() ? jfOggi() : Math.max(0, JF_TV.giorni.indexOf(V.tipiMem.palestra || JF_TV.giorni[jfOggi()])), fit = JF_TV.fitness[gi];
-    return `<div class="jf-tv-rec"><div class="jf-tv-ind">📍 Via Giacomo Leopardi, 56<br>Putignano</div><div class="jf-tv-tel">📞 080 491 2223<br>📱 366 400 6050</div>` +
+    return `<div class="jf-tv-rec"><div class="jf-tv-ind">Via Giacomo Leopardi, 56<br>Putignano</div><div class="jf-tv-tel">📞 080 491 2223<br>📱 366 400 6050</div>` +
       `<div class="jf-tv-fit">Sala fitness ${JF_TV.lunghi[gi].toLowerCase()}<br><b>${fit || "chiusa"}</b></div></div><div class="jf-tv-logo"><img alt="Joy Fit" src="logo-joyfit.png"></div>`;
+  }
+  // ===== NOTIZIE sulla TV: a destra i titoli, a sinistra la notizia col focus (titolo, fonte, quando, estratto e QR
+  // da inquadrare col telefono per leggerla tutta). Dati: dati.json → notizie.
+  const QR_TV = { lib: "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js", pronto: null };
+  function qrTv(el, testo) {
+    if (!el) return;
+    if (!QR_TV.pronto) QR_TV.pronto = new Promise((ok, no) => { if (window.qrcode) return ok(); const js = document.createElement("script"); js.src = QR_TV.lib; js.onload = ok; js.onerror = no; document.head.appendChild(js); });
+    QR_TV.pronto.then(() => { const q = window.qrcode(0, "M"); q.addData(testo); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }).catch(() => { el.remove(); });
+  }
+  const quandoTv = (ms) => { if (!ms) return ""; const d = new Date(ms), oggi = new Date(), ieri = new Date(); ieri.setDate(oggi.getDate() - 1);
+    const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    return d.toDateString() === oggi.toDateString() ? "oggi " + hm : d.toDateString() === ieri.toDateString() ? "ieri " + hm : d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) + " " + hm; };
+  function vociNotizieTv() {
+    return ((D.dati && D.dati.notizie) || []).map((n, i) => {
+      const ms = Date.parse(n.data || "") || 0;
+      return { id: "n" + i + "_" + (n.link || n.titolo || "").length, n, ms, lat: null, nome: n.titolo || "",
+        destra: ms ? quandoTv(ms).replace(/^(\S+ \d+ \S+) /, "$1 ").split(" ").slice(0, 1).join(" ") : "", destraCl: "grigio", via: esc(n.fonte || "") };
+    }).sort((a, c) => c.ms - a.ms);
+  }
+  function schedaNotiziaTv(v) {
+    const n = v.n, testo = String(n.estratto || "").replace(/&nbsp;/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    setTimeout(() => qrTv($("tv-notizia-qr"), n.link || ""), 0);
+    return `<div class="tv-not-fonte">${esc(n.fonte || "")}${v.ms ? " · " + esc(quandoTv(v.ms)) : ""}</div><div class="tv-not-tit">${esc(n.titolo || "")}</div>` +
+      `<div class="tv-not-corpo"><div class="tv-not-testo">${esc(testo)}</div>${n.link ? `<div class="tv-not-qr"><div id="tv-notizia-qr"></div><span>Inquadra per leggerla tutta</span></div>` : ""}</div>`;
+  }
+  // ===== GUIDA TV sulla TV: a destra i canali con il programma (Adesso oppure Prima serata, si sceglie sopra), a sinistra
+  // il palinsesto di oggi del canale col focus a partire da quello in onda. Dati: tv.json (aggiorna_dati.py).
+  const GTV = { dati: null, letto: 0, inCorso: false };
+  const oggiIso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const minAdesso = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  function vociGuidaTv() {
+    if (Date.now() - GTV.letto > 30 * 60000 && !GTV.inCorso) {
+      GTV.inCorso = true;
+      fetch("tv.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => { GTV.dati = j; GTV.letto = Date.now(); })
+        .catch(() => { GTV.letto = Date.now() - 29 * 60000; })
+        .finally(() => { GTV.inCorso = false; if (b.dataset.dett === "guidatv") try { DETTAGLI.guidatv.dopo(); } catch (e) {} });
+    }
+    const sera = V.tipiMem.guidatv === "Prima serata", t = sera ? 21 * 60 + 20 : minAdesso(), g = oggiIso();
+    return ((GTV.dati && GTV.dati.canali) || []).map((c, i) => {
+      const pr = (c.giorni && c.giorni[g]) || [], k = pr.findIndex(p => p.a <= t && p.b > t), x = pr[k];
+      return { id: "ch" + i, c, pr, k, lat: null, nome: c.nome, destra: x ? x.i : "", destraCl: "grigio",
+        via: esc(x ? x.t : "—") + (pr[k + 1] ? ` <span style="font-weight:600">· poi ${esc(pr[k + 1].t)}</span>` : "") };
+    });
+  }
+  function schedaGuidaTv(v) {
+    const t = V.tipiMem.guidatv === "Prima serata" ? 21 * 60 + 20 : minAdesso(), ora = minAdesso();
+    const da = Math.max(0, v.k < 0 ? v.pr.findIndex(p => p.b > t) : v.k);
+    const lista = v.pr.slice(da, da + 7);
+    if (!lista.length) return `<div class="tv-medio">Palinsesto non disponibile</div>`;
+    return `<div class="tv-gtv-can" style="color:${esc(v.c.colore || "#0f172a")}">${esc(v.c.nome)}</div>` + lista.map((p, i) => {
+      const inOnda = p.a <= ora && p.b > ora, perc = inOnda ? Math.round((ora - p.a) / Math.max(1, p.b - p.a) * 100) : 0;
+      return `<div class="tv-gtv-p${inOnda ? " onda" : ""}${i === 0 ? " primo" : ""}"><div class="o">${esc(p.i)}</div><div class="x"><div class="t">${esc(p.t)}</div>` +
+        (i === 0 && p.d ? `<div class="d">${esc(p.d)}</div>` : "") + (inOnda ? `<div class="bar"><i style="width:${perc}%"></i></div>` : "") + `</div></div>`;
+    }).join("");
+  }
+  // ===== CARNEVALE sulla TV: a destra il programma completo (si parte dal prossimo appuntamento), a sinistra l'evento col
+  // focus: quanto manca, data, ora, dettagli, edizione e tema, QR del sito della Fondazione. Dati: eventi-carnevale.json.
+  function vociCarnevaleTv() {
+    const C = D.carnevale || {}, oggi = iso(new Date());
+    return (C.eventi || []).map((e, i) => {
+      const d = new Date(e.data + "T12:00:00"), g = Math.round((d - new Date(oggi + "T12:00:00")) / 86400000);
+      return { id: "cv" + i, e, g, fatto: g < 0, lat: null, nome: e.titolo,
+        destra: g === 0 ? "oggi" : g === 1 ? "domani" : d.getDate() + " " + d.toLocaleDateString("it-IT", { month: "short" }),
+        destraCl: g === 0 ? "si" : g < 0 ? "grigio" : "", via: esc([e.ora, e.dettaglio].filter(Boolean).join(" · ")) + (e.sfilata ? " 🎭" : "") };
+    });
+  }
+  function schedaCarnevaleTv(v) {
+    const C = D.carnevale || {}, e = v.e, d = new Date(e.data + "T12:00:00");
+    setTimeout(() => qrTv($("tv-carn-qr"), C.link || ""), 0);
+    const manca = v.g === 0 ? "È oggi!" : v.g === 1 ? "Domani" : v.g > 1 ? `Mancano <b>${v.g}</b> giorni` : `${-v.g} giorni fa`;
+    return `<div class="tv-carn-ed">${esc(C.titolo || "Carnevale di Putignano")}<br><span>${esc([C.edizione, C.tema].filter(Boolean).join(" · "))}</span></div>` +
+      `<div class="tv-carn-manca${v.g === 0 ? " oggi" : ""}">${manca}</div>` +
+      `<div class="tv-carn-tit">${e.sfilata ? "🎭 " : ""}${esc(e.titolo)}</div>` +
+      `<div class="tv-carn-data">${esc(d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}${e.ora ? " · " + esc(e.ora) : ""}</div>` +
+      (e.dettaglio ? `<div class="tv-carn-det">${esc(e.dettaglio)}</div>` : "") +
+      `<div class="tv-carn-piede">${C.nota ? `<div class="tv-carn-nota">${esc(C.nota)}</div>` : ""}${C.link ? `<div class="tv-not-qr"><div id="tv-carn-qr"></div><span>Sito della Fondazione</span></div>` : ""}</div>`;
   }
   function elencoConCartina(cfg) {
     return {
@@ -15531,6 +15628,28 @@
       notaTipi: ["◀ ▶ scegli il giorno o Istruttori · ▼ o OK per scorrere l'elenco", "▲ in cima o Indietro per tornare ai giorni"],
       primo: (voci) => { const p = voci.find(v => v.adesso) || voci.find(v => !v.fatto); return (p || voci[0]).id; },   // in corso o il prossimo
       voci: vociPalestra, scheda: schedaPalestra, cartello: () => "",
+    }),
+    // CARNEVALE: a sinistra l'evento col focus (quanto manca), a destra il programma
+    carnevale: elencoConCartina({
+      colore: "#c2410c", senzaCartina: true, soloCornice: true, titoloScheda: "🎭 Carnevale di Putignano", titoloLista: "📅 Programma",
+      colonne: "minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr)",
+      primo: (voci) => { const p = voci.find(v => !v.fatto); return (p || voci[voci.length - 1]).id; },   // il prossimo appuntamento
+      voci: vociCarnevaleTv, scheda: schedaCarnevaleTv, cartello: () => "",
+    }),
+    // NOTIZIE: a sinistra la notizia col focus (con QR), a destra i titoli
+    notizie: elencoConCartina({
+      colore: "#0f766e", senzaCartina: true, soloCornice: true, finestra: 7, titoloScheda: "📰 Notizia", titoloLista: "📰 Notizie",
+      colonne: "minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)",
+      voci: vociNotizieTv, scheda: schedaNotiziaTv, cartello: () => "",
+      riga: (v) => `<div class="r1"><b style="white-space:normal">${esc(v.nome)}</b></div><div class="via">${esc(v.n.fonte || "")}${v.ms ? " · " + esc(quandoTv(v.ms)) : ""}</div>`,
+    }),
+    // GUIDA TV: a destra i canali (Adesso / Prima serata), a sinistra il palinsesto del canale col focus
+    guidatv: elencoConCartina({
+      colore: "#1d4ed8", senzaCartina: true, soloCornice: true, finestra: 8, titoloScheda: "📺 Palinsesto di oggi", titoloLista: "📺 Canali",
+      colonne: "minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr)",
+      tipi: () => ["Adesso", "Prima serata"], tipoIniziale: () => "Adesso",
+      notaTipi: ["◀ ▶ Adesso o Prima serata · ▼ o OK per scorrere i canali", "▲ sul primo canale o Indietro per tornare alle scelte"],
+      voci: vociGuidaTv, scheda: schedaGuidaTv, cartello: () => "",
     }),
     // ROSTICCERIE: a sinistra il menu del giorno (grande), a destra l'elenco delle rosticcerie seguite
     rosticcerie: elencoConCartina({
@@ -15846,14 +15965,15 @@
   // servizi con dati dal vivo sulla TV: id del riquadro dell'app → [contenitore, colore, videata di dettaglio]
   const DAL_VIVO = {
     "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e", "butto"], "sez-carburanti": ["tv-carburanti", "#ca8a04", "carburanti"],
-    "sez-decessi": ["tv-necrologi", "#334155", "necrologi"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c"],
+    "sez-decessi": ["tv-necrologi", "#334155", "necrologi"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c", "carnevale"],
     "sez-pullman": ["tv-pullman", "#16a34a", "pullman"], "sez-aeroporto": ["tv-aerei", "#0369a1", "aerei"]
   };
   // servizi senza dati sul riquadro ma con una videata propria (OK)
   const DETT_DI = { "sez-meteo": "meteo", "sez-supermercati": "supermercati", "sez-medici": "medici", "sez-pediatri": "pediatri", "sez-veterinari": "veterinari",
     "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze", "sez-ambulanze": "ambulanze",
     "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi",
-    "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie", "sez-joyfit": "palestra" };
+    "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie", "sez-joyfit": "palestra",
+    "sez-notizie": "notizie", "sez-tv": "guidatv" };
   const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Bari", "sez-farmacia": "💊 Farmacia di turno" };
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
