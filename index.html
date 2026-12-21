@@ -14571,6 +14571,7 @@
     #tv-bacheca .tv-tipo.voce.sel { background: #7c3aed; border-color: #7c3aed; }
     /* Carburanti: scelta del tipo di rifornimento sopra l'elenco */
     #tv-bacheca .tv-tipi { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    #tv-bacheca[data-dett="palestra"] .tv-tipo { font-size: 20px; padding: 3px 9px; }   /* sei giorni + Istruttori su una riga */
     #tv-bacheca .tv-tipo { font-size: 23px; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 3px solid #cbd5e1; color: #334155; background: #f8fafc; }
     #tv-bacheca .tv-tipo.sel { background: #15803d; border-color: #15803d; color: #ffffff; }
     #tv-bacheca .tv-tipo.fuoco { animation: tv-bordo-tipo 1s ease-in-out infinite; }
@@ -15198,14 +15199,18 @@
   // ===== PALESTRA (Joy Fit) sulla TV: a sinistra le foto degli istruttori che scorrono (nome e corsi), al centro logo,
   // indirizzo, telefoni e il corso col focus, a destra i corsi del giorno (◀ ▶ cambia giorno, ▼ scorre i corsi; si parte
   // da quello in corso o dal prossimo). Dati: dati.json → joyfit.corsi; foto: istruttori/<nome>.jpg (come nell'app).
-  const JF_TV = { giorni: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], lunghi: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
+  // al posto della domenica (niente corsi) la scelta "Istruttori": l'elenco degli istruttori
+  const JF_TV = { giorni: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Istruttori"], lunghi: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
     fitness: ["07:00 – 21:00", "07:00 – 21:00", "07:00 – 21:00", "07:00 – 21:00", "07:00 – 21:00", "09:00 – 12:00 · 15:00 – 18:00", null],
     durata: 60, foto: {}, giro: 0, timer: null };
-  const jfOggi = () => (new Date().getDay() + 6) % 7;                     // 0 = lunedì
+  const jfOggi = () => (new Date().getDay() + 6) % 7 % 6;                 // 0 = lunedì; la domenica (niente corsi) si parte da lunedì
+  const jfIstr = () => V.tipiMem.palestra === "Istruttori";
   const jfMin = (hm) => { const m = /(\d{1,2})[:.](\d{2})/.exec(hm || ""); return m ? +m[1] * 60 + +m[2] : 0; };
   const jfFile = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   function jfCorsi() { return ((D.dati && D.dati.joyfit) || {}).corsi || {}; }
   function vociPalestra() {
+    if (jfIstr()) return jfIstruttori().map(x => ({ id: "i_" + jfFile(x.nome), x, lat: null, nome: x.nome,
+      destra: x.corsi.length + (x.corsi.length === 1 ? " corso" : " corsi"), destraCl: "grigio", via: esc(x.corsi.map(k => k.a).join(" · ")) }));
     const gi = Math.max(0, JF_TV.giorni.indexOf(V.tipiMem.palestra || JF_TV.giorni[jfOggi()]));
     const oggi = gi === jfOggi(), ora = new Date().getHours() * 60 + new Date().getMinutes();
     return (jfCorsi()[JF_TV.lunghi[gi]] || []).slice().sort((a, c) => jfMin(a.ora) - jfMin(c.ora)).map((c, i) => {
@@ -15235,24 +15240,26 @@
       if (f && JF_TV.foto[f] === undefined) { JF_TV.foto[f] = null; const im = new Image(); im.onload = () => { JF_TV.foto[f] = true; }; im.onerror = () => { JF_TV.foto[f] = false; }; im.src = "istruttori/" + f + ".jpg"; } });
     const conFoto = tutti.filter(x => JF_TV.foto[jfFile(x.nome)] === true), lista = conFoto.length ? conFoto : tutti;
     if (!lista.length) { el.innerHTML = "<div class='tv-medio' style='padding:20px'>Istruttori non disponibili</div>"; return; }
-    const x = lista[JF_TV.giro % lista.length], f = jfFile(x.nome);
+    // con "Istruttori" scelto si vede l'istruttore col focus nell'elenco; altrimenti scorrono da soli
+    const scelto = jfIstr() && tutti.find(y => "i_" + jfFile(y.nome) === V.staz);
+    const x = scelto || lista[JF_TV.giro % lista.length], f = jfFile(x.nome);
     const h = `<div class="jf-tv-ist">${JF_TV.foto[f] ? `<img alt="" src="istruttori/${f}.jpg">` : `<div class="jf-tv-sf">🏋️</div>`}` +
       `<div class="jf-tv-nome">${esc(x.nome)}</div><div class="jf-tv-corsi">${x.corsi.map(k => `<div><b>${esc(k.a)}</b> <span>${esc(k.q.join(" · "))}</span></div>`).join("")}</div>` +
-      `<div class="jf-tv-pall">${lista.map((y, i) => `<i class="${i === JF_TV.giro % lista.length ? "si" : ""}"></i>`).join("")}</div></div>`;
+      (scelto ? "" : `<div class="jf-tv-pall">${lista.map((y, i) => `<i class="${i === JF_TV.giro % lista.length ? "si" : ""}"></i>`).join("")}</div>`) + "</div>";
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
   }
   function schedaPalestra(v) {
     if (!JF_TV.timer) { JF_TV.timer = setInterval(() => { JF_TV.giro++; jfCarosello(); }, 6000); }
     setTimeout(jfCarosello, 0);
-    const gi = Math.max(0, JF_TV.giorni.indexOf(V.tipiMem.palestra || JF_TV.giorni[jfOggi()])), fit = JF_TV.fitness[gi];
+    const gi = jfIstr() ? jfOggi() : Math.max(0, JF_TV.giorni.indexOf(V.tipiMem.palestra || JF_TV.giorni[jfOggi()])), fit = JF_TV.fitness[gi];
     let h = `<div class="jf-tv-testa"><img alt="Joy Fit" src="logo-joyfit.png"><div><div class="jf-tv-ind">📍 Via Giacomo Leopardi, 56 · Putignano</div>` +
       `<div class="jf-tv-tel">📞 080 491 2223 · 366 400 6050</div><div class="jf-tv-fit">Sala fitness ${JF_TV.lunghi[gi].toLowerCase()}: <b>${fit || "chiusa"}</b></div></div></div>`;
+    if (jfIstr()) return h + (v ? `<div class="jf-tv-corso"><div class="jf-tv-ora">Istruttore</div><div class="nome" style="font-size:52px">${esc(v.x.nome)}</div>` +
+      v.x.corsi.map(k => `<div class="ind"><b>${esc(k.a)}</b><br><span style="font-weight:600">${esc(k.q.join(" · "))}</span></div>`).join("") + "</div>" : "");
     if (!v) return h + `<div class="tv-medio" style="margin-top:20px">Nessun corso ${JF_TV.lunghi[gi].toLowerCase()}</div>`;
-    const f = jfFile(v.c.istruttore);
     return h + `<div class="jf-tv-corso"><div class="jf-tv-ora ${v.adesso ? "si" : ""}">${esc(v.c.ora)}${v.adesso ? " · in corso" : v.fatto ? " · finito" : ""}</div>` +
       `<div class="nome" style="font-size:52px">${esc(v.c.attivita)}</div>` +
-      `<div class="jf-tv-chi">${JF_TV.foto[f] ? `<img alt="" src="istruttori/${f}.jpg">` : ""}<div><div class="ind">con <b>${esc(v.c.istruttore || "")}</b></div>` +
-      `${v.c.sala ? `<div class="ind">Sala ${esc(v.c.sala)}</div>` : ""}</div></div></div>`;
+      `<div class="ind">con <b>${esc(v.c.istruttore || "")}</b></div>${v.c.sala ? `<div class="ind">Sala ${esc(v.c.sala)}</div>` : ""}</div>`;   // al centro niente foto
   }
   function elencoConCartina(cfg) {
     return {
@@ -15515,9 +15522,9 @@
     // PALESTRA: istruttori che scorrono · logo, recapiti e corso col focus · corsi del giorno (si sceglie il giorno)
     palestra: elencoConCartina({
       colore: "#7c3aed", titoloMappa: "👥 Istruttori", titoloScheda: "🏋️ Palestra Joy Fit", titoloLista: "🗓️ Corsi",
-      treColonne: true, soloCornice: true, colonne: "minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.9fr)",
+      treColonne: true, soloCornice: true, finestra: 11, colonne: "minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.9fr)",
       tipi: () => JF_TV.giorni, tipoIniziale: () => JF_TV.giorni[jfOggi()],
-      notaTipi: ["◀ ▶ scegli il giorno · ▼ o OK per scorrere i corsi", "▲ sul primo corso o Indietro per cambiare giorno"],
+      notaTipi: ["◀ ▶ scegli il giorno o Istruttori · ▼ o OK per scorrere l'elenco", "▲ in cima o Indietro per tornare ai giorni"],
       primo: (voci) => { const p = voci.find(v => v.adesso) || voci.find(v => !v.fatto); return (p || voci[0]).id; },   // in corso o il prossimo
       voci: vociPalestra, scheda: schedaPalestra, cartello: () => "",
     }),
