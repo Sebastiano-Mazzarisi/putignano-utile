@@ -1,29 +1,29 @@
 {
- "aggiornato": "2026-12-21T15:09",
+ "aggiornato": "2026-12-21T23:50",
  "metriche": {
   "visualizzazioni": {
    "oggi": 252,
    "nome": "page_media_view",
    "28_giorni": 3248,
-   "da_sempre": 3512
+   "da_sempre": 3735
   },
   "persone": {
    "oggi": 234,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2164,
-   "da_sempre": 2372
+   "da_sempre": 2605
   },
   "interazioni": {
    "oggi": 1,
    "nome": "page_post_engagements",
    "28_giorni": 67,
-   "da_sempre": 67
+   "da_sempre": 69
   },
   "visite_pagina": {
    "oggi": 0,
    "nome": "page_views_total",
    "28_giorni": 291,
-   "da_sempre": 291
+   "da_sempre": 293
   }
  },
  "pagina": "Putignano Utile",
@@ -31,6 +31,18 @@
  "follower": 181,
  "mi_piace": 181,
  "post": [
+  {
+   "id": "1458318357367327_122109346485568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#che-butto ---------- Con la sezione \"Che butto?\" di Putignano Utile non hai più dubbi: l'app ti dice cosa esporre stasera e domani sera, il calendario della raccolta po…",
+   "data": "2026-12-21",
+   "link": "https://www.facebook.com/reel/1205456725486469/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 192,
+   "miniatura": "fb-miniature/1458318357367327_122109346485568520.jpg"
+  },
   {
    "id": "1458318357367327_122109346455568520",
    "tipo": "video",
@@ -64,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 17,
+   "visualizzazioni": 29,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -100,7 +112,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 229,
+   "visualizzazioni": 230,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 211,
    "miniatura": "fb-miniature/1458318357367327_122104551579568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122104389699568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb#Necrologi #PutignanoUtile #Putignano #NecrologiPutignano #Necrologi #AgenzieFunebri",
-   "data": "2026-12-07",
-   "link": "https://www.facebook.com/reel/2329429154501380/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 313,
-   "miniatura": "fb-miniature/1458318357367327_122104389699568520.jpg"
   }
  ],
  "storico": {

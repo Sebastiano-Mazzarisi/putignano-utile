@@ -58,6 +58,12 @@ rem in video\ e scrive video\elenco.json, letto dalla TV (vedi Manuale-Video-TV.
 echo [1h] Video dei servizi per la TV >> "%LOG%"
 if exist "Video-TV.py" python Video-TV.py >> "%LOG%" 2>&1
 
+rem Voce narrante del tour della bacheca TV (OK sul titolo): Voce-TV.py legge Tour-TV.txt, rifa' solo le voci cambiate
+rem in voce-tv\ e scrive voce-tv\tour.json, letto dalla TV (vedi Manuale-Voce-TV.md)
+echo [1i] Voce del tour per la TV >> "%LOG%"
+python -c "import edge_tts" >nul 2>&1 || python -m pip install --quiet --disable-pip-version-check edge-tts >> "%LOG%" 2>&1
+if exist "Voce-TV.py" python Voce-TV.py >> "%LOG%" 2>&1
+
 rem Nati (nati.json): numeri ISTAT dei bambini nati a Putignano; l'ISTAT li aggiorna una volta al mese,
 rem quindi si scaricano solo se nati.json ha piu' di 20 ore (una volta al giorno, con la pubblicazione del mattino)
 echo [1e] Nati (ISTAT) >> "%LOG%"

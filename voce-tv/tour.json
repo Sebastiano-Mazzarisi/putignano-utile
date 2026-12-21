@@ -1,0 +1,37 @@
+[
+ {
+  "focus": "titolo",
+  "testo": "Benvenuti in Putignano Utile, l'app gratuita che raccoglie in un unico posto le informazioni che servono ogni giorno a chi vive a Putignano. Non serve registrarsi: si apre dal telefono, dal computer e, come state vedendo, anche sulla TV di casa.",
+  "file": "01-titolo-74ffb00e.mp3"
+ },
+ {
+  "focus": "titolo",
+  "testo": "Perché è utile? Perché evita di cercare in tanti posti diversi. Qual è la farmacia di turno, che cosa si butta stasera, dove costa meno la benzina, a che ora parte il treno: le risposte sono tutte qui, a portata di mano. I servizi sono raccolti in quattro gruppi. Vediamoli insieme.",
+  "file": "02-titolo-8648a7d4.mp3"
+ },
+ {
+  "focus": "salute",
+  "testo": "Il primo gruppo è Salute, Sicurezza ed Emergenze. Qui trovate i numeri di emergenza, i defibrillatori, le farmacie, i medici, i pediatri, le ambulanze e i veterinari.",
+  "file": "03-salute-66dc25f9.mp3"
+ },
+ {
+  "focus": "civici",
+  "testo": "Il secondo è Servizi Civici, Utility e Territorio: i numeri del Comune e dei guasti, gli avvisi del Comune, il calendario dei rifiuti, il meteo, Putignano in numeri e i necrologi.",
+  "file": "04-civici-d2918736.mp3"
+ },
+ {
+  "focus": "mobilita",
+  "testo": "Il terzo è Mobilità, Spesa e Vita Quotidiana: i prezzi dei carburanti, i parcheggi, gli aerei, i treni e i pullman, gli orari dei supermercati e i menu delle rosticcerie.",
+  "file": "05-mobilita-b0f1bf7b.mp3"
+ },
+ {
+  "focus": "tempo",
+  "testo": "Il quarto è Tempo Libero, Eventi e Informazione: il Carnevale, la palestra, le notizie, la guida TV e i video che presentano i servizi.",
+  "file": "06-tempo-92176ff5.mp3"
+ },
+ {
+  "focus": "salute",
+  "testo": "Ora tocca a voi. Con le frecce del telecomando scegliete un gruppo, con OK lo aprite, con Indietro tornate qui. E se volete Putignano Utile anche sul telefono, aprite questo primo gruppo e inquadrate il QR code. Buona visione!",
+  "file": "07-salute-2e797bd4.mp3"
+ }
+]

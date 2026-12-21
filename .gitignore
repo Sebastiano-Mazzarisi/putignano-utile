@@ -153,3 +153,9 @@ parcheggi.tmp
 # Video dei servizi per la TV (Video-TV.py): script e manuale restano sul PC; online vanno video\*.mp4 compressi e video\elenco.json
 Video-TV.py
 Manuale-Video-TV.md
+
+# Voce del tour della bacheca TV (Voce-TV.py): script, testi e manuale restano sul PC; online vanno voce-tv\*.mp3 e voce-tv\tour.json
+Voce-TV.py
+Tour-TV.txt
+Manuale-Voce-TV.md
+voce-tv/*.tmp

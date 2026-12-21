@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "21/12/2026 23:43",
-  "carburanti_aggiornati": "21/12/2026 23:43",
-  "notizie_aggiornate": "21/12/2026 23:43",
+  "ultimo_aggiornamento": "21/12/2026 23:50",
+  "carburanti_aggiornati": "21/12/2026 23:50",
+  "notizie_aggiornate": "21/12/2026 23:50",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "21/12/2026 23:43",
+  "farmacie_aggiornate": "21/12/2026 23:50",
   "farmacie": {
     "turni": {
       "2026-12-21": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "21/12/2026 23:43",
+  "joyfit_aggiornata": "21/12/2026 23:50",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,13 +1477,16 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261221_1431",
     "giorni": {
+      "2026-12-20": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "",
+        "rischi": {}
+      },
       "2026-12-21": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1516,7 +1519,8 @@
           "idrogeologico": "verde"
         }
       }
-    }
+    },
+    "messaggio_puglia": "n.1 del 20/12/2026"
   },
   "defibrillatori": {
     "ultimo_controllo": "21/12/2026 00:31",

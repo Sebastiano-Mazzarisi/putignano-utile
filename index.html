@@ -14269,7 +14269,8 @@
 <!-- ===== MODALITÀ TV ("?tv=1"): bacheca a riquadri per la TV di casa (la apre Treno-TV.py --bacheca sul PC) =====
      Usa gli stessi dati e gli stessi calcoli dell'app: farmacia di turno, necrologi, che butto, carburanti, carnevale, meteo.
      Telecomando: frecce = cornice arancione che si sposta da un riquadro all'altro (Indietro la toglie);
-     OK apre la domanda "Chiudere la bacheca?", frecce per scegliere, OK per confermare.
+     All'apertura il focus è su "Salute, Sicurezza ed Emergenze"; ▲ sale sul titolo "Putignano Utile": lì OK avvia il tour a voce.
+     Senza focus (dopo Indietro) OK apre la domanda "Chiudere la bacheca?", frecce per scegliere, OK per confermare.
      Il tasto giallo lo manda il PC ogni 2 minuti contro lo screensaver: qui viene ignorato. -->
 <script>
 (function () {
@@ -14292,6 +14293,8 @@
     #tv-bacheca .tv-logo { height: 118.8px; width: 118.8px; object-fit: contain; background: #ffffff; border-radius: 21.6px; padding: 6.48px; box-sizing: border-box; }
     #tv-bacheca .tv-titolo { font-family: "Titolo PU", "Segoe UI", Arial, sans-serif; font-weight: 900; font-size: 64.8px; line-height: 1; }
     #tv-bacheca .tv-titolo span { color: #f5a314; }
+    /* logo, titolo e data insieme: un solo elemento per il focus (OK = tour a voce), con lo spazio per la cornice */
+    #tv-bacheca .tv-marchio { display: flex; align-items: center; gap: 30.72px; padding: 13px 28px 13px 14px; margin: -13px 0 -13px -14px; border-radius: 30px; }
     #tv-bacheca .tv-data { font-size: 28.08px; opacity: .85; margin-top: 6.48px; text-transform: capitalize; }
     #tv-bacheca .tv-meteo-ora { margin-left: auto; display: flex; align-items: center; gap: 23.04px; font-size: 32.4px; }
     #tv-bacheca .tv-meteo-ora b { font-size: 64.8px; }
@@ -14672,8 +14675,8 @@
   const b = document.createElement("div");
   b.id = "tv-bacheca";
   b.innerHTML = `
-    <div class="tv-testa"><img class="tv-logo" src="logo-marchio.png" alt="">
-      <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div>
+    <div class="tv-testa"><div class="tv-marchio" id="tv-titolo"><img class="tv-logo" src="logo-marchio.png" alt="">
+      <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div></div>
       <div class="tv-meteo-ora" id="tv-meteo"></div><div class="tv-ora" id="tv-ora"></div></div>
     <div class="tv-titarea" id="tv-titarea"></div>
     <div class="tv-griglia" id="tv-griglia"></div>
@@ -16088,7 +16091,7 @@
     .map(d => d.id === "sez-esatto" ? VIDEO_SEZ : d).concat(k === GRUPPI[0].k ? [QR_SEZ] : []);
   const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
-  const V = { livello: "aree", area: null, scelta: {}, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
+  const V = { livello: "aree", area: null, scelta: { aree: "salute" }, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
   function griglia() { return $("tv-griglia"); }
   function disegnaLivello() {
     const g = griglia();
@@ -16188,8 +16191,11 @@
       } catch (e) {}
     }
     if (b.classList.contains("dettaglio")) { disegnaDettaglio(); const d = DETTAGLI[b.dataset.dett]; if (d && d.dopo) try { d.dopo(); } catch (e) {} }
+    disegnaPiede();
+  }
+  function disegnaPiede() {
     const agg = D.dati && D.dati.ultimo_aggiornamento;
-    $("tv-piede").textContent = agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
+    $("tv-piede").textContent = TOUR.nota ? TOUR.nota : agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
   }
   function orologio() {
     const d = new Date();
@@ -16238,23 +16244,83 @@
   // al successivo/precedente (dopo l'ultimo si torna al primo, e viceversa); su/giù restano nella colonna e girano
   function muoviCornice(k) {
     const dove = b.classList.contains("dettaglio") ? "#tv-dett" : "#tv-griglia";
-    const boxes = [...document.querySelectorAll(dove + " > .tv-box")].map(x => ({ x, r: x.getBoundingClientRect() }))
+    const titolo = dove === "#tv-griglia" && V.livello === "aree" ? $("tv-titolo") : null;   // prima videata: anche il titolo (OK = tour)
+    const boxes = [...document.querySelectorAll(dove + " > .tv-box"), ...(titolo ? [titolo] : [])].map(x => ({ x, r: x.getBoundingClientRect() }))
       .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 5 ? a.r.top - b.r.top : a.r.left - b.r.left));   // ordine di lettura
     if (!boxes.length) return;
     let i = boxes.findIndex(o => o.x.classList.contains("tv-cornice"));
     let j;
-    if (i < 0) j = 0;                                                // prima freccia: compare sul primo riquadro
+    if (i < 0) j = Math.max(0, boxes.findIndex(o => o.x !== titolo));  // prima freccia: compare sul primo riquadro
     else if (k === "ArrowRight") j = (i + 1) % boxes.length;
     else if (k === "ArrowLeft") j = (i - 1 + boxes.length) % boxes.length;
     else {
       const cx = boxes[i].r.left + boxes[i].r.width / 2;
-      const col = boxes.filter(o => o.r.left <= cx && o.r.right >= cx);   // riquadri della stessa colonna, dall'alto
+      const col = boxes.filter(o => o.x === titolo || (o.r.left <= cx && o.r.right >= cx));   // riquadri della stessa colonna, dall'alto (il titolo sta in cima a tutte)
       const p = col.findIndex(o => o === boxes[i]);
       const q = col[(p + (k === "ArrowDown" ? 1 : -1) + col.length) % col.length];
       j = boxes.indexOf(q);
     }
     if (j !== i) clic();
     boxes.forEach((o, n) => o.x.classList.toggle("tv-cornice", n === j));
+    if (titolo) V.scelta.aree = boxes[j].x === titolo ? "titolo" : boxes[j].x.dataset.k;   // resta lì anche quando i dati si aggiornano
+  }
+
+  // ---- TOUR A VOCE: OK sul titolo "Putignano Utile". Il focus passa da una tappa all'altra e la voce spiega quello che è
+  // evidenziato. Tappe, testi e file audio: voce-tv/tour.json, creato sul PC da Voce-TV.py a partire da Tour-TV.txt.
+  // Se un file audio manca si prova con la voce del televisore. OK o Indietro fermano; una freccia ferma e sposta il focus.
+  const TOUR = { giro: 0, attivo: false, audio: null, ferma: null };
+  function fuocoSu(k) {                                             // k: "titolo" o la chiave di un gruppo
+    V.scelta.aree = k;
+    $("tv-titolo").classList.toggle("tv-cornice", k === "titolo");
+    document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === k));
+  }
+  function notaTour(t) { TOUR.nota = t; disegnaPiede(); }
+  function suonaFile(f) {                                           // true = letto fino in fondo
+    return new Promise(fine => {
+      const a = TOUR.audio = TOUR.audio || new Audio();
+      let guardia = 0, ultimo = -1;
+      const esci = (v) => { clearInterval(guardia); a.onended = a.onerror = null; TOUR.ferma = null; fine(v); };
+      TOUR.ferma = () => { a.pause(); esci(true); };
+      a.onended = () => esci(true); a.onerror = () => esci(false);
+      guardia = setInterval(() => { if (a.currentTime === ultimo) { a.pause(); esci(false); } ultimo = a.currentTime; }, 8000);   // audio bloccato: non si resta fermi
+      a.src = "voce-tv/" + encodeURIComponent(f);
+      a.play().catch(() => esci(false));
+    });
+  }
+  function leggiVoceTv(testo) {
+    return new Promise(fine => {
+      const vv = window.speechSynthesis ? speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang)) : [];
+      if (!vv.length) return fine(false);
+      const u = TOUR.frase = new SpeechSynthesisUtterance(testo);
+      const limite = setTimeout(() => esci(false), 5000 + testo.length * 120);
+      const esci = (v) => { clearTimeout(limite); u.onend = u.onerror = null; TOUR.ferma = null; fine(v); };
+      TOUR.ferma = () => { esci(true); speechSynthesis.cancel(); };
+      u.lang = "it-IT"; u.voice = vv[0]; u.rate = 0.95; u.onend = () => esci(true); u.onerror = () => esci(false);
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    });
+  }
+  function fermaTour() {
+    TOUR.giro++; TOUR.attivo = false;
+    if (TOUR.ferma) TOUR.ferma();
+    notaTour("");
+  }
+  async function avviaTour() {
+    const mio = ++TOUR.giro;
+    TOUR.attivo = true; clic(); notaTour("🔊 Tour guidato · OK o Indietro per fermarlo");
+    const tappe = await leggi("voce-tv/tour.json");
+    let muto = !Array.isArray(tappe) || !tappe.length;
+    for (const t of muto ? [] : tappe) {
+      if (mio !== TOUR.giro) return;
+      fuocoSu(t.focus);
+      const letto = (t.file && await suonaFile(t.file)) || (mio === TOUR.giro && await leggiVoceTv(t.testo));
+      if (mio !== TOUR.giro) return;
+      if (!letto) { muto = true; break; }
+      await new Promise(z => setTimeout(z, 500));                   // un respiro tra una tappa e l'altra
+    }
+    if (mio !== TOUR.giro) return;
+    TOUR.attivo = false; fuocoSu(muto ? "titolo" : "salute");
+    notaTour(muto ? "🔇 Voce non disponibile" : "");
+    if (muto) setTimeout(() => { if (mio === TOUR.giro) notaTour(""); }, 8000);
   }
 
   // telecomando: frecce = cornice; OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
@@ -16275,13 +16341,15 @@
       return;
     }
     if (!d.classList.contains("aperta")) {
+      if (TOUR.attivo && (ok || indietro || /^Arrow/.test(k))) { fermaTour(); if (ok || indietro) return; }   // tour in corso: si ferma
       const scelto = document.querySelector("#tv-griglia > .tv-cornice");
+      if (ok && V.livello === "aree" && $("tv-titolo").classList.contains("tv-cornice")) { avviaTour(); return; }   // OK sul titolo: tour a voce
       if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
       else if (ok && scelto && V.livello === "aree") vaiA("area", scelto.dataset.k);          // OK su un gruppo: i suoi servizi
       else if (ok && scelto && scelto.dataset.dett) apriDettaglio(scelto.dataset.dett);      // OK su un servizio con videata propria
       else if (ok && !scelto) d.classList.add("aperta");                                     // OK senza scelta: chiudere la bacheca?
       else if (indietro && V.livello === "area") vaiA("aree");                               // Indietro: ai gruppi
-      else if (indietro) document.querySelectorAll("#tv-griglia .tv-cornice").forEach(x => x.classList.remove("tv-cornice"));
+      else if (indietro) fuocoSu(null);
       return;
     }
     const bt = d.querySelectorAll("button");
@@ -16320,8 +16388,11 @@
       if (r && df && df.ok) { const v = (V.voci || []).find(x => x.id === r.dataset.id); if (v) df.ok(v); }   // clic = OK
       return;
     }
+    if (TOUR.attivo) { tasto("Enter"); return; }                                   // tour in corso: il clic lo ferma
+    if (V.livello === "aree" && e.target.closest("#tv-titolo")) { fuocoSu("titolo"); tasto("Enter"); return; }   // clic sul titolo: tour
     const box = e.target.closest("#tv-griglia > .tv-box");
     if (!box || !(box.classList.contains("tv-gruppo") || box.dataset.dett)) return;
+    $("tv-titolo").classList.remove("tv-cornice");
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x === box));
     tasto("Enter");
   }, true);
