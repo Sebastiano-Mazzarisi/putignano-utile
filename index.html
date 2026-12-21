@@ -2480,8 +2480,8 @@
   </details>
 
   <!-- AEROPORTO: tabellone voli in partenza e in arrivo a Bari-Palese (dati ufficiali Aeroporti di Puglia, aggiornati ogni minuto) -->
-  <details class="card sez" id="sez-aeroporto" data-area="mobilita" data-tempo="Aerei-Palese">
-    <summary><span class="ico" data-icona="✈️">✈️</span><span class="sez-testo"><span class="sez-nome">Aerei-Palese</span></span></summary>
+  <details class="card sez" id="sez-aeroporto" data-area="mobilita" data-tempo="Aerei-Bari">
+    <summary><span class="ico" data-icona="✈️">✈️</span><span class="sez-testo"><span class="sez-nome">Aerei-Bari</span></span></summary>
     <div class="sez-corpo">
       <div class="ae-box">
         <div class="ae-barra">
@@ -3909,7 +3909,7 @@
           "<td class='s'>" + esc(s.testo) + "</td></tr>";
       });
       return {
-        titolo: "Aerei-Palese · " + (tipo === "partenze" ? "Partenze" : "Arrivi"),
+        titolo: "Aerei-Bari · " + (tipo === "partenze" ? "Partenze" : "Arrivi"),
         html: "<table><thead><tr><th>Ora</th><th>Volo</th><th>" + (tipo === "partenze" ? "Destinazione" : "Provenienza") + "</th>" +
           (tipo === "partenze" ? "<th>Check-in</th><th>Gate</th>" : "<th>Nastro</th>") + "<th>Stato</th></tr></thead><tbody>" + righe + "</tbody></table>" +
           "<div class='fs-ae-fonte'>" + esc($("ae-aggiornato").textContent.split(" · ")[0]) + " · dati ufficiali Aeroporti di Puglia · per il proprio volo fa fede la compagnia aerea</div>"
@@ -9002,7 +9002,7 @@
   // solo i valori diversi da zero, con la barra della media (e la sua linea tratteggiata).
   (function () {
     const CODICI_ESCLUSI = ["e4c0e612", "8bf5362a"];  // PC e iPhone di Nino, come in Tempi.py; in più si escludono le sessioni con il segno "gestore"
-    const RINOMINATI = { "Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": "Treni-Bari", "Aeroporto": "Aerei-Palese" };  // nomi vecchi dei servizi
+    const RINOMINATI = { "Decessi": "Necrologi", "Treni": "Treni-Putignano", "Treni Bari": "Treni-Bari", "Aeroporto": "Aerei-Bari", "Aerei-Palese": "Aerei-Bari" };  // nomi vecchi dei servizi
     const NON_SERVIZI = ["Inizio", "Impostazioni"]; // videate che non sono servizi
     const det = document.getElementById("sez-statistiche");
     const griglia = document.getElementById("stat-griglia");
@@ -14526,6 +14526,21 @@
     #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
     #tv-bacheca #tv-griglia > .tv-gruppo.tv-cornice::after, #tv-bacheca #tv-griglia > .tv-box[data-dett].tv-cornice::after { animation: tv-pallino 1s ease-in-out infinite; }
     @keyframes tv-pallino { 0%, 100% { background: #22c55e; transform: scale(1); } 50% { background: #bbf7d0; transform: scale(1.35); } }
+    /* Tabelloni (aerei, treni, pullman): cartina del percorso e dettaglio */
+    #tv-bacheca .tv-pct { position: absolute; transform: translate(-50%, 45%); z-index: 4; background: #ffffff; border: 3px solid #1e3a8a; border-radius: 10px;
+      padding: 2px 10px; font-size: 24px; font-weight: 900; color: #0f172a; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+    #tv-bacheca .tv-mezzo { position: absolute; transform: translate(-50%, -50%); z-index: 5; font-size: 54px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+    #tv-bacheca .tv-tdove { font-size: 34px; margin-top: 6px; } #tv-bacheca .tv-tdove span { font-size: 24px; color: #64748b; }
+    #tv-bacheca .tv-tora { font-size: 30px; margin-top: 10px; } #tv-bacheca .tv-tora b { font-size: 40px; } #tv-bacheca .tv-tora s { color: #94a3b8; }
+    #tv-bacheca .tv-tstato { font-size: 38px; font-weight: 900; margin: 8px 0 12px; }
+    #tv-bacheca .tv-tgriglia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #tv-bacheca .tv-tc { background: #f1f5f9; border-radius: 12px; padding: 8px 12px; } #tv-bacheca .tv-tc span { display: block; font-size: 20px; color: #64748b; font-weight: 800; text-transform: uppercase; }
+    #tv-bacheca .tv-tc b { font-size: 28px; }
+    #tv-bacheca .tv-tl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 8px; font-weight: 800; }
+    #tv-bacheca .st-fatto { color: #64748b; }
+    #tv-bacheca .tv-staz.prossimo { background: #e0f2fe; border-radius: 8px; }
+    #tv-bacheca .tv-pct { max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .tv-tipo.voce.sel { background: #7c3aed; border-color: #7c3aed; }
     /* Carburanti: scelta del tipo di rifornimento sopra l'elenco */
     #tv-bacheca .tv-tipi { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     #tv-bacheca .tv-tipo { font-size: 23px; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 3px solid #cbd5e1; color: #334155; background: #f8fafc; }
@@ -14846,9 +14861,263 @@
   const apertoOra = (fasce, d) => { const n = d.getHours() * 60 + d.getMinutes();
     return (fasce || []).some(f => { const [x, y] = String(f).split("-").map(minuti); return x != null && y != null && n >= x && n < (y === 0 ? 1440 : y); }); };
   const fasceTesto = (fasce) => (fasce && fasce.length) ? fasce.join(" · ") : "chiuso";
+  // ===== TABELLONI sulla TV (Aerei-Bari, Treni-Putignano, Treni-Bari, Pullman): cartina · dettaglio · elenco =====
+  // Sopra l'elenco si sceglie Partenze / Arrivi e si accendono gli avvisi a voce. L'elenco parte sempre dal prossimo
+  // aereo, treno o pullman non ancora partito/arrivato; le frecce lo fanno scorrere. Al centro c'è il dettaglio del
+  // rigo col focus, a sinistra la sua cartina: rotta dell'aereo, fermate del treno o del pullman.
+  // Dati: Aeroporti di Puglia (voli), Firebase del PC (treni/dati: tabelloni, viaggi dei treni, posizione degli aerei),
+  // FlixBus (pullman). Si rileggono ogni minuto mentre la videata è aperta.
+  const TB = { BASE: "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati",
+    dati: {}, letto: {}, inCorso: {}, extra: {}, extraT: {}, stati: {}, aeroporti: null };
+  const BARI_AEROPORTO = [41.1389, 16.7606];
+  const hmT = (ms) => { if (!ms) return ""; const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const maiuscole = (s) => String(s || "").toLowerCase().replace(/(^|[\s\-(/'])(\p{L})/gu, (m, a, c) => a + c.toUpperCase());
+  const dataAP = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/.exec(s || ""); return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]).getTime() : null; };
+  function tipoTab(chi) { return V.tipiMem[chi] || "Partenze"; }
+  // stato da mostrare: testo e colore (st-ok verde, st-att arancio, st-no rosso, st-fatto grigio)
+  function statoTab(testo, ritardo, fatto, canc) {
+    if (canc) return { testo: "Cancellato", cls: "st-no" };
+    if (fatto) return { testo: testo || "", cls: "st-fatto" };
+    if (/imbarco|boarding/i.test(testo)) return { testo, cls: "st-att" };
+    if (/ultima chiamata|gate chiuso/i.test(testo)) return { testo, cls: "st-att" };
+    if (ritardo >= 15) return { testo: testo || "+" + ritardo + " min", cls: "st-no" };
+    if (ritardo >= 5) return { testo: testo || "+" + ritardo + " min", cls: "st-att" };
+    return { testo: testo || "in orario", cls: "st-ok" };
+  }
+  async function leggiJsonTab(url, opz) { const r = await fetch(url, Object.assign({ cache: "no-store" }, opz || {})); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+  // ---- lettura dei dati di un tabellone (tutte e due le schede: partenze e arrivi)
+  const CARICA_TAB = {
+    async aerei() {
+      const out = {};
+      for (const [t, az] of [["Partenze", "getVoliPartenze"], ["Arrivi", "getVoliArrivi"]]) {
+        const j = await leggiJsonTab("https://info.aeroportidipuglia.it/wp-admin/admin-ajax.php", { method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "action=" + az });
+        out[t] = (Array.isArray(j) ? j : []).filter(v => /^BRI_/.test(v.I_KEY || "")).map(v => {
+          const ora = dataAP(v.ST), eff = dataAP(v.ET), at = dataAP(v.AT), nota = String(v.NOTE_ITA || "").trim();
+          const fatto = /decoll|atterr|cancell/i.test(nota), rit = ora && eff ? Math.round((eff - ora) / 60000) : 0;
+          const s = statoTab(nota + (at && fatto && !/cancell/i.test(nota) ? " " + hmT(at) : ""), rit, fatto && !/cancell/i.test(nota), /cancell/i.test(nota));
+          return { id: String(v.I_KEY || "").replace(/[^A-Za-z0-9]/g, "_"), ora, eff: eff && Math.abs(eff - ora) >= 5 * 60000 ? eff : null, fatto: fatto,
+            testa: v.VOLO || "", compagnia: v.descrizione || v.nome || "", dove: maiuscole(v.PROVDESTITA || v.PROVDEST), iata: v.PROVDEST || "",
+            gate: v.GATE || "", checkin: v.CHECK_IN || "", nastro: v.BELT || "", reg: v.REG || "", stato: s.testo, cls: s.cls, nota };
+        }).filter(x => x.ora);
+      }
+      if (!TB.aeroporti) try { TB.aeroporti = await leggiJsonTab("aeroporti.json"); } catch (e) {}
+      return out;
+    },
+    async trenip() { return treniTab("putignano"); },
+    async trenib() { return treniTab("bari"); },
+    async pullman() {
+      const out = {}, from = new Date(Date.now() - 90 * 60000).toISOString(), to = new Date(Date.now() + 30 * 3600e3).toISOString();
+      for (const [nome, id] of FLIX.fermate) {
+        for (const [t, api] of [["Partenze", "departures"], ["Arrivi", "arrivals"]]) {
+          let j = null;
+          try { j = await leggiJsonTab(FLIX.api + "/gis/v2/timetable/" + id + "/" + api + "?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to) + "&apiKey=" + FLIX.chiave); } catch (e) {}
+          out[t] = ((j && j.rides) || []).map(x => {
+            const calls = x.calls || [], ci = calls.findIndex(k => k.stop && k.stop.id === id), c = calls[ci] || {};
+            const ev = (t === "Partenze" ? c.departure : c.arrival) || c.departure || c.arrival || {}, dv = (x.status && x.status.deviation) || ev.deviation;
+            const ora = ev.scheduled ? Date.parse(ev.scheduled) : null, eff = dv && dv.deviation_timestamp ? Date.parse(dv.deviation_timestamp) : null;
+            const rit = dv ? Math.round((dv.deviation_seconds || 0) / 60) : 0;
+            const passato = ora && (eff || ora) < Date.now() - 2 * 60000 && (!x.status || x.status.has_arrived_at_next_stop !== false);
+            const s = statoTab(passato ? (t === "Partenze" ? "Partito" : "Arrivato") : rit >= 2 ? "+" + rit + " min" : "", rit, passato, false);
+            const nomeF = (k) => String((k.stop && (k.stop.city && k.stop.city.name || k.stop.name)) || "").replace(/\s*\(.*?\)\s*/g, " ").trim();
+            return { id: x.id + "_" + t, ora, eff: eff && Math.abs(eff - ora) >= 60000 ? eff : null, fatto: passato,
+              testa: "FlixBus " + ((x.line && x.line.code) || ""), compagnia: (x.line && x.line.name) || "",
+              dove: t === "Partenze" ? String((x.line && x.line.direction) || "").replace(/\s*\(.*?\)\s*/g, " ").trim() : nomeF(calls[0] || {}),
+              stato: s.testo, cls: s.cls, fermata: nome, qui: ci,
+              fermate: calls.map(k => ({ nome: nomeF(k), lat: k.stop && k.stop.location && k.stop.location.latitude, lon: k.stop && k.stop.location && k.stop.location.longitude,
+                ora: Date.parse(((k.departure || k.arrival) || {}).scheduled || "") || null })).filter(k => k.lat),
+              pos: x.location && x.location.coordinates ? [x.location.coordinates.latitude, x.location.coordinates.longitude] : null };
+          }).filter(x => x.ora);
+        }
+        if ((out.Partenze || []).length || (out.Arrivi || []).length || nome === "Bari") break;
+      }
+      return out;
+    },
+  };
+  async function treniTab(chiave) {
+    const j = await leggiJsonTab(TB.BASE + "/" + chiave + ".json");
+    const out = {};
+    [["Partenze", "partenze"], ["Arrivi", "arrivi"]].forEach(([t, k]) => {
+      out[t] = ((j && j[k]) || []).map(v => {
+        const rit = typeof v.rit === "number" ? v.rit : null;
+        const s = statoTab(v.canc ? "" : v.fatto ? (t === "Partenze" ? "Partito" : "Arrivato") + (rit > 0 ? " +" + rit + "'" : "") : rit >= 1 ? "ritardo " + rit + " min" : rit !== null ? "in orario" : "previsto", rit || 0, !!v.fatto, !!v.canc);
+        const num = typeof v.n === "number" ? (v.cat || "REG") + " " + v.n : String(v.n || "");
+        return { id: v.k || num + "_" + v.ora, ora: v.ora, eff: rit && rit >= 1 ? v.ora + rit * 60000 : null, fatto: !!v.fatto || !!v.canc,
+          testa: num, compagnia: v.fse || v.linea ? "Ferrovie del Sud Est" : /^(FR|FA|FB|IC|ICN|EC|EN|REG|RV)/i.test(num) ? "Trenitalia" : "",
+          dove: maiuscole(v.citta || ""), via: v.via ? "via " + v.via : "", bin: v.bin || "", binCambiato: !!v.binCambiato, stato: s.testo, cls: s.cls };
+      }).filter(x => x.ora);
+    });
+    return out;
+  }
+  // voci della scheda scelta: dalla più vecchia ancora utile (finita da meno di un'ora) alle prossime 24 ore
+  function vociTab(chi) {
+    const fresco = Date.now() - (TB.letto[chi] || 0) < 60000;
+    if (!fresco && !TB.inCorso[chi]) {
+      TB.inCorso[chi] = true;
+      CARICA_TAB[chi]().then(d => { TB.dati[chi] = d; TB.letto[chi] = Date.now(); avvisiVoce(chi); })
+        .catch(() => { TB.letto[chi] = Date.now() - 45000; })                // errore: si riprova tra 15 secondi
+        .finally(() => { TB.inCorso[chi] = false; if (b.dataset.dett === chi && DETTAGLI[chi]) try { DETTAGLI[chi].dopo(); } catch (e) {} });
+    }
+    const ora = Date.now(), lista = ((TB.dati[chi] || {})[tipoTab(chi)]) || [];
+    return lista.filter(v => (v.eff || v.ora) > ora - 60 * 60000 && v.ora < ora + 24 * 3600e3).sort((a, c) => a.ora - c.ora)
+      .map(v => Object.assign({}, v, { lat: null, colore: "" }));
+  }
+  // dati in più del rigo col focus: viaggio del treno (fermate e posizione), posizione e rotta dell'aereo
+  function extraTab(chi, v) {
+    if (!v || (chi !== "aerei" && chi !== "trenip" && chi !== "trenib")) return null;
+    const k = v.id;
+    if (Date.now() - (TB.extraT[k] || 0) > 60000) {
+      TB.extraT[k] = Date.now();
+      leggiJsonTab(TB.BASE + "/" + (chi === "aerei" ? "aerei/" : "viaggi/") + encodeURIComponent(k) + ".json")
+        .then(x => { TB.extra[k] = x || null; if (b.dataset.dett === chi && V.staz === k) mostraElenco(); }).catch(() => {});
+    }
+    return TB.extra[k] || null;
+  }
+  // ---- avvisi a voce (sì/no sopra l'elenco): quando cambia lo stato di un volo, treno o pullman delle prossime ore
+  function parla(testo) {
+    try {
+      if (!testo || !window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(testo), vv = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+      u.lang = "it-IT"; if (vv.length) u.voice = vv[0]; u.rate = 0.95;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function avvisiVoce(chi) {
+    const prima = TB.stati[chi], ora = Date.now(), nuovi = {};
+    ["Partenze", "Arrivi"].forEach(t => ((TB.dati[chi] || {})[t] || []).forEach(v => { nuovi[t + v.id] = v.stato; }));
+    TB.stati[chi] = nuovi;
+    if (!prima || !V.voce || b.dataset.dett !== chi) return;          // prima lettura: niente da annunciare
+    const t = tipoTab(chi);
+    ((TB.dati[chi] || {})[t] || []).filter(v => v.ora > ora - 3 * 3600e3 && v.ora < ora + 3 * 3600e3 && prima[t + v.id] !== undefined && prima[t + v.id] !== v.stato)
+      .slice(0, 4).forEach(v => {
+        const cosa = chi === "aerei" ? "Volo " + v.testa.replace(/\s+/g, " ") : chi === "pullman" ? "Pullman " + v.testa.replace(/^FlixBus\s*/, "FlixBus ") : "Treno " + v.testa;
+        parla(`${cosa} ${t === "Partenze" ? "per" : "da"} ${v.dove}, delle ${hmT(v.ora)}: ${v.stato}.`);
+      });
+  }
+  // ---- cartina di un percorso: tessere stradali, linea già fatta (verde) e da fare (grigia), fermate, mezzo in viaggio
+  function cartinaPercorso(el, o) {
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    const tutti = [].concat(...o.linee.map(l => l.punti), o.punti.map(p => [p.lat, p.lon]), o.mezzo ? [o.mezzo.pos] : []).filter(p => p && isFinite(p[0]) && isFinite(p[1]));
+    if (!tutti.length) { el.innerHTML = "<div class='tv-medio' style='padding:20px'>Percorso non disponibile</div>"; return; }
+    const px = (lat, lon) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * 256, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256]; };
+    const P = tutti.map(p => px(p[0], p[1])), xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const dx = Math.max(...xs) - Math.min(...xs) || 1e-4, dy = Math.max(...ys) - Math.min(...ys) || 1e-4;
+    const scala = Math.min(W * 0.74 / dx, H * 0.74 / dy, 256 * Math.pow(2, 14) / 256);
+    const z = Math.max(2, Math.min(14, Math.floor(Math.log2(scala)))), k = scala / Math.pow(2, z);
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2 * scala, cy = (Math.max(...ys) + Math.min(...ys)) / 2 * scala;
+    const ox = cx - W / 2, oy = cy - H / 2, lato = 256 * k;
+    const xy = (p) => { const q = px(p[0], p[1]); return [q[0] * scala - ox, q[1] * scala - oy]; };
+    let h = "";
+    for (let tx = Math.floor(ox / lato); tx * lato < ox + W; tx++)
+      for (let ty = Math.floor(oy / lato); ty * lato < oy + H; ty++) {
+        const n = Math.pow(2, z), txx = ((tx % n) + n) % n;
+        if (ty < 0 || ty >= n) continue;
+        h += `<img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${txx}" style="left:${(tx * lato - ox).toFixed(1)}px;top:${(ty * lato - oy).toFixed(1)}px;width:${(lato + 0.6).toFixed(1)}px;height:${(lato + 0.6).toFixed(1)}px">`;
+      }
+    let svg = `<svg width="${W}" height="${H}" style="position:absolute;left:0;top:0;z-index:2">`;
+    o.linee.forEach(l => { if (l.punti.length < 2) return;
+      svg += `<polyline fill="none" stroke="${l.colore}" stroke-width="${l.spessore || 6}" stroke-linecap="round" stroke-linejoin="round"${l.tratteggio ? ` stroke-dasharray="${l.tratteggio}"` : ""} points="${l.punti.map(p => xy(p).map(n => n.toFixed(1)).join(",")).join(" ")}"/>`; });
+    o.punti.forEach(p => { const [x, y] = xy([p.lat, p.lon]); svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.grande ? 11 : 7}" fill="${p.colore || "#ffffff"}" stroke="#1e3a8a" stroke-width="${p.grande ? 5 : 3}"/>`; });
+    svg += "</svg>";
+    let et = "";
+    o.punti.filter(p => p.nome).forEach(p => { const [x, y] = xy([p.lat, p.lon]);
+      const ax = x < W * 0.28 ? "-12%" : x > W * 0.72 ? "-88%" : "-50%";            // vicino ai bordi il nome non deve uscire
+      et += `<div class="tv-pct" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:translate(${ax},45%)">${esc(p.nome)}</div>`; });
+    if (o.mezzo) { const [x, y] = xy(o.mezzo.pos);
+      et += `<div class="tv-mezzo" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${o.mezzo.ico}</div>`; }
+    el.innerHTML = h + svg + et;
+  }
+  // cartina del rigo col focus (si ridisegna solo se cambia qualcosa)
+  function mappaTab(chi, v) {
+    const el = $("tv-mappa");
+    if (!el || !el.clientWidth) return;
+    const o = { linee: [], punti: [], mezzo: null };
+    if (v) {
+      const x = extraTab(chi, v);
+      if (chi === "aerei") {
+        let altro = x && (tipoTab(chi) === "Partenze" ? x.aPos : x.daPos);
+        if (!altro || (Math.abs(altro[0] - BARI_AEROPORTO[0]) < 0.2 && Math.abs(altro[1] - BARI_AEROPORTO[1]) < 0.2)) altro = ((TB.aeroporti || {})[v.iata] || []).slice(0, 2);   // l'altro aeroporto, non Bari
+        const da = tipoTab(chi) === "Partenze" ? BARI_AEROPORTO : altro, a = tipoTab(chi) === "Partenze" ? altro : BARI_AEROPORTO;
+        if (da && a && da.length && a.length) {
+          o.linee.push({ punti: [da, a], colore: "#64748b", spessore: 4, tratteggio: "10 10" });
+          if (x && Array.isArray(x.traccia) && x.traccia.length) o.linee.push({ punti: [da].concat(x.traccia.map(t => [t[0], t[1]])), colore: "#15803d", spessore: 6 });
+          o.punti.push({ lat: BARI_AEROPORTO[0], lon: BARI_AEROPORTO[1], nome: "Bari", grande: true });
+          o.punti.push({ lat: altro[0], lon: altro[1], nome: v.dove, grande: true });
+          if (x && x.pos && !x.pos.terra) o.mezzo = { pos: [x.pos.lat, x.pos.lon], ico: "✈️" };   // aereo in volo (ADS-B)
+        }
+      } else if (chi === "pullman") {
+        const f = v.fermate || [];
+        const fatte = f.filter(k => k.ora && k.ora < Date.now()), daFare = f.filter(k => !k.ora || k.ora >= Date.now());
+        if (fatte.length) o.linee.push({ punti: fatte.map(k => [k.lat, k.lon]).concat(daFare.length ? [[daFare[0].lat, daFare[0].lon]] : []), colore: "#15803d" });
+        if (daFare.length) o.linee.push({ punti: daFare.map(k => [k.lat, k.lon]), colore: "#64748b", spessore: 4, tratteggio: "10 10" });
+        f.forEach((k, i) => o.punti.push({ lat: k.lat, lon: k.lon, nome: i === 0 || i === f.length - 1 || i === v.qui ? k.nome : "", grande: i === v.qui, colore: k.ora && k.ora < Date.now() ? "#15803d" : "#ffffff" }));
+        if (v.pos) o.mezzo = { pos: v.pos, ico: "🚌" };
+      } else {
+        const f = ((x && x.fermate) || []).filter(k => Array.isArray(k.c));
+        const casa = chi === "trenip" ? /putignano/i : /bari centrale/i;
+        const fatte = f.filter(k => k.t === 1), daFare = f.filter(k => k.t !== 1);
+        if (fatte.length) o.linee.push({ punti: fatte.map(k => k.c).concat(daFare.length ? [daFare[0].c] : []), colore: "#15803d" });
+        if (daFare.length) o.linee.push({ punti: daFare.map(k => k.c), colore: "#64748b", spessore: 4, tratteggio: "10 10" });
+        f.forEach((k, i) => o.punti.push({ lat: k.c[0], lon: k.c[1], nome: i === 0 || i === f.length - 1 || casa.test(k.s) || (x.ultimo && k.s === x.ultimo) ? k.s : "",
+          grande: casa.test(k.s), colore: k.t === 1 ? "#15803d" : "#ffffff" }));
+        const ult = x && x.ultimo && f.find(k => k.s === x.ultimo);
+        if (ult && !x.arrivato) o.mezzo = { pos: ult.c, ico: "🚆" };
+        if (!f.length) { const c = chi === "trenip" ? [40.8507, 17.1218] : [41.1177, 16.8696]; o.punti.push({ lat: c[0], lon: c[1], nome: chi === "trenip" ? "Putignano" : "Bari Centrale", grande: true }); }
+      }
+    }
+    const firma = JSON.stringify(o) + el.clientWidth + "x" + el.clientHeight;
+    if (el.dataset.firma === firma) return;
+    el.dataset.firma = firma;
+    cartinaPercorso(el, o);
+  }
+  // dettaglio del rigo col focus (colonna centrale)
+  function schedaTab(chi, v) {
+    if (!v) return "<div class='tv-medio'>Caricamento…</div>";
+    const t = tipoTab(chi), x = extraTab(chi, v), part = t === "Partenze";
+    const riga = (et, val) => val ? `<div class="tv-tc"><span>${et}</span><b>${esc(val)}</b></div>` : "";
+    const orario = v.eff ? `<s>${hmT(v.ora)}</s> ${hmT(v.eff)}` : hmT(v.ora);
+    const giorno = new Date(v.ora).toDateString() !== new Date().toDateString() ? new Date(v.ora).toLocaleDateString("it-IT", { weekday: "long" }) + " " : "";
+    let h = `<div class="nome" style="font-size:44px">${esc(v.testa)}</div>${v.compagnia ? `<div class="ind">${esc(v.compagnia)}</div>` : ""}` +
+      `<div class="tv-tdove">${part ? "per" : "da"} <b>${esc(v.dove)}</b>${v.via ? " <span>" + esc(v.via) + "</span>" : ""}</div>` +
+      `<div class="tv-tora">${part ? "Partenza" : "Arrivo"} ${giorno}<b>${orario}</b></div>` +
+      `<div class="tv-tstato ${v.cls}">${esc(v.stato)}</div><div class="tv-tgriglia">`;
+    if (chi === "aerei") {
+      h += part ? riga("Check-in", v.checkin) + riga("Gate", v.gate) : riga("Nastro bagagli", v.nastro);
+      const ae = x && x.aereo;
+      h += riga("Aereo", ae ? [ae.modello, ae.reg].filter(Boolean).join(" · ") : v.reg);
+      if (x && x.pos && !x.pos.terra) h += riga("In volo", `${Math.round(x.pos.alt || 0)} ft · ${Math.round(x.pos.vel || 0)} nodi` + (x.pos.restano ? ` · mancano ${x.pos.restano} min` : ""));
+    } else if (chi === "pullman") {
+      h += riga("Fermata", v.fermata) + riga("Linea", v.compagnia);
+      const prossime = (v.fermate || []).filter(k => k.ora && k.ora > Date.now()).slice(0, 3).map(k => k.nome + " " + hmT(k.ora)).join(" · ");
+      h += riga("Prossime fermate", prossime);
+    } else {
+      h += riga(v.binCambiato ? "Binario (cambiato)" : "Binario", v.bin);
+      if (x) {
+        h += riga("Da → a", [x.origine, x.destinazione].filter(Boolean).join(" → "));
+        if (x.ultimo) h += riga("Ultimo rilevamento", x.ultimo + (x.oraUltimo ? " alle " + hmT(x.oraUltimo) : ""));
+      }
+    }
+    return h + "</div>";
+  }
+  function tabellone(cfg) {
+    const chi = cfg.chi;
+    return elencoConCartina({
+      colore: cfg.colore, titoloMappa: cfg.titoloMappa, titoloScheda: cfg.titoloScheda, titoloLista: cfg.titoloLista,
+      treColonne: true, soloCornice: true, finestra: 11, voce: true, colonne: "minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.95fr)",
+      tipi: () => ["Partenze", "Arrivi"],
+      voci: () => vociTab(chi),
+      primo: (voci) => { const p = voci.find(v => !v.fatto); return (p || voci[voci.length - 1]).id; },   // il prossimo non ancora partito/arrivato
+      scheda: (v) => { setTimeout(() => mappaTab(chi, v), 0); return schedaTab(chi, v); },
+      riga: (v) => `<div class="r1"${v.fatto ? " style='opacity:.55'" : ""}><b>${v.eff ? hmT(v.eff) : hmT(v.ora)}</b> <span class="tv-tl">${esc(v.dove)}</span>` +
+        `<span class="${v.cls}">${esc(v.stato.length > 14 ? v.stato.slice(0, 13) + "…" : v.stato)}</span></div><div class="via">${esc(v.testa)}${v.bin ? " · bin. " + esc(v.bin) : ""}${v.gate && tipoTab(chi) === "Partenze" ? " · gate " + esc(v.gate) : ""}</div>`,
+      cartello: () => "",
+    });
+  }
   function elencoConCartina(cfg) {
     return {
       semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco,
+      finestra: cfg.finestra || 0, voce: !!cfg.voce, primo: cfg.primo,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
@@ -14873,10 +15142,17 @@
         V.punti = punti;
         const el = $("tv-mappa"), firma = JSON.stringify(punti);
         if (!cfg.soloFuoco && el && el.dataset.firma !== firma && el.clientWidth) { el.dataset.firma = firma; cartina(el, punti); }
+        if (!voci.some(v => v.id === V.staz)) V.staz = voci.length ? (cfg.primo ? cfg.primo(voci) : voci[0].id) : null;
+        // elenchi lunghi (tabelloni): si mostrano solo le righe attorno a quella scelta, che scorrono con le frecce
+        let vis = voci;
+        if (cfg.finestra && voci.length > cfg.finestra) {
+          const i = Math.max(0, voci.findIndex(v => v.id === V.staz)), da = Math.min(Math.max(0, i - 3), voci.length - cfg.finestra);
+          vis = voci.slice(da, da + cfg.finestra);
+        }
         const box = $("tv-offerta");
         if (box) {
           let prima = null;
-          const h = voci.map(v => {
+          const h = vis.map(v => {
             const tit = v.tit && v.tit !== prima ? `<div class="tv-gtit">${v.tit}</div>` : "";   // intestazione del gruppo (lo studio)
             prima = v.tit || prima;
             if (cfg.riga) return tit + `<div class="tv-staz${v.unico ? " unico" : ""}" data-id="${esc(v.id)}" data-g="${esc(v.g || "")}">${cfg.riga(v)}</div>`;
@@ -14886,11 +15162,14 @@
           if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h || "<div class='tv-medio'>Dati non disponibili</div>"; }
           if (cfg.schede) box.closest(".tv-box").classList.add("scuro");
         }
-        if (!voci.some(v => v.id === V.staz)) V.staz = voci.length ? voci[0].id : null;
         if (cfg.fisso) V.staz = null;                       // videata da sola lettura: nessun rigo scelto
         if (cfg.tipi && $("tv-tipi")) {                     // Carburanti: prima si sceglie il tipo, poi si scorre l'elenco
-          $("tv-tipi").innerHTML = cfg.tipi().map(t => `<span class="tv-tipo${t === V.tipo ? " sel" : ""}${t === V.tipo && V.inTipi ? " fuoco" : ""}" data-t="${esc(t)}">${esc(t)}</span>`).join("");
-          $("tv-tipi-nota").textContent = V.inTipi ? "◀ ▶ scegli il rifornimento · ▼ o OK per scorrere i prezzi" : "▲ sul primo rigo o Indietro per cambiare rifornimento";
+          const dett = b.dataset.dett, T = cfg.tipi(), cur = V.tipiMem[dett] || T[0], fu = V.tipoFuoco || cur;
+          $("tv-tipi").innerHTML = T.map(t => `<span class="tv-tipo${t === cur ? " sel" : ""}${t === fu && V.inTipi ? " fuoco" : ""}" data-t="${esc(t)}">${esc(t)}</span>`).join("") +
+            (cfg.voce ? `<span class="tv-tipo voce${V.voce ? " sel" : ""}${fu === "__voce" && V.inTipi ? " fuoco" : ""}" data-t="__voce">🔊 Voce: ${V.voce ? "SÌ" : "NO"}</span>` : "");
+          $("tv-tipi-nota").textContent = cfg.voce
+            ? (V.inTipi ? "◀ ▶ Partenze, Arrivi o Voce · OK sulla voce = sì/no · ▼ per scorrere l'elenco" : "▲ in cima all'elenco o Indietro per tornare alle scelte")
+            : (V.inTipi ? "◀ ▶ scegli il rifornimento · ▼ o OK per scorrere i prezzi" : "▲ sul primo rigo o Indietro per cambiare rifornimento");
         }
         mostraElenco();
       },
@@ -14900,6 +15179,7 @@
     const def = DETTAGLI[b.dataset.dett] || {}, sem = !!def.semplice || !!def.soloCornice;
     const rigo = [...document.querySelectorAll("#tv-offerta .tv-staz")].find(r => r.dataset.id === V.staz);
     document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => r.classList.toggle("fuoco", r === rigo && !(def.tipi && V.inTipi)));   // focus: cornice gialla lampeggiante
+    document.querySelectorAll("#tv-offerta .tv-staz").forEach(r => r.classList.toggle("prossimo", r === rigo && !!def.primo && V.inTipi));  // tabelloni: il prossimo, senza focus
     const g = rigo && !(def.tipi && V.inTipi) ? rigo.dataset.g : null, mappa = $("tv-mappa");
     if (def.soloFuoco && mappa && mappa.clientWidth && V.punti) {   // cartina pulita: il nome solo sul posto col focus
       const pp = V.punti.map(p => Object.assign({}, p, { testo: p.id === g ? p.testo : "" })), firma = JSON.stringify(pp);
@@ -14925,20 +15205,42 @@
   }
   // Carburanti: con il focus sui tipi ◀ ▶ cambiano rifornimento, ▼/OK entrano nell'elenco; nell'elenco ▲ sul primo rigo
   // e Indietro tornano ai tipi. Restituisce true se il tasto è stato usato qui.
+  // Tabelloni: anche "🔊 Voce" tra le scelte (OK = sì/no); entrando nell'elenco si resta sul prossimo mezzo.
   function tastoTipi(df, k, ok, indietro) {
-    const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")];
+    const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")], dett = b.dataset.dett;
     if (V.inTipi) {
+      const T = df.tipi().concat(df.voce ? ["__voce"] : []), cur = V.tipiMem[dett] || T[0], fu = V.tipoFuoco || cur;
       if (k === "ArrowLeft" || k === "ArrowRight") {
-        const T = df.tipi(), i = Math.max(0, T.indexOf(V.tipo));
-        V.tipo = T[(i + (k === "ArrowRight" ? 1 : -1) + T.length) % T.length]; V.staz = null; clic(); df.dopo(); return true;
+        const i = Math.max(0, T.indexOf(fu)), n = T[(i + (k === "ArrowRight" ? 1 : -1) + T.length) % T.length];
+        V.tipoFuoco = n;
+        if (n !== "__voce" && n !== cur) { V.tipiMem[dett] = n; V.staz = null; }        // un tipo: si sceglie subito
+        clic(); df.dopo(); return true;
       }
-      if ((k === "ArrowDown" || ok) && righi.length) { V.inTipi = false; V.staz = righi[0].dataset.id; clic(); df.dopo(); return true; }
+      if (ok && fu === "__voce") {                                                        // avvisi a voce sì/no
+        V.voce = !V.voce; try { localStorage.setItem("tv-voce", V.voce ? "1" : "0"); } catch (e) {}
+        if (V.voce) parla("Avvisi a voce accesi"); else try { speechSynthesis.cancel(); } catch (e) {}
+        clic(); df.dopo(); return true;
+      }
+      if ((k === "ArrowDown" || ok) && righi.length) {
+        V.inTipi = false;
+        if (!df.primo || !righi.some(r => r.dataset.id === V.staz)) V.staz = righi[0].dataset.id;
+        clic(); df.dopo(); return true;
+      }
       return k === "ArrowUp" || ok;
     }
-    if ((k === "ArrowUp" && righi.length && righi[0].dataset.id === V.staz) || indietro) { V.inTipi = true; clic(); df.dopo(); return true; }
+    const inCima = df.finestra ? (V.voci || [])[0] && V.voci[0].id === V.staz : righi.length && righi[0].dataset.id === V.staz;
+    if ((k === "ArrowUp" && inCima) || indietro) { V.inTipi = true; clic(); df.dopo(); return true; }
     return false;
   }
   function muoviStazione(k) {
+    const dfm = DETTAGLI[b.dataset.dett] || {};
+    if (dfm.finestra) {                                   // tabelloni: si scorre tutto l'elenco, non solo le righe visibili
+      const vv = V.voci || [], i = vv.findIndex(v => v.id === V.staz);
+      if (!vv.length) return;
+      const j = i < 0 ? 0 : Math.min(vv.length - 1, Math.max(0, i + (k === "ArrowRight" || k === "ArrowDown" ? 1 : -1)));
+      if (vv[j].id !== V.staz) { V.staz = vv[j].id; clic(); dfm.dopo(); }
+      return;
+    }
     const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")];
     if (!righi.length) return;
     const i = righi.findIndex(r => r.dataset.id === V.staz);
@@ -15064,6 +15366,11 @@
       },
       cartello: (vv) => vv.map(v => esc(v.nome)).join(" / "),
     }),
+    // TABELLONI: cartina · dettaglio · elenco con Partenze / Arrivi / Voce
+    aerei: tabellone({ chi: "aerei", colore: "#0369a1", titoloMappa: "🗺️ Rotta", titoloScheda: "✈️ Volo", titoloLista: "✈️ Aerei-Bari" }),
+    trenip: tabellone({ chi: "trenip", colore: "#2563eb", titoloMappa: "🗺️ Percorso", titoloScheda: "🚆 Treno", titoloLista: "🚆 Treni-Putignano" }),
+    trenib: tabellone({ chi: "trenib", colore: "#1d4ed8", titoloMappa: "🗺️ Percorso", titoloScheda: "🚆 Treno", titoloLista: "🚆 Treni-Bari" }),
+    pullman: tabellone({ chi: "pullman", colore: "#16a34a", titoloMappa: "🗺️ Percorso", titoloScheda: "🚌 Pullman", titoloLista: "🚌 Pullman FlixBus" }),
     // PARCHEGGI: cartina · scheda · elenco (strisce blu, gratuiti, a pagamento, costo non indicato) da parcheggi.json
     parcheggi: elencoConCartina({
       colore: "#2563eb", titoloMappa: "🅿️ Dove parcheggiare", soloCornice: true, soloFuoco: true, treColonne: true, dueColonne: true, colonne: "minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.1fr)",
@@ -15246,7 +15553,7 @@
       tipi: () => { const ci = new Set(); ((D.dati && D.dati.carburanti) || []).forEach(s => (s.prezzi || []).forEach(p => p.prezzo > 0 && ci.add(p.carburante)));
         const T = ["Benzina", "Gasolio", "GPL", "Metano"].filter(t => ci.has(t)); return T.length ? T : ["Benzina"]; },
       voci: () => {
-        const tipo = V.tipo || "Benzina";
+        const tipo = V.tipiMem.carburanti || "Benzina";
         const prezzo = (s, t) => { const p = (s.prezzi || []).filter(x => x.carburante === t && x.prezzo > 0).sort((a, b) => (b.self - a.self) || a.prezzo - b.prezzo)[0]; return p ? p.prezzo : null; };
         return ((D.dati && D.dati.carburanti) || []).filter(s => +s.lat && +s.lon).map(s => ({ id: s.id || s.indirizzo, lat: +s.lat, lon: +s.lon, s,
           nome: s.bandiera || s.nome || "", pb: prezzo(s, tipo), via: esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim()) }))
@@ -15373,13 +15680,14 @@
   const DAL_VIVO = {
     "sez-farmacia": ["tv-farmacia", "#15803d", "farmacia"], "sez-rifiuti": ["tv-butto", "#0f766e", "butto"], "sez-carburanti": ["tv-carburanti", "#ca8a04", "carburanti"],
     "sez-decessi": ["tv-necrologi", "#334155", "necrologi"], "sez-statistiche": ["tv-statistiche", "#1e40af"], "sez-carnevale": ["tv-carnevale", "#c2410c"],
-    "sez-pullman": ["tv-pullman", "#16a34a"], "sez-aeroporto": ["tv-aerei", "#0369a1"]
+    "sez-pullman": ["tv-pullman", "#16a34a", "pullman"], "sez-aeroporto": ["tv-aerei", "#0369a1", "aerei"]
   };
   // servizi senza dati sul riquadro ma con una videata propria (OK)
   const DETT_DI = { "sez-meteo": "meteo", "sez-supermercati": "supermercati", "sez-medici": "medici", "sez-pediatri": "pediatri", "sez-veterinari": "veterinari",
     "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze", "sez-ambulanze": "ambulanze",
-    "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi" };
-  const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Palese", "sez-farmacia": "💊 Farmacia di turno" };
+    "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi",
+    "sez-treni": "trenip", "sez-trenibari": "trenib" };
+  const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Bari", "sez-farmacia": "💊 Farmacia di turno" };
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
     "Contatti": "I tuoi numeri, sempre a portata di mano", "Defibrillatori": "Dove trovare un defibrillatore (DAE)",
@@ -15389,12 +15697,12 @@
     "Supermercati": "Orari feriali e festivi", "Servizi": "Comune, guasti, acqua, luce", "Avvisi del Comune": "Ordinanze, divieti, avvisi e bandi",
     "Putignano in numeri": "Abitanti, nati, decessi (ISTAT)", "Notizie": "Aggiornate durante la giornata", "Rosticcerie": "Menu del giorno",
     "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Suggerimenti": "Idee e segnalazioni al gestore",
-    "Impostazioni": "Condivisioni sui dispositivi", "Aerei-Palese": "Voli in partenza e in arrivo a Bari-Palese", "Treni-Putignano": "Partenze e arrivi a Putignano", "Treni-Bari": "Partenze e arrivi a Bari"
+    "Impostazioni": "Condivisioni sui dispositivi", "Aerei-Bari": "Voli in partenza e in arrivo a Bari-Palese", "Treni-Putignano": "Partenze e arrivi a Putignano", "Treni-Bari": "Partenze e arrivi a Bari"
   };
   const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (d.dataset.area || "strumenti") === k);
   const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
-  const V = { livello: "aree", area: null, scelta: {} };     // videata attuale e riquadro scelto in ogni videata
+  const V = { livello: "aree", area: null, scelta: {}, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
   function griglia() { return $("tv-griglia"); }
   function disegnaLivello() {
     const g = griglia();
@@ -15447,7 +15755,7 @@
   function apriDettaglio(chi) {
     if (!DETTAGLI[chi]) return false;
     b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = ""; V.staz = null;
-    V.inTipi = !!DETTAGLI[chi].tipi; if (!V.tipo) V.tipo = "Benzina";        // Carburanti: si parte dalla scelta del rifornimento
+    V.inTipi = !!DETTAGLI[chi].tipi; V.tipoFuoco = null;                    // Carburanti e tabelloni: si parte dalle scelte sopra l'elenco
     b.classList.add("dettaglio");
     disegnaDettaglio();
     return true;
@@ -15609,7 +15917,12 @@
     if (d && d.classList.contains("aperta")) return;
     if (b.classList.contains("dettaglio")) {
       const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz"), t = e.target.closest("#tv-tipi .tv-tipo");
-      if (t && df && df.tipi) { V.tipo = t.dataset.t; V.inTipi = true; V.staz = null; clic(); df.dopo(); return; }   // Carburanti: tipo scelto col mouse
+      if (t && df && df.tipi) {                                                    // Carburanti e tabelloni: scelta col mouse
+        V.inTipi = true; V.tipoFuoco = t.dataset.t;
+        if (t.dataset.t === "__voce") { V.voce = !V.voce; try { localStorage.setItem("tv-voce", V.voce ? "1" : "0"); } catch (e) {} if (V.voce) parla("Avvisi a voce accesi"); }
+        else { V.tipiMem[b.dataset.dett] = t.dataset.t; V.staz = null; }
+        clic(); df.dopo(); return;
+      }
       if (r && df && df.dopo && !df.fisso && (r.dataset.id !== V.staz || V.inTipi)) { V.staz = r.dataset.id; if (df.tipi) { V.inTipi = false; df.dopo(); } clic(); mostraElenco(); }
       return;
     }
