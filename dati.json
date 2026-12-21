@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "21/12/2026 09:37",
-  "carburanti_aggiornati": "21/12/2026 09:37",
-  "notizie_aggiornate": "21/12/2026 09:37",
+  "ultimo_aggiornamento": "21/12/2026 10:00",
+  "carburanti_aggiornati": "21/12/2026 10:00",
+  "notizie_aggiornate": "21/12/2026 10:00",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "21/12/2026 09:37",
+  "farmacie_aggiornate": "21/12/2026 10:00",
   "farmacie": {
     "turni": {
       "2026-12-21": [
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "21/12/2026 09:37",
+  "joyfit_aggiornata": "21/12/2026 10:00",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

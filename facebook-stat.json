@@ -1,29 +1,26 @@
 {
- "aggiornato": "2026-12-21T09:37",
+ "aggiornato": "2026-12-21T10:00",
  "metriche": {
   "visualizzazioni": {
    "oggi": 252,
    "nome": "page_media_view",
-   "28_giorni": 3248,
-   "da_sempre": 3503
+   "28_giorni": 3248
   },
   "persone": {
    "oggi": 234,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 2164,
-   "da_sempre": 2367
+   "28_giorni": 2164
   },
   "interazioni": {
-   "oggi": 1,
+   "oggi": 0,
    "nome": "page_post_engagements",
    "28_giorni": 67,
-   "da_sempre": 67
+   "da_sempre": 0
   },
   "visite_pagina": {
    "oggi": 0,
    "nome": "page_views_total",
-   "28_giorni": 291,
-   "da_sempre": 291
+   "28_giorni": 291
   }
  },
  "pagina": "Putignano Utile",
@@ -52,7 +49,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 214,
+   "visualizzazioni": 223,
    "miniatura": "fb-miniature/1458318357367327_122109346527568520.jpg"
   },
   {
@@ -64,7 +61,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 14,
+   "visualizzazioni": 16,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -76,7 +73,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 223,
+   "visualizzazioni": 234,
    "miniatura": "fb-miniature/1458318357367327_122109346503568520.jpg"
   },
   {
@@ -100,7 +97,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 229,
+   "visualizzazioni": 241,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
   },
   {
@@ -160,7 +157,7 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 98,
+   "visualizzazioni": 117,
    "miniatura": "fb-miniature/1458318357367327_122108899071568520.jpg"
   },
   {
@@ -172,7 +169,6 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 22,
    "miniatura": "fb-miniature/1458318357367327_122107810311568520.jpg"
   },
   {
@@ -184,7 +180,6 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 16,
    "miniatura": "fb-miniature/1458318357367327_122107594455568520.jpg"
   },
   {
@@ -196,7 +191,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 211,
+   "visualizzazioni": 278,
    "miniatura": "fb-miniature/1458318357367327_122104551579568520.jpg"
   },
   {
@@ -208,7 +203,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 308,
+   "visualizzazioni": 367,
    "miniatura": "fb-miniature/1458318357367327_122104389699568520.jpg"
   }
  ],

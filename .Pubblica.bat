@@ -53,6 +53,13 @@ rem Parcheggi (parcheggi.json): parcheggi da OpenStreetMap (una volta alla setti
 echo [1g] Parcheggi e strisce blu (Parcheggi.py) >> "%LOG%"
 if exist "Parcheggi.py" python Parcheggi.py --se-vecchio 168 >> "%LOG%" 2>&1
 
+rem Video dei servizi per la bacheca TV ("Video Putignano Utile"): i video di Facebook\video si copiano in video\
+rem (solo quelli nuovi o cambiati) e si scrive video\elenco.json con i nomi dei file, letto dalla TV
+echo [1h] Video dei servizi per la TV >> "%LOG%"
+if not exist "video" mkdir "video"
+if exist "Facebook\video" robocopy "Facebook\video" "video" *.mp4 /XO /NJH /NJS /NP /NDL >> "%LOG%" 2>&1
+python -c "import json,os;f=sorted(x for x in os.listdir('video') if x.lower().endswith('.mp4'));json.dump(f,open(os.path.join('video','elenco.json'),'w'));print('Video per la TV:',len(f))" >> "%LOG%" 2>&1
+
 rem Nati (nati.json): numeri ISTAT dei bambini nati a Putignano; l'ISTAT li aggiorna una volta al mese,
 rem quindi si scaricano solo se nati.json ha piu' di 20 ore (una volta al giorno, con la pubblicazione del mattino)
 echo [1e] Nati (ISTAT) >> "%LOG%"

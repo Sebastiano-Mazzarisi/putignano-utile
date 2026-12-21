@@ -14538,8 +14538,14 @@
     #tv-bacheca .tv-not-fonte { font-size: 26px; font-weight: 800; color: #0f766e; }
     #tv-bacheca .tv-not-tit { font-size: 46px; font-weight: 900; color: #0f172a; line-height: 1.12; }
     #tv-bacheca .tv-not-corpo { display: flex; gap: 24px; align-items: flex-start; margin-top: 8px; }
-    #tv-bacheca .tv-not-testo { flex: 1; font-size: 30px; line-height: 1.4; color: #334155; }
+    #tv-bacheca .tv-not-testo { flex: none; font-size: 30px; line-height: 1.4; color: #334155; }
     #tv-bacheca .tv-not-qr { width: 220px; text-align: center; font-size: 18px; color: #64748b; } #tv-bacheca .tv-not-qr svg { width: 220px; height: 220px; display: block; }
+    #tv-bacheca .tv-not-qr.centro { align-self: center; margin-top: 18px; width: 240px; } #tv-bacheca .tv-not-qr.centro svg { width: 240px; height: 240px; margin: 0 auto 4px; }
+    #tv-bacheca .tv-vpu { flex: 1; min-height: 0; width: 100%; background: #000; border-radius: 12px; }
+    #tv-bacheca .tv-vpu-tit { font-size: 36px; font-weight: 900; color: #0f172a; }
+    #tv-bacheca .tv-vpu-nota { font-size: 22px; color: #64748b; min-height: 26px; }
+    #tv-bacheca .tv-vpu-vuoto { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; color: #475569; gap: 10px; }
+    #tv-bacheca .tv-vpu-vuoto div { font-size: 140px; }
     #tv-bacheca .tv-gtv-can { font-size: 44px; font-weight: 900; margin-bottom: 4px; }
     #tv-bacheca .tv-gtv-p { display: flex; gap: 18px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
     #tv-bacheca .tv-gtv-p .o { font-size: 30px; font-weight: 900; color: #1d4ed8; width: 92px; flex: none; }
@@ -15308,7 +15314,7 @@
     const n = v.n, testo = String(n.estratto || "").replace(/&nbsp;/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
     setTimeout(() => qrTv($("tv-notizia-qr"), n.link || ""), 0);
     return `<div class="tv-not-fonte">${esc(n.fonte || "")}${v.ms ? " · " + esc(quandoTv(v.ms)) : ""}</div><div class="tv-not-tit">${esc(n.titolo || "")}</div>` +
-      `<div class="tv-not-corpo"><div class="tv-not-testo">${esc(testo)}</div>${n.link ? `<div class="tv-not-qr"><div id="tv-notizia-qr"></div><span>Inquadra per leggerla tutta</span></div>` : ""}</div>`;
+      `<div class="tv-not-testo">${esc(testo)}</div>${n.link ? `<div class="tv-not-qr centro"><div id="tv-notizia-qr"></div><span>Inquadra per leggerla tutta</span></div>` : ""}`;
   }
   // ===== GUIDA TV sulla TV: a destra i canali con il programma (Adesso oppure Prima serata, si sceglie sopra), a sinistra
   // il palinsesto di oggi del canale col focus a partire da quello in onda. Dati: tv.json (aggiorna_dati.py).
@@ -15355,16 +15361,56 @@
     const C = D.carnevale || {}, e = v.e, d = new Date(e.data + "T12:00:00");
     setTimeout(() => qrTv($("tv-carn-qr"), C.link || ""), 0);
     const manca = v.g === 0 ? "È oggi!" : v.g === 1 ? "Domani" : v.g > 1 ? `Mancano <b>${v.g}</b> giorni` : `${-v.g} giorni fa`;
-    return `<div class="tv-carn-ed">${esc(C.titolo || "Carnevale di Putignano")}<br><span>${esc([C.edizione, C.tema].filter(Boolean).join(" · "))}</span></div>` +
+    return `<div class="tv-carn-ed"><span>${esc([C.edizione, C.tema].filter(Boolean).join(" · "))}</span></div>` +
       `<div class="tv-carn-manca${v.g === 0 ? " oggi" : ""}">${manca}</div>` +
       `<div class="tv-carn-tit">${e.sfilata ? "🎭 " : ""}${esc(e.titolo)}</div>` +
       `<div class="tv-carn-data">${esc(d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}${e.ora ? " · " + esc(e.ora) : ""}</div>` +
       (e.dettaglio ? `<div class="tv-carn-det">${esc(e.dettaglio)}</div>` : "") +
       `<div class="tv-carn-piede">${C.nota ? `<div class="tv-carn-nota">${esc(C.nota)}</div>` : ""}${C.link ? `<div class="tv-not-qr"><div id="tv-carn-qr"></div><span>Sito della Fondazione</span></div>` : ""}</div>`;
   }
+  // ===== VIDEO PUTIGNANO UTILE sulla TV (al posto di Esatto!): a destra l'elenco dei video di presentazione dei servizi,
+  // a sinistra il video: OK (o un clic) sul rigo lo fa partire. I video stanno nella cartella video/ del sito (li copia lì
+  // .Pubblica.bat da Facebook\video, insieme all'elenco video/elenco.json); c'è anche il video degli istruttori della Palestra.
+  const VPU = { elenco: null, letto: 0, inCorso: false, k: null };
+  const VIDEO_SEZ = (() => {                              // riquadro "Video Putignano Utile": solo sulla TV, non nell'app
+    const d = document.createElement("details");
+    d.className = "sez"; d.id = "sez-video-pu"; d.dataset.area = "tempo";
+    d.innerHTML = '<summary><span class="ico" data-icona="🎬">🎬</span><span class="sez-testo"><span class="sez-nome">Video Putignano Utile</span></span></summary>';
+    return d;
+  })();
+  function vociVideoTv() {
+    if (Date.now() - VPU.letto > 10 * 60000 && !VPU.inCorso) {
+      VPU.inCorso = true;
+      fetch("video/elenco.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : []).catch(() => [])
+        .then(j => { VPU.elenco = Array.isArray(j) ? j : []; VPU.letto = Date.now(); })
+        .finally(() => { VPU.inCorso = false; if (b.dataset.dett === "videopu") try { DETTAGLI.videopu.dopo(); } catch (e) {} });
+    }
+    const icoNome = (n) => { const d = [...document.querySelectorAll("details.sez")].find(x => nomeDi(x).toLowerCase() === n.toLowerCase()); return d ? icoDi(d) : "🎬"; };
+    if (VPU.elenco === null) return [];                   // elenco in arrivo: il primo rigo sarà il primo video
+    const out = VPU.elenco.map(f => {
+      const nome = String(f).replace(/\.mp4$/i, "").replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").trim();
+      return { id: "v_" + f, src: "video/" + encodeURIComponent(f), nome, ico: icoNome(nome) };
+    });
+    out.push({ id: "v_istruttori", src: "istruttori/video-istruttori.mp4", nome: "Palestra: gli istruttori", ico: "🏋️" });
+    return out.map(v => Object.assign(v, { lat: null, destra: v.id === VPU.k ? "▶ in onda" : "", destraCl: "si", via: "" }));
+  }
+  function schedaVideoTv() {
+    const v = (V.voci || []).find(x => x.id === VPU.k);
+    if (!v) return `<div class="tv-vpu-vuoto"><div>🎬</div>Scegli un video a destra e premi <b>OK</b></div>`;
+    return `<div class="tv-vpu-tit">${esc(v.ico)} ${esc(v.nome)}</div><video id="tv-vpu-video" class="tv-vpu" src="${esc(v.src)}" playsinline></video><div class="tv-vpu-nota" id="tv-vpu-nota"></div>`;
+  }
+  function avviaVideoTv(v) {
+    VPU.k = v.id; DETTAGLI.videopu.dopo();
+    setTimeout(() => {
+      const el = $("tv-vpu-video"); if (!el) return;
+      el.muted = false;
+      el.play().catch(() => { el.muted = true; el.play().catch(() => {}); if ($("tv-vpu-nota")) $("tv-vpu-nota").textContent = "🔇 audio disattivato dal televisore"; });
+      el.onended = () => { if ($("tv-vpu-nota")) $("tv-vpu-nota").textContent = "Fine del video · OK per rivederlo"; };
+    }, 50);
+  }
   function elencoConCartina(cfg) {
     return {
-      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco,
+      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco, ok: cfg.ok,
       finestra: cfg.finestra || 0, voce: !!cfg.voce, primo: cfg.primo, tipoIniziale: cfg.tipoIniziale,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
@@ -15434,7 +15480,10 @@
       const pp = V.punti.map(p => Object.assign({}, p, { testo: p.id === g ? p.testo : "" })), firma = JSON.stringify(pp);
       if (mappa.dataset.firma !== firma) { mappa.dataset.firma = firma; cartina(mappa, pp); }
     }
-    if (def.scheda && $("tv-scheda")) { const v = (V.voci || []).find(x => x.id === V.staz); $("tv-scheda").innerHTML = v ? def.scheda(v) : ""; }
+    if (def.scheda && $("tv-scheda")) {                   // si riscrive solo se è cambiata (un video in corso non si interrompe)
+      const v = (V.voci || []).find(x => x.id === V.staz), h = v ? def.scheda(v) : "", sc = $("tv-scheda");
+      if (sc.dataset.h !== h) { sc.dataset.h = h; sc.innerHTML = h; }
+    }
     document.querySelectorAll("#tv-mappa .tv-cartello").forEach(c => {
       const si = !!g && c.dataset.id === g;
       c.classList.toggle("fuoco", si);                   // il bordo del cartellino lampeggia di giallo
@@ -15628,6 +15677,13 @@
       notaTipi: ["◀ ▶ scegli il giorno o Istruttori · ▼ o OK per scorrere l'elenco", "▲ in cima o Indietro per tornare ai giorni"],
       primo: (voci) => { const p = voci.find(v => v.adesso) || voci.find(v => !v.fatto); return (p || voci[0]).id; },   // in corso o il prossimo
       voci: vociPalestra, scheda: schedaPalestra, cartello: () => "",
+    }),
+    // VIDEO PUTIGNANO UTILE: a sinistra il video, a destra l'elenco (OK = parte)
+    videopu: elencoConCartina({
+      colore: "#db2777", senzaCartina: true, soloCornice: true, titoloScheda: "🎬 Video", titoloLista: "🎬 Video dei servizi",
+      colonne: "minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 0.9fr) minmax(0, 0.9fr)",
+      voci: vociVideoTv, scheda: schedaVideoTv, ok: avviaVideoTv, cartello: () => "",
+      riga: (v) => `<div class="r1" style="font-size:32px;padding:8px 0"><b>${esc(v.ico)} ${esc(v.nome)}</b><span class="si">${v.destra}</span></div>`,
     }),
     // CARNEVALE: a sinistra l'evento col focus (quanto manca), a destra il programma
     carnevale: elencoConCartina({
@@ -15973,7 +16029,7 @@
     "sez-defibrillatori": "defibrillatori", "sez-emergenze": "emergenze", "sez-ambulanze": "ambulanze",
     "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi",
     "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie", "sez-joyfit": "palestra",
-    "sez-notizie": "notizie", "sez-tv": "guidatv" };
+    "sez-notizie": "notizie", "sez-tv": "guidatv", "sez-video-pu": "videopu" };
   const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Bari", "sez-farmacia": "💊 Farmacia di turno" };
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
@@ -15983,10 +16039,12 @@
     "Meteo": "Previsioni, temperature e allerte", "Parcheggio": "Parcheggi, strisce blu e la tua auto", "Palestra": "Orari, corsi e attività",
     "Supermercati": "Orari feriali e festivi", "Servizi": "Comune, guasti, acqua, luce", "Avvisi del Comune": "Ordinanze, divieti, avvisi e bandi",
     "Putignano in numeri": "Abitanti, nati, decessi (ISTAT)", "Notizie": "Aggiornate durante la giornata", "Rosticcerie": "Menu del giorno",
-    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Suggerimenti": "Idee e segnalazioni al gestore",
+    "Guida TV": "Programmi in onda", "Esatto!": "Il gioco del giorno", "Video Putignano Utile": "Video di presentazione dei servizi", "Suggerimenti": "Idee e segnalazioni al gestore",
     "Impostazioni": "Condivisioni sui dispositivi", "Aerei-Bari": "Voli in partenza e in arrivo a Bari-Palese", "Treni-Putignano": "Partenze e arrivi a Putignano", "Treni-Bari": "Partenze e arrivi a Bari"
   };
-  const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (d.dataset.area || "strumenti") === k);
+  // sulla TV Esatto! (gioco da telefono) è sostituito dal riquadro "Video Putignano Utile"
+  const serviziDi = (k) => [...document.querySelectorAll("details.sez")].filter(d => d.id && !d.hidden && (d.dataset.area || "strumenti") === k)
+    .map(d => d.id === "sez-esatto" ? VIDEO_SEZ : d);
   const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
   const V = { livello: "aree", area: null, scelta: {}, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
@@ -16166,6 +16224,7 @@
       const df = DETTAGLI[b.dataset.dett];
       if (df && df.tipi && tastoTipi(df, k, ok, indietro)) return;   // Carburanti: scelta del rifornimento
       if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { if (df && df.dopo && !df.fisso) muoviStazione(k); }   // senza elenco: frecce ignorate
+      else if (ok && df && df.ok) { const v = (V.voci || []).find(x => x.id === V.staz); if (v) df.ok(v); }   // OK sul rigo (Video: parte il video)
       else if (indietro) chiudiDettaglio();
       return;
     }
@@ -16212,6 +16271,7 @@
         clic(); df.dopo(); return;
       }
       if (r && df && df.dopo && !df.fisso && (r.dataset.id !== V.staz || V.inTipi)) { V.staz = r.dataset.id; if (df.tipi) { V.inTipi = false; df.dopo(); } clic(); mostraElenco(); }
+      if (r && df && df.ok) { const v = (V.voci || []).find(x => x.id === r.dataset.id); if (v) df.ok(v); }   // clic = OK
       return;
     }
     const box = e.target.closest("#tv-griglia > .tv-box");
