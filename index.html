@@ -14380,27 +14380,27 @@
     /* cornice del riquadro scelto: bianca, lampeggia piano (una volta al secondo); appena si sposta parte accesa */
     /* cornice sottile, staccata di poco dal riquadro, su tutti e 4 i lati; i riquadri hanno attorno lo spazio per contenerla */
     /* FOCUS: lampeggia di giallo la cornice dell'elemento stesso (riquadri, righi, schede); dove non c'è, si crea gialla */
-    #tv-bacheca .tv-cornice, #tv-bacheca .fuoco { z-index: 4; animation: tv-giallo 1s ease-in-out infinite; }
+    #tv-bacheca .tv-cornice, #tv-bacheca .fuoco { z-index: 4; animation: tv-giallo 2s ease-in-out infinite; }
     /* accesa per più di metà del tempo, poi si spegne del tutto; un filetto scuro la stacca dai fondi chiari */
     @keyframes tv-giallo {
       0%, 55%, 100% { box-shadow: inset 0 0 0 7px #ffd400, inset 0 0 0 9px #0f172a; }
       70%, 85% { box-shadow: inset 0 0 0 7px rgba(255,212,0,0), inset 0 0 0 9px rgba(15,23,42,0); }
     }
     /* riquadri: lampeggia TUTTA la cornice, compresa la fascia colorata già presente (in alto, o a sinistra nei gruppi) */
-    #tv-bacheca .tv-box.tv-cornice { animation: tv-giallo-box 1s ease-in-out infinite; }
+    #tv-bacheca .tv-box.tv-cornice { animation: tv-giallo-box 2s ease-in-out infinite; }
     /* cornice larga (fuori e dentro il bordo) con un alone giallo attorno: si vede anche da lontano */
     #tv-bacheca .tv-box { position: relative; }
     @keyframes tv-giallo-box {
       0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 8px #ffd400, 0 0 46px 16px rgba(255,212,0,.75), inset 0 0 0 8px #ffd400, inset 0 0 0 11px #0f172a; }
       70%, 85% { border-color: var(--c, #1e40af); box-shadow: 0 0 0 8px rgba(255,212,0,0), 0 0 46px 16px rgba(255,212,0,0), inset 0 0 0 8px rgba(255,212,0,0), inset 0 0 0 11px rgba(15,23,42,0); }
     }
-    #tv-bacheca .tv-marchio.tv-cornice { animation: tv-giallo-marchio 1s ease-in-out infinite; }
+    #tv-bacheca .tv-marchio.tv-cornice { animation: tv-giallo-marchio 2s ease-in-out infinite; }
     @keyframes tv-giallo-marchio {
       0%, 55%, 100% { box-shadow: 0 0 0 5px #ffd400, 0 0 46px 14px rgba(255,212,0,.75), inset 0 0 0 7px #ffd400; }
       70%, 85% { box-shadow: 0 0 0 5px rgba(255,212,0,0), 0 0 46px 14px rgba(255,212,0,0), inset 0 0 0 7px rgba(255,212,0,0); }
     }
     /* cartellini sulla cartina: è il loro bordo che lampeggia di giallo */
-    #tv-bacheca .tv-cartello.fuoco { border-width: 6px; animation: tv-bordo 1s ease-in-out infinite; }
+    #tv-bacheca .tv-cartello.fuoco { border-width: 6px; animation: tv-bordo 2s ease-in-out infinite; }
     @keyframes tv-bordo {
       0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 3px #0f172a, 0 0 22px 9px rgba(255,212,0,.9); }
       70%, 85% { border-color: var(--bc, #ca8a04); box-shadow: 0 0 0 3px rgba(15,23,42,0), 0 0 22px 9px rgba(255,212,0,0); }
@@ -14468,7 +14468,7 @@
     #tv-bacheca .tv-pin.giallo { background: #facc15 !important; border-color: #a16207; z-index: 7; }
     #tv-bacheca .tv-staz.giallo { background: #fde047; border-color: transparent; }
     /* focus fatto solo dalla cornice bianca lampeggiante (con un bordino scuro perché si veda anche sul chiaro) */
-    #tv-bacheca .cornice2 { outline: 5px solid #ffffff; outline-offset: 3px; box-shadow: 0 0 0 11px #0f172a; z-index: 9; animation: tv-lampeggio 1s ease-in-out infinite; }
+    #tv-bacheca .cornice2 { outline: 5px solid #ffffff; outline-offset: 3px; box-shadow: 0 0 0 11px #0f172a; z-index: 9; animation: tv-lampeggio 2s ease-in-out infinite; }
     #tv-bacheca .tv-staz { border-radius: 8px; }
     #tv-bacheca .tv-staz .r1 span.gi { color: #ca8a04; }
     /* Medici: elenco a tutta larghezza in colonne */
@@ -14541,7 +14541,7 @@
     #tv-bacheca .tv-numt .bar { display: inline-block; height: 18px; border-radius: 6px; margin-right: 10px; vertical-align: middle; }
     /* pallino verde in alto a destra: il riquadro si apre con OK (o con un clic nel simulatore) */
     #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
-    #tv-bacheca #tv-griglia > .tv-gruppo.tv-cornice::after, #tv-bacheca #tv-griglia > .tv-box[data-dett].tv-cornice::after { animation: tv-pallino 1s ease-in-out infinite; }
+    #tv-bacheca #tv-griglia > .tv-gruppo.tv-cornice::after, #tv-bacheca #tv-griglia > .tv-box[data-dett].tv-cornice::after { animation: tv-pallino 2s ease-in-out infinite; }
     @keyframes tv-pallino { 0%, 100% { background: #22c55e; transform: scale(1); } 50% { background: #bbf7d0; transform: scale(1.35); } }
     /* Carnevale */
     #tv-bacheca .tv-carn-ed { font-size: 30px; font-weight: 900; color: #9a3412; } #tv-bacheca .tv-carn-ed span { font-size: 24px; color: #64748b; font-weight: 700; }
@@ -14631,7 +14631,7 @@
     #tv-bacheca[data-dett="palestra"] .tv-tipo { font-size: 20px; padding: 3px 9px; }   /* sei giorni + Istruttori su una riga */
     #tv-bacheca .tv-tipo { font-size: 23px; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 3px solid #cbd5e1; color: #334155; background: #f8fafc; }
     #tv-bacheca .tv-tipo.sel { background: #15803d; border-color: #15803d; color: #ffffff; }
-    #tv-bacheca .tv-tipo.fuoco { animation: tv-bordo-tipo 1s ease-in-out infinite; }
+    #tv-bacheca .tv-tipo.fuoco { animation: tv-bordo-tipo 2s ease-in-out infinite; }
     @keyframes tv-bordo-tipo { 0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 3px #ffd400, 0 0 0 5px #0f172a; } 70%, 85% { border-color: #15803d; box-shadow: 0 0 0 3px transparent, 0 0 0 5px transparent; } }
     #tv-bacheca .tv-tipi-nota { font-size: 20px; color: #64748b; margin: -4px 0 8px; }
     #tv-bacheca #tv-griglia > .tv-gruppo::after, #tv-bacheca #tv-griglia > .tv-box[data-dett]::after {
