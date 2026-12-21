@@ -46,7 +46,7 @@
   #suggerimento { font-size: 12px; color: #9ca3af; text-align: center; line-height: 1.4; }
 </style>
 </head>
-<body>
+<body tabindex="-1">
 <div id="pagina">
   <div id="zona-tv">
     <div id="tv">
@@ -76,7 +76,7 @@
       <button id="dx" data-k="ArrowRight" title="Destra">▶</button>
       <button id="giu" data-k="ArrowDown" title="Giù">▼</button>
     </div>
-    <div id="suggerimento">Puoi usare anche la tastiera:<br>frecce · Invio = OK<br>Esc o Backspace = Indietro<br>H = Home</div>
+    <div id="suggerimento">Clic su un riquadro = OK<br>Puoi usare anche la tastiera:<br>frecce · Invio = OK<br>Esc o Backspace = Indietro<br>H = Home</div>
   </div>
 </div>
 <script>
@@ -108,7 +108,7 @@
   document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { tasto(b.dataset.k); app.focus && 0; }));
   document.getElementById("accensione").addEventListener("click", carica);
   document.getElementById("ricarica").addEventListener("click", carica);
-  fonte.addEventListener("change", () => { try { localStorage.setItem("simulatore-tv-fonte", fonte.value); } catch (e) {} carica(); });
+  fonte.addEventListener("change", () => { try { localStorage.setItem("simulatore-tv-fonte", fonte.value); } catch (e) {} fonte.blur(); carica(); });
   const MAPPA = { ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight", Enter: "Enter", " ": "Enter",
     Escape: "Escape", Backspace: "Escape", h: "Home", H: "Home" };
   document.addEventListener("keydown", (e) => {
@@ -120,8 +120,14 @@
     const b = document.querySelector(`[data-k="${k}"]`);
     if (b) { b.classList.add("premuto"); setTimeout(() => b.classList.remove("premuto"), 120); }
   });
-  // se si clicca dentro lo schermo, i tasti vanno alla pagina della TV: si riporta il focus qui
-  setInterval(() => { if (document.activeElement === app) window.focus(); }, 500);
+  // si può cliccare direttamente sui riquadri dello schermo (la bacheca lo tratta come OK su quel riquadro);
+  // dopo il clic, e dopo aver cambiato la scelta in basso, i tasti (frecce, Invio, Esc) devono tornare qui
+  function riprendiTasti() {
+    const a = document.activeElement;
+    if (a === app || a === fonte) { a.blur(); window.focus(); document.body.focus(); }
+  }
+  setInterval(riprendiTasti, 300);
+  window.addEventListener("blur", () => setTimeout(riprendiTasti, 50));
   window.addEventListener("resize", adatta);
   adatta(); carica();
 </script>

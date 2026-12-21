@@ -14519,7 +14519,12 @@
     #tv-bacheca .tv-numt th { font-size: 24px; text-align: left; color: #64748b; padding: 4px 10px; }
     #tv-bacheca .tv-numt td { font-size: 26px; font-weight: 800; padding: 4px 10px; border-top: 2px solid #e2e8f0; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #tv-bacheca .tv-numt td:nth-child(3), #tv-bacheca .tv-numt td:nth-child(4) { width: 36%; }
-    #tv-bacheca .tv-numt .bar { display: inline-block; height: 18px; border-radius: 6px; margin-right: 10px; vertical-align: middle; max-width: 70%; }
+    #tv-bacheca .tv-numt .bar { display: inline-block; height: 18px; border-radius: 6px; margin-right: 10px; vertical-align: middle; }
+    /* pallino verde in alto a destra: il riquadro si apre con OK (o con un clic nel simulatore) */
+    #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
+    #tv-bacheca #tv-griglia > .tv-gruppo::after, #tv-bacheca #tv-griglia > .tv-box[data-dett]::after {
+      content: ""; position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%;
+      background: #22c55e; box-shadow: 0 0 0 3px #ffffff, 0 1px 4px rgba(0, 0, 0, 0.35); z-index: 3; pointer-events: none; }
     #tv-bacheca .tv-gtit { grid-column: 1 / -1; font-size: 22px; font-weight: 900; color: #fff; background: #475569; border-radius: 8px; padding: 4px 12px; margin: 8px 0 4px; }
     #tv-bacheca .tv-gtit:first-child { margin-top: 0; }
     #tv-bacheca #tv-offerta.due { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-content: start; }
@@ -14830,7 +14835,7 @@
   const fasceTesto = (fasce) => (fasce && fasce.length) ? fasce.join(" · ") : "chiuso";
   function elencoConCartina(cfg) {
     return {
-      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda,
+      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
       // cartina e elenco a metà schermo ciascuno (Carburanti: cartina più larga, l'elenco è corto); senza cartina: tutto elenco
@@ -14868,6 +14873,7 @@
           if (cfg.schede) box.closest(".tv-box").classList.add("scuro");
         }
         if (!voci.some(v => v.id === V.staz)) V.staz = voci.length ? voci[0].id : null;
+        if (cfg.fisso) V.staz = null;                       // videata da sola lettura: nessun rigo scelto
         mostraElenco();
       },
     };
@@ -15056,7 +15062,7 @@
     // EMERGENZE: i numeri si leggono dal servizio Emergenze dell'app (un numero aggiunto lì compare da solo); una scheda per
     // numero su fondo scuro, divise in tre gruppi; le frecce passano da una scheda all'altra con la cornice bianca
     emergenze: elencoConCartina({
-      colore: "#dc2626", senzaCartina: true, schede: true,
+      colore: "#dc2626", senzaCartina: true, schede: true, fisso: true,   // si leggono e basta: nessuna cornice, frecce ignorate
       titoloLista: "🚨 Emergenze · numeri utili",
       voci: () => {
         const ICO = [[/unico/i, "🆘"], [/carabinieri/i, "🚓"], [/polizia locale/i, "🚔"], [/polizia/i, "👮"], [/infanzia/i, "🧒"], [/fuoco/i, "🚒"],
@@ -15187,8 +15193,8 @@
           `${cella("🏠", "arrivati", a0.arrivati, "#15803d")}${cella("🧳", "partiti", a0.partiti, "#b45309")}</div>`;
         const max = Math.max(...A.map(x => Math.max(x.nati || 0, x.morti || 0)), 1);
         const storia = `<table class="tv-numt"><tr><th>Anno</th><th>Abitanti</th><th>Nati</th><th>Morti</th></tr>${A.map(x => `<tr><td>${x.anno}${x.completo ? "" : "*"}</td><td>${n(x.pop_fine)}</td>` +
-          `<td><span class="bar" style="width:${(x.nati / max * 100).toFixed(0)}%;background:#f9a8d4"></span>${n(x.nati)}</td>` +
-          `<td><span class="bar" style="width:${(x.morti / max * 100).toFixed(0)}%;background:#cbd5e1"></span>${n(x.morti)}</td></tr>`).join("")}</table>` +
+          `<td><span class="bar" style="width:${(x.nati / max * 70).toFixed(0)}%;background:#f9a8d4"></span>${n(x.nati)}</td>` +
+          `<td><span class="bar" style="width:${(x.morti / max * 70).toFixed(0)}%;background:#94a3b8"></span>${n(x.morti)}</td></tr>`).join("")}</table>` +
           `<div class="tv-piccolo">* anno in corso, dati provvisori fino a ${esc(fino)} · fonte ISTAT</div>`;
         return [["ab", "#2563eb", "👥 Abitanti", ab], ["anno", "#2563eb", `📅 Nel ${a0.anno} (gennaio – ${esc(fino)})`, anno], ["storia", "#475569", "📈 Anno per anno", storia]];
       },
@@ -15515,7 +15521,7 @@
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
     if (b.classList.contains("dettaglio")) {                        // videata di dettaglio: Indietro torna ai servizi del gruppo
-      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { if (DETTAGLI[b.dataset.dett] && DETTAGLI[b.dataset.dett].dopo) muoviStazione(k); }   // senza elenco: frecce ignorate
+      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { const df = DETTAGLI[b.dataset.dett]; if (df && df.dopo && !df.fisso) muoviStazione(k); }   // senza elenco: frecce ignorate
       else if (indietro) chiudiDettaglio();
       return;
     }
@@ -15547,6 +15553,22 @@
   // i tasti del telecomando servono solo alla bacheca: l'app nascosta sotto non deve riceverli (aprirebbe i suoi servizi)
   document.addEventListener("keydown", (e) => { tasto(e.key); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }, true);
   window.addEventListener("message", (e) => { if (e.data && e.data.pu === "tasto") tasto(e.data.k); });
+  // clic del mouse (Simulatore-TV sul PC): come portare la cornice su quel riquadro e premere OK; nelle videate con
+  // elenco il clic sceglie il rigo. Sulla TV vera non c'è mouse: non cambia nulla.
+  document.addEventListener("click", (e) => {
+    const d = $("tv-chiudi");
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (d && d.classList.contains("aperta")) return;
+    if (b.classList.contains("dettaglio")) {
+      const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz");
+      if (r && df && df.dopo && !df.fisso && r.dataset.id !== V.staz) { V.staz = r.dataset.id; clic(); mostraElenco(); }
+      return;
+    }
+    const box = e.target.closest("#tv-griglia > .tv-box");
+    if (!box || !(box.classList.contains("tv-gruppo") || box.dataset.dett)) return;
+    document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x === box));
+    tasto("Enter");
+  }, true);
 })();
 </script>
 </body>
