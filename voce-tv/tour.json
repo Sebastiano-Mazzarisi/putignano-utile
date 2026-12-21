@@ -2,36 +2,176 @@
  {
   "focus": "titolo",
   "testo": "Benvenuti in Putignano Utile, l'app gratuita che raccoglie in un unico posto le informazioni che servono ogni giorno a chi vive a Putignano. Non serve registrarsi: si apre dal telefono, dal computer e, come state vedendo, anche sulla TV di casa.",
-  "file": "01-titolo-74ffb00e.mp3"
+  "file": "titolo-94ae4307.mp3"
  },
  {
   "focus": "titolo",
-  "testo": "Perché è utile? Perché evita di cercare in tanti posti diversi. Qual è la farmacia di turno, che cosa si butta stasera, dove costa meno la benzina, a che ora parte il treno: le risposte sono tutte qui, a portata di mano. I servizi sono raccolti in quattro gruppi. Vediamoli insieme.",
-  "file": "02-titolo-8648a7d4.mp3"
+  "testo": "Perché è utile? Perché evita di cercare in tanti posti diversi. Qual è la farmacia di turno, che cosa si butta stasera, dove costa meno la benzina, a che ora parte il treno: le risposte sono tutte qui, a portata di mano. I servizi sono raccolti in quattro gruppi. Vediamoli insieme, uno per uno.",
+  "file": "titolo-a7d5cf48.mp3"
  },
  {
   "focus": "salute",
-  "testo": "Il primo gruppo è Salute, Sicurezza ed Emergenze. Qui trovate i numeri di emergenza, i defibrillatori, le farmacie, i medici, i pediatri, le ambulanze e i veterinari.",
-  "file": "03-salute-66dc25f9.mp3"
+  "testo": "Il primo gruppo è Salute, Sicurezza ed Emergenze: tutto quello che è bene avere sotto mano quando serve aiuto.",
+  "file": "salute-1b62aaea.mp3"
+ },
+ {
+  "focus": "emergenze",
+  "testo": "In Emergenze ci sono i numeri da chiamare subito, a partire dal numero unico, uno uno due. Sotto trovate quelli di pubblica utilità e quelli di Putignano, come la Polizia Locale.",
+  "file": "emergenze-5a5230f3.mp3"
+ },
+ {
+  "focus": "defibrillatori",
+  "testo": "Qui vedete dove sono i defibrillatori. Il verde indica quelli disponibili ventiquattro ore su ventiquattro, l'arancione quelli con orari limitati, il giallo quelli da verificare.",
+  "file": "defibrillatori-c59f64dc.mp3"
+ },
+ {
+  "focus": "farmacia",
+  "testo": "Ecco la farmacia di turno, con indirizzo, telefono e orari. Accanto c'è la guardia medica, e sotto l'elenco delle farmacie di Putignano con i prossimi turni.",
+  "file": "farmacia-214aa550.mp3"
+ },
+ {
+  "focus": "medici",
+  "testo": "Per i medici di base trovate l'elenco con gli orari di oggi. Scorrendo i nomi, a sinistra compaiono l'indirizzo, il telefono e gli orari di tutta la settimana.",
+  "file": "medici-eaf49bf2.mp3"
+ },
+ {
+  "focus": "pediatri",
+  "testo": "Lo stesso vale per i pediatri, con la cartina che mostra dove si trova ogni studio.",
+  "file": "pediatri-c5c92b0c.mp3"
+ },
+ {
+  "focus": "ambulanze",
+  "testo": "Questi sono i servizi privati di ambulanza, a Putignano e nei paesi vicini, per i trasporti programmati. Per le emergenze si chiama sempre l'uno uno due.",
+  "file": "ambulanze-f1519bd8.mp3"
+ },
+ {
+  "focus": "veterinari",
+  "testo": "E per gli amici a quattro zampe, i veterinari: dove sono e come contattarli.",
+  "file": "veterinari-8452c10e.mp3"
+ },
+ {
+  "focus": "qr-pu",
+  "testo": "Volete Putignano Utile anche sul telefono? Inquadrate questo codice con la fotocamera e l'app si apre subito.",
+  "file": "qr-pu-45e46922.mp3"
  },
  {
   "focus": "civici",
-  "testo": "Il secondo è Servizi Civici, Utility e Territorio: i numeri del Comune e dei guasti, gli avvisi del Comune, il calendario dei rifiuti, il meteo, Putignano in numeri e i necrologi.",
-  "file": "04-civici-d2918736.mp3"
+  "testo": "Il secondo gruppo è Servizi Civici, Utility e Territorio: il Comune, la casa e la vita della città.",
+  "file": "civici-1e67dffc.mp3"
+ },
+ {
+  "focus": "servizi",
+  "testo": "In Servizi ci sono i numeri del Comune, quelli per i guasti dell'acqua e della luce, e quello per treni e bus.",
+  "file": "servizi-01660701.mp3"
+ },
+ {
+  "focus": "avvisi",
+  "testo": "Gli Avvisi del Comune arrivano dall'Albo pretorio: strade chiuse e divieti, avvisi, bandi, consigli comunali e pubblicazioni di matrimonio. A sinistra si legge l'avviso scelto.",
+  "file": "avvisi-793f05f9.mp3"
+ },
+ {
+  "focus": "rifiuti",
+  "testo": "Che butto? Qui c'è la risposta: che cosa esporre stasera, che cosa domani e nei prossimi sette giorni. In basso, gli orari del Centro Comunale di Raccolta.",
+  "file": "rifiuti-46f8562d.mp3"
+ },
+ {
+  "focus": "meteo",
+  "testo": "Il meteo di Putignano: com'è il tempo adesso, nelle prossime ore e nei prossimi giorni, con le eventuali allerte della Protezione Civile.",
+  "file": "meteo-ceeef339.mp3"
+ },
+ {
+  "focus": "nati",
+  "testo": "Putignano in numeri racconta la città con i dati dell'Istat: quanti siamo, quanti sono nati, quanti ci hanno lasciato, chi è arrivato e chi è partito, anno per anno.",
+  "file": "nati-41a089d3.mp3"
+ },
+ {
+  "focus": "decessi",
+  "testo": "Nei Necrologi ci sono le ultime dieci persone scomparse, con in evidenza quelle degli ultimi cinque giorni. A destra, i recapiti delle agenzie funebri.",
+  "file": "decessi-db66f71e.mp3"
  },
  {
   "focus": "mobilita",
-  "testo": "Il terzo è Mobilità, Spesa e Vita Quotidiana: i prezzi dei carburanti, i parcheggi, gli aerei, i treni e i pullman, gli orari dei supermercati e i menu delle rosticcerie.",
-  "file": "05-mobilita-b0f1bf7b.mp3"
+  "testo": "Il terzo gruppo è Mobilità, Spesa e Vita Quotidiana: per muoversi, fare acquisti e organizzare la giornata.",
+  "file": "mobilita-d2f1ffdd.mp3"
+ },
+ {
+  "focus": "carburanti",
+  "testo": "I prezzi dei carburanti, distributore per distributore, dal più conveniente al più caro. In alto si sceglie il tipo di rifornimento, e la cartina mostra dove andare.",
+  "file": "carburanti-e97e2cc7.mp3"
+ },
+ {
+  "focus": "parcheggio",
+  "testo": "Dove parcheggiare? In blu le strisce a pagamento, in verde i parcheggi gratuiti, in grigio quelli di cui non è indicato il costo.",
+  "file": "parcheggio-02c43d6a.mp3"
+ },
+ {
+  "focus": "aeroporto",
+  "testo": "Aerei Bari è il tabellone dell'aeroporto: partenze e arrivi, con lo stato di ogni volo e la sua rotta sulla cartina.",
+  "file": "aeroporto-1d201f7f.mp3"
+ },
+ {
+  "focus": "treni",
+  "testo": "Treni Putignano mostra le partenze e gli arrivi della nostra stazione. Scegliendo un treno se ne vedono il percorso, le fermate e gli eventuali ritardi.",
+  "file": "treni-dfa298c6.mp3"
+ },
+ {
+  "focus": "trenibari",
+  "testo": "Treni Bari fa lo stesso per la stazione di Bari Centrale: comodo per chi deve prendere una coincidenza o aspetta qualcuno.",
+  "file": "trenibari-fa05c010.mp3"
+ },
+ {
+  "focus": "pullman",
+  "testo": "Ci sono anche i pullman FlixBus, in partenza e in arrivo, con orari e percorso.",
+  "file": "pullman-5bb7b3f8.mp3"
+ },
+ {
+  "focus": "supermercati",
+  "testo": "I supermercati di Putignano, con gli orari di oggi: si vede a colpo d'occhio quali sono aperti in questo momento e dove si trovano.",
+  "file": "supermercati-9c857b0e.mp3"
+ },
+ {
+  "focus": "rosticcerie",
+  "testo": "Non avete voglia di cucinare? Qui trovate il menu del giorno delle rosticcerie.",
+  "file": "rosticcerie-56e38074.mp3"
  },
  {
   "focus": "tempo",
-  "testo": "Il quarto è Tempo Libero, Eventi e Informazione: il Carnevale, la palestra, le notizie, la guida TV e i video che presentano i servizi.",
-  "file": "06-tempo-92176ff5.mp3"
+  "testo": "Il quarto gruppo è Tempo Libero, Eventi e Informazione: per sapere che cosa succede e che cosa fare.",
+  "file": "tempo-467c9821.mp3"
+ },
+ {
+  "focus": "carnevale",
+  "testo": "Il Carnevale di Putignano, con tutto il programma: a destra gli appuntamenti, a sinistra quanti giorni mancano a quello scelto.",
+  "file": "carnevale-792e9995.mp3"
+ },
+ {
+  "focus": "joyfit",
+  "testo": "La palestra Joy Fit: i corsi di ogni giorno con i loro orari, gli istruttori e i recapiti.",
+  "file": "joyfit-41f5c440.mp3"
+ },
+ {
+  "focus": "notizie",
+  "testo": "Le ultime notizie della zona, aggiornate durante la giornata. Con il codice a sinistra si continua a leggere sul telefono.",
+  "file": "notizie-ba58231c.mp3"
+ },
+ {
+  "focus": "tv",
+  "testo": "La guida TV: che cosa c'è in onda adesso, che cosa c'è in prima serata e il palinsesto di ogni canale.",
+  "file": "tv-0535851c.mp3"
+ },
+ {
+  "focus": "video-pu",
+  "testo": "Nei Video ci sono brevi filmati che presentano i servizi uno per uno: si sceglie un titolo e si preme OK.",
+  "file": "video-pu-a36e00d4.mp3"
+ },
+ {
+  "focus": "statistiche",
+  "testo": "Infine le statistiche della nostra pagina Facebook: quante persone ci seguono e quante ne abbiamo raggiunte.",
+  "file": "statistiche-d8deafeb.mp3"
  },
  {
   "focus": "salute",
-  "testo": "Ora tocca a voi. Con le frecce del telecomando scegliete un gruppo, con OK lo aprite, con Indietro tornate qui. E se volete Putignano Utile anche sul telefono, aprite questo primo gruppo e inquadrate il QR code. Buona visione!",
-  "file": "07-salute-2e797bd4.mp3"
+  "testo": "Il tour è finito: ora tocca a voi. Con le frecce del telecomando scegliete un gruppo, con OK lo aprite, con Indietro tornate qui. Grazie dell'attenzione e a presto!",
+  "file": "salute-643640b6.mp3"
  }
 ]

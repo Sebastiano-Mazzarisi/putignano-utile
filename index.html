@@ -16211,7 +16211,7 @@
     setInterval(() => { caricaPullman(); caricaAerei(); }, 2 * 60000);   // pullman e voli ogni 2 minuti
     setInterval(caricaStatistiche, 5 * 60000);                          // statistiche ogni 5 minuti
     setInterval(() => { if (typeof caricaMeteo === "function") caricaMeteo(); }, 30 * 60000);
-    setTimeout(() => location.reload(), 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
+    setTimeout(function ricarica() { if (TOUR.attivo) setTimeout(ricarica, 60000); else location.reload(); }, 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
     setTimeout(disegna, 4000);                        // il meteo arriva dopo i file
   });
 
@@ -16265,14 +16265,36 @@
     if (titolo) V.scelta.aree = boxes[j].x === titolo ? "titolo" : boxes[j].x.dataset.k;   // resta lì anche quando i dati si aggiornano
   }
 
-  // ---- TOUR A VOCE: OK sul titolo "Putignano Utile". Il focus passa da una tappa all'altra e la voce spiega quello che è
-  // evidenziato. Tappe, testi e file audio: voce-tv/tour.json, creato sul PC da Voce-TV.py a partire da Tour-TV.txt.
-  // Se un file audio manca si prova con la voce del televisore. OK o Indietro fermano; una freccia ferma e sposta il focus.
-  const TOUR = { giro: 0, attivo: false, audio: null, ferma: null };
+  // ---- TOUR A VOCE: OK sul titolo "Putignano Utile". La bacheca si sposta da sola di tappa in tappa (titolo, gruppi e
+  // videate dei servizi) e la voce spiega quello che si vede. Tappe, testi e file audio: voce-tv/tour.json, creato sul PC da
+  // Voce-TV.py a partire da Tour-TV.txt. Se un file audio manca si prova con la voce del televisore.
+  // ▶ ◀ tappa dopo / prima; OK o Indietro fermano e si resta dove si è; ▲ ▼ fermano e spostano il focus.
+  const TOUR = { giro: 0, attivo: false, audio: null, ferma: null, passo: 1, apri: 0 };
   function fuocoSu(k) {                                             // k: "titolo" o la chiave di un gruppo
     V.scelta.aree = k;
     $("tv-titolo").classList.toggle("tv-cornice", k === "titolo");
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === k));
+  }
+  // porta la bacheca sulla tappa: titolo e gruppi nella prima videata; un servizio nel suo gruppo, e dopo un attimo si apre
+  // la sua videata. false = servizio che sulla TV non c'è (la tappa si salta)
+  function vaiTappa(k) {
+    clearTimeout(TOUR.apri);
+    const id = "sez-" + k, g = GRUPPI.find(a => serviziDi(a.k).some(d => d.id === id));
+    const base = k === "titolo" || GRUPPI.some(a => a.k === k);
+    if (!base && !g) return false;
+    if (b.classList.contains("dettaglio")) chiudiDettaglio();
+    if (base) {
+      if (V.livello !== "aree") vaiA("aree");
+      fuocoSu(k);
+      return true;
+    }
+    if (V.livello === "aree") fuocoSu(g.k);
+    if (V.livello !== "area" || V.area !== g.k) vaiA("area", g.k);
+    V.scelta[g.k] = id;
+    document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === id));
+    const box = document.querySelector("#tv-griglia > .tv-cornice");
+    if (box && box.dataset.dett) TOUR.apri = setTimeout(() => apriDettaglio(box.dataset.dett), 1200);
+    return true;
   }
   function notaTour(t) { TOUR.nota = t; disegnaPiede(); }
   function suonaFile(f) {                                           // true = letto fino in fondo
@@ -16300,25 +16322,31 @@
     });
   }
   function fermaTour() {
-    TOUR.giro++; TOUR.attivo = false;
+    TOUR.giro++; TOUR.attivo = false; clearTimeout(TOUR.apri);
     if (TOUR.ferma) TOUR.ferma();
     notaTour("");
   }
   async function avviaTour() {
     const mio = ++TOUR.giro;
-    TOUR.attivo = true; clic(); notaTour("🔊 Tour guidato · OK o Indietro per fermarlo");
+    TOUR.attivo = true; clic(); notaTour("🔊 Tour guidato");
     const tappe = await leggi("voce-tv/tour.json");
     let muto = !Array.isArray(tappe) || !tappe.length;
-    for (const t of muto ? [] : tappe) {
+    for (let i = 0; !muto && i < tappe.length;) {
       if (mio !== TOUR.giro) return;
-      fuocoSu(t.focus);
-      const letto = (t.file && await suonaFile(t.file)) || (mio === TOUR.giro && await leggiVoceTv(t.testo));
+      const t = tappe[i];
+      TOUR.salto = 0;
+      if (!vaiTappa(t.focus)) { i = Math.max(0, i + TOUR.passo); if (!i) TOUR.passo = 1; continue; }
+      notaTour(`🔊 Tour guidato ${i + 1}/${tappe.length} · ◀ ▶ tappa prima o dopo · OK per fermarlo`);
+      const letto = (t.file && await suonaFile(t.file)) || (mio === TOUR.giro && !TOUR.salto && await leggiVoceTv(t.testo));
       if (mio !== TOUR.giro) return;
-      if (!letto) { muto = true; break; }
-      await new Promise(z => setTimeout(z, 500));                   // un respiro tra una tappa e l'altra
+      if (!letto && !TOUR.salto) { muto = true; break; }
+      if (!TOUR.salto) await new Promise(z => setTimeout(z, 700));   // un respiro tra una tappa e l'altra
+      if (mio !== TOUR.giro) return;
+      TOUR.passo = TOUR.salto || 1;
+      i = Math.max(0, i + TOUR.passo);
     }
     if (mio !== TOUR.giro) return;
-    TOUR.attivo = false; fuocoSu(muto ? "titolo" : "salute");
+    TOUR.attivo = false; vaiTappa(muto ? "titolo" : "salute");
     notaTour(muto ? "🔇 Voce non disponibile" : "");
     if (muto) setTimeout(() => { if (mio === TOUR.giro) notaTour(""); }, 8000);
   }
@@ -16332,6 +16360,11 @@
     try { if (window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
+    if (TOUR.attivo) {                                              // tour in corso: ▶ ◀ tappa dopo/prima, gli altri lo fermano
+      if (k === "ArrowRight" || k === "ArrowLeft") { TOUR.salto = k === "ArrowRight" ? 1 : -1; clic(); if (TOUR.ferma) TOUR.ferma(); return; }
+      if (ok || indietro || /^Arrow/.test(k)) fermaTour();
+      if (ok || indietro) return;
+    }
     if (b.classList.contains("dettaglio")) {                        // videata di dettaglio: Indietro torna ai servizi del gruppo
       const df = DETTAGLI[b.dataset.dett];
       if (df && df.tipi && tastoTipi(df, k, ok, indietro)) return;   // Carburanti: scelta del rifornimento
@@ -16341,7 +16374,6 @@
       return;
     }
     if (!d.classList.contains("aperta")) {
-      if (TOUR.attivo && (ok || indietro || /^Arrow/.test(k))) { fermaTour(); if (ok || indietro) return; }   // tour in corso: si ferma
       const scelto = document.querySelector("#tv-griglia > .tv-cornice");
       if (ok && V.livello === "aree" && $("tv-titolo").classList.contains("tv-cornice")) { avviaTour(); return; }   // OK sul titolo: tour a voce
       if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
@@ -16376,6 +16408,7 @@
     const d = $("tv-chiudi");
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if (d && d.classList.contains("aperta")) return;
+    if (TOUR.attivo) { tasto("Enter"); return; }                                   // tour in corso: il clic lo ferma
     if (b.classList.contains("dettaglio")) {
       const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz"), t = e.target.closest("#tv-tipi .tv-tipo");
       if (t && df && df.tipi) {                                                    // Carburanti e tabelloni: scelta col mouse
@@ -16388,7 +16421,6 @@
       if (r && df && df.ok) { const v = (V.voci || []).find(x => x.id === r.dataset.id); if (v) df.ok(v); }   // clic = OK
       return;
     }
-    if (TOUR.attivo) { tasto("Enter"); return; }                                   // tour in corso: il clic lo ferma
     if (V.livello === "aree" && e.target.closest("#tv-titolo")) { fuocoSu("titolo"); tasto("Enter"); return; }   // clic sul titolo: tour
     const box = e.target.closest("#tv-griglia > .tv-box");
     if (!box || !(box.classList.contains("tv-gruppo") || box.dataset.dett)) return;
