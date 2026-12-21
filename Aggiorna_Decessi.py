@@ -319,16 +319,40 @@ def foto_nel_manifesto(img, nome=""):
     mask = ((g < 235) | (hsv[..., 1] > 35)).astype(np.uint8) * 255
     k = max(3, W // 150)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+    chiusa = mask.copy()      # maschera prima di togliere le linee sottili: serve per le cornici
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((k * 3, k * 3), np.uint8))   # via testo e linee sottili
     cand = []
-    for c in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
-        x, y, w, h = cv2.boundingRect(c); area = w * h
-        if not 0.015 * W * H <= area <= 0.35 * W * H: continue
-        if y + h / 2 > 0.55 * H or not 0.55 <= w / h <= 1.4: continue
-        pieno = cv2.contourArea(cv2.convexHull(c)) / area          # rettangolo ~1, ovale ~0.78, croci e fiori meno
+
+    def _posto_giusto(x, y, w, h):
+        area = w * h
+        return 0.015 * W * H <= area <= 0.35 * W * H and y + h / 2 <= 0.55 * H and 0.55 <= w / h <= 1.4
+
+    def _aggiungi(x, y, w, h, pieno):
+        # lo stesso riquadro trovato in due modi conta una volta sola
+        for c in cand:
+            cx, cy, cw, ch = c["box"]
+            ix = max(0, min(x + w, cx + cw) - max(x, cx)); iy = max(0, min(y + h, cy + ch) - max(y, cy))
+            if ix * iy > 0.6 * min(w * h, cw * ch): return
         reg = img[y:y + h, x:x + w]
-        if pieno < 0.85 or cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY).std() < 25: continue
-        cand.append({"volto": _ha_volto(reg), "pieno": pieno, "area": area, "x": x + w / 2, "reg": reg, "impronta": _impronta(reg)})
+        if cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY).std() < 25: return
+        cand.append({"volto": _ha_volto(reg), "pieno": pieno, "area": w * h, "x": x + w / 2, "reg": reg,
+                     "impronta": _impronta(reg), "box": (x, y, w, h)})
+
+    # 1) riquadri "pieni": foto con sfondo scuro o colorato
+    for c in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c)
+        if not _posto_giusto(x, y, w, h): continue
+        pieno = cv2.contourArea(cv2.convexHull(c)) / (w * h)          # rettangolo ~1, ovale ~0.78, croci e fiori meno
+        if pieno >= 0.85: _aggiungi(x, y, w, h, pieno)
+    # 2) riquadri "incorniciati": foto con sfondo chiaro (muro bianco, cielo) racchiuse da una cornice sottile;
+    #    il riquadro pieno ne perde i pezzi chiari, ma il contorno della cornice e' un rettangolo perfetto
+    for c in cv2.findContours(chiusa, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c)
+        if not _posto_giusto(x, y, w, h): continue
+        pieno = cv2.contourArea(c) / (w * h)
+        if pieno >= 0.95:
+            b = max(2, k // 3)                                          # si toglie la cornice
+            _aggiungi(x + b, y + b, w - 2 * b, h - 2 * b, pieno)
     if not cand: return None
     archivio = _ricorrenti()
     for c in cand:
