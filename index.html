@@ -15099,7 +15099,7 @@
   // La voce è la stessa del tour: Voce-TV.py prepara i pezzi (voce-tv/avvisi/*.mp3: località, ore, minuti, ritardi, stati)
   // e qui si uniscono uno dopo l'altro togliendo i silenzi, come negli annunci in stazione. Una località nuova, ancora
   // senza voce, si salta ("Treno delle ore 10 e 18, in orario") e viene aggiunta alla pubblicazione successiva.
-  const AVV = { voci: null, letto: 0, pronti: {}, coda: Promise.resolve(), giro: 0, suona: [] };
+  const AVV = { voci: null, letto: 0, pronti: {}, coda: Promise.resolve(), giro: 0, suona: [], fine: null };
   async function vociAvvisi() {
     if (!AVV.voci || Date.now() - AVV.letto > 3600e3) {
       AVV.letto = Date.now();
@@ -15118,24 +15118,25 @@
     const da = Math.max(0, i / buf.sampleRate - 0.03), a = Math.min(buf.duration, k / buf.sampleRate + 0.09);
     return AVV.pronti[file] = { buf, da, dura: a - da };
   }
-  function parla(parti) {                                            // parti: nomi dei pezzi, nell'ordine
+  function parla(parti) {                                            // parti: nomi dei pezzi, nell'ordine ("|" = breve pausa)
     const mio = AVV.giro;
-    AVV.coda = AVV.coda.then(async () => {
+    return AVV.coda = AVV.coda.then(async () => {
       const voci = await vociAvvisi();
       if (!voci || mio !== AVV.giro) return;
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === "suspended") audio.resume().catch(() => {});
-      const pz = (await Promise.all(parti.filter(p => voci[p]).map(p => pezzoVoce(voci[p]).catch(() => null)))).filter(Boolean);
+      const pz = (await Promise.all(parti.filter(p => p === "|" || voci[p]).map(p => p === "|" ? p : pezzoVoce(voci[p]).catch(() => null)))).filter(Boolean);
       if (!pz.length || mio !== AVV.giro || TOUR.attivo) return;     // durante il tour parla solo il tour
       let t = audio.currentTime + 0.05;
-      AVV.suona = pz.map(p => { const n = audio.createBufferSource(); n.buffer = p.buf; n.connect(audio.destination); n.start(t, p.da, p.dura); t += p.dura + 0.04; return n; });
-      await new Promise(f => setTimeout(f, (t - audio.currentTime) * 1000 + 500));
+      AVV.suona = pz.map(p => { if (p === "|") { t += 0.28; return null; } const n = audio.createBufferSource(); n.buffer = p.buf; n.connect(audio.destination); n.start(t, p.da, p.dura); t += p.dura + 0.04; return n; }).filter(Boolean);
+      await new Promise(f => { AVV.fine = f; setTimeout(f, (t - audio.currentTime) * 1000 + 300); });
     }).catch(() => {});
   }
-  function zittisci() { AVV.giro++; AVV.suona.forEach(n => { try { n.stop(); } catch (e) {} }); AVV.suona = []; }
+  function zittisci() { AVV.giro++; AVV.suona.forEach(n => { try { n.stop(); } catch (e) {} }); AVV.suona = []; if (AVV.fine) AVV.fine(); }
   function cambiaVoce() {                                            // 🔊 Voce: sì / no
+    zittisci(); SEG.k = null; SEG.attesa = false;
     V.voce = !V.voce; try { localStorage.setItem("tv-voce", V.voce ? "1" : "0"); } catch (e) {}
-    if (V.voce) parla(["accesi"]); else zittisci();
+    if (V.voce) { SEG.attesa = true; const via = () => { SEG.attesa = false; }; parla(["accesi"]).then(via, via); }
   }
   const chiaveLuogo = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
   // pezzi di un annuncio, es. "Treno per Bari Centrale," + "delle ore 10" + "e 18," + "in orario."
@@ -15151,6 +15152,129 @@
     if (!rit && !base) out.push("schermo");
     return out;
   }
+  // ---- il mezzo col focus, seguito a voce: riepilogo dopo SEGUI_ATTESA (dalla fine di "Avvisi a voce accesi" o da quando il
+  // focus si ferma su un altro rigo), un avviso a ogni arrivo e partenza da una stazione (treni) o sosta (pullman) e il punto
+  // della situazione ogni SEGUI_PUNTO. Un pezzo di cui manca la voce fa saltare solo la sua frase.
+  const SEGUI_ATTESA = 3000, SEGUI_PUNTO = 5 * 60000;
+  const SEG = { k: null, da: 0, ultimo: 0, attesa: false, fermate: null, passata: -1 };
+  const oraV = (ms) => { const d = new Date(ms); return ["ah" + d.getHours()].concat(d.getMinutes() ? ["m" + d.getMinutes()] : []); };
+  const cinque = (ms) => Math.round(ms / 300000) * 300000;
+  const kmTra = (a, c) => Math.hypot((a[0] - c[0]) * 111.32, (a[1] - c[1]) * 111.32 * Math.cos((a[0] + c[0]) / 2 * Math.PI / 180));
+  const stV = (nome) => "st|" + chiaveLuogo(nome);
+  const ritardoDi = (v) => v.eff ? v.eff - v.ora : 0;
+  function frasi(voci) {                                             // raccoglie le frasi: ognuna entra solo se ha tutte le sue voci
+    const out = [];
+    return { out, di: (...p) => { if (p.length && p.every(x => voci[x])) out.push("|", ...p); } };
+  }
+  // stato (in orario, ritardo, imbarco in corso, decollato alle ...) senza la testa dell'avviso
+  function statoV(chi, t, v, voci) {
+    const testa = pezziAvviso(chi, t, Object.assign({}, v, { stato: "previsto" }), voci).length - 1, m = /(\d{1,2}):(\d{2})/.exec(v.stato || "");
+    const p = pezziAvviso(chi, t, v, voci).slice(testa);
+    if (m) p.push("ah" + +m[1], ...(+m[2] ? ["m" + +m[2]] : []));
+    return p;
+  }
+  function riepilogo(chi, t, v, voci, breve) {
+    const x = TB.extra[v.id] || null, F = frasi(voci), part = t === "Partenze", ora = Date.now(), quando = v.eff || v.ora;
+    const testa = pezziAvviso(chi, t, Object.assign({}, v, { stato: "previsto" }), voci).slice(0, -1);
+    if (!breve) F.di("compagnia|" + chiaveLuogo(chi === "pullman" ? "FlixBus" : v.compagnia));
+    if (chi === "aerei") {
+      const canc = /cancell/i.test(v.stato), ev = (re) => { const e = ((x && x.eventi) || []).find(e => re.test(e.x || "")); return e ? e.t : 0; };
+      const vola = x && x.pos && !x.pos.terra && ora - (x.pos.t || 0) < 10 * 60000 && x.pos.eta > ora;
+      if (!breve && x && x.aereo) F.di("aereo|" + chiaveLuogo(x.aereo.modello));
+      F.di(...statoV(chi, t, v, voci));
+      if (!canc && part) {
+        const imb = ev(/^imbarco/i);
+        if (!v.fatto) {
+          if (imb) F.di("imbarco iniziato", ...oraV(imb));
+          else if (cinque(quando - 40 * 60000) > ora && !/gate|chiamata|imbarco/i.test(v.stato)) F.di("imbarco stimato", ...oraV(cinque(quando - 40 * 60000)));
+          if (v.gate) F.di("gate|" + chiaveLuogo(v.gate));
+          const bn = /^(\d+)-(\d+)$/.exec(v.checkin || "");
+          if (!breve && !imb && bn) { if (bn[1] === bn[2]) F.di("banco", "n" + +bn[1]); else F.di("banchi", "n" + +bn[1], "al", "n" + +bn[2]); }
+          F.di(v.eff ? "nuovo decollo" : "decollo", ...oraV(quando));
+        }
+        // atterraggio: quello calcolato dalla posizione dell'aereo in volo; altrimenti una stima dalla distanza
+        const m = /(\d{1,2}):(\d{2})/.exec(v.fatto ? v.stato : ""), via = m ? new Date(v.ora).setHours(+m[1], +m[2], 0, 0) : quando;
+        let a = x && x.aPos; if (!a) a = ((TB.aeroporti || {})[v.iata] || []).slice(0, 2);
+        const stima = a && a.length === 2 ? cinque(via + (kmTra(BARI_AEROPORTO, a) / 780 * 60 + 13) * 60000) : 0;
+        if (vola) F.di("in volo", "atterraggio", ...oraV(x.pos.eta));
+        else if (stima > ora) F.di("atterraggio stimato", ...oraV(stima));
+      } else if (!canc) {
+        if (vola) F.di("in volo");
+        if (!v.fatto) F.di("atterraggio", ...oraV(vola ? x.pos.eta : quando));
+        if (v.nastro) F.di("nastro|" + v.nastro);
+      }
+    } else {
+      F.di(...statoV(chi, t, v, voci));
+      if (!/cancell/i.test(v.stato)) {
+        if (v.bin && !v.fatto) F.di("bin|" + chiaveLuogo(v.bin));
+        if (!v.fatto && v.eff) F.di(part ? "partenza" : "arrivo", ...oraV(v.eff));
+        const tr = chi !== "pullman", f = tr ? ((x && x.fermate) || []) : (v.fermate || []);
+        if (tr && x) {
+          if (x.nonPartito) F.di("non partito", stV(x.origine));
+          else if (x.ultimo && !x.arrivato) F.di("ultimo", stV(x.ultimo), ...(x.oraUltimo ? oraV(x.oraUltimo) : []));
+        } else if (v.pos) {
+          const vic = f.map(k => [kmTra(v.pos, [k.lat, k.lon]), k]).sort((a, c) => a[0] - c[0])[0];
+          if (vic && vic[0] < 8) F.di("vicino a", stV(vic[1].nome));
+        }
+        const rit = tr ? ((x && x.rit) || 0) * 60000 : ritardoDi(v);
+        const pross = tr ? f.find(k => k.t !== 1) : f.find((k, i) => i > SEG.passata && k.ora && k.ora + rit > ora), fine = f[f.length - 1];
+        const oraF = (k) => tr ? (k.a || k.p) + rit : k.ora + rit, nomeF = (k) => tr ? k.s : k.nome;
+        if (pross && pross !== f[0] && pross !== fine && oraF(pross) > ora - 5 * 60000) F.di("prossima", stV(nomeF(pross)), ...oraV(oraF(pross)));
+        if (fine && pross && oraF(fine) > ora) F.di("arrivo a", stV(nomeF(fine)), ...oraV(oraF(fine)));
+      }
+    }
+    return testa.concat(F.out);
+  }
+  // arrivi e partenze dalle fermate del mezzo seguito, rispetto alla lettura precedente
+  function novitaFermate(chi, t, v, voci) {
+    const x = TB.extra[v.id], prima = SEG.fermate, F = [], testa = () => pezziAvviso(chi, t, Object.assign({}, v, { stato: "previsto" }), voci).slice(0, 1);
+    const dire = (cosa, nome, ms) => { const P = frasi(voci); P.di(cosa, stV(nome), ...(ms ? oraV(ms) : [])); if (P.out.length) F.push(P.out); };
+    let prossima = null;
+    if (chi === "pullman") {
+      const f = v.fermate || [], rit = ritardoDi(v), ora = Date.now(), qui = {};
+      f.forEach((k, i) => {
+        const p = prima && prima[i], km = v.pos ? kmTra(v.pos, [k.lat, k.lon]) : null;
+        // con la posizione GPS: alla sosta entro 700 metri, ripartito oltre 1,2 km; senza GPS vale l'orario previsto
+        qui[i] = km !== null ? (km < 0.7 ? "li" : km < 1.2 && p === "li" ? "li" : "") : k.ora && k.ora + rit <= ora ? "ora" : "";
+        if (!prima) return;
+        if (qui[i] === "li" && p !== "li") dire("arrivato a", k.nome, 0);
+        if (km !== null && !qui[i] && p === "li") { dire("partito da", k.nome, 0); SEG.passata = i; prossima = f[i + 1]; }
+        if (qui[i] === "ora" && !p && ora - k.ora - rit < 3 * 60000) dire("secondo orario", k.nome, k.ora + rit);
+      });
+      SEG.fermate = qui;
+      if (prossima && prossima.ora) { const P = frasi(voci); P.di("prossima", stV(prossima.nome), ...oraV(prossima.ora + rit)); F.push(P.out); }
+    } else {
+      const f = x && x.fermate; if (!f) return [];
+      const qui = {};
+      f.forEach((k, i) => {
+        qui[i] = k.pr ? 2 : k.ar ? 1 : 0;
+        if (!prima || qui[i] <= (prima[i] || 0)) return;
+        if (qui[i] === 2) { dire("partito da", k.s, k.pr); prossima = f[i + 1]; } else { dire("arrivato a", k.s, k.ar); prossima = null; }
+      });
+      SEG.fermate = qui;
+      if (F.length > 2) F.splice(0, F.length - 2);                  // più fermate insieme: solo le ultime
+      if (prossima && prossima.a) { const P = frasi(voci); P.di("prossima", stV(prossima.s), ...oraV(prossima.a + (x.rit || 0) * 60000)); F.push(P.out); }
+    }
+    return F.length ? testa().concat(...F) : [];
+  }
+  function seguiMezzo() {
+    const chi = b.dataset.dett, def = DETTAGLI[chi];
+    if (!V.voce || !def || !def.voce || TOUR.attivo) { if (SEG.k) { SEG.k = null; zittisci(); } return; }
+    if (SEG.attesa) return;
+    const t = tipoTab(chi), v = (V.voci || []).find(k => k.id === V.staz), k = v ? [chi, t, v.id].join(" ") : null, ora = Date.now();
+    if (k !== SEG.k) {                                               // altro rigo: si smette di parlare di quello di prima
+      if (SEG.k) zittisci();
+      SEG.k = k; SEG.da = ora; SEG.ultimo = 0; SEG.fermate = null; SEG.passata = -1; return;
+    }
+    if (!v || ora - SEG.da < SEGUI_ATTESA || !AVV.voci) { if (!AVV.voci) vociAvvisi(); return; }
+    if (!SEG.ultimo) {
+      if (chi !== "pullman" && TB.extra[v.id] === undefined && ora - SEG.da < 8000) return;      // dettagli del viaggio in arrivo
+      SEG.ultimo = ora; novitaFermate(chi, t, v, AVV.voci); parla(riepilogo(chi, t, v, AVV.voci, false)); return;
+    }
+    if (chi !== "aerei") { const n = novitaFermate(chi, t, v, AVV.voci); if (n.length) parla(n); }
+    if (ora - SEG.ultimo >= SEGUI_PUNTO) { SEG.ultimo = ora; parla(["punto"].concat(riepilogo(chi, t, v, AVV.voci, true))); }
+  }
+  setInterval(() => { try { seguiMezzo(); } catch (e) {} }, 500);
   function avvisiVoce(chi) {
     const prima = TB.stati[chi], ora = Date.now(), nuovi = {};
     ["Partenze", "Arrivi"].forEach(t => ((TB.dati[chi] || {})[t] || []).forEach(v => { nuovi[t + v.id] = v.stato; }));
