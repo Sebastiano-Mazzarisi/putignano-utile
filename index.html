@@ -14283,7 +14283,7 @@
   const stile = document.createElement("style");
   stile.textContent = `
     html.pu-tv, html.pu-tv body { margin: 0; padding: 0; overflow: hidden; background: #0b1f4d; height: 100%; }
-    html.pu-tv body > *:not(#tv-bacheca) { display: none !important; }
+    html.pu-tv body > *:not(#tv-bacheca):not(.tv-sfoglia) { display: none !important; }
     /* la bacheca si disegna sempre a 1920×1080 e poi si rimpicciolisce/ingrandisce per stare nello schermo:
        sulla TV, sul PC e nell'anteprima la disposizione e gli a capo sono identici */
     #tv-bacheca { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; box-sizing: border-box; padding: 28.08px 46.08px; display: flex; flex-direction: column; gap: 21.6px;
@@ -14683,6 +14683,13 @@
     #tv-chiudi .tv-dom { background: #ffffff; border-radius: 32.4px; padding: 54px 76.8px; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
     #tv-chiudi .tv-dom p { font-size: 49.68px; font-weight: 900; margin: 0 0 43.2px; color: #0f172a; }
     #tv-chiudi button { font: inherit; font-size: 38.88px; font-weight: 900; padding: 17.28px 57.6px; margin: 0 19.2px; border-radius: 21.6px; border: 5.4px solid #1e40af; background: #ffffff; color: #1e40af; }
+    /* tour: pagina che si volta (vedi sfoglia) */
+    .tv-sfoglia { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2147483647; overflow: hidden; pointer-events: none; perspective: 420vw; }
+    .tv-sfoglia > div { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .tv-sfoglia .tv-foglio { backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+    .tv-sfoglia .tv-foglio * { animation-play-state: paused !important; }
+    .tv-sfoglia .tv-ombra { background: #020617; }
+    .tv-sfoglia .tv-piega { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 99; }
     #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: 6.48px solid #f5a314; }`;
   document.head.appendChild(stile);
 
@@ -16308,6 +16315,43 @@
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === id));
     return true;
   }
+  // PAGINA AVANTI / INDIETRO: la videata che si lascia diventa un foglio che si volta e scopre quella nuova. Entrando (gruppo,
+  // servizio, videata) si volta verso sinistra, tornando indietro verso destra. La testata resta ferma. Restituisce i
+  // millisecondi del movimento (0 = la videata non è cambiata).
+  const SFOGLIA = 1300;
+  const profondita = () => b.classList.contains("dettaglio") ? 2 : V.livello === "area" ? 1 : 0;
+  function viaFoglio() { const f = TOUR.foglio; TOUR.foglio = null; if (f) f.remove(); return !!f; }
+  function sfoglia(cambia) {
+    const occupato = viaFoglio();                                   // ▶ premuto più volte di fila: si cambia subito, senza effetto
+    const prima = profondita(), area = V.area;
+    let copia = null;
+    if (!occupato && b.animate) {
+      copia = b.cloneNode(true);
+      const veri = b.querySelectorAll("*"), finti = copia.querySelectorAll("*");
+      veri.forEach((x, n) => { if (x.scrollTop) finti[n].dataset.su = x.scrollTop; });
+      copia.querySelectorAll("video, iframe").forEach(x => { x.removeAttribute("src"); x.removeAttribute("autoplay"); x.innerHTML = ""; });
+    }
+    const esito = cambia(), dopo = profondita();
+    TOUR.moto = 0;
+    if (!copia || (prima === dopo && area === V.area)) return esito;
+    const avanti = dopo === prima ? TOUR.passo > 0 : dopo > prima;
+    const w = document.createElement("div"), ombra = document.createElement("div"), foglio = document.createElement("div"), piega = document.createElement("div");
+    w.className = "tv-sfoglia"; ombra.className = "tv-ombra"; foglio.className = "tv-foglio"; piega.className = "tv-piega";
+    const sopra = Math.round(b.querySelector(".tv-testa").getBoundingClientRect().bottom + 4);
+    ombra.style.clipPath = foglio.style.clipPath = `inset(${sopra}px 0 0 0)`;
+    foglio.style.transformOrigin = avanti ? "0 50%" : "100% 50%";
+    piega.style.background = `linear-gradient(${avanti ? 90 : 270}deg, rgba(2,6,23,.75), rgba(2,6,23,.15) 45%, rgba(255,255,255,.28) 88%, rgba(2,6,23,.25))`;
+    foglio.append(copia, piega); w.append(ombra, foglio);
+    document.body.appendChild(w);                                   // dopo la bacheca vera: gli id cercati nella pagina restano i suoi
+    copia.querySelectorAll("[data-su]").forEach(x => { x.scrollTop = +x.dataset.su; });
+    TOUR.foglio = w; TOUR.moto = SFOGLIA;
+    const come = { duration: SFOGLIA, easing: "cubic-bezier(.4,.1,.6,.9)", fill: "forwards" };
+    ombra.animate([{ opacity: .55 }, { opacity: 0 }], come);
+    piega.animate([{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 1 }], come);
+    foglio.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${avanti ? -100 : 100}deg)` }], come);
+    setTimeout(() => { if (TOUR.foglio === w) viaFoglio(); }, SFOGLIA + 30);
+    return esito;
+  }
   function notaTour(t) { TOUR.nota = t; disegnaPiede(); }
   function suonaFile(f) {                                           // true = letto fino in fondo
     return new Promise(fine => {
@@ -16346,7 +16390,7 @@
     return (file && await suonaFile(file)) || (!interrotto() && await leggiVoceTv(testo));
   }
   function fermaTour() {
-    TOUR.giro++; TOUR.attivo = false;
+    TOUR.giro++; TOUR.attivo = false; viaFoglio();
     if (TOUR.ferma) TOUR.ferma();
     notaTour("");
   }
@@ -16359,16 +16403,19 @@
       if (mio !== TOUR.giro) return;
       const t = tappe[i];
       TOUR.salto = 0;
-      const interrotto = () => mio !== TOUR.giro || !!TOUR.salto, inizio = Date.now();
-      if (!vaiTappa(t.focus)) { i = Math.max(0, i + TOUR.passo); if (!i) TOUR.passo = 1; continue; }
+      const interrotto = () => mio !== TOUR.giro || !!TOUR.salto;
+      if (!sfoglia(() => vaiTappa(t.focus))) { i = Math.max(0, i + TOUR.passo); if (!i) TOUR.passo = 1; continue; }
       notaTour(`🔊 Tour guidato ${i + 1}/${tappe.length} · ◀ ▶ tappa prima o dopo · OK per fermarlo`);
+      await pausaTour(TOUR.moto);                                   // prima finisce di voltarsi la pagina
+      const inizio = Date.now();
       let letto = true;
       if (V.livello === "area") {                                   // servizio: prima il riquadro (la voce ne dice il nome), poi la sua videata
         const box = document.querySelector("#tv-griglia > .tv-cornice"), dett = box && box.dataset.dett;
         if (t.annuncio) letto = await dilloTour(t.fileAnnuncio, t.annuncio, interrotto);
         if (dett && !interrotto()) await pausaTour(TOUR_RIQUADRO - (Date.now() - inizio));
-        if (dett && !interrotto()) apriDettaglio(dett);
-        if (!interrotto()) await pausaTour(800);                    // il tempo di guardare la videata prima che la voce la descriva
+        TOUR.moto = 0;
+        if (dett && !interrotto()) sfoglia(() => apriDettaglio(dett));
+        if (!interrotto()) await pausaTour(TOUR.moto + 500);                    // il tempo di guardare la videata prima che la voce la descriva
       }
       if (letto && !interrotto()) letto = await dilloTour(t.file, t.testo, interrotto);
       if (mio !== TOUR.giro) return;
@@ -16379,7 +16426,7 @@
       i = Math.max(0, i + TOUR.passo);
     }
     if (mio !== TOUR.giro) return;
-    TOUR.attivo = false; vaiTappa(muto ? "titolo" : "salute");
+    TOUR.attivo = false; sfoglia(() => vaiTappa(muto ? "titolo" : "salute"));
     notaTour(muto ? "🔇 Voce non disponibile" : "");
     if (muto) setTimeout(() => { if (mio === TOUR.giro) notaTour(""); }, 8000);
   }

@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "22/12/2026 08:20",
-  "carburanti_aggiornati": "22/12/2026 08:20",
-  "notizie_aggiornate": "22/12/2026 08:20",
+  "ultimo_aggiornamento": "22/12/2026 08:59",
+  "carburanti_aggiornati": "22/12/2026 08:59",
+  "notizie_aggiornate": "22/12/2026 08:59",
   "carburanti": [
     {
       "id": "27534",
@@ -17,37 +17,37 @@
           "carburante": "Benzina",
           "prezzo": 2.08,
           "self": false,
-          "aggiornamento": "18/12/2026 07:42:26"
+          "aggiornamento": "21/12/2026 07:06:00"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.87,
           "self": true,
-          "aggiornamento": "18/12/2026 07:42:26"
+          "aggiornamento": "21/12/2026 07:06:00"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.34,
           "self": false,
-          "aggiornamento": "18/12/2026 07:42:26"
+          "aggiornamento": "21/12/2026 07:06:00"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.13,
           "self": true,
-          "aggiornamento": "18/12/2026 07:42:26"
+          "aggiornamento": "21/12/2026 07:06:00"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.44,
           "self": false,
-          "aggiornamento": "18/12/2026 07:42:26"
+          "aggiornamento": "21/12/2026 07:06:00"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.23,
           "self": true,
-          "aggiornamento": "18/12/2026 07:42:26"
+          "aggiornamento": "21/12/2026 07:06:00"
         }
       ]
     },
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "22/12/2026 08:20",
+  "farmacie_aggiornate": "22/12/2026 08:59",
   "farmacie": {
     "turni": {
       "2026-12-22": [
@@ -424,12 +424,6 @@
     },
     "elenco": [
       {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -445,6 +439,12 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "22/12/2026 08:20",
+  "joyfit_aggiornata": "22/12/2026 08:59",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
