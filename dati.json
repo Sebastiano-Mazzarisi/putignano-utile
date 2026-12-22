@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "22/12/2026 15:57",
-  "carburanti_aggiornati": "22/12/2026 15:57",
-  "notizie_aggiornate": "22/12/2026 15:57",
+  "ultimo_aggiornamento": "22/12/2026 15:59",
+  "carburanti_aggiornati": "22/12/2026 15:59",
+  "notizie_aggiornate": "22/12/2026 15:59",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "22/12/2026 15:57",
+  "farmacie_aggiornate": "22/12/2026 15:59",
   "farmacie": {
     "turni": {
       "2026-12-22": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "22/12/2026 15:57",
+  "joyfit_aggiornata": "22/12/2026 15:59",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,22 +1477,12 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
+  ],
   "allerta": {
     "bollettino": "20261222_1422",
     "giorni": {
-      "2026-12-20": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "",
-        "rischi": {}
-      },
-      "2026-12-21": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "",
-        "rischi": {}
-      },
       "2026-12-22": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1525,8 +1515,7 @@
           "idrogeologico": "verde"
         }
       }
-    },
-    "messaggio_puglia": "n.1 del 20/12/2026"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "22/12/2026 00:04",
