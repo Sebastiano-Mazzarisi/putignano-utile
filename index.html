@@ -14470,6 +14470,11 @@
     #tv-bacheca .tv-cartello.scelto small { display: block; }
     #tv-bacheca .tv-cartello.scelto { white-space: normal; max-width: 460px; }
     #tv-bacheca .tv-cartello b { color: #15803d; }
+    #tv-bacheca .tv-cprezzi { border-collapse: collapse; margin: 6px auto 0; font-size: 18px; color: #334155; }
+    #tv-bacheca .tv-cprezzi th { font-size: 14px; color: #64748b; font-weight: 700; padding: 0 9px; }
+    #tv-bacheca .tv-cprezzi td { padding: 1px 9px; text-align: right; white-space: nowrap; }
+    #tv-bacheca .tv-cprezzi td:first-child { text-align: left; }
+    #tv-bacheca .tv-cprezzi .ora td { background: #dcfce7; color: #14532d; font-weight: 900; }
     /* necrologi a tutto schermo: gli ultimi 10, i 5 più recenti evidenziati; a destra le agenzie funebri */
     #tv-bacheca .tv-n10 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 16px 14px; }
     #tv-bacheca .tv-n10 > div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 8px; border-radius: 16px; background: #f8fafc; min-height: 0; box-shadow: inset 0 0 0 2px #d1d5db; }
@@ -14785,10 +14790,10 @@
 
   async function leggi(f) { try { const r = await fetch(f + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
   async function caricaDati() {
-    const [a, c, e, f, g, h, i, l, n, o, q, r, pk] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json"), leggi("agenzie-funebri.json"),
-      leggi("supermercati.json"), leggi("medici.json"), leggi("veterinari.json"), leggi("coordinate.json"), leggi("defibrillatori.json"), leggi("ambulanze.json"), leggi("albo.json"), leggi("nati.json"), leggi("parcheggi.json")]);
+    const [a, c, e, f, g, h, i, l, n, o, q, r, pk, el] = await Promise.all([leggi("dati.json"), leggi("decessi.json"), leggi("eventi-carnevale.json"), leggi("agenzie-funebri.json"),
+      leggi("supermercati.json"), leggi("medici.json"), leggi("veterinari.json"), leggi("coordinate.json"), leggi("defibrillatori.json"), leggi("ambulanze.json"), leggi("albo.json"), leggi("nati.json"), leggi("parcheggi.json"), leggi("elettrico.json")]);
     if (a) D.dati = a; if (c) D.decessi = c; if (e) D.carnevale = e; if (f) D.agenzie = f;
-    if (g) D.super = g; if (h) D.medici = h; if (i) D.vet = i; if (l) D.coord = l; if (n) D.dae = n; if (o) D.amb = o; if (q) D.albo = q; if (r) D.numeri = r; if (pk) D.pk = pk;
+    if (g) D.super = g; if (h) D.medici = h; if (i) D.vet = i; if (l) D.coord = l; if (n) D.dae = n; if (o) D.amb = o; if (q) D.albo = q; if (r) D.numeri = r; if (pk) D.pk = pk; if (el) D.elettrico = el;
     D.letti = Date.now();
     disegna();
   }
@@ -15784,9 +15789,16 @@
       el.onended = () => { agg(); if ($("tv-vpu-nota")) $("tv-vpu-nota").textContent = "Fine del video · OK per rivederlo"; };
     }, 50);
   }
+  // colonnine per le auto elettriche (elettrico.json; posizioni in coordinate.json), come il bottone Elettrico dell'app
+  function colonnineTv() {
+    return ((D.elettrico && D.elettrico.colonnine) || []).map((x, i) => { const c = coordDi(x.indirizzo);
+      return { id: "el" + i, el: x, nome: x.operatore || "", lat: c && c.lat, lon: c && c.lon, colore: "#0891b2", pb: x.prezzo, 
+        via: esc(x.indirizzo || "") + (c ? "" : `<br>${esc(x.orari)}${x.notte ? " · notte " + Number(x.notte).toFixed(2).replace(".", ",") + " €" : ""}`),   // senza posizione: i dati nel rigo
+        destra: Number(x.prezzo).toFixed(2).replace(".", ",") + " €" }; }).sort((a, c) => a.pb - c.pb || a.via.localeCompare(c.via, "it"));
+  }
   function elencoConCartina(cfg) {
     return {
-      voci: cfg.voci, semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco, ok: cfg.ok,
+      voci: cfg.voci, semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, diretto: !!cfg.diretto, soloFuoco: !!cfg.soloFuoco, ok: cfg.ok,
       finestra: cfg.finestra || 0, voce: !!cfg.voce, primo: cfg.primo, tipoIniziale: cfg.tipoIniziale,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
@@ -15829,7 +15841,7 @@
             return tit + `<div class="tv-staz" data-id="${esc(v.id)}" data-g="${esc(v.g || "")}"><div class="r1"><b>${esc(v.nome)}</b>` +
               `<span class="${v.destraCl || ""}">${v.destra || ""}</span></div><div class="via">${v.via || ""}</div></div>`;
           }).join("");
-          if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h || "<div class='tv-medio'>Dati non disponibili</div>"; }
+          if (box.dataset.h !== h) { box.dataset.h = h; if (cfg.diretto) delete box.dataset.stretto; box.innerHTML = h || "<div class='tv-medio'>Dati non disponibili</div>"; }
           if (cfg.schede) box.closest(".tv-box").classList.add("scuro");
         }
         if (cfg.fisso) V.staz = null;                       // videata da sola lettura: nessun rigo scelto
@@ -15839,8 +15851,7 @@
             (cfg.voce ? `<span class="tv-tipo voce${V.voce ? " sel" : ""}${fu === "__voce" && V.inTipi ? " fuoco" : ""}" data-t="__voce">🔊 Voce: ${V.voce ? "SÌ" : "NO"}</span>` : "");
           $("tv-tipi-nota").textContent = cfg.voce
             ? (V.inTipi ? "◀ ▶ Partenze, Arrivi o Voce · OK sulla voce = sì/no · ▼ per scorrere l'elenco" : "▲ in cima all'elenco o Indietro per tornare alle scelte")
-            : cfg.notaTipi ? cfg.notaTipi[V.inTipi ? 0 : 1]
-            : (V.inTipi ? "◀ ▶ scegli il rifornimento · ▼ o OK per scorrere i prezzi" : "▲ sul primo rigo o Indietro per cambiare rifornimento");
+            : cfg.notaTipi[V.inTipi ? 0 : 1] + (cur === "Elettrico" ? " · prezzi al kWh" : "");
         }
         mostraElenco();
       },
@@ -15867,21 +15878,34 @@
       c.classList.toggle("scelto", si);                  // Carburanti e Supermercati: il cartellino si allarga
       if (c.dataset.l == null) { c.dataset.l = parseFloat(c.style.left); c.dataset.t = parseFloat(c.style.top); }
       let l = +c.dataset.l, t = +c.dataset.t;
+      const yp = +c.dataset.y;
+      if (si && t + 36 < yp) t = Math.min(t, yp - 18 - c.offsetHeight * 1.075);   // cartellino sopra il punto: cresce verso l'alto e non lo copre
       if (si && mappa) {                                   // il cartellino allargato non deve uscire dalla cartina
         const w = c.offsetWidth * 1.15, hh = c.offsetHeight * 1.15, W = mappa.clientWidth, H = mappa.clientHeight;
         l = Math.min(Math.max(l, 10 + (w - c.offsetWidth) / 2), W - c.offsetWidth - (w - c.offsetWidth) / 2 - 10);
         t = Math.min(Math.max(t, 10 + (hh - c.offsetHeight) / 2), H - c.offsetHeight - (hh - c.offsetHeight) / 2 - 10);
+        // spinto dal bordo sopra il suo punto: si mette dall'altra parte, dove c'è posto
+        const m = (hh - c.offsetHeight) / 2, xp = +c.dataset.x;
+        if (yp > t - m && yp < t + c.offsetHeight + m && xp > l - 14 && xp < l + c.offsetWidth + 14)
+          t = yp + 18 + hh + 10 <= H ? yp + 18 + m : Math.max(10 + m, yp - 18 - hh + m);
       }
       c.style.left = l + "px"; c.style.top = t + "px";
     });
     const box = $("tv-offerta");
     if (box && !box.dataset.stretto) { box.dataset.stretto = 1; stringi(box.closest(".tv-box")); }
   }
-  // Carburanti: con il focus sui tipi ◀ ▶ cambiano rifornimento, ▼/OK entrano nell'elenco; nell'elenco ▲ sul primo rigo
+  // Carburanti (diretto): il focus è sempre sull'elenco, ▲ ▼ scorrono i distributori e ◀ ▶ cambiano il rifornimento.
+  // Altri: con il focus sui tipi ◀ ▶ cambiano scelta, ▼/OK entrano nell'elenco; nell'elenco ▲ sul primo rigo
   // e Indietro tornano ai tipi. Restituisce true se il tasto è stato usato qui.
   // Tabelloni: anche "🔊 Voce" tra le scelte (OK = sì/no); entrando nell'elenco si resta sul prossimo mezzo.
   function tastoTipi(df, k, ok, indietro) {
     const righi = [...document.querySelectorAll("#tv-offerta .tv-staz")], dett = b.dataset.dett;
+    if (df.diretto) {
+      if (k !== "ArrowLeft" && k !== "ArrowRight") return false;                          // ▲ ▼ e Indietro: come negli altri elenchi
+      const T = df.tipi(), i = Math.max(0, T.indexOf(V.tipiMem[dett] || T[0]));
+      V.tipiMem[dett] = T[(i + (k === "ArrowRight" ? 1 : -1) + T.length) % T.length];      // si resta sullo stesso distributore, se vende anche questo
+      clic(); df.dopo(); return true;
+    }
     if (V.inTipi) {
       const T = df.tipi().concat(df.voce ? ["__voce"] : []), cur = V.tipiMem[dett] || T[0], fu = V.tipoFuoco || cur;
       if (k === "ArrowLeft" || k === "ArrowRight") {
@@ -16271,20 +16295,37 @@
       },
     },
     carburanti: elencoConCartina({
-      colore: "#ca8a04", coloreLista: "#15803d", titoloMappa: "⛽ Distributori di Putignano", stretto: true,
+      colore: "#ca8a04", coloreLista: "#15803d", titoloMappa: "⛽ Distributori di Putignano", stretto: true, diretto: true,
+      notaTipi: ["", "▲ ▼ scorri l'elenco · ◀ ▶ cambia rifornimento"],
       titoloLista: "💶 Prezzi <span class='tv-piccolo' style='font-weight:700'>· self se c'è</span>",
       // tipi di rifornimento venduti da almeno un distributore, nell'ordine più usato
       tipi: () => { const ci = new Set(); ((D.dati && D.dati.carburanti) || []).forEach(s => (s.prezzi || []).forEach(p => p.prezzo > 0 && ci.add(p.carburante)));
-        const T = ["Benzina", "Gasolio", "GPL", "Metano"].filter(t => ci.has(t)); return T.length ? T : ["Benzina"]; },
+        const T = ["Benzina", "Gasolio", "GPL", "Metano"].filter(t => ci.has(t));
+        return (T.length ? T : ["Benzina"]).concat(colonnineTv().length ? ["Elettrico"] : []); },
       voci: () => {
         const tipo = V.tipiMem.carburanti || "Benzina";
+        if (tipo === "Elettrico") return colonnineTv();
         const prezzo = (s, t) => { const p = (s.prezzi || []).filter(x => x.carburante === t && x.prezzo > 0).sort((a, b) => (b.self - a.self) || a.prezzo - b.prezzo)[0]; return p ? p.prezzo : null; };
         return ((D.dati && D.dati.carburanti) || []).filter(s => +s.lat && +s.lon).map(s => ({ id: s.id || s.indirizzo, lat: +s.lat, lon: +s.lon, s,
           nome: s.bandiera || s.nome || "", pb: prezzo(s, tipo), via: esc(String(s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").trim()) }))
           .filter(v => v.pb)                                          // solo chi vende quel rifornimento
           .map(v => Object.assign(v, { destra: euro(v.pb) })).sort((a, b) => a.pb - b.pb);
       },
-      cartello: (vv) => vv.map(v => esc(v.nome)).join(" / ") + `<small>${vv.map(v => esc(String(v.s.indirizzo || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/,?\s*km.*$/i, "").split(",")[0].trim()) + (v.pb ? " · <b>" + euro(v.pb) + "</b>" : "")).join("<br>")}</small>`,
+      // cartellino del distributore scelto: indirizzo, telefono e tutti i suoi prezzi (in evidenza il rifornimento scelto)
+      cartello: (vv) => {
+        const tipo = V.tipiMem.carburanti || "Benzina", kwh = (n) => Number(n).toFixed(2).replace(".", ",") + " €";
+        if (vv[0].el) return esc(vv[0].nome) + `<small>${vv.map(v => v.via + `<br>🔌 ${esc(v.el.prese)} prese Tipo 2 · ${esc(v.el.kw)} kW<br>🕒 ${esc(v.el.orari)}` +
+          `<table class="tv-cprezzi"><tr class="ora"><td>${v.el.notte ? "Di giorno" : "Prezzo"}</td><td>${kwh(v.el.prezzo)} al kWh</td></tr>` +
+          (v.el.notte ? `<tr><td>Notte (20–7)</td><td>${kwh(v.el.notte)} al kWh</td></tr>` : "") + "</table>").join("<br>")}</small>`;
+        return vv.map(v => esc(v.nome)).join(" / ") + `<small>${vv.map(v => {
+          const P = v.s.prezzi || [], T = [...new Set(P.filter(x => x.prezzo > 0).map(x => x.carburante))];
+          const base = ["Benzina", "Gasolio", "GPL", "Metano"].filter(t => T.includes(t)).concat(T.filter(t => !["Benzina", "Gasolio", "GPL", "Metano"].includes(t)));
+          const min = (t, self) => { const q = P.filter(x => x.carburante === t && !!x.self === self && x.prezzo > 0).map(x => x.prezzo); return q.length ? euro(Math.min(...q)) : "–"; };
+          return v.via + (v.s.telefono ? "<br>📞 " + esc(v.s.telefono) : "") +
+            `<table class="tv-cprezzi"><tr><th></th><th>self</th><th>servito</th></tr>` +
+            base.map(t => `<tr class="${t === tipo ? "ora" : ""}"><td>${esc(t)}</td><td>${min(t, true)}</td><td>${min(t, false)}</td></tr>`).join("") + "</table>";
+        }).join("")}</small>`;
+      },
     }),
     supermercati: elencoConCartina({
       colore: "#0284c7", titoloMappa: "🛒 Supermercati di Putignano", titoloLista: "🕒 Orari di oggi",
@@ -16641,7 +16682,7 @@
   function apriDettaglio(chi) {
     if (!DETTAGLI[chi]) return false;
     b.dataset.dett = chi; $("tv-dett").dataset.h = ""; $("tv-dett").innerHTML = ""; V.staz = null;
-    V.inTipi = !!DETTAGLI[chi].tipi; V.tipoFuoco = null;
+    V.inTipi = !!DETTAGLI[chi].tipi && !DETTAGLI[chi].diretto; V.tipoFuoco = null;   // diretto (Carburanti): il focus è subito sull'elenco
     if (DETTAGLI[chi].tipoIniziale) V.tipiMem[chi] = DETTAGLI[chi].tipoIniziale();   // Palestra: si parte da oggi                    // Carburanti e tabelloni: si parte dalle scelte sopra l'elenco
     b.classList.add("dettaglio");
     disegnaDettaglio();
@@ -16889,6 +16930,23 @@
       TOUR.ferma = esci;
     });
   }
+  // videata con più bottoni sopra l'elenco (Carburanti, treni, aerei, pullman, Palestra, Guida TV): mentre la voce la descrive
+  // si passa da un bottone all'altro, TOUR_BOTTONE millisecondi ciascuno, senza foglio che si arrotola; dopo un giro completo
+  // si torna al primo. Restituisce { resto: millisecondi che mancano alla fine del giro, fine: ferma il giro }.
+  const TOUR_BOTTONE = 5000;
+  function giraBottoni(interrotto) {
+    const dett = b.dataset.dett, df = DETTAGLI[dett], T = b.classList.contains("dettaglio") && df && df.tipi ? df.tipi() : [];
+    if (T.length < 2) return { resto: () => 0, fine: () => {} };
+    const primo = Math.max(0, T.indexOf(V.tipiMem[dett] || T[0])), inizio = Date.now();
+    const scegli = (n) => { V.tipiMem[dett] = V.tipoFuoco = T[(primo + n) % T.length]; V.staz = null; try { df.dopo(); } catch (e) {} };
+    let n = 0;
+    const giro = setInterval(() => {
+      if (interrotto() || b.dataset.dett !== dett || ++n > T.length) return clearInterval(giro);
+      scegli(n);
+    }, TOUR_BOTTONE);
+    return { resto: () => T.length * TOUR_BOTTONE - (Date.now() - inizio),
+      fine: () => { clearInterval(giro); if (!interrotto() && n % T.length && b.dataset.dett === dett) V.tipiMem[dett] = T[primo]; } };   // la scelta di chi guarda non cambia
+  }
   async function dilloTour(file, testo, interrotto) {               // file audio, o in mancanza la voce del televisore
     return (file && await suonaFile(file)) || (!interrotto() && await leggiVoceTv(testo));
   }
@@ -16911,7 +16969,7 @@
       notaTour(`🔊 Tour guidato ${i + 1}/${tappe.length} · ◀ ▶ tappa prima o dopo · OK per fermarlo`);
       await pausaTour(TOUR.moto);                                   // prima finisce di arrotolarsi il foglio
       const inizio = Date.now();
-      let letto = true;
+      let letto = true, bottoni = null;
       if (V.livello === "area") {                                   // servizio: prima il riquadro (la voce ne dice il nome), poi la sua videata
         const box = document.querySelector("#tv-griglia > .tv-cornice"), dett = box && box.dataset.dett;
         if (t.annuncio) letto = await dilloTour(t.fileAnnuncio, t.annuncio, interrotto);
@@ -16920,7 +16978,12 @@
         if (dett && !interrotto()) sfoglia(() => apriDettaglio(dett));
         if (!interrotto()) await pausaTour(TOUR.moto + 500);                    // il tempo di guardare la videata prima che la voce la descriva
       }
-      if (letto && !interrotto()) letto = await dilloTour(t.file, t.testo, interrotto);
+      if (letto && !interrotto()) {
+        bottoni = giraBottoni(interrotto);
+        letto = await dilloTour(t.file, t.testo, interrotto);
+        if (letto && !interrotto()) await pausaTour(bottoni.resto());   // la voce ha finito prima: si completa il giro dei bottoni
+        bottoni.fine();
+      }
       if (mio !== TOUR.giro) return;
       if (!letto && !TOUR.salto) { muto = true; break; }
       if (!TOUR.salto) await pausaTour(1500);                       // un respiro tra una tappa e l'altra
@@ -17016,6 +17079,7 @@
     if (b.classList.contains("dettaglio")) {
       const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz"), t = e.target.closest("#tv-tipi .tv-tipo");
       if (t && df && df.tipi) {                                                    // Carburanti e tabelloni: scelta col mouse
+        if (df.diretto) { V.tipiMem[b.dataset.dett] = t.dataset.t; clic(); df.dopo(); return; }
         V.inTipi = true; V.tipoFuoco = t.dataset.t;
         if (t.dataset.t === "__voce") cambiaVoce();
         else { V.tipiMem[b.dataset.dett] = t.dataset.t; V.staz = null; }

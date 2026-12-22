@@ -1,6 +1,6 @@
 {
  "nota": "Posizioni (OpenStreetMap/Nominatim) degli indirizzi dei servizi, usate dalle cartine della bacheca TV. Le crea e aggiorna Coordinate.py; le voci con \"manuale\": true non vengono mai cambiate dal programma.",
- "aggiornato": "20/12/2026",
+ "aggiornato": "22/12/2026",
  "indirizzi": {
   "Via Anna Frank 33": {
    "lat": 40.845775,
@@ -176,6 +176,58 @@
    "precisione": "luogo",
    "fonte": "OpenStreetMap",
    "manuale": true
+  },
+  "Via Martiri delle Foibe, 1": {
+   "lat": 40.8474,
+   "lon": 17.13023,
+   "precisione": "luogo",
+   "fonte": "reteimprese.it",
+   "manuale": true
+  },
+  "SP 237, 53 (verso Castellana)": {
+   "lat": 40.86572,
+   "lon": 17.14302,
+   "precisione": "luogo",
+   "fonte": "reteimprese.it",
+   "manuale": true
+  },
+  "Via Conversano, 52": {
+   "lat": 40.857687,
+   "lon": 17.118908,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "cercato": "Via Conversano 52, Putignano"
+  },
+  "Via Estramurale a Mezzogiorno, 184": {
+   "lat": 40.847987,
+   "lon": 17.123132,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "cercato": "Via Estramurale a Mezzogiorno 184, Putignano"
+  },
+  "Via Michele Mummolo, 17": {
+   "lat": 40.842459,
+   "lon": 17.109065,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "cercato": "Via Michele Mummolo 17, Putignano"
+  },
+  "Via Gen. Luigi Sabato, 17": {
+   "lat": 40.853499,
+   "lon": 17.11386,
+   "precisione": "civico",
+   "fonte": "OpenStreetMap",
+   "cercato": "Via Generale Luigi Sabato 17, Putignano"
+  },
+  "SP 237 per Noci, 8": {
+   "lat": null,
+   "lon": null,
+   "non_trovato": "22/12/2026"
+  },
+  "SP 106, 10 (verso Gioia del Colle)": {
+   "lat": null,
+   "lon": null,
+   "non_trovato": "22/12/2026"
   }
  }
 }
