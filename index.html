@@ -9070,12 +9070,11 @@
           const diff = base && giorni.length > 1 ? d.follower - d.storico[base] : null;
           tess.push(["👥", d.follower, "Follower", diff ? (diff > 0 ? "+" : "") + num(diff) + " in 7 giorni" : ""]);
         }
-        // ultimi 28 giorni, e accanto il dato di oggi
-        const ventotto = (x) => "ultimi 28 giorni" + (x && x.oggi != null ? " · oggi " + num(x.oggi) : "");
-        if (m.persone && m.persone["28_giorni"] != null) tess.push(["👀", m.persone["28_giorni"], "Persone raggiunte", ventotto(m.persone)]);
-        if (m.visualizzazioni && m.visualizzazioni["28_giorni"] != null) tess.push(["📺", m.visualizzazioni["28_giorni"], "Visualizzazioni", ventotto(m.visualizzazioni)]);
-        if (m.visite_pagina && m.visite_pagina["28_giorni"] != null) tess.push(["🏠", m.visite_pagina["28_giorni"], "Visite alla pagina", ventotto(m.visite_pagina)]);
-        if (m.interazioni && m.interazioni["28_giorni"] != null) tess.push(["💬", m.interazioni["28_giorni"], "Interazioni", ventotto(m.interazioni)]);
+        // una sola frase per riquadro ("Persone raggiunte negli ultimi 28 giorni"), senza il dato di oggi
+        if (m.persone && m.persone["28_giorni"] != null) tess.push(["👀", m.persone["28_giorni"], "Persone raggiunte negli ultimi 28 giorni", ""]);
+        if (m.visualizzazioni && m.visualizzazioni["28_giorni"] != null) tess.push(["📺", m.visualizzazioni["28_giorni"], "Visualizzazioni negli ultimi 28 giorni", ""]);
+        if (m.visite_pagina && m.visite_pagina["28_giorni"] != null) tess.push(["🏠", m.visite_pagina["28_giorni"], "Visite alla pagina negli ultimi 28 giorni", ""]);
+        if (m.interazioni && m.interazioni["28_giorni"] != null) tess.push(["💬", m.interazioni["28_giorni"], "Interazioni negli ultimi 28 giorni", ""]);
         if (!tess.length) return "";
         const quando = d.aggiornato ? new Date(d.aggiornato) : null;
         const nota = quando ? `<div class="st-fb-nota">Dati della Pagina Facebook del ${quando.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" })} alle ${quando.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>` : "";
