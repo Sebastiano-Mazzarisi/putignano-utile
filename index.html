@@ -14645,7 +14645,7 @@
       padding: 2px 10px; font-size: 24px; font-weight: 900; color: #0f172a; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
     #tv-bacheca .tv-mezzo { position: absolute; transform: translate(-50%, -50%); z-index: 5; font-size: 54px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
     #tv-bacheca .tv-tdove { font-size: 34px; margin-top: 6px; } #tv-bacheca .tv-tdove span { font-size: 24px; color: #64748b; }
-    #tv-bacheca .tv-tora { font-size: 30px; margin-top: 10px; } #tv-bacheca .tv-tora b { font-size: 40px; } #tv-bacheca .tv-tora s { color: #94a3b8; }
+    #tv-bacheca .tv-tora { font-size: 30px; margin-top: 2px; line-height: 1.15; } #tv-bacheca .tv-tora b { font-size: 40px; } #tv-bacheca .tv-tora s { color: #94a3b8; }
     #tv-bacheca .tv-tstato { font-size: 38px; font-weight: 900; margin: 8px 0 12px; }
     #tv-bacheca .tv-tgriglia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #tv-bacheca .tv-tc { background: #f1f5f9; border-radius: 12px; padding: 8px 12px; } #tv-bacheca .tv-tc span { display: block; font-size: 20px; color: #64748b; font-weight: 800; text-transform: uppercase; }
@@ -15178,6 +15178,25 @@
     const ms = (k.a || k.p) + Math.max(0, x.rit || 0) * 60000;
     return ms < ora - 10 * 60000 ? null : { i, nome: k.s, ms, ultima: i === f.length - 1 };
   }
+  // arrivo a destinazione di un mezzo in partenza da qui: { ms, prev (orario senza ritardo), tipo: "" | "stimato" | "avvenuto" }
+  // aerei: posizione dell'aereo in volo se c'è, altrimenti stima dalla distanza (l'aeroporto non dà questo orario); ora italiana
+  function arrivoFinale(chi, v) {
+    if (/cancell/i.test(v.stato || "")) return null;
+    const x = TB.extra[v.id], ora = Date.now();
+    if (chi === "aerei") {
+      if (x && x.pos && !x.pos.terra && ora - (x.pos.t || 0) < 10 * 60000 && x.pos.eta > ora) return { ms: x.pos.eta, tipo: "" };
+      const m = /(\d{1,2}):(\d{2})/.exec(v.fatto ? v.stato : ""), via = m ? new Date(v.ora).setHours(+m[1], +m[2], 0, 0) : v.eff || v.ora;
+      let a = x && x.aPos; if (!a) a = ((TB.aeroporti || {})[v.iata] || []).slice(0, 2);
+      return a && a.length === 2 ? { ms: cinque(via + (kmTra(BARI_AEROPORTO, a) / 780 * 60 + 13) * 60000), tipo: "stimato" } : null;
+    }
+    if (chi === "pullman") {
+      const k = (v.fermate || []).slice(-1)[0];
+      return k && k.ora ? { ms: k.ora + ritardoDi(v), prev: k.ora, tipo: "", nome: k.nome } : null;
+    }
+    const k = ((x && x.fermate) || []).slice(-1)[0];
+    if (!k || !k.a) return null;
+    return k.ar ? { ms: k.ar, prev: k.a, tipo: "avvenuto", nome: k.s } : { ms: k.a + Math.max(0, x.rit || 0) * 60000, prev: k.a, tipo: "", nome: k.s };
+  }
   function frasi(voci) {                                             // raccoglie le frasi: ognuna entra solo se ha tutte le sue voci
     const out = [];
     return { out, di: (...p) => { if (p.length && p.every(x => voci[x])) out.push("|", ...p); } };
@@ -15208,12 +15227,8 @@
           if (!breve && !imb && bn) { if (bn[1] === bn[2]) F.di("banco", "n" + +bn[1]); else F.di("banchi", "n" + +bn[1], "al", "n" + +bn[2]); }
           F.di(v.eff ? "nuovo decollo" : "decollo", ...oraV(quando));
         }
-        // atterraggio: quello calcolato dalla posizione dell'aereo in volo; altrimenti una stima dalla distanza
-        const m = /(\d{1,2}):(\d{2})/.exec(v.fatto ? v.stato : ""), via = m ? new Date(v.ora).setHours(+m[1], +m[2], 0, 0) : quando;
-        let a = x && x.aPos; if (!a) a = ((TB.aeroporti || {})[v.iata] || []).slice(0, 2);
-        const stima = a && a.length === 2 ? cinque(via + (kmTra(BARI_AEROPORTO, a) / 780 * 60 + 13) * 60000) : 0;
-        if (vola) F.di("in volo", "atterraggio", ...oraV(x.pos.eta));
-        else if (stima > ora) F.di("atterraggio stimato", ...oraV(stima));
+        const af = arrivoFinale(chi, v);
+        if (af && af.ms > ora) { if (vola) F.di("in volo"); F.di(af.tipo ? "atterraggio stimato" : "atterraggio", ...oraV(af.ms)); }
       } else if (!canc) {
         if (vola) F.di("in volo");
         if (!v.fatto) F.di("atterraggio", ...oraV(vola ? x.pos.eta : quando));
@@ -15232,11 +15247,9 @@
           const vic = f.map(k => [kmTra(v.pos, [k.lat, k.lon]), k]).sort((a, c) => a[0] - c[0])[0];
           if (vic && vic[0] < 8) F.di("vicino a", stV(vic[1].nome));
         }
-        const rit = tr ? ((x && x.rit) || 0) * 60000 : ritardoDi(v);
-        const pross = prossimaFermata(chi, v), fine = f[f.length - 1];
-        const oraF = (k) => tr ? (k.a || k.p) + rit : k.ora + rit, nomeF = (k) => tr ? k.s : k.nome;
+        const pross = prossimaFermata(chi, v), af = arrivoFinale(chi, v);
         if (pross && !pross.ultima) F.di("prossima", stV(pross.nome), ...oraV(pross.ms));
-        if (fine && pross && oraF(fine) > ora) F.di("arrivo a", stV(nomeF(fine)), ...oraV(oraF(fine)));
+        if (af && af.tipo !== "avvenuto" && af.ms > ora) F.di("arrivo a", stV(af.nome), ...oraV(af.ms));
       }
     }
     return testa.concat(F.out);
@@ -15378,6 +15391,13 @@
     el.dataset.firma = firma;
     cartinaPercorso(el, o);
   }
+  // rigo "Arrivo" sotto la partenza: orario a destinazione, con quello originale barrato se c'è ritardo
+  function arrivoScheda(chi, v, part) {
+    const a = part ? arrivoFinale(chi, v) : null;
+    if (!a) return "";
+    const prima = a.prev && Math.abs(a.ms - a.prev) >= 60000 ? `<s>${hmT(a.prev)}</s> ` : "", g = new Date(a.ms).toDateString() !== new Date(v.ora).toDateString() ? new Date(a.ms).toLocaleDateString("it-IT", { weekday: "long" }) + " " : "";
+    return `<div class="tv-tora">${a.tipo === "avvenuto" ? "Arrivato" : "Arrivo"}${a.tipo === "stimato" ? " stimato" : ""} ${g}<b>${prima}${hmT(a.ms)}</b>${chi === "aerei" ? ` <span class="tv-piccolo">ora italiana</span>` : ""}</div>`;
+  }
   // dettaglio del rigo col focus (colonna centrale)
   function schedaTab(chi, v) {
     if (!v) return "<div class='tv-medio'>Caricamento…</div>";
@@ -15387,7 +15407,7 @@
     const giorno = new Date(v.ora).toDateString() !== new Date().toDateString() ? new Date(v.ora).toLocaleDateString("it-IT", { weekday: "long" }) + " " : "";
     let h = `<div class="nome" style="font-size:44px">${esc(v.testa)}</div>${v.compagnia ? `<div class="ind">${esc(v.compagnia)}</div>` : ""}` +
       `<div class="tv-tdove">${part ? "per" : "da"} <b>${esc(v.dove)}</b>${v.via ? " <span>" + esc(v.via) + "</span>" : ""}</div>` +
-      `<div class="tv-tora">${part ? "Partenza" : "Arrivo"} ${giorno}<b>${orario}</b></div>` +
+      `<div class="tv-tora">${part ? "Partenza" : "Arrivo"} ${giorno}<b>${orario}</b></div>` + arrivoScheda(chi, v, part) +
       `<div class="tv-tstato ${v.cls}">${esc(v.stato)}</div><div class="tv-tgriglia">`;
     if (chi === "aerei") {
       h += part ? riga("Check-in", v.checkin) + riga("Gate", v.gate) : riga("Nastro bagagli", v.nastro);
