@@ -36,6 +36,10 @@ I decessi **non** passano da questo script: li aggiorna `Aggiorna_Decessi.py`, l
 ### Dal PC con pubblicazione (consigliato)
 Doppio clic su `.Pubblica.bat`: aggiorna `dati.json` (prezzi compresi), salva le modifiche e le pubblica su GitHub. Il resoconto finisce in `Pubblica-log.txt`.
 
+La finestra mostra **19 passi**, ognuno con l'ora in cui comincia: i primi 6 (carburanti, farmacie, allerte, palestra, notizie, defibrillatori e
+guida TV) li scrive questo script, gli altri `.Pubblica.bat`. Al passo 12 (voci per la TV), se ci sono molte voci nuove, compare anche quante ne ha create.
+Lanciato a mano, da GitHub o dagli altri programmi, lo script non mostra i passi (manca la variabile `PU_PASSI`, che contiene il totale).
+
 ### A mano sul PC (solo aggiornamento locale)
 ```
 cd C:\Dropbox\Prog\Servizi

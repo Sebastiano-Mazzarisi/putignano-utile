@@ -966,6 +966,19 @@ def carica_precedente():
         return {}
 
 
+def passo(numero, testo):
+    """Avanzamento nella finestra di .Pubblica.bat, che manda tutto il resto nel registro. Altrove (lancio a mano, GitHub,
+    altre pubblicazioni) la variabile PU_PASSI non c'e' e non si mostra nulla."""
+    totale = os.environ.get("PU_PASSI", "").strip()
+    if not totale or os.name != "nt":
+        return
+    try:
+        with open("CON", "w", encoding="utf-8") as video:
+            video.write(f"{datetime.now():%H:%M:%S}  {numero}/{totale} {testo}...\n")
+    except OSError:
+        pass                                   # nessuna finestra (lancio automatico)
+
+
 def main():
     precedente = carica_precedente()
     adesso = datetime.now(FUSO).strftime("%d/%m/%Y %H:%M")
@@ -984,6 +997,7 @@ def main():
 
     # Ogni fonte sostituisce i dati precedenti SOLO se restituisce qualcosa di valido:
     # un errore o un elenco vuoto non cancellano mai gli ultimi dati buoni.
+    passo(1, "Carburanti")
     try:
         carburanti = carica_carburanti_putignano()
         if carburanti:
@@ -996,6 +1010,7 @@ def main():
         print(msg)
         risultato["errori"].append(msg)
 
+    passo(2, "Farmacie di turno")
     farmacie, errori_farm = carica_farmacie(risultato["farmacie"])
     farmacie["turni_comune"] = (precedente.get("farmacie") or {}).get("turni_comune", [])
     try:
@@ -1008,6 +1023,7 @@ def main():
     if len(errori_farm) < 3:
         risultato["farmacie_aggiornate"] = adesso
 
+    passo(3, "Allerte meteo")
     risultato["allerta"] = precedente.get("allerta", {"bollettino": "", "giorni": {}})
     try:
         nuova = carica_allerta()
@@ -1031,6 +1047,7 @@ def main():
         print(msg)
         risultato["errori"].append(msg)
 
+    passo(4, "Orari della palestra")
     try:
         risultato["joyfit"] = carica_joyfit()
         risultato["joyfit_aggiornata"] = adesso
@@ -1039,6 +1056,7 @@ def main():
         print(msg)
         risultato["errori"].append(msg)
 
+    passo(5, "Notizie")
     try:
         notizie = carica_notizie_informatissimo()
         if notizie:
@@ -1051,6 +1069,7 @@ def main():
         print(msg)
         risultato["errori"].append(msg)
 
+    passo(6, "Defibrillatori e guida TV")
     risultato["defibrillatori"] = precedente.get("defibrillatori", {})
     try:
         risultato["defibrillatori"] = carica_defibrillatori(precedente)
