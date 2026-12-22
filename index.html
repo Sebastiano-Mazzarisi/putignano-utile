@@ -14343,10 +14343,9 @@
     #tv-bacheca .tv-defunto .tv-piccolo { font-size: 21.6px; line-height: 1.25; }
     #tv-bacheca .tv-defunto .tv-ag { max-width: 100%; }
     #tv-bacheca .tv-evento .tv-medio { font-size: 28.08px; }
-    #tv-bacheca .tv-necro1 { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 8.64px; }
-    #tv-bacheca .tv-necro1 img, #tv-bacheca .tv-necro1 .tv-nofoto { width: 140.4px; height: 140.4px; border-radius: 50%; object-fit: cover; flex: none; background: #e2e8f0; border: 5.4px solid #e2e8f0; }
-    #tv-bacheca .tv-necro1 .tv-nofoto { display: flex; align-items: center; justify-content: center; font-size: 75.6px; }
-    #tv-bacheca .tv-necro1 b { font-size: 36.72px; line-height: 1.1; }
+    #tv-bacheca .tv-necro1 { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: safe center; text-align: center; }
+    #tv-bacheca .tv-necro1 b { font-size: 34px; line-height: 1.15; padding: 7px 0; }
+    #tv-bacheca .tv-necro1 b + b { border-top: 2px solid #e2e8f0; }
     #tv-bacheca .tv-necro1 .tv-medio { font-size: 27px; }
     #tv-bacheca .tv-fbg { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 15.12px 19.2px; }
     #tv-bacheca .tv-fbg > div { background: #eff6ff; border-radius: 17.28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6.48px 7.68px; }
@@ -14802,15 +14801,14 @@
     }).join("");
     return righe || "<div class='tv-medio'>Prezzi non disponibili</div>";
   }
-  // necrologi: solo l'ultima persona deceduta, con la foto grande
+  // in evidenza chi è morto negli ultimi 5 giorni, oggi compreso (come nel servizio Necrologi dell'app); vale per riquadro e videata
+  const necroRecente = (d) => { const g = Math.round((new Date(iso(new Date()) + "T12:00:00") - new Date(String(d.data_iso || "") + "T12:00:00")) / 86400000); return g >= 0 && g < 5; };
+  // necrologi: nel riquadro solo i nomi delle persone in evidenza (foto, date e agenzie sono nella videata)
   function necrologi() {
-    const L = D.decessi && Array.isArray(D.decessi.decessi) ? D.decessi.decessi.slice() : [];
-    if (!L.length) return "<div class='tv-medio'>Nessun necrologio recente</div>";
-    L.sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || "")));
-    const d = L[0];
-    return `${d.foto ? `<img src="${esc(d.foto)}" alt="" onerror="this.outerHTML='<div class=&quot;tv-nofoto&quot;>🕊️</div>'">` : "<div class='tv-nofoto'>🕊️</div>"}
-      <b>${esc(d.nome || d.titolo)}</b><div class="tv-medio">${d.eta ? esc(d.eta) + " anni · " : ""}${esc(d.data_it || "")}</div>
-      ${d.agenzia ? `<div class="tv-piccolo tv-ag">${esc(d.agenzia)}</div>` : ""}`;
+    const L = (D.decessi && Array.isArray(D.decessi.decessi) ? D.decessi.decessi : []).filter(necroRecente)
+      .sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || "")));
+    if (!L.length) return "<div class='tv-medio'>Nessun necrologio negli ultimi 5 giorni</div>";
+    return L.map(d => `<b>${esc(d.nome || d.titolo)}</b>`).join("");
   }
   function carnevale() {
     const C = D.carnevale;
@@ -15920,10 +15918,7 @@
       riquadri: () => {
         const L = (D.decessi && Array.isArray(D.decessi.decessi) ? D.decessi.decessi.slice() : [])
           .sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || ""))).slice(0, 10);
-        // in evidenza chi è morto negli ultimi 5 giorni, oggi compreso (come nel servizio Necrologi dell'app)
-        const oggi0 = new Date(iso(new Date()) + "T12:00:00");
-        const recente = (d) => { const g = Math.round((oggi0 - new Date(String(d.data_iso || "") + "T12:00:00")) / 86400000); return g >= 0 && g < 5; };
-        const lista = L.map((d, i) => `<div class="${recente(d) ? "recente" : ""}">${d.foto ? `<img src="${esc(d.foto)}" alt="" onerror="this.outerHTML='<div class=&quot;tv-nofoto&quot;>🕊️</div>'">` : "<div class='tv-nofoto'>🕊️</div>"}
+        const lista = L.map((d, i) => `<div class="${necroRecente(d) ? "recente" : ""}">${d.foto ? `<img src="${esc(d.foto)}" alt="" onerror="this.outerHTML='<div class=&quot;tv-nofoto&quot;>🕊️</div>'">` : "<div class='tv-nofoto'>🕊️</div>"}
           <b>${esc(d.nome || d.titolo)}</b><span>${d.eta ? esc(d.eta) + " anni · " : ""}${esc(d.data_it || "")}</span>${d.agenzia ? `<span>${esc(d.agenzia)}</span>` : ""}</div>`).join("");
         const A = (D.agenzie && D.agenzie.agenzie) || [];
         const agenzie = A.map(a => `<div class="tv-ag1"><b>${esc(a.nome)}</b><span>${esc(a.indirizzo || "")}</span>` +
