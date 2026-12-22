@@ -14851,7 +14851,7 @@
   }
   function pullman() {
     const P = D.pullman;
-    if ($("tv-pullman-tit")) $("tv-pullman-tit").innerHTML = "🚌 Pullman <span class='tv-piccolo' style='font-weight:600'>da " + esc(P ? P.nome : "Putignano") + "</span>";
+    if ($("tv-pullman-tit")) $("tv-pullman-tit").innerHTML = "Pullman <span class='tv-piccolo' style='font-weight:600'>da " + esc(P ? P.nome : "Putignano") + "</span>";
     if (!P) return "<div class='tv-medio'>Caricamento…</div>";
     if (!P.corse.length) return "<div class='tv-medio'>Nessun pullman FlixBus nelle prossime 24 ore</div>";
     const oggi = new Date().toDateString();
@@ -16369,7 +16369,7 @@
     "sez-servizi": "servizi", "sez-avvisi": "avvisi", "sez-nati": "numeri", "sez-parcheggio": "parcheggi",
     "sez-treni": "trenip", "sez-trenibari": "trenib", "sez-rosticcerie": "rosticcerie", "sez-joyfit": "palestra",
     "sez-notizie": "notizie", "sez-tv": "guidatv", "sez-video-pu": "videopu", "sez-qr-pu": "qrpu" };
-  const TITOLI_VIVO = { "sez-statistiche": "📊 Statistiche Facebook", "sez-aeroporto": "✈️ Aerei-Bari", "sez-farmacia": "💊 Farmacia di turno" };
+  const TITOLI_VIVO = { "sez-statistiche": "Statistiche Facebook", "sez-farmacia": "Farmacia di turno" };   // titoli dei riquadri: mai emoji davanti
   const CLASSI_VIVO = { "tv-necrologi": "tv-necro1", "tv-statistiche": "tv-fbg" };
   const COSA = {
     "Contatti": "I tuoi numeri, sempre a portata di mano", "Defibrillatori": "Dove trovare un defibrillatore (DAE)",
@@ -16401,7 +16401,8 @@
     ["meteo", "avvisi", "notizie", "decessi", "treni", "trenibari", "aeroporto", "pullman"],
     ["emergenze", "medici", "pediatri", "defibrillatori", "carnevale", "tv", "nati", "parcheggio"]
   ];
-  const TITOLI_SINTESI = { "sez-statistiche": "📊 Numeri Facebook", "sez-joyfit": "🏋️ Palestra Joy Fit", "sez-tv": "📺 In onda adesso", "sez-avvisi": "📢 Avvisi", "sez-nati": "📈 Popolazione", "sez-qr-pu": "📲 Sul tuo telefono" };
+  const TITOLI_SINTESI = { "sez-statistiche": "Numeri Facebook", "sez-joyfit": "Palestra Joy Fit", "sez-tv": "In onda adesso", "sez-avvisi": "Avvisi", "sez-nati": "Popolazione", "sez-qr-pu": "Sul tuo telefono" };
+  const coloreDi = (d) => (GRUPPI.find(a => serviziDi(a.k).some(x => x.id === d.id)) || GRUPPI[0]).c;   // ogni riquadro ha il colore del suo gruppo
   // servizi che nelle videate dei gruppi hanno solo l'icona: qui il loro riassunto → [colore, funzione]
   const RIASSUNTI = {
     "sez-supermercati": ["#0284c7", sinSuper], "sez-rosticcerie": ["#ea580c", sinRosticcerie], "sez-joyfit": ["#7c3aed", sinPalestra], "sez-qr-pu": ["#2563eb", sinQr],
@@ -16558,9 +16559,9 @@
       chiave = chiaveLiv();
       g.className = "tv-griglia"; g.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`; g.style.gridTemplateRows = "repeat(2, minmax(0, 1fr))";
       h = sz.map(d => {
-        const v = DAL_VIVO[d.id], rs = RIASSUNTI[d.id], dt = v ? v[2] : DETT_DI[d.id], id = v ? v[0] : sinId(d.id);
-        return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${v ? v[1] : rs ? rs[0] : "#1e40af"}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>` +
-          `${esc(TITOLI_SINTESI[d.id] || TITOLI_VIVO[d.id] || icoDi(d) + " " + nomeDi(d))}</h2><div id="${id}"${CLASSI_VIVO[id] ? ` class="${CLASSI_VIVO[id]}"` : ""}></div></div>`;
+        const v = DAL_VIVO[d.id], dt = v ? v[2] : DETT_DI[d.id], id = v ? v[0] : sinId(d.id);
+        return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${coloreDi(d)}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>` +
+          `${esc(TITOLI_SINTESI[d.id] || TITOLI_VIVO[d.id] || nomeDi(d))}</h2><div id="${id}"${CLASSI_VIVO[id] ? ` class="${CLASSI_VIVO[id]}"` : ""}></div></div>`;
       }).join("");
     } else {
       const a = GRUPPI.find(x => x.k === V.area) || GRUPPI[0];
@@ -16570,7 +16571,7 @@
       g.className = "tv-griglia"; g.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${righe}, minmax(0, 1fr))`;
       h = sz.map(d => {
         const v = DAL_VIVO[d.id], nome = nomeDi(d), ico = icoDi(d);
-        if (v) return `<div class="tv-box" data-k="${d.id}" ${v[2] ? `data-dett="${v[2]}"` : ""} style="--c:${v[1]}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>${esc(TITOLI_VIVO[d.id] || ico + " " + nome)}</h2>` +
+        if (v) return `<div class="tv-box" data-k="${d.id}" ${v[2] ? `data-dett="${v[2]}"` : ""} style="--c:${a.c}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>${esc(TITOLI_VIVO[d.id] || nome)}</h2>` +
           `<div id="${v[0]}"${CLASSI_VIVO[v[0]] ? ` class="${CLASSI_VIVO[v[0]]}"` : ""}></div></div>`;
         const dt = DETT_DI[d.id];
         return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${a.c}"><h2>${esc(nome)}</h2><div class="tv-semplice"><div class="i">${ico}</div>` +
