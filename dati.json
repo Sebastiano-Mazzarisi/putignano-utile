@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "22/12/2026 15:59",
-  "carburanti_aggiornati": "22/12/2026 15:59",
-  "notizie_aggiornate": "22/12/2026 15:59",
+  "ultimo_aggiornamento": "22/12/2026 22:00",
+  "carburanti_aggiornati": "22/12/2026 22:00",
+  "notizie_aggiornate": "22/12/2026 22:00",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Carnevale di Putignano 2027, al via la prevendita: prezzi dei biglietti e abbonamenti",
+      "link": "https://www.informatissimo.net/attualita/19494-carnevale-di-putignano-2027-al-via-la-prevendita-prezzi-dei-biglietti-e-abbonamenti.html",
+      "data": "Tue, 22 Dec 2026 18:53:28 +0100",
+      "estratto": "Quattro sfilate dal 31 gennaio al 13 febbraio, ingresso gratuito per i residenti e nuove formule per gruppi e abbonati.&nbsp; PUTIGNANO – Aperta la prevendita per la 633ª edizio...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Pacemaker atriale senza fili, primo impianto all'ospedale Di Venere di Bari",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19491-pacemaker-atriale-senza-fili-primo-impianto-all-ospedale-di-venere-di-bari.html",
       "data": "Tue, 22 Dec 2026 10:12:31 +0100",
@@ -391,16 +398,9 @@
       "data": "Fri, 18 Dec 2026 15:01:38 +0100",
       "estratto": "L'incendio, divampato intorno alle 4, ha interessato la canna fumaria e l'intercapedine dell'edificio. I Vigili del Fuoco hanno dovuto praticare fori nella struttura per raggiun...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Truffa ad anziana a Mola di Bari: tre arrestati, salvata da vicina",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19470-truffa-ad-anziana-a-mola-di-bari-tre-arrestati-salvata-da-vicina.html",
-      "data": "Thu, 17 Dec 2026 15:41:31 +0100",
-      "estratto": "L'intervento dei Carabinieri e la prontezza di una vicina di casa hanno impedito che l'anziana consegnasse i preziosi richiesti da un falso maresciallo della Guardia di Finanza....",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "22/12/2026 15:59",
+  "farmacie_aggiornate": "22/12/2026 22:00",
   "farmacie": {
     "turni": {
       "2026-12-22": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "22/12/2026 15:59",
+  "joyfit_aggiornata": "22/12/2026 22:00",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1478,7 +1478,8 @@
     }
   },
   "errori": [
-    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
   ],
   "allerta": {
     "bollettino": "20261222_1422",
