@@ -14404,10 +14404,16 @@
     #tv-bacheca .tv-viaggio .tv-st { font-size: 21.6px; font-weight: 800; white-space: normal; }
     #tv-bacheca .tv-viaggio .tv-sotto { grid-column: 2; font-size: 20.52px; color: #64748b; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
     #tv-bacheca .st-ok { color: #15803d; } #tv-bacheca .st-att { color: #b45309; } #tv-bacheca .st-no { color: #b91c1c; }
-    #tv-bacheca .tv-carb { align-items: center; padding: 5.4px 0; }
-    #tv-bacheca .tv-carb .tv-medio { font-size: 30.24px; }
-    #tv-bacheca .tv-carb .tv-piccolo { font-size: 21.6px; }
-    #tv-bacheca .tv-carb .tv-prezzo { font-size: 38.88px; }
+    #tv-bacheca .tv-carb { align-items: center; padding: 2px 0; border-bottom-width: 1px; gap: 10px; }
+    #tv-bacheca .tv-carb .tv-medio { font-size: 25px; line-height: 1.1; }
+    #tv-bacheca .tv-carb .tv-piccolo { font-size: 18px; line-height: 1.15; }
+    /* pagina del gruppo: riquadro più basso, righi un po' più stretti */
+    #tv-bacheca.in-area .tv-carb { padding: 1px 0; }
+    #tv-bacheca.in-area .tv-carb .tv-medio { font-size: 23px; line-height: 1.05; }
+    #tv-bacheca.in-area .tv-carb .tv-piccolo { font-size: 17px; line-height: 1.1; }
+    #tv-bacheca.in-area .tv-carb .tv-prezzo { font-size: 29px; line-height: 1; }
+    #tv-bacheca .tv-carb .tv-dove1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tv-bacheca .tv-carb .tv-prezzo { font-size: 31px; line-height: 1.1; }
     #tv-bacheca .tv-evento { display: flex; gap: 19.2px; align-items: center; padding: 6.48px 0; border-bottom: 2.16px solid #e2e8f0; }
     #tv-bacheca .tv-evento:last-child { border-bottom: none; }
     #tv-bacheca .tv-quando { min-width: 97.2px; text-align: center; background: #fef3c7; color: #92400e; border-radius: 12.96px; padding: 6.48px 7.68px; font-weight: 900; font-size: 23.76px; line-height: 1.1; }
@@ -14835,15 +14841,16 @@
   function carburanti() {
     const C = D.dati && D.dati.carburanti;
     if (!Array.isArray(C)) return "<div class='tv-medio'>Prezzi non disponibili</div>";
+    // cinque righi compatti (tutti i rifornimenti devono starci): l'indirizzo sta su un rigo solo
+    const riga = (tipo, nota, chi, dove, prezzo) => `<div class="tv-riga tv-carb"><div style="min-width:0"><div class="tv-medio">${tipo}${nota ? ` <span class="tv-piccolo">${nota}</span>` : ""}</div>
+        <div class="tv-piccolo tv-dove1">${esc(chi || "")} · ${esc(dove || "")}</div></div><div class="tv-prezzo">${prezzo}</div></div>`;
     const righe = ["Benzina", "Gasolio", "GPL", "Metano"].map(tipo => {
       let best = null;
       C.forEach(s => (s.prezzi || []).forEach(p => {
         if (p.carburante === tipo && p.prezzo > 0 && (p.self || tipo === "GPL" || tipo === "Metano") && (!best || p.prezzo < best.p.prezzo)) best = { s, p };
       }));
-      return best ? `<div class="tv-riga tv-carb"><div style="min-width:0"><div class="tv-medio">${tipo}${best.p.self ? " <span class='tv-piccolo'>self</span>" : ""}</div>
-        <div class="tv-piccolo tv-ag">${esc(best.s.bandiera || "")} · ${esc(String(best.s.indirizzo || "").replace(/[\s,]*\b\d{5}\b\s*$/, ""))}</div></div>
-        <div class="tv-prezzo">${euro(best.p.prezzo)}</div></div>` : "";
-    }).join("");
+      return best ? riga(tipo, best.p.self ? "self" : "", best.s.bandiera, String(best.s.indirizzo || "").replace(/[\s,]*\b\d{5}\b\s*$/, ""), euro(best.p.prezzo)) : "";
+    }).join("") + colonnineTv().slice(0, 1).map(c => riga("Elettrico", "al kWh", c.nome, c.el.indirizzo, c.destra)).join("");   // la colonnina più conveniente
     return righe || "<div class='tv-medio'>Prezzi non disponibili</div>";
   }
   // in evidenza chi è morto negli ultimi 5 giorni, oggi compreso (come nel servizio Necrologi dell'app); vale per riquadro e videata
