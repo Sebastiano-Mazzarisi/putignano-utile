@@ -14747,13 +14747,17 @@
     #tv-chiudi .tv-dom { background: #ffffff; border-radius: 32.4px; padding: 54px 76.8px; text-align: center; font-family: "Segoe UI", Arial, sans-serif; }
     #tv-chiudi .tv-dom p { font-size: 49.68px; font-weight: 900; margin: 0 0 43.2px; color: #0f172a; }
     #tv-chiudi button { font: inherit; font-size: 38.88px; font-weight: 900; padding: 17.28px 57.6px; margin: 0 19.2px; border-radius: 21.6px; border: 5.4px solid #1e40af; background: #ffffff; color: #1e40af; }
-    /* tour: pagina che si volta (vedi sfoglia) */
-    .tv-sfoglia { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2147483647; overflow: hidden; pointer-events: none; perspective: 420vw; }
-    .tv-sfoglia > div { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-    .tv-sfoglia .tv-foglio { backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+    /* tour e presentazione automatica: foglio che si arrotola / si srotola (vedi sfoglia) */
+    .tv-sfoglia { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647; overflow: hidden; pointer-events: none; }
+    .tv-sfoglia .tv-taglio, .tv-sfoglia .tv-foglio { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: transform; }
+    .tv-sfoglia .tv-taglio { overflow: hidden; }
     .tv-sfoglia .tv-foglio * { animation-play-state: paused !important; }
-    .tv-sfoglia .tv-ombra { background: #020617; }
-    .tv-sfoglia .tv-piega { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 99; }
+    .tv-sfoglia .tv-rotolo { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
+    .tv-sfoglia .tv-rotolo i { position: absolute; top: 0; height: 100%; }
+    .tv-sfoglia .tv-rotolo .om { right: 50%; width: 150%; background: linear-gradient(270deg, rgba(2,6,23,.38) 30%, rgba(2,6,23,.13) 60%, rgba(2,6,23,0)); }
+    .tv-sfoglia .tv-rotolo .od { left: 50%; width: 170%; background: linear-gradient(90deg, rgba(2,6,23,.5) 28%, rgba(2,6,23,.17) 60%, rgba(2,6,23,0)); }
+    /* il retro del foglio avvolto: luce in alto a sinistra, ombra ai bordi, e a destra il giro di carta sottostante */
+    .tv-sfoglia .tv-rotolo .carta { left: 0; width: 100%; background: linear-gradient(90deg, #cfc6b0 0%, #e6dfcd 8%, #f8f4e8 24%, #fffdf6 42%, #fbf7ec 58%, #efe8d7 74%, #dcd3bf 86%, #c3b89f 89.5%, #f1eada 90.5%, #dbd2bd 95%, #b9ad93 100%); }
     #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: 6.48px solid #f5a314; }`;
   document.head.appendChild(stile);
 
@@ -16561,7 +16565,7 @@
   }
   function paginaSintesi(passo) {
     const n = pagineSintesi().length;
-    TOUR.passo = passo;                                              // verso in cui si volta la pagina
+    TOUR.passo = passo;                                              // verso in cui si arrotola il foglio
     sfoglia(() => { V.scelta[chiaveLiv()] = null; SIN.pagina = (SIN.pagina + passo + n) % n; V.scelta[chiaveLiv()] = null; if (disegnaLivello()) disegna(); });
   }
   function giraSintesi() {
@@ -16804,10 +16808,11 @@
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === id));
     return true;
   }
-  // PAGINA AVANTI / INDIETRO: la videata che si lascia diventa un foglio che si volta e scopre quella nuova. Entrando (gruppo,
-  // servizio, videata) si volta verso sinistra, tornando indietro verso destra. La testata resta ferma. Restituisce i
-  // millisecondi del movimento (0 = la videata non è cambiata).
-  const SFOGLIA = 1300;
+  // FOGLIO CHE SI ARROTOLA: andando avanti (pagina dopo, gruppo, servizio) la videata che si lascia si arrotola da destra
+  // verso sinistra e scopre quella nuova; tornando indietro quella nuova si srotola da sinistra sopra la vecchia. La testata
+  // resta ferma. Si muovono solo "transform" (niente clip-path né 3D): fluido anche sul processore della TV. Restituisce i
+  // millisecondi del movimento in TOUR.moto (0 = la videata non è cambiata).
+  const SFOGLIA = 1800;
   const profondita = () => b.classList.contains("dettaglio") ? 2 : V.livello === "aree" ? 0 : 1;
   function viaFoglio() { const f = TOUR.foglio; TOUR.foglio = null; if (f) f.remove(); return !!f; }
   function sfoglia(cambia) {
@@ -16818,26 +16823,35 @@
       copia = b.cloneNode(true);
       const veri = b.querySelectorAll("*"), finti = copia.querySelectorAll("*");
       veri.forEach((x, n) => { if (x.scrollTop) finti[n].dataset.su = x.scrollTop; });
+      veri.forEach((x, n) => { if (x.tagName === "CANVAS") try { finti[n].getContext("2d").drawImage(x, 0, 0); } catch (e) {} });   // le copie nascono vuote
       copia.querySelectorAll("video, iframe").forEach(x => { x.removeAttribute("src"); x.removeAttribute("autoplay"); x.innerHTML = ""; });
     }
     const esito = cambia(), dopo = profondita();
     TOUR.moto = 0;
     if (!copia || (prima === dopo && area === chiaveLiv())) return esito;
     const avanti = dopo === prima ? TOUR.passo > 0 : dopo > prima;
-    const w = document.createElement("div"), ombra = document.createElement("div"), foglio = document.createElement("div"), piega = document.createElement("div");
-    w.className = "tv-sfoglia"; ombra.className = "tv-ombra"; foglio.className = "tv-foglio"; piega.className = "tv-piega";
+    const crea = (c) => { const x = document.createElement("div"); x.className = c; return x; };
+    const w = crea("tv-sfoglia"), taglio = crea("tv-taglio"), foglio = crea("tv-foglio"), rotolo = crea("tv-rotolo");
     const sopra = Math.round(b.querySelector(".tv-testa").getBoundingClientRect().bottom + 4);
-    ombra.style.clipPath = foglio.style.clipPath = `inset(${sopra}px 0 0 0)`;
-    foglio.style.transformOrigin = avanti ? "0 50%" : "100% 50%";
-    piega.style.background = `linear-gradient(${avanti ? 90 : 270}deg, rgba(2,6,23,.75), rgba(2,6,23,.15) 45%, rgba(255,255,255,.28) 88%, rgba(2,6,23,.25))`;
-    foglio.append(copia, piega); w.append(ombra, foglio);
+    const L = window.innerWidth, R = Math.round(L * 0.085);          // larghezza dello schermo e del rotolo quando è pieno
+    w.style.top = sopra + "px";
+    foglio.style.top = -sopra + "px"; foglio.style.height = window.innerHeight + "px";
+    rotolo.style.width = R + "px";
+    rotolo.innerHTML = '<i class="om"></i><i class="od"></i><i class="carta"></i>';
+    foglio.append(copia); taglio.append(foglio); w.append(taglio, rotolo);
     document.body.appendChild(w);                                   // dopo la bacheca vera: gli id cercati nella pagina restano i suoi
     copia.querySelectorAll("[data-su]").forEach(x => { x.scrollTop = +x.dataset.su; });
     TOUR.foglio = w; TOUR.moto = SFOGLIA;
-    const come = { duration: SFOGLIA, easing: "cubic-bezier(.4,.1,.6,.9)", fill: "forwards" };
-    ombra.animate([{ opacity: .55 }, { opacity: 0 }], come);
-    piega.animate([{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 1 }], come);
-    foglio.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${avanti ? -100 : 100}deg)` }], come);
+    // x = dove il rotolo tocca il piano. Della videata vecchia resta visibile la parte a sinistra (si arrotola) o a destra
+    // (viene coperta da quella che si srotola): "taglio" si sposta e "foglio" si sposta al contrario, così il disegno sta fermo
+    const come = { duration: SFOGLIA, easing: "cubic-bezier(.45,.05,.45,.95)", fill: "both" };
+    const da = avanti ? L + R * 1.5 : -R * 1.5, a = avanti ? -R * 2.3 : L + R * 2.3, sposta = (x) => `translate3d(${x}px,0,0)`;
+    const bordo = (x) => avanti ? x - L : x;
+    taglio.animate([{ transform: sposta(bordo(da)) }, { transform: sposta(bordo(a)) }], come);
+    foglio.animate([{ transform: sposta(-bordo(da)) }, { transform: sposta(-bordo(a)) }], come);
+    // il rotolo si ingrossa mentre avvolge la carta e si assottiglia mentre la svolge
+    const gira = (x, g) => ({ transform: `${sposta(x - R / 2)} scaleX(${g})` });
+    rotolo.animate(avanti ? [gira(da, .5), gira(a, 1)] : [gira(da, 1), gira(a, .5)], come);
     setTimeout(() => { if (TOUR.foglio === w) viaFoglio(); }, SFOGLIA + 30);
     return esito;
   }
@@ -16895,7 +16909,7 @@
       const interrotto = () => mio !== TOUR.giro || !!TOUR.salto;
       if (!sfoglia(() => vaiTappa(t.focus))) { i = Math.max(0, i + TOUR.passo); if (!i) TOUR.passo = 1; continue; }
       notaTour(`🔊 Tour guidato ${i + 1}/${tappe.length} · ◀ ▶ tappa prima o dopo · OK per fermarlo`);
-      await pausaTour(TOUR.moto);                                   // prima finisce di voltarsi la pagina
+      await pausaTour(TOUR.moto);                                   // prima finisce di arrotolarsi il foglio
       const inizio = Date.now();
       let letto = true;
       if (V.livello === "area") {                                   // servizio: prima il riquadro (la voce ne dice il nome), poi la sua videata
@@ -16940,7 +16954,7 @@
       if (ok || indietro || /^Arrow/.test(k)) fermaTour();
       if (ok || indietro) return;
     }
-    viaFoglio();                                                    // pagina che si sta ancora voltando: si va subito a quella nuova
+    viaFoglio();                                                    // foglio che si sta ancora arrotolando: si va subito a quella nuova
     if (SIN.attivo) {                                               // pagine di sintesi: un tasto le ferma e dà il controllo
       if (!ok && !indietro && !/^Arrow/.test(k)) return;
       fermaSintesi(); clic();

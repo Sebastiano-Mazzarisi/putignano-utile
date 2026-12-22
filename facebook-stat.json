@@ -1,17 +1,17 @@
 {
- "aggiornato": "2026-12-22T14:58",
+ "aggiornato": "2026-12-22T15:21",
  "metriche": {
   "visualizzazioni": {
    "oggi": 255,
    "nome": "page_media_view",
    "28_giorni": 3503,
-   "da_sempre": 3739
+   "da_sempre": 3742
   },
   "persone": {
    "oggi": 243,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2367,
-   "da_sempre": 2605
+   "da_sempre": 2606
   },
   "interazioni": {
    "oggi": 0,
@@ -76,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 29,
+   "visualizzazioni": 30,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
