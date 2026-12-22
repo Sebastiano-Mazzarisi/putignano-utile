@@ -14270,6 +14270,7 @@
      Usa gli stessi dati e gli stessi calcoli dell'app: farmacia di turno, necrologi, che butto, carburanti, carnevale, meteo.
      Telecomando: frecce = cornice arancione che si sposta da un riquadro all'altro (Indietro la toglie);
      All'apertura il focus è su "Salute, Sicurezza ed Emergenze"; ▲ sale sul titolo "Putignano Utile": lì OK avvia il tour a voce.
+     In alto a destra anche il meteo prende il focus: OK avvia le pagine di sintesi (8 riquadri, una pagina ogni 10 secondi).
      Senza focus (dopo Indietro) OK apre la domanda "Chiudere la bacheca?", frecce per scegliere, OK per confermare.
      Il tasto giallo lo manda il PC ogni 2 minuti contro lo screensaver: qui viene ignorato. -->
 <script>
@@ -14296,7 +14297,9 @@
     /* logo, titolo e data insieme: un solo elemento per il focus (OK = tour a voce), con lo spazio per la cornice */
     #tv-bacheca .tv-marchio { display: flex; align-items: center; gap: 30.72px; padding: 13px 28px 13px 14px; margin: -13px 0 -13px -14px; border-radius: 30px; }
     #tv-bacheca .tv-data { font-size: 28.08px; opacity: .85; margin-top: 6.48px; text-transform: capitalize; }
-    #tv-bacheca .tv-meteo-ora { margin-left: auto; display: flex; align-items: center; gap: 23.04px; font-size: 32.4px; }
+    /* zona del meteo: un elemento per il focus (OK = pagine di sintesi); la cornice si vede solo quando ha il focus */
+    #tv-bacheca .tv-zmeteo { margin: -10px -26px -10px auto; padding: 10px 26px; min-width: 200px; min-height: 90px; display: flex; align-items: center; justify-content: flex-end; border-radius: 30px; }
+    #tv-bacheca .tv-meteo-ora { display: flex; align-items: center; gap: 23.04px; font-size: 32.4px; }
     #tv-bacheca .tv-meteo-ora b { font-size: 64.8px; }
     #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; }
     #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px; }
@@ -14388,13 +14391,29 @@
     }
     /* riquadri: lampeggia TUTTA la cornice, compresa la fascia colorata già presente (in alto, o a sinistra nei gruppi) */
     #tv-bacheca .tv-box.tv-cornice { animation: tv-giallo-box 2s ease-in-out infinite; }
+    /* pagine di sintesi: righe brevi "nome a sinistra, stato a destra" */
+    #tv-bacheca .tv-snt { font-size: 27px; font-weight: 900; line-height: 1.2; margin-bottom: 6px; }
+    #tv-bacheca .tv-snt.no { color: #475569; }
+    #tv-bacheca .tv-snr { padding: 6px 0; border-bottom: 2px solid #e2e8f0; }
+    #tv-bacheca .tv-snr:last-child { border-bottom: none; }
+    #tv-bacheca .tv-snr > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    #tv-bacheca .tv-snr b { font-size: 26px; font-weight: 800; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+    #tv-bacheca .tv-snr span { font-size: 23px; font-weight: 800; white-space: nowrap; color: #334155; }
+    #tv-bacheca .tv-snr small { display: block; font-size: 20.5px; line-height: 1.25; color: #64748b; font-weight: 600; }
+    #tv-bacheca .tv-snr span.si { color: #15803d; } #tv-bacheca .tv-snr span.no { color: #b91c1c; } #tv-bacheca .tv-snr span.or, #tv-bacheca .tv-snr span.ar { color: #c2410c; }
+    #tv-bacheca .tv-snr span.gi { color: #a16207; } #tv-bacheca .tv-snr span.grigio { color: #64748b; }
+    #tv-bacheca .tv-snqr { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+    #tv-bacheca .tv-snqr > div:first-child { width: 236px; height: 236px; }
+    #tv-bacheca .tv-snqr svg { width: 100%; height: 100%; display: block; }
+    #tv-bacheca .tv-snmt { display: flex; align-items: center; gap: 16px; }
+    #tv-bacheca .tv-snmt i { font-style: normal; font-size: 84px; line-height: 1; } #tv-bacheca .tv-snmt b { font-size: 66px; line-height: 1; }
     /* cornice larga (fuori e dentro il bordo) con un alone giallo attorno: si vede anche da lontano */
     #tv-bacheca .tv-box { position: relative; }
     @keyframes tv-giallo-box {
       0%, 55%, 100% { border-color: #ffd400; box-shadow: 0 0 0 8px #ffd400, 0 0 46px 16px rgba(255,212,0,.75), inset 0 0 0 8px #ffd400, inset 0 0 0 11px #0f172a; }
       70%, 85% { border-color: var(--c, #1e40af); box-shadow: 0 0 0 8px rgba(255,212,0,0), 0 0 46px 16px rgba(255,212,0,0), inset 0 0 0 8px rgba(255,212,0,0), inset 0 0 0 11px rgba(15,23,42,0); }
     }
-    #tv-bacheca .tv-marchio.tv-cornice { animation: tv-giallo-marchio 2s ease-in-out infinite; }
+    #tv-bacheca .tv-marchio.tv-cornice, #tv-bacheca .tv-zmeteo.tv-cornice { animation: tv-giallo-marchio 2s ease-in-out infinite; }
     @keyframes tv-giallo-marchio {
       0%, 55%, 100% { box-shadow: 0 0 0 5px #ffd400, 0 0 46px 14px rgba(255,212,0,.75), inset 0 0 0 7px #ffd400; }
       70%, 85% { box-shadow: 0 0 0 5px rgba(255,212,0,0), 0 0 46px 14px rgba(255,212,0,0), inset 0 0 0 7px rgba(255,212,0,0); }
@@ -14698,7 +14717,7 @@
   b.innerHTML = `
     <div class="tv-testa"><div class="tv-marchio" id="tv-titolo"><img class="tv-logo" src="logo-marchio.png" alt="">
       <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div></div>
-      <div class="tv-meteo-ora" id="tv-meteo"></div><div class="tv-ora" id="tv-ora"></div></div>
+      <div class="tv-zmeteo" id="tv-zmeteo"><div class="tv-meteo-ora" id="tv-meteo"></div></div><div class="tv-ora" id="tv-ora"></div></div>
     <div class="tv-titarea" id="tv-titarea"></div>
     <div class="tv-griglia" id="tv-griglia"></div>
     <div class="tv-dett" id="tv-dett"></div>
@@ -15465,7 +15484,7 @@
   }
   function elencoConCartina(cfg) {
     return {
-      semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco, ok: cfg.ok,
+      voci: cfg.voci, semplice: !!cfg.semplice, soloCornice: !!cfg.soloCornice, scheda: cfg.scheda, fisso: !!cfg.fisso, tipi: cfg.tipi, soloFuoco: !!cfg.soloFuoco, ok: cfg.ok,
       finestra: cfg.finestra || 0, voce: !!cfg.voce, primo: cfg.primo, tipoIniziale: cfg.tipoIniziale,
       // tre colonne (Pediatri, Veterinari, Defibrillatori): cartina · scheda · elenco; l'elenco ha nomi brevi, quindi è stretto
       colonne: cfg.colonne || (cfg.treColonne ? "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.5fr)" : ""),
@@ -16114,10 +16133,159 @@
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
   const V = { livello: "aree", area: null, scelta: { aree: "salute" }, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
   function griglia() { return $("tv-griglia"); }
+  const chiaveLiv = () => V.livello === "aree" ? "aree" : V.livello === "sintesi" ? "sintesi" + SIN.pagina : V.area;   // videata attuale: chiave del riquadro scelto
+
+  // ===== PAGINE DI SINTESI: OK sul meteo in alto a destra. Pagine di 8 riquadri con la situazione aggiornata dei servizi, una
+  // ogni 10 secondi, a ciclo continuo. Un tasto qualsiasi ferma l'automatismo e dà il controllo a chi ha il telecomando:
+  // frecce tra i riquadri (dall'ultimo si passa alla pagina dopo), OK apre la videata del servizio, Indietro torna alla
+  // prima videata. Per ripartire: focus sul meteo e OK. Per cambiare le pagine basta modificare PAGINE_SINTESI.
+  const SIN = { attivo: false, timer: null, pagina: 0 };
+  const SINTESI_MS = 10000;                                         // durata di ogni pagina
+  const PAGINE_SINTESI = [
+    ["statistiche", "farmacia", "supermercati", "rosticcerie", "carburanti", "joyfit", "rifiuti", "qr-pu"],
+    ["meteo", "avvisi", "notizie", "decessi", "treni", "trenibari", "aeroporto", "pullman"],
+    ["emergenze", "medici", "pediatri", "defibrillatori", "carnevale", "tv", "nati", "parcheggio"]
+  ];
+  const TITOLI_SINTESI = { "sez-statistiche": "📊 Numeri Facebook", "sez-joyfit": "🏋️ Palestra Joy Fit", "sez-tv": "📺 In onda adesso", "sez-avvisi": "📢 Avvisi", "sez-nati": "📈 Popolazione", "sez-qr-pu": "📲 Sul tuo telefono" };
+  // servizi che nelle videate dei gruppi hanno solo l'icona: qui il loro riassunto → [colore, funzione]
+  const RIASSUNTI = {
+    "sez-supermercati": ["#0284c7", sinSuper], "sez-rosticcerie": ["#ea580c", sinRosticcerie], "sez-joyfit": ["#7c3aed", sinPalestra], "sez-qr-pu": ["#2563eb", sinQr],
+    "sez-meteo": ["#0284c7", sinMeteo], "sez-avvisi": ["#2563eb", sinAvvisi], "sez-notizie": ["#0f766e", sinNotizie],
+    "sez-treni": ["#2563eb", () => sinTreni("trenip")], "sez-trenibari": ["#1d4ed8", () => sinTreni("trenib")],
+    "sez-emergenze": ["#dc2626", sinEmergenze], "sez-medici": ["#dc2626", () => sinMedici(D.medici && D.medici.medici)], "sez-pediatri": ["#db2777", () => sinMedici(D.medici && D.medici.pediatri)],
+    "sez-defibrillatori": ["#dc2626", sinDae], "sez-tv": ["#1d4ed8", sinTv], "sez-nati": ["#475569", sinNumeri], "sez-parcheggio": ["#16a34a", sinParcheggi]
+  };
+  const sinId = (id) => "sn-" + id.slice(4);
+  // le pagine con i soli servizi presenti nell'app (uno nascosto sparisce da solo)
+  function pagineSintesi() {
+    const tutti = new Map([].concat(...GRUPPI.map(g => serviziDi(g.k))).map(d => [d.id, d]));
+    return PAGINE_SINTESI.map(p => p.map(k => tutti.get("sez-" + k)).filter(Boolean)).filter(p => p.length);
+  }
+  // elenco di un servizio con una scheda precisa (es. Partenze), senza cambiare quella scelta nella sua videata
+  function vociDi(chi, tipo) {
+    const prima = V.tipiMem[chi];
+    V.tipiMem[chi] = tipo;
+    try { return DETTAGLI[chi].voci() || []; } finally { if (prima === undefined) delete V.tipiMem[chi]; else V.tipiMem[chi] = prima; }
+  }
+  const ATTESA_SN = "<div class='tv-medio'>Dati in arrivo…</div>";
+  const rigaSn = (nome, stato, cl, sotto) => `<div class="tv-snr"><div><b>${esc(nome)}</b>${stato ? `<span class="${cl || ""}">${esc(stato)}</span>` : ""}</div>${sotto ? `<small>${esc(sotto)}</small>` : ""}</div>`;
+  const testaSn = (t, no) => `<div class="tv-snt${no ? " no" : ""}">${esc(t)}</div>`;
+  function sinSuper() {
+    const L = vociDi("supermercati"), n = L.filter(v => v.destraCl === "si").length;
+    if (!L.length) return ATTESA_SN;
+    return testaSn(n ? (n === 1 ? "1 aperto adesso" : n + " aperti adesso") + " su " + L.length : "Adesso tutti chiusi", !n) +
+      L.map(v => rigaSn(v.nome, v.destra, v.destraCl, [v.x.indirizzo, fasceTesto((v.x.orari || [])[new Date().getDay()])].filter(Boolean).join(" · "))).join("");
+  }
+  function sinRosticcerie() {
+    const L = vociDi("rosticcerie"), n = L.filter(v => v.destraCl === "si").length;
+    if (!L.length) return ATTESA_SN;
+    return testaSn(n ? (n === 1 ? "1 menu di oggi già pronto" : n + " menu di oggi già pronti") : "Menu di oggi in arrivo", !n) +
+      L.slice().sort((a, c) => (c.destraCl === "si") - (a.destraCl === "si")).map(v => rigaSn(v.nome, v.destra, v.destraCl)).join("");
+  }
+  function sinPalestra() {
+    const C = jfCorsi(), ora = new Date(), adesso = ora.getHours() * 60 + ora.getMinutes(), og = (ora.getDay() + 6) % 7;
+    if (!Object.keys(C).length) return ATTESA_SN;
+    const corsi = (g) => (C[JF_TV.lunghi[g]] || []).slice().sort((a, c) => jfMin(a.ora) - jfMin(c.ora));
+    let g = og, L = corsi(g).filter(c => adesso < jfMin(c.ora) + JF_TV.durata);
+    for (let k = 1; !L.length && k < 7; k++) { g = (og + k) % 7; L = corsi(g); }                 // corsi finiti: quelli del prossimo giorno
+    const quando = g === og ? "Oggi" : g === (og + 1) % 7 ? "Domani" : JF_TV.lunghi[g];
+    return testaSn(`Fitness oggi: ${JF_TV.fitness[og] || "chiusa"}`, !JF_TV.fitness[og]) + `<div class="tv-piccolo">${quando}, prossimi corsi:</div>` +
+      L.map(c => { const inC = g === og && adesso >= jfMin(c.ora); return rigaSn(c.ora + " " + c.attivita, inC ? "in corso" : "", "si", c.istruttore || ""); }).join("");
+  }
+  function sinQr() {
+    setTimeout(() => { const el = $("tv-sn-qr"); if (el && !el.firstChild) qrTv(el, URL_PU_TV); }, 0);
+    return `<div class="tv-snqr"><div id="tv-sn-qr"></div><div class="tv-medio">Inquadralo e apri l'app</div></div>`;
+  }
+  function sinMeteo() {
+    const m = typeof meteoDati !== "undefined" ? meteoDati : null;
+    if (!m || !m.current || !m.daily) return ATTESA_SN;
+    const md = (c) => typeof meteoDi === "function" ? meteoDi(c) : ["", ""], d = m.daily, pp = d.precipitation_probability_max || [];
+    const A = D.dati && D.dati.allerta && D.dati.allerta.giorni && D.dati.allerta.giorni[iso(new Date())];
+    const giorno = (i) => { const g = new Date(d.time[i] + "T12:00:00"); return i === 1 ? "Domani" : GG[g.getDay()].charAt(0).toUpperCase() + GG[g.getDay()].slice(1); };
+    return `<div class="tv-snmt"><i>${md(m.current.weather_code)[0]}</i><b>${Math.round(m.current.temperature_2m)}°</b><div class="tv-medio">${esc(md(m.current.weather_code)[1])}</div></div>` +
+      (A && A.livello && A.livello !== "verde" ? `<div class="tv-snt" style="color:#b91c1c">⚠️ Allerta ${esc(A.livello)}</div>` : "") +
+      rigaSn("Oggi", `${Math.round(d.temperature_2m_min[0])}° / ${Math.round(d.temperature_2m_max[0])}°`, "", pp[0] != null ? "pioggia " + pp[0] + "%" : "") +
+      [1, 2].filter(i => d.time[i]).map(i => rigaSn(giorno(i) + " " + md(d.weather_code[i])[0], `${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°`, "", pp[i] != null ? "pioggia " + pp[i] + "%" : "")).join("");
+  }
+  function sinAvvisi() {
+    const L = vociDi("avvisi");
+    if (!L.length) return D.albo ? "<div class='tv-medio'>Nessun avviso in evidenza</div>" : ATTESA_SN;
+    const T = document.createElement("textarea"), piano = (h) => { T.innerHTML = h; return T.value; };   // i testi dell'elenco sono già in HTML
+    return L.map(v => rigaSn(v.nome, "", "", [piano(v.destra), piano(v.tit).split(" · ")[0]].filter(Boolean).join(" · "))).join("");
+  }
+  function sinNotizie() {
+    const L = vociDi("notizie");
+    return L.length ? L.slice(0, 6).map(v => rigaSn(v.nome, "", "", (v.n.fonte || "") + (v.ms ? " · " + quandoTv(v.ms) : ""))).join("") : ATTESA_SN;
+  }
+  function sinTreni(chi) {
+    const L = vociDi(chi, "Partenze").filter(v => !v.fatto);
+    if (!L.length) return TB.letto[chi] ? "<div class='tv-medio'>Nessuna partenza in programma</div>" : ATTESA_SN;
+    return L.slice(0, 8).map(v => `<div class="tv-viaggio"><div class="tv-hm">${v.eff ? "<s>" + hmT(v.ora) + "</s>" + hmT(v.eff) : hmT(v.ora)}</div><div class="tv-dove">${esc(v.dove)}</div>` +
+      `<div class="tv-sotto"><span class="tv-st ${v.cls}">${esc(v.stato)}</span>${v.bin ? " · bin. " + esc(v.bin) : ""}</div></div>`).join("");
+  }
+  function sinEmergenze() {
+    const L = vociDi("emergenze"), scelti = [/unico/i, /sanitaria/i, /fuoco/i, /polizia locale/i, /ospedale/i, /violenza/i].map(x => L.find(v => x.test(v.nome))).filter(Boolean);
+    return (scelti.length ? scelti : L).map(v => rigaSn(v.ico + " " + v.nome, v.num, "no")).join("");
+  }
+  function sinMedici(lista) {
+    const L = vociMedici(lista), qui = L.filter(v => v.destraCl === "si").sort((a, c) => a.nome.localeCompare(c.nome, "it"));
+    if (!L.length) return ATTESA_SN;
+    if (qui.length) return testaSn(qui.length === 1 ? "1 in studio adesso" : qui.length + " in studio adesso") + qui.map(v => rigaSn(v.nome, "", "", v.orario)).join("");
+    const g = GIORNI3[new Date().getDay()], ora = minAdesso(), dopo = [];                         // nessuno adesso: chi riceve più tardi oggi
+    L.forEach(v => ((v.m.orari || {})[g] || []).forEach(f => { const i = minuti(String(f).split("-")[0]); if (i > ora) dopo.push([i, v, f]); }));
+    dopo.sort((a, c) => a[0] - c[0]);
+    return testaSn("Adesso nessuno in studio", true) + (dopo.length ? `<div class="tv-piccolo">Più tardi, oggi:</div>` + dopo.map(([, v, f]) => rigaSn(v.nome, f, "or")).join("")
+      : L.map(v => rigaSn(v.nome, v.tel, "")).join(""));
+  }
+  function sinDae() {
+    const L = vociDi("defibrillatori"), n = L.filter(v => v.destraCl === "si").length;
+    return L.length ? testaSn(n + " disponibili 24 ore su 24") + L.map(v => rigaSn(v.nome, v.destra, v.destraCl)).join("") : ATTESA_SN;
+  }
+  function sinTv() {
+    const L = vociDi("guidatv", "Adesso").filter(v => v.k >= 0);
+    return L.length ? L.slice(0, 9).map(v => rigaSn(v.pr[v.k].t, v.nome, "grigio")).join("") : ATTESA_SN;
+  }
+  function sinNumeri() {
+    const a = ((D.numeri && D.numeri.anni) || [])[0];
+    if (!a) return ATTESA_SN;
+    const n = (x) => Number(x || 0).toLocaleString("it-IT"), diff = (a.pop_fine || 0) - (a.pop_inizio || 0);
+    return `<div class="tv-grande">${n(a.pop_fine)}</div><div class="tv-piccolo">abitanti · ${diff > 0 ? "+" : ""}${n(diff)} da inizio ${a.anno}</div>` +
+      rigaSn("👶 Nati", n(a.nati)) + rigaSn("🕊️ Morti", n(a.morti)) + rigaSn("🏠 Arrivati", n(a.arrivati)) + rigaSn("🧳 Partiti", n(a.partiti));
+  }
+  function sinParcheggi() {
+    const L = vociDi("parcheggi").filter(v => v.cat === "gratuito").sort((a, c) => a.dist - c.dist);
+    if (!L.length) return ATTESA_SN;
+    return testaSn(L.length + " parcheggi gratuiti") + `<div class="tv-piccolo">Distanza da Piazza Plebiscito:</div>` +
+      L.map(v => rigaSn(v.nome, v.dist < 1000 ? Math.round(v.dist / 10) * 10 + " m" : (v.dist / 1000).toFixed(1).replace(".", ",") + " km", "si")).join("");
+  }
+  function fuocoSintesi(n) {                                         // n: numero del riquadro della pagina, -1 = l'ultimo, null = nessuno
+    const bb = [...griglia().children], x = n === null ? null : bb[n < 0 ? bb.length - 1 : n];
+    $("tv-titolo").classList.remove("tv-cornice"); $("tv-zmeteo").classList.remove("tv-cornice");
+    bb.forEach(y => y.classList.toggle("tv-cornice", y === x));
+    V.scelta[chiaveLiv()] = x ? x.dataset.k : null;
+  }
+  function paginaSintesi(passo) {
+    const n = pagineSintesi().length;
+    TOUR.passo = passo;                                              // verso in cui si volta la pagina
+    sfoglia(() => { V.scelta[chiaveLiv()] = null; SIN.pagina = (SIN.pagina + passo + n) % n; V.scelta[chiaveLiv()] = null; if (disegnaLivello()) disegna(); });
+  }
+  function giraSintesi() {
+    clearTimeout(SIN.timer);
+    SIN.timer = setTimeout(() => { if (SIN.attivo) { paginaSintesi(1); giraSintesi(); } }, SINTESI_MS + (TOUR.moto || 0));
+  }
+  function avviaSintesi() {
+    clic(); SIN.attivo = true;
+    if (V.livello !== "sintesi") {                                   // prima volta: dalla prima pagina
+      SIN.pagina = 0;
+      sfoglia(() => { V.scelta[chiaveLiv()] = null; vaiA("sintesi"); });
+    } else TOUR.moto = 0;                                            // si riprende dalla pagina in cui si era
+    fuocoSintesi(null); disegnaPiede(); giraSintesi();
+  }
+  function fermaSintesi() { SIN.attivo = false; clearTimeout(SIN.timer); viaFoglio(); disegnaPiede(); }
   function disegnaLivello() {
     const g = griglia();
     if (!g) return;
-    let h = "", chiave = V.livello === "aree" ? "aree" : V.area;
+    let h = "", chiave = chiaveLiv();
     b.classList.toggle("in-area", V.livello === "area");
     if (V.livello === "aree") {
       g.className = "tv-griglia aree"; g.style.gridTemplateColumns = ""; g.style.gridTemplateRows = "";
@@ -16129,6 +16297,15 @@
         }).join("");
         return `<div class="tv-box tv-gruppo" data-k="${a.k}" style="--c:${a.c};--chiaro:${a.chiaro};--scuro:${a.scuro}">
           <h2>${esc(a.nome)}</h2><div class="tv-gcorpo"><div class="tv-gico">${a.ico}</div><div class="tv-chips">${chips}</div></div></div>`;
+      }).join("");
+    } else if (V.livello === "sintesi") {
+      const P = pagineSintesi(), sz = P[SIN.pagina] || P[SIN.pagina = 0] || [], col = Math.min(4, Math.max(1, Math.ceil(sz.length / 2)));
+      chiave = chiaveLiv();
+      g.className = "tv-griglia"; g.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`; g.style.gridTemplateRows = "repeat(2, minmax(0, 1fr))";
+      h = sz.map(d => {
+        const v = DAL_VIVO[d.id], rs = RIASSUNTI[d.id], dt = v ? v[2] : DETT_DI[d.id], id = v ? v[0] : sinId(d.id);
+        return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${v ? v[1] : rs ? rs[0] : "#1e40af"}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>` +
+          `${esc(TITOLI_SINTESI[d.id] || TITOLI_VIVO[d.id] || icoDi(d) + " " + nomeDi(d))}</h2><div id="${id}"${CLASSI_VIVO[id] ? ` class="${CLASSI_VIVO[id]}"` : ""}></div></div>`;
       }).join("");
     } else {
       const a = GRUPPI.find(x => x.k === V.area) || GRUPPI[0];
@@ -16150,16 +16327,16 @@
       const k = V.scelta[chiave];
       const sel = (k && g.querySelector(`[data-k="${k}"]`)) || (V.livello === "area" ? g.querySelector(".tv-box") : null);
       if (sel) sel.classList.add("tv-cornice");
-      g.querySelectorAll(":scope > .tv-box").forEach(x => { if (!x.querySelector("[id^='tv-']")) stringi(x); });
+      g.querySelectorAll(":scope > .tv-box").forEach(x => { if (!x.querySelector("[id^='tv-'], [id^='sn-']")) stringi(x); });
       return true;                                    // contenitori nuovi: i dati vanno ridisegnati
     }
     return false;
   }
   function vaiA(livello, area) {
     const g = griglia(), sel = g && g.querySelector(".tv-cornice");
-    if (sel) V.scelta[V.livello === "aree" ? "aree" : V.area] = sel.dataset.k;   // si ricorda dove si era
+    if (sel) V.scelta[chiaveLiv()] = sel.dataset.k;                              // si ricorda dove si era
     V.livello = livello; V.area = area || V.area;
-    if (livello === "aree") V.area = null;
+    if (livello !== "area") V.area = null;
     if (disegnaLivello()) disegna();
   }
   function apriDettaglio(chi) {
@@ -16195,6 +16372,7 @@
     disegnaLivello();
     const pezzi = { "tv-farmacia": farmacia, "tv-butto": butto, "tv-carburanti": carburanti, "tv-necrologi": necrologi, "tv-carnevale": carnevale,
       "tv-pullman": pullman, "tv-aerei": aerei, "tv-statistiche": statistiche, "tv-meteo": meteo };
+    if (V.livello === "sintesi") for (const id in RIASSUNTI) pezzi[sinId(id)] = RIASSUNTI[id][1];
     for (const id in pezzi) {
       try {
         if (!$(id)) continue;                          // servizio non presente nella videata attuale
@@ -16203,8 +16381,10 @@
         $(id).dataset.h = h; $(id).innerHTML = h;
         // nessun riquadro deve tagliare le righe a metà: si tolgono le ultime voci finché tutto ci sta
         const box = $(id).closest(".tv-box");
+        // pagine di sintesi: prima un testo un po' più piccolo (fino all'85%), così ci stanno più righe
+        $(id).style.zoom = V.livello === "sintesi" && box && box.scrollHeight > box.clientHeight + 1 ? "0.85" : "";
         while (box && box.scrollHeight > box.clientHeight + 1) {
-          const voci = $(id).querySelectorAll(".tv-evento, .tv-carb, .tv-viaggio");
+          const voci = $(id).querySelectorAll(".tv-evento, .tv-carb, .tv-viaggio, .tv-snr");
           if (voci.length <= 1) break;
           voci[voci.length - 1].remove();
         }
@@ -16216,7 +16396,9 @@
   }
   function disegnaPiede() {
     const agg = D.dati && D.dati.ultimo_aggiornamento;
-    $("tv-piede").textContent = TOUR.nota ? TOUR.nota : agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
+    const pagSn = V.livello === "sintesi" && !b.classList.contains("dettaglio") ? `Pagina ${SIN.pagina + 1} di ${pagineSintesi().length}` : "";
+    $("tv-piede").textContent = TOUR.nota ? TOUR.nota : pagSn ? (SIN.attivo ? `▶ ${pagSn} · cambia ogni ${SINTESI_MS / 1000} secondi · un tasto qualsiasi per fermarla`
+      : `⏸ ${pagSn} · frecce per scegliere, OK per aprire, Indietro per uscire · per ripartire: OK sul meteo in alto a destra`) : agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
   }
   function orologio() {
     const d = new Date();
@@ -16232,8 +16414,13 @@
     setInterval(() => { caricaPullman(); caricaAerei(); }, 2 * 60000);   // pullman e voli ogni 2 minuti
     setInterval(caricaStatistiche, 5 * 60000);                          // statistiche ogni 5 minuti
     setInterval(() => { if (typeof caricaMeteo === "function") caricaMeteo(); }, 30 * 60000);
-    setTimeout(function ricarica() { if (TOUR.attivo) setTimeout(ricarica, 60000); else location.reload(); }, 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
+    setTimeout(function ricarica() { if (TOUR.attivo) return setTimeout(ricarica, 60000);
+      if (SIN.attivo) try { sessionStorage.setItem("tv-sintesi", "1"); } catch (e) {}   // le pagine di sintesi ripartono da sole
+      location.reload(); }, 4 * 3600000);  // ogni 4 ore si ricarica tutta la pagina (versione nuova dell'app)
     setTimeout(disegna, 4000);                        // il meteo arriva dopo i file
+    setInterval(() => { if (V.livello === "sintesi" && !b.classList.contains("dettaglio")) disegna(); }, 3000);   // treni, menu e guida TV arrivano poco dopo
+    setTimeout(() => { ["trenip", "trenib", "rosticcerie", "guidatv"].forEach(c => { try { vociDi(c, c === "guidatv" ? "Adesso" : "Partenze"); } catch (e) {} }); }, 5000);   // letti prima: la sintesi si apre già piena
+    try { if (sessionStorage.getItem("tv-sintesi")) { sessionStorage.removeItem("tv-sintesi"); setTimeout(avviaSintesi, 6000); } } catch (e) {}
   });
 
   // schermo sempre acceso (Wake Lock): sul browser della TV e sull'iPhone che la duplica con AirPlay
@@ -16265,25 +16452,31 @@
   // al successivo/precedente (dopo l'ultimo si torna al primo, e viceversa); su/giù restano nella colonna e girano
   function muoviCornice(k) {
     const dove = b.classList.contains("dettaglio") ? "#tv-dett" : "#tv-griglia";
-    const titolo = dove === "#tv-griglia" && V.livello === "aree" ? $("tv-titolo") : null;   // prima videata: anche il titolo (OK = tour)
-    const boxes = [...document.querySelectorAll(dove + " > .tv-box"), ...(titolo ? [titolo] : [])].map(x => ({ x, r: x.getBoundingClientRect() }))
-      .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 5 ? a.r.top - b.r.top : a.r.left - b.r.left));   // ordine di lettura
-    if (!boxes.length) return;
+    // prima videata e pagine di sintesi: anche il titolo (OK = tour) e, in alto a destra, il meteo (OK = pagine di sintesi)
+    const inAlto = dove === "#tv-griglia" && V.livello !== "area" ? [$("tv-titolo"), $("tv-zmeteo")] : [];
+    const boxes = inAlto.map(x => ({ x, r: x.getBoundingClientRect(), su: true })).concat([...document.querySelectorAll(dove + " > .tv-box")].map(x => ({ x, r: x.getBoundingClientRect() }))
+      .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 5 ? a.r.top - b.r.top : a.r.left - b.r.left)));   // ordine di lettura
+    if (boxes.length === inAlto.length) return;
     let i = boxes.findIndex(o => o.x.classList.contains("tv-cornice"));
     let j;
-    if (i < 0) j = Math.max(0, boxes.findIndex(o => o.x !== titolo));  // prima freccia: compare sul primo riquadro
+    if (V.livello === "sintesi" && !inAlto.includes((boxes[i] || {}).x) && i >= 0) {   // sintesi: oltre l'ultimo riquadro la pagina dopo, prima del primo quella prima
+      if (k === "ArrowRight" && i === boxes.length - 1) { clic(); paginaSintesi(1); fuocoSintesi(0); disegnaPiede(); return; }
+      if (k === "ArrowLeft" && i === inAlto.length) { clic(); paginaSintesi(-1); fuocoSintesi(-1); disegnaPiede(); return; }
+    }
+    if (i < 0) j = inAlto.length;                                    // prima freccia: compare sul primo riquadro
     else if (k === "ArrowRight") j = (i + 1) % boxes.length;
     else if (k === "ArrowLeft") j = (i - 1 + boxes.length) % boxes.length;
     else {
-      const cx = boxes[i].r.left + boxes[i].r.width / 2;
-      const col = boxes.filter(o => o.x === titolo || (o.r.left <= cx && o.r.right >= cx));   // riquadri della stessa colonna, dall'alto (il titolo sta in cima a tutte)
+      // riquadri della stessa colonna, dall'alto; in cima alle colonne di sinistra c'è il titolo, a quelle di destra il meteo
+      const meta = b.getBoundingClientRect().left + b.getBoundingClientRect().width / 2, cx = boxes[i].r.left + boxes[i].r.width / 2;
+      const col = boxes.filter(o => o.su ? (o.x === inAlto[0]) === (cx < meta) : o.r.left <= cx && o.r.right >= cx);
       const p = col.findIndex(o => o === boxes[i]);
       const q = col[(p + (k === "ArrowDown" ? 1 : -1) + col.length) % col.length];
       j = boxes.indexOf(q);
     }
     if (j !== i) clic();
     boxes.forEach((o, n) => o.x.classList.toggle("tv-cornice", n === j));
-    if (titolo) V.scelta.aree = boxes[j].x === titolo ? "titolo" : boxes[j].x.dataset.k;   // resta lì anche quando i dati si aggiornano
+    if (inAlto.length) V.scelta[chiaveLiv()] = j === 0 ? "titolo" : j === 1 ? "meteo" : boxes[j].x.dataset.k;   // resta lì anche quando i dati si aggiornano
   }
 
   // ---- TOUR A VOCE: OK sul titolo "Putignano Utile". La bacheca si sposta da sola di tappa in tappa (titolo, gruppi e
@@ -16292,16 +16485,17 @@
   // ▶ ◀ tappa dopo / prima; OK o Indietro fermano e si resta dove si è; ▲ ▼ fermano e spostano il focus.
   const TOUR = { giro: 0, attivo: false, audio: null, ferma: null, passo: 1 };
   const TOUR_RIQUADRO = 5000;                                       // millisecondi di sosta sul riquadro di un servizio prima di aprirne la videata
-  function fuocoSu(k) {                                             // k: "titolo" o la chiave di un gruppo
+  function fuocoSu(k) {                                             // k: "titolo", "meteo" o la chiave di un gruppo
     V.scelta.aree = k;
     $("tv-titolo").classList.toggle("tv-cornice", k === "titolo");
+    $("tv-zmeteo").classList.toggle("tv-cornice", k === "meteo");
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x.dataset.k === k));
   }
   // porta la bacheca sulla tappa: titolo e gruppi nella prima videata; un servizio nel riquadro del suo gruppo.
   // false = servizio che sulla TV non c'è (la tappa si salta)
   function vaiTappa(k) {
     const id = "sez-" + k, g = GRUPPI.find(a => serviziDi(a.k).some(d => d.id === id));
-    const base = k === "titolo" || GRUPPI.some(a => a.k === k);
+    const base = k === "titolo" || k === "meteo" || GRUPPI.some(a => a.k === k);
     if (!base && !g) return false;
     if (b.classList.contains("dettaglio")) chiudiDettaglio();
     if (base) {
@@ -16319,11 +16513,11 @@
   // servizio, videata) si volta verso sinistra, tornando indietro verso destra. La testata resta ferma. Restituisce i
   // millisecondi del movimento (0 = la videata non è cambiata).
   const SFOGLIA = 1300;
-  const profondita = () => b.classList.contains("dettaglio") ? 2 : V.livello === "area" ? 1 : 0;
+  const profondita = () => b.classList.contains("dettaglio") ? 2 : V.livello === "aree" ? 0 : 1;
   function viaFoglio() { const f = TOUR.foglio; TOUR.foglio = null; if (f) f.remove(); return !!f; }
   function sfoglia(cambia) {
     const occupato = viaFoglio();                                   // ▶ premuto più volte di fila: si cambia subito, senza effetto
-    const prima = profondita(), area = V.area;
+    const prima = profondita(), area = chiaveLiv();
     let copia = null;
     if (!occupato && b.animate) {
       copia = b.cloneNode(true);
@@ -16333,7 +16527,7 @@
     }
     const esito = cambia(), dopo = profondita();
     TOUR.moto = 0;
-    if (!copia || (prima === dopo && area === V.area)) return esito;
+    if (!copia || (prima === dopo && area === chiaveLiv())) return esito;
     const avanti = dopo === prima ? TOUR.passo > 0 : dopo > prima;
     const w = document.createElement("div"), ombra = document.createElement("div"), foglio = document.createElement("div"), piega = document.createElement("div");
     w.className = "tv-sfoglia"; ombra.className = "tv-ombra"; foglio.className = "tv-foglio"; piega.className = "tv-piega";
@@ -16432,11 +16626,17 @@
   }
 
   // telecomando: frecce = cornice; OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
+  let ignoraFino = 0;
   function tasto(k) {
     const d = $("tv-chiudi");
     if (!d) return;
     k = String(k || "");
-    if (/^Color|Yellow|^F\d/i.test(k)) return;                      // tasto giallo del PC contro lo screensaver: ignorato
+    // tasto del PC contro lo screensaver (giallo, oppure una freccia annunciata): si conferma al PC e non si fa altro
+    if (/^Color|Yellow|^F\d/i.test(k) || (Date.now() < ignoraFino && /^Arrow/.test(k))) {
+      ignoraFino = 0;
+      try { if (window.parent !== window) parent.postMessage({ pu: "sveglia" }, "*"); } catch (e) {}
+      return;
+    }
     try { if (window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
@@ -16444,6 +16644,13 @@
       if (k === "ArrowRight" || k === "ArrowLeft") { TOUR.salto = k === "ArrowRight" ? 1 : -1; clic(); if (TOUR.ferma) TOUR.ferma(); return; }
       if (ok || indietro || /^Arrow/.test(k)) fermaTour();
       if (ok || indietro) return;
+    }
+    viaFoglio();                                                    // pagina che si sta ancora voltando: si va subito a quella nuova
+    if (SIN.attivo) {                                               // pagine di sintesi: un tasto le ferma e dà il controllo
+      if (!ok && !indietro && !/^Arrow/.test(k)) return;
+      fermaSintesi(); clic();
+      if (indietro) { vaiA("aree"); fuocoSu("meteo"); disegnaPiede(); } else fuocoSintesi(0);
+      return;
     }
     if (b.classList.contains("dettaglio")) {                        // videata di dettaglio: Indietro torna ai servizi del gruppo
       const df = DETTAGLI[b.dataset.dett];
@@ -16455,11 +16662,13 @@
     }
     if (!d.classList.contains("aperta")) {
       const scelto = document.querySelector("#tv-griglia > .tv-cornice");
-      if (ok && V.livello === "aree" && $("tv-titolo").classList.contains("tv-cornice")) { avviaTour(); return; }   // OK sul titolo: tour a voce
+      if (ok && $("tv-titolo").classList.contains("tv-cornice")) { avviaTour(); return; }     // OK sul titolo: tour a voce
+      if (ok && $("tv-zmeteo").classList.contains("tv-cornice")) { avviaSintesi(); return; }  // OK sul meteo: pagine di sintesi
       if (/^Arrow(Left|Right|Up|Down)$/.test(k)) muoviCornice(k);
       else if (ok && scelto && V.livello === "aree") vaiA("area", scelto.dataset.k);          // OK su un gruppo: i suoi servizi
       else if (ok && scelto && scelto.dataset.dett) apriDettaglio(scelto.dataset.dett);      // OK su un servizio con videata propria
-      else if (ok && !scelto) d.classList.add("aperta");                                     // OK senza scelta: chiudere la bacheca?
+      else if (indietro && V.livello === "sintesi") { vaiA("aree"); fuocoSu("meteo"); disegnaPiede(); }   // Indietro dalla sintesi: prima videata
+      else if (ok && !scelto && V.livello === "aree") d.classList.add("aperta");                                     // OK senza scelta: chiudere la bacheca?
       else if (indietro && V.livello === "area") vaiA("aree");                               // Indietro: ai gruppi
       else if (indietro) fuocoSu(null);
       return;
@@ -16481,7 +16690,13 @@
   }
   // i tasti del telecomando servono solo alla bacheca: l'app nascosta sotto non deve riceverli (aprirebbe i suoi servizi)
   document.addEventListener("keydown", (e) => { tasto(e.key); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }, true);
-  window.addEventListener("message", (e) => { if (e.data && e.data.pu === "tasto") tasto(e.data.k); });
+  window.addEventListener("message", (e) => {
+    if (e.data && e.data.pu === "tasto") tasto(e.data.k);
+    if (e.data && e.data.pu === "ignora") {                         // il PC sta per mandare una freccia: non va eseguita
+      ignoraFino = Date.now() + 6000;
+      try { parent.postMessage({ pu: "pronto" }, "*"); } catch (x) {}
+    }
+  });
   // clic del mouse (Simulatore-TV sul PC): come portare la cornice su quel riquadro e premere OK; nelle videate con
   // elenco il clic sceglie il rigo. Sulla TV vera non c'è mouse: non cambia nulla.
   document.addEventListener("click", (e) => {
@@ -16501,10 +16716,15 @@
       if (r && df && df.ok) { const v = (V.voci || []).find(x => x.id === r.dataset.id); if (v) df.ok(v); }   // clic = OK
       return;
     }
-    if (V.livello === "aree" && e.target.closest("#tv-titolo")) { fuocoSu("titolo"); tasto("Enter"); return; }   // clic sul titolo: tour
+    if (SIN.attivo) { tasto("Enter"); return; }                                    // pagine di sintesi: il clic le ferma
+    const suAlto = V.livello !== "area" && (e.target.closest("#tv-titolo") ? "tv-titolo" : e.target.closest("#tv-zmeteo") ? "tv-zmeteo" : "");
+    if (suAlto) {                                                                  // clic sul titolo: tour; sul meteo: pagine di sintesi
+      document.querySelectorAll("#tv-griglia > .tv-box, #tv-titolo, #tv-zmeteo").forEach(x => x.classList.toggle("tv-cornice", x.id === suAlto));
+      tasto("Enter"); return;
+    }
     const box = e.target.closest("#tv-griglia > .tv-box");
     if (!box || !(box.classList.contains("tv-gruppo") || box.dataset.dett)) return;
-    $("tv-titolo").classList.remove("tv-cornice");
+    $("tv-titolo").classList.remove("tv-cornice"); $("tv-zmeteo").classList.remove("tv-cornice");
     document.querySelectorAll("#tv-griglia > .tv-box").forEach(x => x.classList.toggle("tv-cornice", x === box));
     tasto("Enter");
   }, true);
