@@ -15099,13 +15099,54 @@
   // La voce è la stessa del tour: Voce-TV.py prepara i pezzi (voce-tv/avvisi/*.mp3: località, ore, minuti, ritardi, stati)
   // e qui si uniscono uno dopo l'altro togliendo i silenzi, come negli annunci in stazione. Una località nuova, ancora
   // senza voce, si salta ("Treno delle ore 10 e 18, in orario") e viene aggiunta alla pubblicazione successiva.
-  const AVV = { voci: null, letto: 0, pronti: {}, coda: Promise.resolve(), giro: 0, suona: [], fine: null };
+  const AVV = { voci: null, letto: 0, pronti: {}, coda: Promise.resolve(), giro: 0, suona: [], fine: null, testi: {}, diretta: false, n: 0 };
   async function vociAvvisi() {
     if (!AVV.voci || Date.now() - AVV.letto > 3600e3) {
       AVV.letto = Date.now();
-      try { const j = await leggiJsonTab("voce-tv/avvisi.json?t=" + Date.now()); if (j && j.voci) AVV.voci = j.voci; } catch (e) {}
+      try { const j = await leggiJsonTab("voce-tv/avvisi.json?t=" + Date.now()); if (j && j.voci) { AVV.voci = j.voci; AVV.testi = j.testi || {}; AVV.nomeVoce = j.voce || "it-IT-IsabellaNeural"; } } catch (e) {}
     }
     return AVV.voci;
+  }
+  // FRASI INTERE: se la bacheca sta dentro una pagina del PC (TV aperta dal PC, simulatore) la frase completa la fa leggere il PC
+  // con la stessa voce e la stessa velocità del tour. I pezzi già pronti servono solo quando il PC non c'è (TV aperta dal telefono).
+  const alPc = (m) => { try { if (window.parent !== window) parent.postMessage(m, "*"); } catch (e) {} };
+  window.addEventListener("message", (e) => {
+    const m = e.data;
+    if (!m || e.source !== window.parent || window.parent === window) return;
+    if (m.pu === "voce-si") AVV.diretta = true;
+    if (m.pu === "detto" && AVV.attesa && AVV.attesa.n === m.n) AVV.attesa.fine(!!m.ok);
+  });
+  alPc({ pu: "voce?" });
+  // un pezzo si può dire se la sua voce è pronta oppure, con il PC, se si sa come si legge (i nomi nuovi si leggono come sono scritti)
+  const LIBERI = /^(st|compagnia|(treno|volo|pullman)\|(per|da))\|(.+)$/;
+  const siDice = (p, voci) => !!voci[p] || (AVV.diretta && LIBERI.test(p));
+  function testoPezzo(p) {
+    if (AVV.testi[p]) return AVV.testi[p];
+    const m = LIBERI.exec(p), nome = m && maiuscole(m[4]);
+    return !m ? "" : m[1] === "st" ? nome + "," : m[1] === "compagnia" ? "compagnia " + nome + "," : maiuscole(m[2]) + " " + m[3] + " " + nome + ",";
+  }
+  // dai pezzi alla frase da leggere d'un fiato, con la punteggiatura giusta
+  function testoIntero(parti) {
+    let out = "";
+    parti.join("\n").split("\n|\n").forEach(g => {
+      const q = g.split("\n");
+      let f = q.map((p, i) => testoPezzo(p) + (/^a?h\d+$/.test(p) && q[i + 1] && !/^m\d/.test(q[i + 1]) ? "," : "")).filter(Boolean).join(" ").replace(/[\s,.]+$/, "");
+      if (!f) return;
+      if (!out) out = f;
+      else if (/^è /.test(f)) out += " " + f;                         // "Treno per Bari Centrale" + "è arrivato a Noci"
+      else if (/^(con un|secondo)/.test(f)) out += ", " + f;          // ", con un ritardo di 6 minuti"
+      else out += ". " + f.charAt(0).toUpperCase() + f.slice(1);
+    });
+    return out.replace(/\.,/g, ",") + ".";
+  }
+  function dilloIntero(parti) {                                      // true = letta (o interrotta); false = il PC non ce la fa
+    return new Promise(f => {
+      const n = ++AVV.n, testo = testoIntero(parti);
+      const fine = (ok) => { clearTimeout(limite); AVV.attesa = null; AVV.fine = null; f(ok); }, limite = setTimeout(() => fine(false), 20000 + testo.length * 110);
+      AVV.attesa = { n, fine };
+      AVV.fine = () => { alPc({ pu: "zitto" }); fine(true); };
+      alPc({ pu: "dilla", n, testo, voce: AVV.nomeVoce });
+    });
   }
   async function pezzoVoce(file) {                                   // audio del pezzo e dove comincia e finisce la voce
     if (AVV.pronti[file]) return AVV.pronti[file];
@@ -15122,7 +15163,8 @@
     const mio = AVV.giro;
     return AVV.coda = AVV.coda.then(async () => {
       const voci = await vociAvvisi();
-      if (!voci || mio !== AVV.giro) return;
+      if (!voci || mio !== AVV.giro || TOUR.attivo) return;
+      if (AVV.diretta) { if (await dilloIntero(parti) || mio !== AVV.giro) return; AVV.diretta = false; setTimeout(() => alPc({ pu: "voce?" }), 60000); }
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === "suspended") audio.resume().catch(() => {});
       const pz = (await Promise.all(parti.filter(p => p === "|" || voci[p]).map(p => p === "|" ? p : pezzoVoce(voci[p]).catch(() => null)))).filter(Boolean);
@@ -15143,7 +15185,7 @@
   function pezziAvviso(chi, t, v, voci) {
     const mezzo = chi === "aerei" ? "volo" : chi === "pullman" ? "pullman" : "treno", d = new Date(v.ora), st = String(v.stato || "");
     const luogo = `${mezzo}|${t === "Partenze" ? "per" : "da"}|${chiaveLuogo(v.dove)}`;
-    const out = [voci[luogo] ? luogo : mezzo, "h" + d.getHours()];
+    const out = [siDice(luogo, voci) ? luogo : mezzo, "h" + d.getHours()];
     if (d.getMinutes()) out.push("m" + d.getMinutes());
     const rit = /(?:ritardo |\+)(\d+)/i.exec(st), base = [[/cancell/i, "cancellato"], [/partito/i, "partito"], [/arrivato/i, "arrivato"], [/decoll/i, "decollato"], [/atterr/i, "atterrato"],
       [/ultima chiamata/i, "ultima chiamata"], [/gate chiuso/i, "gate chiuso"], [/imbarco|boarding/i, "imbarco"], [/orario/i, "in orario"], [/previsto/i, "previsto"], [/ritard/i, rit ? "" : "in ritardo"]].find(x => x[0].test(st));
@@ -15199,7 +15241,7 @@
   }
   function frasi(voci) {                                             // raccoglie le frasi: ognuna entra solo se ha tutte le sue voci
     const out = [];
-    return { out, di: (...p) => { if (p.length && p.every(x => voci[x])) out.push("|", ...p); } };
+    return { out, di: (...p) => { if (p.length && p.every(x => siDice(x, voci))) out.push("|", ...p); } };
   }
   // stato (in orario, ritardo, imbarco in corso, decollato alle ...) senza la testa dell'avviso
   function statoV(chi, t, v, voci) {
@@ -15211,12 +15253,12 @@
   function riepilogo(chi, t, v, voci, breve) {
     const x = TB.extra[v.id] || null, F = frasi(voci), part = t === "Partenze", ora = Date.now(), quando = v.eff || v.ora;
     const testa = pezziAvviso(chi, t, Object.assign({}, v, { stato: "previsto" }), voci).slice(0, -1);
+    F.di(...statoV(chi, t, v, voci));
     if (!breve) F.di("compagnia|" + chiaveLuogo(chi === "pullman" ? "FlixBus" : v.compagnia));
     if (chi === "aerei") {
       const canc = /cancell/i.test(v.stato), ev = (re) => { const e = ((x && x.eventi) || []).find(e => re.test(e.x || "")); return e ? e.t : 0; };
       const vola = x && x.pos && !x.pos.terra && ora - (x.pos.t || 0) < 10 * 60000 && x.pos.eta > ora;
       if (!breve && x && x.aereo) F.di("aereo|" + chiaveLuogo(x.aereo.modello));
-      F.di(...statoV(chi, t, v, voci));
       if (!canc && part) {
         const imb = ev(/^imbarco/i);
         if (!v.fatto) {
@@ -15235,7 +15277,6 @@
         if (v.nastro) F.di("nastro|" + v.nastro);
       }
     } else {
-      F.di(...statoV(chi, t, v, voci));
       if (!/cancell/i.test(v.stato)) {
         if (v.bin && !v.fatto) F.di("bin|" + chiaveLuogo(v.bin));
         if (!v.fatto && v.eff) F.di(part ? "partenza" : "arrivo", ...oraV(v.eff));

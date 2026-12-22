@@ -91,6 +91,21 @@
     home.classList.remove("si");
     nota.textContent = fonte.value === "locale" ? "Versione del PC: serve .Anteprima-locale.bat acceso" : "Versione pubblicata";
   }
+  // VOCE: le frasi degli avvisi (treni, aerei, pullman) le legge il PC, intere, con la stessa voce del tour
+  // (servizio locale di Treni-Putignano.py, sempre acceso)
+  const voceTv = new Audio(); let voceN = 0;
+  window.addEventListener("message", (e) => {
+    const m = e.data; if (!m || e.source !== app.contentWindow) return;
+    const rispondi = (x) => { try { app.contentWindow.postMessage(x, "*"); } catch (err) {} };
+    if (m.pu === "voce?") rispondi({ pu: "voce-si" });
+    if (m.pu === "zitto") { voceN = 0; voceTv.pause(); }
+    if (m.pu === "dilla") {
+      const n = voceN = m.n, fine = (ok) => { if (voceN === n) { voceN = 0; rispondi({ pu: "detto", n, ok }); } };
+      voceTv.onended = () => fine(true); voceTv.onerror = () => fine(false);
+      voceTv.src = "http://127.0.0.1:47615/voce?t=" + encodeURIComponent(String(m.testo || "").slice(0, 900)) + "&v=" + encodeURIComponent(m.voce || "");
+      voceTv.play().catch(() => { if (voceN === n) fine(false); });
+    }
+  });
   // la TV disegnata occupa tutto lo spazio libero mantenendo il 16:9; la pagina dentro è sempre 1920×1080, rimpicciolita
   function adatta() {
     const zona = document.getElementById("zona-tv");
