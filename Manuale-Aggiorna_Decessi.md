@@ -92,6 +92,7 @@ La voce si indica con il **nome** (come compare in Decessi.html) oppure con il *
 - **Doppioni**: la stessa persona trovata da più fonti compare una volta sola (anche con nome leggermente diverso, es. "Maria Campanella" e "Maria Campanella In Lerario"). Si tiene la versione più completa e, se all'altra fonte c'è un dato in più (età, familiari, manifesto), lo si aggiunge. Il link della seconda fonte compare come "altra fonte".
 - **Data del decesso dal manifesto**: prima "il giorno 10 novembre", poi "Putignano, 28 novembre 2026", altrimenti la data più vecchia scritta (le altre sono veglia e funerale). Se il manifesto non ne ha, vale la data del post.
 - **Familiari**: dal testo dopo "ne danno il triste annuncio" / "ne danno l'annuncio", fino a "i parenti tutti".
+- Se un giornale risponde con una pagina al posto dei dati, lo script riprova altre due volte; se continua, il messaggio dice che cosa ha risposto.
 - Se una fonte non risponde, il giro prosegue con le altre e il problema compare in rosso nella pagina di controllo.
 
 ## Requisiti (una volta sola)

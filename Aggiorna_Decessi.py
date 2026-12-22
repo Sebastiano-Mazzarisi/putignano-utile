@@ -12,7 +12,7 @@ Manuale: Manuale-Aggiorna_Decessi.md
 """
 from __future__ import annotations
 
-import argparse, hashlib, html, io, json, os, re, shutil, sys, tempfile, unicodedata
+import argparse, hashlib, html, io, json, os, re, shutil, sys, tempfile, time, unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote_plus, urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
@@ -80,6 +80,19 @@ except ImportError:
 
 def get(url):
     r = S.get(url, timeout=25, allow_redirects=True); r.raise_for_status(); return r
+
+
+def get_json(url, pausa=6):
+    """Dati JSON di un sito. A volte il sito risponde con una pagina al posto dei dati (manutenzione, controllo, sovraccarico):
+    si riprova altre due volte e, se continua, l'errore dice che cosa ha risposto."""
+    for prova in range(3):
+        if prova: time.sleep(pausa * prova)
+        r = get(url)
+        try: return r.json()
+        except ValueError: pass
+    m = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.I | re.S)
+    cosa = f"una pagina web ({pulisci(m[1])[:60]})" if m else "una risposta vuota" if not r.text.strip() else "un testo non riconosciuto: " + pulisci(r.text)[:60]
+    raise RuntimeError(f"{urlsplit(url).netloc} non ha dato i dati: ha risposto con {cosa}")
 
 
 def pulisci(s):
@@ -776,11 +789,11 @@ def wp_necrologi(oggi, soglia):
     agenzia funebre = autore dell'articolo, foto del defunto = immagine dell'articolo)."""
     out = []
     for nome_sito, sito, citta in WP_SITI:
-        cat = next((c["id"] for c in get(f"{sito}/wp-json/wp/v2/categories?search={quote_plus(citta)}&per_page=20").json()
+        cat = next((c["id"] for c in get_json(f"{sito}/wp-json/wp/v2/categories?search={quote_plus(citta)}&per_page=20")
                     if c.get("name", "").strip().lower() == citta.lower()), None)
         if not cat: AVVISI.append({"fonte": nome_sito, "messaggio": f"categoria {citta} non trovata"}); continue
         dopo = (soglia - timedelta(days=3)).isoformat() + "T00:00:00"
-        posts = get(f"{sito}/wp-json/wp/v2/posts?categories={cat}&after={dopo}&per_page=50&_embed=author,wp:featuredmedia").json()
+        posts = get_json(f"{sito}/wp-json/wp/v2/posts?categories={cat}&after={dopo}&per_page=50&_embed=author,wp:featuredmedia")
         for p in posts:
             titolo = pulisci(BeautifulSoup((p.get("title") or {}).get("rendered", ""), "html.parser").get_text(" "))
             if not re.match(r"necrologio\b", titolo, re.I) or RE_NON_DECESSO.search(titolo): continue
