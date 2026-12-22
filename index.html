@@ -14550,13 +14550,14 @@
     #tv-bacheca .tv-num-big { font-size: 120px; font-weight: 900; color: #1e40af; line-height: 1; font-variant-numeric: tabular-nums; }
     #tv-bacheca .tv-num4 { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
     #tv-bacheca .tv-num4 > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #f8fafc; border-radius: 16px; }
-    #tv-bacheca .tv-num4 i { font-style: normal; font-size: 64px; line-height: 1; }
-    #tv-bacheca .tv-num4 b { font-size: 70px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .tv-num4 i { font-style: normal; font-size: 52px; line-height: 1; }
+    #tv-bacheca .tv-num4 b { font-size: 62px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
     #tv-bacheca .tv-num4 span { font-size: 28px; font-weight: 800; color: #475569; }
     #tv-bacheca .tv-numt { width: 100%; border-collapse: collapse; }
     #tv-bacheca .tv-numt th { font-size: 24px; text-align: left; color: #64748b; padding: 4px 10px; }
     #tv-bacheca .tv-numt td { font-size: 26px; font-weight: 800; padding: 4px 10px; border-top: 2px solid #e2e8f0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    #tv-bacheca .tv-numt td:nth-child(3), #tv-bacheca .tv-numt td:nth-child(4) { width: 36%; }
+    #tv-bacheca .tv-numt td:nth-child(n+3) { width: 21%; }
+    #tv-bacheca .tv-numt :is(th, td):nth-child(2) { text-align: right; padding-right: 34px; }
     #tv-bacheca .tv-numt .bar { display: inline-block; height: 18px; border-radius: 6px; margin-right: 10px; vertical-align: middle; }
     /* pallino verde in alto a destra: il riquadro si apre con OK (o con un clic nel simulatore) */
     #tv-bacheca #tv-griglia > .tv-gruppo, #tv-bacheca #tv-griglia > .tv-box[data-dett] { position: relative; }
@@ -14624,6 +14625,15 @@
     #tv-bacheca .tv-mt-stato.grigio, #tv-bacheca .tv-staz .grigio { color: #64748b !important; }
     #tv-bacheca .tv-staz span.or { color: #c2410c !important; }
     #tv-bacheca .tv-mt-stato.si { color: #15803d; } #tv-bacheca .tv-mt-stato.or { color: #c2410c; } #tv-bacheca .tv-mt-stato.no { color: #64748b; }
+    #tv-bacheca .tv-ro { flex: 1; min-height: 0; display: flex; gap: 24px; }
+    #tv-bacheca .tv-ro-dati { width: 290px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+    #tv-bacheca .tv-ro-logo { width: 130px; height: 130px; object-fit: contain; border-radius: 16px; }
+    #tv-bacheca .tv-ro-dati .nome { font-size: 42px; overflow-wrap: break-word; }
+    #tv-bacheca .tv-ro-dati .tv-mt-stato { white-space: normal; }
+    #tv-bacheca .tv-ro-dati .ind { font-size: 27px; line-height: 1.25; }
+    #tv-bacheca .tv-ro-dati .tel { font-size: 32px; white-space: nowrap; margin: 0; }
+    #tv-bacheca .tv-ro .tv-menu-foto, #tv-bacheca .tv-ro .tv-menu-testo { margin-top: 0; min-width: 0; }
+    #tv-bacheca .tv-ro .tv-menu-foto img { width: 100%; height: 100%; }
     #tv-bacheca .tv-menu-foto { flex: 1; min-height: 0; margin-top: 10px; display: flex; justify-content: center; background: #f8fafc; border-radius: 12px; overflow: hidden; }
     #tv-bacheca .tv-menu-foto img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
     #tv-bacheca .tv-menu-testo { flex: 1; min-height: 0; margin-top: 10px; columns: 2; column-gap: 28px; font-size: 24px; line-height: 1.3; }
@@ -15085,14 +15095,61 @@
     }
     return TB.extra[k] || null;
   }
-  // ---- avvisi a voce (sì/no sopra l'elenco): quando cambia lo stato di un volo, treno o pullman delle prossime ore
-  function parla(testo) {
-    try {
-      if (!testo || !window.speechSynthesis) return;
-      const u = new SpeechSynthesisUtterance(testo), vv = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
-      u.lang = "it-IT"; if (vv.length) u.voice = vv[0]; u.rate = 0.95;
-      speechSynthesis.speak(u);
-    } catch (e) {}
+  // ---- avvisi a voce (sì/no sopra l'elenco): quando cambia lo stato di un volo, treno o pullman delle prossime ore.
+  // La voce è la stessa del tour: Voce-TV.py prepara i pezzi (voce-tv/avvisi/*.mp3: località, ore, minuti, ritardi, stati)
+  // e qui si uniscono uno dopo l'altro togliendo i silenzi, come negli annunci in stazione. Una località nuova, ancora
+  // senza voce, si salta ("Treno delle ore 10 e 18, in orario") e viene aggiunta alla pubblicazione successiva.
+  const AVV = { voci: null, letto: 0, pronti: {}, coda: Promise.resolve(), giro: 0, suona: [] };
+  async function vociAvvisi() {
+    if (!AVV.voci || Date.now() - AVV.letto > 3600e3) {
+      AVV.letto = Date.now();
+      try { const j = await leggiJsonTab("voce-tv/avvisi.json?t=" + Date.now()); if (j && j.voci) AVV.voci = j.voci; } catch (e) {}
+    }
+    return AVV.voci;
+  }
+  async function pezzoVoce(file) {                                   // audio del pezzo e dove comincia e finisce la voce
+    if (AVV.pronti[file]) return AVV.pronti[file];
+    const r = await fetch("voce-tv/avvisi/" + encodeURIComponent(file));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const buf = await audio.decodeAudioData(await r.arrayBuffer()), d = buf.getChannelData(0);
+    let i = 0, k = d.length - 1;
+    while (i < k && Math.abs(d[i]) < 0.008) i++;
+    while (k > i && Math.abs(d[k]) < 0.008) k--;
+    const da = Math.max(0, i / buf.sampleRate - 0.03), a = Math.min(buf.duration, k / buf.sampleRate + 0.09);
+    return AVV.pronti[file] = { buf, da, dura: a - da };
+  }
+  function parla(parti) {                                            // parti: nomi dei pezzi, nell'ordine
+    const mio = AVV.giro;
+    AVV.coda = AVV.coda.then(async () => {
+      const voci = await vociAvvisi();
+      if (!voci || mio !== AVV.giro) return;
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      const pz = (await Promise.all(parti.filter(p => voci[p]).map(p => pezzoVoce(voci[p]).catch(() => null)))).filter(Boolean);
+      if (!pz.length || mio !== AVV.giro || TOUR.attivo) return;     // durante il tour parla solo il tour
+      let t = audio.currentTime + 0.05;
+      AVV.suona = pz.map(p => { const n = audio.createBufferSource(); n.buffer = p.buf; n.connect(audio.destination); n.start(t, p.da, p.dura); t += p.dura + 0.04; return n; });
+      await new Promise(f => setTimeout(f, (t - audio.currentTime) * 1000 + 500));
+    }).catch(() => {});
+  }
+  function zittisci() { AVV.giro++; AVV.suona.forEach(n => { try { n.stop(); } catch (e) {} }); AVV.suona = []; }
+  function cambiaVoce() {                                            // 🔊 Voce: sì / no
+    V.voce = !V.voce; try { localStorage.setItem("tv-voce", V.voce ? "1" : "0"); } catch (e) {}
+    if (V.voce) parla(["accesi"]); else zittisci();
+  }
+  const chiaveLuogo = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+  // pezzi di un annuncio, es. "Treno per Bari Centrale," + "delle ore 10" + "e 18," + "in orario."
+  function pezziAvviso(chi, t, v, voci) {
+    const mezzo = chi === "aerei" ? "volo" : chi === "pullman" ? "pullman" : "treno", d = new Date(v.ora), st = String(v.stato || "");
+    const luogo = `${mezzo}|${t === "Partenze" ? "per" : "da"}|${chiaveLuogo(v.dove)}`;
+    const out = [voci[luogo] ? luogo : mezzo, "h" + d.getHours()];
+    if (d.getMinutes()) out.push("m" + d.getMinutes());
+    const rit = /(?:ritardo |\+)(\d+)/i.exec(st), base = [[/cancell/i, "cancellato"], [/partito/i, "partito"], [/arrivato/i, "arrivato"], [/decoll/i, "decollato"], [/atterr/i, "atterrato"],
+      [/ultima chiamata/i, "ultima chiamata"], [/gate chiuso/i, "gate chiuso"], [/imbarco|boarding/i, "imbarco"], [/orario/i, "in orario"], [/previsto/i, "previsto"], [/ritard/i, rit ? "" : "in ritardo"]].find(x => x[0].test(st));
+    if (base && base[1]) out.push(base[1]);
+    if (rit) out.push("r" + Math.min(+rit[1], 121));                 // r121 = oltre due ore
+    if (!rit && !base) out.push("schermo");
+    return out;
   }
   function avvisiVoce(chi) {
     const prima = TB.stati[chi], ora = Date.now(), nuovi = {};
@@ -15100,11 +15157,8 @@
     TB.stati[chi] = nuovi;
     if (!prima || !V.voce || b.dataset.dett !== chi) return;          // prima lettura: niente da annunciare
     const t = tipoTab(chi);
-    ((TB.dati[chi] || {})[t] || []).filter(v => v.ora > ora - 3 * 3600e3 && v.ora < ora + 3 * 3600e3 && prima[t + v.id] !== undefined && prima[t + v.id] !== v.stato)
-      .slice(0, 4).forEach(v => {
-        const cosa = chi === "aerei" ? "Volo " + v.testa.replace(/\s+/g, " ") : chi === "pullman" ? "Pullman " + v.testa.replace(/^FlixBus\s*/, "FlixBus ") : "Treno " + v.testa;
-        parla(`${cosa} ${t === "Partenze" ? "per" : "da"} ${v.dove}, delle ${hmT(v.ora)}: ${v.stato}.`);
-      });
+    const L = ((TB.dati[chi] || {})[t] || []).filter(v => v.ora > ora - 3 * 3600e3 && v.ora < ora + 3 * 3600e3 && prima[t + v.id] !== undefined && prima[t + v.id] !== v.stato).slice(0, 4);
+    if (L.length) vociAvvisi().then(voci => { if (voci) L.forEach(v => parla(pezziAvviso(chi, t, v, voci))); });
   }
   // ---- cartina di un percorso: tessere stradali, linea già fatta (verde) e da fare (grigia), fermate, mezzo in viaggio
   function cartinaPercorso(el, o) {
@@ -15262,22 +15316,25 @@
         via: esc(sh.indirizzo_breve || sh.indirizzo || "").replace(/\s*-\s*Putignano$/, ""), lat: null };
     });
   }
+  // colonna stretta: nome, stato del menu e recapiti; accanto il menu a tutta altezza. Del menu di oggi si mostra la foto
+  // originale del locale; se non c'è (o il menu è ancora quello della settimana prima) il foglio preparato dal sito Menu
+  // (menurosticcerie.github.io/r/<id>/menu.jpg); in mancanza il testo.
   function schedaMenuTv(v) {
-    const r = v.r || {}, Dm = MENU_TV.dati || {};
-    const testa = `<div class="tv-mt"><div><div class="nome" style="font-size:40px">${esc(v.nome)}</div>` +
-      `<div class="ind">${esc(v.sh.indirizzo_breve || "")}${v.sh.telefono ? " · 📞 " + esc(v.sh.telefono) : ""}</div></div>` +
-      `<div class="tv-mt-stato ${v.destraCl}">${esc(v.destra)}</div></div>`;
-    // foglio della rosticceria preparato dal sito Menu (menurosticcerie.github.io/r/<id>/menu.jpg): il menu di oggi oppure,
-    // finché non esce, quello dello stesso giorno della settimana prima con l'ora prevista; se manca, foto o testo del locale
-    const altro = r.image ? `${MENU_TV.url + esc(r.image)}?v=${esc(r.v || Dm.v || "")}` : "";
-    const testaBreve = `<div class="tv-mt"><div class="nome" style="font-size:34px">${esc(v.nome)}</div><div class="tv-mt-stato ${v.destraCl}">${esc(v.destra)}</div></div>`;
-    if (v.id && !/^m\d+$/.test(v.id)) return testaBreve + `<div class="tv-menu-foto"><img alt="" src="https://menurosticcerie.github.io/r/${encodeURIComponent(v.id)}/menu.jpg?v=${esc(Dm.v || "")}${esc(Dm.ora || "")}"` +
-      ` onerror="${altro ? `if(!this.dataset.b){this.dataset.b=1;this.src='${altro}'}else ` : ""}this.parentNode.innerHTML='<div class=&quot;tv-medio&quot;>Menu non disponibile</div>'"></div>`;
-    if (r.image) return testa + `<div class="tv-menu-foto"><img alt="" src="${altro}"></div>`;
-    if ((r.sections || []).length) return testa + `<div class="tv-menu-testo">${r.sections.map(sz => `<div class="tv-ms"><div class="tv-ms-t">${esc(sz.titolo || "")}</div>` +
+    const r = v.r || {}, sh = v.sh || {}, Dm = MENU_TV.dati || {};
+    const via = String(sh.indirizzo_breve || sh.indirizzo || "").replace(/\s*-\s*Putignano$/, "");
+    const logo = sh.logo ? `<img class="tv-ro-logo" alt="" src="${MENU_TV.url + esc(sh.logo)}" onerror="this.remove()">` : "";
+    const dati = `<div class="tv-ro-dati">${logo}<div class="nome">${esc(v.nome)}</div><div class="tv-mt-stato ${v.destraCl}">${esc(v.destra)}</div>` +
+      (via ? `<div class="ind">📍 ${esc(via)}${/putignano/i.test(sh.comune || "Putignano") ? "" : "<br>" + esc(sh.comune)}</div>` : "") + (sh.telefono ? `<div class="tel">📞 ${esc(sh.telefono)}</div>` : "") + `</div>`;
+    const foglio = v.id && !/^m\d+$/.test(v.id) ? `https://menurosticcerie.github.io/r/${encodeURIComponent(v.id)}/menu.jpg?v=${esc(Dm.v || "")}${esc(Dm.ora || "")}` : "";
+    const foto = r.image && v.delGiorno ? `${MENU_TV.url + esc(r.image)}?v=${esc(r.v || Dm.v || "")}` : "";
+    let menu;
+    if (foto || foglio) menu = `<div class="tv-menu-foto"><img alt="" src="${foto || foglio}"` +
+      ` onerror="${foto && foglio ? `if(!this.dataset.b){this.dataset.b=1;this.src='${foglio}'}else ` : ""}this.parentNode.innerHTML='<div class=&quot;tv-medio&quot;>Menu non disponibile</div>'"></div>`;
+    else if ((r.sections || []).length) menu = `<div class="tv-menu-testo">${r.sections.map(sz => `<div class="tv-ms"><div class="tv-ms-t">${esc(sz.titolo || "")}</div>` +
       (sz.piatti || []).map(p => `<div class="tv-mp"><span>${esc(p.nome)}${p.descrizione ? ` <small>${esc(p.descrizione)}</small>` : ""}</span><b>${esc(p.prezzo || "")}</b></div>`).join("") + "</div>").join("")}</div>`;
-    if (String(r.testo || "").trim()) return testa + `<div class="tv-menu-testo">${esc(r.testo).replace(/\n+/g, "<br>")}</div>`;
-    return testa + `<div class="tv-medio" style="margin-top:30px">${v.delGiorno ? "Menu di oggi non ancora disponibile" : "Il menu di oggi non è ancora stato pubblicato"}</div>`;
+    else if (String(r.testo || "").trim()) menu = `<div class="tv-menu-testo">${esc(r.testo).replace(/\n+/g, "<br>")}</div>`;
+    else menu = `<div class="tv-medio" style="flex:1">${v.delGiorno ? "Menu di oggi non ancora disponibile" : "Il menu di oggi non è ancora stato pubblicato"}</div>`;
+    return `<div class="tv-ro">${dati}${menu}</div>`;
   }
   // ===== PALESTRA (Joy Fit) sulla TV: a sinistra le foto degli istruttori che scorrono (nome e corsi), al centro logo,
   // indirizzo, telefoni e il corso col focus, a destra i corsi del giorno (◀ ▶ cambia giorno, ▼ scorre i corsi; si parte
@@ -15589,9 +15646,7 @@
         clic(); df.dopo(); return true;
       }
       if (ok && fu === "__voce") {                                                        // avvisi a voce sì/no
-        V.voce = !V.voce; try { localStorage.setItem("tv-voce", V.voce ? "1" : "0"); } catch (e) {}
-        if (V.voce) parla("Avvisi a voce accesi"); else try { speechSynthesis.cancel(); } catch (e) {}
-        clic(); df.dopo(); return true;
+        clic(); cambiaVoce(); df.dopo(); return true;
       }
       if ((k === "ArrowDown" || ok) && righi.length) {
         V.inTipi = false;
@@ -15791,10 +15846,10 @@
       notaTipi: ["◀ ▶ Adesso o Prima serata · ▼ o OK per scorrere i canali", "▲ sul primo canale o Indietro per tornare alle scelte"],
       voci: vociGuidaTv, scheda: schedaGuidaTv, cartello: () => "",
     }),
-    // ROSTICCERIE: a sinistra il menu del giorno (grande), a destra l'elenco delle rosticcerie seguite
+    // ROSTICCERIE: colonna stretta con nome e recapiti, il menu a tutta altezza, a destra l'elenco delle rosticcerie seguite
     rosticcerie: elencoConCartina({
-      colore: "#ea580c", senzaCartina: true, soloCornice: true, titoloScheda: "🍗 Menu del giorno", titoloLista: "🍗 Rosticcerie",
-      colonne: "minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr)",
+      colore: "#ea580c", senzaCartina: true, soloCornice: true, titoloScheda: "", titoloLista: "🍗 Rosticcerie",
+      colonne: "minmax(0, 1.85fr) minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 1fr)",
       voci: vociMenuTv, scheda: schedaMenuTv, cartello: () => "",
     }),
     // PARCHEGGI: cartina · scheda · elenco (strisce blu, gratuiti, a pagamento, costo non indicato) da parcheggi.json
@@ -15951,7 +16006,7 @@
     // PUTIGNANO IN NUMERI (ISTAT): abitanti, l'anno in corso, gli anni passati con barre
     numeri: {
       aree: '"ab anno anno anno" "storia storia storia storia"',
-      righe: "1fr 1.25fr",
+      righe: "0.78fr 1.4fr",
       riquadri: () => {
         const N = D.numeri, A = (N && N.anni) || [];
         if (!A.length) return [["ab", "#2563eb", "👥 Abitanti", "<div class='tv-medio'>Dati non disponibili</div>"]];
@@ -15964,10 +16019,11 @@
         const cella = (ico, et, v, c) => `<div><i>${ico}</i><b style="color:${c}">${n(v)}</b><span>${et}</span></div>`;
         const anno = `<div class="tv-num4">${cella("👶", "nati", a0.nati, "#db2777")}${cella("🕊️", "morti", a0.morti, "#334155")}` +
           `${cella("🏠", "arrivati", a0.arrivati, "#15803d")}${cella("🧳", "partiti", a0.partiti, "#b45309")}</div>`;
-        const max = Math.max(...A.map(x => Math.max(x.nati || 0, x.morti || 0)), 1);
-        const storia = `<table class="tv-numt"><tr><th>Anno</th><th>Abitanti</th><th>Nati</th><th>Morti</th></tr>${A.map(x => `<tr><td>${x.anno}${x.completo ? "" : "*"}</td><td>${n(x.pop_fine)}</td>` +
-          `<td><span class="bar" style="width:${(x.nati / max * 70).toFixed(0)}%;background:#f9a8d4"></span>${n(x.nati)}</td>` +
-          `<td><span class="bar" style="width:${(x.morti / max * 70).toFixed(0)}%;background:#94a3b8"></span>${n(x.morti)}</td></tr>`).join("")}</table>` +
+        // colonne strette: anno e abitanti quanto basta, poi quattro istogrammi affiancati con la stessa scala
+        const COL = [["Nati", "nati", "#f9a8d4"], ["Morti", "morti", "#94a3b8"], ["Arrivati", "arrivati", "#86efac"], ["Partiti", "partiti", "#fdba74"]].filter(c => A.some(x => x[c[1]]));
+        const max = Math.max(...A.map(x => Math.max(...COL.map(c => x[c[1]] || 0))), 1);
+        const storia = `<table class="tv-numt"><tr><th>Anno</th><th>Abitanti</th>${COL.map(c => `<th>${c[0]}</th>`).join("")}</tr>${A.map(x => `<tr><td>${x.anno}${x.completo ? "" : "*"}</td><td>${n(x.pop_fine)}</td>` +
+          COL.map(c => `<td><span class="bar" style="width:${((x[c[1]] || 0) / max * 68).toFixed(0)}%;background:${c[2]}"></span>${n(x[c[1]])}</td>`).join("") + "</tr>").join("")}</table>` +
           `<div class="tv-piccolo">* anno in corso, dati provvisori fino a ${esc(fino)} · fonte ISTAT</div>`;
         return [["ab", "#2563eb", "👥 Abitanti", ab], ["anno", "#2563eb", `📅 Nel ${a0.anno} (gennaio – ${esc(fino)})`, anno], ["storia", "#475569", "📈 Anno per anno", storia]];
       },
@@ -16708,7 +16764,7 @@
       const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz"), t = e.target.closest("#tv-tipi .tv-tipo");
       if (t && df && df.tipi) {                                                    // Carburanti e tabelloni: scelta col mouse
         V.inTipi = true; V.tipoFuoco = t.dataset.t;
-        if (t.dataset.t === "__voce") { V.voce = !V.voce; try { localStorage.setItem("tv-voce", V.voce ? "1" : "0"); } catch (e) {} if (V.voce) parla("Avvisi a voce accesi"); }
+        if (t.dataset.t === "__voce") cambiaVoce();
         else { V.tipiMem[b.dataset.dett] = t.dataset.t; V.staz = null; }
         clic(); df.dopo(); return;
       }

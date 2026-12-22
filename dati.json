@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "22/12/2026 09:55",
-  "carburanti_aggiornati": "22/12/2026 09:55",
-  "notizie_aggiornate": "22/12/2026 09:55",
+  "ultimo_aggiornamento": "22/12/2026 10:20",
+  "carburanti_aggiornati": "22/12/2026 10:20",
+  "notizie_aggiornate": "22/12/2026 10:20",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Pacemaker atriale senza fili, primo impianto all'ospedale Di Venere di Bari",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19491-pacemaker-atriale-senza-fili-primo-impianto-all-ospedale-di-venere-di-bari.html",
+      "data": "Tue, 22 Dec 2026 10:12:31 +0100",
+      "estratto": "L'intervento, eseguito per la prima volta nella ASL Bari, ha riguardato un paziente in dialisi con un quadro clinico complesso. La capsula senza fili riduce il rischio di compli...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Rapina in tabaccheria durante i domiciliari: 39enne arrestato a Cerignola",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19486-rapina-in-tabaccheria-durante-i-domiciliari-39enne-arrestato-a-cerignola.html",
       "data": "Mon, 21 Dec 2026 15:36:29 +0100",
@@ -391,16 +398,9 @@
       "data": "Thu, 17 Dec 2026 15:41:31 +0100",
       "estratto": "L'intervento dei Carabinieri e la prontezza di una vicina di casa hanno impedito che l'anziana consegnasse i preziosi richiesti da un falso maresciallo della Guardia di Finanza....",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Giusy Guarnieri, venerdì 18 dicembre l’ultimo saluto a Polignano a Mare",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19469-giusy-guarnieri-venerd-18-dicembre-l-ultimo-saluto-a-polignano-a-mare.html",
-      "data": "Thu, 17 Dec 2026 14:34:24 +0100",
-      "estratto": "I funerali della 26enne, originaria di Conversano e residente a Monopoli, si terranno alle 15 nella Nuova Chiesa di Sant’Antonio in Madonna d’Alto Mare.&nbsp; POLIGNANO A MARE –...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "22/12/2026 09:55",
+  "farmacie_aggiornate": "22/12/2026 10:20",
   "farmacie": {
     "turni": {
       "2026-12-22": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "22/12/2026 09:55",
+  "joyfit_aggiornata": "22/12/2026 10:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
