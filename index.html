@@ -14361,6 +14361,8 @@
     /* bacheca TV: nessun testo tagliato con i "...": se non entra va sul rigo successivo (poi disegna() toglie le ultime voci se il riquadro è pieno) */
     #tv-bacheca .tv-ag { white-space: normal; overflow-wrap: anywhere; }
     #tv-bacheca .tv-viaggio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.08px 17.28px; align-items: baseline; padding: 7.56px 0; border-bottom: 2.16px solid #e2e8f0; }
+    #tv-bacheca .tv-viaggio .tv-dove i { font-style: normal; font-weight: 600; font-size: 24px; color: #475569; }
+    #tv-bacheca .tv-dadove { font-size: 24px; font-weight: 800; line-height: 1.1; color: #334155; margin: -8px 0 4px; }
     #tv-bacheca .tv-viaggio:last-child { border-bottom: none; }
     #tv-bacheca .tv-viaggio .tv-hm { font-size: 36.72px; font-weight: 900; font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; min-width: 97.2px; }
     #tv-bacheca .tv-viaggio .tv-hm s { display: block; font-size: 20.52px; line-height: 1; color: #94a3b8; font-weight: 700; }
@@ -14849,18 +14851,19 @@
     }
     disegna();
   }
+  // rigo sotto il titolo di treni, aerei e pullman: dice che l'elenco è di partenze, e da dove
+  const daDove = (x) => `<div class="tv-dadove">In partenza da ${esc(x)}</div>`;
   function pullman() {
     const P = D.pullman;
-    if ($("tv-pullman-tit")) $("tv-pullman-tit").innerHTML = "Pullman <span class='tv-piccolo' style='font-weight:600'>da " + esc(P ? P.nome : "Putignano") + "</span>";
     if (!P) return "<div class='tv-medio'>Caricamento…</div>";
     if (!P.corse.length) return "<div class='tv-medio'>Nessun pullman FlixBus nelle prossime 24 ore</div>";
     const oggi = new Date().toDateString();
-    return P.corse.slice(0, 8).map(c => {
+    return daDove(P.nome) + P.corse.slice(0, 8).map(c => {
       const cambia = c.eff && Math.abs(new Date(c.eff) - new Date(c.prev)) >= 60000;
       const giorno = new Date(c.prev).toDateString() !== oggi ? new Date(c.prev).toLocaleDateString("it-IT", { weekday: "short" }) + " " : "";
       const st = c.rit === null ? "<span class='st-ok'>previsto</span>" : c.rit >= 1 ? "<span class='" + (c.rit >= 15 ? "st-no" : "st-att") + "'>+" + c.rit + "'</span>" : "<span class='st-ok'>in orario</span>";
       return `<div class="tv-viaggio"><div class="tv-hm">${cambia ? "<s>" + hmIso(c.prev) + "</s>" + hmIso(c.eff) : giorno + hmIso(c.prev)}</div>
-        <div class="tv-dove">${esc(String(c.dest).replace(/\s*\([^)]*\)\s*/g, " ").trim())}</div>
+        <div class="tv-dove"><i>per</i> ${esc(String(c.dest).replace(/\s*\([^)]*\)\s*/g, " ").trim())}</div>
         <div class="tv-sotto"><span class="tv-st">${st}</span> · FlixBus ${esc(c.linea)}</div></div>`;
     }).join("");
   }
@@ -14883,13 +14886,15 @@
     const A = D.aerei;
     if (!A) return "<div class='tv-medio'>Caricamento…</div>";
     if (!A.length) return "<div class='tv-medio'>Nessun volo in partenza</div>";
-    return A.slice(0, 8).map(({ v, st, et }) => {
+    return daDove("Bari") + A.slice(0, 8).map(({ v, st, et }) => {
       const nota = String(v.NOTE_ITA || "").trim();
       const cls = /cancell/i.test(nota) ? "st-no" : /ritard/i.test(nota) || (et && et - st >= 15 * 60000) ? "st-att" : "st-ok";
       const cambia = et && Math.abs(et - st) >= 5 * 60000;
+      // l'aeroporto lascia vuoto lo stato anche dei voli in ritardo: si ricava dai due orari
+      const rit = et ? Math.round((et - st) / 60000) : 0, stato = nota || (rit >= 5 ? "ritardo " + (rit >= 60 ? Math.floor(rit / 60) + " h" + (rit % 60 ? " " + rit % 60 + " min" : "") : rit + " min") : rit <= -5 ? "in anticipo" : "in orario");
       return `<div class="tv-viaggio"><div class="tv-hm">${cambia ? "<s>" + hmMs(st) + "</s>" + hmMs(et) : hmMs(st)}</div>
-        <div class="tv-dove">${esc(v.PROVDESTITA || v.PROVDEST || "")}</div>
-        <div class="tv-sotto"><span class="tv-st ${cls}">${esc(nota || "in orario")}</span> · ${esc(v.VOLO || "")}${v.GATE ? " · gate " + esc(v.GATE) : ""}</div></div>`;
+        <div class="tv-dove"><i>per</i> ${esc(maiuscole(v.PROVDESTITA || v.PROVDEST || ""))}</div>
+        <div class="tv-sotto"><span class="tv-st ${cls}">${esc(stato)}</span> · ${esc(v.VOLO || "")}${v.GATE ? " · gate " + esc(v.GATE) : ""}</div></div>`;
     }).join("");
   }
   // ---- statistiche della Pagina Facebook (facebook-stat.json, preparato sul PC da Facebook-Statistiche.py):
@@ -16476,7 +16481,7 @@
   function sinTreni(chi) {
     const L = vociDi(chi, "Partenze").filter(v => !v.fatto);
     if (!L.length) return TB.letto[chi] ? "<div class='tv-medio'>Nessuna partenza in programma</div>" : ATTESA_SN;
-    return L.slice(0, 8).map(v => `<div class="tv-viaggio"><div class="tv-hm">${v.eff ? "<s>" + hmT(v.ora) + "</s>" + hmT(v.eff) : hmT(v.ora)}</div><div class="tv-dove">${esc(v.dove)}</div>` +
+    return daDove(chi === "trenib" ? "Bari" : "Putignano") + L.slice(0, 8).map(v => `<div class="tv-viaggio"><div class="tv-hm">${v.eff ? "<s>" + hmT(v.ora) + "</s>" + hmT(v.eff) : hmT(v.ora)}</div><div class="tv-dove"><i>per</i> ${esc(v.dove)}</div>` +
       `<div class="tv-sotto"><span class="tv-st ${v.cls}">${esc(v.stato)}</span>${v.bin ? " · bin. " + esc(v.bin) : ""}</div></div>`).join("");
   }
   function sinEmergenze() {
@@ -16560,7 +16565,7 @@
       g.className = "tv-griglia"; g.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`; g.style.gridTemplateRows = "repeat(2, minmax(0, 1fr))";
       h = sz.map(d => {
         const v = DAL_VIVO[d.id], dt = v ? v[2] : DETT_DI[d.id], id = v ? v[0] : sinId(d.id);
-        return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${coloreDi(d)}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>` +
+        return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${coloreDi(d)}"><h2${d.id === "sez-pullman" ? '' : ""}>` +
           `${esc(TITOLI_SINTESI[d.id] || TITOLI_VIVO[d.id] || nomeDi(d))}</h2><div id="${id}"${CLASSI_VIVO[id] ? ` class="${CLASSI_VIVO[id]}"` : ""}></div></div>`;
       }).join("");
     } else {
@@ -16571,7 +16576,7 @@
       g.className = "tv-griglia"; g.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${righe}, minmax(0, 1fr))`;
       h = sz.map(d => {
         const v = DAL_VIVO[d.id], nome = nomeDi(d), ico = icoDi(d);
-        if (v) return `<div class="tv-box" data-k="${d.id}" ${v[2] ? `data-dett="${v[2]}"` : ""} style="--c:${a.c}"><h2${d.id === "sez-pullman" ? ' id="tv-pullman-tit"' : ""}>${esc(TITOLI_VIVO[d.id] || nome)}</h2>` +
+        if (v) return `<div class="tv-box" data-k="${d.id}" ${v[2] ? `data-dett="${v[2]}"` : ""} style="--c:${a.c}"><h2${d.id === "sez-pullman" ? '' : ""}>${esc(TITOLI_VIVO[d.id] || nome)}</h2>` +
           `<div id="${v[0]}"${CLASSI_VIVO[v[0]] ? ` class="${CLASSI_VIVO[v[0]]}"` : ""}></div></div>`;
         const dt = DETT_DI[d.id];
         return `<div class="tv-box" data-k="${d.id}"${dt ? ` data-dett="${dt}"` : ""} style="--c:${a.c}"><h2>${esc(nome)}</h2><div class="tv-semplice"><div class="i">${ico}</div>` +
