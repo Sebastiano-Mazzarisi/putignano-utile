@@ -2002,6 +2002,17 @@
        (banda verde a sinistra, fondo verde chiaro; il giallo resta per le evidenze),
        subito sotto le icone della testata; titolo nero (si legge meglio sul giallo), niente freccia: i servizi si aprono subito */
     #preferiti-box[hidden] { display: none; }
+    /* Bottoni dentro i gruppi: sempre su DUE COLONNE uguali e allineate. Un nome che non entra si rimpicciolisce fino al -20%
+       (adattaBottoniAree); se ancora non basta va su due righi (classe "due-righi") */
+    .aree-griglia .area-card .area-servizi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .aree-griglia .area-card .area-servizi span.area-sez { display: flex; justify-content: center; text-align: center; min-width: 0; line-height: 1.15; }
+    .aree-griglia .area-card .area-servizi span.area-sez.due-righi { white-space: normal; overflow-wrap: anywhere; padding-top: 3px; padding-bottom: 3px; }
+    .aree-griglia .area-card .area-servizi span.pref-vuoto { grid-column: 1 / -1; }
+    /* gruppi con la matita: i bottoni partono sotto la matita e hanno le stesse colonne dei gruppi con la freccia */
+    .aree-griglia .area-card.pref-card .area-nome { min-height: 34px; }
+    .aree-griglia .area-card.pref-card .area-corpo { padding-right: 38px; }
+    @media (max-width: 480px) { .aree-griglia .area-card.pref-card .area-corpo { padding-right: 29px; } }
+    @media (max-width: 480px) { .aree-griglia .area-card .area-servizi span.area-sez { padding-left: 6px; padding-right: 6px; } }
     .aree-griglia .area-card.pref-card { cursor: default; }
     /* barra discreta con la freccia sotto "I tuoi servizi" (giù: mostra i gruppi) e sotto l'ultimo gruppo (su: li richiude) */
     .pref-barra { grid-column: 1 / -1; display: none; align-items: center; justify-content: center; width: 100%; height: 38px; padding: 0; margin: 0;
@@ -11440,7 +11451,31 @@
       const pref = document.getElementById("preferiti-box");
       if (pref) pref.style.setProperty("--titolo-aree", griglia.style.getPropertyValue("--titolo-aree") || "");
     }
-    window.__puTitoliAree = adattaTitoliAree;
+    // bottoni dei gruppi (due colonne): il nome che non entra si rimpicciolisce fino al -20%, poi va su due righi
+    function adattaBottoniAree() {
+      document.querySelectorAll(".aree-griglia .area-sez").forEach(v => {
+        if (!v.offsetWidth) return;                         // gruppo nascosto: si rifà quando ricompare
+        v.style.fontSize = ""; v.classList.remove("due-righi");
+        const st = getComputedStyle(v), base = parseFloat(st.fontSize);
+        const posto = v.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+        const r = document.createRange(); r.selectNodeContents(v);
+        const largo = r.getBoundingClientRect().width;
+        if (largo <= posto || posto <= 0) return;
+        const rapporto = posto / largo * 0.99;
+        if (rapporto >= 0.8) v.style.fontSize = (base * rapporto).toFixed(2) + "px";
+        else {
+          v.classList.add("due-righi");
+          // la parola più lunga deve restare intera
+          const parola = Math.max(...v.textContent.trim().split(/\s+/).map(p => p.length)) / Math.max(1, v.textContent.trim().length) * largo;
+          v.style.fontSize = (base * Math.max(0.8, Math.min(0.92, posto / parola * 0.95))).toFixed(2) + "px";
+        }
+      });
+    }
+    window.__puTitoliAree = () => { adattaTitoliAree(); adattaBottoniAree(); };
+    if (window.ResizeObserver) { const oss = new ResizeObserver(adattaBottoniAree); oss.observe(griglia); const pb = document.getElementById("preferiti-box"); if (pb) oss.observe(pb); }
+    window.addEventListener("resize", adattaBottoniAree);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(adattaBottoniAree);
+    requestAnimationFrame(adattaBottoniAree);
 
     // Icone dei gruppi (emoji) al CENTRO ESATTO del loro riquadro bianco. Ogni sistema (Windows, iPhone, Android)
     // disegna le emoji con un carattere diverso, spesso un po' spostato in basso o di lato rispetto alla riga:

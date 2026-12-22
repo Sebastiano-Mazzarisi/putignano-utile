@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "22/12/2026 11:51",
-  "carburanti_aggiornati": "22/12/2026 11:51",
-  "notizie_aggiornate": "22/12/2026 11:51",
+  "ultimo_aggiornamento": "22/12/2026 14:51",
+  "carburanti_aggiornati": "22/12/2026 14:51",
+  "notizie_aggiornate": "22/12/2026 14:51",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "22/12/2026 11:51",
+  "farmacie_aggiornate": "22/12/2026 14:51",
   "farmacie": {
     "turni": {
       "2026-12-22": [
@@ -424,6 +424,12 @@
     },
     "elenco": [
       {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -439,12 +445,6 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "22/12/2026 11:51",
+  "joyfit_aggiornata": "22/12/2026 14:51",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
