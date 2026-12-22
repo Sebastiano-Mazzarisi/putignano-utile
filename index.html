@@ -15162,6 +15162,22 @@
   const kmTra = (a, c) => Math.hypot((a[0] - c[0]) * 111.32, (a[1] - c[1]) * 111.32 * Math.cos((a[0] + c[0]) / 2 * Math.PI / 180));
   const stV = (nome) => "st|" + chiaveLuogo(nome);
   const ritardoDi = (v) => v.eff ? v.eff - v.ora : 0;
+  // prossima stazione (treni) o sosta (pullman) con l'orario previsto, ritardo compreso; per un treno non ancora partito la prima dopo la partenza
+  function prossimaFermata(chi, v) {
+    if (/cancell/i.test(v.stato || "")) return null;
+    const x = TB.extra[v.id], ora = Date.now();
+    if (chi === "pullman") {
+      const f = v.fermate || [], rit = ritardoDi(v), i = f.findIndex((k, n) => n > SEG.passata && k.ora && k.ora + rit > ora);
+      return i < 0 ? null : { i, nome: f[i].nome, ms: f[i].ora + rit, ultima: i === f.length - 1, dopo: f.slice(i + 1).map(k => ({ nome: k.nome, ms: k.ora + rit })) };
+    }
+    const f = (x && x.fermate) || [];
+    if (!f.length || x.arrivato) return null;
+    let i = f.findIndex(k => k.t !== 1);
+    if (i === 0) i = 1;
+    const k = f[i]; if (!k || !(k.a || k.p)) return null;
+    const ms = (k.a || k.p) + Math.max(0, x.rit || 0) * 60000;
+    return ms < ora - 10 * 60000 ? null : { i, nome: k.s, ms, ultima: i === f.length - 1 };
+  }
   function frasi(voci) {                                             // raccoglie le frasi: ognuna entra solo se ha tutte le sue voci
     const out = [];
     return { out, di: (...p) => { if (p.length && p.every(x => voci[x])) out.push("|", ...p); } };
@@ -15217,9 +15233,9 @@
           if (vic && vic[0] < 8) F.di("vicino a", stV(vic[1].nome));
         }
         const rit = tr ? ((x && x.rit) || 0) * 60000 : ritardoDi(v);
-        const pross = tr ? f.find(k => k.t !== 1) : f.find((k, i) => i > SEG.passata && k.ora && k.ora + rit > ora), fine = f[f.length - 1];
+        const pross = prossimaFermata(chi, v), fine = f[f.length - 1];
         const oraF = (k) => tr ? (k.a || k.p) + rit : k.ora + rit, nomeF = (k) => tr ? k.s : k.nome;
-        if (pross && pross !== f[0] && pross !== fine && oraF(pross) > ora - 5 * 60000) F.di("prossima", stV(nomeF(pross)), ...oraV(oraF(pross)));
+        if (pross && !pross.ultima) F.di("prossima", stV(pross.nome), ...oraV(pross.ms));
         if (fine && pross && oraF(fine) > ora) F.di("arrivo a", stV(nomeF(fine)), ...oraV(oraF(fine)));
       }
     }
@@ -15281,7 +15297,8 @@
     TB.stati[chi] = nuovi;
     if (!prima || !V.voce || b.dataset.dett !== chi) return;          // prima lettura: niente da annunciare
     const t = tipoTab(chi);
-    const L = ((TB.dati[chi] || {})[t] || []).filter(v => v.ora > ora - 3 * 3600e3 && v.ora < ora + 3 * 3600e3 && prima[t + v.id] !== undefined && prima[t + v.id] !== v.stato).slice(0, 4);
+    // solo il mezzo scelto (quello evidenziato nell'elenco): degli altri non si dice nulla
+    const L = ((TB.dati[chi] || {})[t] || []).filter(v => v.id === V.staz && v.ora > ora - 3 * 3600e3 && v.ora < ora + 3 * 3600e3 && prima[t + v.id] !== undefined && prima[t + v.id] !== v.stato);
     if (L.length) vociAvvisi().then(voci => { if (voci) L.forEach(v => parla(pezziAvviso(chi, t, v, voci))); });
   }
   // ---- cartina di un percorso: tessere stradali, linea già fatta (verde) e da fare (grigia), fermate, mezzo in viaggio
@@ -15379,13 +15396,15 @@
       if (x && x.pos && !x.pos.terra) h += riga("In volo", `${Math.round(x.pos.alt || 0)} ft · ${Math.round(x.pos.vel || 0)} nodi` + (x.pos.restano ? ` · mancano ${x.pos.restano} min` : ""));
     } else if (chi === "pullman") {
       h += riga("Fermata", v.fermata) + riga("Linea", v.compagnia);
-      const prossime = (v.fermate || []).filter(k => k.ora && k.ora > Date.now()).slice(0, 3).map(k => k.nome + " " + hmT(k.ora)).join(" · ");
-      h += riga("Prossime fermate", prossime);
+      const pr = prossimaFermata(chi, v);
+      if (pr) h += riga("Prossima sosta", pr.nome + " alle " + hmT(pr.ms)) + riga("Soste successive", pr.dopo.slice(0, 2).map(k => k.nome + " " + hmT(k.ms)).join(" · "));
     } else {
       h += riga(v.binCambiato ? "Binario (cambiato)" : "Binario", v.bin);
       if (x) {
         h += riga("Da → a", [x.origine, x.destinazione].filter(Boolean).join(" → "));
         if (x.ultimo) h += riga("Ultimo rilevamento", x.ultimo + (x.oraUltimo ? " alle " + hmT(x.oraUltimo) : ""));
+        const pr = prossimaFermata(chi, v);
+        if (pr) h += riga("Prossima stazione", pr.nome + " alle " + hmT(pr.ms));
       }
     }
     return h + "</div>";
