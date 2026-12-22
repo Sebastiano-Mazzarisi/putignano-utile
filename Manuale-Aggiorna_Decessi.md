@@ -120,7 +120,14 @@ La voce si indica con il **nome** (come compare in Decessi.html) oppure con il *
 [Web] trovati: 0
 Salvate 11 voci in decessi.json, decessi.js e Decessi.html
 ```
-Una riga `? manifesto senza nome leggibile: <link>` indica un manifesto che sembra un decesso ma di cui l'OCR non ha letto il nome: aprire il link e, se serve, aggiungere la persona con le correzioni.
+Una riga `? manifesto senza nome leggibile: <link>` indica un annuncio di cui non si è riusciti a leggere il nome. Compare anche **in rosso in `Decessi.html`**, con il link e il nome del file del manifesto. Per inserirlo si scrive in `decessi-correzioni.json`:
+
+    {"nomi": {"940353982_..._n.png": "Nome Cognome"}}
+
+(al posto del nome del file va bene anche il link del post). Al giro successivo la voce entra nell'elenco con foto, età e familiari.
+
+### Nomi scritti in corsivo
+Se la lettura normale non trova il nome (o trova una frase al posto del nome), lo script isola la riga del nome, la allarga in più misure e la rilegge; accetta il risultato solo se più letture coincidono o se contiene il cognome scritto nel post ("Defunta Dalena"). Se non basta e nel post ci sono nome e cognome ("Def. Stefano Impedovo"), usa quelli.
 
 ## Nel sito Putignano Utile
 Il servizio **Decessi** (🕊️, prima di "Notizie") legge `decessi.json` e `agenzie-funebri.json`:

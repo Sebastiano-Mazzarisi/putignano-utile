@@ -224,6 +224,92 @@ def nome_testo(t):
     return ""
 
 
+def cognome_post(t):
+    """"Defunta Dalena", "Def.stefano impedovo": le parole scritte nel post, per confermare la lettura del manifesto."""
+    m = re.search(r"\bdef(?:unt[oa])?\b[.\s]*([A-Za-zÀ-ÿ'’ ]{3,40})", pulisci(t), re.I)
+    return [w for w in parole_nome(m[1]) if len(w) > 2] if m else []
+
+
+def nome_corsivo(im, attese=()):
+    """Nome scritto con lettere corsive molto alte e strette, che la lettura normale non riconosce.
+    Si isola la riga del nome (la scritta piu' grande sopra "Ne danno il triste annuncio"), togliendo foto e cornici,
+    e si rilegge allargandola in piu' misure. Vale solo se due letture coincidono, o se una contiene il
+    cognome scritto nel post (attese)."""
+    if cv2 is None: return ""
+    im = im.convert("RGB")
+    if im.width < 1100: im = im.resize((1100, int(im.height * 1100 / im.width)), Image.Resampling.LANCZOS)
+    a = np.array(im); H, W = a.shape[:2]
+    g = cv2.cvtColor(a, cv2.COLOR_RGB2GRAY); sat = cv2.cvtColor(a, cv2.COLOR_RGB2HSV)[..., 1]
+    d = pytesseract.image_to_data(im, lang="ita", config="--psm 11", output_type=pytesseract.Output.DICT)
+    sotto = [d["top"][i] for i, t in enumerate(d["text"]) if re.search(r"danno|ann?un|triste", t, re.I) and d["top"][i] > 0.2 * H]
+    fine = min(sotto) if sotto else int(0.65 * H)
+    ink = ((g < 120) & ((sat < 90) | (g < 60))).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    lettere = []
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if y + h / 2 > fine or h < 0.035 * W or h > 0.28 * W or w > 0.6 * W: continue
+        if area > 0.55 * w * h and w > 0.03 * W: continue                        # foto e riquadri pieni
+        if x < 3 or x + w > W - 3 or y < 3: continue                             # cornici e pezzi al bordo
+        lettere.append((x, y, w, h, i))
+    righe = []                                                                   # lettere alla stessa altezza
+    for c in sorted(lettere, key=lambda c: -c[3]):
+        for r in righe:
+            if min(c[1] + c[3], r[0][1] + r[0][3]) - max(c[1], r[0][1]) > 0.5 * c[3]: r.append(c); break
+        else: righe.append([c])
+    righe = [r for r in righe if len(r) >= 3 or sum(c[2] for c in r) > 0.3 * W]
+    voti = {}
+    for r in sorted(righe, key=lambda r: -sum(c[2] * c[3] for c in r))[:3]:
+        y0, y1 = min(c[1] for c in r), max(c[1] + c[3] for c in r)
+        x0, x1 = min(c[0] for c in r), max(c[0] + c[2] for c in r)
+        m = 14; y0, y1, x0, x1 = max(0, y0 - m), min(fine, H, y1 + m), max(0, x0 - m), min(W, x1 + m)
+        if y1 - y0 < 20: continue
+        solo = np.isin(lab, [c[4] for c in r]) | (cv2.dilate(np.isin(lab, [c[4] for c in r]).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+        pulita = np.where(solo, g, 255).astype(np.uint8)[y0:y1, x0:x1]
+        intera = g[y0:y1, x0:x1]
+        for base in (intera, pulita):
+            for s in (1, 1.3, 1.6, 2, 2.5, 3):
+                k = 170 / base.shape[0]
+                q = cv2.copyMakeBorder(cv2.resize(base, None, fx=k * s, fy=k, interpolation=cv2.INTER_CUBIC), 30, 30, 30, 30, cv2.BORDER_CONSTANT, value=255)
+                t = pulisci(pytesseract.image_to_string(q, lang="ita", config="--psm 7"))
+                t = " ".join(w for w in re.findall(r"[A-Za-zÀ-ÿ'’]+", t) if len(w) > 1)
+                t = nome_valido(t)
+                if t and all(re.fullmatch(r"[A-ZÀ-Þ]['’]?[A-Za-zà-ÿ'’]*|di|de|del|della|la|lo", w) for w in t.split()): voti[t] = voti.get(t, 0) + 1
+        if voti: break
+    if not voti: return ""
+    if attese:
+        ok = {t: v for t, v in voti.items() if set(attese) <= set(parole_nome(t))}
+        return max(ok, key=ok.get) if ok else ""
+    t = max(voti, key=voti.get)
+    return t if voti[t] >= 3 else ""
+
+
+def nome_plausibile(n):
+    """Scarta le letture che non sono un nome ("Ne danno il triste...", "Circondata dall'affetto...")."""
+    parole = n.split()
+    if any(w.lower() in PARENTI or re.match(r"(?i)circondat|dall|affett|cari$|danno|triste|annunci|mancat|venut|anni$|perdita|famiglia", w) for w in parole): return False
+    return all(w[0].isupper() or w.lower() in ("di", "de", "del", "della", "in", "ved") for w in parole)
+
+
+def nome_difficile(url, attese):
+    """nome_corsivo con il risultato in cache, accanto al testo gia' letto del manifesto."""
+    f = CACHE / (hashlib.sha1(chiave_img(url).encode()).hexdigest() + ".json")
+    r = {}
+    try: r = json.loads(f.read_text(encoding="utf-8"))
+    except Exception: pass
+    if "corsivo" not in r:
+        r["corsivo"] = nome_corsivo(Image.open(io.BytesIO(get(url).content)), attese)
+        if "testo" in r: f.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
+    return r["corsivo"]
+
+
+def nome_a_mano(link, man):
+    """decessi-correzioni.json, "nomi": {"nome del file del manifesto (o link del post)": "Nome Cognome"}."""
+    try: nomi = json.loads(CORREZIONI.read_text(encoding="utf-8")).get("nomi", {})
+    except Exception: return ""
+    return next((v for k, v in nomi.items() if k and (k == link or k in man)), "")
+
+
 # --- Foto del defunto -----------------------------------------------------------------------
 def _immagine(url):
     dati = np.frombuffer(get(url).content, np.uint8)
@@ -631,8 +717,22 @@ def fb_posts(posts, oggi, soglia):
         ot = o["testo"]
         if not n:                                                      # post senza testo: decide il manifesto
             if not ot or RE_NON_DECESSO.search(ot[:400]) or not RE_DECESSO.search(ot): continue
+            attese = cognome_post(testo)                                # "Defunta Dalena": conferma la lettura
             n = o.get("nome") or ""
-        if not n: print("  ? manifesto senza nome leggibile:", link); continue
+            if n and (not nome_plausibile(n) or not set(attese) <= set(parole_nome(n))): n = ""
+            if not n: n = nome_a_mano(link, man)
+            if not n:
+                try: n = nome_difficile(man, attese)
+                except Exception as e: print("  lettura del corsivo non riuscita:", e)
+            if not n and len(attese) >= 2: n = " ".join(attese).title()  # nome e cognome scritti nel post
+        if not n:
+            print("  ? manifesto senza nome leggibile:", link)
+            d = data_morte(ot, min(dp, oggi), dp)
+            if soglia <= d <= oggi:
+                AVVISI.append({"fonte": ag, "messaggio": f"annuncio del {d:%d/%m/%Y} con il nome non leggibile"
+                               + (f" (post: {testo[:60]})" if testo else "") + f": {link} - scrivere il nome in decessi-correzioni.json, "
+                               + f'"nomi": {{"{Path(urlsplit(man).path).name}": "Nome Cognome"}}'})
+            continue
         d = data_morte(ot, min(dp, oggi), dp)     # il decesso non puo' essere successivo al post che lo annuncia
         if soglia <= d <= oggi:
             x = item(n, d, eta(ot), familiari(ot), ag, link, man)
