@@ -5124,6 +5124,7 @@
         }
         RC.ov.hidden = false;
       }
+      const ePerAmazon = (d) => /\becho\b|amazon/i.test([d.n, d.m, d.t].join(" "));
       const chiaveDi = (d) => d.i !== undefined ? "i" + d.i : d.n;
       function mostra() {
         if (!RC.ov) return;
@@ -5134,7 +5135,7 @@
         const COSA = { schermo: "📺", voce: "🔊 solo audio", "": "non può mostrare la pagina" };
         const L = w.querySelector(".tvr-lista"), voci = RC.lista.slice().sort((a, c) => puo(c) - puo(a));
         const h = voci.map(d => "<button type='button' class='tvr-disp' data-k='" + esc(chiaveDi(d)) + "'>" + esc(d.n) +
-          "<small>" + esc([COSA[d.c === undefined ? "schermo" : d.c] || "", d.m || d.t].filter(Boolean).join(" · ")) + "</small></button>").join("");
+          "<small>" + esc([!puo(d) && ePerAmazon(d) ? "sull'Echo di': «Alexa, apri Silk»" : COSA[d.c === undefined ? "schermo" : d.c] || "", d.m || d.t].filter(Boolean).join(" · ")) + "</small></button>").join("");
         if (L.dataset.h !== h) { L.dataset.h = h; L.innerHTML = h; }    // si ridisegna solo se cambia l'elenco: un tocco non va perso
         const su = RC.scelta || (!RC.mani && RC.prima);
         voci.forEach((d, n) => { const x = L.children[n]; x.classList.toggle("su", !!su && chiaveDi(su) === chiaveDi(d)); x.disabled = !puo(d) || !!RC.scelta; });
@@ -5174,7 +5175,7 @@
           if (!vivo() || RC.scelta) return false;                       // annullato o TV scelta: la ricerca non serve più
           if (!r || !Array.isArray(r.tv)) return true;
           RC.lista = r.tv.map((d, n) => d.i === undefined ? Object.assign({ i: n }, d) : d)
-            .filter(d => /tv/i.test(d.n || ''));                        // solo i dispositivi con "TV" nel nome (niente router, altoparlanti…)
+            .filter(d => /tv/i.test(d.n || '') || ePerAmazon(d));      // solo "TV" nel nome, più gli Echo con schermo (niente router, altoparlanti…)
           const c = RC.lista.find(d => puo(d) && !RC.falliti.has(chiaveDi(d)));
           if (!RC.prima && c) { RC.prima = c; RC.da = Date.now(); }     // la prima TV trovata: parte il conto alla rovescia
           mostra(); return true;
