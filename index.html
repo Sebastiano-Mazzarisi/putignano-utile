@@ -934,6 +934,17 @@
     .tvr-annulla { border: 2px solid #dc2626; color: #dc2626; background: #fff; }
     .tvr-codice { border: 0; color: #fff; background: #1e40af; }
     .tvr-codice[hidden] { display: none; }
+    /* Echo Show / Fire TV: istruzioni e codice per usare il telefono come telecomando */
+    .tvr-eco-apri, .tvr-collega { appearance: none; font: inherit; font-weight: 900; font-size: 1.05rem; border-radius: 12px; padding: 12px; cursor: pointer; flex: none; border: 0; color: #fff; background: #0f766e; }
+    .tvr-eco { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; color: #1e293b; }
+    .tvr-eco[hidden], .tvr-eco-apri[hidden] { display: none; }
+    .tvr-eco ol { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+    .tvr-eco input { font: inherit; font-weight: 900; font-size: 1.5rem; letter-spacing: .18em; text-align: center; width: 100%; box-sizing: border-box; padding: 8px; border: 2px solid #0f766e; border-radius: 12px; color: #0f172a; background: #fff; }
+    .tvr-eco-nota { font-weight: 700; color: #b45309; }
+    .tvr-eco-nota:empty { display: none; }
+    .tvr-ov.eco .tvr-giro, .tvr-ov.eco .tvr-nota, .tvr-ov.eco .tvr-lista, .tvr-ov.eco .tvr-codice, .tvr-ov.eco .tvr-eco-apri { display: none; }
+    /* primo pulsante nella prima videata, solo nel browser Silk (Echo Show, Fire TV) */
+    .silk-bacheca { grid-column: 1 / -1; appearance: none; display: block; width: 100%; box-sizing: border-box; margin: 0; font: inherit; font-weight: 900; font-size: 1.25rem; border: 0; border-radius: 14px; padding: 16px; color: #fff; background: #15803d; cursor: pointer; }
     .tvc-ov { z-index: 1200; }
     .tvc-ov[hidden] { display: none; }
     .tvc-box { background: #ffffff; color: var(--text); width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 16px;
@@ -5160,17 +5171,26 @@ window.__puSha256 = (testo) => {
             "<div class='tvr-titolo'><span class='tvr-giro' aria-hidden='true'></span><b>Ricerca dispositivi</b></div>" +
             "<div class='tvr-nota' aria-live='polite'></div><div class='tvr-lista'></div>" +
             "<button type='button' class='tvr-codice' hidden>🔒 Inserisci il codice del PC</button>" +
+            "<button type='button' class='tvr-eco-apri'>Echo Show o Fire TV</button>" +
+            "<div class='tvr-eco' hidden><ol><li>Sull'Echo Show di': <b>«Alexa, apri Silk»</b>. Sulla Fire TV apri l'app <b>Silk</b>.</li>" +
+            "<li>Vai all'indirizzo <b>is.gd/putignanoutile</b></li><li>Premi il pulsante verde <b>Apri la bacheca</b>.</li>" +
+            "<li>Per usare questo telefono come telecomando, scrivi il codice che compare in basso a sinistra:</li></ol>" +
+            "<input type='text' inputmode='numeric' autocomplete='off' maxlength='7' placeholder='000 000' aria-label='Codice che compare sulla bacheca'>" +
+            "<div class='tvr-eco-nota' aria-live='polite'></div><button type='button' class='tvr-collega'>Collega</button></div>" +
             "<button type='button' class='tvr-annulla'>Annulla</button></div>";
           document.body.appendChild(w);
           w.addEventListener("click", (e) => {
             if (e.target.closest(".tvr-annulla")) return annulla();
+            if (e.target.closest(".tvr-eco-apri")) return eco(true);
+            if (e.target.closest(".tvr-collega")) return collegaEco();
             const d = e.target.closest(".tvr-disp");
-            if (d && !d.disabled && !RC.scelta) { const x = RC.lista.find(y => chiaveDi(y) === d.dataset.k); if (x) { RC.scelta = x; mostra(); } return; }
+            if (d && !d.disabled && !RC.scelta) { const x = RC.lista.find(y => chiaveDi(y) === d.dataset.k); if (x && !puo(x)) return eco(true); if (x) { RC.scelta = x; mostra(); } return; }
             if (e.target.closest(".tvr-codice")) {
               const c = (prompt("Codice del PC (Dropbox → Cloud → Codice-voce-PC.txt)") || "").trim();
               if (c) { try { localStorage.setItem(K_CODICE, c); } catch (x) {} collegaDaSolo(); }
             }
           });
+          w.querySelector(".tvr-eco input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); collegaEco(); } });
           // chi tocca o scorre la finestra sta scegliendo: la partenza automatica si ferma
           ["pointerdown", "wheel"].forEach(ev => w.addEventListener(ev, (e) => {
             if (!e.target.closest(".tvr-annulla, .tvr-codice") && RC.prima) { RC.mani = true; mostra(); } }, { passive: true }));
@@ -5178,7 +5198,48 @@ window.__puSha256 = (testo) => {
         }
         RC.ov.hidden = false;
       }
-      const ePerAmazon = (d) => /\becho\b|amazon/i.test([d.n, d.m, d.t].join(" "));
+      const ePerAmazon = (d) => /\becho\b|amazon|fire ?(tv|stick)|\baft/i.test([d.n, d.m, d.t].join(" "));
+      // ---- ECHO SHOW e FIRE TV: non ricevono Google Cast, quindi la bacheca si apre dal loro browser (Silk) e mostra un codice.
+      // Dal codice telefono e bacheca ricavano la stessa chiave del telecomando: non serve il PC e vale per tutti gli utenti.
+      function eco(si) {
+        const w = RC.ov; if (!w) return;
+        if (si) { giro++; collego = false; RC.scelta = null; RC.prima = null; nota = ""; colora(); }   // la ricerca in corso si ferma
+        w.classList.toggle("eco", si); w.querySelector(".tvr-eco").hidden = !si;
+        w.querySelector(".tvr-titolo b").textContent = si ? "Echo Show o Fire TV" : "Ricerca dispositivi";
+        w.querySelector(".tvr-eco-nota").textContent = "";
+      }
+      const urlTasto = (chiave, k, t) => URL_RICH + "tk-" + window.__puSha256(chiave + ":canale").slice(0, 8) + "-" + k + "-" + window.__puSha256(chiave + ":" + k + ":" + t).slice(0, 8) + ".json";
+      // manda un tasto e aspetta che la bacheca lo cancelli: true = eseguito, false = nessuna risposta, null = non inviato
+      async function tastoEco(chiave, k) {
+        const t = Date.now(), url = urlTasto(chiave, k, t);
+        try { const r = await fetch(url, { method: "PUT", body: JSON.stringify(t), cache: "no-store" }); if (!r.ok) return null; } catch (e) { return null; }
+        for (let n = 0; n < 8; n++) {
+          await new Promise(z => setTimeout(z, 1000));
+          try { if (await fetch(url, { cache: "no-store" }).then(r => r.json()) === null) return true; } catch (e) {}
+        }
+        fetch(url, { method: "DELETE" }).catch(() => {});
+        return false;
+      }
+      async function collegaEco() {
+        const w = RC.ov, n = w.querySelector(".tvr-eco-nota"), bt = w.querySelector(".tvr-collega");
+        const codice = w.querySelector(".tvr-eco input").value.replace(/\D/g, "");
+        if (bt.disabled) return;
+        if (codice.length !== 6) { n.textContent = "Il codice è di 6 cifre."; return; }
+        const mio = giro, tele = window.__puSha256("pu-echo:" + codice);
+        bt.disabled = true; n.textContent = "Mi collego…";
+        const ok = await tastoEco(tele, "h");
+        bt.disabled = false;
+        if (mio !== giro || w.hidden) return;                        // annullato nel frattempo
+        if (!ok) { n.textContent = ok === null ? "Codice non inviato: controlla la connessione." : "La bacheca non risponde: controlla che sia aperta e che il codice sia giusto."; return; }
+        salvaAttiva({ n: "Echo Show o Fire TV", t: Date.now(), eco: true, tele });
+        eco(false); finestra(false); colora(); disegna(); telecomando(true);
+      }
+      async function fermaEco() {
+        const att = leggiAttiva(), ok = att && await tastoEco(att.tele, "x");
+        salvaAttiva(null);
+        nota = ok ? "Bacheca chiusa" : "La bacheca non risponde: se è ancora aperta, chiudila dall'Echo o dalla TV";
+        colora(); disegna();
+      }
       const chiaveDi = (d) => d.i !== undefined ? "i" + d.i : d.n;
       function mostra() {
         if (!RC.ov) return;
@@ -5189,10 +5250,10 @@ window.__puSha256 = (testo) => {
         const COSA = { schermo: "📺", voce: "🔊 solo audio", "": "non può mostrare la pagina" };
         const L = w.querySelector(".tvr-lista"), voci = RC.lista.slice().sort((a, c) => puo(c) - puo(a));
         const h = voci.map(d => "<button type='button' class='tvr-disp' data-k='" + esc(chiaveDi(d)) + "'>" + esc(d.n) +
-          "<small>" + esc([!puo(d) && ePerAmazon(d) ? "sull'Echo di': «Alexa, apri Silk»" : COSA[d.c === undefined ? "schermo" : d.c] || "", d.m || d.t].filter(Boolean).join(" · ")) + "</small></button>").join("");
+          "<small>" + esc([!puo(d) && ePerAmazon(d) ? "tocca per vedere come collegarlo" : COSA[d.c === undefined ? "schermo" : d.c] || "", d.m || d.t].filter(Boolean).join(" · ")) + "</small></button>").join("");
         if (L.dataset.h !== h) { L.dataset.h = h; L.innerHTML = h; }    // si ridisegna solo se cambia l'elenco: un tocco non va perso
         const su = RC.scelta || (!RC.mani && RC.prima);
-        voci.forEach((d, n) => { const x = L.children[n]; x.classList.toggle("su", !!su && chiaveDi(su) === chiaveDi(d)); x.disabled = !puo(d) || !!RC.scelta; });
+        voci.forEach((d, n) => { const x = L.children[n]; x.classList.toggle("su", !!su && chiaveDi(su) === chiaveDi(d)); x.disabled = (!puo(d) && !ePerAmazon(d)) || !!RC.scelta; });
       }
       function annulla() {
         const inviata = !!RC.scelta;
@@ -5203,7 +5264,7 @@ window.__puSha256 = (testo) => {
         const mio = ++giro, fine = Date.now() + 10 * 60000, vivo = () => collego && mio === giro;   // si riprova per 10 minuti al massimo
         collego = true; nota = "Cerco la TV…";
         Object.assign(RC, { lista: [], stato: "Cerco le TV accese…", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() });
-        finestra(true); RC.ov.classList.remove("fermo"); RC.ov.querySelector(".tvr-codice").hidden = true;
+        finestra(true); eco(false); collego = true; RC.ov.classList.remove("fermo"); RC.ov.querySelector(".tvr-codice").hidden = true;
         colora(); mostra();
         if (!tvDisponibile()) {
           if (CAST_POSSIBILE) {                                         // senza PC: Google Cast dal telefono (l'elenco è quello di Chrome)
@@ -5211,8 +5272,8 @@ window.__puSha256 = (testo) => {
             await trasmetti();
             if (!vivo()) return;
             collego = false; colora();
-            if (leggiAttiva() || !nota) return finestra(false);
-            RC.stato = nota;
+            if (leggiAttiva()) return finestra(false);
+            RC.stato = nota || "Nessuna TV scelta.";          // resta aperta: c'è anche la scelta Echo Show o Fire TV
           } else {
             collego = false; colora();
             RC.stato = "Da questo dispositivo la TV si collega tramite il PC di casa: serve il suo codice, una volta sola.";
@@ -5346,7 +5407,7 @@ window.__puSha256 = (testo) => {
         const att = leggiAttiva();
         if (!att || btn.classList.contains("chiudo")) return;
         btn.classList.add("chiudo");
-        (att.cast ? fermaCast() : ferma()).finally(() => { btn.classList.remove("chiudo"); colora(); });
+        (att.eco ? fermaEco() : att.cast ? fermaCast() : ferma()).finally(() => { btn.classList.remove("chiudo"); colora(); });
       }
       function tocco() {
         const att = leggiAttiva();
@@ -5399,7 +5460,7 @@ window.__puSha256 = (testo) => {
       // bacheca chiusa dalla TV con il telecomando: il PC lo scrive in treni/dati/voce_remota
       async function controlla() {
         const att = leggiAttiva();
-        if (!att || att.cast) return;
+        if (!att || att.cast || att.eco) return;
         try {
           const r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json());
           if (r && r.k === K && r.stato === "fermato" && r.t > att.t) { salvaAttiva(null); nota = r.msg || ""; colora(); disegna(); }
@@ -5459,7 +5520,7 @@ window.__puSha256 = (testo) => {
               try { navigator.clipboard.writeText(URL_TV).then(() => { nota = "Indirizzo copiato"; disegna(); }); } catch (x) {}
               return;
             }
-            if (e.target.closest(".tvc-ferma")) return (leggiAttiva() || {}).cast ? fermaCast() : ferma();
+            if (e.target.closest(".tvc-ferma")) { const a = leggiAttiva() || {}; return a.eco ? fermaEco() : a.cast ? fermaCast() : ferma(); }
           });
         }
         ov.hidden = false;
@@ -5518,6 +5579,12 @@ window.__puSha256 = (testo) => {
       ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => clearTimeout(premuto)));
       btn.addEventListener("contextmenu", (e) => { e.preventDefault(); clearTimeout(premuto); if (!lungo) { lungo = true; apri(); } });
       btn.addEventListener("click", (e) => { if (lungo) { lungo = false; return; } tocco(); });
+      if (/\bSilk\//.test(navigator.userAgent)) {                       // browser di Echo Show e Fire TV: la bacheca a un tocco
+        const x = document.createElement("button"), dove = document.getElementById("preferiti-box");
+        x.type = "button"; x.className = "silk-bacheca"; x.textContent = "Apri la bacheca";
+        x.addEventListener("click", () => { location.href = location.pathname + "?tv=1&echo=1"; });
+        if (dove) dove.prepend(x);
+      }
       colora();
       setInterval(() => { colora(); controlla(); }, 60000);
     })();
@@ -14552,6 +14619,8 @@ window.__puSha256 = (testo) => {
 (function () {
   if (!/[?&]tv=1\b/.test(location.search)) return;
   document.documentElement.classList.add("pu-tv");
+  // Echo Show e Fire TV (aperta dal browser Silk con "&echo=1"): comandi a tocco e codice per il telecomando sul telefono
+  const ECO = /[?&]echo=1\b/.test(location.search);
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const GG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
   const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -15010,7 +15079,13 @@ window.__puSha256 = (testo) => {
     .tv-sfoglia .tv-rotolo .od { left: 50%; width: 170%; background: linear-gradient(90deg, rgba(2,6,23,.5) 28%, rgba(2,6,23,.17) 60%, rgba(2,6,23,0)); }
     /* il retro del foglio avvolto: luce in alto a sinistra, ombra ai bordi, e a destra il giro di carta sottostante */
     .tv-sfoglia .tv-rotolo .carta { left: 0; width: 100%; background: linear-gradient(90deg, #cfc6b0 0%, #e6dfcd 8%, #f8f4e8 24%, #fffdf6 42%, #fbf7ec 58%, #efe8d7 74%, #dcd3bf 86%, #c3b89f 89.5%, #f1eada 90.5%, #dbd2bd 95%, #b9ad93 100%); }
-    #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: 6.48px solid #f5a314; }`;
+    #tv-chiudi button.scelto { background: #1e40af; color: #ffffff; outline: 6.48px solid #f5a314; }
+    /* tocco (Echo Show): tasto Indietro in testata e codice del telecomando in basso a sinistra */
+    #tv-indietro { font: inherit; font-size: 36px; font-weight: 900; height: 96px; padding: 0 34px; border-radius: 24px; border: 4px solid #fff; background: rgba(255,255,255,.14); color: #fff; white-space: nowrap; cursor: pointer; }
+    #tv-indietro[hidden] { display: none; }
+    #tv-eco { position: absolute; left: 46px; bottom: 12px; font-size: 28px; line-height: 1.2; font-weight: 800; color: #fff; white-space: nowrap; }
+    #tv-eco b { font-size: 34px; letter-spacing: .06em; color: #fcd34d; }
+    #tv-bacheca.eco { touch-action: none; user-select: none; -webkit-user-select: none; }`;
   document.head.appendChild(stile);
 
   const b = document.createElement("div");
@@ -15018,6 +15093,7 @@ window.__puSha256 = (testo) => {
   b.innerHTML = `
     <div class="tv-testa"><div class="tv-marchio" id="tv-titolo"><img class="tv-logo" src="logo-marchio.png" alt="">
       <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div></div>
+      <button type="button" id="tv-indietro" hidden>↩ Indietro</button>
       <div class="tv-zmeteo" id="tv-zmeteo"><div class="tv-meteo-ora" id="tv-meteo"></div></div><div class="tv-ora" id="tv-ora"></div></div>
     <div class="tv-titarea" id="tv-titarea"></div>
     <div class="tv-griglia" id="tv-griglia"></div>
@@ -16985,8 +17061,8 @@ window.__puSha256 = (testo) => {
   function disegnaPiede() {
     const agg = D.dati && D.dati.ultimo_aggiornamento;
     const pagSn = V.livello === "sintesi" && !b.classList.contains("dettaglio") ? `Pagina ${SIN.pagina + 1} di ${pagineSintesi().length}` : "";
-    $("tv-piede").textContent = TOUR.nota ? TOUR.nota : pagSn ? (SIN.attivo ? `▶ ${pagSn} · cambia ogni ${SINTESI_MS / 1000} secondi · un tasto qualsiasi per fermarla`
-      : `⏸ ${pagSn} · frecce per scegliere, OK per aprire, Indietro per uscire · per ripartire: OK sul meteo in alto a destra`) : agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
+    $("tv-piede").textContent = TOUR.nota ? TOUR.nota : pagSn ? (SIN.attivo ? `▶ ${pagSn} · cambia ogni ${SINTESI_MS / 1000} secondi · ${ECO ? "tocca" : "un tasto qualsiasi"} per fermarla`
+      : ECO ? `⏸ ${pagSn} · scorri col dito per cambiare pagina, tocca un riquadro per aprirlo` : `⏸ ${pagSn} · frecce per scegliere, OK per aprire, Indietro per uscire · per ripartire: OK sul meteo in alto a destra`) : agg ? "Dati aggiornati al " + agg + (/specchio=1/.test(location.search) ? "" : ECO ? " · tocca un riquadro per aprirlo" : " · telecomando: frecce per scegliere, OK per aprire, Indietro per tornare") : "";
   }
   function orologio() {
     const d = new Date();
@@ -17309,6 +17385,7 @@ window.__puSha256 = (testo) => {
       const s = d.querySelector("button.scelto");
       d.classList.remove("aperta"); bt[0].classList.add("scelto"); bt[1].classList.remove("scelto");
       if (s && s.dataset.v === "si") {
+        if (ECO) { location.href = location.pathname; return; }                    // Echo Show: si torna al sito normale
         // aperta dal PC (pagina del PC che la contiene): il PC chiude tutto; trasmessa dal telefono: resta solo il tasto Home
         const dalPc = window.parent !== window;
         try { if (dalPc) parent.postMessage({ pu: "ferma" }, "*"); } catch (e) {}
@@ -17328,6 +17405,7 @@ window.__puSha256 = (testo) => {
     teleChiave = chiave;
     const pre = "tk-" + window.__puSha256(chiave + ":canale").slice(0, 8) + "-";
     const TASTI = { u: "ArrowUp", d: "ArrowDown", l: "ArrowLeft", r: "ArrowRight", o: "Enter", b: "Escape", e: "Esci" };
+    if (ECO) Object.assign(TASTI, { h: "collegato", x: "togli" });
     const apriCanale = () => {
       const es = new EventSource(CANALE_TK + ".json?orderBy=" + encodeURIComponent('"$key"') + "&startAt=" + encodeURIComponent('"' + pre + '"') + "&endAt=" + encodeURIComponent('"' + pre + '~"'));
       es.addEventListener("put", (e) => {
@@ -17338,13 +17416,53 @@ window.__puSha256 = (testo) => {
         if (!TASTI[k] || t <= teleUltimo || Math.abs(Date.now() - t) > 120000 || firma !== window.__puSha256(chiave + ":" + k + ":" + t).slice(0, 8)) return;
         teleUltimo = t;
         fetch(CANALE_TK + "/" + c + ".json", { method: "DELETE" }).catch(() => {});
+        if (k === "h") { ecoCollegato = true; scriviEco(); return; }                              // il telefono si è collegato con il codice
+        if (k === "x") { setTimeout(() => { location.href = location.pathname; }, 500); return; }  // "Togli dalla TV" dal telefono
         tasto(TASTI[k], true);
       });
       es.onerror = () => { if (es.readyState === 2) setTimeout(apriCanale, 5000); };   // chiuso del tutto: si riapre (di solito lo fa da solo)
     };
     apriCanale();
   }
+  // Echo Show / Fire TV: il codice di 6 cifre resta lo stesso su quell'apparecchio; la chiave si ricava dal codice
+  let ecoCodice = "", ecoCollegato = false;
+  function scriviEco() {
+    const x = $("tv-eco"); if (!x) return;
+    x.innerHTML = (ecoCollegato ? "📱 Telefono collegato · codice " : "📱 Telefono come telecomando: codice ") + "<b>" + ecoCodice.slice(0, 3) + " " + ecoCodice.slice(3) + "</b>";
+  }
+  if (ECO) {
+    try { ecoCodice = localStorage.getItem("putignano-utile-codice-echo") || ""; } catch (e) {}
+    if (!/^\d{6}$/.test(ecoCodice)) {
+      ecoCodice = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+      try { localStorage.setItem("putignano-utile-codice-echo", ecoCodice); } catch (e) {}
+    }
+    b.classList.add("eco");
+    const x = document.createElement("div"); x.id = "tv-eco"; b.appendChild(x);
+    scriviEco();
+    ascoltaTele(window.__puSha256("pu-echo:" + ecoCodice));
+  }
   ascoltaTele(new URLSearchParams(location.search).get("tele"));
+  // TOCCO: il tasto Indietro compare dalla prima volta che si tocca lo schermo (sull'Echo c'è subito), fuori dalla prima videata.
+  // Trascinando il dito si scorre: su/giù negli elenchi, destra/sinistra tra le scelte e tra le pagine di sintesi.
+  let conTocco = ECO, dito = null;
+  setInterval(() => { const x = $("tv-indietro"); if (x) x.hidden = !conTocco || TOUR.attivo || SIN.attivo || (V.livello === "aree" && !b.classList.contains("dettaglio")); }, 200);
+  document.addEventListener("touchstart", (e) => { conTocco = true; dito = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, asse: "" } : null; }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!dito || e.touches.length !== 1 || TOUR.attivo) return;
+    const dett = b.classList.contains("dettaglio"), sintesi = !dett && V.livello === "sintesi";
+    if (!dett && !sintesi) return;
+    const dx = e.touches[0].clientX - dito.x, dy = e.touches[0].clientY - dito.y, passo = innerHeight / 14;
+    if (!dito.asse) { if (Math.max(Math.abs(dx), Math.abs(dy)) < passo) return; dito.asse = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; }
+    if (dito.asse === "x") {                                         // una pagina o una scelta per ogni trascinamento
+      if (Math.abs(dx) < passo * 1.5) return;
+      dito = null;
+      if (dett) return tasto(dx < 0 ? "ArrowRight" : "ArrowLeft");
+      if (SIN.attivo) fermaSintesi();
+      clic(); paginaSintesi(dx < 0 ? 1 : -1); disegnaPiede(); return;
+    }
+    if (!dett) return;
+    if (Math.abs(dy) >= passo) { tasto(dy < 0 ? "ArrowDown" : "ArrowUp"); dito.y = e.touches[0].clientY; }   // un rigo per volta
+  }, { passive: true });
   if (window.parent !== window) {
     let giri = 0;
     const chiediTele = setInterval(() => { if (teleChiave || ++giri > 30) return clearInterval(chiediTele); try { parent.postMessage({ pu: "tele?" }, "*"); } catch (e) {} }, 1000);
@@ -17362,7 +17480,12 @@ window.__puSha256 = (testo) => {
   document.addEventListener("click", (e) => {
     const d = $("tv-chiudi");
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    if (d && d.classList.contains("aperta")) return;
+    if (d && d.classList.contains("aperta")) {                                     // domanda di chiusura: si risponde anche col dito
+      const s = e.target.closest("#tv-chiudi button");
+      if (s) { d.querySelectorAll("button").forEach(x => x.classList.toggle("scelto", x === s)); tasto("Enter"); }
+      return;
+    }
+    if (e.target.closest("#tv-indietro")) { if (b.classList.contains("dettaglio")) { clic(); chiudiDettaglio(); disegna(); } else tasto("Escape"); return; }
     if (TOUR.attivo) { tasto("Enter"); return; }                                   // tour in corso: il clic lo ferma
     if (b.classList.contains("dettaglio")) {
       const df = DETTAGLI[b.dataset.dett], r = e.target.closest("#tv-offerta .tv-staz"), t = e.target.closest("#tv-tipi .tv-tipo");
