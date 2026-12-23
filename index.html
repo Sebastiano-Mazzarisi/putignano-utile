@@ -5094,7 +5094,7 @@
       // tocca una; se non si tocca niente, dopo SCELTA_AUTO secondi parte la prima trovata. Collegata: tasto verde e la
       // finestra sparisce. Tocco sul verde = via dalla TV. Tenendo premuto si apre la finestra con anteprima e altre scelte.
       let collego = false, giro = 0;
-      const SCELTA_AUTO = 5;
+      const SCELTA_AUTO = 10;
       const RC = { ov: null, lista: [], stato: "", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() };
       const puo = (d) => (d.c === undefined ? "schermo" : d.c) === "schermo";
       function finestra(si) {
@@ -5173,7 +5173,8 @@
         const novita = (r) => {
           if (!vivo() || RC.scelta) return false;                       // annullato o TV scelta: la ricerca non serve più
           if (!r || !Array.isArray(r.tv)) return true;
-          RC.lista = r.tv.map((d, n) => d.i === undefined ? Object.assign({ i: n }, d) : d);
+          RC.lista = r.tv.map((d, n) => d.i === undefined ? Object.assign({ i: n }, d) : d)
+            .filter(d => /tv/i.test(d.n || ''));                        // solo i dispositivi con "TV" nel nome (niente router, altoparlanti…)
           const c = RC.lista.find(d => puo(d) && !RC.falliti.has(chiaveDi(d)));
           if (!RC.prima && c) { RC.prima = c; RC.da = Date.now(); }     // la prima TV trovata: parte il conto alla rovescia
           mostra(); return true;
