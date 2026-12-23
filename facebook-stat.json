@@ -1,17 +1,17 @@
 {
- "aggiornato": "2026-12-22T15:57",
+ "aggiornato": "2026-12-23T08:20",
  "metriche": {
   "visualizzazioni": {
    "oggi": 255,
    "nome": "page_media_view",
    "28_giorni": 3503,
-   "da_sempre": 3742
+   "da_sempre": 3749
   },
   "persone": {
    "oggi": 243,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2367,
-   "da_sempre": 2606
+   "da_sempre": 2608
   },
   "interazioni": {
    "oggi": 0,
@@ -23,7 +23,7 @@
    "oggi": 0,
    "nome": "page_views_total",
    "28_giorni": 291,
-   "da_sempre": 293
+   "da_sempre": 296
   }
  },
  "pagina": "Putignano Utile",
@@ -31,6 +31,18 @@
  "follower": 181,
  "mi_piace": 181,
  "post": [
+  {
+   "id": "1458318357367327_122109346515568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#meteo ---------- Nella sezione Meteo di Putignano Utile trovi il tempo di adesso e delle prossime ore, le previsioni dei prossimi 3 giorni con minime e massime, la prob…",
+   "data": "2026-12-22",
+   "link": "https://www.facebook.com/reel/1490779393257929/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 1,
+   "miniatura": "fb-miniature/1458318357367327_122109346515568520.jpg"
+  },
   {
    "id": "1458318357367327_122109346485568520",
    "tipo": "video",
@@ -76,7 +88,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 30,
+   "visualizzazioni": 33,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -148,7 +160,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 10,
+   "visualizzazioni": 11,
    "miniatura": "fb-miniature/1458318357367327_122109346449568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 16,
    "miniatura": "fb-miniature/1458318357367327_122107594455568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122104551579568520",
-   "tipo": "video",
-   "testo": "Ecco cosa dice Gemini Notebook di noi. https://is.gd/putignanoutile_fb #PutignanoUtile #Putignano #PutignanoBA #ServiziPutignano #AppPutignano #InfoPutignano #AppGratuita #Puglia",
-   "data": "2026-12-07",
-   "link": "https://www.facebook.com/reel/1688405523077340/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 211,
-   "miniatura": "fb-miniature/1458318357367327_122104551579568520.jpg"
   }
  ],
  "storico": {
@@ -219,6 +219,7 @@
   "2026-12-19": 181,
   "2026-12-20": 181,
   "2026-12-21": 181,
-  "2026-12-22": 181
+  "2026-12-22": 181,
+  "2026-12-23": 181
  }
 }
