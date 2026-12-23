@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "23/12/2026 08:20",
-  "carburanti_aggiornati": "23/12/2026 08:20",
-  "notizie_aggiornate": "23/12/2026 08:20",
+  "ultimo_aggiornamento": "23/12/2026 15:52",
+  "carburanti_aggiornati": "23/12/2026 15:52",
+  "notizie_aggiornate": "23/12/2026 15:52",
   "carburanti": [
     {
       "id": "27534",
@@ -101,37 +101,37 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "16/12/2026 18:40:05"
+          "aggiornamento": "22/12/2026 05:45:41"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "16/12/2026 18:40:05"
+          "aggiornamento": "22/12/2026 05:45:41"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "16/12/2026 18:40:05"
+          "aggiornamento": "22/12/2026 05:45:41"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "16/12/2026 18:40:05"
+          "aggiornamento": "22/12/2026 05:45:41"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "16/12/2026 18:40:05"
+          "aggiornamento": "22/12/2026 05:45:41"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "16/12/2026 18:40:05"
+          "aggiornamento": "22/12/2026 05:45:41"
         }
       ]
     },
@@ -149,13 +149,13 @@
           "carburante": "Benzina",
           "prezzo": 1.865,
           "self": true,
-          "aggiornamento": "17/12/2026 21:43:42"
+          "aggiornamento": "21/12/2026 21:45:15"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.119,
+          "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "18/12/2026 09:52:12"
+          "aggiornamento": "21/12/2026 21:51:36"
         }
       ]
     },
@@ -233,37 +233,37 @@
           "carburante": "Benzina",
           "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "17/12/2026 09:23:18"
+          "aggiornamento": "21/12/2026 09:18:21"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "17/12/2026 09:23:18"
+          "aggiornamento": "21/12/2026 09:18:21"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "17/12/2026 09:23:19"
+          "aggiornamento": "21/12/2026 09:18:21"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "17/12/2026 09:23:18"
+          "aggiornamento": "21/12/2026 09:18:21"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "17/12/2026 09:23:19"
+          "aggiornamento": "21/12/2026 09:18:21"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "17/12/2026 09:23:19"
+          "aggiornamento": "21/12/2026 09:18:21"
         }
       ]
     },
@@ -279,27 +279,27 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.089,
+          "prezzo": 2.079,
           "self": false,
-          "aggiornamento": "16/12/2026 09:53:48"
+          "aggiornamento": "21/12/2026 10:41:14"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.879,
+          "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "16/12/2026 09:53:48"
+          "aggiornamento": "21/12/2026 10:41:14"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.349,
+          "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "16/12/2026 09:53:48"
+          "aggiornamento": "21/12/2026 10:41:14"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.139,
+          "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "16/12/2026 09:53:48"
+          "aggiornamento": "21/12/2026 10:41:14"
         }
       ]
     },
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "23/12/2026 08:20",
+  "farmacie_aggiornate": "23/12/2026 15:52",
   "farmacie": {
     "turni": {
       "2026-12-23": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "23/12/2026 08:20",
+  "joyfit_aggiornata": "23/12/2026 15:52",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1479,36 +1479,8 @@
   },
   "errori": [],
   "allerta": {
-    "bollettino": "20261222_1422",
+    "bollettino": "20261223_1451",
     "giorni": {
-      "2026-12-20": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "",
-        "rischi": {}
-      },
-      "2026-12-21": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "",
-        "rischi": {}
-      },
-      "2026-12-22": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
-        "rischi": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        },
-        "livello_dpc": "verde",
-        "rischi_dpc": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        }
-      },
       "2026-12-23": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1524,9 +1496,24 @@
           "temporali": "verde",
           "idrogeologico": "verde"
         }
+      },
+      "2026-12-24": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
       }
-    },
-    "messaggio_puglia": "n.1 del 20/12/2026"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "23/12/2026 08:20",
