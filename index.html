@@ -892,6 +892,25 @@
     .btn-tv.chiudo { animation: tv-collego .8s ease-in-out infinite; }
     .btn-tv.attivo { background: #16a34a !important; color: #ffffff !important; border-color: #16a34a !important; }
     .btn-tv[hidden] { display: none !important; }
+    /* finestra "Ricerca dispositivi" (un tocco sul tasto 📺) */
+    .tvr-ov { z-index: 1250; padding: 12px !important; align-items: center !important; }
+    .tvr-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 420px; max-height: 88vh; border-radius: 18px; padding: 18px; box-sizing: border-box;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(15,23,42,.35); }
+    .tvr-titolo { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; color: #1e3a8a; }
+    .tvr-giro { width: 24px; height: 24px; flex: none; box-sizing: border-box; border-radius: 50%; border: 4px solid #dbeafe; border-top-color: #f97316; animation: tvr-giro 1s linear infinite; }
+    .tvr-ov.fermo .tvr-giro { display: none; }
+    @keyframes tvr-giro { to { transform: rotate(360deg); } }
+    .tvr-nota { font-size: 1rem; color: #334155; min-height: 2.6em; }
+    .tvr-lista { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
+    .tvr-lista:empty { display: none; }
+    .tvr-disp { appearance: none; flex: none; text-align: left; font: inherit; font-weight: 800; font-size: 1.05rem; color: #1e3a8a; background: #fff; border: 2px solid #1e40af; border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+    .tvr-disp small { display: block; font-size: .82rem; font-weight: 600; color: #475569; }
+    .tvr-disp.su { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .tvr-disp:disabled:not(.su) { border-color: #cbd5e1; color: #64748b; cursor: default; }
+    .tvr-annulla, .tvr-codice { appearance: none; font: inherit; font-weight: 900; font-size: 1.05rem; border-radius: 12px; padding: 12px; cursor: pointer; flex: none; }
+    .tvr-annulla { border: 2px solid #dc2626; color: #dc2626; background: #fff; }
+    .tvr-codice { border: 0; color: #fff; background: #1e40af; }
+    .tvr-codice[hidden] { display: none; }
     .tvc-ov { z-index: 1200; }
     .tvc-ov[hidden] { display: none; }
     .tvc-box { background: #ffffff; color: var(--text); width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 16px;
@@ -4190,7 +4209,8 @@
     }
     // comando al PC; dove: pc / tv / no / tl (= elenco dei dispositivi accesi); nTv: numero del dispositivo scelto.
     // Restituisce la risposta del PC (treni/dati/voce_remota) oppure null se il comando non è andato a buon fine.
-    async function mandaRemota(dove, k, nTv) {
+    // progresso(r): risposte "in corso" (per tl: i dispositivi trovati finora); se restituisce false si smette di aspettare
+    async function mandaRemota(dove, k, nTv, progresso) {
       if (!window.crypto || !crypto.subtle) { alert("Da questo browser non si possono mandare comandi al PC."); return null; }
       let segreto = "";
       try { segreto = localStorage.getItem(K_CODICE) || ""; } catch (e) {}
@@ -4213,11 +4233,15 @@
       // risposta del PC: fino a 40 secondi; per la TV fino a 2 minuti, perché il PC verifica che la TV abbia davvero
       // aperto la pagina e intanto risponde "in corso"
       let ultimaInCorso = 0;
-      for (let n = 0, max = (dove === "tv" || dove === "ca") ? 60 : dove === "tl" ? 30 : 20; n < max; n++) {
-        await new Promise(r => setTimeout(r, 2000));
+      const passo = progresso ? 1000 : 2000;
+      for (let n = 0, max = ((dove === "tv" || dove === "ca") ? 60 : dove === "tl" ? 30 : 20) * 2000 / passo; n < max; n++) {
+        await new Promise(r => setTimeout(r, passo));
+        if (progresso && progresso(null) === false) return null;
         let r = null;
         try { r = await fetch(BASE + "/voce_remota.json", { cache: "no-store" }).then(x => x.json()); } catch (e) {}
+        if (r && r.q && r.q !== inviato) r = null;          // risposta a un comando precedente
         if (r && r.k === k && r.dove === dove && r.t >= inviato - 60000 && r.stato === "in corso") {
+          if (progresso) progresso(r);
           if (r.t !== ultimaInCorso) { ultimaInCorso = r.t; notaRemota = r.msg || "In corso…"; statoVoce(); }
           continue;
         }
@@ -4256,7 +4280,7 @@
       remota = { k, dove: "tv", t: Date.now(), nome: etichetta("segui"), tv: d.n }; salvaRemota();
       try { localStorage.setItem(K_ULTIMA_TV, d.n); } catch (e) {}
       statoVoce();
-      if (!(await mandaRemota("tv", k, n)) && remota.k === k) { remota = {}; salvaRemota(); statoVoce(); }
+      if (!(await mandaRemota("tv", k, d.i ?? n)) && remota.k === k) { remota = {}; salvaRemota(); statoVoce(); }
     }
     async function fermaTv(k) {
       if (!k) return;
@@ -5063,48 +5087,136 @@
         btn.hidden = false;                              // la bacheca si può mandare anche senza PC (Google Cast o browser della TV)
         btn.classList.toggle("attivo", !!att && !collego);
         btn.classList.toggle("collego", collego);
-        btn.title = collego ? "Mi collego alla TV… (tocca per annullare)" + (nota ? " · " + nota : "")
+        btn.title = collego ? "Mi collego alla TV…" + (nota ? " · " + nota : "")
           : att ? "Putignano Utile è sulla TV «" + att.n + "» (tocca per toglierla)" : "Putignano Utile sulla TV di casa (tocca per mandarla)";
       }
-      // ---- un tocco solo: bianco → arancione (si collega da solo, riprovando finché la TV risponde) → verde; tocco sul
-      // verde = via dalla TV; tocco sull'arancione = annulla. Tenendo premuto si apre la finestra con anteprima e scelte.
+      // ---- un tocco: bianco → arancione e finestra "Ricerca dispositivi": le TV compaiono man mano che il PC le trova e se ne
+      // tocca una; se non si tocca niente, dopo SCELTA_AUTO secondi parte la prima trovata. Collegata: tasto verde e la
+      // finestra sparisce. Tocco sul verde = via dalla TV. Tenendo premuto si apre la finestra con anteprima e altre scelte.
       let collego = false, giro = 0;
-      const K_PREF = "putignano-utile-tv-preferita";
-      const scegliTv = (lista) => {
-        let pref = ""; try { pref = localStorage.getItem(K_PREF) || ""; } catch (e) {}
-        const adatte = lista.map((d, n) => ({ d, n })).filter(x => (x.d.c === undefined ? "schermo" : x.d.c) === "schermo");
-        return adatte.find(x => x.d.n === pref) || adatte.find(x => /tv|bravia|sony/i.test([x.d.n, x.d.t, x.d.m].join(" "))) || adatte[0] || null;
-      };
-      async function collegaDaSolo() {
-        const mio = ++giro, fine = Date.now() + 10 * 60000;          // si riprova per 10 minuti al massimo
-        collego = true; nota = "Cerco la TV…"; colora();
-        if (!tvDisponibile() && CAST_POSSIBILE) { collego = false; colora(); return trasmetti(); }   // senza PC: Google Cast dal telefono
-        while (collego && mio === giro && Date.now() < fine) {
-          const r = await mandaRemota("tl", K);
-          if (!collego || mio !== giro) return;
-          if (r === null && !tvDisponibile()) break;                   // codice del PC non inserito: non si può continuare
-          const lista = (r && Array.isArray(r.tv)) ? r.tv : [];
-          elenco = { lista, t: Date.now(), cerca: false };
-          const tv = scegliTv(lista);
-          if (tv) {
-            nota = "Invio a «" + tv.d.n + "»…"; colora();
-            const ok = await mandaRemota("ca", K, tv.n);
-            if (!collego || mio !== giro) return;
-            if (ok) {
-              salvaAttiva({ n: tv.d.n, t: Date.now() });
-              try { localStorage.setItem(K_PREF, tv.d.n); } catch (e) {}
-              collego = false; nota = ok.msg || "Fatto"; colora(); disegna();
-              return;
+      const SCELTA_AUTO = 5;
+      const RC = { ov: null, lista: [], stato: "", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() };
+      const puo = (d) => (d.c === undefined ? "schermo" : d.c) === "schermo";
+      function finestra(si) {
+        if (!si) { if (RC.ov) RC.ov.hidden = true; return; }
+        if (!RC.ov) {
+          const w = RC.ov = document.createElement("div");
+          w.className = "segui-ov tvr-ov";
+          w.innerHTML = "<div class='tvr-box' role='dialog' aria-modal='true' aria-label='Ricerca dispositivi'>" +
+            "<div class='tvr-titolo'><span class='tvr-giro' aria-hidden='true'></span><b>Ricerca dispositivi</b></div>" +
+            "<div class='tvr-nota' aria-live='polite'></div><div class='tvr-lista'></div>" +
+            "<button type='button' class='tvr-codice' hidden>🔒 Inserisci il codice del PC</button>" +
+            "<button type='button' class='tvr-annulla'>Annulla</button></div>";
+          document.body.appendChild(w);
+          w.addEventListener("click", (e) => {
+            if (e.target.closest(".tvr-annulla")) return annulla();
+            const d = e.target.closest(".tvr-disp");
+            if (d && !d.disabled && !RC.scelta) { const x = RC.lista.find(y => chiaveDi(y) === d.dataset.k); if (x) { RC.scelta = x; mostra(); } return; }
+            if (e.target.closest(".tvr-codice")) {
+              const c = (prompt("Codice del PC (Dropbox → Cloud → Codice-voce-PC.txt)") || "").trim();
+              if (c) { try { localStorage.setItem(K_CODICE, c); } catch (x) {} collegaDaSolo(); }
             }
-          }
-          nota = (notaRemota || "TV non trovata") + " · riprovo tra poco"; colora();
-          for (let i = 0; i < 15 && collego && mio === giro; i++) await new Promise(z => setTimeout(z, 1000));
+          });
+          // chi tocca o scorre la finestra sta scegliendo: la partenza automatica si ferma
+          ["pointerdown", "wheel"].forEach(ev => w.addEventListener(ev, (e) => {
+            if (!e.target.closest(".tvr-annulla, .tvr-codice") && RC.prima) { RC.mani = true; mostra(); } }, { passive: true }));
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) { e.preventDefault(); annulla(); } });
         }
-        if (mio === giro) { collego = false; nota = "TV non raggiunta: riprova"; colora(); }
+        RC.ov.hidden = false;
+      }
+      const chiaveDi = (d) => d.i !== undefined ? "i" + d.i : d.n;
+      function mostra() {
+        if (!RC.ov) return;
+        const w = RC.ov, resta = RC.prima && !RC.mani && !RC.scelta ? Math.max(1, Math.ceil(SCELTA_AUTO - (Date.now() - RC.da) / 1000)) : 0;
+        w.querySelector(".tvr-nota").textContent = RC.scelta ? "Mi collego a «" + RC.scelta.n + "»…"
+          : RC.prima && !RC.mani ? "Tocca la TV da usare. Tra " + resta + " second" + (resta === 1 ? "o" : "i") + " scelgo «" + RC.prima.n + "»."
+          : RC.lista.some(puo) ? "Tocca la TV da usare." : RC.stato;
+        const COSA = { schermo: "📺", voce: "🔊 solo audio", "": "non può mostrare la pagina" };
+        const L = w.querySelector(".tvr-lista"), voci = RC.lista.slice().sort((a, c) => puo(c) - puo(a));
+        const h = voci.map(d => "<button type='button' class='tvr-disp' data-k='" + esc(chiaveDi(d)) + "'>" + esc(d.n) +
+          "<small>" + esc([COSA[d.c === undefined ? "schermo" : d.c] || "", d.m || d.t].filter(Boolean).join(" · ")) + "</small></button>").join("");
+        if (L.dataset.h !== h) { L.dataset.h = h; L.innerHTML = h; }    // si ridisegna solo se cambia l'elenco: un tocco non va perso
+        const su = RC.scelta || (!RC.mani && RC.prima);
+        voci.forEach((d, n) => { const x = L.children[n]; x.classList.toggle("su", !!su && chiaveDi(su) === chiaveDi(d)); x.disabled = !puo(d) || !!RC.scelta; });
+      }
+      function annulla() {
+        const inviata = !!RC.scelta;
+        collego = false; giro++; nota = "Annullato"; finestra(false); colora();
+        if (inviata && tvDisponibile()) mandaRemota("no", K);           // comando già partito: la TV non deve aprire la bacheca
+      }
+      async function collegaDaSolo() {
+        const mio = ++giro, fine = Date.now() + 10 * 60000, vivo = () => collego && mio === giro;   // si riprova per 10 minuti al massimo
+        collego = true; nota = "Cerco la TV…";
+        Object.assign(RC, { lista: [], stato: "Cerco le TV accese…", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() });
+        finestra(true); RC.ov.classList.remove("fermo"); RC.ov.querySelector(".tvr-codice").hidden = true;
+        colora(); mostra();
+        if (!tvDisponibile()) {
+          if (CAST_POSSIBILE) {                                         // senza PC: Google Cast dal telefono (l'elenco è quello di Chrome)
+            RC.stato = "Scegli la TV nell'elenco di Chrome."; mostra();
+            await trasmetti();
+            if (!vivo()) return;
+            collego = false; colora();
+            if (leggiAttiva() || !nota) return finestra(false);
+            RC.stato = nota;
+          } else {
+            collego = false; colora();
+            RC.stato = "Da questo dispositivo la TV si collega tramite il PC di casa: serve il suo codice, una volta sola.";
+            RC.ov.querySelector(".tvr-codice").hidden = false;
+          }
+          RC.ov.classList.add("fermo"); return mostra();
+        }
+        const orologio = setInterval(() => {
+          if (!vivo()) return clearInterval(orologio);
+          if (!RC.scelta && RC.prima && !RC.mani && Date.now() - RC.da >= SCELTA_AUTO * 1000) RC.scelta = RC.prima;
+          mostra();
+        }, 250);
+        const novita = (r) => {
+          if (!vivo() || RC.scelta) return false;                       // annullato o TV scelta: la ricerca non serve più
+          if (!r || !Array.isArray(r.tv)) return true;
+          RC.lista = r.tv.map((d, n) => d.i === undefined ? Object.assign({ i: n }, d) : d);
+          const c = RC.lista.find(d => puo(d) && !RC.falliti.has(chiaveDi(d)));
+          if (!RC.prima && c) { RC.prima = c; RC.da = Date.now(); }     // la prima TV trovata: parte il conto alla rovescia
+          mostra(); return true;
+        };
+        const pausa = async (sec) => { for (let i = 0; i < sec * 4 && vivo() && !RC.scelta; i++) await new Promise(z => setTimeout(z, 250)); };
+        while (vivo() && Date.now() < fine) {
+          if (!RC.scelta) {
+            const r = await mandaRemota("tl", K, undefined, novita);
+            if (!vivo()) return;
+            if (r === null && !tvDisponibile()) {                       // codice del PC sbagliato: si richiede
+              collego = false; colora(); RC.stato = notaRemota || "Codice del PC sbagliato";
+              RC.ov.querySelector(".tvr-codice").hidden = false; RC.ov.classList.add("fermo"); return mostra();
+            }
+            if (!RC.scelta) {
+              if (r) novita(r); else { RC.lista = []; RC.prima = null; }
+              if (!RC.prima) RC.stato = r || /nessun dispositivo/i.test(notaRemota) ? "Nessuna TV trovata: controlla che sia accesa. Riprovo…" : (notaRemota || "Il PC non risponde") + " Riprovo…";
+              mostra();
+              if (RC.prima) while (vivo() && !RC.scelta && Date.now() < fine) await pausa(5);   // conto alla rovescia o scelta a mano
+              else await pausa(5);
+            }
+            if (!vivo()) return;
+          }
+          if (!RC.scelta) continue;
+          const tv = RC.scelta;
+          nota = "Invio a «" + tv.n + "»…"; colora(); mostra();
+          const ok = await mandaRemota("ca", K, tv.i);
+          if (!vivo()) return;
+          if (ok) {
+            salvaAttiva({ n: tv.n, t: Date.now() });
+            collego = false; nota = ok.msg || "Fatto"; finestra(false); colora(); disegna();
+            return;
+          }
+          RC.falliti.add(chiaveDi(tv));                                 // non ha risposto: la prossima volta si prova un'altra TV, se c'è
+          if (RC.lista.filter(puo).every(d => RC.falliti.has(chiaveDi(d)))) RC.falliti.clear();
+          Object.assign(RC, { scelta: null, prima: null, mani: false, lista: [], stato: "«" + tv.n + "» non ha risposto. Riprovo…" });
+          nota = RC.stato; colora(); mostra();
+          await pausa(3);
+        }
+        if (mio === giro) { collego = false; nota = "TV non raggiunta: riprova"; RC.stato = "Nessuna TV raggiunta. Controlla che sia accesa e riprova."; RC.lista = []; RC.ov.classList.add("fermo"); mostra(); colora(); }
       }
       function tocco() {
         const att = leggiAttiva();
-        if (collego) { collego = false; giro++; nota = "Annullato"; colora(); return; }
+        if (collego) { finestra(true); mostra(); return; }
         if (att) {                                       // verde: lampeggia finché la bacheca non è tolta dalla TV (poi bianco)
           if (btn.classList.contains("chiudo")) return;
           btn.classList.add("chiudo");
@@ -5143,7 +5255,7 @@
         const d = elenco.lista[n];
         if (!d) return;
         nota = "Invio a «" + d.n + "» in corso…"; disegna();
-        const r = await mandaRemota("ca", K, n);
+        const r = await mandaRemota("ca", K, d.i ?? n);
         if (r) { salvaAttiva({ n: d.n, t: Date.now() }); nota = r.msg || "Fatto"; }
         else nota = notaRemota || "Invio non riuscito";
         colora(); disegna();

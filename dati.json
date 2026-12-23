@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "23/12/2026 15:52",
-  "carburanti_aggiornati": "23/12/2026 15:52",
-  "notizie_aggiornate": "23/12/2026 15:52",
+  "ultimo_aggiornamento": "23/12/2026 18:21",
+  "carburanti_aggiornati": "23/12/2026 18:21",
+  "notizie_aggiornate": "23/12/2026 18:21",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Olio lampante spacciato per extravergine sequestrato al porto di Brindisi",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19503-olio-lampante-spacciato-per-extravergine-sequestrato-al-porto-di-brindisi.html",
+      "data": "Wed, 23 Dec 2026 15:56:42 +0100",
+      "estratto": "L’operazione rientra nei controlli coordinati dal Ministero dell’Agricoltura per tutelare le produzioni nazionali e contrastare le pratiche illecite che minacciano la trasparenz...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Sequestrati oltre 112mila articoli 'fuorilegge' tra Sammichele, Locorotondo, Casamassima e Mola",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19501-sequestrati-oltre-112mila-articoli-fuorilegge-tra-sammichele-locorotondo-casamassima-e-mola.html",
+      "data": "Wed, 23 Dec 2026 15:51:41 +0100",
+      "estratto": "L'operazione della Guardia di finanza di Bari ha portato al sequestro di merce potenzialmente pericolosa per i consumatori, con segnalazioni alle autorità competenti per i respo...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Carnevale di Putignano 2027, al via la prevendita: prezzi dei biglietti e abbonamenti",
       "link": "https://www.informatissimo.net/attualita/19494-carnevale-di-putignano-2027-al-via-la-prevendita-prezzi-dei-biglietti-e-abbonamenti.html",
       "data": "Tue, 22 Dec 2026 18:53:28 +0100",
@@ -384,23 +398,9 @@
       "data": "Sat, 19 Dec 2026 11:48:55 +0100",
       "estratto": "Otto faldoni e circa 140 fotografie raccontano la storia dell’impresa. Il fondo sarà presentato lunedì 21 dicembre a Conversano, durante la Giornata del donatore.&nbsp; L’archiv...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Controlli della polizia nei locali pubblici del Barese: chiusure e sanzioni",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19477-controlli-della-polizia-nei-locali-pubblici-del-barese-chiusure-e-sanzioni.html",
-      "data": "Sat, 19 Dec 2026 10:51:32 +0100",
-      "estratto": "L’operazione, disposta dal Questore Annino Gargano, ha portato alla luce diverse violazioni amministrative legate all’organizzazione di eventi danzanti senza le necessarie autor...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Incendio in una villa a Mola di Bari nella notte: nessun ferito",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19476-incendio-in-una-villa-a-mola-di-bari-nella-notte-nessun-ferito.html",
-      "data": "Fri, 18 Dec 2026 15:01:38 +0100",
-      "estratto": "L'incendio, divampato intorno alle 4, ha interessato la canna fumaria e l'intercapedine dell'edificio. I Vigili del Fuoco hanno dovuto praticare fori nella struttura per raggiun...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "23/12/2026 15:52",
+  "farmacie_aggiornate": "23/12/2026 18:21",
   "farmacie": {
     "turni": {
       "2026-12-23": [
@@ -424,12 +424,6 @@
     },
     "elenco": [
       {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
@@ -445,6 +439,12 @@
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "23/12/2026 15:52",
+  "joyfit_aggiornata": "23/12/2026 18:21",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
