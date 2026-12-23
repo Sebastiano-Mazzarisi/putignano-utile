@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "23/12/2026 19:27",
-  "carburanti_aggiornati": "23/12/2026 19:27",
-  "notizie_aggiornate": "23/12/2026 19:27",
+  "ultimo_aggiornamento": "23/12/2026 19:34",
+  "carburanti_aggiornati": "23/12/2026 19:34",
+  "notizie_aggiornate": "23/12/2026 19:34",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "San Severo, studentessa sospesa 5 giorni per aver registrato la prof che criticava il Governo",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19504-san-severo-studentessa-sospesa-5-giorni-per-aver-registrato-la-prof-che-criticava-il-governo.html",
+      "data": "Wed, 23 Dec 2026 16:06:31 +0100",
+      "estratto": "Il provvedimento, adottato dal consiglio di classe lo scorso 21 dicembre, decorrerà dal rientro dopo le festività natalizie. La famiglia ha già preannunciato ricorso.&nbsp; È st...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Olio lampante spacciato per extravergine sequestrato al porto di Brindisi",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19503-olio-lampante-spacciato-per-extravergine-sequestrato-al-porto-di-brindisi.html",
       "data": "Wed, 23 Dec 2026 15:56:42 +0100",
@@ -391,16 +398,9 @@
       "data": "Sat, 19 Dec 2026 14:52:54 +0100",
       "estratto": "Banchi in piazza Garibaldi e nelle vie del centro. Dalle 5 alle 15 cambiano sosta e viabilità; ai giardini di via Tommaso Fiore c’è anche Scinn Abbasce, è Natale.&nbsp; Domenica...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Putignano - L'archivio della Tessitura Mummolo alla Fondazione Di Vagno",
-      "link": "https://www.informatissimo.net/appuntamenti/19478-putignano-l-archivio-della-tessitura-mummolo-alla-fondazione-di-vagno.html",
-      "data": "Sat, 19 Dec 2026 11:48:55 +0100",
-      "estratto": "Otto faldoni e circa 140 fotografie raccontano la storia dell’impresa. Il fondo sarà presentato lunedì 21 dicembre a Conversano, durante la Giornata del donatore.&nbsp; L’archiv...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "23/12/2026 19:27",
+  "farmacie_aggiornate": "23/12/2026 19:34",
   "farmacie": {
     "turni": {
       "2026-12-23": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "23/12/2026 19:27",
+  "joyfit_aggiornata": "23/12/2026 19:34",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

@@ -892,6 +892,29 @@
     .btn-tv.chiudo { animation: tv-collego .8s ease-in-out infinite; }
     .btn-tv.attivo { background: #16a34a !important; color: #ffffff !important; border-color: #16a34a !important; }
     .btn-tv[hidden] { display: none !important; }
+    /* telecomando sul telefono (tasto 📺 verde) */
+    .tle-ov { z-index: 1240; padding: 12px !important; align-items: center !important; }
+    .tle-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 330px; max-height: 96vh; overflow-y: auto; border-radius: 24px; padding: 14px 16px 16px; box-sizing: border-box;
+      display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 18px 50px rgba(15,23,42,.35); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .tle-testa { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 1.1rem; font-weight: 900; color: #1e3a8a; }
+    .tle-x { appearance: none; width: 38px; height: 38px; flex: none; border-radius: 50%; border: 2px solid #1e40af; background: #fff; color: #1e40af; font-weight: 900; cursor: pointer; }
+    .tle-croce { position: relative; width: min(270px, 72vw); aspect-ratio: 1; border-radius: 50%; background: #eff6ff; border: 3px solid #1e40af; box-sizing: border-box; }
+    .tle-box button { box-shadow: none; font-family: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .tle-croce button { position: absolute; appearance: none; border: 0; background: none; color: #1e40af; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; border-radius: 28px; }
+    .tle-croce svg { width: 46px; height: 46px; pointer-events: none; }
+    .tle-croce [data-k=u] { left: 25%; top: 0; width: 50%; height: 31%; }
+    .tle-croce [data-k=d] { left: 25%; bottom: 0; width: 50%; height: 31%; }
+    .tle-croce [data-k=l] { left: 0; top: 25%; width: 31%; height: 50%; }
+    .tle-croce [data-k=r] { right: 0; top: 25%; width: 31%; height: 50%; }
+    .tle-croce [data-k=o] { left: 32%; top: 32%; width: 36%; height: 36%; border-radius: 50%; background: #1e40af; color: #fff; font-size: 1.5rem; font-weight: 900; box-shadow: 0 3px 10px rgba(30,64,175,.4); }
+    .tle-croce button.giu { background: #bfdbfe; }
+    .tle-croce [data-k=o].giu { background: #16a34a; }
+    .tle-sotto { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tle-sotto button { appearance: none; font-weight: 900; font-size: 1.1rem; min-height: 54px; border-radius: 14px; border: 2px solid #1e40af; background: #fff; color: #1e40af; cursor: pointer; }
+    .tle-sotto button.giu { background: #bfdbfe; }
+    .tle-nota { font-size: .88rem; color: #b45309; font-weight: 700; text-align: center; }
+    .tle-nota:empty { display: none; }
+    .tle-togli { appearance: none; border: 0; background: none; color: #dc2626; font-weight: 800; font-size: .95rem; text-decoration: underline; padding: 8px 12px; cursor: pointer; }
     /* finestra "Ricerca dispositivi" (un tocco sul tasto 📺) */
     .tvr-ov { z-index: 1250; padding: 12px !important; align-items: center !important; }
     .tvr-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 420px; max-height: 88vh; border-radius: 18px; padding: 18px; box-sizing: border-box;
@@ -2203,6 +2226,33 @@
   </style>
 </head>
 <body>
+<script>
+// SHA-256 in JavaScript puro: crypto.subtle manca nelle pagine aperte dal PC in http (la bacheca sulla TV). Firma i tasti del telecomando.
+window.__puSha256 = (testo) => {
+  const K = [], H = []; let p = 2;
+  const fraz = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+  while (K.length < 64) { let primo = true; for (let i = 2; i * i <= p; i++) if (p % i === 0) { primo = false; break; }
+    if (primo) { if (H.length < 8) H.push(fraz(Math.sqrt(p))); K.push(fraz(Math.cbrt(p))); } p++; }
+  const b = Array.from(new TextEncoder().encode(testo)), bit = b.length * 8;
+  b.push(128); while (b.length % 64 !== 56) b.push(0);
+  for (let i = 7; i >= 0; i--) b.push(Math.floor(bit / Math.pow(256, i)) & 255);
+  const r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < b.length; o += 64) {
+    const w = []; for (let i = 0; i < 16; i++) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+    for (let i = 16; i < 64; i++) { const x = w[i - 15], y = w[i - 2];
+      w[i] = (w[i - 16] + (r(x, 7) ^ r(x, 18) ^ (x >>> 3)) + w[i - 7] + (r(y, 17) ^ r(y, 19) ^ (y >>> 10))) | 0; }
+    let [a, c, d, e, f, g, h, l] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (l + (r(f, 6) ^ r(f, 11) ^ r(f, 25)) + ((f & g) ^ (~f & h)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & c) ^ (a & d) ^ (c & d))) | 0;
+      l = h; h = g; g = f; f = (e + t1) | 0; e = d; d = c; c = a; a = (t1 + t2) | 0;
+    }
+    [a, c, d, e, f, g, h, l].forEach((x, i) => { H[i] = (H[i] + x) | 0; });
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+};
+</script>
+
 
 <header>
   <div id="avviso-copia" class="avviso-copia" aria-live="polite"></div>
@@ -5065,9 +5115,12 @@
         const sess = ctx.getCurrentSession();
         if (!sess) return;
         try {
-          await sess.sendMessage(NS_DASHCAST, { url: URL_TV, force: true, reload: false, reload_time: 0 });
+          // senza PC la chiave del telecomando è inventata qui e arriva alla TV con l'indirizzo della bacheca
+          const tele = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x => x.toString(16).padStart(2, "0")).join("");
+          await sess.sendMessage(NS_DASHCAST, { url: URL_TV + "&tele=" + tele, force: true, reload: false, reload_time: 0 });
           const nome = (sess.getCastDevice() && sess.getCastDevice().friendlyName) || "TV";
-          salvaAttiva({ n: nome, t: Date.now(), cast: true });
+          salvaAttiva({ n: nome, t: Date.now(), cast: true, tele });
+          telecomando(true);
           nota = "Sulla TV «" + nome + "» compare Putignano Utile (trasmessa da questo dispositivo)";
         } catch (e) { nota = "La TV non ha aperto la bacheca"; }
         colora(); disegna();
@@ -5084,15 +5137,16 @@
       let elenco = { lista: [], t: 0, cerca: false }, nota = "", ov = null;
       function colora() {
         const att = leggiAttiva();
+        if (!att) telecomando(false);                    // bacheca tolta dalla TV: il telecomando sparisce
         btn.hidden = false;                              // la bacheca si può mandare anche senza PC (Google Cast o browser della TV)
         btn.classList.toggle("attivo", !!att && !collego);
         btn.classList.toggle("collego", collego);
         btn.title = collego ? "Mi collego alla TV…" + (nota ? " · " + nota : "")
-          : att ? "Putignano Utile è sulla TV «" + att.n + "» (tocca per toglierla)" : "Putignano Utile sulla TV di casa (tocca per mandarla)";
+          : att ? "Putignano Utile è sulla TV «" + att.n + "» (tocca per il telecomando)" : "Putignano Utile sulla TV di casa (tocca per mandarla)";
       }
       // ---- un tocco: bianco → arancione e finestra "Ricerca dispositivi": le TV compaiono man mano che il PC le trova e se ne
       // tocca una; se non si tocca niente, dopo SCELTA_AUTO secondi parte la prima trovata. Collegata: tasto verde e la
-      // finestra sparisce. Tocco sul verde = via dalla TV. Tenendo premuto si apre la finestra con anteprima e altre scelte.
+      // finestra sparisce, al suo posto il telecomando. Tocco sul verde = telecomando. Tenendo premuto si apre la finestra con anteprima e altre scelte.
       let collego = false, giro = 0;
       const SCELTA_AUTO = 10;
       const RC = { ov: null, lista: [], stato: "", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() };
@@ -5206,6 +5260,7 @@
           if (ok) {
             salvaAttiva({ n: tv.n, t: Date.now() });
             collego = false; nota = ok.msg || "Fatto"; finestra(false); colora(); disegna();
+            telecomando(true);                                          // icona verde: compare il telecomando
             return;
           }
           RC.falliti.add(chiaveDi(tv));                                 // non ha risposto: la prossima volta si prova un'altra TV, se c'è
@@ -5216,15 +5271,87 @@
         }
         if (mio === giro) { collego = false; nota = "TV non raggiunta: riprova"; RC.stato = "Nessuna TV raggiunta. Controlla che sia accesa e riprova."; RC.lista = []; RC.ov.classList.add("fermo"); mostra(); colora(); }
       }
+      // ---- TELECOMANDO: con la bacheca sulla TV (tasto verde) compaiono al centro del telefono frecce, OK, Indietro ed ESC.
+      // Ogni tocco è scritto sul canale veloce (treni_richieste) come tk-<canale>-<tasto>-<firma> = ora: la TV lo ascolta in
+      // diretta (senza passare dal PC), controlla la firma, lo esegue e lo cancella. Canale e firma vengono dalla chiave del
+      // telecomando, ricavata dal codice del PC (o inventata, se trasmette il telefono): chi legge il canale non può usarla.
+      const TL = { ov: null, fila: Promise.resolve(), t: 0, n: 0, ripeti: 0 };
+      function chiaveTele() {
+        const att = leggiAttiva(); if (!att) return "";
+        if (att.tele) return att.tele;
+        let c = ""; try { c = localStorage.getItem(K_CODICE) || ""; } catch (e) {}
+        return c ? window.__puSha256(c + ":telecomando") : "";
+      }
+      const notaTele = (t) => { if (TL.ov) TL.ov.querySelector(".tle-nota").textContent = t; };
+      function premi(k) {
+        const chiave = chiaveTele();
+        if (!chiave) { notaTele("Manca il codice del PC: tieni premuto il tasto 📺 per inserirlo"); return; }
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+        const t = TL.t = Math.max(Date.now(), TL.t + 1), n = ++TL.n;
+        const url = URL_RICH + "tk-" + window.__puSha256(chiave + ":canale").slice(0, 8) + "-" + k + "-" + window.__puSha256(chiave + ":" + k + ":" + t).slice(0, 8) + ".json";
+        TL.fila = TL.fila.then(async () => {                           // uno dopo l'altro: l'ordine dei tocchi si conserva
+          try { const r = await fetch(url, { method: "PUT", body: JSON.stringify(t), cache: "no-store" }); if (!r.ok) throw new Error(); }
+          catch (e) { notaTele("Tasto non inviato: controlla la connessione"); return; }
+          setTimeout(async () => {                                      // la TV cancella ogni tasto eseguito: se c'è ancora, non risponde
+            if (n !== TL.n) return;
+            try {
+              const v = await fetch(url, { cache: "no-store" }).then(r => r.json());
+              if (n !== TL.n) return;
+              notaTele(v === null ? "" : "La TV non risponde. Se la bacheca era già aperta, toglila e rimandala.");
+              if (v !== null) fetch(url, { method: "DELETE" }).catch(() => {});
+            } catch (e) {}
+          }, 3000);
+        });
+      }
+      function telecomando(si) {
+        clearInterval(TL.ripeti);
+        if (!si) { if (TL.ov) TL.ov.hidden = true; return; }
+        if (!TL.ov) {
+          const w = TL.ov = document.createElement("div"), fr = (k, nome, d) => "<button type='button' data-k='" + k + "' aria-label='" + nome + "'><svg viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='" + d + "'/></svg></button>";
+          w.className = "segui-ov tle-ov";
+          w.innerHTML = "<div class='tle-box' role='dialog' aria-modal='true' aria-label='Telecomando della TV'>" +
+            "<div class='tle-testa'><span class='tle-nome'></span><button type='button' class='tle-x' aria-label='Nascondi il telecomando'>✕</button></div>" +
+            "<div class='tle-croce'>" + fr("u", "Su", "M12 6l8 11H4z") + fr("l", "Sinistra", "M6 12l11-8v16z") + "<button type='button' data-k='o'>OK</button>" +
+            fr("r", "Destra", "M18 12L7 4v16z") + fr("d", "Giù", "M12 18L4 7h16z") + "</div>" +
+            "<div class='tle-sotto'><button type='button' data-k='b'>↩ Indietro</button><button type='button' data-k='e'>ESC</button></div>" +
+            "<div class='tle-nota' aria-live='polite'></div><button type='button' class='tle-togli'>Togli dalla TV</button></div>";
+          document.body.appendChild(w);
+          const su = () => { clearInterval(TL.ripeti); w.querySelectorAll(".giu").forEach(x => x.classList.remove("giu")); };
+          w.addEventListener("pointerdown", (e) => {
+            const x = e.target.closest("[data-k]"); if (!x) return;
+            e.preventDefault(); su(); x.classList.add("giu"); premi(x.dataset.k);
+            if (/[udlr]/.test(x.dataset.k)) {                           // freccia tenuta premuta: si ripete
+              const da = Date.now();
+              TL.ripeti = setInterval(() => { if (Date.now() - da > 550) premi(x.dataset.k); }, 280);
+            }
+          });
+          ["pointerup", "pointercancel", "pointerleave"].forEach(ev => w.addEventListener(ev, su));
+          w.addEventListener("contextmenu", (e) => e.preventDefault());
+          w.addEventListener("click", (e) => {
+            const x = e.target.closest("[data-k]");
+            if (x && e.detail === 0) return premi(x.dataset.k);          // tasto azionato senza dito né mouse (lettori di schermo)
+            if (e.target.closest(".tle-x")) return telecomando(false);
+            if (e.target.closest(".tle-togli")) { telecomando(false); togliDallaTv(); }
+          });
+          document.addEventListener("keydown", (e) => {                 // sul PC anche la tastiera
+            if (w.hidden) return;
+            const k = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r", Enter: "o", Backspace: "b", Escape: "e" }[e.key];
+            if (k) { e.preventDefault(); e.stopImmediatePropagation(); premi(k); }
+          }, true);
+        }
+        TL.ov.querySelector(".tle-nome").textContent = "📺 " + ((leggiAttiva() || {}).n || "TV");
+        notaTele(""); TL.ov.hidden = false;
+      }
+      function togliDallaTv() {                                         // lampeggia finché la bacheca non è tolta dalla TV (poi bianco)
+        const att = leggiAttiva();
+        if (!att || btn.classList.contains("chiudo")) return;
+        btn.classList.add("chiudo");
+        (att.cast ? fermaCast() : ferma()).finally(() => { btn.classList.remove("chiudo"); colora(); });
+      }
       function tocco() {
         const att = leggiAttiva();
         if (collego) { finestra(true); mostra(); return; }
-        if (att) {                                       // verde: lampeggia finché la bacheca non è tolta dalla TV (poi bianco)
-          if (btn.classList.contains("chiudo")) return;
-          btn.classList.add("chiudo");
-          (att.cast ? fermaCast() : ferma()).finally(() => { btn.classList.remove("chiudo"); colora(); });
-          return;
-        }
+        if (att) { telecomando(true); controlla(); return; }   // verde: il telecomando (da lì si toglie anche la bacheca dalla TV)
         collegaDaSolo();
       }
       function disegna() {
@@ -5258,7 +5385,7 @@
         if (!d) return;
         nota = "Invio a «" + d.n + "» in corso…"; disegna();
         const r = await mandaRemota("ca", K, d.i ?? n);
-        if (r) { salvaAttiva({ n: d.n, t: Date.now() }); nota = r.msg || "Fatto"; }
+        if (r) { salvaAttiva({ n: d.n, t: Date.now() }); nota = r.msg || "Fatto"; ov.hidden = true; anteprima(false); telecomando(true); }
         else nota = notaRemota || "Invio non riuscito";
         colora(); disegna();
       }
@@ -17120,17 +17247,26 @@
 
   // telecomando: frecce = cornice; OK = domanda di chiusura; frecce = scelta; OK = conferma (anche tasti inoltrati dalla pagina del PC)
   let ignoraFino = 0;
-  function tasto(k) {
+  // remoto = tasto arrivato dal telecomando sul telefono (non è attività sulla TV: il PC non va avvisato)
+  function tasto(k, remoto) {
     const d = $("tv-chiudi");
     if (!d) return;
     k = String(k || "");
+    if (k === "Esci") {                                              // ESC del telefono: si chiude tutto e si torna alla prima videata
+      if (TOUR.attivo) fermaTour();
+      viaFoglio(); d.classList.remove("aperta");
+      if (SIN.attivo) fermaSintesi();
+      if (b.classList.contains("dettaglio")) chiudiDettaglio();
+      if (V.livello !== "aree") vaiA("aree");
+      clic(); disegnaPiede(); return;
+    }
     // tasto del PC contro lo screensaver (giallo, oppure una freccia annunciata): si conferma al PC e non si fa altro
-    if (/^Color|Yellow|^F\d/i.test(k) || (Date.now() < ignoraFino && /^Arrow/.test(k))) {
+    if (!remoto && (/^Color|Yellow|^F\d/i.test(k) || (Date.now() < ignoraFino && /^Arrow/.test(k)))) {
       ignoraFino = 0;
       try { if (window.parent !== window) parent.postMessage({ pu: "sveglia" }, "*"); } catch (e) {}
       return;
     }
-    try { if (window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
+    try { if (!remoto && window.parent !== window) parent.postMessage({ pu: "visto", k: k }, "*"); } catch (e) {}
     const ok = k === "Enter" || k === " " || k === "OK" || k === "Select";
     const indietro = k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
     if (TOUR.attivo) {                                              // tour in corso: ▶ ◀ tappa dopo/prima, gli altri lo fermano
@@ -17183,7 +17319,38 @@
   }
   // i tasti del telecomando servono solo alla bacheca: l'app nascosta sotto non deve riceverli (aprirebbe i suoi servizi)
   document.addEventListener("keydown", (e) => { tasto(e.key); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }, true);
+  // TELECOMANDO SUL TELEFONO: i tasti arrivano in diretta dal canale veloce (vedi "TELECOMANDO" nel tasto 📺 dell'app). La chiave
+  // la dà la pagina del PC che contiene la bacheca, oppure è nell'indirizzo (tele=...) se la trasmette il telefono.
+  const CANALE_TK = "https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni_richieste";
+  let teleChiave = "", teleUltimo = 0;
+  function ascoltaTele(chiave) {
+    if (teleChiave || !/^[0-9a-f]{32,64}$/.test(chiave || "") || !window.EventSource) return;
+    teleChiave = chiave;
+    const pre = "tk-" + window.__puSha256(chiave + ":canale").slice(0, 8) + "-";
+    const TASTI = { u: "ArrowUp", d: "ArrowDown", l: "ArrowLeft", r: "ArrowRight", o: "Enter", b: "Escape", e: "Esci" };
+    const apriCanale = () => {
+      const es = new EventSource(CANALE_TK + ".json?orderBy=" + encodeURIComponent('"$key"') + "&startAt=" + encodeURIComponent('"' + pre + '"') + "&endAt=" + encodeURIComponent('"' + pre + '~"'));
+      es.addEventListener("put", (e) => {
+        let m = null; try { m = JSON.parse(e.data); } catch (x) {}
+        const c = m && String(m.path || "").slice(1), t = m && m.data;
+        if (!c || !c.startsWith(pre) || typeof t !== "number") return;   // anche la situazione iniziale (path "/") non conta
+        const [k, firma] = c.slice(pre.length).split("-");
+        if (!TASTI[k] || t <= teleUltimo || Math.abs(Date.now() - t) > 120000 || firma !== window.__puSha256(chiave + ":" + k + ":" + t).slice(0, 8)) return;
+        teleUltimo = t;
+        fetch(CANALE_TK + "/" + c + ".json", { method: "DELETE" }).catch(() => {});
+        tasto(TASTI[k], true);
+      });
+      es.onerror = () => { if (es.readyState === 2) setTimeout(apriCanale, 5000); };   // chiuso del tutto: si riapre (di solito lo fa da solo)
+    };
+    apriCanale();
+  }
+  ascoltaTele(new URLSearchParams(location.search).get("tele"));
+  if (window.parent !== window) {
+    let giri = 0;
+    const chiediTele = setInterval(() => { if (teleChiave || ++giri > 30) return clearInterval(chiediTele); try { parent.postMessage({ pu: "tele?" }, "*"); } catch (e) {} }, 1000);
+  }
   window.addEventListener("message", (e) => {
+    if (e.data && e.data.pu === "tele" && e.source === window.parent) ascoltaTele(e.data.chiave);
     if (e.data && e.data.pu === "tasto") tasto(e.data.k);
     if (e.data && e.data.pu === "ignora") {                         // il PC sta per mandare una freccia: non va eseguita
       ignoraFino = Date.now() + 6000;
