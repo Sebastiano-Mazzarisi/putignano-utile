@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "24/12/2026 08:20",
-  "carburanti_aggiornati": "24/12/2026 08:20",
-  "notizie_aggiornate": "24/12/2026 08:20",
+  "ultimo_aggiornamento": "24/12/2026 11:33",
+  "carburanti_aggiornati": "24/12/2026 11:33",
+  "notizie_aggiornate": "24/12/2026 11:33",
   "carburanti": [
     {
       "id": "27534",
@@ -101,37 +101,37 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "22/12/2026 05:45:41"
+          "aggiornamento": "23/12/2026 06:47:35"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "22/12/2026 05:45:41"
+          "aggiornamento": "23/12/2026 06:47:35"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "22/12/2026 05:45:41"
+          "aggiornamento": "23/12/2026 06:47:35"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "22/12/2026 05:45:41"
+          "aggiornamento": "23/12/2026 06:47:35"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "22/12/2026 05:45:41"
+          "aggiornamento": "23/12/2026 06:47:35"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "22/12/2026 05:45:41"
+          "aggiornamento": "23/12/2026 06:47:35"
         }
       ]
     },
@@ -147,9 +147,9 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.865,
+          "prezzo": 1.855,
           "self": true,
-          "aggiornamento": "21/12/2026 21:45:15"
+          "aggiornamento": "22/12/2026 10:34:03"
         },
         {
           "carburante": "Gasolio",
@@ -231,39 +231,39 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 2.089,
+          "prezzo": 2.079,
           "self": false,
-          "aggiornamento": "21/12/2026 09:18:21"
+          "aggiornamento": "22/12/2026 08:54:04"
         },
         {
           "carburante": "Benzina",
-          "prezzo": 1.879,
+          "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "21/12/2026 09:18:21"
+          "aggiornamento": "22/12/2026 08:54:04"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.349,
+          "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "21/12/2026 09:18:21"
+          "aggiornamento": "22/12/2026 08:54:05"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.139,
+          "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "21/12/2026 09:18:21"
+          "aggiornamento": "22/12/2026 08:54:04"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "21/12/2026 09:18:21"
+          "aggiornamento": "22/12/2026 08:54:05"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "21/12/2026 09:18:21"
+          "aggiornamento": "22/12/2026 08:54:05"
         }
       ]
     },
@@ -315,15 +315,15 @@
       "prezzi": [
         {
           "carburante": "Benzina",
-          "prezzo": 1.869,
+          "prezzo": 1.859,
           "self": true,
-          "aggiornamento": "19/12/2026 21:41:15"
+          "aggiornamento": "22/12/2026 10:28:24"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.119,
+          "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "19/12/2026 21:41:15"
+          "aggiornamento": "22/12/2026 10:28:24"
         }
       ]
     }
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "24/12/2026 08:20",
+  "farmacie_aggiornate": "24/12/2026 11:33",
   "farmacie": {
     "turni": {
       "2026-12-24": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "24/12/2026 08:20",
+  "joyfit_aggiornata": "24/12/2026 11:33",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

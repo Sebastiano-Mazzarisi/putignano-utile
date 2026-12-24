@@ -171,7 +171,17 @@
 
     /* testata: una sola riga di pulsanti, tutti alti 40 px */
     .riga-testata.riga-nascosta { display: none !important; }
-    header #btn-qr { height: 40px; min-height: 40px; padding: 0 16px; font-size: 0.9rem; box-sizing: border-box; }
+    header #btn-qr svg { width: 22px; height: 22px; display: block; }
+    header .btn-voce[hidden] { display: none !important; }
+    header .btn-voce svg { width: 24px; height: 24px; display: block; }
+    @media (max-width: 350px) { header .riga-testata { gap: 3px; } header .riga-testata > button, header .riga-testata > a { flex: 0 0 auto; width: 37px !important; height: 37px !important; } }
+    /* Putignano Utile a voce: il logo al centro con le onde sonore, sopra a tutto (anche alla fascia blu dell'orologio dell'iPhone) */
+    .cond-overlay.voce-overlay { background: #060f2b; padding: 0; z-index: 200010; opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .cond-overlay.voce-overlay.nascosto { display: none; }
+    .voce-tutto { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline-offset: -6px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    .voce-onde { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .voce-logo { position: relative; width: min(46vmin, 300px); aspect-ratio: 1; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .voce-logo img { width: 66%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
     header .btn-facebook, header .btn-condividi { width: 40px; height: 40px; box-sizing: border-box; }
     header .btn-condividi svg { width: 24px; height: 24px; }
     /* lente della ricerca (per tutti) */
@@ -2276,8 +2286,9 @@ window.__puSha256 = (testo) => {
     </div>
     <div class="riga-testata">
       <!-- ordine uguale in tutte le barre: prima i pulsanti fissi, poi PDF e per ultima, sempre a destra, la lente -->
-      <button type="button" id="btn-qr" class="btn-pdf" title="QR code dell'app">QRCode</button>
+      <button type="button" id="btn-qr" class="btn-condividi" title="QR code dell'app" aria-label="QR code dell'app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19.5 14v2M14 20.5h2.5M20 19.5v1.5" stroke-linecap="round"/></svg></button>
       <button type="button" id="btn-tv" class="btn-condividi btn-tv" hidden title="Putignano Utile sulla TV di casa" aria-label="Mostra Putignano Utile sulla TV"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="btn-voce" class="btn-condividi btn-voce" hidden title="Putignano Utile a voce: chiedi e ti risponde" aria-label="Putignano Utile a voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.2a8.2 8.2 0 0 1 0 11.6"/></svg></button>
       <a id="btn-facebook" class="btn-facebook" href="https://www.facebook.com/profile.php?id=61597055615949" target="_blank" rel="noopener" title="Pagina Facebook di Putignano Utile" aria-label="Pagina Facebook di Putignano Utile">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21h3z"/></svg>
       </a>
@@ -2888,6 +2899,9 @@ window.__puSha256 = (testo) => {
 </div>
 
 </main>
+
+<!-- PUTIGNANO UTILE A VOCE: il logo con le onde (entrano = ascolta, escono = parla). Un tocco = parla; tocco lungo oppure "chiudi" = si torna all'app -->
+<div class="cond-overlay voce-overlay nascosto" id="voce-overlay" role="dialog" aria-modal="true" aria-label="Putignano Utile a voce"><button type="button" class="voce-tutto" id="voce-tutto" aria-label="Tocca e parla. Per uscire tieni premuto."><canvas class="voce-onde" id="voce-onde" aria-hidden="true"></canvas><span class="voce-logo" id="voce-logo" aria-hidden="true"><img src="logo-marchio.png" alt="" draggable="false"></span></button></div>
 
 <div class="cond-overlay qr-overlay nascosto" id="qr-overlay" role="dialog" aria-modal="true" aria-label="QR code">
   <button type="button" class="qr-esci" id="qr-esci">Esci</button>
@@ -8469,6 +8483,38 @@ window.__puSha256 = (testo) => {
   window.__puApriQr = apriQr;
   document.getElementById("btn-qr").addEventListener("click", () => { if (window.__puCercaGestore && window.__puCercaGestore()) return; apriQr(); });
   document.getElementById("qr-esci").addEventListener("click", chiudiQr);
+
+  // ================= PUTIGNANO UTILE A VOCE (tasto con il volume) =================
+  // Il programma sta in voce.js e si carica solo al primo uso. Qui si fa dentro il tocco quello che l'iPhone permette solo lì: la prima frase e l'audio.
+  (function () {
+    const ov = document.getElementById("voce-overlay"), tutto = document.getElementById("voce-tutto"), btn = document.getElementById("btn-voce");
+    const PER_TUTTI = false;      // in prova: il tasto si vede solo sui dispositivi del gestore. true = lo vedono tutti
+    let gestore = false; try { gestore = localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) {}
+    btn.hidden = !(PER_TUTTI || gestore);
+    let carica = null, giro = 0, lungo = 0, uscito = false;
+    const programma = () => carica || (carica = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "voce.js"; s.onload = () => window.VocePU ? ok(window.VocePU) : no(new Error("voce.js")); s.onerror = () => no(new Error("voce.js")); document.head.appendChild(s); }).catch(e => { carica = null; throw e; }));
+    const di = (testo) => new Promise((ok) => {
+      if (!window.speechSynthesis) return ok();
+      const u = new SpeechSynthesisUtterance(testo); u.lang = "it-IT"; const v = speechSynthesis.getVoices().find(x => /^it/i.test(x.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = ok; setTimeout(ok, 4000 + testo.length * 100); speechSynthesis.speak(u);
+    });
+    function chiudi() { giro++; if (window.VocePU) window.VocePU.basta(); if (window.speechSynthesis) speechSynthesis.cancel(); ov.classList.add("nascosto"); document.body.style.overflow = ""; btn.focus({ preventScroll: true }); }
+    btn.addEventListener("click", () => {
+      const mio = ++giro; let ctx = null, spiega = true;
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {}); } catch (e) {}
+      try { spiega = !localStorage.getItem("putignano-utile-voce"); localStorage.setItem("putignano-utile-voce", "1"); } catch (e) {}
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      const h = new Date().getHours(), buon = h < 5 || h >= 18 ? "Buonasera" : h < 13 ? "Buongiorno" : "Buon pomeriggio", ciao = [buon + "! Dimmi pure.", buon + ", che cosa ti serve?", "Ciao! Dimmi.", "Eccomi, ti ascolto."];
+      const saluto = di(spiega ? buon + "! Sono la voce di Putignano Utile. Parla pure come a una persona: chiedimi la farmacia di turno, i treni, che si mangia oggi. Per uscire di' chiudi. Che cosa ti serve?" : ciao[Math.floor(Math.random() * ciao.length)]);
+      ov.classList.remove("nascosto"); document.body.style.overflow = "hidden"; tutto.focus({ preventScroll: true });
+      programma().then(V => { if (mio === giro) { V.comincia(ctx, saluto, chiudi); V.onde(document.getElementById("voce-onde"), document.getElementById("voce-logo")); } }, async () => { await saluto; if (mio !== giro) return; await di("Non riesco ad avviare la voce. Controlla internet."); if (mio === giro) chiudi(); });
+    });
+    tutto.addEventListener("pointerdown", () => { uscito = false; clearTimeout(lungo); lungo = setTimeout(() => { uscito = true; }, 900); });
+    for (const x of ["pointerup", "pointercancel", "pointerleave"]) tutto.addEventListener(x, () => { clearTimeout(lungo); if (x === "pointerup" && uscito) { chiudi(); } });
+    tutto.addEventListener("contextmenu", (e) => e.preventDefault());
+    tutto.addEventListener("click", () => { if (uscito) { uscito = false; return; } if (!ov.classList.contains("nascosto") && window.VocePU) window.VocePU.tocco(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.classList.contains("nascosto")) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
+  })();
 
   const ISTRUZIONI_HOME = {
     ios: "<b>iPhone / iPad</b>: apri la pagina in <b>Safari</b>, tocca il pulsante <b>Condividi</b> (il quadrato con la freccia in su) e scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>. Se non vedi la voce, scorri l'elenco verso il basso.",
