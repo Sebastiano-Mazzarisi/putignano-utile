@@ -1,11 +1,11 @@
 {
- "aggiornato": "2026-12-24T18:24",
+ "aggiornato": "2026-12-24T20:09",
  "metriche": {
   "visualizzazioni": {
    "oggi": 15,
    "nome": "page_media_view",
    "28_giorni": 3753,
-   "da_sempre": 3983
+   "da_sempre": 3985
   },
   "persone": {
    "oggi": 9,
@@ -32,6 +32,18 @@
  "mi_piace": 182,
  "post": [
   {
+   "id": "1458318357367327_122109346551568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#carburanti ---------- La sezione Carburanti di Putignano Utile mostra i prezzi di benzina, gasolio, GPL e metano dei distributori della città, dal più conveniente, con …",
+   "data": "2026-12-24",
+   "link": "https://www.facebook.com/reel/29439980128986720/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 0,
+   "miniatura": "fb-miniature/1458318357367327_122109346551568520.jpg"
+  },
+  {
    "id": "1458318357367327_122109346443568520",
    "tipo": "video",
    "testo": "https://is.gd/putignanoutile_fb#necrologi ---------- Nella sezione Necrologi di Putignano Utile trovi gli ultimi 10 necrologi, raccolti dagli annunci delle agenzie funebri, e l'elenco delle agenzie co…",
@@ -40,7 +52,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 215,
+   "visualizzazioni": 216,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -52,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 3,
+   "visualizzazioni": 4,
    "miniatura": "fb-miniature/1458318357367327_122109346515568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 98,
    "miniatura": "fb-miniature/1458318357367327_122108899071568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122107810311568520",
-   "tipo": "post",
-   "testo": "Adesso c'è la possibilità di inviarci suggerimenti o segnalarci errori. Grazie della collaborazione. 😊😊😊 ----- https://is.gd/putignanoutile_fb#Suggerimenti #PutignanoUtile #Putignano #PutignanoBA #Ser…",
-   "data": "2026-12-10",
-   "link": "https://www.facebook.com/122111693889568520/posts/122107810311568520",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 22,
-   "miniatura": "fb-miniature/1458318357367327_122107810311568520.jpg"
   }
  ],
  "storico": {

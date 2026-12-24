@@ -1081,9 +1081,10 @@ return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI
 // ================================================================ scelte personali e riepilogo del giorno
 // Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
 const K_SCELTE = "putignano-utile-scelte";
-const ARGOMENTI = [["meteo", "Meteo", /meteo|tempo|previsioni/], ["farmacia", "Farmacia di turno", /farmaci/], ["rifiuti", "Rifiuti", /rifiut|spazzatura|immondizia/], ["medici", "Medici", /medic|dottor|pediatr/],
-  ["rosticcerie", "Rosticcerie", /rosticc|menu|mangiare/], ["carburanti", "Carburanti", /carburant|benzin|gasolio|distributor/], ["supermercati", "Supermercati", /supermercat|spesa/], ["treni", "Treni", /tren[oi]/],
-  ["palestra", "Palestra", /palestra|cors[oi]/], ["carnevale", "Carnevale", /carnevale/], ["notizie", "Notizie", /notizi/], ["tv", "Guida TV", /\btv\b|television|programmi|canal/], ["avvisi", "Avvisi del Comune e strade", /avvis|comune|strad/], ["decessi", "Necrologi", /necrolog|decess|mort|funeral|defunt/]];
+const ARGOMENTI = [["farmacia", "Farmacia di turno", /farmaci/], ["meteo", "Meteo", /meteo|tempo|previsioni/], ["rifiuti", "Rifiuti", /rifiut|spazzatura|immondizia/], ["supermercati", "Supermercati", /supermercat|spesa/],
+  ["palestra", "Palestra", /palestra|cors[oi]/], ["carnevale", "Carnevale", /carnevale/], ["medici", "Medici", /medic|dottor|pediatr/], ["rosticcerie", "Rosticcerie", /rosticc|menu|mangiare/],
+  ["carburanti", "Carburanti", /carburant|benzin|gasolio|distributor/], ["treni", "Treni", /tren[oi]/], ["notizie", "Notizie", /notizi/], ["tv", "Guida TV", /\btv\b|television|programmi|canal/],
+  ["avvisi", "Avvisi del Comune e strade", /avvis|comune|strad/], ["decessi", "Necrologi", /necrolog|decess|mort|funeral|defunt/]];
 const Scelte = {
   leggi() { try { const s = JSON.parse(localStorage.getItem(K_SCELTE) || "{}"); return s && typeof s === "object" ? s : {}; } catch (e) { return {}; } },
   scrivi(m) { const s = { ...this.leggi(), ...m }; for (const k in s) if (s[k] === null || s[k] === undefined || s[k] === "" || Array.isArray(s[k]) && !s[k].length) delete s[k]; try { localStorage.setItem(K_SCELTE, JSON.stringify(s)); return true; } catch (e) { return false; } },
@@ -1130,14 +1131,14 @@ async function mioCarburante(tipo) {
   const via = viaCorta(b.s.indirizzo), nome = { Benzina: "La benzina", Gasolio: "Il gasolio", GPL: "Il GPL", Metano: "Il metano" }[tipo];
   return `${nome} costa meno da ${esc(b.s.bandiera)}, ${esc(via)}: ${String(b.p.toFixed(3)).replace(".", ",")} euro.`;
 }
-async function mioSuper(chiavi) {
+async function mioSuper(chiavi, breve) {
   const g = giorno(), L = (await posti()).filter(s => chiavi.includes(chiaveSuper(s))), tutti = await posti();
   return L.map(s => {
-    const nome = esc(s.nome) + (tutti.filter(x => x.nome === s.nome).length > 1 ? " di " + esc(viaCorta(s.indirizzo)) : ""), ecc = s.eccezioni && Object.hasOwn(s.eccezioni, g.iso);
-    if (FESTIVI.includes(g.iso.slice(5)) && !ecc) return `Oggi è festivo e non ho gli orari di ${nome}: meglio telefonare.`;
+    const nome = "il supermercato " + esc(s.nome) + (tutti.filter(x => x.nome === s.nome).length > 1 ? " di " + esc(viaCorta(s.indirizzo)) : ""), ecc = s.eccezioni && Object.hasOwn(s.eccezioni, g.iso);
+    if (FESTIVI.includes(g.iso.slice(5)) && !ecc) return `Oggi è festivo e non ho gli orari del ${nome.slice(3)}: meglio telefonare.`;
     const ff = (ecc ? s.eccezioni[g.iso] : (s.orari || [])[g.sett]) || [], ora = ff.find(f => { const [a, z] = f.split("-").map(minuti); return g.min >= a && g.min < z; }), poi = ff.find(f => minuti(f.split("-")[0]) > g.min);
-    return ora ? `${nome} è aperto fino alle ${ore(ora.split("-")[1])}.` : poi ? `${nome} apre alle ${ore(poi.split("-")[0])}.` : ff.length ? `${nome} per oggi ha chiuso.` : `${nome} oggi è chiuso.`;
-  }).join(" ");
+    return ora ? `${nome} ${breve ? "" : "è aperto e "}chiude alle ore ${oraDetta(minuti(ora.split("-")[1]))}.` : poi ? `${nome} apre alle ore ${oraDetta(minuti(poi.split("-")[0]))}.` : ff.length ? `${nome} per oggi ha chiuso.` : `${nome} oggi è chiuso.`;
+  }).map(maiusc).join(" ");
 }
 async function mioTreno(T) {
   const q = await leggi(TRENI + "putignano.json", 45), adesso = Date.now(), vecchi = adesso - (q.aggiornato || 0) > 15 * 60000, dove = T.verso === "da" ? "da" : "per", citta = nudo(T.citta).split(" ")[0], nome = esc(maiusc(citta));
@@ -1149,26 +1150,37 @@ async function mioTreno(T) {
   const oggi = giorno(0, v.ora).iso === giorno().iso; if (v.canc) return `Attenzione: ${che.charAt(0).toLowerCase() + che.slice(1)} ${oggi ? "" : "di domani "}è cancellato.`;
   return `${che}${oggi ? "" : " è domani,"} ${vecchi ? "è previsto, ma non ho i ritardi aggiornati" : v.rit >= 1 ? `ha ${v.rit === 1 ? "un minuto" : v.rit + " minuti"} di ritardo` : "è in orario"}.`;
 }
+const conChi = c => c.attivita + (c.istruttore ? " con " + c.istruttore : "");      // "Pilates con Antonella"
 async function mieiCorsi(nomi) {
   const corsi = ((await leggi(SITO + "dati.json")).joyfit || {}).corsi || {}, g = giorno(), k = Object.keys(corsi).find(x => nudo(x) === nudo(GIORNI[g.sett])), L = (corsi[k] || []).filter(c => minuti(c.ora) > g.min && (!nomi || nomi.includes(c.attivita)));
   if (FESTIVI.includes(g.iso.slice(5))) return nomi ? "Oggi è festivo: per la palestra meglio telefonare." : "";
-  if (nomi) return L.length ? `In palestra oggi ${[...new Set(L.map(c => c.attivita))].map(n => esc(n) + " " + elenco(L.filter(c => c.attivita === n).map((c, i) => (i ? oraDetta(minuti(c.ora)) : alleOre(minuti(c.ora)))))).join("; ")}.` : "Oggi non ci sono altri tuoi corsi in palestra.";
+  if (nomi) return L.length ? `In palestra oggi ${[...new Set(L.map(conChi))].map(n => esc(n) + " " + elenco(L.filter(c => conChi(c) === n).map((c, i) => (i ? oraDetta(minuti(c.ora)) : alleOre(minuti(c.ora)))))).join("; ")}.` : "Oggi non ci sono altri tuoi corsi in palestra.";
   return L.length ? `In palestra oggi c'è ${esc(L[0].attivita)} ${alleOre(minuti(L[0].ora))}${L.length > 1 ? `, poi ${L.length === 2 ? "un altro corso" : `altri ${L.length - 1} corsi`}` : ""}.` : "";
+}
+
+async function corsiAdesso(nomi) {                       // il sito della palestra dà solo l'ora d'inizio: un corso si considera di un'ora, o fino al successivo nella stessa sala
+  const corsi = ((await leggi(SITO + "dati.json")).joyfit || {}).corsi || {}, g = giorno(), k = Object.keys(corsi).find(x => nudo(x) === nudo(GIORNI[g.sett])), T = (corsi[k] || []).map(c => ({ ...c, a: minuti(c.ora) })); if (FESTIVI.includes(g.iso.slice(5))) return "";
+  const fine = c => Math.min(c.a + 60, ...T.filter(x => x.sala === c.sala && x.a > c.a).map(x => x.a)), M = T.filter(c => !nomi || nomi.includes(c.attivita)), ora = [...new Set(M.filter(c => c.a <= g.min && g.min < fine(c)).map(conChi))], poi = M.filter(c => c.a > g.min).sort((a, z) => a.a - z.a), P = poi.filter(c => c.a === poi[0].a).map(conChi), altri = poi.length - P.length;
+  const seg = poi.length ? `${elenco(P)} ${alleOre(poi[0].a)}${altri ? `, poi ${altri === 1 ? "un altro corso" : `altri ${altri} corsi`}` : ""}` : "";
+  if (ora.length) return `In palestra ${ora.length > 1 ? "si stanno tenendo i corsi" : "si sta tenendo il corso"} di ${elenco(ora).replace(/ e (?=[^,]*$)/, " e di ")}${seg ? `; ${P.length > 1 ? "seguiranno" : "seguirà"} ${seg}` : ""}.`;
+  return seg ? `In palestra ${P.length > 1 ? "i prossimi corsi sono" : "il prossimo corso è"} ${seg}.` : "";
 }
 
 // ---- il riepilogo: ogni argomento dà una o due frasi, oppure niente se oggi non c'è nulla da dire
 const PEZZI = {
   async meteo() {
     const d = (await leggi(METEO, 900)).daily, g = giorno(), t = x => Math.round(x) + 0, dire = n => `${(CIELO[d.weather_code[n]] || "Variabile").toLowerCase()}, tra ${t(d.temperature_2m_min[n]) < 0 ? "meno " + -t(d.temperature_2m_min[n]) : t(d.temperature_2m_min[n])} e ${gradi(t(d.temperature_2m_max[n]))}${d.precipitation_probability_max[n] >= 30 && d.weather_code[n] < 51 ? ", può piovere" : ""}`;
-    return g.min < 1020 ? `Il tempo: oggi ${dire(0)}.` : `Il tempo: adesso ${(await meteo(0)).voce.replace(/^Allerta [^.]*\. /, "").replace(/ Oggi può piovere\.$/, "").replace(/^./, x => x.toLowerCase())} Domani ${dire(1)}.`;
+    const adesso = g.min < 1020 ? `Il meteo di oggi: ${dire(0)}.` : `Il meteo di oggi: adesso ${(await meteo(0)).voce.replace(/^Allerta [^.]*\. /, "").replace(/ Oggi può piovere\.$/, "").replace(/^./, x => x.toLowerCase())}`;
+    return `${adesso} Per domani: ${dire(1)}.`;
   },
-  async farmacia() { const v = (await farmacia(0)).voce; return /non è ancora/.test(v) ? "" : v; },
-  async rifiuti() { const V = ritiro(giorno(1)); return V.length ? `Per i rifiuti, stasera si mette fuori: ${V.join(" e ").toLowerCase()}.` : "Stasera non si mettono fuori rifiuti."; },
+  async farmacia() { const v = (await farmacia(0)).voce; if (/non è ancora/.test(v)) return "";
+    const N = [...v.matchAll(/la farmacia (.+?)(?= e la farmacia |\.$)/g)].map(m => m[1]); return N.length === 1 ? `La farmacia di turno è la ${N[0]}.` : `Le farmacie di turno sono ${N.join(" e ")}.`; },
+  async rifiuti() { const V = ritiro(giorno(1)); return V.length ? `Stasera ${V.length > 1 ? "si espongono" : "si espone"}: ${V.join(" e ").toLowerCase()}.` : "Stasera non si espongono rifiuti."; },
   async medici(s) {
     const L = []; if (s.medico) L.push(await mioMedico(s.medico, "Il tuo medico")); if (s.pediatra) L.push(await mioMedico(s.pediatra, "Il tuo pediatra")); if (L.filter(Boolean).length) return L.filter(Boolean).join(" ");
     const g = giorno(), k = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"][g.sett]; if (FESTIVI.includes(g.iso.slice(5)) || !g.sett) return "Oggi i medici non ricevono: c'è la guardia medica, in via Cappuccini 7.";
     const n = ((await leggi(SITO + "medici.json", 3600)).medici || []).filter(m => (m.orari?.[k] || []).some(f => minuti(f.split("-")[1]) > g.min)).length;
-    return n ? `Oggi ${n === 1 ? "riceve ancora un medico" : `ricevono ancora ${n} medici`} di base.` : "";
+    return n ? `Oggi ${n === 1 ? "riceve un medico" : `ricevono ${g.min < 720 ? "" : "ancora "}${n} medici`} di base.` : "";
   },
   async rosticcerie(s) {
     if (s.rosticcerie?.length) return (await Promise.all(s.rosticcerie.map(n => miaRosticceria(n)))).filter(Boolean).join(" ");
@@ -1176,14 +1188,24 @@ const PEZZI = {
     const V = (await Promise.all(L.slice(0, 2).map(n => miaRosticceria(n, true)))).filter(v => !/non riesco/.test(v)); return V.join(" ") + (L.length > 2 ? ` Il menu c'è anche da ${elenco(L.slice(2, 5))}${L.length > 5 ? " e altri" : ""}.` : "");
   },
   async carburanti(s) { return s.carburante ? mioCarburante(s.carburante) : (await carburante()).voce.replace(/^I prezzi non.*/, ""); },
-  async supermercati(s) { if (s.supermercati?.length) return mioSuper(s.supermercati); const g = giorno(); return FESTIVI.includes(g.iso.slice(5)) || (await posti()).some(x => x.eccezioni && Object.hasOwn(x.eccezioni, g.iso)) ? "Per la spesa: " + (await supermercati(0, {})).voce.replace(/^./, x => x.toLowerCase()) : ""; },
+  async supermercati(s) {
+    if (s.supermercati?.length) return mioSuper(s.supermercati, true); const g = giorno(), P = await posti(), ecc = x => x.eccezioni && Object.hasOwn(x.eccezioni, g.iso), festa = FESTIVI.includes(g.iso.slice(5)), noti = festa ? P.filter(ecc) : P;      // nei festivi contano solo gli orari dichiarati per quel giorno
+    if (!noti.length) return "Oggi è festivo: per i supermercati meglio telefonare prima di andare.";
+    const F = noti.map(x => ({ x, z: Math.max(0, ...((ecc(x) ? x.eccezioni[g.iso] : (x.orari || [])[g.sett]) || []).map(f => minuti(f.split("-")[1]))) })), z = Math.max(...F.map(f => f.z)), U = [...new Set(F.filter(f => f.z === z).map(f => f.x.nome))];
+    if (!z) return noti.length === P.length ? "Oggi i supermercati sono chiusi." : "Oggi è festivo: per i supermercati meglio telefonare prima di andare."; if (z <= g.min) return "I supermercati per oggi hanno chiuso.";
+    return U.length > 3 ? `I supermercati chiudono alle ore ${oraDetta(z)}.` : `Tra i supermercati ${U.length > 1 ? "gli ultimi a chiudere sono" : "l'ultimo a chiudere è"} ${elenco(U)}, alle ore ${oraDetta(z)}.`;
+  },
   async treni(s) {
     if (s.treno) { const v = await mioTreno(s.treno); return /già passato|non è ancora|non lo trovo/.test(v) ? "" : v; } const q = await leggi(TRENI + "putignano.json", 45); if (Date.now() - (q.aggiornato || 0) > 15 * 60000) return "";
     const L = [...(q.partenze || []).map(v => ({ ...v, d: "per" })), ...(q.arrivi || []).map(v => ({ ...v, d: "da" }))].filter(v => !v.fatto && giorno(0, v.ora).iso === giorno().iso && v.ora + (v.rit || 0) * 60000 > Date.now() && (v.canc || v.rit >= 10)).sort((a, z) => a.ora - z.ora).slice(0, 2);
     return L.length ? "Per i treni, " + L.map(v => `quello delle ${hm(v.ora).replace(/^0/, "")} ${v.d} ${esc(v.citta.replace(/ Centrale$/i, ""))} ${v.canc ? "è cancellato" : `ha ${v.rit} minuti di ritardo`}`).join(" e ") + "." : "";
   },
-  async palestra(s) { const v = await mieiCorsi(s.corsi?.length ? s.corsi : null); return /^Oggi/.test(v) ? "" : v; },
-  async carnevale() { const E = (await leggi(SITO + "eventi-carnevale.json", 3600)).eventi || []; return [0, 1].map(n => E.filter(e => e.data === giorno(n).iso).map(e => `${n ? "Domani" : "Oggi"} per il Carnevale c'è ${esc(e.titolo)}.`)).flat().join(" "); },
+  async palestra(s) { return corsiAdesso(s.corsi?.length ? s.corsi : null); },
+  async carnevale() {
+    const E = ((await leggi(SITO + "eventi-carnevale.json", 3600)).eventi || []).filter(e => e.data >= giorno().iso).sort((a, z) => (a.data < z.data ? -1 : 1)); if (!E.length) return "";
+    const tra = Math.round((Date.parse(E[0].data) - Date.parse(giorno().iso)) / 86400000), che = E.filter(e => e.data === E[0].data).map(e => esc(e.titolo) + (e.dettaglio ? ", " + esc(e.dettaglio.replace(/^./, x => x.toLowerCase())) : "")).join("; "); if (tra > 90) return "";
+    return !tra ? `Oggi c'è un appuntamento di Carnevale: ${che}.` : `Il prossimo appuntamento di Carnevale è ${tra === 1 ? "domani" : `tra ${tra} giorni`}: ${che}.`;
+  },
   async notizie() { const L = ((await leggi(SITO + "dati.json")).notizie || []).slice(0, 2).map(n => esc(String(n.titolo || "").replace(/\s+/g, " ").trim()).replace(/[.!?]*$/, ".")); return L.length ? "Le notizie. " + L.join(' <break time="400ms"/> ') : ""; },
   async tv(s) { if (s.canali?.length) return mieiCanali(s.canali, s.tvDa); return giorno().min > 1350 ? "" : (await mieiCanali(["Rai 1", "Canale 5"], 1260, 1)).replace(/^Su /, "Stasera in TV. Su "); },
   async avvisi() {
@@ -1196,7 +1218,9 @@ async function riepilogoPersonale() {
   const s = Scelte.leggi(), spenti = s.spenti || [], g = giorno(), K = Scelte.ordine().filter(k => !spenti.includes(k));
   const [al, ...P] = await Promise.all([leggi(SITO + "dati.json").then(d => d.allerta?.giorni?.[g.iso]?.livello, () => ""), ...K.map(k => PEZZI[k](s).catch(e => { console.log("riepilogo", k, String(e)); return ""; }))]), L = P.filter(Boolean);
   if (!L.length) return null;
-  return [`Ecco il riepilogo di ${dataBella(g.iso)}.`, ["gialla", "arancione", "rossa"].includes(al) ? `Attenzione: oggi c'è allerta meteo ${al}.` : "", ...L].filter(Boolean).join(' <break time="450ms"/> ');
+  const inizio = `Siamo alle ore ${oraDetta(g.min)} di ${dataBella(g.iso)} ${g.iso.slice(0, 4)}`, allerta = ["gialla", "arancione", "rossa"].includes(al) ? `Attenzione: oggi c'è allerta meteo ${al}.` : "";
+  const unita = !allerta && /^L[ae] farmaci/.test(L[0]) ? `${inizio}, e in questo giorno ${L.shift().replace(/^./, x => x.toLowerCase())}` : inizio + ".";
+  return [unita, allerta, ...L].filter(Boolean).join(' <break time="450ms"/> ');
 }
 
 // ---- capire le scelte dette a voce
@@ -1262,7 +1286,7 @@ async function personale(t, S, dico, chiedi) {           // -> risposta, oppure 
     }
   }
   // riepilogo
-  const nel = /\b(riepilogo|riassunto)\b/.test(t);
+  const nel = /\b(riepilog\w*|riassun\w+|riassum\w+|sintesi|sintetizza\w*|resoconto|sunto|sommario)\b/.test(t);
   if (nel && /\b(togli|leva|elimina|escludi|senza|non (mi )?(interessa\w*|voglio|serv\w+))\b/.test(t)) {
     const K = ARGOMENTI.filter(a => a[2].test(t)); if (K.length) { const s = Scelte.leggi(); Scelte.scrivi({ spenti: [...new Set([...(s.spenti || []), ...K.map(a => a[0])])] }); return dico(`Fatto, dal riepilogo ho tolto: ${elenco(K.map(a => a[1]))}. Ti serve altro?`); }
     return dico("Che cosa tolgo? Dimmi per esempio: togli i rifiuti dal riepilogo.");
@@ -1271,7 +1295,8 @@ async function personale(t, S, dico, chiedi) {           // -> risposta, oppure 
   if (nel && /\b(aggiungi|rimetti|metti|inserisci|voglio anche)\b/.test(t)) {
     const K = ARGOMENTI.filter(a => a[2].test(t)); if (K.length) { const s = Scelte.leggi(), k = K.map(a => a[0]), primo = /\b(per prim[oa]|all inizio|prima di tutto)\b/.test(t); Scelte.scrivi({ spenti: (s.spenti || []).filter(x => !k.includes(x)), ...(primo ? { ordine: [...k, ...Scelte.ordine().filter(x => !k.includes(x))] } : {}) }); return dico(`Fatto, nel riepilogo ${primo ? "ho messo per primo" : "c'è"}: ${elenco(K.map(a => a[1]))}. Ti serve altro?`); }
   }
-  if (nel || /\b(fammi il punto|punto della giornata|com e la giornata|che cosa devo sapere|cosa devo sapere|dimmi tutto|novita di oggi|che c e di nuovo)\b/.test(t) || /^(il )?(sunto|sommario)( di oggi)?$/.test(t)) {
+  const giornata = /\b(giorno|giornata|giornalier[oa]|oggi|finora|fino ad? (ora|adesso))\b/.test(t), uno = ARGOMENTI.some(a => a[2].test(t));      // "sintesi delle notizie" non è il riepilogo del giorno
+  if (!/\bdomani\b/.test(t) && (nel && (giornata || !uno) || /\b(come (sta andando|va|procede|prosegue) (la )?(giornata|oggi)|come sta andando|com e andata (la )?(giornata|oggi)|andamento d\w+ giorn\w+|(fammi|facciamo|fai) il punto|punto della giornata|com e la giornata|cosa devo sapere|dimmi tutto|novita di oggi|che c e di nuovo|quadro della giornata)\b/.test(t))) {
     const v = await riepilogoPersonale(); if (!v) return dico("In questo momento non riesco a leggere i dati. Riproviamo tra poco?"); S.ultima = v; const s = Scelte.leggi(), m = COSA_MANCA.find(x => !s[x[0]]);
     const nudoCome = !Object.keys(TIPI).some(k => s[k]) && !s.consiglio; if (nudoCome && m) Scelte.scrivi({ consiglio: 1 });
     return dico(v + ' <break time="450ms"/> ' + (nudoCome && m ? `Se vuoi, lo preparo su misura per te. Basta dirmi, per esempio: ${m[1]}.` : varia1(["Vuoi sapere altro su qualcuno di questi argomenti?", "È tutto. Ti serve altro?"])));
