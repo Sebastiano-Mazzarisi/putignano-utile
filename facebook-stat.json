@@ -1,23 +1,23 @@
 {
- "aggiornato": "2026-12-23T19:57",
+ "aggiornato": "2026-12-24T08:21",
  "metriche": {
   "visualizzazioni": {
    "oggi": 235,
    "nome": "page_media_view",
    "28_giorni": 3738,
-   "da_sempre": 3757
+   "da_sempre": 3975
   },
   "persone": {
    "oggi": 215,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2605,
-   "da_sempre": 2610
+   "da_sempre": 2814
   },
   "interazioni": {
    "oggi": 2,
    "nome": "page_post_engagements",
    "28_giorni": 69,
-   "da_sempre": 70
+   "da_sempre": 71
   },
   "visite_pagina": {
    "oggi": 2,
@@ -28,8 +28,8 @@
  },
  "pagina": "Putignano Utile",
  "link": "https://www.facebook.com/1458318357367327",
- "follower": 181,
- "mi_piace": 181,
+ "follower": 182,
+ "mi_piace": 182,
  "post": [
   {
    "id": "1458318357367327_122109346443568520",
@@ -40,7 +40,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 0,
+   "visualizzazioni": 209,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -52,7 +52,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 2,
+   "visualizzazioni": 3,
    "miniatura": "fb-miniature/1458318357367327_122109346515568520.jpg"
   },
   {
@@ -64,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 198,
+   "visualizzazioni": 199,
    "miniatura": "fb-miniature/1458318357367327_122109346485568520.jpg"
   },
   {
@@ -220,6 +220,7 @@
   "2026-12-20": 181,
   "2026-12-21": 181,
   "2026-12-22": 181,
-  "2026-12-23": 181
+  "2026-12-23": 181,
+  "2026-12-24": 182
  }
 }
