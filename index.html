@@ -8488,14 +8488,15 @@ window.__puSha256 = (testo) => {
   // Il programma sta in voce.js e si carica solo al primo uso. Qui si fa dentro il tocco quello che l'iPhone permette solo lì: la prima frase e l'audio.
   (function () {
     const ov = document.getElementById("voce-overlay"), tutto = document.getElementById("voce-tutto"), btn = document.getElementById("btn-voce");
-    const PER_TUTTI = false;      // in prova: il tasto si vede solo sui dispositivi del gestore. true = lo vedono tutti
+    const PER_TUTTI = true;       // true = il tasto lo vedono tutti; false = solo i dispositivi del gestore
     let gestore = false; try { gestore = localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) {}
     btn.hidden = !(PER_TUTTI || gestore);
+    if (window.speechSynthesis) speechSynthesis.getVoices();      // in Chrome l'elenco delle voci arriva dopo la prima richiesta
     let carica = null, giro = 0, lungo = 0, uscito = false;
     const programma = () => carica || (carica = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "voce.js"; s.onload = () => window.VocePU ? ok(window.VocePU) : no(new Error("voce.js")); s.onerror = () => no(new Error("voce.js")); document.head.appendChild(s); }).catch(e => { carica = null; throw e; }));
     const di = (testo) => new Promise((ok) => {
       if (!window.speechSynthesis) return ok();
-      const u = new SpeechSynthesisUtterance(testo); u.lang = "it-IT"; const v = speechSynthesis.getVoices().find(x => /^it/i.test(x.lang)); if (v) u.voice = v;
+      const u = new SpeechSynthesisUtterance(testo); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang)), v1 = [/natural|neural/i, /premium/i, /enhanced|migliorat|ottimizzat/i, /google/i, /siri/i, /federica|emma|isabella|elsa/i, /alice/i].map(r => v.find(x => r.test(x.name + " " + x.voiceURI))).find(Boolean) || v[0]; if (v1) u.voice = v1;      // la voce più naturale (stessa scelta di voce.js)
       u.onend = u.onerror = ok; setTimeout(ok, 4000 + testo.length * 100); speechSynthesis.speak(u);
     });
     function chiudi() { giro++; if (window.VocePU) window.VocePU.basta(); if (window.speechSynthesis) speechSynthesis.cancel(); ov.classList.add("nascosto"); document.body.style.overflow = ""; btn.focus({ preventScroll: true }); }

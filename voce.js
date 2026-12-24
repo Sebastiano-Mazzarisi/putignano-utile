@@ -1166,21 +1166,25 @@ const sessione = tipo => { try { if (navigator.audioSession) navigator.audioSess
 
 // ================================================================ voce
 const voci = () => window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang)) : []; voci();
+// la voce più naturale tra quelle del dispositivo (tutte gratuite): neurali, poi Google, poi le altre; "Cosimo" e le "compact" per ultime
+const PREGI = [/natural|neural/i, /premium/i, /enhanced|migliorat|ottimizzat/i, /google/i, /siri/i, /federica|emma|isabella|elsa/i, /alice/i];
+const migliore = v => { const n = x => { const t = x.name + " " + x.voiceURI, i = PREGI.findIndex(r => r.test(t)); return (i < 0 ? PREGI.length : i) + (/cosimo|compact|eloquence/i.test(t) ? 0.5 : 0); }; return [...v].sort((a, b) => n(a) - n(b))[0]; };
 let passo = 1;
 function di(testo, mio) {                                // mai fermi: se la voce del telefono si blocca si va avanti
   return new Promise(ok => {
     if (!window.speechSynthesis || mio !== turno) return ok();
-    const u = new SpeechSynthesisUtterance(testo), v = voci(), voce = v.find(x => /premium|enhanced|migliorat|ottimizzat/i.test(x.name + x.voiceURI)) || v.find(x => x.default) || v[0];
+    const u = new SpeechSynthesisUtterance(testo), v = voci(), voce = migliore(v);
     u.lang = "it-IT"; u.rate = passo; if (voce) u.voice = voce; let partita = false;
     const fine = () => { clearTimeout(t); clearInterval(g); ok(); }, t = setTimeout(fine, 5000 + testo.length * 130 / passo), inizio = Date.now();
     const g = setInterval(() => { if (mio !== turno || (Date.now() - inizio > 2500 && !speechSynthesis.speaking && !speechSynthesis.pending)) fine(); }, 250);
     u.onstart = () => partita = true; u.onend = u.onerror = fine; speechSynthesis.speak(u);
   });
 }
+const frasi = t => (t.match(/[^.;!?…]+(?:[.;!?…]+(?=\s|$)|$)|[.;!?…]+/g) || [t]).reduce((L, x) => { const u = L[L.length - 1]; if (u !== undefined && (u + x).length < 170) L[L.length - 1] = u + x; else L.push(x); return L; }, []).map(x => x.trim()).filter(Boolean);      // Chrome taglia le letture lunghe: una frase o due per volta
 async function parla(ssml, mio, piano) {
   passo = piano || DIALOGO.stato.lenta ? 0.8 : 1;
   segna("parla"); sessione("playback");
-  for (const p of ssml.replace(/<\/?speak>/g, "").split(/<break[^>]*>/).map(x => deco(x).trim()).filter(Boolean)) { if (mio !== turno) return; await di(p, mio); }
+  for (const p of ssml.replace(/<\/?speak>/g, "").split(/<break[^>]*>/).map(x => deco(x).trim()).filter(Boolean)) for (const f of frasi(p)) { if (mio !== turno) return; await di(f, mio); }
 }
 
 // ================================================================ ascolto: registra finché si smette di parlare
