@@ -1326,17 +1326,17 @@ async function senti(mio, gia) {                              // null = nessuno 
   } finally { clearTimeout(t); }
 }
 
-// ================================================================ onde: entrano nel logo mentre si ascolta (seguono la voce vera), escono mentre parla
+// ================================================================ onde: entrano nel logo mentre si ascolta (seguono la voce vera), escono mentre parla, gialle mentre cerca la risposta
 const MENO = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;          // chi ha chiesto meno animazioni vede le onde ferme che cambiano colore
 let disegnando = false;
 function onde(tela, logo) {
   if (disegnando) return; disegnando = true;
-  const g = tela.getContext("2d"), STATI = { ascolta: [-1, [96, 156, 255], 1], parla: [1, [255, 170, 30], 1], pensa: [0, [150, 170, 220], 0.5], ferma: [0, [96, 130, 200], 0.28] };
+  const g = tela.getContext("2d"), STATI = { ascolta: [-1, [96, 156, 255], 1], parla: [1, [255, 150, 25], 1], pensa: [0.35, [255, 236, 60], 1], ferma: [0, [96, 130, 200], 0.28] };
   let verso = 0, forte = 0, vista = 0, colore = [96, 130, 200], corsa = 0, prima = performance.now();
   const passo = ora => {
     const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) { disegnando = false; logo.style.transform = ""; return; }      // schermo della voce chiuso
     const dt = Math.min(0.05, (ora - prima) / 1000), t = ora / 1000, k = 1 - Math.exp(-dt * 7), S = STATI[VOCE.fase] || STATI.ferma; prima = ora;
-    const voluto = VOCE.fase === "ascolta" ? Math.max(0.12, VOCE.livello) : VOCE.fase === "parla" ? VOCE.livello || 0.35 + 0.5 * Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 1)) : VOCE.fase === "pensa" ? 0.1 : 0.03;
+    const voluto = VOCE.fase === "ascolta" ? Math.max(0.12, VOCE.livello) : VOCE.fase === "parla" ? VOCE.livello || 0.35 + 0.5 * Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 1)) : VOCE.fase === "pensa" ? VOCE.livello || 0.14 + 0.08 * Math.sin(t * 4) : 0.03;
     verso += (S[0] - verso) * k; forte += (voluto - forte) * k; vista += (S[2] - vista) * k; colore = colore.map((c, i) => c + (S[1][i] - c) * k);
     if (!MENO) corsa += dt * verso * 0.9;
     const px = Math.min(3, window.devicePixelRatio || 1); if (tela.width !== Math.round(w * px) || tela.height !== Math.round(h * px)) { tela.width = Math.round(w * px); tela.height = Math.round(h * px); }
@@ -1362,7 +1362,7 @@ const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto salu
 // ================================================================ conversazione
 // Mentre prepara la risposta non lascia mai chi parla in silenzio: dopo un attimo dice qualcosa, e se serve continua, fino a quando la risposta è pronta da dire
 const ATTESE = [["Un attimo…", "Vediamo…", "Sto cercando…", "Controllo subito…", "Fammi vedere…"], ["Ci siamo quasi…", "Ancora un momento…", "Sto ancora cercando…"], ["Scusa l'attesa, ci siamo quasi…", "Ci sta mettendo un po', ma arrivo…"]];
-const PRIMO = 900, POI = 2300;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
+const PRIMO = 900, POI = 4600;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
 let attende = null; const usate = [];
 function intercala(mio, primo = PRIMO) {
   if (attende) return; const a = attende = { via: false, voce: null };
