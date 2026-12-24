@@ -1,4 +1,4 @@
-// Putignano Utile a voce, versione 2: il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
+// Putignano Utile a voce, versione 3: il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
@@ -1171,7 +1171,33 @@ const voci = () => window.speechSynthesis ? speechSynthesis.getVoices().filter(v
 const PREGI = [/natural|neural/i, /premium/i, /enhanced|migliorat|ottimizzat/i, /google/i, /siri/i, /federica|emma|isabella|elsa/i, /alice/i];
 const migliore = v => { const n = x => { const t = x.name + " " + x.voiceURI, i = PREGI.findIndex(r => r.test(t)); return (i < 0 ? PREGI.length : i) + (/cosimo|compact|eloquence/i.test(t) ? 0.5 : 0); }; return [...v].sort((a, b) => n(a) - n(b))[0]; };
 let passo = 1, smetti = null;
-function di(testo, mio) {                                // mai fermi: se la voce del telefono si blocca si va avanti
+// Isabella, la voce naturale: la crea il PC di Putignano Utile e la porta il servizio; le frasi già dette sono in archivio. Se non arriva in tempo si usa la voce del telefono
+const pronte = new Map(); let senza = 0;
+function isabella(testo) {
+  if (Date.now() < senza || testo.length > 400) return Promise.resolve(null);
+  if (!pronte.has(testo)) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6500);
+    pronte.set(testo, fetch(TRASCRIVI + "parla", { method: "POST", body: testo, signal: stop.signal }).then(async r => {
+      if (!r.ok) throw new Error("voce " + r.status); const b = atob((await r.json()).mp3), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      return await new Promise((ok, no) => { const p = audio().decodeAudioData(u.buffer, ok, no); p?.catch?.(no); });
+    }).catch(e => { console.log(String(e)); pronte.delete(testo); senza = Date.now() + 45000; return null; }).finally(() => clearTimeout(t)));
+    if (pronte.size > 60) pronte.delete(pronte.keys().next().value);
+  }
+  return pronte.get(testo);
+}
+function suonaVoce(onda, mio) {
+  return new Promise(ok => {
+    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; n.connect(a).connect(c.destination);
+    const fine = () => { clearInterval(g); clearTimeout(t); smetti = null; VOCE.livello = 0; try { n.onended = null; n.stop(); } catch {} ok(); }, t = setTimeout(fine, onda.duration * 1300 + 1500);
+    const g = setInterval(() => { if (mio !== turno) return fine(); a.getFloatTimeDomainData(v); let q = 0; for (const x of v) q += x * x; VOCE.livello = Math.min(1, Math.sqrt(q / v.length) * 5); }, 60);
+    smetti = fine; n.onended = fine; n.start();
+  });
+}
+async function di(testo, mio) {
+  const onda = await isabella(testo); if (mio !== turno) return;
+  return onda ? suonaVoce(onda, mio) : diTelefono(testo, mio);
+}
+function diTelefono(testo, mio) {                                // mai fermi: se la voce del telefono si blocca si va avanti
   return new Promise(ok => {
     if (!window.speechSynthesis || mio !== turno) return ok();
     const u = new SpeechSynthesisUtterance(testo), v = voci(), voce = migliore(v);
@@ -1186,6 +1212,7 @@ async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pe
   passo = piano || DIALOGO.stato.lenta ? 0.8 : 1; segna("parla");
   const F = ssml.replace(/<\/?speak>/g, "").split(/<break[^>]*>/).map(x => deco(x).trim()).filter(Boolean).flatMap(frasi);
   if (!mic) sessione("playback");
+  F.slice(da).forEach(isabella);                         // si chiedono tutte insieme: mentre dice la prima arrivano le altre
   const presa = INTERROMPI && mic ? sorveglia() : null;
   for (let k = da; k < F.length; k++) {
     if (mio !== turno) break; await di(F[k], mio);
@@ -1285,7 +1312,7 @@ function onde(tela, logo) {
   const passo = ora => {
     const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) { disegnando = false; logo.style.transform = ""; return; }      // schermo della voce chiuso
     const dt = Math.min(0.05, (ora - prima) / 1000), t = ora / 1000, k = 1 - Math.exp(-dt * 7), S = STATI[VOCE.fase] || STATI.ferma; prima = ora;
-    const voluto = VOCE.fase === "ascolta" ? Math.max(0.12, VOCE.livello) : VOCE.fase === "parla" ? 0.35 + 0.5 * Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 1)) : VOCE.fase === "pensa" ? 0.1 : 0.03;
+    const voluto = VOCE.fase === "ascolta" ? Math.max(0.12, VOCE.livello) : VOCE.fase === "parla" ? VOCE.livello || 0.35 + 0.5 * Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 1)) : VOCE.fase === "pensa" ? 0.1 : 0.03;
     verso += (S[0] - verso) * k; forte += (voluto - forte) * k; vista += (S[2] - vista) * k; colore = colore.map((c, i) => c + (S[1][i] - c) * k);
     if (!MENO) corsa += dt * verso * 0.9;
     const px = Math.min(3, window.devicePixelRatio || 1); if (tela.width !== Math.round(w * px) || tela.height !== Math.round(h * px)) { tela.width = Math.round(w * px); tela.height = Math.round(h * px); }
@@ -1319,7 +1346,7 @@ async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.r
 function ferma() { turno++; clearTimeout(sveglia); intercalare = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
 async function dialogo(saluto) {                         // saluto: la prima frase, che index.html fa partire dentro il tocco (iPhone lo pretende)
   const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null; pazienza = 0;
-  if (saluto) { segna("parla"); await saluto; }
+  if (saluto) await parla(saluto, mio);
   while (mio === turno) {
     let frase;
     const detto = gia; gia = null; try { frase = await senti(mio, detto); }

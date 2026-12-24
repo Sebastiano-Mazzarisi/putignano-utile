@@ -8508,9 +8508,11 @@ window.__puSha256 = (testo) => {
       try { spiega = !localStorage.getItem("putignano-utile-voce"); localStorage.setItem("putignano-utile-voce", "1"); } catch (e) {}
       if (window.speechSynthesis) speechSynthesis.cancel();
       const h = new Date().getHours(), buon = h < 5 || h >= 18 ? "Buonasera" : h < 13 ? "Buongiorno" : "Buon pomeriggio", ciao = [buon + "! Dimmi pure.", buon + ", che cosa ti serve?", "Ciao! Dimmi.", "Eccomi, ti ascolto."];
-      const saluto = di(spiega ? buon + "! Sono la voce di Putignano Utile. Parla pure come a una persona: chiedimi la farmacia di turno, i treni, che si mangia oggi. Puoi interrompermi quando vuoi. Che cosa ti serve?" : ciao[Math.floor(Math.random() * ciao.length)]);
+      // iPhone: dentro il tocco si sblocca anche la voce del telefono (di riserva) con una frase muta
+      try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+      const saluto = (spiega ? buon + "! Sono la voce di Putignano Utile. Parla pure come a una persona: chiedimi la farmacia di turno, i treni, che si mangia oggi. Puoi interrompermi quando vuoi. Che cosa ti serve?" : ciao[Math.floor(Math.random() * ciao.length)]);
       ov.classList.remove("nascosto"); document.body.style.overflow = "hidden"; tutto.focus({ preventScroll: true });
-      programma().then(V => { if (mio === giro) { V.comincia(ctx, saluto, chiudi); V.onde(document.getElementById("voce-onde"), document.getElementById("voce-logo")); } }, async () => { await saluto; if (mio !== giro) return; await di("Non riesco ad avviare la voce. Controlla internet."); if (mio === giro) chiudi(); });
+      programma().then(V => { if (mio === giro) { V.comincia(ctx, saluto, chiudi); V.onde(document.getElementById("voce-onde"), document.getElementById("voce-logo")); } }, async () => { if (mio !== giro) return; await di("Non riesco ad avviare la voce. Controlla internet."); if (mio === giro) chiudi(); });
     });
     tutto.addEventListener("pointerdown", () => { uscito = false; clearTimeout(lungo); lungo = setTimeout(() => { uscito = true; }, 900); });
     for (const x of ["pointerup", "pointercancel", "pointerleave"]) tutto.addEventListener(x, () => { clearTimeout(lungo); if (x === "pointerup" && uscito) { chiudi(); } });
