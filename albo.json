@@ -1,8 +1,49 @@
 {
- "aggiornato": "24/12/2026 07:41",
+ "aggiornato": "24/12/2026 12:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6649,
+   "scheda": "avvisi",
+   "titolo": "Applicazione delle misure di prevenzione in occasione della manifestazione \"Le Propaggini 2026\" in programma sabato 26 dicembre 2026. Divieto di vendita, somministrazione e detenzione di bevande in lattina e contenitori, bicchieri e bottiglie di vetro.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "88",
+   "data_atto": "2026-12-24",
+   "pubblicato_dal": "2026-12-24",
+   "pubblicato_al": "2027-01-08",
+   "periodi": [
+    [
+     "2026-12-26",
+     "2026-12-26"
+    ]
+   ]
+  },
+  {
+   "n": 6648,
+   "scheda": "avvisi",
+   "titolo": "Attivazione temporanea del centro operativo comunale in modalità ristretta in occasione dell'evento \"Le Propaggini 2026 - 633^ ed. Carnevale di Putignano\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "87",
+   "data_atto": "2026-12-24",
+   "pubblicato_dal": "2026-12-24",
+   "pubblicato_al": "2027-01-08",
+   "periodi": []
+  },
+  {
+   "n": 6625,
+   "scheda": "viabilita",
+   "titolo": "Isituzione urgente del temporaneo divieto di circolazione in alcune vie del centro abitato giovedì 24/12/2026, in occassione della manifestazione denominata \"Propaggini 2026\". Integrazione ordinanza n. 925/2026.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "927",
+   "data_atto": "2026-12-23",
+   "pubblicato_dal": "2026-12-24",
+   "pubblicato_al": "2027-01-08",
+   "periodi": []
+  },
   {
    "n": 6499,
    "scheda": "avvisi",
