@@ -1,8 +1,8 @@
-// Putignano Utile a voce, versione 5: Giulia, l'assistente virtuale. Il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
+// Putignano Utile a voce, versione 6: Giulia, l'assistente virtuale. Il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
-const { chiediSkill } = (() => {
+const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
 // Legge i dati già pubblicati sul sito e il meteo da Open-Meteo. Installazione e prove: vedi Manuale-Skill-Alexa.md
@@ -1077,7 +1077,277 @@ const finito = (r) => r.response.shouldEndSession !== false;
 const daRipetere = (r) => { const s = r.response.outputSpeech?.ssml?.replace(/<\/?speak>/g, ""), k = r.response.card; return s && s.length < 1500 && k ? { voce: s, titolo: k.title, righe: k.content.split("\n"), piccolo: true } : undefined; };
 
 
-return { chiediSkill: ascolta }; })();
+return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre }; })();
+// ================================================================ scelte personali e riepilogo del giorno
+// Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
+const K_SCELTE = "putignano-utile-scelte";
+const ARGOMENTI = [["meteo", "Meteo", /meteo|tempo|previsioni/], ["farmacia", "Farmacia di turno", /farmaci/], ["rifiuti", "Rifiuti", /rifiut|spazzatura|immondizia/], ["medici", "Medici", /medic|dottor|pediatr/],
+  ["rosticcerie", "Rosticcerie", /rosticc|menu|mangiare/], ["carburanti", "Carburanti", /carburant|benzin|gasolio|distributor/], ["supermercati", "Supermercati", /supermercat|spesa/], ["treni", "Treni", /tren[oi]/],
+  ["palestra", "Palestra", /palestra|cors[oi]/], ["carnevale", "Carnevale", /carnevale/], ["notizie", "Notizie", /notizi/], ["tv", "Guida TV", /\btv\b|television|programmi|canal/], ["avvisi", "Avvisi del Comune e strade", /avvis|comune|strad/], ["decessi", "Necrologi", /necrolog|decess|mort|funeral|defunt/]];
+const Scelte = {
+  leggi() { try { const s = JSON.parse(localStorage.getItem(K_SCELTE) || "{}"); return s && typeof s === "object" ? s : {}; } catch (e) { return {}; } },
+  scrivi(m) { const s = { ...this.leggi(), ...m }; for (const k in s) if (s[k] === null || s[k] === undefined || s[k] === "" || Array.isArray(s[k]) && !s[k].length) delete s[k]; try { localStorage.setItem(K_SCELTE, JSON.stringify(s)); return true; } catch (e) { return false; } },
+  cancella() { try { localStorage.removeItem(K_SCELTE); } catch (e) {} },
+  ordine() { const o = (this.leggi().ordine || []).filter(k => ARGOMENTI.some(a => a[0] === k)); return [...o, ...ARGOMENTI.map(a => a[0]).filter(k => !o.includes(k))]; }
+};
+const DISTRIBUTORI = ["Benzina", "Gasolio", "GPL", "Metano"];
+const nomiRost = async () => ((await menuDiOggi()).shops || []).map(s => s.nome);
+const posti = async () => (await leggi(SITO + "supermercati.json", 3600)).supermercati || [];
+const chiaveSuper = s => s.nome + " | " + s.indirizzo;
+const canali = async () => ((await leggi(SITO + "tv.json", 1800)).canali || []);
+const corsiTutti = async () => [...new Set(Object.values(((await leggi(SITO + "dati.json")).joyfit || {}).corsi || {}).flat().map(c => c.attivita))].sort();
+const cittaTreni = async () => { const q = await leggi(TRENI + "putignano.json", 45).catch(() => ({})); return [...new Set(["Bari Centrale", ...[...(q.partenze || []), ...(q.arrivi || [])].map(v => v.citta).filter(Boolean)])]; };
+const oraDetta = m => `${Math.floor(m / 60)}${m % 60 ? ":" + String(m % 60).padStart(2, "0") : ""}`, alleOre = m => (Math.floor(m / 60) === 1 ? "all'" : "alle ") + oraDetta(m), dalleOre = m => (Math.floor(m / 60) === 1 ? "dall'" : "dalle ") + oraDetta(m);
+function oraNellaFrase(t, sera) {                        // "7 e 15", "7 e mezza", "21", "9 di sera" -> minuti da mezzanotte
+  const x = cifre(t).replace(/ e mezza?\b/g, " 30").replace(/ e un quarto\b/g, " 15").replace(/ e tre quarti\b/g, " 45"), m = /\b(?:dalle|alle|dopo le|delle|ore|le|all|dall|dell) (\d{1,2})(?: (?:e )?(\d{2})| e (\d))?\b/.exec(x); if (m && m[3]) m[2] = m[3];
+  if (!m || +m[1] > 24 || +(m[2] || 0) > 59) return null; let h = +m[1] % 24; if (h < 12 && h > 0 && (/\b(sera|stasera|pomeriggio)\b/.test(t) || sera && !/mattin/.test(t) && h > 4)) h += 12;
+  return h * 60 + +(m[2] || 0);
+}
+
+// ---- le risposte su misura (usate dal riepilogo e da "il mio treno", "i miei canali"…)
+async function mioMedico(nome, chi) {                    // chi: "Il tuo medico": il nome non si dice, così resta tra Giulia e chi ascolta
+  const r = await medico(0, { dottore: { value: nome } }), x = (await tuttiMedici()).find(m => m.nome === nome); if (!x || r.aperta) return "";
+  return r.voce.replace(esc(x.nome), chi);
+}
+async function miaRosticceria(nome, breve) {
+  const D = await menuDiOggi(), i = (D.shops || []).findIndex(s => s.nome === nome), r = (D.results || [])[i]; if (i < 0) return "";
+  if (!r || r.menu_date !== giorno().iso) return `${esc(nome)} non ha ancora messo il menu di oggi.`;
+  const P = portate(r, D.correzioni_ocr).flatMap(z => z.p).map(p => esc(p.replace(/€\s*[\d.,]+|[\d.,]+\s*€/g, "").replace(/\s*\/\s*/g, " o ").replace(/\s+/g, " ").replace(/[ .,;]+$/, "").trim())).filter(Boolean);
+  if (P.length < 3) return `${esc(nome)} ha messo il menu, ma non riesco a leggerlo.`;
+  const n = breve ? 2 : 5; return `Da ${esc(nome)} oggi: ${P.slice(0, n).map(p => (breve ? p.split(/,| con | o /)[0] : p)).join("; ")}${P.length > n ? "; e altri piatti" : ""}.`;
+}
+async function mieiCanali(nomi, da, quanti = 2) {
+  const g = giorno(), C = (await canali()).filter(c => nomi.includes(c.nome)), dal = Math.max(da ?? 1260, g.min - 20), L = [];
+  for (const c of C) {                                   // si saltano telegiornali, meteo e pubblicità: durano meno di 25 minuti
+    const P = ((c.giorni || {})[g.iso] || []).filter(p => p.b > dal && p.b > g.min && p.b - p.a >= 25 && p.a < 1430 && (p.a >= dal - 15 || g.min >= p.a && p.b - g.min >= 25)).sort((a, z) => a.a - z.a).slice(0, quanti);
+    if (P.length) L.push(`Su ${esc(c.nome)} ${P.map(p => (p.a <= g.min ? "adesso" : alleOre(p.a % 1440)) + " " + esc(p.t)).join(", poi ")}.`);
+  }
+  return L.length ? L.join(' <break time="250ms"/> ') : "";
+}
+async function mioCarburante(tipo) {
+  let b = null; for (const s of (await leggi(SITO + "dati.json")).carburanti || []) for (const p of s.prezzi || []) if (p.carburante === tipo && p.prezzo > 0 && (p.self || /GPL|Metano/.test(tipo)) && (!b || p.prezzo < b.p)) b = { p: p.prezzo, s };
+  if (!b) return `Non ho il prezzo del ${tipo.toLowerCase()}.`;
+  const via = viaCorta(b.s.indirizzo), nome = { Benzina: "La benzina", Gasolio: "Il gasolio", GPL: "Il GPL", Metano: "Il metano" }[tipo];
+  return `${nome} costa meno da ${esc(b.s.bandiera)}, ${esc(via)}: ${String(b.p.toFixed(3)).replace(".", ",")} euro.`;
+}
+async function mioSuper(chiavi) {
+  const g = giorno(), L = (await posti()).filter(s => chiavi.includes(chiaveSuper(s))), tutti = await posti();
+  return L.map(s => {
+    const nome = esc(s.nome) + (tutti.filter(x => x.nome === s.nome).length > 1 ? " di " + esc(viaCorta(s.indirizzo)) : ""), ecc = s.eccezioni && Object.hasOwn(s.eccezioni, g.iso);
+    if (FESTIVI.includes(g.iso.slice(5)) && !ecc) return `Oggi è festivo e non ho gli orari di ${nome}: meglio telefonare.`;
+    const ff = (ecc ? s.eccezioni[g.iso] : (s.orari || [])[g.sett]) || [], ora = ff.find(f => { const [a, z] = f.split("-").map(minuti); return g.min >= a && g.min < z; }), poi = ff.find(f => minuti(f.split("-")[0]) > g.min);
+    return ora ? `${nome} è aperto fino alle ${ore(ora.split("-")[1])}.` : poi ? `${nome} apre alle ${ore(poi.split("-")[0])}.` : ff.length ? `${nome} per oggi ha chiuso.` : `${nome} oggi è chiuso.`;
+  }).join(" ");
+}
+async function mioTreno(T) {
+  const q = await leggi(TRENI + "putignano.json", 45), adesso = Date.now(), vecchi = adesso - (q.aggiornato || 0) > 15 * 60000, dove = T.verso === "da" ? "da" : "per", citta = nudo(T.citta).split(" ")[0], nome = esc(maiusc(citta));
+  const L = ((dove === "per" ? q.partenze : q.arrivi) || []).filter(v => nudo(v.citta).startsWith(citta) && Math.abs(giorno(0, v.ora).min - T.ora) <= 10).sort((a, z) => a.ora - z.ora), v = L.find(x => !x.fatto && x.ora + (x.rit || 0) * 60000 > adesso - 60000), che = `Il tuo treno delle ${oraDetta(T.ora)} ${dove} ${nome}`;
+  if (!v || giorno(0, v.ora).iso !== giorno().iso) {        // il tabellone mostra solo i prossimi treni
+    const fine = Math.max(0, ...((dove === "per" ? q.partenze : q.arrivi) || []).filter(x => giorno(0, x.ora).iso === giorno().iso).map(x => giorno(0, x.ora).min));
+    if (T.ora < giorno().min) { if (!v) return `${che} per oggi è già passato.`; } else if (!v || T.ora > fine) return T.ora > fine ? `${che} non è ancora sul tabellone: chiedimelo più vicino all'orario.` : `${che} oggi non lo trovo sul tabellone.`;
+  }
+  const oggi = giorno(0, v.ora).iso === giorno().iso; if (v.canc) return `Attenzione: ${che.charAt(0).toLowerCase() + che.slice(1)} ${oggi ? "" : "di domani "}è cancellato.`;
+  return `${che}${oggi ? "" : " è domani,"} ${vecchi ? "è previsto, ma non ho i ritardi aggiornati" : v.rit >= 1 ? `ha ${v.rit === 1 ? "un minuto" : v.rit + " minuti"} di ritardo` : "è in orario"}.`;
+}
+async function mieiCorsi(nomi) {
+  const corsi = ((await leggi(SITO + "dati.json")).joyfit || {}).corsi || {}, g = giorno(), k = Object.keys(corsi).find(x => nudo(x) === nudo(GIORNI[g.sett])), L = (corsi[k] || []).filter(c => minuti(c.ora) > g.min && (!nomi || nomi.includes(c.attivita)));
+  if (FESTIVI.includes(g.iso.slice(5))) return nomi ? "Oggi è festivo: per la palestra meglio telefonare." : "";
+  if (nomi) return L.length ? `In palestra oggi ${[...new Set(L.map(c => c.attivita))].map(n => esc(n) + " " + elenco(L.filter(c => c.attivita === n).map((c, i) => (i ? oraDetta(minuti(c.ora)) : alleOre(minuti(c.ora)))))).join("; ")}.` : "Oggi non ci sono altri tuoi corsi in palestra.";
+  return L.length ? `In palestra oggi c'è ${esc(L[0].attivita)} ${alleOre(minuti(L[0].ora))}${L.length > 1 ? `, poi ${L.length === 2 ? "un altro corso" : `altri ${L.length - 1} corsi`}` : ""}.` : "";
+}
+
+// ---- il riepilogo: ogni argomento dà una o due frasi, oppure niente se oggi non c'è nulla da dire
+const PEZZI = {
+  async meteo() {
+    const d = (await leggi(METEO, 900)).daily, g = giorno(), t = x => Math.round(x) + 0, dire = n => `${(CIELO[d.weather_code[n]] || "Variabile").toLowerCase()}, tra ${t(d.temperature_2m_min[n]) < 0 ? "meno " + -t(d.temperature_2m_min[n]) : t(d.temperature_2m_min[n])} e ${gradi(t(d.temperature_2m_max[n]))}${d.precipitation_probability_max[n] >= 30 && d.weather_code[n] < 51 ? ", può piovere" : ""}`;
+    return g.min < 1020 ? `Il tempo: oggi ${dire(0)}.` : `Il tempo: adesso ${(await meteo(0)).voce.replace(/^Allerta [^.]*\. /, "").replace(/ Oggi può piovere\.$/, "").replace(/^./, x => x.toLowerCase())} Domani ${dire(1)}.`;
+  },
+  async farmacia() { const v = (await farmacia(0)).voce; return /non è ancora/.test(v) ? "" : v; },
+  async rifiuti() { const V = ritiro(giorno(1)); return V.length ? `Per i rifiuti, stasera si mette fuori: ${V.join(" e ").toLowerCase()}.` : "Stasera non si mettono fuori rifiuti."; },
+  async medici(s) {
+    const L = []; if (s.medico) L.push(await mioMedico(s.medico, "Il tuo medico")); if (s.pediatra) L.push(await mioMedico(s.pediatra, "Il tuo pediatra")); if (L.filter(Boolean).length) return L.filter(Boolean).join(" ");
+    const g = giorno(), k = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"][g.sett]; if (FESTIVI.includes(g.iso.slice(5)) || !g.sett) return "Oggi i medici non ricevono: c'è la guardia medica, in via Cappuccini 7.";
+    const n = ((await leggi(SITO + "medici.json", 3600)).medici || []).filter(m => (m.orari?.[k] || []).some(f => minuti(f.split("-")[1]) > g.min)).length;
+    return n ? `Oggi ${n === 1 ? "riceve ancora un medico" : `ricevono ancora ${n} medici`} di base.` : "";
+  },
+  async rosticcerie(s) {
+    if (s.rosticcerie?.length) return (await Promise.all(s.rosticcerie.map(n => miaRosticceria(n)))).filter(Boolean).join(" ");
+    if (giorno().min > 1260) return ""; const D = await menuDiOggi(), L = (D.shops || []).filter((x, i) => D.results?.[i]?.menu_date === giorno().iso).map(x => x.nome); if (!L.length) return "";
+    const V = (await Promise.all(L.slice(0, 2).map(n => miaRosticceria(n, true)))).filter(v => !/non riesco/.test(v)); return V.join(" ") + (L.length > 2 ? ` Il menu c'è anche da ${elenco(L.slice(2, 5))}${L.length > 5 ? " e altri" : ""}.` : "");
+  },
+  async carburanti(s) { return s.carburante ? mioCarburante(s.carburante) : (await carburante()).voce.replace(/^I prezzi non.*/, ""); },
+  async supermercati(s) { if (s.supermercati?.length) return mioSuper(s.supermercati); const g = giorno(); return FESTIVI.includes(g.iso.slice(5)) || (await posti()).some(x => x.eccezioni && Object.hasOwn(x.eccezioni, g.iso)) ? "Per la spesa: " + (await supermercati(0, {})).voce.replace(/^./, x => x.toLowerCase()) : ""; },
+  async treni(s) {
+    if (s.treno) { const v = await mioTreno(s.treno); return /già passato|non è ancora|non lo trovo/.test(v) ? "" : v; } const q = await leggi(TRENI + "putignano.json", 45); if (Date.now() - (q.aggiornato || 0) > 15 * 60000) return "";
+    const L = [...(q.partenze || []).map(v => ({ ...v, d: "per" })), ...(q.arrivi || []).map(v => ({ ...v, d: "da" }))].filter(v => !v.fatto && giorno(0, v.ora).iso === giorno().iso && v.ora + (v.rit || 0) * 60000 > Date.now() && (v.canc || v.rit >= 10)).sort((a, z) => a.ora - z.ora).slice(0, 2);
+    return L.length ? "Per i treni, " + L.map(v => `quello delle ${hm(v.ora).replace(/^0/, "")} ${v.d} ${esc(v.citta.replace(/ Centrale$/i, ""))} ${v.canc ? "è cancellato" : `ha ${v.rit} minuti di ritardo`}`).join(" e ") + "." : "";
+  },
+  async palestra(s) { const v = await mieiCorsi(s.corsi?.length ? s.corsi : null); return /^Oggi/.test(v) ? "" : v; },
+  async carnevale() { const E = (await leggi(SITO + "eventi-carnevale.json", 3600)).eventi || []; return [0, 1].map(n => E.filter(e => e.data === giorno(n).iso).map(e => `${n ? "Domani" : "Oggi"} per il Carnevale c'è ${esc(e.titolo)}.`)).flat().join(" "); },
+  async notizie() { const L = ((await leggi(SITO + "dati.json")).notizie || []).slice(0, 2).map(n => esc(String(n.titolo || "").replace(/\s+/g, " ").trim()).replace(/[.!?]*$/, ".")); return L.length ? "Le notizie. " + L.join(' <break time="400ms"/> ') : ""; },
+  async tv(s) { if (s.canali?.length) return mieiCanali(s.canali, s.tvDa); return giorno().min > 1350 ? "" : (await mieiCanali(["Rai 1", "Canale 5"], 1260, 1)).replace(/^Su /, "Stasera in TV. Su "); },
+  async avvisi() {
+    const v = (await strade(0)).voce, g = giorno().iso, n = ((await leggi(SITO + "albo.json", 1800)).voci || []).filter(x => x.scheda === "avvisi" && x.pubblicato_dal === g).length;
+    return [/non risultano/.test(v) ? "" : "Per le strade: " + [...new Set(v.replace(/^Oggi: /, "").replace(/\. E altri .*$/, "").replace(/\.$/, "").split("; "))].sort((a, z) => /chius/.test(z) - /chius/.test(a)).slice(0, 2).join("; ") + ".", n ? `Dal Comune ${n === 1 ? "c'è un avviso nuovo" : `ci sono ${n} avvisi nuovi`}: li trovi nell'app.` : ""].filter(Boolean).join(" ");
+  },
+  async decessi() { const L = ((await leggi(SITO + "decessi.json")).decessi || []).filter(d => d.data_iso === giorno().iso).map(d => d.nome || d.titolo); return L.length ? `Tra i necrologi di oggi: ${elenco(L)}.` : ""; }
+};
+async function riepilogoPersonale() {
+  const s = Scelte.leggi(), spenti = s.spenti || [], g = giorno(), K = Scelte.ordine().filter(k => !spenti.includes(k));
+  const [al, ...P] = await Promise.all([leggi(SITO + "dati.json").then(d => d.allerta?.giorni?.[g.iso]?.livello, () => ""), ...K.map(k => PEZZI[k](s).catch(e => { console.log("riepilogo", k, String(e)); return ""; }))]), L = P.filter(Boolean);
+  if (!L.length) return null;
+  return [`Ecco il riepilogo di ${dataBella(g.iso)}.`, ["gialla", "arancione", "rossa"].includes(al) ? `Attenzione: oggi c'è allerta meteo ${al}.` : "", ...L].filter(Boolean).join(' <break time="450ms"/> ');
+}
+
+// ---- capire le scelte dette a voce
+const TIPI = {                                           // chiave: { re: come si chiama, chiedi: domanda, di: come si dice }
+  medico: { re: /medico|dottore|dottoressa/, chiedi: "Chi è il tuo medico? Dimmi il cognome.", manca: "Non lo trovo tra i medici di Putignano. Mi ripeti solo il cognome?", tuo: "il tuo medico" },
+  pediatra: { re: /pediatra/, chiedi: "Chi è il tuo pediatra? Dimmi il cognome.", manca: "Non lo trovo tra i pediatri di Putignano. Mi ripeti solo il cognome?", tuo: "il tuo pediatra" },
+  rosticcerie: { re: /rosticceri[ae]/, chiedi: "Qual è la tua rosticceria?", manca: "Non la trovo tra le rosticcerie. Mi ripeti il nome?", tuo: "la tua rosticceria" },
+  canali: { re: /canal[ei]|televisione|tv/, chiedi: "Quali canali ti interessano, e da che ora? Per esempio: Rai 1 e Canale 5 dalle 21.", manca: "Non ho capito i canali. Dimmi per esempio: Rai 1 e La 7.", tuo: "i tuoi canali" },
+  carburante: { re: /carburante|macchina|auto|automobile/, chiedi: "Che carburante usi? Benzina, gasolio, GPL o metano?", manca: "Dimmi solo: benzina, gasolio, GPL o metano.", tuo: "il tuo carburante" },
+  supermercati: { re: /supermercat[oi]/, chiedi: "Qual è il tuo supermercato?", manca: "Non lo trovo tra i supermercati di Putignano. Mi ripeti il nome?", tuo: "il tuo supermercato" },
+  treno: { re: /treno/, chiedi: "Qual è il tuo treno? Per esempio: per Bari alle 7 e 15.", manca: "Dimmi dove va e a che ora, per esempio: per Bari alle 7 e 15.", tuo: "il tuo treno" },
+  corsi: { re: /cors[oi]|palestra/, chiedi: "Quali corsi segui in palestra?", manca: "Non trovo questo corso. Mi ripeti il nome?", tuo: "i tuoi corsi" }
+};
+const tipoDi = p => Object.keys(TIPI).find(k => new RegExp("^(?:" + TIPI[k].re.source + ")$").test(p));
+async function valoreDetto(k, t) {                       // -> { m: da salvare, voce: conferma } | { quale: [scelte] } | null
+  const due = L => elenco(L).replace(/&amp;/g, "&");
+  if (k === "medico" || k === "pediatra") {
+    const d = await leggi(SITO + "medici.json", 3600), L = (k === "medico" ? d.medici : d.pediatri) || [], x = trova(t, L.map(m => [m.nome, m.cognome, m.cognome.replace(/ /g, ""), m.nome.split(" ").reverse().join(" ")]), 0.75);
+    return x && { m: { [k]: x.nome }, voce: `${x.nome} è il tuo ${k}.` };
+  }
+  if (k === "rosticcerie") {
+    const N = await VIVE.rost(), trovati = []; for (const parte of t.split(/ e (?:anche )?|, /)) { const x = trova(parte, N, 0.75); if (x && !trovati.includes(x.nome)) trovati.push(x.nome); } const x = trova(t, N, 0.78); if (x && !trovati.length) trovati.push(x.nome);
+    return trovati.length ? { m: { rosticcerie: trovati }, voce: trovati.length > 1 ? `le tue rosticcerie sono ${due(trovati)}.` : `la tua rosticceria è ${trovati[0]}.` } : null;
+  }
+  if (k === "canali") {
+    const x = " " + nudo(t).replace(/\buno\b/g, "1").replace(/\bdue\b/g, "2").replace(/\btre\b/g, "3").replace(/\bquattro\b/g, "4").replace(/\bcinque\b/g, "5").replace(/\bsette\b/g, "7") + " ", C = (await canali()).map(c => c.nome).filter(n => new RegExp(" " + nudo(n).replace(/ /g, "").replace(/(\d)$/, " ?$1").replace(/^(rai|rete|canale|italia|la|skycinema)/, "$1 ?").replace("skycinema", "sky ?cinema") + " ").test(x));
+    for (const m of x.matchAll(/ (?:rai(?: \d| e)*) /g)) for (const n of m[0].match(/\d/g) || []) if (+n < 4 && !C.includes("Rai " + n)) C.push("Rai " + n);      // "Rai 1, 2 e 3"
+    const da = oraNellaFrase(t, true); if (!C.length && da === null) return null; const s = Scelte.leggi(), T = C.length ? C : s.canali || [];
+    return { m: { ...(C.length ? { canali: C } : {}), ...(da !== null ? { tvDa: da } : {}) }, voce: (T.length ? `per la TV ti dico ${due(T)}` : "per la TV parto") + ((da ?? s.tvDa) != null ? " " + dalleOre(da ?? s.tvDa) : "") + "." };
+  }
+  if (k === "carburante") { const x = /diesel|gasolio|nafta/.test(t) ? "Gasolio" : /benzina|verde/.test(t) ? "Benzina" : /\bgpl\b|g p l|gippielle/.test(t) ? "GPL" : /metano/.test(t) ? "Metano" : ""; return x && { m: { carburante: x }, voce: `il tuo carburante è ${x === "GPL" ? x : x.toLowerCase()}.` }; }
+  if (k === "supermercati") {
+    const P = await posti(), via = trova(t, P.map(s => [chiaveSuper(s), viaCorta(s.indirizzo), nudo(viaCorta(s.indirizzo)).split(" ").at(-1)]).filter(v => v[2].length > 3), 0.8), x = trova(t, LISTE.catena, 0.8), L = P.filter(s => x && s.nome === x.nome), y = via && (!x || via.nome.startsWith(x.nome + " |")) ? P.find(s => chiaveSuper(s) === via.nome) : L.length === 1 ? L[0] : null;
+    if (y) return { m: { supermercati: [chiaveSuper(y)] }, voce: `il tuo supermercato è ${y.nome}${P.filter(s => s.nome === y.nome).length > 1 ? " di " + viaCorta(y.indirizzo) : ""}.` };
+    return L.length ? { quale: `Quale ${L[0].nome}: ${L.map(s => viaCorta(s.indirizzo)).join(", ").replace(/, ([^,]*)$/, " o $1")}?`, base: L[0].nome } : null;
+  }
+  if (k === "treno") {
+    const ora = oraNellaFrase(" " + t); if (ora === null) return null; const N = await cittaTreni(), x = trova(t, N.map(n => [n, n.replace(/ Centrale$/i, ""), n.split(" ")[0]]), 0.8), verso = /\b(da|dal)\b/.test(t) && !/\bper\b/.test(t) ? "da" : "per", citta = x?.nome || "Bari Centrale";
+    return { m: { treno: { verso, citta, ora } }, voce: `il tuo treno è quello delle ${oraDetta(ora)} ${verso} ${citta.replace(/ Centrale$/i, "")}.` };
+  }
+  if (k === "corsi") { const N = await corsiTutti(), A = LISTE.corso, L = N.filter(n => { const a = A.find(v => nudo(Array.isArray(v) ? v[0] : v) === nudo(n)); return trova(t, [[n, ...(Array.isArray(a) ? a.slice(1) : [])]], 0.82); }), M = L.filter(n => !(n === "Pilates" && L.length > 1 && /post|power|pow/.test(t))); return M.length ? { m: { corsi: M }, voce: M.length > 1 ? `i tuoi corsi sono ${due(M)}.` : `il tuo corso è ${M[0]}.` } : null; }
+  return null;
+}
+const MIO = "(?:il |la |i |le |lo )?mi(?:o|a|ei|e) (medico|dottore|dottoressa|pediatra|rosticceria|rosticcerie|canale|canali|carburante|macchina|auto|automobile|supermercato|treno|corso|corsi|palestra|tv|televisione)(?: preferit[oaie]| di base| di famiglia| di fiducia| abituale| solit[oa])*";
+const RE_DICE = new RegExp("^(?:ricorda(?:ti)?(?: che)? |segna(?:ti)?(?: che)? |memorizza(?: che)? |salva(?: che)? |adesso |ora |da oggi )*" + MIO + " (?:e|sono|si chiama|si chiamano|diventa|va a|usa|cammina a) (.+)$"), RE_MIO = new RegExp("\\b(?:(d|a|da|di|su|de|ne|al|da|co)(?:l|lla|i|lle|gli) )?" + MIO + "\\b");
+const COSA_MANCA = [["medico", "il mio medico è, e il cognome"], ["rosticcerie", "la mia rosticceria è, e il nome"], ["canali", "per la TV mi interessano Rai 1 e Canale 5 dalle 21"]];
+async function personale(t, S, dico, chiedi) {           // -> risposta, oppure { t } (domanda riscritta con i nomi), oppure null
+  const salva = v => { const ok = Scelte.scrivi(v.m); return ok ? "" : " Però su questo dispositivo non riesco a salvarlo."; };
+  const mostra = async k => { const s = Scelte.leggi(); return k === "canali" ? await mieiCanali(s.canali || ["Rai 1", "Canale 5"], s.tvDa) || "Per i tuoi canali non ho altri programmi, oggi." : k === "treno" ? mioTreno(s.treno) : k === "supermercati" ? mioSuper(s.supermercati) : k === "corsi" ? mieiCorsi(s.corsi) : k === "carburante" ? mioCarburante(s.carburante) : k === "rosticcerie" ? (await Promise.all(s.rosticcerie.map(n => miaRosticceria(n)))).join(" ") : mioMedico(s[k], maiusc(TIPI[k].tuo)); };
+  const dette = async v => { const x = await v; S.ultima = x; return dico(x); };
+  // risposta a una domanda di Giulia su una scelta
+  const A = S.attesa; S.attesa = null;
+  if (A) {
+    const si = /^(si|certo|va bene|ok|volentieri|esatto|si grazie|si si|confermo)\b/.test(t), no = /^(no|non |nessun|niente|lascia|annulla|fa niente)/.test(t);
+    if (A.cancella) return si ? (Scelte.cancella(), dico("Fatto, ho dimenticato tutte le tue scelte. Che altro ti serve?")) : dico("Va bene, le tengo. Che altro ti serve?");
+    if (A.proponi) { if (si) { const v = { m: { [A.k]: A.valore } }; return dico(`Fatto, me lo ricordo.${salva(v)} Ti serve altro?`); } const s = Scelte.leggi(); Scelte.scrivi({ rifiutate: [...(s.rifiutate || []), A.k] }); if (no) return dico("Va bene, non te lo chiedo più. Ti serve altro?"); }
+    else if (no) return dico("Va bene. Dimmi pure se ti serve altro.");
+    else {
+      const v = await valoreDetto(A.k, (A.base ? A.base + " " : "") + t);
+      if (v?.m) { const nota = salva(v); if (A.poi) { S.ultima = await mostra(A.k); return dico(`Perfetto, me lo ricordo.${nota} ${S.ultima}`); } return dico(`Fatto: ${v.voce}${nota} Ti serve altro?`); }
+      if (v?.quale) { S.attesa = { ...A, base: v.base }; return dico(v.quale); }
+      if (!A.giri && t.split(" ").length < 6) { S.attesa = { ...A, giri: 1 }; return dico(TIPI[A.k].manca); }      // non trovato: si richiede una volta, poi è una domanda nuova
+    }
+  }
+  // riepilogo
+  const nel = /\b(riepilogo|riassunto)\b/.test(t);
+  if (nel && /\b(togli|leva|elimina|escludi|senza|non (mi )?(interessa\w*|voglio|serv\w+))\b/.test(t)) {
+    const K = ARGOMENTI.filter(a => a[2].test(t)); if (K.length) { const s = Scelte.leggi(); Scelte.scrivi({ spenti: [...new Set([...(s.spenti || []), ...K.map(a => a[0])])] }); return dico(`Fatto, dal riepilogo ho tolto: ${elenco(K.map(a => a[1]))}. Ti serve altro?`); }
+    return dico("Che cosa tolgo? Dimmi per esempio: togli i rifiuti dal riepilogo.");
+  }
+  if (nel && /\b(solo|soltanto)\b/.test(t)) { const K = ARGOMENTI.filter(a => a[2].test(t)).map(a => a[0]); if (K.length) { Scelte.scrivi({ spenti: ARGOMENTI.map(a => a[0]).filter(k => !K.includes(k)) }); return dico(`Fatto, nel riepilogo ti dico solo: ${elenco(ARGOMENTI.filter(a => K.includes(a[0])).map(a => a[1]))}. Vuoi chiedermi altro?`); } }
+  if (nel && /\b(aggiungi|rimetti|metti|inserisci|voglio anche)\b/.test(t)) {
+    const K = ARGOMENTI.filter(a => a[2].test(t)); if (K.length) { const s = Scelte.leggi(), k = K.map(a => a[0]), primo = /\b(per prim[oa]|all inizio|prima di tutto)\b/.test(t); Scelte.scrivi({ spenti: (s.spenti || []).filter(x => !k.includes(x)), ...(primo ? { ordine: [...k, ...Scelte.ordine().filter(x => !k.includes(x))] } : {}) }); return dico(`Fatto, nel riepilogo ${primo ? "ho messo per primo" : "c'è"}: ${elenco(K.map(a => a[1]))}. Ti serve altro?`); }
+  }
+  if (nel || /\b(fammi il punto|punto della giornata|com e la giornata|che cosa devo sapere|cosa devo sapere|dimmi tutto|novita di oggi|che c e di nuovo)\b/.test(t) || /^(il )?(sunto|sommario)( di oggi)?$/.test(t)) {
+    const v = await riepilogoPersonale(); if (!v) return dico("In questo momento non riesco a leggere i dati. Riproviamo tra poco?"); S.ultima = v; const s = Scelte.leggi(), m = COSA_MANCA.find(x => !s[x[0]]);
+    const nudoCome = !Object.keys(TIPI).some(k => s[k]) && !s.consiglio; if (nudoCome && m) Scelte.scrivi({ consiglio: 1 });
+    return dico(v + ' <break time="450ms"/> ' + (nudoCome && m ? `Se vuoi, lo preparo su misura per te. Basta dirmi, per esempio: ${m[1]}.` : varia1(["Vuoi sapere altro su qualcuno di questi argomenti?", "È tutto. Ti serve altro?"])));
+  }
+  // che cosa ricorda, dimenticare
+  if (/\b(quali sono|dimmi|cosa sai|cosa ricordi|che ricordi|leggimi)\b.*\b(mie (scelte|preferenze)|di me|su di me)\b|^(le )?mie (scelte|preferenze)$/.test(t)) {
+    const s = Scelte.leggi(), L = [s.medico && `il medico, ${s.medico}`, s.pediatra && `il pediatra, ${s.pediatra}`, s.rosticcerie && `la rosticceria: ${elenco(s.rosticcerie)}`, s.canali && `i canali ${elenco(s.canali)}${s.tvDa != null ? " " + dalleOre(s.tvDa) : ""}`, s.carburante && `il carburante, ${s.carburante}`, s.supermercati && `il supermercato: ${elenco(s.supermercati.map(x => x.split(" | ")[0]))}`, s.treno && `il treno delle ${oraDetta(s.treno.ora)} ${s.treno.verso} ${s.treno.citta.replace(/ Centrale$/i, "")}`, s.corsi && `i corsi ${elenco(s.corsi)}`].filter(Boolean);
+    return dico(L.length ? `Ricordo ${L.join("; ")}. Puoi cambiarle qui a voce, o nelle Impostazioni dell'app.` : "Per ora non ricordo niente di tuo. Puoi dirmi, per esempio: il mio medico è, e il cognome.");
+  }
+  if (/\b(dimentica|cancella|elimina|scorda(ti)?)\b/.test(t)) {
+    if (/\b(tutto|tutte|mie (scelte|preferenze))\b/.test(t)) { S.attesa = { cancella: 1 }; return dico("Vuoi che dimentichi tutte le tue scelte?"); }
+    const m = RE_MIO.exec(t), k = m && tipoDi(m[2]); if (k) { Scelte.scrivi({ [k]: null, ...(k === "canali" ? { tvDa: null } : {}) }); return dico(`Fatto, ho dimenticato ${TIPI[k].tuo}. Ti serve altro?`); }
+  }
+  // "il mio medico è…", "per la TV mi interessano…", "uso il gasolio", "cambia medico"
+  let k = "", v = ""; const d = RE_DICE.exec(t), c = /^(?:cambia|cambiare|voglio cambiare|scegli|imposta) (?:il |la |i |le |mi[oa] )*(medico|pediatra|rosticceria|canali|carburante|supermercato|treno|corsi)(?: (?:e|in|con|a) (.+))?$/.exec(t);
+  if (d) { k = tipoDi(d[1]); v = d[2]; } else if (c) { k = tipoDi(c[1]); v = c[2] || ""; if (!v) { S.attesa = { k }; return dico(TIPI[k].chiedi); } }
+  else if (/^(per la |in |alla |della )?(tv|televisione)\b.*\b(interess\w+|preferisco|guardo|voglio|segui\w*)\b|^(mi interessano|guardo|preferisco|seguo)\b.*\b(rai|canale 5|canale cinque|rete 4|rete quattro|italia 1|italia uno|la ?7|la sette|sky)\b/.test(t)) { k = "canali"; v = t; }
+  else if (/^(uso|metto|vado a|la mia (macchina|auto) (va|e|cammina) (a )?)\b.*\b(benzina|gasolio|diesel|gpl|metano)$/.test(t)) { k = "carburante"; v = t; }
+  else if (/^(prendo|uso) (sempre |di solito |ogni giorno )?il treno\b/.test(t)) { k = "treno"; v = t; }
+  else if (/^(in palestra )?(seguo|faccio|frequento)\b/.test(t) && (await valoreDetto("corsi", t))) { k = "corsi"; v = t; }
+  if (k && v && !/^(aperto|aperta|chiuso|chiusa|in orario|in ritardo|dove|quando|uscit\w)/.test(v)) {
+    const x = await valoreDetto(k, v); if (x?.m) return dico(`Fatto, me lo ricordo: ${x.voce}${salva(x)} Ti serve altro?`);
+    S.attesa = x?.quale ? { k, base: x.base } : { k, giri: 1 }; return dico(x?.quale || TIPI[k].manca);
+  }
+  // domande su "il mio…"
+  const m = RE_MIO.exec(t); k = m && tipoDi(m[2]);
+  if (!k && /\b(mie|miei) (cors|canal)/.test(t)) k = /cors/.test(t) ? "corsi" : "canali";
+  if (k) {
+    const s = Scelte.leggi(); if (!s[k] || k === "corsi" && !s.corsi) { S.attesa = { k, poi: 1 }; return dico(TIPI[k].chiedi); }
+    if (k === "medico" || k === "pediatra") { const cog = (await tuttiMedici()).find(x => x.nome === s[k])?.cognome || s[k]; if (/\b(telefono|numero|dove|indirizzo|domani|lunedi|martedi|mercoledi|giovedi|venerdi|sabato)\b/.test(t)) return { t: t.replace(RE_MIO, (x, p) => (/^d/.test(p || "") ? "del " : /^a/.test(p || "") ? "al " : "") + "dottor " + nudo(cog)) }; }
+    if (k === "rosticcerie" && /\b(telefono|numero|dove|indirizzo|settimana|prezz\w+|cost\w+)\b/.test(t)) return { t: t.replace(RE_MIO, (x, p) => (p ? "di " : "") + nudo(s.rosticcerie[0])) };
+    if (k === "supermercati" && /\b(telefono|numero|dove|indirizzo|domani|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)\b/.test(t)) return { t: t.replace(RE_MIO, " " + nudo(s.supermercati[0].split(" | ")[0]) + " ") };
+    return dette(mostra(k));
+  }
+  return null;
+}
+const varia1 = L => L[Math.floor(Math.random() * L.length)];
+async function abitudine(tema, voce, detta) {            // la stessa rosticceria (o medico, o supermercato) chiesta tre volte: propone di ricordarla
+  const k = { medici: "medico", rosticcerie: "rosticcerie", supermercati: "supermercati" }[tema]; if (!k) return null; const s = Scelte.leggi(); if (s[k] || (s.rifiutate || []).includes(k)) return null;
+  const N = k === "medico" ? ((await leggi(SITO + "medici.json", 3600)).medici || []).map(m => m.nome) : k === "rosticcerie" ? await nomiRost() : (await posti()).filter((x, i, P) => P.filter(y => y.nome === x.nome).length === 1).map(x => x.nome);
+  const v = nudo(voce), L = N.filter(n => v.includes(nudo(n)) || k === "rosticcerie" && nudo(detta) === nudo(n)); if (L.length !== 1) return null;
+  const conta = { ...(s.conta || {}) }, c = k + ":" + L[0]; conta[c] = (conta[c] || 0) + 1; Scelte.scrivi({ conta }); if (conta[c] < 3) return null;
+  const valore = k === "medico" ? L[0] : k === "rosticcerie" ? [L[0]] : [chiaveSuper((await posti()).find(x => x.nome === L[0]))];
+  return { attesa: { k, valore, proponi: 1 }, voce: `Me lo chiedi spesso: vuoi che ricordi ${L[0]} come ${TIPI[k].tuo}?` };
+}
+
+// ================================================================ pagina "Le mie scelte" (Impostazioni dell'app)
+async function paginaScelte(box) {
+  const crea = (tag, testo, classe) => { const e = document.createElement(tag); if (testo) e.textContent = testo; if (classe) e.className = classe; return e; };
+  const nota = crea("p", "", "sc-nota"); nota.setAttribute("role", "status"); let sveglia = 0;
+  const salva = m => { const ok = Scelte.scrivi(m); nota.textContent = ok ? "Salvato." : "Questo dispositivo non permette di salvare le scelte."; clearTimeout(sveglia); sveglia = setTimeout(() => { nota.textContent = ""; }, 2500); };
+  const vuoto = p => p.catch(() => []), [M, R, C, P, T, K] = await Promise.all([vuoto(leggi(SITO + "medici.json", 3600)), vuoto(nomiRost()), vuoto(canali()), vuoto(posti()), vuoto(cittaTreni()), vuoto(corsiTutti())]), s = Scelte.leggi();
+  const blocco = titolo => { const b = crea("fieldset", "", "sc-blocco"); b.append(crea("legend", titolo)); corpo.append(b); return b; }, corpo = document.createDocumentFragment();
+  const menu = (dove, nome, valori, scelto, cambia) => { const l = crea("label", "", "sc-riga"), x = crea("select"); l.append(crea("span", nome), x); for (const [v, t] of [["", "Nessuna scelta"], ...valori]) { const o = crea("option", t); o.value = v; x.append(o); } x.value = scelto || ""; if (x.selectedIndex < 0) x.value = ""; x.addEventListener("change", () => cambia(x.value)); dove.append(l); return x; };
+  const caselle = (dove, valori, scelti, cambia) => { const g = crea("div", "", "sc-caselle"); for (const v of valori) { const l = crea("label"), i = crea("input"); i.type = "checkbox"; i.value = v; i.checked = (scelti || []).includes(v); i.addEventListener("change", () => cambia([...g.querySelectorAll("input:checked")].map(x => x.value))); l.append(i, crea("span", v)); g.append(l); } dove.append(g); };
+  const inOra = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), daOra = v => { const x = /^(\d\d):(\d\d)/.exec(v); return x ? +x[1] * 60 + +x[2] : null; };
+  const quando = (dove, nome, m, cambia) => { const l = crea("label", "", "sc-riga"), x = crea("input"); x.type = "time"; if (m != null) x.value = inOra(m); x.addEventListener("change", () => cambia(daOra(x.value))); l.append(crea("span", nome), x); dove.append(l); return x; };
+  const voci = L => (L || []).map(m => [m.nome, m.nome]);
+  let b = blocco("Medici"); menu(b, "Il mio medico", voci(M.medici), s.medico, v => salva({ medico: v })); menu(b, "Il mio pediatra", voci(M.pediatri), s.pediatra, v => salva({ pediatra: v }));
+  b = blocco("Le mie rosticcerie"); caselle(b, R, s.rosticcerie, v => salva({ rosticcerie: v }));
+  b = blocco("I miei canali TV"); caselle(b, C.map(c => c.nome), s.canali, v => salva({ canali: v })); quando(b, "Programmi a partire dalle", s.tvDa ?? 1260, v => salva({ tvDa: v }));
+  b = blocco("Spesa e carburante"); menu(b, "Il mio supermercato", P.map(x => [chiaveSuper(x), x.nome + ", " + x.indirizzo]), (s.supermercati || [])[0], v => salva({ supermercati: v ? [v] : null })); menu(b, "Il mio carburante", DISTRIBUTORI.map(x => [x, x]), s.carburante, v => salva({ carburante: v }));
+  b = blocco("Il mio treno"); { const t = s.treno || {}, dir = T.flatMap(c => [["per|" + c, "Da Putignano a " + c.replace(/ Centrale$/i, "")], ["da|" + c, "Da " + c.replace(/ Centrale$/i, "") + " a Putignano"]]);
+    const agg = () => { const m = daOra(o.value); if (!d.value) return salva({ treno: null }); if (m === null) { nota.textContent = "Scegli anche l'orario del treno."; return; } const [verso, citta] = d.value.split("|"); salva({ treno: { verso, citta, ora: m } }); }, d = menu(b, "Tratta", dir, t.citta ? t.verso + "|" + t.citta : "", agg), o = quando(b, "Orario di partenza da Putignano, o di arrivo", t.ora, agg); }
+  b = blocco("I miei corsi in palestra"); caselle(b, K, s.corsi, v => salva({ corsi: v }));
+  b = blocco("Il riepilogo del giorno"); b.append(crea("p", "Togli la spunta a quello che non ti interessa. Con le frecce cambi l'ordine.", "sc-testo")); const lista = crea("ol", "", "sc-ordine"); b.append(lista);
+  const disegna = fuoco => {
+    lista.replaceChildren(); const O = Scelte.ordine(), spenti = Scelte.leggi().spenti || [];
+    O.forEach((k, i) => { const li = crea("li"), l = crea("label"), c = crea("input"), nome = ARGOMENTI.find(a => a[0] === k)[1]; c.type = "checkbox"; c.checked = !spenti.includes(k); c.addEventListener("change", () => { const x = Scelte.leggi().spenti || []; salva({ spenti: c.checked ? x.filter(y => y !== k) : [...x, k] }); }); l.append(c, crea("span", nome)); li.append(l);
+      for (const [segno, d, dove] of [["▲", -1, "su"], ["▼", 1, "giù"]]) { const f = crea("button", segno); f.type = "button"; f.disabled = !O[i + d]; f.setAttribute("aria-label", `Sposta ${nome} in ${dove}`); f.addEventListener("click", () => { const N = [...O]; [N[i], N[i + d]] = [N[i + d], N[i]]; salva({ ordine: N }); disegna([i + d, d]); }); li.append(f); }
+      lista.append(li); });
+    if (fuoco) { const B = lista.children[fuoco[0]].querySelectorAll("button"), x = B[fuoco[1] < 0 ? 0 : 1]; (x.disabled ? B[fuoco[1] < 0 ? 1 : 0] : x).focus(); }
+  }; disegna();
+  const via = crea("button", "Cancella tutte le mie scelte", "sc-via"); via.type = "button"; let certo = 0; via.addEventListener("click", () => { if (!certo) { via.textContent = "Tocca ancora per cancellare tutto"; certo = setTimeout(() => { certo = 0; via.textContent = "Cancella tutte le mie scelte"; }, 3000); return; } clearTimeout(certo); Scelte.cancella(); paginaScelte(box); });
+  corpo.append(via, nota); box.replaceChildren(corpo);
+}
 // ================================================================ dialogo: rende le risposte del motore una conversazione
 const caso = L => L[Math.floor(Math.random() * L.length)];
 const spoglia = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -1101,7 +1371,7 @@ const GIORNO = /\b(oggi|stasera|stanotte|domani|dopodomani|lunedi|martedi|mercol
 const IGNOTE = /\b(messa|messe|bancomat|bagno pubblico|bagni pubblici|taxi|cinema|ristorant[ei]|idraulic[oi]|elettricist[ai]|scuole|ufficio postale|la posta|grotta|che santo|hotel|albergo|bed and breakfast)\b/;      // argomenti che Putignano Utile non ha: meglio dirlo che rispondere altro
 const DUBBIA = /pertinente|risposta|\[|\b(citta|rifiuto|cognome|oggetto|servizio|supermercato|giorno e)\b.*$/;      // l'intelligenza artificiale non ha capito: ha ricopiato il modello
 function creaDialogo(motore, aiuto) {                    // motore: la skill; aiuto(frase, prima): l'intelligenza artificiale, per le frasi non capite
-  const S = { memo: {}, nuova: true, proposta: null, offerte: {}, ultima: "", domanda: "", scambi: 0, persi: 0, dette: {} };
+  const S = { memo: {}, nuova: true, proposta: null, attesa: null, offerte: {}, ultima: "", domanda: "", scambi: 0, persi: 0, dette: {} };
   const varia = (chi, L) => { const x = L.filter(y => y !== S.dette[chi]); return S.dette[chi] = caso(x.length ? x : L); };      // mai due volte di fila la stessa frase
   const dico = (testo, altro = {}) => ({ ssml: `<speak>${testo}</speak>`, fine: false, ...altro });
   async function chiedi(frase) {
@@ -1123,6 +1393,8 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
   }
   async function rispondi(frase, tardi) {              // tardi: detto dopo un lungo silenzio, forse non era per noi
     const intera = spoglia(frase), t0 = intera.replace(/^((?:ciao|senti|ehi|scusa|scusami|ok|grazie|buongiorno|buonasera) )?giulia /, "$1").replace(/( sei|^sei)?( giulia)$/, (x, sei) => sei ? x : ""), prop = S.proposta; S.proposta = null; let t = t0.replace(INIZI, "") || t0, testo = t !== intera ? t : frase; S.scambi++;
+    // ---- scelte personali e riepilogo del giorno
+    const mia = await personale(t, S, dico, chiedi); if (mia?.ssml) { S.persi = 0; S.memo = {}; S.nuova = true; return mia; } if (mia?.t) testo = t = mia.t;
     // ---- parole di conversazione
     if (!(prop && /^(si|no)\b/.test(t0)) && /^((no|ok|va bene|perfetto|benissimo|bene) )*(grazie( mille| tante| infinite| di tutto)?|basta( cosi)?|stop|fermati|sono a posto|a posto( cosi)?|niente altro|nient altro)( grazie| ciao)?$|^(ciao ciao|arrivederci|a presto|ci sentiamo|buonanotte|buona notte|buona giornata|buona serata|alla prossima)$/.test(t0)) { S.memo = {}; S.nuova = true; return dico(/notte/.test(t0) ? "Buonanotte!" : /grazie/.test(t0) ? varia("fine", ["Di niente, a presto!", "Prego, quando vuoi.", "Figurati! A presto.", "È un piacere. Ciao!"]) : varia("fine", ["Ciao, a presto!", "Va bene, a presto."]), { fine: true }); }
     const si = /^(si|certo|certamente|volentieri|si dai|dai|ok|okay|va bene|magari|sicuro|perche no|si grazie|si per favore|si si|esatto|dimmi|dimmelo|vai)$/.test(t0), no = /^(no|no no|no grazie|nulla|niente|non serve|non importa|lascia stare|fa niente|per ora no|ora no)$/.test(t0);
@@ -1151,10 +1423,11 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
     S.persi = 0; S.domanda = detta; let voce = liscia(r.voce); S.ultima = voce;
     if (r.fine) { S.memo = {}; S.nuova = true; return dico(voce, { fine: true }); }
     const P = !si && !/\?$/.test(voce) && (voce.length < 260 || S.memo.tema?.id === "notizie") && !/non riesco|non trovo|non è ancora/i.test(voce) && PASSI.find(p => p[0] === S.memo.tema?.id && p[1](detta) && (p[0] === "notizie" || !S.offerte[p[0]]));      // una proposta sola per argomento
+    if (!P && !/\?$/.test(voce)) { const a = await abitudine(S.memo.tema?.id, voce, detta).catch(() => null); if (a) { S.attesa = a.attesa; return dico(voce + ` <break time="300ms"/> ${a.voce}`); } }
     if (P) { S.offerte[P[0]] = true; S.proposta = P[3]; voce += ` <break time="300ms"/> ${P[2]}`; }
     return dico(voce);
   }
-  return { rispondi, stato: S, daCapo: () => { S.memo = {}; S.nuova = true; S.proposta = null; }, sospesa: f => { const t = spoglia(f); return SOSPESA.test(t) && t.split(" ").length < 14 && !/^(si|e|che|quando|quanto|dove)$/.test(t); } };
+  return { rispondi, stato: S, daCapo: () => { S.memo = {}; S.nuova = true; S.proposta = S.attesa = null; }, sospesa: f => { const t = spoglia(f); return SOSPESA.test(t) && t.split(" ").length < 14 && !/^(si|e|che|quando|quanto|dove)$/.test(t); } };
 }
 
 // ================================================================ impostazioni
@@ -1228,11 +1501,11 @@ async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pe
   passo = piano || DIALOGO.stato.lenta ? 0.8 : 1;
   const F = ssml.replace(/<\/?speak>/g, "").split(/<break[^>]*>/).map(x => deco(x).trim()).filter(Boolean).flatMap(frasi);
   if (!mic) sessione("playback");
-  F.slice(da).forEach(isabella); if (attende) { await isabella(F[da] || ""); await pronta(); if (mio !== turno) return null; passo = piano || DIALOGO.stato.lenta ? 0.8 : 1; }
-  segna("parla");                         // si chiedono tutte insieme: mentre dice la prima arrivano le altre
+  F.slice(da, da + 4).forEach(isabella); if (attende) { await isabella(F[da] || ""); await pronta(); if (mio !== turno) return null; passo = piano || DIALOGO.stato.lenta ? 0.8 : 1; }
+  segna("parla");                   // se ne chiedono quattro per volta: mentre dice una arrivano le altre
   taglia = false; const presa = INTERROMPI && mic ? sorveglia() : null;
   for (let k = da; k < F.length; k++) {
-    if (mio !== turno) break; await di(F[k], mio); if (taglia) break;
+    if (mio !== turno) break; F.slice(k + 1, k + 4).forEach(isabella); await di(F[k], mio); if (taglia) break;
     if (presa?.pezzi) return { pezzi: presa.pezzi, da: k, frase: F[k] };
   }
   if (mio === turno) finito = Date.now();
@@ -1364,7 +1637,7 @@ function onde(tela, logo) {
 
 // ================================================================ Giulia
 const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso esserti utile?";
-const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio: che si mangia oggi?";
+const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio: il riepilogo di oggi.";
 const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
 
 const CONFERMI = "Confermi l'uscita?", USCITA = /^((si |voglio |vorrei |fammi |posso )?(esci|esce|esco|uscire|uscita|chiudi|chiudere)|torna indietro|torna all app|(esci|chiudi) (da |dalla |dall |la |l )?(voce|app|applicazione|programma)|esci (da qui|per favore|adesso|subito))$/;
@@ -1374,7 +1647,7 @@ const USCITA_SI = /^(si|certo|confermo|conferma|esatto|ok|okay|va bene|sicuro|d 
 // Mentre prepara la risposta non lascia mai chi parla in silenzio: dopo un attimo dice qualcosa, e se serve continua, fino a quando la risposta è pronta da dire
 const ATTESE = [["Un attimo…", "Vediamo…", "Sto cercando…", "Controllo subito…", "Fammi vedere…"], ["Ci siamo quasi…", "Ancora un momento…", "Sto ancora cercando…"], ["Scusa l'attesa, ci siamo quasi…", "Ci sta mettendo un po', ma arrivo…"]];
 const PRIMO = 3000, POI = 4600;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
-let attende = null; const usate = [];
+let giri = 0, attende = null; const usate = [];
 function intercala(mio, primo = PRIMO) {
   if (attende) return; const a = attende = { via: false, voce: null };
   (async () => {
@@ -1448,6 +1721,7 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
 window.VocePU = VOCE;
 VOCE.onde = onde;
 VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; turno++; dialogo(inizio); };
+VOCE.scelte = paginaScelte;                               // la pagina Le mie scelte, nelle Impostazioni dell'app
 VOCE.tocco = () => { if (segue) return; audio(); ferma(); dialogo(); };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
 VOCE.simula = (m, racconta) => {                         // comandi del simulatore: { scrivi }, { muto }, { volume }, { tocco }; { segue }: questo schermo tace e mostra quello che fa un altro
   if (racconta) spia = racconta; if ("volume" in m) VOCE.volume = m.volume; const f = VOCE.fase;

@@ -182,6 +182,20 @@
     .voce-esci { white-space: nowrap; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); min-width: 150px; min-height: 52px; padding: 0 34px; border: 2px solid #ffffff; border-radius: 999px; background: #060f2b; color: #ffffff; font: inherit; font-size: 1.15rem; font-weight: 900; letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     .voce-detto { position: absolute; left: 20px; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #c9d6f5; font-size: 1.05rem; line-height: 1.35; pointer-events: none; overflow-wrap: anywhere; }
     @media (max-height: 480px) { .voce-detto { bottom: auto; top: 14px; font-size: .95rem; } }
+    #sc-apri { display: block; margin: 0 0 14px; font: inherit; font-weight: 700; padding: 10px 16px; border: 0; border-radius: 10px; background: #1f4fd8; color: #fff; cursor: pointer; }
+    #sc-pagina { margin: 0 0 18px; } #sc-pagina [hidden] { display: none; }
+    .sc-blocco { margin: 0 0 12px; padding: 8px 12px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; min-width: 0; }
+    .sc-blocco legend { font-weight: 700; padding: 0 6px; }
+    .sc-riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 6px 0; }
+    .sc-riga select, .sc-riga input { font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #94a3b8; border-radius: 8px; padding: 7px 8px; max-width: 100%; min-width: 0; }
+    .sc-riga select { flex: 0 1 260px; }
+    .sc-caselle { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 2px 10px; }
+    .sc-caselle label, .sc-ordine label { display: flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; }
+    .sc-caselle input, .sc-ordine input { width: 20px; height: 20px; flex: none; accent-color: #1f4fd8; }
+    .sc-ordine { list-style: none; margin: 0; padding: 0; } .sc-ordine li { display: flex; align-items: center; gap: 6px; border-top: 1px solid #e2e8f0; } .sc-ordine li:first-child { border-top: 0; } .sc-ordine label { flex: 1; }
+    .sc-ordine button { width: 44px; height: 38px; font-size: 15px; color: #1f4fd8; background: #eff4ff; border: 1px solid #c7d6f7; border-radius: 8px; cursor: pointer; } .sc-ordine button:disabled { opacity: .35; }
+    .sc-testo { margin: 2px 0 8px; } .sc-via { font: inherit; padding: 9px 14px; border: 1px solid #b91c1c; border-radius: 10px; background: #fff; color: #b91c1c; cursor: pointer; }
+    .sc-nota { position: sticky; bottom: 10px; width: fit-content; margin: 8px auto 0; padding: 7px 16px; border-radius: 10px; font-weight: 700; background: #14532d; color: #fff; } .sc-nota:empty { visibility: hidden; }
     .voce-esci.conferma { background: #f9a40f; border-color: #f9a40f; color: #060f2b; }
     .voce-esci:active { background: #ffffff; color: #060f2b; }
     .voce-onde { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -2839,6 +2853,10 @@ window.__puSha256 = (testo) => {
           <button type="button" id="imp-crea-icona">📌 Crea l'icona di Putignano Utile</button>
           <div id="imp-icona-msg">Un clic: sul computer Windows compare l'icona sul desktop e nel menu Start.</div>
         </div>
+        <h3>🔊 Le mie scelte per Giulia</h3>
+        <p>Giulia, l'assistente a voce, le usa per rispondere e per il <strong>riepilogo di oggi</strong>. Restano solo su questo dispositivo.</p>
+        <button type="button" id="sc-apri" aria-expanded="false" aria-controls="sc-pagina">Apri le mie scelte</button>
+        <div id="sc-pagina" hidden></div>
         <h3>Come mettere l'app nella Home</h3>
         <p>Per riaprirla subito senza cercarla ogni volta nel browser:</p>
         <div class="imp-voce">
@@ -8515,6 +8533,12 @@ window.__puSha256 = (testo) => {
       ov.classList.remove("nascosto"); document.body.style.overflow = "hidden"; tutto.focus({ preventScroll: true });
       programma().then(V => { if (mio === giro) { V.comincia(ctx, inizio, chiudi); V.onde(document.getElementById("voce-onde"), document.getElementById("voce-logo")); } }, async () => { if (mio !== giro) return; await di("Non riesco ad avviare la voce. Controlla internet."); if (mio === giro) chiudi(); });
     });
+    // Impostazioni: "Le mie scelte per Giulia" (il contenuto lo prepara voce.js e si salva solo su questo dispositivo)
+    { const apri = document.getElementById("sc-apri"), pagina = document.getElementById("sc-pagina");
+      apri.addEventListener("click", async () => {
+        const chiusa = pagina.hidden; pagina.hidden = !chiusa; apri.setAttribute("aria-expanded", String(chiusa)); apri.textContent = chiusa ? "Chiudi le mie scelte" : "Apri le mie scelte"; if (!chiusa) return;
+        pagina.textContent = "Un attimo…"; try { await (await programma()).scelte(pagina); } catch (e) { console.log("scelte", String(e)); pagina.textContent = "In questo momento non riesco a leggere gli elenchi. Controlla internet e riprova."; }
+      }); }
     // ESCI chiede conferma: al primo tocco diventa CONFERMA USCITA; se entro 2 secondi non si tocca di nuovo torna ESCI
     const esci = document.getElementById("voce-esci"), CONFERMA = 2000; let chiesto = 0, ritorno = 0;
     function annulla() { clearTimeout(ritorno); chiesto = 0; esci.textContent = "ESCI"; esci.classList.remove("conferma"); }
