@@ -1,4 +1,4 @@
-// Putignano Utile a voce, versione 3: il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
+// Putignano Utile a voce, versione 4: Giulia, l'assistente virtuale. Il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
@@ -1112,18 +1112,18 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
     return "";
   }
   async function rispondi(frase, tardi) {              // tardi: detto dopo un lungo silenzio, forse non era per noi
-    const t0 = spoglia(frase), prop = S.proposta; S.proposta = null; let t = t0.replace(INIZI, "") || t0, testo = t !== t0 ? t : frase; S.scambi++;
+    const intera = spoglia(frase), t0 = intera.replace(/^((?:ciao|senti|ehi|scusa|scusami|ok|grazie|buongiorno|buonasera) )?giulia /, "$1").replace(/( sei|^sei)?( giulia)$/, (x, sei) => sei ? x : ""), prop = S.proposta; S.proposta = null; let t = t0.replace(INIZI, "") || t0, testo = t !== intera ? t : frase; S.scambi++;
     // ---- parole di conversazione
     if (!(prop && /^(si|no)\b/.test(t0)) && /^((no|ok|va bene|perfetto|benissimo|bene) )*(grazie( mille| tante| infinite| di tutto)?|basta( cosi)?|stop|fermati|sono a posto|a posto( cosi)?|niente altro|nient altro)( grazie| ciao)?$|^(ciao ciao|arrivederci|a presto|ci sentiamo|buonanotte|buona notte|buona giornata|buona serata|alla prossima)$/.test(t0)) { S.memo = {}; S.nuova = true; return dico(/notte/.test(t0) ? "Buonanotte!" : /grazie/.test(t0) ? varia("fine", ["Di niente, a presto!", "Prego, quando vuoi.", "Figurati! A presto.", "È un piacere. Ciao!"]) : varia("fine", ["Ciao, a presto!", "Va bene, a presto."]), { fine: true }); }
     const si = /^(si|certo|certamente|volentieri|si dai|dai|ok|okay|va bene|magari|sicuro|perche no|si grazie|si per favore|si si|esatto|dimmi|dimmelo|vai)$/.test(t0), no = /^(no|no no|no grazie|nulla|niente|non serve|non importa|lascia stare|fa niente|per ora no|ora no)$/.test(t0);
     if (si && prop) testo = t = prop;
-    else if (/^(si|si si|si grazie|si dai|certo|dimmi)$/.test(t0)) return dico(varia("si", ["Dimmi pure.", "Ti ascolto.", "Chiedi pure."]));
+    else if (/^(si|si si|si grazie|si dai|certo|dimmi|giulia|senti|scusa|ehi)$/.test(t0)) return dico(varia("si", ["Dimmi pure.", "Ti ascolto.", "Chiedi pure."]));
     else if (no) return prop ? dico(varia("no", ["Va bene. Ti serve altro?", "D'accordo. C'è altro?", "Ok. Dimmi se ti serve altro."])) : dico(varia("fine", ["Va bene, a presto!", "D'accordo, ciao!"]), { fine: true });
     else if (/^(ok|okay|va bene|capito|ho capito|perfetto|benissimo|bene|ottimo|bello|bella|interessante|ah|ah ok|brav[ao]|sei brav[ao]|sei (molto|bravissim).*)$/.test(t0)) return dico(/brav/.test(t0) ? varia("brava", ["Grazie, sei gentile! Che altro ti serve?", "Troppo buono! Dimmi pure."]) : varia("ok", ["Bene. Ti serve altro?", "Perfetto. C'è altro?", "Dimmi pure se vuoi sapere altro."]));
     else if (/^(ciao|salve|ehi|ehila|buongiorno|buonasera|buon pomeriggio)( .{0,20})?$/.test(t0)) return dico(varia("ciao", ["Ciao! Come posso aiutarti?", "Ciao, dimmi pure.", "Ciao! Che cosa ti serve?"]));
     else if (/^(aspetta|un attimo|un momento|un secondo|attendi|aspetta un (attimo|momento|secondo)|fammi pensare|ci devo pensare|vediamo|come si dice)( .{0,12})?$/.test(t0)) return dico(varia("calma", ["Con calma.", "Fai pure, ti aspetto.", "Senza fretta."]), { pazienza: true });
     else if (/^(e tu )?come (stai|va|ti senti)/.test(t)) return dico(varia("sto", ["Bene, grazie! E tu, che cosa vuoi sapere?", "Tutto bene, grazie. Come posso aiutarti?"]));
-    else if (/^(chi sei|come ti chiami|qual e il tuo nome|chi parla|sei (una persona|un robot|vera|umana|alexa|siri))/.test(t)) return dico("Sono la voce di Putignano Utile, un programma, non una persona. Ti dico farmacie, treni, meteo, medici, rosticcerie e tante altre cose del paese. Che cosa ti serve?");
+    else if (/^(chi sei|come ti chiami|qual e il tuo nome|chi parla|(tu )?sei (giulia|una persona|un robot|vera|umana|alexa|siri))/.test(t)) return dico("Mi chiamo Giulia e sono l'assistente virtuale di Putignano Utile: un programma, non una persona. Ti dico farmacie, treni, meteo, medici, rosticcerie e tante altre cose del paese. Che cosa ti serve?");
     else if (/chi ti ha (fatto|creat|invent|programm)/.test(t)) return dico("Mi ha creata Nino Mazzarisi, qui a Putignano. Che cosa vuoi sapere?");
     else if (/barzelletta|fammi ridere/.test(t)) return dico(caso(["Sai perché il treno per Bari non si annoia mai? Perché ha sempre qualche binario da seguire! Torniamo a noi: che cosa ti serve?", "Che cosa fa un pomodoro in rosticceria? Si mette in salsa! Dimmi, ti leggo un menu?"]));
     else if (/^(ripeti|puoi ripetere|ripetilo|ripetimi|come hai detto|(che )?cosa hai detto|che hai detto|(come|cosa|eh)$|non ho (sentito|capito)|dillo di nuovo|non si sente)\b/.test(t) && t.split(" ").length < 6 && S.ultima) { const piano = /piano|lent|capito/.test(t); if (prop) S.proposta = prop; return dico((piano ? "" : "Dicevo: ") + S.ultima, { piano, uguale: true }); }
@@ -1330,6 +1330,11 @@ function onde(tela, logo) {
   requestAnimationFrame(passo);
 }
 
+// ================================================================ Giulia
+const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso esserti utile?";
+const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio: che si mangia oggi?";
+const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
+
 // ================================================================ conversazione
 // Se la risposta tarda lo dice, come farebbe una persona; la risposta aspetta che abbia finito
 let intercalare = null, sveglia = 0, giri = 0;
@@ -1344,9 +1349,9 @@ async function aiuto(frase, prima) {                     // frase non capita: la
 const DIALOGO = creaDialogo(chiediSkill, aiuto);
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
 function ferma() { turno++; clearTimeout(sveglia); intercalare = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
-async function dialogo(saluto) {                         // saluto: la prima frase, che index.html fa partire dentro il tocco (iPhone lo pretende)
-  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null; pazienza = 0;
-  if (saluto) await parla(saluto, mio);
+async function dialogo(saluto) {                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
+  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false; pazienza = 0;
+  if (saluto) { segna("pronta"); [SALUTO, ...frasi(PRESENTAZIONE)].forEach(isabella); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; await parla(SALUTO, mio); daPresentare = true; pazienza = MUTI; }
   while (mio === turno) {
     let frase;
     const detto = gia; gia = null; try { frase = await senti(mio, detto); }
@@ -1360,13 +1365,17 @@ async function dialogo(saluto) {                         // saluto: la prima fra
       const W = spoglia(frase || "").split(" ").filter(Boolean), sua = new Set(spoglia(ripresa.frase).split(" ")), eco = !W.length || W.length > 2 && W.filter(w => sua.has(w)).length / W.length > 0.7, p = ripresa; ripresa = gia = null;
       if (eco) { if (++falsi > 2) INTERROMPI = false; const x = await parla(p.ssml, mio, p.piano, p.da); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...p, ...x }; } else if (p.fine) break; continue; }
     }
+    if (frase === null && daPresentare) {                  // dopo il saluto nessuno parla: Giulia presenta brevemente Putignano Utile, una volta sola
+      daPresentare = false; pazienza = 0; const x = await parla(PRESENTAZIONE, mio); if (mio !== turno) return;
+      if (x) { gia = x.pezzi; ripresa = { ...x, ssml: PRESENTAZIONE }; } continue;
+    }
     if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); suona(FERMO); await pausa(350); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
     if (!frase) { if (attesaVoce < 6000 && ++vuote < 3) { const x = await parla(["Come, scusa?", "Non ti ho sentito bene. Me lo ripeti?"][giri++ % 2], mio); if (x) gia = x.pezzi; else gia = null; } continue; }      // un rumore dopo un po' di silenzio: si ignora
     if (inizio) { frase = inizio + " " + frase.charAt(0).toLowerCase() + frase.slice(1); inizio = ""; }
-    vuote = 0; VOCE.frase = frase;
+    vuote = 0; daPresentare = false; VOCE.frase = frase;
     if (DIALOGO.sospesa(frase) && !sospese++) { inizio = frase.replace(/[.…?!,\s]+$/, ""); pazienza = 5000; continue; }      // "vorrei il treno per…": aspetta il resto
     sospese = 0; pazienza = 0;
-    if (/^(chiudi|esci|torna indietro|torna all app|chiudi (la )?(voce|app)|esci dalla voce)$/.test(spoglia(frase))) { await parla("Va bene, chiudo. A presto!", mio); if (mio === turno) chiudi(); return; }
+    if (/^(chiudi|esci|torna indietro|torna all app|chiudi (la )?(voce|app)|esci dalla voce)( giulia)?$/.test(spoglia(frase))) { await parla("Va bene, chiudo. A presto!", mio); if (mio === turno) chiudi(); return; }
     let r; segna("pensa"); intercala(mio);
     try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     clearTimeout(sveglia); if (intercalare) { await intercalare; intercalare = null; }
@@ -1381,7 +1390,7 @@ async function dialogo(saluto) {                         // saluto: la prima fra
 }
 window.VocePU = VOCE;
 VOCE.onde = onde;
-VOCE.comincia = (audioPronto, saluto, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); primoSuono = true; turno++; dialogo(saluto); };
+VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); primoSuono = true; turno++; dialogo(inizio); };
 VOCE.tocco = () => { audio(); ferma(); dialogo(); };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
 VOCE.basta = () => { ferma(); chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) VOCE.basta(); });

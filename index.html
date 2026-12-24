@@ -179,7 +179,8 @@
     .cond-overlay.voce-overlay { background: #060f2b; padding: 0; z-index: 200010; opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .cond-overlay.voce-overlay.nascosto { display: none; }
     .voce-tutto { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline-offset: -6px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-    .voce-esci { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); min-width: 150px; min-height: 52px; padding: 0 34px; border: 2px solid #ffffff; border-radius: 999px; background: #060f2b; color: #ffffff; font: inherit; font-size: 1.15rem; font-weight: 900; letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .voce-esci { white-space: nowrap; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); min-width: 150px; min-height: 52px; padding: 0 34px; border: 2px solid #ffffff; border-radius: 999px; background: #060f2b; color: #ffffff; font: inherit; font-size: 1.15rem; font-weight: 900; letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .voce-esci.conferma { background: #f9a40f; border-color: #f9a40f; color: #060f2b; }
     .voce-esci:active { background: #ffffff; color: #060f2b; }
     .voce-onde { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .voce-logo { position: relative; width: min(46vmin, 300px); aspect-ratio: 1; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; pointer-events: none; }
@@ -2902,7 +2903,7 @@ window.__puSha256 = (testo) => {
 
 </main>
 
-<!-- PUTIGNANO UTILE A VOCE: il logo con le onde (entrano = ascolta, escono = parla). Un tocco = parla; ESCI, tocco lungo oppure "chiudi" = si torna all'app -->
+<!-- PUTIGNANO UTILE A VOCE: il logo con le onde (entrano = ascolta, escono = parla). Un tocco = parla; ESCI (con conferma) oppure dire "chiudi" = si torna all'app -->
 <div class="cond-overlay voce-overlay nascosto" id="voce-overlay" role="dialog" aria-modal="true" aria-label="Putignano Utile a voce"><button type="button" class="voce-tutto" id="voce-tutto" aria-label="Tocca e parla"><canvas class="voce-onde" id="voce-onde" aria-hidden="true"></canvas><span class="voce-logo" id="voce-logo" aria-hidden="true"><img src="logo-marchio.png" alt="" draggable="false"></span></button><button type="button" class="voce-esci" id="voce-esci">ESCI</button></div>
 
 <div class="cond-overlay qr-overlay nascosto" id="qr-overlay" role="dialog" aria-modal="true" aria-label="QR code">
@@ -8494,7 +8495,7 @@ window.__puSha256 = (testo) => {
     let gestore = false; try { gestore = localStorage.getItem("putignano-utile-gestore") === "si"; } catch (e) {}
     btn.hidden = !(PER_TUTTI || gestore);
     if (window.speechSynthesis) speechSynthesis.getVoices();      // in Chrome l'elenco delle voci arriva dopo la prima richiesta
-    let carica = null, giro = 0, lungo = 0, uscito = false;
+    let carica = null, giro = 0;
     const programma = () => carica || (carica = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "voce.js"; s.onload = () => window.VocePU ? ok(window.VocePU) : no(new Error("voce.js")); s.onerror = () => no(new Error("voce.js")); document.head.appendChild(s); }).catch(e => { carica = null; throw e; }));
     const di = (testo) => new Promise((ok) => {
       if (!window.speechSynthesis) return ok();
@@ -8503,23 +8504,27 @@ window.__puSha256 = (testo) => {
     });
     function chiudi() { giro++; if (window.VocePU) window.VocePU.basta(); if (window.speechSynthesis) speechSynthesis.cancel(); ov.classList.add("nascosto"); document.body.style.overflow = ""; btn.focus({ preventScroll: true }); }
     btn.addEventListener("click", () => {
-      const mio = ++giro; let ctx = null, spiega = true;
+      const mio = ++giro; let ctx = null;
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {}); } catch (e) {}
-      try { spiega = !localStorage.getItem("putignano-utile-voce"); localStorage.setItem("putignano-utile-voce", "1"); } catch (e) {}
       if (window.speechSynthesis) speechSynthesis.cancel();
-      const h = new Date().getHours(), buon = h < 5 || h >= 18 ? "Buonasera" : h < 13 ? "Buongiorno" : "Buon pomeriggio", ciao = [buon + "! Dimmi pure.", buon + ", che cosa ti serve?", "Ciao! Dimmi.", "Eccomi, ti ascolto."];
       // iPhone: dentro il tocco si sblocca anche la voce del telefono (di riserva) con una frase muta
       try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-      const saluto = (spiega ? buon + "! Sono la voce di Putignano Utile. Parla pure come a una persona: chiedimi la farmacia di turno, i treni, che si mangia oggi. Puoi interrompermi quando vuoi. Che cosa ti serve?" : ciao[Math.floor(Math.random() * ciao.length)]);
+      const inizio = Date.now(); annulla();
       ov.classList.remove("nascosto"); document.body.style.overflow = "hidden"; tutto.focus({ preventScroll: true });
-      programma().then(V => { if (mio === giro) { V.comincia(ctx, saluto, chiudi); V.onde(document.getElementById("voce-onde"), document.getElementById("voce-logo")); } }, async () => { if (mio !== giro) return; await di("Non riesco ad avviare la voce. Controlla internet."); if (mio === giro) chiudi(); });
+      programma().then(V => { if (mio === giro) { V.comincia(ctx, inizio, chiudi); V.onde(document.getElementById("voce-onde"), document.getElementById("voce-logo")); } }, async () => { if (mio !== giro) return; await di("Non riesco ad avviare la voce. Controlla internet."); if (mio === giro) chiudi(); });
     });
-    tutto.addEventListener("pointerdown", () => { uscito = false; clearTimeout(lungo); lungo = setTimeout(() => { uscito = true; }, 900); });
-    for (const x of ["pointerup", "pointercancel", "pointerleave"]) tutto.addEventListener(x, () => { clearTimeout(lungo); if (x === "pointerup" && uscito) { chiudi(); } });
-    document.getElementById("voce-esci").addEventListener("click", chiudi);
+    // ESCI chiede conferma: al primo tocco diventa CONFERMA USCITA; se entro 2 secondi non si tocca di nuovo torna ESCI
+    const esci = document.getElementById("voce-esci"), CONFERMA = 2000; let chiesto = 0, ritorno = 0;
+    function annulla() { clearTimeout(ritorno); chiesto = 0; esci.textContent = "ESCI"; esci.classList.remove("conferma"); }
+    function chiediUscita() {
+      const ora = Date.now();
+      if (!chiesto) { chiesto = ora; esci.textContent = "CONFERMA USCITA"; esci.classList.add("conferma"); ritorno = setTimeout(annulla, CONFERMA); }
+      else if (ora - chiesto > 350) { annulla(); chiudi(); }      // un doppio tocco involontario non vale come conferma
+    }
+    esci.addEventListener("click", chiediUscita);
     tutto.addEventListener("contextmenu", (e) => e.preventDefault());
-    tutto.addEventListener("click", () => { if (uscito) { uscito = false; return; } if (!ov.classList.contains("nascosto") && window.VocePU) window.VocePU.tocco(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.classList.contains("nascosto")) { e.preventDefault(); e.stopImmediatePropagation(); chiudi(); } }, true);
+    tutto.addEventListener("click", () => { if (!ov.classList.contains("nascosto") && window.VocePU) window.VocePU.tocco(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.classList.contains("nascosto")) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) chiediUscita(); } }, true);
   })();
 
   const ISTRUZIONI_HOME = {
