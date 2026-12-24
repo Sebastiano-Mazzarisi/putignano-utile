@@ -163,3 +163,8 @@ voce-tv/*.tmp
 
 .Prova-Tasto-TV.bat
 .Cerca-Dispositivi-TV.bat
+
+# Menu dei simulatori: solo sul PC
+Simulatori.html
+Simulatori.bat
+Manuale-Simulatori.md

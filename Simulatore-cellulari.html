@@ -41,13 +41,22 @@
   .foro { position: absolute; top: 10px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: #000; border-radius: 50%; z-index: 3; pointer-events: none; }
   .barra-home { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; background: #111; border-radius: 3px; z-index: 3; opacity: .85; pointer-events: none; }
   .barra-nav { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hnav); background: #f8fafc; display: flex; align-items: center; justify-content: center; gap: 60px; z-index: 2; pointer-events: none; font-size: 16px; color: #334155; }
+  /* riga di Giulia: scrivere al posto di parlare */
+  .giulia { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+  .giulia[hidden] { display: none; }
+  .giulia b { white-space: nowrap; }
+  .giulia input[type=range] { width: 110px; }
+  .giulia .fase { min-width: 148px; font-weight: 700; font-size: .9rem; display: inline-flex; align-items: center; gap: 7px; }
+  .giulia .fase::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #cbd5e1; border: 1px solid #64748b; }
+  .giulia .fase[data-f=ascolta]::before { background: #609cff; } .giulia .fase[data-f=pensa]::before { background: #ffec3c; } .giulia .fase[data-f=parla]::before { background: #ff9619; }
   iframe { position: absolute; left: 0; border: 0; background: #fff; }
   .nota { max-width: 1100px; margin: 0 auto 30px; padding: 0 16px; font-size: 0.88rem; color: #475569; line-height: 1.45; }
 </style>
 </head>
 <body>
 <header>
-  <h1>📱 Simulatore cellulari</h1>
+  <button type="button" onclick="location.href='Simulatori.html'" title="Torna alla scelta: Cellulare e PC, TV, Alexa">‹ Simulatori</button>
+  <h1>📱 Cellulare e PC</h1>
   <select id="app" title="Riapre una delle tue app con un clic">
     <option value="">Le mie app…</option>
     <option value="http://localhost:8765/index.html#test">Putignano Utile — dal PC (senza pubblicare)</option>
@@ -63,6 +72,16 @@
   <button id="aggiungi" title="Aggiungi un altro schermo">＋ Schermo</button>
   <button id="aggiungiTv" title="Aggiungi la TV Sony 65 pollici">＋ TV 65″</button>
   <label title="Quello che fai in uno schermo si ripete negli altri"><input type="checkbox" id="sincro"> Sincronizza</label>
+  <form class="giulia" id="giulia">
+    <b>Giulia</b>
+    <input type="text" id="gFrase" list="gEsempi" maxlength="200" autocomplete="off" placeholder="Scrivi quello che diresti a Giulia e premi Invio" aria-label="Frase per Giulia">
+    <datalist id="gEsempi"></datalist>
+    <button class="primario">Invia</button>
+    <button type="button" id="gZitta" title="Come toccare il logo: smette di parlare e ascolta">Interrompi</button>
+    <label>Volume <input type="range" id="gVolume" min="0" max="100"></label>
+    <label title="Spento: Giulia ascolta solo quello che scrivi"><input type="checkbox" id="gMic"> Microfono</label>
+    <span class="fase" id="gFase" role="status">Chiusa</span>
+  </form>
 </header>
 <main id="banco"></main>
 <p class="nota">
@@ -74,6 +93,10 @@
   per mostrare lo spazio che occupano. Con "Sincronizza" tocchi, scorrimenti e testo scritto in uno schermo si ripetono
   negli altri (funziona con Putignano Utile, che ha il codice apposta; gli altri siti si vedono ma non si sincronizzano). Alcuni siti (es. Facebook, Google) non si lasciano aprire dentro un'altra pagina:
   al loro posto compare una faccina triste. Per tornare alle tue app usa il menu "Le mie app…" in alto.<br>
+  <b>Giulia:</b> tocca l'icona del volume in uno schermo, oppure scrivi una frase nella riga "Giulia" e premi Invio: si apre da sola.
+  Parla e ascolta uno schermo solo; con "Sincronizza" gli altri mostrano le stesse onde in silenzio. Togli la spunta a "Microfono"
+  per usarla solo scrivendo. La sua voce e il riconoscimento funzionano con Putignano Utile online; con la copia "dal PC" si può
+  solo scrivere e risponde la voce del computer.<br>
   <b>TV 65″:</b> con "＋ TV 65″" (o scegliendola nel menu di uno schermo) si aggiunge la TV Sony 65 pollici. Ci sono due misure:
   1920×1080 è lo schermo vero; 960×540 è come di solito il browser della TV e Google Cast vedono le pagine (pixel doppi).
   Con Treno-TV acceso, "Le mie app… → Treno-TV" mostra la pagina del treno come la vedrà la TV.
@@ -97,7 +120,7 @@ const MODELLI = [
   { id: "tv-65-browser", nome: "TV Sony 65″ — browser della TV (960×540)", w: 960, h: 540, tipo: "tv", stato: 0, basso: 0, forma: "" },
 ];
 const CHIAVE = "simulatore-cellulari";
-let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test", telefoni: ["iphone-15", "galaxy-a", "pc-portatile"], orizzontale: false, zoom: "auto", sincro: true };
+let stato = { url: "https://sebastiano-mazzarisi.github.io/putignano-utile/#test", telefoni: ["iphone-15", "galaxy-a", "pc-portatile"], orizzontale: false, zoom: "auto", sincro: true, gVolume: 100, gMic: true };
 try { Object.assign(stato, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch (e) {}
 // novità: lo schermo del PC compare una volta da solo anche a chi aveva già scelto i telefoni
 if (!stato.v2) { if (!stato.telefoni.some(t => /^pc-/.test(t))) stato.telefoni.push("pc-portatile"); stato.v2 = 1; if (stato.sincro === undefined) stato.sincro = true; }
@@ -108,22 +131,60 @@ const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato));
 const $ = (id) => document.getElementById(id);
 
 // con "Sincronizza" l'indirizzo riceve ?sim=1 (e il numero v): la pagina (es. Putignano Utile) manda tocchi, scorrimenti e testo
+const conGiulia = (u) => /putignano-utile|localhost:8765/.test(u);
 function indirizzoSim(u) {
-  if (!stato.sincro) return u;
-  const [base, ...resto] = u.split("#");
+  if (!stato.sincro && !conGiulia(u)) return u;
+  let [base, ...resto] = u.split("#");
+  if (conGiulia(u)) base += (base.includes("?") ? "&" : "?") + "giulia=1";
   // "v=" con l'ora: ogni volta che si apre o si ricarica, il sito si scarica nuovo (niente copie vecchie in memoria)
-  return base + (base.includes("?") ? "&" : "?") + "sim=1&v=" + Date.now() + (resto.length ? "#" + resto.join("#") : "");
+  return base + (base.includes("?") ? "&" : "?") + (stato.sincro ? "sim=1&" : "") + "v=" + Date.now() + (resto.length ? "#" + resto.join("#") : "");
 }
 // ciò che arriva da uno schermo si ripete in tutti gli altri
 window.addEventListener("message", (e) => {
   if (!stato.sincro || !e.data || !e.data.__sim) return;
   document.querySelectorAll("#banco iframe").forEach(f => { if (f.contentWindow && f.contentWindow !== e.source) f.contentWindow.postMessage(e.data, "*"); });
 });
+
+// ---- Giulia, l'assistente a voce. Parla e ascolta UNO schermo solo (quello dove si apre); gli altri tacciono e mostrano le stesse onde.
+const G = { capo: null, daDire: "", pronte: new Set() };
+const FASI = { ascolta: "Ascolta", pensa: "Cerca la risposta", parla: "Parla", ferma: "Ferma", pronta: "Si prepara" };
+const schermi = () => [...document.querySelectorAll("#banco iframe")].map(f => f.contentWindow);
+const aGiulia = (w, m) => { if (w) w.postMessage({ perGiulia: { volume: stato.gVolume / 100, muto: !stato.gMic, ...m } }, "*"); };
+const fase = (f, testo) => { $("gFase").dataset.f = f; $("gFase").textContent = testo; };
+window.addEventListener("message", (e) => {
+  const m = e.data && e.data.giulia, w = e.source; if (!m || !schermi().includes(w)) return;
+  if (m.pronta) G.pronte.add(w);
+  if (m.aperta && w !== G.capo) {
+    if (G.capo && stato.sincro) return;                                         // si è aperta per la sincronizzazione: segue
+    if (G.capo) aGiulia(G.capo, { chiudi: 1 });
+    G.capo = w; aGiulia(w, { segue: false });
+    if (stato.sincro) schermi().forEach(x => { if (x !== w) aGiulia(x, { segue: true, avvia: 1 }); });
+  } else if (m.aperta === false && G.capo && (w === G.capo || stato.sincro)) {
+    G.capo = null; fase("", "Chiusa"); schermi().forEach(x => aGiulia(x, { chiudi: 1, segue: false }));
+  }
+  if (w !== G.capo) return;
+  if (m.fase) {
+    fase(m.fase, FASI[m.fase] || m.fase); if (stato.sincro) schermi().forEach(x => { if (x !== w) aGiulia(x, { fase: m.fase }); });
+    if (G.daDire && (m.fase === "ascolta" || m.fase === "parla")) { const t = G.daDire; G.daDire = ""; aGiulia(w, { scrivi: t }); }
+  }
+  if (m.sente && stato.sincro) schermi().forEach(x => { if (x !== w) aGiulia(x, { sente: m.sente }); });
+});
+$("gEsempi").innerHTML = ["Farmacia di turno", "Domani piove?", "Treno per Bari", "Che si mangia oggi?", "Cosa butto stasera?", "Chi è morto oggi?", "Dove costa meno la benzina?", "A che ora chiude la Lidl?", "Ultime notizie", "Chi sei?", "Sì", "No", "Ripeti", "Grazie", "Esci"].map(x => `<option value="${x}">`).join("");
+$("giulia").addEventListener("submit", (e) => {
+  e.preventDefault(); const t = $("gFrase").value.trim(), w = G.capo || schermi().find(x => G.pronte.has(x)); $("gFrase").value = "";
+  if (!w) { fase("", "Pagina non pronta"); return; }
+  if (G.capo) { if (t) aGiulia(w, { scrivi: t }); } else { G.daDire = t; aGiulia(w, { segue: false, avvia: 1 }); }
+});
+$("gZitta").addEventListener("click", () => aGiulia(G.capo, { tocco: 1 }));
+$("gVolume").addEventListener("input", () => { stato.gVolume = Number($("gVolume").value); salva(); aGiulia(G.capo, {}); });
+$("gMic").addEventListener("change", () => { stato.gMic = $("gMic").checked; salva(); aGiulia(G.capo, {}); });
+
 function ora() { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
 
 function disegna() {
   const banco = $("banco");
   banco.innerHTML = "";
+  G.capo = null; G.daDire = ""; G.pronte.clear(); fase("", "Chiusa"); $("giulia").hidden = !conGiulia(stato.url);
   const coppie = [];
   stato.telefoni.forEach((idModello, i) => {
     const m = MODELLI.find(x => x.id === idModello) || MODELLI[0];
@@ -162,7 +223,7 @@ function disegna() {
     fr.src = indirizzoSim(stato.url);
     fr.title = m.nome;
     fr.style.top = alto + "px"; fr.style.width = W + "px"; fr.style.height = (H - alto - basso) + "px";
-    fr.setAttribute("allow", "geolocation; clipboard-read; clipboard-write; fullscreen");
+    fr.setAttribute("allow", "geolocation; clipboard-read; clipboard-write; fullscreen; microphone; autoplay; screen-wake-lock");
     schermo.appendChild(fr);
     if (basso) {
       if (m.tipo === "ios") schermo.insertAdjacentHTML("beforeend", '<div class="barra-home"></div>');
@@ -209,6 +270,7 @@ function adattaTutti(coppie) {
 
 $("indirizzo").value = stato.url;
 $("zoom").value = stato.zoom;
+$("gVolume").value = stato.gVolume; $("gMic").checked = !!stato.gMic;
 $("sincro").checked = !!stato.sincro;
 $("sincro").addEventListener("change", () => { stato.sincro = $("sincro").checked; salva(); disegna(); });
 $("apri").addEventListener("click", () => {

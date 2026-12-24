@@ -8525,6 +8525,16 @@ window.__puSha256 = (testo) => {
     }
     esci.addEventListener("click", chiediUscita);
     tutto.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Simulatore-cellulari.html (sul PC) apre questa pagina con ?giulia=1 e le manda comandi; da altri siti non si accetta niente
+    if (window.parent !== window && /[?&]giulia=1/.test(location.search)) {
+      const di = (m) => window.parent.postMessage({ giulia: m }, "*"), amico = (o) => o === "null" || o === "file://" || o === location.origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+      window.addEventListener("message", (e) => {
+        const m = e.data && e.data.perGiulia; if (!m || e.source !== window.parent || !amico(e.origin)) return;
+        programma().then(V => { V.simula(m, di); if (m.avvia && ov.classList.contains("nascosto")) btn.click(); if (m.chiudi && !ov.classList.contains("nascosto")) chiudi(); }, () => di({ errore: "Non riesco a caricare la voce." }));
+      });
+      new MutationObserver(() => di({ aperta: !ov.classList.contains("nascosto") })).observe(ov, { attributes: true, attributeFilter: ["class"] });
+      di({ pronta: 1 });
+    }
     tutto.addEventListener("click", () => { if (!ov.classList.contains("nascosto") && window.VocePU) window.VocePU.tocco(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.classList.contains("nascosto")) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) chiediUscita(); } }, true);
   })();

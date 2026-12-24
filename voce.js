@@ -1165,7 +1165,8 @@ const VOCE = { fase: "ferma", frase: "", livello: 0 };
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const deco = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
 let turno = 0, pazienza = 0, primoSuono = true, riserva = false, blocco = null, ctx = null, chiudiMic = null, chiudi = () => {};
-const segna = f => { VOCE.fase = f; };
+let spia = null, scritto = "", taglia = false, senzaMic = false, segue = false;      // per il simulatore sul PC: racconta quello che succede e permette di scrivere al posto di parlare
+const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
 // ================================================================ suoni: due note = parla pure; tic = sto cercando; nota bassa = mi fermo
 function audio() { if (!ctx || ctx.state === "closed") ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx; }
@@ -1200,13 +1201,14 @@ function isabella(testo) {
 }
 function suonaVoce(onda, mio) {
   return new Promise(ok => {
-    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; n.connect(a).connect(c.destination);
+    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; const vol = c.createGain(); vol.gain.value = VOCE.volume ?? 1; n.connect(a).connect(vol).connect(c.destination);
     const fine = () => { clearInterval(g); clearTimeout(t); smetti = null; VOCE.livello = 0; try { n.onended = null; n.stop(); } catch {} ok(); }, t = setTimeout(fine, onda.duration * 1300 + 1500);
     const g = setInterval(() => { if (mio !== turno) return fine(); a.getFloatTimeDomainData(v); let q = 0; for (const x of v) q += x * x; VOCE.livello = Math.min(1, Math.sqrt(q / v.length) * 5); }, 60);
     smetti = fine; n.onended = fine; n.start();
   });
 }
 async function di(testo, mio) {
+  if (mio === turno) spia?.({ dice: testo, attesa: VOCE.fase === "pensa" });
   const onda = await isabella(testo); if (mio !== turno) return;
   return onda ? suonaVoce(onda, mio) : diTelefono(testo, mio);
 }
@@ -1214,7 +1216,7 @@ function diTelefono(testo, mio) {                                // mai fermi: s
   return new Promise(ok => {
     if (!window.speechSynthesis || mio !== turno) return ok();
     const u = new SpeechSynthesisUtterance(testo), v = voci(), voce = migliore(v);
-    u.lang = "it-IT"; u.rate = passo; if (voce) u.voice = voce;
+    u.lang = "it-IT"; u.rate = passo; u.volume = VOCE.volume ?? 1; if (voce) u.voice = voce;
     const fine = () => { clearTimeout(t); clearInterval(g); smetti = null; ok(); }, t = setTimeout(fine, 5000 + testo.length * 130 / passo), inizio = Date.now();
     const g = setInterval(() => { if (mio !== turno || (Date.now() - inizio > 2500 && !speechSynthesis.speaking && !speechSynthesis.pending)) fine(); }, 250);
     smetti = () => { speechSynthesis.cancel(); fine(); }; u.onend = u.onerror = fine; speechSynthesis.speak(u);
@@ -1228,9 +1230,9 @@ async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pe
   if (!mic) sessione("playback");
   F.slice(da).forEach(isabella); if (attende) { await isabella(F[da] || ""); await pronta(); if (mio !== turno) return null; passo = piano || DIALOGO.stato.lenta ? 0.8 : 1; }
   segna("parla");                         // si chiedono tutte insieme: mentre dice la prima arrivano le altre
-  const presa = INTERROMPI && mic ? sorveglia() : null;
+  taglia = false; const presa = INTERROMPI && mic ? sorveglia() : null;
   for (let k = da; k < F.length; k++) {
-    if (mio !== turno) break; await di(F[k], mio);
+    if (mio !== turno) break; await di(F[k], mio); if (taglia) break;
     if (presa?.pezzi) return { pezzi: presa.pezzi, da: k, frase: F[k] };
   }
   if (mio === turno) finito = Date.now();
@@ -1243,6 +1245,7 @@ let mic = null, INTERROMPI = true, falsi = 0;
 // La cattura gira nel processo dell'audio, separata dal disegno delle onde: su un telefono occupato non si perdono pezzi di parola
 const CATTURA = `registerProcessor("cattura", class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(2048); this.n = 0; } process(I) { const d = I[0][0]; if (d) { this.b.set(d, this.n); this.n += d.length; if (this.n >= 2048) { const x = this.b; this.b = new Float32Array(2048); this.n = 0; this.port.postMessage(x, [x.buffer]); } } return true; } });`;
 async function apriMic(mio) {
+  if (senzaMic) return false;
   if (mic && mic.flusso.getAudioTracks()[0]?.readyState === "live" && Date.now() - mic.vivo < 3000) return true;
   chiudiMicrofono(); sessione("play-and-record");
   const flusso = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
@@ -1276,6 +1279,7 @@ function sorveglia() {                                   // mentre parla: impara
   return presa;
 }
 async function registra(mio, gia) {                      // gia: quello che è stato detto sopra alla voce
+  if (senzaMic) return new Promise(ok => { const t = setTimeout(() => fine(null), pazienza || ATTESA), fine = r => { clearTimeout(t); chiudiMic = null; ok(r); }; chiudiMic = fine; });
   const pronto = !!mic; if (!await apriMic(mio)) return null; let guardia;
   const subito = !gia && pronto && Date.now() - finito < 1500;                 // il microfono era già aperto: vale anche quello che si è detto appena ha finito
   try {
@@ -1311,18 +1315,22 @@ function conTelefono(mio) {                              // riserva: riconoscime
     segnale(); a.start();
   });
 }
+// parole di una sillaba che il riconoscitore scrive male: "Sì" diventa "C.", "Esci!" diventa "Eschi"
+const ripulisci = testo => { const t = spoglia(testo); return /^(c|ci|s|sci|see|csi|xi|shi)$/.test(t) ? "Sì" : /^(giulia )?(eschi|eski|esch|eshi|e sci|ecci|esc)$/.test(t) ? "Esci" : testo.trim(); };
 let attesaVoce = 0;                                      // quanto è rimasta zitta la persona prima di parlare
 async function senti(mio, gia) {                              // null = nessuno ha parlato
   await pronta(); if (mio !== turno) return null; segna("ascolta");
-  if (riserva) return (await conTelefono(mio)) || null;
+  const daScritto = () => { const t = scritto; scritto = ""; attesaVoce = 0; segna("pensa"); intercala(mio); return t; }; if (scritto) return daScritto();
+  if (riserva && !senzaMic) return (await conTelefono(mio)) || null;
   let r; for (let giro = 0; ; giro++) try { r = await registra(mio, gia); break; } catch (e) { if (mio !== turno) return null; if (giro > 1 || /NotAllowed|NotFound/.test(e.name)) throw e; chiudiMicrofono(); gia = null; await pausa(400); }
+  if (scritto && mio === turno) return daScritto();
   if (!r || mio !== turno) return null; attesaVoce = r.attesa || 0;
-  segna("pensa"); intercala(mio, r.durata < 700 ? 2000 : PRIMO);      // un colpo di tosse non merita un "un attimo"
+  segna("pensa"); intercala(mio, r.durata < 700 ? PRIMO + 1000 : PRIMO);      // un colpo di tosse non merita un "un attimo"
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
   try {
     const x = await fetch(TRASCRIVI + "ascolta", { method: "POST", body: wav(r), signal: stop.signal });
     if (x.status === 429 || x.status === 503) { if (Ric) riserva = true; throw new Error(riserva ? "riserva" : x.status === 429 ? "limite" : "servizio"); }
-    if (!x.ok) throw new Error("servizio"); return ((await x.json()).testo || "").trim();
+    if (!x.ok) throw new Error("servizio"); return ripulisci((await x.json()).testo || "");
   } finally { clearTimeout(t); }
 }
 
@@ -1359,10 +1367,13 @@ const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Com
 const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio: che si mangia oggi?";
 const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
 
+const CONFERMI = "Confermi l'uscita?", USCITA = /^((si |voglio |vorrei |fammi |posso )?(esci|esce|esco|uscire|uscita|chiudi|chiudere)|torna indietro|torna all app|(esci|chiudi) (da |dalla |dall |la |l )?(voce|app|applicazione|programma)|esci (da qui|per favore|adesso|subito))$/;
+const USCITA_SI = /^(si|certo|confermo|conferma|esatto|ok|okay|va bene|sicuro|d accordo|yes)( .{0,25})?$/, USCITA_NO = /^(no|annulla|resta|rimani|non (uscire|confermo|voglio|ancora))( .{0,25})?$/;
+
 // ================================================================ conversazione
 // Mentre prepara la risposta non lascia mai chi parla in silenzio: dopo un attimo dice qualcosa, e se serve continua, fino a quando la risposta è pronta da dire
 const ATTESE = [["Un attimo…", "Vediamo…", "Sto cercando…", "Controllo subito…", "Fammi vedere…"], ["Ci siamo quasi…", "Ancora un momento…", "Sto ancora cercando…"], ["Scusa l'attesa, ci siamo quasi…", "Ci sta mettendo un po', ma arrivo…"]];
-const PRIMO = 900, POI = 4600;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
+const PRIMO = 3000, POI = 4600;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
 let attende = null; const usate = [];
 function intercala(mio, primo = PRIMO) {
   if (attende) return; const a = attende = { via: false, voce: null };
@@ -1380,7 +1391,7 @@ async function aiuto(frase, prima) {                     // frase non capita: la
   try { const x = await fetch(TRASCRIVI + "capisci", { method: "POST", body: JSON.stringify({ frase, prima }), signal: stop.signal }); return x.ok ? await x.json() : null; } finally { clearTimeout(t); }
 }
 const DIALOGO = creaDialogo(chiediSkill, aiuto);
-const scritta = t => { const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
+const scritta = t => { if (t) spia?.({ sente: t }); const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
 function ferma() { turno++; if (attende) attende.via = true; attende = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
 function senzaEco(frase, detta) {                        // le prime parole che sono di Giulia (due o più di fila uguali alle sue) si tolgono
@@ -1389,7 +1400,7 @@ function senzaEco(frase, detta) {                        // le prime parole che 
   return n > 1 && n < W.length ? P.slice(n).join(" ") : frase;
 }
 async function dialogo(saluto) {                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
-  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false; pazienza = 0;
+  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false; pazienza = 0;
   if (saluto) { segna("pronta"); (async () => { for (const f of [SALUTO, ...frasi(PRESENTAZIONE), ...ATTESE.flat()]) if (mio === turno) await isabella(f); })(); await apriMic(mio).catch(() => {}); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; const x = await parla(SALUTO, mio); if (mio !== turno) return; daPresentare = !x; pazienza = x ? 0 : MUTI; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: SALUTO }; } }
   while (mio === turno) {
     let frase;
@@ -1405,6 +1416,7 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
       const W = spoglia(frase || "").split(" ").filter(Boolean), sua = new Set(spoglia(ripresa.frase).split(" ")), eco = !W.length || W.length > 2 && W.filter(w => sua.has(w)).length / W.length > 0.7, p = ripresa; ripresa = gia = null;
       if (eco) { if (++falsi > 2) INTERROMPI = false; const x = await parla(p.ssml, mio, p.piano, p.da); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...p, ...x }; } else if (p.fine) break; continue; }
     }
+    if (frase === null && daUscire) { daUscire = false; pazienza = 0; await parla("Va bene, resto qui. Dimmi pure.", mio); continue; }      // nessuna conferma: non si esce
     if (frase === null && daPresentare) {                  // dopo il saluto nessuno parla: Giulia presenta brevemente Putignano Utile, una volta sola
       daPresentare = false; pazienza = 0; const x = await parla(PRESENTAZIONE, mio); if (mio !== turno) return;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: PRESENTAZIONE }; } continue;
@@ -1415,7 +1427,14 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
     vuote = 0; daPresentare = false; VOCE.frase = frase; scritta(frase);
     if (DIALOGO.sospesa(frase) && !sospese++) { inizio = frase.replace(/[.…?!,\s]+$/, ""); pazienza = 5000; continue; }      // "vorrei il treno per…": aspetta il resto
     sospese = 0; pazienza = 0;
-    if (/^(chiudi|esci|torna indietro|torna all app|chiudi (la )?(voce|app)|esci dalla voce)( giulia)?$/.test(spoglia(frase))) { await parla("Va bene, chiudo. A presto!", mio); if (mio === turno) chiudi(); return; }
+    if (daUscire) {                                        // risposta a "Confermi l'uscita?"
+      const t = spoglia(frase).replace(/ giulia$/, ""); daUscire = false;
+      if (USCITA_SI.test(t) || USCITA.test(t)) { await parla("A presto!", mio); if (mio === turno) chiudi(); return; }
+      if (USCITA_NO.test(t)) { await parla("Va bene, resto qui. Dimmi pure.", mio); continue; }
+    } else if (USCITA.test(spoglia(frase).replace(/^giulia | giulia$/g, ""))) {
+      daUscire = true; const x = await parla(CONFERMI, mio); if (mio !== turno) return; pazienza = MUTI;
+      if (x) { gia = x.pezzi; ripresa = { ...x, ssml: CONFERMI }; } continue;
+    }
     let r; segna("pensa"); intercala(mio);
     try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
@@ -1428,8 +1447,16 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
 }
 window.VocePU = VOCE;
 VOCE.onde = onde;
-VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); finito = 0; primoSuono = true; turno++; dialogo(inizio); };
-VOCE.tocco = () => { audio(); ferma(); dialogo(); };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
+VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; turno++; dialogo(inizio); };
+VOCE.tocco = () => { if (segue) return; audio(); ferma(); dialogo(); };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
+VOCE.simula = (m, racconta) => {                         // comandi del simulatore: { scrivi }, { muto }, { volume }, { tocco }; { segue }: questo schermo tace e mostra quello che fa un altro
+  if (racconta) spia = racconta; if ("volume" in m) VOCE.volume = m.volume; const f = VOCE.fase;
+  if ("muto" in m && m.muto !== senzaMic) { senzaMic = m.muto; if (senzaMic) chiudiMicrofono(); if (f === "ascolta") VOCE.tocco(); }
+  if ("segue" in m && m.segue !== segue) { segue = m.segue; if (segue) VOCE.basta(); }
+  if (segue) { if (m.fase) segna(m.fase); if (m.sente) scritta(m.sente); return; }
+  if (m.tocco) VOCE.tocco();
+  if (m.scrivi) { scritto = String(m.scrivi).slice(0, 200); if (f === "ferma") { ferma(); dialogo(); } else if (f === "ascolta") chiudiMic?.(null); else if (f === "parla") { taglia = true; smetti?.(); } }
+};
 VOCE.basta = () => { ferma(); chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) VOCE.basta(); });
 segna("ferma");
