@@ -1671,7 +1671,7 @@ const USCITA_SI = /^(si|certo|confermo|conferma|esatto|ok|okay|va bene|sicuro|d 
 // ================================================================ conversazione
 // Mentre prepara la risposta non lascia mai chi parla in silenzio: dopo un attimo dice qualcosa, e se serve continua, fino a quando la risposta è pronta da dire
 const ATTESE = [["Un attimo…", "Vediamo…", "Sto cercando…", "Controllo subito…", "Fammi vedere…"], ["Ci siamo quasi…", "Ancora un momento…", "Sto ancora cercando…"], ["Scusa l'attesa, ci siamo quasi…", "Ci sta mettendo un po', ma arrivo…"]];
-const PRIMO = 3000, POI = 4600;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
+const PRIMO = 3000, POI = 9200;                           // ms: dopo quanto dice la prima, quanto silenzio tra una e l'altra
 let giri = 0, attende = null; const usate = [];
 function intercala(mio, primo = PRIMO) {
   if (attende) return; const a = attende = { via: false, voce: null };
