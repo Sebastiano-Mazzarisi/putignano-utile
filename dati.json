@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "25/12/2026 12:13",
-  "carburanti_aggiornati": "25/12/2026 12:13",
-  "notizie_aggiornate": "25/12/2026 12:13",
+  "ultimo_aggiornamento": "25/12/2026 12:38",
+  "carburanti_aggiornati": "25/12/2026 12:38",
+  "notizie_aggiornate": "25/12/2026 12:38",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Fuori Traccia – Festival delle differenze, delle identità e delle relazioni\"",
+      "link": "https://www.informatissimo.net/appuntamenti/19512-fuori-traccia-festival-delle-differenze-delle-identita-e-delle-relazioni.html",
+      "data": "Fri, 25 Dec 2026 12:32:18 +0100",
+      "estratto": "«Non siamo tutti uguali. Per fortuna»: a Putignano il 28 e 29 dicembre nasce \"FUORI TRACCIA – Festival delle differenze, delle identità e delle relazioni\"&nbsp; Due giorni dedic...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Putignano - L'Associazione Avvocati del Tribunale celebra quindici anni di attività",
       "link": "https://www.informatissimo.net/lettori/19511-putignano-l-associazione-avvocati-del-tribunale-celebra-quindici-anni-di-attivit.html",
       "data": "Fri, 25 Dec 2026 08:38:28 +0100",
@@ -391,16 +398,9 @@
       "data": "Mon, 21 Dec 2026 15:26:30 +0100",
       "estratto": "L'iniziativa della Regione Puglia con Trenitalia offre sconti dell'80% per i viaggiatori under 30. Il presidente Decaro ha accompagnato i giovani in un tratto di viaggio, sottol...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "A Putignano De Angelis presenta \"Servire il popolo\"",
-      "link": "https://www.informatissimo.net/attualita/19483-a-putignano-de-angelis-presenta-servire-il-popolo.html",
-      "data": "Mon, 21 Dec 2026 13:26:49 +0100",
-      "estratto": "Non un incontro di sola critica, ma una domanda di progetto: come ricostruire un legame politico con il popolo senza cavarne le fragilità. Putignano - Nella serata di ieri, la c...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "25/12/2026 12:13",
+  "farmacie_aggiornate": "25/12/2026 12:38",
   "farmacie": {
     "turni": {
       "2026-12-25": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "25/12/2026 12:13",
+  "joyfit_aggiornata": "25/12/2026 12:38",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {

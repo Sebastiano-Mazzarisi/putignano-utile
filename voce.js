@@ -2,7 +2,7 @@
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
-const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
+const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
 // Legge i dati già pubblicati sul sito e il meteo da Open-Meteo. Installazione e prove: vedi Manuale-Skill-Alexa.md
@@ -1085,7 +1085,7 @@ const finito = (r) => r.response.shouldEndSession !== false;
 const daRipetere = (r) => { const s = r.response.outputSpeech?.ssml?.replace(/<\/?speak>/g, ""), k = r.response.card; return s && s.length < 1500 && k ? { voce: s, titolo: k.title, righe: k.content.split("\n"), piccolo: true } : undefined; };
 
 
-return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre }; })();
+return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa }; })();
 // ================================================================ scelte personali e riepilogo del giorno
 // Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
 const K_SCELTE = "putignano-utile-scelte";
@@ -1114,9 +1114,9 @@ function oraNellaFrase(t, sera) {                        // "7 e 15", "7 e mezza
 }
 
 // ---- le risposte su misura (usate dal riepilogo e da "il mio treno", "i miei canali"…)
-async function mioMedico(nome, chi) {                    // chi: "Il tuo medico": il nome non si dice, così resta tra Giulia e chi ascolta
+async function mioMedico(nome, chi) {                    // chi: "Il tuo medico" -> "Il tuo medico, Francesco Mirizzi, riceve oggi…"
   const r = await medico(0, { dottore: { value: nome } }), x = (await tuttiMedici()).find(m => m.nome === nome); if (!x || r.aperta) return "";
-  return r.voce.replace(esc(x.nome), chi);
+  return /^Non ho/.test(r.voce) ? r.voce : r.voce.replace(esc(x.nome), `${chi}, ${esc(x.nome)},`);
 }
 async function miaRosticceria(nome, breve) {
   const D = await menuDiOggi(), i = (D.shops || []).findIndex(s => s.nome === nome), r = (D.results || [])[i]; if (i < 0) return "";
@@ -1230,6 +1230,147 @@ async function riepilogoPersonale() {
   const unita = !allerta && /^L[ae] farmaci/.test(L[0]) ? `${inizio}, e in questo giorno ${L.shift().replace(/^./, x => x.toLowerCase())}` : inizio + ".";
   return [unita, allerta, ...L].filter(Boolean).join(' <break time="450ms"/> ');
 }
+
+// ================================================================ le risposte complete delle voci dell'elenco (numero, tocco o nome della voce)
+const PAUSA = ' <break time="450ms"/> ', festa = g => FESTIVI.includes(g.iso.slice(5)), maiu1 = t => t.replace(/^./, x => x.toUpperCase());
+const nomeGiorno = i => (i === 0 ? "oggi" : i === 1 ? "domani" : GIORNI[giorno(i).sett]);
+const euroDetti = n => { const [a, b] = (+n).toFixed(2).split("."); return `${a} euro${+b ? " e " + +b : ""}`; };
+const prezzoLitro = n => (+n).toFixed(3).replace(".", ",") + " euro";
+const unisci = L => L.filter(Boolean).join(PAUSA);
+const METEO_PIU = "https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Europe%2FRome&forecast_days=3";
+const vento = v => (v < 12 ? "debole" : v < 29 ? "moderato" : v < 50 ? "forte" : "molto forte"), cielo = c => (CIELO[c] || "Variabile").toLowerCase(), gr = x => { const n = Math.round(x) + 0; return n < 0 ? "meno " + -n : String(n); };
+function fascia(h, n, da, a, nome) {                     // una parte della giornata: cielo più frequente, temperatura, pioggia
+  const I = []; for (let i = n * 24 + da; i < n * 24 + a; i++) if (h.weather_code[i] !== undefined) I.push(i); if (!I.length) return "";
+  const conta = {}; for (const i of I) conta[h.weather_code[i]] = (conta[h.weather_code[i]] || 0) + 1;
+  const cod = +Object.keys(conta).sort((x, y) => conta[y] - conta[x] || y - x)[0], bagna = I.filter(i => h.weather_code[i] >= 51), T = I.map(i => Math.round(h.temperature_2m[i])), lo = Math.min(...T), hi = Math.max(...T);
+  const pioggia = cod < 51 && bagna.length ? `, con possibile ${cielo(h.weather_code[bagna[0]])} ${alleOre((bagna[0] % 24) * 60).replace("alle", "verso le").replace("all'", "verso l'")}` : "";
+  return `${nome} ${cielo(cod)}${pioggia}, ${lo === hi ? "intorno ai " + gradi(lo) : `tra ${gr(lo)} e ${gradi(hi)}`}`;
+}
+function giornata(m, n, daOra = 0) {
+  const h = m.hourly, F = [[6, 12, "al mattino"], [12, 18, "nel pomeriggio"], [18, 24, "in serata"]].filter(f => f[1] > daOra + 1).map(f => fascia(h, n, Math.max(f[0], daOra), f[1], f[2])).filter(Boolean);
+  const I = Array.from({ length: 24 }, (_, i) => n * 24 + i).filter(i => i % 24 >= Math.max(daOra, 6)), prob = Math.max(0, ...I.map(i => h.precipitation_probability?.[i] || 0)), mm = I.reduce((s, i) => s + (h.precipitation?.[i] || 0), 0), v = Math.max(0, ...I.map(i => h.wind_speed_10m?.[i] || 0)), raf = Math.max(0, ...I.map(i => h.wind_gusts_10m?.[i] || 0));
+  const quando = I.find(i => (h.precipitation_probability?.[i] || 0) >= Math.max(40, prob - 10));
+  const acqua = prob < 20 && mm < 0.3 ? "Non è prevista pioggia." : prob < 45 ? `La pioggia è poco probabile, al ${prob} per cento.` : `La pioggia è ${prob > 74 ? "molto " : ""}probabile, al ${prob} per cento${quando !== undefined ? ", soprattutto " + alleOre((quando % 24) * 60).replace("alle", "verso le").replace("all'", "verso l'") : ""}: porta l'ombrello.`;
+  return `${maiu1(F.join("; "))}. ${acqua} Vento ${vento(v)}${raf >= 45 ? `, con raffiche fino a ${Math.round(raf)} chilometri orari` : ""}.`;
+}
+async function meteoCompleto() {
+  const m = await leggi(METEO_PIU, 900), g = giorno(), d = m.daily, ora = Math.floor(g.min / 60), c = m.current, L = [];
+  const al = await leggi(SITO + "dati.json").then(x => x.allerta?.giorni || {}, () => ({}));
+  for (const i of [0, 1]) { const l = al[giorno(i).iso]?.livello; if (["gialla", "arancione", "rossa"].includes(l)) L.push(`Attenzione: ${nomeGiorno(i)} c'è allerta meteo ${l}.`); }
+  L.push(`Adesso a Putignano è ${cielo(c.weather_code)}, con ${gradi(Math.round(c.temperature_2m) + 0)} e vento ${vento(c.wind_speed_10m)}.`);
+  if (ora < 22) L.push(`Oggi, ${dataBella(g.iso)}. ${giornata(m, 0, ora)}${ora < 15 ? ` La massima è di ${gradi(Math.round(d.temperature_2m_max[0]) + 0)}.` : ""}${ora < 16 && d.sunset ? ` Il sole tramonta alle ${oraDetta(minuti(d.sunset[0].slice(11)))}.` : ""}`);
+  const k = Math.round(d.temperature_2m_max[1]) - Math.round(d.temperature_2m_max[0]);
+  L.push(`Domani, ${dataBella(giorno(1).iso)}, tra ${gr(d.temperature_2m_min[1])} e ${gradi(Math.round(d.temperature_2m_max[1]) + 0)}${Math.abs(k) >= 3 ? `, ${Math.abs(k)} gradi in ${k > 0 ? "più" : "meno"} di oggi` : ""}. ${giornata(m, 1)}`);
+  return unisci(L);
+}
+async function farmacieComplete() {
+  const T = (await leggi(SITO + "dati.json")).farmacie?.turni || {}, g = giorno(), corto = f => esc(f.nome.replace(/^farmacia | di putignano$/gi, ""));
+  const dire = f => { const F = [...String(f.turno || "").matchAll(RE_FASCE)].map(m => `${m[1]}:${m[2]}-${m[3]}:${m[4]}`), h24 = /tutto il giorno|24 ore|^0?0:00-24:00/i.test(f.turno || ""); return `la farmacia ${corto(f)}, in ${esc(f.indirizzo.replace(/^(Via|Viale|Piazza|Corso)/, x => x.toLowerCase()))}, ${h24 ? "giorno e notte" : F.length ? "di turno " + parlaFasce(F) : ""}`.replace(/, $/, ""); };
+  const O = T[g.iso] || [], D = T[giorno(1).iso] || []; if (!O.length) return "";
+  const uguali = D.length && O.map(corto).join() === D.map(corto).join(), adesso = O.filter(f => inTurno(f, g.min));
+  return unisci([`Oggi ${O.length > 1 ? "sono" : "è"} di turno ${O.map(dire).join("; e ")}.`, O.length > 1 && adesso.length && adesso.length < O.length ? `In questo momento è di turno la farmacia ${adesso.map(corto).join(" e ")}.` : "",
+    O.map(f => `Il telefono${O.length > 1 ? " della " + corto(f) : ""} è ${perVoce(tel10(f.telefono))}.`).join(" "), uguali ? "Domani è di turno la stessa farmacia." : D.length ? `Domani ${D.length > 1 ? "sono" : "è"} di turno ${D.map(dire).join("; e ")}.` : ""]);
+}
+async function guardiaCompleta() {
+  const n = "0 8 0, 5 8 4, 0 8 1 5", v = (await guardia()).voce.replace(/ Per le emergenze.*$/, ""), g = giorno(), bimbi = festa(g) || g.sett === 0 || g.sett === 6 ? (await pediatrica()).voce.replace(/ Per le emergenze.*$/, "") : "";
+  return unisci([`Il numero della guardia medica è ${n}.`, v, bimbi, `Ti ripeto il numero: ${n}. Per le emergenze chiama il 1 1 2.`]);
+}
+async function medicoCompleto() {
+  const s = Scelte.leggi(), T = await tuttiMedici(), K = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"], adesso = giorno().min;
+  const dire = (nome, tuo) => {
+    const x = T.find(m => m.nome === nome); if (!x) return ""; const G = []; let oggi = "";
+    for (let i = 0; i < 9 && G.length < 3; i++) {
+      const g = giorno(i), F = x.orari?.[K[g.sett]] || []; if (!F.length) { if (!i) oggi = "oggi non riceve"; continue; }
+      if (festa(g)) { if (!i) oggi = "oggi, che è festivo, di solito non riceve"; continue; }
+      if (!i) { const ora = F.find(f => { const [a, z] = f.split("-").map(minuti); return adesso >= a && adesso < z; }), poi = F.filter(f => minuti(f.split("-")[0]) > adesso); oggi = ora ? `sta ricevendo adesso, fino alle ${ore(ora.split("-")[1])}${poi.length ? ", e poi " + parlaFasce(poi) : ""}` : poi.length ? `oggi riceve ${parlaFasce(poi)}` : `oggi ha già finito: riceveva ${parlaFasce(F)}`; continue; }
+      G.push(`${nomeGiorno(i)} ${parlaFasce(F)}`);
+    }
+    return unisci([`${tuo}, ${esc(x.nome)}, ${oggi || "oggi non riceve"}.`, G.length ? `I prossimi giorni: ${G.join("; ")}.` : "", `Lo studio è in ${esc(x.indirizzo.replace(/^(Via|Viale|Piazza|Corso)/, y => y.toLowerCase()).replace(/^Casa di/, "Casa di"))}.${x.telefono ? ` Il telefono è ${perVoce(tel10(x.telefono))}.` : ""}`]);
+  };
+  return unisci([s.medico && dire(s.medico, "Il tuo medico"), s.pediatra && dire(s.pediatra, "Il tuo pediatra")]);
+}
+async function rifiutiCompleti() {
+  const dire = i => { const V = ritiro(giorno(i + 1)); return V.length ? V.join(" e ").toLowerCase() : "niente"; }, c = giorno(), F = CDR(c);
+  const poi = [2, 3, 4, 5, 6].map(i => `${GIORNI[giorno(i).sett]} ${dire(i)}`).join("; ");
+  return unisci([`Stasera ${dire(0) === "niente" ? "non si espone niente" : "si espone: " + dire(0)}.`, `Domani sera ${dire(1) === "niente" ? "non si espone niente" : dire(1)}.`, `Le sere dopo: ${poi}.`,
+    festa(c) ? "Per gli ingombranti c'è il centro di raccolta, in via Martiri delle Foibe, ma oggi è festivo e può essere chiuso." : `Per gli ingombranti c'è il centro di raccolta, in via Martiri delle Foibe, oggi ${parlaFasce(F)}.`]);
+}
+async function supermercatiCompleti() {
+  const P = await posti(), s = Scelte.leggi(), g = giorno(), nomi = x => esc(x.nome) + (P.filter(y => y.nome === x.nome).length > 1 ? " di " + esc(viaCorta(x.indirizzo)) : "");
+  const orario = (x, i) => { const d = giorno(i), ecc = x.eccezioni && Object.hasOwn(x.eccezioni, d.iso); return ecc ? x.eccezioni[d.iso] : festa(d) ? null : (x.orari || [])[d.sett] || []; };      // null: festivo senza orario dichiarato
+  const giornoDi = (x, i) => { const F = orario(x, i); return F === null ? `${nomeGiorno(i)} è festivo e non ho l'orario: meglio telefonare` : F.length ? `${nomeGiorno(i)} è aperto ${parlaFasce(F)}` : `${nomeGiorno(i)} è chiuso`; };
+  const M = P.filter(x => (s.supermercati || []).includes(chiaveSuper(x)));
+  if (M.length) return unisci(M.map(x => { const F = orario(x, 0) || [], ora = F.find(f => { const [a, z] = f.split("-").map(minuti); return g.min >= a && g.min < z; }), norm = [2, 3, 4].find(i => orario(x, i)?.length), strano = orario(x, 0) === null || orario(x, 1) === null;
+    return unisci([`Il tuo supermercato, ${nomi(x)}: ${giornoDi(x, 0)}${ora ? `; adesso è aperto e chiude alle ${oraDetta(minuti(ora.split("-")[1]))}` : ""}.`, `${maiu1(giornoDi(x, 1))}.${strano && norm ? ` ${maiu1(giornoDi(x, norm))}.` : ""}`, `Si trova in ${esc(viaCorta(x.indirizzo))}. Il telefono è ${perVoce(tel10(x.telefono))}.`]); }));
+  const elencoDi = i => { const gruppi = {}, chiusi = [], ignoti = []; for (const x of P) { const F = orario(x, i); if (F === null) ignoti.push(nomi(x)); else if (!F.length) chiusi.push(nomi(x)); else (gruppi[Math.max(...F.map(f => minuti(f.split("-")[1])))] ||= []).push(nomi(x)); }
+    const A = Object.keys(gruppi).sort((a, z) => a - z).filter(z => i || z > g.min); return [A.length ? A.map(z => `fino alle ${oraDetta(+z)}: ${elenco(gruppi[z])}`).join("; ") : "", chiusi.length ? `${chiusi.length > 1 ? "Sono chiusi" : "È chiuso"} ${elenco(chiusi)}.` : "", ignoti.length]; };
+  const dire = i => { const [a, c, n] = elencoDi(i), q = maiu1(nomeGiorno(i)); return n === P.length || n && !a ? `${q} è festivo e gli orari cambiano: meglio telefonare prima.${c ? " " + c : ""}` : `${q}, supermercati aperti ${a || "nessuno"}.${c ? " " + c : ""}`; };
+  const norm = [2, 3, 4].find(i => !festa(giorno(i)));
+  return unisci([dire(0), dire(1), festa(giorno(1)) ? dire(norm) : "", "Se mi dici qual è il tuo supermercato, la prossima volta ti dico subito i suoi orari."]);
+}
+async function menuCompleto() {
+  const N = Scelte.leggi().rosticcerie || []; if (!N.length) return "";
+  const D = await menuDiOggi(), oggi = giorno().iso, dire = async nome => {
+    const i = (D.shops || []).findIndex(s => s.nome === nome), r = (D.results || [])[i] || {}, s = D.shops?.[i] || {}; const P = r.menu_date === oggi ? portate(r, D.correzioni_ocr) : [];
+    if (P.reduce((a, z) => a + z.p.length, 0) < 3) return (await rosticceria(0, { rosticceria: { value: nome } })).voce + (s.telefono ? ` Il telefono è ${perVoce(s.telefono.replace(/[-.]/g, " "))}.` : "");
+    const diSezione = t => { const m = new RegExp("^" + t + "\\b[^\\n\\d]*€?\\s*(\\d+(?:[.,]\\d{1,2})?)", "im").exec(String(r.testo || "")); return m ? +m[1].replace(",", ".") : 0; };
+    const piatto = (p, base) => { const m = /€\s*(\d+(?:[.,]\d{1,2})?)|(\d+[.,]\d{2})\s*€/.exec(p), n = m ? +(m[1] || m[2]).replace(",", ".") : 0; return esc(p.replace(/€\s*[\d.,]+|[\d.,]+\s*€/g, "").replace(/\s*\/\s*/g, " o ").replace(/\s+/g, " ").trim()) + (n && n !== base ? ", " + euroDetti(n) : ""); };
+    return unisci([`Il menu di oggi di ${esc(nome)}.`, ...P.map(z => { const b = z.t ? diSezione(z.t) : 0; return `${z.t ? `${esc(z.t)}${b ? ", a " + euroDetti(b) : ""}: ` : ""}${z.p.map(p => piatto(p, b)).join("; ")}.`; }), s.telefono ? `Per prenotare: ${perVoce(s.telefono.replace(/[-.]/g, " "))}.` : ""]);
+  };
+  const altri = (D.shops || []).filter((s, i) => D.results?.[i]?.menu_date === oggi && !N.includes(s.nome) && portate(D.results[i], D.correzioni_ocr).reduce((a, z) => a + z.p.length, 0) > 2).map(s => s.nome);
+  return unisci([...(await Promise.all(N.map(dire))), altri.length ? `Oggi il menu c'è anche da ${elenco(altri)}.` : ""]);
+}
+async function palestraCompleta() {
+  const C = ((await leggi(SITO + "dati.json")).joyfit || {}).corsi || {}, g = giorno(), del = i => (C[Object.keys(C).find(x => nudo(x) === nudo(GIORNI[giorno(i).sett]))] || []).filter(c => i || minuti(c.ora) > g.min);
+  const dire = L => { const O = {}; for (const c of L) (O[c.ora] ||= []).push(esc(conChi(c))); return Object.keys(O).sort((a, z) => minuti(a) - minuti(z)).map(o => `${alleOre(minuti(o))} ${O[o].join(" e ")}`).join("; "); };
+  const poi = [1, 2, 3, 4].find(i => !festa(giorno(i)) && del(i).length), adesso = festa(g) ? "" : await corsiAdesso(null);
+  return unisci([festa(g) ? "Oggi è festivo: la palestra può essere chiusa, meglio telefonare." : [/tenendo/.test(adesso) ? adesso.split(";")[0].replace(/\.$/, "") + "." : "", del(0).length ? `Oggi ${/tenendo/.test(adesso) ? "poi " : ""}ci sono: ${dire(del(0))}.` : "Oggi non ci sono altri corsi."].filter(Boolean).join(" "),
+    poi ? `${maiu1(nomeGiorno(poi))}: ${dire(del(poi))}.` : ""]);
+}
+async function necrologiCompleti() {
+  const oggi = Date.parse(giorno().iso), T = (await leggi(SITO + "decessi.json")).decessi || [], L = T.filter(d => { const n = (oggi - Date.parse(d.data_iso)) / 86400000; return n >= 0 && n < 7; }).sort((a, z) => z.data_iso.localeCompare(a.data_iso)); if (!L.length) return "Negli ultimi sette giorni non risultano necrologi.";
+  return unisci([`Negli ultimi sette giorni ${L.length > 1 ? `ci sono ${L.length} necrologi` : "c'è un necrologio"}.`, ...L.map(d => { const f = defunto(d), i = f.lastIndexOf(", decedut"), n = Math.round((oggi - Date.parse(d.data_iso)) / 86400000); return `${f.slice(0, i)}${f.slice(i).replace(/(decedut[oa]) .*/, (_, x) => `${x} ${n < 2 ? quantiGiorni(n) + ", " : ""}${dataBella(d.data_iso)}${n < 2 ? "" : ", " + quantiGiorni(n)}`)}.`; })]);
+}
+async function carnevaleCompleto() {
+  const d = await leggi(SITO + "eventi-carnevale.json", 3600), oggi = giorno().iso, E = (d.eventi || []).filter(e => e.data >= oggi).sort((a, z) => (a.data < z.data ? -1 : 1)); if (!E.length) return "";
+  const dire = e => `${dataBella(e.data)}${e.ora ? ", di " + esc(e.ora) : ""}, ${esc(e.titolo)}${e.dettaglio ? ", " + esc(e.dettaglio.charAt(0).toLowerCase() + e.dettaglio.slice(1)) : ""}`, n = Math.round((Date.parse(E[0].data) - Date.parse(oggi)) / 86400000), S = E.slice(1);
+  return unisci([`${esc(d.titolo || "Carnevale di Putignano")}${d.edizione ? ", " + esc(d.edizione) : ""}.`, `Il prossimo appuntamento è ${n === 0 ? "oggi" : n === 1 ? "domani" : `tra ${n} giorni`}: ${dire(E[0])}.`,
+    S.some(e => e.sfilata) ? `Le sfilate dei carri: ${S.filter(e => e.sfilata).map(e => dataBella(e.data) + (e.ora ? ", di " + esc(e.ora) : "")).join("; ")}.` : "", S.some(e => !e.sfilata) ? `Gli altri appuntamenti: ${S.filter(e => !e.sfilata).map(dire).join("; ")}.` : ""]);
+}
+const pulisciAtto = t => { t = String(t).replace(/\s+/g, " ").replace(/^(ordinanza|determina\w*|delibera\w*)[^:]{0,40}n\.? ?\d+\/\d+ ?: ?/i, "").replace(/ ?\d+\^ ed\. /, " ").replace(/\bart\. ?(?=\d)/gi, "articolo ").replace(/\bd\. ?lgs\.?( n\.)?/gi, "decreto legislativo").replace(/\bn\. ?(?=\d)/gi, "numero ").replace(/["“”«»]/g, "").replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g, (_, a, m) => `${+a} ${MESI[m - 1]}`).trim();
+  const prima = /^(.{40,230}?[a-zà-ú)\d])\. (?=[A-Z])/.exec(t); if (prima) t = prima[1]; if (t.length > 200) t = t.slice(0, 200).replace(/[,;(]?\s\S*$/, "").replace(/[,;]? (di|del|della|in|per|con|a|al|e|dal|dalle|la|il|n\.?)$/i, ""); return maiu1(t.replace(/\s*\([^)]*$/, "").replace(/[.\s]+$/, "")); };
+async function comuneCompleto() {
+  const oggi = giorno().iso, V = ((await leggi(SITO + "albo.json", 1800)).voci || []).filter(v => v.scheda === "avvisi" && v.pubblicato_al >= oggi).sort((a, z) => z.pubblicato_dal.localeCompare(a.pubblicato_dal)), L = [];
+  for (const v of V) { const t = pulisciAtto(v.titolo), P = new Set(nudo(t).split(" ").filter(w => w.length > 4)); if (!L.some(x => [...P].filter(w => x.P.has(w)).length > P.size * 0.6)) L.push({ t, P, d: v.pubblicato_dal }); if (L.length > 4) break; }
+  const s = (await strade(0).catch(() => ({ voce: "" }))).voce, domani = (await strade(1).catch(() => ({ voce: "" }))).voce;
+  const vie = v => [...new Set(v.replace(/^[^:]*: /, "").replace(/ E altri \d+ avvisi\.$/, "").replace(/\.$/, "").split("; "))].sort((a, z) => /chius/.test(z) - /chius/.test(a)).join("; "), oggiV = /non risultano|^$/.test(s) ? "" : vie(s), domaniV = /non risultano|^$/.test(domani) ? "" : vie(domani);
+  return unisci([L.length ? "Gli ultimi avvisi." : "Il Comune non ha avvisi in corso.", ...L.map(x => `Del ${dataBella(x.d).replace(/^\S+ /, "")}: ${esc(x.t)}.`), oggiV ? `Per le strade, oggi${oggiV === domaniV ? " e domani" : ""}: ${oggiV}.` : "", domaniV && domaniV !== oggiV ? `Domani: ${domaniV}.` : ""]);
+}
+async function treniCompleti() {
+  const q = await leggi(TRENI + "putignano.json", 45), ora = Date.now(), fresco = ora - (q.aggiornato || 0) < 900000, r = v => (fresco && v.rit >= 1 ? v.rit : 0), s = Scelte.leggi();
+  const tre = L => (L || []).filter(v => !v.fatto && v.ora + r(v) * 60000 > ora - 30000).sort((a, z) => a.ora - z.ora).slice(0, 4), citta = v => esc(String(v.citta || "").toLowerCase().replace(/ centrale$/, "").replace(/(^|[ '])[a-zà-ù]/g, m => m.toUpperCase()));
+  const dire = (v, d) => `${giornoCorsa(v.ora)}alle ${hm(v.ora).replace(/^0/, "")} ${d} ${citta(v)}${v.canc ? ", cancellato" : r(v) ? `, con ${r(v) === 1 ? "un minuto" : r(v) + " minuti"} di ritardo` : ""}`, P = tre(q.partenze), A = tre(q.arrivi);
+  return unisci([s.treno ? await mioTreno(s.treno) : "", P.length ? `Prossime partenze da Putignano: ${P.map(v => dire(v, "per")).join("; ")}.` : "Non trovo altre partenze da Putignano.", A.length ? `Prossimi arrivi: ${A.map(v => dire(v, "da")).join("; ")}.` : "Non trovo altri arrivi.", !fresco ? "I ritardi in questo momento non sono aggiornati." : [...P, ...A].some(v => r(v) || v.canc) ? "" : "Per ora sono tutti in orario."]);
+}
+async function carburantiCompleti() {
+  const S = (await leggi(SITO + "dati.json")).carburanti || [], V = k => S.map(s => ({ s, p: Math.min(...(s.prezzi || []).filter(p => p.carburante === k && p.prezzo > 0 && (p.self || /GPL|Metano/.test(k))).map(p => p.prezzo)) })).filter(z => isFinite(z.p)).sort((a, z) => a.p - z.p), dove = s => `${esc(s.bandiera)}, ${esc(viaCorta(s.indirizzo))}`;
+  const B = V("Benzina"), G = V("Gasolio"); if (!B.length || !G.length) return ""; const mio = Scelte.leggi().carburante, secondo = L => `${dove(L[1].s)}, ${L[1].p === L[0].p ? "allo stesso prezzo" : "a " + prezzoLitro(L[1].p)}`;
+  return unisci([mio && !/Benzina|Gasolio/.test(mio) ? await mioCarburante(mio) : "", B[0].s === G[0].s ? `Il distributore con i prezzi più bassi, sia per la benzina che per il gasolio, è ${dove(B[0].s)}: benzina a ${prezzoLitro(B[0].p)}, gasolio a ${prezzoLitro(G[0].p)}, al self service.` : `La benzina costa meno da ${dove(B[0].s)}, a ${prezzoLitro(B[0].p)}. Il gasolio costa meno da ${dove(G[0].s)}, a ${prezzoLitro(G[0].p)}. Sono prezzi al self service.`,
+    B[1] && G[1] ? (B[1].s === G[1].s ? `Al secondo posto c'è ${dove(B[1].s)}: benzina a ${prezzoLitro(B[1].p)}, gasolio a ${prezzoLitro(G[1].p)}.` : `Al secondo posto: per la benzina ${secondo(B)}; per il gasolio ${secondo(G)}.`) : "", ...["GPL", "Metano"].filter(k => k !== mio).map(k => { const L = V(k); return L.length ? `Il ${k === "GPL" ? "GPL" : "metano"} c'è da ${dove(L[0].s)}, a ${prezzoLitro(L[0].p)}.` : ""; })]);
+}
+async function notizieComplete() {
+  const pulito = t => { const e = document.createElement("textarea"); e.innerHTML = String(t || ""); return e.value.replace(/\s+/g, " ").trim(); };
+  const L = ((await leggi(SITO + "dati.json")).notizie || []).slice(0, 5).map(n => { const e = pulito(n.estratto), m = /^(.{30,260}?[a-zà-ú"”\d])\.(?= |$)/.exec(e.replace(/\.{3}$|…$/, "")), t = pulito(n.titolo).replace(/[.!?]*$/, x => x || "."); return `${esc(t)}${m ? " " + esc(m[1]) + "." : ""}`; });
+  return L.length ? unisci(L) : "";
+}
+async function tvCompleta() {
+  const s = Scelte.leggi(), C = await canali(), g = giorno(), dopo = Math.max(s.tvDa ?? 1260, g.min - 20);
+  if (s.canali?.length) return (await mieiCanali(s.canali, s.tvDa, 3)) || "Per i tuoi canali non ho altri programmi, oggi.";
+  const L = C.map(c => { const T = ((c.giorni || {})[g.iso] || []).filter(p => p.b > g.min && p.b - p.a >= 40).sort((a, z) => a.a - z.a), P = T.find(p => p.a >= dopo - 15 && p.a < Math.min(1430, dopo + 90)) || T.find(p => p.a <= dopo + 15 && p.b > dopo + 15); return P ? `${esc(c.nome)}, ${P.a <= g.min ? "adesso" : alleOre(P.a % 1440)}: ${esc(P.t)}` : ""; }).filter(Boolean);
+  return L.length ? unisci(["Stasera.", ...L.map(x => x + ".")]) : "";
+}
+const COMPLETE = { riepilogo: riepilogoPersonale, meteo: meteoCompleto, farmacie: farmacieComplete, guardia: guardiaCompleta, medico: medicoCompleto, rifiuti: rifiutiCompleti, supermercato: supermercatiCompleti, menu: menuCompleto, palestra: palestraCompleta, necrologi: necrologiCompleti, carnevale: carnevaleCompleto, comune: comuneCompleto, treni: treniCompleti, benzina: carburantiCompleti, notizie: notizieComplete, tv: tvCompleta };
+
 
 // ---- capire le scelte dette a voce
 const TIPI = {                                           // chiave: { re: come si chiama, chiedi: domanda, di: come si dice }
@@ -1465,7 +1606,7 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
     if (P) { S.offerte[P[0]] = true; S.proposta = P[3]; voce += ` <break time="300ms"/> ${P[2]}`; }
     return dico(voce);
   }
-  return { rispondi, stato: S, lascia: () => { S.proposta = S.attesa = null; }, aspettaNumero: () => !!S.attesa && /treno|canali/.test(S.attesa.k || "") || /a che ora[^?]*\?$/.test(S.ultima), daCapo: () => { S.memo = {}; S.nuova = true; S.proposta = S.attesa = null; }, sospesa: f => { const t = spoglia(f); return SOSPESA.test(t) && t.split(" ").length < 14 && !/^(si|e|che|quando|quanto|dove)$/.test(t); } };
+  return { rispondi, stato: S, lascia: () => { S.proposta = S.attesa = null; }, completa: (r, v) => { if (!v || S.attesa) return r; S.proposta = null; S.ultima = v; return dico(v); }, aspettaNumero: () => !!S.attesa && /treno|canali/.test(S.attesa.k || "") || /a che ora[^?]*\?$/.test(S.ultima), daCapo: () => { S.memo = {}; S.nuova = true; S.proposta = S.attesa = null; }, sospesa: f => { const t = spoglia(f); return SOSPESA.test(t) && t.split(" ").length < 14 && !/^(si|e|che|quando|quanto|dove)$/.test(t); } };
 }
 
 // ================================================================ impostazioni
@@ -1533,7 +1674,7 @@ function diTelefono(testo, mio) {                                // mai fermi: s
     smetti = () => { speechSynthesis.cancel(); fine(); }; u.onend = u.onerror = fine; speechSynthesis.speak(u);
   });
 }
-const frasi = t => (t.match(/[^.;!?…]+(?:[.;!?…]+(?=\s|$)|$)|[.;!?…]+/g) || [t]).reduce((L, x) => { const u = L[L.length - 1]; if (u !== undefined && (u + x).length < 170) L[L.length - 1] = u + x; else L.push(x); return L; }, []).map(x => x.trim()).filter(Boolean);      // Chrome taglia le letture lunghe: una frase o due per volta
+const frasi = t => t.replace(/([.;!?…])\s+/g, "$1\n").split("\n").reduce((L, x) => { x = x.trim(); if (!x) return L; const u = L[L.length - 1]; if (u !== undefined && (u + x).length < 170) L[L.length - 1] = u + " " + x; else L.push(x); return L; }, []);      // Chrome taglia le letture lunghe: una frase o due per volta
 let finito = 0;                                          // quando Giulia ha smesso di parlare
 async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pezzi, da, frase } se chi ascolta ha cominciato a parlare: la voce tace subito
   passo = piano || DIALOGO.stato.lenta ? 0.8 : 1;
@@ -1595,7 +1736,7 @@ async function registra(mio, gia) {                      // gia: quello che è s
   const subito = !gia && pronto && Date.now() - finito < 1500;                 // il microfono era già aperto: vale anche quello che si è detto appena ha finito
   try {
     return await new Promise((ok, no) => {
-      const pezzi = gia ? [...gia] : subito ? mic.coda.filter(d => d.ora > finito + 40) : [], ms = mic.ms, hz = mic.hz; let tempo = 0, fondo = gia ? 0.01 : 1, forti = 0, voce = gia ? 1 : 0, ultimo = 0;
+      const pezzi = gia ? [...gia] : subito ? mic.coda.filter(d => d.ora > finito + 40) : [], ms = mic.ms, hz = mic.hz; let tempo = 0, fondo = gia ? 0.01 : 1, forti = 0, voce = gia ? 1 : 0, ultimo = 0, mandata = -1, invii = 0, prova = null;
       chiudiMic = ok; const inizio = Date.now(), attesa = pazienza || ATTESA;
       guardia = setInterval(() => { if (!mic || Date.now() - mic.vivo > 3000) no(new Error("microfono muto")); }, 1000);      // l'iPhone a volte lo spegne: si riapre
       mic.blocco = (d, forza) => {
@@ -1604,7 +1745,10 @@ async function registra(mio, gia) {                      // gia: quello che è s
         pezzi.push(d);
         if (forza > soglia) { ultimo = tempo; if (++forti > 2 && !voce) voce = tempo; } else forti = 0;
         if (!voce) { while (pezzi.length * ms > 800) pezzi.shift(); if (tempo > attesa) ok(null); }
-        else if (tempo - ultimo > (!gia && ultimo - voce < 500 ? SILENZIO + 250 : SILENZIO) || tempo - voce > MASSIMO) ok({ pezzi, hz, durata: ultimo - voce, attesa: Date.now() - inizio - (tempo - voce) });
+        else if (invii < 3 && mandata !== ultimo && tempo - ultimo > ANTICIPO && ultimo - voce < BREVE) {      // parola breve: si manda subito a riconoscere, senza aspettare tutto il silenzio
+          const mia = mandata = ultimo; invii++; const p = prova = trascrivi({ pezzi: [...pezzi], hz, durata: ultimo - voce }); p.then(testo => { if (mia === ultimo && basta1(testo)) ok({ testo, durata: ultimo - voce, attesa: Date.now() - inizio - (tempo - voce) }); }, () => { if (prova === p) mandata = -1; });
+        }
+        else if (tempo - ultimo > (!gia && ultimo - voce < 500 ? SILENZIO + 250 : SILENZIO) || tempo - voce > MASSIMO) ok({ pezzi, hz, prova: mandata === ultimo ? prova : null, durata: ultimo - voce, attesa: Date.now() - inizio - (tempo - voce) });
       };
       if (!gia && !subito) segnale();
     });
@@ -1628,6 +1772,28 @@ function conTelefono(mio) {                              // riserva: riconoscime
 }
 // parole di una sillaba che il riconoscitore scrive male: "Sì" diventa "C.", "Esci!" diventa "Eschi"
 const ripulisci = testo => { const t = spoglia(testo); return /^(c|ci|s|sci|see|csi|xi|shi)$/.test(t) ? "Sì" : /^(giulia )?(eschi|eski|esch|eshi|e sci|ecci|esc)$/.test(t) ? "Esci" : testo.trim(); };
+const ANTICIPO = 330, BREVE = 1300;                      // ms: silenzio dopo cui una parola breve parte per il riconoscimento; quanto è lunga al massimo una parola breve
+const basta1 = t => /^(si|no|esci|stop|basta|grazie|ok|si grazie|no grazie)$/.test(spoglia(t)) || numeroDetto(t) > 0;      // frasi già complete così: non serve aspettare altro
+let premessa = null;                                     // "Numero", detto da Isabella: attaccato davanti a una parola breve fa capire al riconoscitore che cosa aspettarsi ("dieci" da solo diventava "Dì anche qui")
+async function chiediTesto(r) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
+  try {
+    const x = await fetch(TRASCRIVI + "ascolta", { method: "POST", body: wav(r), signal: stop.signal });
+    if (x.status === 429 || x.status === 503) { if (Ric) riserva = true; throw new Error(riserva ? "riserva" : x.status === 429 ? "limite" : "servizio"); }
+    if (!x.ok) throw new Error("servizio"); return ripulisci((await x.json()).testo || "");
+  } finally { clearTimeout(t); }
+}
+async function trascrivi(r) {                            // le parole brevi si mandano due volte insieme, da sole e con la premessa: vale la prima risposta sicura
+  let rumore = false; const sola = chiediTesto(r); if (!(r.durata < BREVE) || !premessa || premessa.hz !== r.hz || !righe().length) return sola;
+  const zitto = ms => new Float32Array(Math.round(r.hz * ms / 1000)), coda = Math.ceil(900 / (r.pezzi[0].length / r.hz * 1000)) + Math.ceil(r.durata / (r.pezzi[0].length / r.hz * 1000));
+  const conPremessa = chiediTesto({ hz: r.hz, pezzi: [zitto(100), premessa.dati, zitto(80), ...r.pezzi.slice(-coda), zitto(150)] }).then(t => { const x = t.replace(/^\W*numer\w*\W*/i, ""), n = x !== t ? numeroDetto(x) : 0; if (x !== t && !x.trim()) rumore = true; return n ? (DIALOGO.aspettaNumero() ? x : "Numero " + n) : ""; });
+  sola.catch(() => {}); conPremessa.catch(() => {});
+  return new Promise((ok, no) => {
+    let mancano = 2, testo = null, numero = "", errore = null; const chiuso = () => { if (--mancano) return; numero && !/^(si|no|esci)$/.test(spoglia(testo || "")) ? ok(numero) : testo !== null ? ok(rumore && !basta1(testo) ? "" : testo) : no(errore); };
+    sola.then(t => { testo = t; if (basta1(t)) ok(t); }, e => { errore = e; }).then(chiuso);
+    conPremessa.then(t => { numero = t; if (t && !DIALOGO.stato.proposta && !DIALOGO.stato.attesa) ok(t); }, () => {}).then(chiuso);
+  });
+}
 let attesaVoce = 0;                                      // quanto è rimasta zitta la persona prima di parlare
 async function senti(mio, gia) {                              // null = nessuno ha parlato
   await pronta(); if (mio !== turno) return null; segna("ascolta");
@@ -1637,12 +1803,7 @@ async function senti(mio, gia) {                              // null = nessuno 
   if (scritto && mio === turno) return daScritto();
   if (!r || mio !== turno) return null; attesaVoce = r.attesa || 0;
   segna("pensa"); intercala(mio, r.durata < 700 ? PRIMO + 1000 : PRIMO);      // un colpo di tosse non merita un "un attimo"
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
-  try {
-    const x = await fetch(TRASCRIVI + "ascolta", { method: "POST", body: wav(r), signal: stop.signal });
-    if (x.status === 429 || x.status === 503) { if (Ric) riserva = true; throw new Error(riserva ? "riserva" : x.status === 429 ? "limite" : "servizio"); }
-    if (!x.ok) throw new Error("servizio"); return ripulisci((await x.json()).testo || "");
-  } finally { clearTimeout(t); }
+  return r.testo ?? await (r.prova || trascrivi(r));
 }
 
 // ================================================================ onde: entrano nel logo mentre si ascolta (seguono la voce vera), escono mentre parla, gialle mentre cerca la risposta
@@ -1680,6 +1841,13 @@ function onde(tela, logo) {
 // ================================================================ Giulia
 const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso aiutarti?";
 const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio il riepilogo di oggi, oppure dimmi un numero dell'elenco.";
+const INVITO = "Numero.";                       // detta da Isabella, si attacca davanti alle parole brevi prima di farle riconoscere (vedi trascrivi)
+async function prepara(mio) {                            // all'apertura, in sottofondo: i dati di tutte le voci dell'elenco e le frasi di conferma, così le risposte partono subito
+  isabella(INVITO).then(b => { if (!b) return; const d = b.getChannelData(0), k = Math.round(b.sampleRate * 0.05); let a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < 0.015) a++; while (z > a && Math.abs(d[z]) < 0.015) z--; premessa = { hz: b.sampleRate, dati: d.slice(Math.max(0, a - k), z + k) }; });      // senza il silenzio prima e dopo
+  for (const [u, s] of [[SITO + "dati.json", 300], [SITO + "medici.json", 3600], [SITO + "albo.json", 1800], [SITO + "decessi.json", 300], [SITO + "eventi-carnevale.json", 3600], [SITO + "tv.json", 1800], [METEO, 900], [METEO_PIU, 900], [TRENI + "putignano.json", 45]]) leggi(u, s).catch(() => {});
+  menuDiOggi().catch(() => {}); posti().catch(() => {});
+  for (const f of righe().map((_, i) => conferma(i + 1))) if (mio === turno) await isabella(f);
+}
 const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
 
 const CONFERMI = "Confermi l'uscita?", USCITA = /^((si |voglio |vorrei |fammi |posso )?(esci|esce|esco|uscire|uscita|chiudi|chiudere)|torna indietro|torna all app|(esci|chiudi) (da |dalla |dall |la |l )?(voce|app|applicazione|programma)|esci (da qui|per favore|adesso|subito))$/;
@@ -1708,12 +1876,14 @@ async function aiuto(frase, prima) {                     // frase non capita: la
 const DIALOGO = creaDialogo(chiediSkill, aiuto);
 // l'elenco numerato sullo schermo (sta in index.html, id voce-elenco): "3", "tre", "la terza", "numero tre", "tre, orari del mio medico" -> la riga 3
 const righe = () => [...document.querySelectorAll("#voce-elenco [data-dice]")];
-const NUMERI = [[], ["uno", "prim[oa]", "1"], ["due", "second[oa]", "duo"], ["tre", "terz[oa]", "tree"], ["quattro", "quart[oa]", "quatro"], ["cinque", "quint[oa]"], ["sei", "sest[oa]"], ["sette", "settim[oa]", "sete"], ["otto", "ottav[oa]", "oto"], ["nove", "non[oa]", "nuove"], ["dieci", "decim[oa]"], ["undici", "undicesim[oa]"], ["dodici", "dodicesim[oa]"], ["tredici", "tredicesim[oa]"], ["quattordici", "quattordicesim[oa]"], ["quindici", "quindicesim[oa]"], ["sedici", "sedicesim[oa]"], ["diciassette"], ["diciotto"], ["diciannove"], ["venti"]];
+const NUMERI = [[], ["uno", "prim[oa]", "1"], ["due", "second[oa]", "duo"], ["tre", "terz[oa]", "tree"], ["quattro", "quart[oa]", "quatro"], ["cinque", "quint[oa]"], ["sei", "sest[oa]", "sai"], ["sette", "settim[oa]", "sete"], ["otto", "ottav[oa]", "oto"], ["nove", "non[oa]", "nuove"], ["dieci", "decim[oa]", "dici", "diecci"], ["undici", "undicesim[oa]", "unici", "undi"], ["dodici", "dodicesim[oa]"], ["tredici", "tredicesim[oa]"], ["quattordici", "quattordicesim[oa]"], ["quindici", "quindicesim[oa]"], ["sedici", "sedicesim[oa]", "sedghi", "sedci"], ["diciassette"], ["diciotto"], ["diciannove"], ["venti"]];
+const SINONIMI = { meteo: /^(che tempo fa|previsioni( del tempo)?|tempo|previsioni meteo)$/, farmacie: /^farmacia$/, guardia: /^guardia medica$/, medico: /^mio medico$/, rifiuti: /^spazzatura$/, supermercato: /^(supermercati|mio supermercato)$/, menu: /^(menu del giorno|mia rosticceria)$/, necrologi: /^necrologio$/, benzina: /^(carburant[ei]|gasolio|benzina e gasolio)$/, treni: /^treno$/, tv: /^(televisione|stasera in televisione)$/, notizie: /^notizia$/ };
 function numeroDetto(frase) {                            // -> 0 se non è un numero dell'elenco
   const t = spoglia(frase).replace(/^((giulia|allora|ok|senti|dimmi|dammi|leggimi|apri|voglio|vorrei|scelgo|fammi|il|la|l|lo|numero|domanda|riga|punto|opzione|voce) )+/, "").replace(/( (grazie|giulia|per favore|per piacere))+$/, ""), W = t.split(" ");
-  const n = /^\d{1,2}$/.test(W[0]) ? +W[0] : NUMERI.findIndex(L => L.some(x => new RegExp("^" + x + "$").test(W[0]))); if (n < 1) return 0;
+  const n = /^\d{1,2}$/.test(W[0]) ? +W[0] : NUMERI.findIndex(L => L.some(x => new RegExp("^" + x + "$").test(W[0]))); if (n < 1) return righe().findIndex(b => [b.dataset.dice, b.querySelector("span").textContent].some(x => spoglia(x) === t) || SINONIMI[b.dataset.piu]?.test(t)) + 1;
   const resto = W.slice(1).join(" "), riga = righe()[n - 1]; return !resto || W.every(x => x === W[0]) || riga && resto === spoglia(riga.querySelector("span").textContent) ? n : 0;
 }
+const conferma = n => `${n}, ${righe()[n - 1].querySelector("span").textContent}.`;      // "2, Meteo.": Giulia la dice appena capisce il numero, mentre prepara la risposta
 const accendi = n => righe().forEach((b, i) => { b.classList.toggle("scelta", i === n - 1); if (i === n - 1) b.scrollIntoView?.({ block: "nearest" }); });
 const scritta = t => { if (t) spia?.({ sente: t }); const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
@@ -1725,7 +1895,7 @@ function senzaEco(frase, detta) {                        // le prime parole che 
 }
 async function dialogo(saluto) {                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
   const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false; pazienza = 0;
-  if (saluto) { segna("pronta"); (async () => { for (const f of [SALUTO, ...frasi(PRESENTAZIONE), ...ATTESE.flat()]) if (mio === turno) await isabella(f); })(); await apriMic(mio).catch(() => {}); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; const x = await parla(SALUTO, mio); if (mio !== turno) return; daPresentare = !x; pazienza = x ? 0 : MUTI; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: SALUTO }; } }
+  if (saluto) { segna("pronta"); (async () => { for (const f of [SALUTO, ...frasi(PRESENTAZIONE), ...ATTESE.flat()]) if (mio === turno) await isabella(f); })(); prepara(mio); await apriMic(mio).catch(() => {}); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; const x = await parla(SALUTO, mio); if (mio !== turno) return; daPresentare = !x; pazienza = x ? 0 : MUTI; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: SALUTO }; } }
   while (mio === turno) {
     let frase;
     const detto = gia; gia = null; try { frase = await senti(mio, detto); }
@@ -1761,9 +1931,11 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
     }
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
-    if (n) { frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
-    let r; segna("pensa"); intercala(mio);
-    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
+    let piu = "", completa = null, titolo = null;
+    if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
+    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return di(conferma(n), mio); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
+    else { segna("pensa"); intercala(mio); }
+    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
     ignorate = 0; const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
