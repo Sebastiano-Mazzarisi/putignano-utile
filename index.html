@@ -2252,8 +2252,8 @@
     .tv-clk { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 1.6rem; color: #fff; background: #12161c; border: 1px solid #3e4858; border-radius: 6px; padding: 1px 9px; text-shadow: 0 0 8px rgba(255,255,255,.45); }
     .tv-big { background: linear-gradient(#11161e,#0c1016); border: 1px solid #364151; border-radius: 14px; padding: 13px 14px 12px; }
     .tv-lab { font-size: .68rem; letter-spacing: 3px; color: #8b95a3; font-weight: 700; }
-    .tv-ora { color: #f5c400; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 3.6rem; font-weight: 700; line-height: 1; margin: 6px 0 2px; text-shadow: 0 0 10px rgba(245,196,0,.35); }
-    .tv-ora s { font-size: 1.3rem; color: #7a6a20; margin-left: 8px; }
+    .tv .tv-ora { color: #f5c400; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 3.6rem; font-weight: 700; line-height: 1; margin: 6px 0 2px; text-shadow: 0 0 10px rgba(245,196,0,.35); }
+    .tv .tv-ora s { font-size: 1.3rem; color: #7a6a20; margin-left: 8px; }
     .tv-giorno { font-size: .8rem; color: #ffb84d; font-weight: 800; }
     .tv-dest { font-size: 1.5rem; font-weight: 900; color: #fff; line-height: 1.15; }
     .tv-via { font-size: .82rem; color: #aab3bf; margin-top: 3px; }
@@ -14760,7 +14760,53 @@ window.__puSha256 = (testo) => {
   html.vista-pc .vs-barra.vs-due-righe { flex-wrap: nowrap; justify-content: flex-start; padding: 10px 28px; background: #ffffff; border-bottom: 1px solid #cbd5e1; box-shadow: none; }
   html.vista-pc .vs-barra.vs-due-righe .vs-titolo { order: 0; flex: 1; text-align: left; color: #0f172a; font-size: 1.6rem; cursor: default; }
   html.vista-pc #vs-prec, html.vista-pc #vs-succ, html.vista-pc #vs-lente, html.vista-pc #vs-home { display: none; }
-  html.vista-pc .vs-corpo:not(.vs-pdf) { max-width: 1160px; margin: 0; padding: 20px 28px 36px; }
+  /* ---- servizi: tutta la larghezza e riquadri compatti, affiancati in colonne uguali. Si leggono per righe, da sinistra a destra,
+     nello stesso ordine del telefono (alfabetico, per prezzo, per data...) */
+  html.vista-pc .vs-corpo:not(.vs-pdf) { max-width: none; margin: 0; padding: 16px 28px 28px; }
+  html.vista-pc #vs-corpo .vs-card { margin: 0; }
+  html.vista-pc #vs-corpo .vs-card:not(:has(> .sez-corpo > .btn-grid)) { padding: 14px 16px !important; }
+  html.vista-pc #vs-corpo :is(.vs-card:has(.ct, .sg-wrap, .imp-guida, .pk), .vs-card:has(> .sez-corpo > .ae-box:not(.pm-box))) { max-width: 1160px; }   /* moduli e tabelloni: righe troppo lunghe si leggono male */
+  html.vista-pc #vs-corpo :is(#medici-content .med-lista, #pediatri-content .med-lista, .scap-lista, .amb-lista, #veterinari-content, .link-list.srv-std, #albo-viabilita, #albo-avvisi, #albo-bandi, #albo-matrimoni, #decessi-content, #agenzie-content, .fuel-list, #supermercati-content, .news-list, .cv-box, .jf-box, #dae-content, .farm-prossimi, #farm-elenco):not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 10px; align-items: stretch; }
+  html.vista-pc #vs-corpo :is(#medici-content .med-lista, #pediatri-content .med-lista, .scap-lista, .amb-lista, #veterinari-content, .link-list.srv-std, #albo-viabilita, #albo-avvisi, #albo-bandi, #albo-matrimoni, #decessi-content, #agenzie-content, .fuel-list, #supermercati-content, .news-list, .cv-box, .jf-box, #dae-content, .farm-prossimi, #farm-elenco) > * { grid-column: 1 / -1; margin: 0 !important; min-width: 0; max-width: none; }
+  html.vista-pc #vs-corpo :is(#medici-content .med-lista, #pediatri-content .med-lista, .scap-lista, .amb-lista, #veterinari-content, .link-list.srv-std, #albo-viabilita, #albo-avvisi, #albo-bandi, #albo-matrimoni, #decessi-content, #agenzie-content, .fuel-list, #supermercati-content, .news-list, .cv-box, .jf-box, #dae-content, .farm-prossimi, #farm-elenco) > :is(.med-voce, .scap-voce, .amb-voce, .vet-voce, .servizio, .alb-voce, .dec-voce, .age-voce, .fuel-item, .sm-voce, .news-item, .cv-evento, .jf-corso, .dae-voce, .farm-row) { grid-column: auto; padding: 9px 12px; }
+  html.vista-pc #vs-corpo #dae-content > .dae-blocco { display: contents; }
+  html.vista-pc #vs-corpo #dae-content > .dae-blocco > * { margin: 0 !important; min-width: 0; padding-top: 9px; padding-bottom: 9px; }
+  html.vista-pc #vs-corpo #dae-content .dae-gruppo { grid-column: 1 / -1; padding-bottom: 0; }
+  html.vista-pc #vs-corpo :is(.jf-corso, .cv-evento) { min-height: 0; }
+  html.vista-pc #vs-corpo :is(.med-azioni, .amb-azioni, .vet-azioni, .srv-azioni, .fuel-azioni, .sm-azioni, .dae-azioni, .farm-azioni, .dec-azioni, .scap-azioni) :is(a, button) { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+  html.vista-pc #vs-corpo :is(.med-nota, .vet-nota, .alb-nota, .dec-nota, .amb-nota) { padding-top: 8px; padding-bottom: 8px; }
+  html.vista-pc #vs-corpo .med-cerca { max-width: 26rem; }
+  html.vista-pc #vs-corpo .filter-bar { justify-content: flex-start; }
+  html.vista-pc #vs-corpo .filter-bar .filter-btn { flex: 0 0 auto; min-width: 8rem; min-height: 0; padding: 7px 16px; }
+  /* ---- stesso stile di "Oggi a Putignano": riquadri bianchi con la fascia del colore dell'area, direttamente sul fondo grigio */
+  html.vista-pc #vs-corpo .vs-card:has(:is(.med-lista, .amb-lista, #veterinari-content, .link-list.srv-std, #albo-viabilita, #decessi-content, .fuel-list, #supermercati-content, .news-list, #dae-content)) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  html.vista-pc #vs-corpo :is(.med-voce, .scap-voce, .amb-voce, .vet-voce, .servizio, .alb-voce, .dec-voce, .age-voce, .fuel-item, .sm-voce, .news-item, .dae-voce, .farm-row) { background: #ffffff; border: 1px solid #cbd5e1; border-top: 5px solid var(--pc-c, #1d4ed8); border-radius: 14px; box-shadow: none; }
+  html.vista-pc #vs-corpo :is(.med-voce, .scap-voce, .amb-voce, .vet-voce, .servizio, .alb-voce, .dec-voce, .age-voce, .fuel-item, .sm-voce, .news-item, .dae-voce, .farm-row):hover { border-color: var(--pc-c, #1d4ed8); }
+  html.vista-pc #vs-corpo :is(.alb-voce.oggi, .dec-voce.recente, .news-item.news-oggi, .dae-voce.h24, .amb-voce.principale, .scap-voce.vicina) { background: #fef9c3; }   /* in evidenza: come l'allerta nella prima videata */
+  html.vista-pc #vs-corpo .sm-voce.chiuso { background: #f1f5f9; }
+  html.vista-pc #vs-corpo .link-list.srv-std { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)) !important; }
+  html.vista-pc #vs-corpo .jf-azioni { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; }
+  /* Emergenze: tre colonne (nazionali, pubblica utilità, locali), una riga per numero */
+  html.vista-pc #vs-corpo .vs-card:has(> .sez-corpo > .btn-grid) > .sez-corpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 16px; align-items: start; }
+  html.vista-pc #vs-corpo .btn-grid { grid-template-columns: 1fr !important; gap: 7px !important; padding: 12px !important; margin: 0 !important; }
+  html.vista-pc #vs-corpo .btn-grid::before { font-size: 1rem; font-weight: 800; color: #0f172a; padding: 0 2px 2px; }
+  html.vista-pc #vs-corpo .btn-grid.em-g1::before { content: "Emergenze nazionali"; } html.vista-pc #vs-corpo .btn-grid.em-g2::before { content: "Pubblica utilità"; } html.vista-pc #vs-corpo .btn-grid.em-g3::before { content: "Numeri di Putignano"; }
+  html.vista-pc #vs-corpo .btn-grid > .call-btn { flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 10px; min-height: 0 !important; padding: 7px 14px !important; font-size: .98rem !important; text-align: left; }
+  html.vista-pc #vs-corpo .btn-grid > .call-btn span.num { margin: 0 0 0 auto; font-size: 1.2rem !important; }
+  /* Farmacie, Che butto?, Meteo, Pullman, Putignano in numeri: i blocchi grandi uno accanto all'altro */
+  html.vista-pc #vs-corpo #farm-content:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 14px; align-items: start; }
+  html.vista-pc #vs-corpo #farm-content > * { margin: 0 !important; } html.vista-pc #vs-corpo #farm-content > .ft-fonti { grid-column: 1 / -1; }
+  html.vista-pc #vs-corpo #farm-content > .farm-prossimi { grid-template-columns: 1fr; border: 0; padding: 0; }
+  html.vista-pc #vs-corpo #farm-guardia:not([hidden]) { max-width: 1160px; }
+  html.vista-pc #vs-corpo #diff-content { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  html.vista-pc #vs-corpo #diff-content > * { margin: 0 !important; } html.vista-pc #vs-corpo #diff-content > .note { grid-column: 1 / -1; }
+  html.vista-pc #vs-corpo .sez-corpo:has(> #meteo-content) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  html.vista-pc #vs-corpo #servizio-allerta { margin: 0 !important; }
+  html.vista-pc #vs-corpo .sez-corpo:has(> .pm-box) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 14px; align-items: start; }
+  html.vista-pc #vs-corpo .sez-corpo > .pm-box { grid-row: 1 / span 2; } html.vista-pc #vs-corpo .sez-corpo:has(> .pm-box) > * { margin: 0 !important; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti):not([hidden]) { columns: 2; column-gap: 28px; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > * { break-inside: avoid; }
+  html.vista-pc #vs-corpo .nt-h { break-after: avoid; } html.vista-pc #vs-corpo :is(.nt-box, .nt-nota, .ft-fonti) { column-span: all; }
   /* Oggi a Putignano */
   #pc-oggi { grid-column: 1 / -1; min-width: 0; }
   #pc-oggi h2 { font-size: 1.55rem; font-weight: 900; margin-bottom: 14px; color: #0f172a; }
@@ -14817,7 +14863,7 @@ window.__puSha256 = (testo) => {
     if (vista.classList.contains("nascosto")) aperto = "";
     menu.querySelectorAll("button").forEach(b => { const si = b.dataset.casa ? !aperto : b.dataset.sez === aperto; b.classList.toggle("qui", si); si ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   }
-  document.addEventListener("pu:sezione-aperta", (e) => { aperto = e.detail ? e.detail.id : ""; segna(); const q = menu.querySelector(".qui"); if (q) q.scrollIntoView({ block: "nearest" }); });
+  document.addEventListener("pu:sezione-aperta", (e) => { aperto = e.detail ? e.detail.id : ""; segna(); { const d = $(aperto), a = d && AREE.find(x => x.k === d.dataset.area); vista.style.setProperty("--pc-c", a ? a.colore : "#1d4ed8"); } const q = menu.querySelector(".qui"); if (q) q.scrollIntoView({ block: "nearest" }); });
   new MutationObserver(segna).observe(vista, { attributes: true, attributeFilter: ["class"] });
   // pallino colorato accanto ai servizi con novità (gli stessi evidenziati nella vista del telefono)
   function novita() {
