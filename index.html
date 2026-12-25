@@ -44,6 +44,8 @@
     // ma le sessioni non entrano nelle statistiche (come per il gestore). Vale fino alla chiusura della scheda.
     // computer (Windows, Mac, Linux) e non telefono o tablet (l'iPad si presenta come Mac ma ha lo schermo tattile)
     window.__puSuComputer = !/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    // GESTIONE DELLA TV tolta temporaneamente (25/12/2026): con true tornano l'icona 📺 e l'invio alla TV da "Segui il treno"
+    window.__puTvAttiva = false;
     window.PU_TEST = (function () {
       try {
         // anche l'anteprima locale dal PC (localhost, .Anteprima-locale.bat) è sempre in modalità test
@@ -4094,7 +4096,7 @@ window.__puSha256 = (testo) => {
       ov.id = "segui-ov"; ov.className = "segui-ov"; ov.hidden = true;
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il treno'><div class='segui-testa'><div><div class='segui-titolo' id='segui-titolo'></div>" +
         "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'>" +
-        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Segui sulla TV' aria-label='Segui il treno sulla TV' hidden><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='2.5' y='5' width='19' height='12.5' rx='2' fill='none' stroke='currentColor' stroke-width='2.2'/><path d='M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden></span></button>" +
+        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Annunci a voce' aria-label='Annunci a voce del treno' hidden>" + (window.__puTvAttiva ? "" : "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") + "<svg" + (window.__puTvAttiva ? "" : " style='display:none'") + " viewBox='0 0 24 24' aria-hidden='true'><rect x='2.5' y='5' width='19' height='12.5' rx='2' fill='none' stroke='currentColor' stroke-width='2.2'/><path d='M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden></span></button>" +
         "<button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
         "<span class='ico-pdf'>PDF</span></button>" +
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
@@ -4376,7 +4378,7 @@ window.__puSha256 = (testo) => {
     let elencoTv = { k: "", lista: [], t: 0, cerca: false };
     const K_ULTIMA_TV = "putignano-utile-ultima-tv";
     const conCodice = () => { try { return !!localStorage.getItem(K_CODICE); } catch (e) { return false; } };
-    const tvDisponibile = () => VOCE_GESTORE || conCodice();
+    const tvDisponibile = () => window.__puTvAttiva && (VOCE_GESTORE || conCodice());
     async function cercaTv(k) {
       if (!k || elencoTv.cerca) return;
       elencoTv.cerca = true; statoVoce();
@@ -4445,7 +4447,7 @@ window.__puSha256 = (testo) => {
       icona.hidden = !mostra && !suDev && !suTv;
       icona.classList.toggle("attivo-dev", suDev);
       icona.classList.toggle("attivo-tv", suTv);
-      icona.title = suDev && suTv ? "Segui: treno sulla TV e annunci su questo dispositivo" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: il treno è sulla TV" : "Segui sulla TV";
+      icona.title = suDev && suTv ? "Segui: treno sulla TV e annunci su questo dispositivo" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: il treno è sulla TV" : window.__puTvAttiva ? "Segui sulla TV" : "Annunci a voce";
       document.getElementById("segui-annunci-tv").hidden = !suTv;
       if (icona.hidden) pan.hidden = true;
       // annunci su questo dispositivo
@@ -5139,7 +5141,7 @@ window.__puSha256 = (testo) => {
     // l'indirizzo della bacheca nel browser della TV.
     (function () {
       const btn = document.getElementById("btn-tv");
-      if (!btn) return;
+      if (!btn || !window.__puTvAttiva) return;
       const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const CAST_POSSIBILE = !IOS && !!window.chrome && /Chrome\//.test(navigator.userAgent) && window.isSecureContext;
       const URL_TV = location.origin + location.pathname + "?tv=1";
@@ -14716,6 +14718,160 @@ window.__puSha256 = (testo) => {
     window.__puSeguiPullman = segui;
   })();
 </script>
+<!-- ===== VISTA PC =====
+  Su un computer con la finestra larga almeno 1000 punti l'app cambia impaginazione: menu dei servizi sempre a sinistra, a destra
+  "Oggi a Putignano" oppure il servizio aperto. Su telefoni, tablet e finestre strette non cambia niente: la classe "vista-pc"
+  non c'è e tutto questo blocco non ha effetto.
+  VISTA_PC: "prova" = solo aprendo l'indirizzo con ?pc=1 (resta su quel computer; ?pc=0 la toglie) · "si" = per tutti i computer · "no" = spenta -->
+<style>
+  html:not(.vista-pc) :is(#pc-menu, #pc-oggi, #pc-cerca) { display: none !important; }
+  html.vista-pc { --pc-menu: 268px; --pc-alto: 68px; }
+  html.vista-pc body { padding-bottom: 0; }
+  html.vista-pc body > header { position: fixed; inset: 0 0 auto 0; height: var(--pc-alto); z-index: 700; padding: 0 22px; display: flex; align-items: center; gap: 24px; text-align: left; }
+  html.vista-pc body > header h1 { font-size: 1.6rem; width: calc(var(--pc-menu) - 22px); flex: none; white-space: nowrap; }
+  html.vista-pc .header-bar { margin: 0 0 0 auto; flex: none; flex-wrap: nowrap; }
+  #pc-cerca { flex: 0 1 560px; min-width: 180px; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 1rem; font-weight: 600; text-align: left; cursor: text; }
+  #pc-cerca svg { width: 20px; height: 20px; flex: none; }
+  html.vista-pc #btn-cerca { display: none !important; }
+  /* menu dei servizi */
+  #pc-menu { position: fixed; top: var(--pc-alto); left: 0; bottom: 0; width: var(--pc-menu); z-index: 600; overflow-y: auto; scrollbar-width: thin; background: #ffffff; border-right: 1px solid #cbd5e1; padding: 12px 10px 24px; }
+  #pc-menu button { appearance: none; border: 0; background: transparent; width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 10px; min-height: 32px; border-radius: 9px; font: inherit; font-size: .97rem; font-weight: 600; color: #1e293b; text-align: left; cursor: pointer; box-shadow: none !important; }
+  #pc-menu button .i { width: 24px; flex: none; text-align: center; font-size: 1.08rem; line-height: 1; }
+  #pc-menu button .n { flex: 1; min-width: 0; }
+  #pc-menu button:hover { background: #eef2ff; }
+  #pc-menu button.qui { background: var(--c, #1d4ed8); color: #ffffff; font-weight: 800; }
+  #pc-menu button:focus-visible, .pc-riq:focus-visible, #pc-cerca:focus-visible { outline: 3px solid #f5a314; outline-offset: 1px; }
+  #pc-menu .g { display: block; margin: 14px 10px 3px; font-size: .8rem; font-weight: 800; line-height: 1.25; color: var(--s, #334155); }
+  #pc-menu .p { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid rgba(15, 23, 42, .35); }
+  /* zona a destra */
+  html.vista-pc main.container { max-width: 1700px; margin: 0 0 0 var(--pc-menu); padding: calc(var(--pc-alto) + 22px) 28px 24px; }
+  html.vista-pc :is(#aree-griglia, #area-testa, #sez-griglia, #pref-apri) { display: none !important; }
+  html.vista-pc body:not(.pu-cerca-attiva) #preferiti-box { display: grid !important; }
+  html.vista-pc body.pu-cerca-attiva #pc-oggi { display: none; }
+  html.vista-pc footer { margin-left: var(--pc-menu); max-width: none; }
+  html.vista-pc #vista-sezione { inset: var(--pc-alto) 0 0 var(--pc-menu); z-index: 500; }
+  html.vista-pc .vs-barra.vs-due-righe { flex-wrap: nowrap; justify-content: flex-start; padding: 10px 28px; background: #ffffff; border-bottom: 1px solid #cbd5e1; box-shadow: none; }
+  html.vista-pc .vs-barra.vs-due-righe .vs-titolo { order: 0; flex: 1; text-align: left; color: #0f172a; font-size: 1.6rem; cursor: default; }
+  html.vista-pc #vs-prec, html.vista-pc #vs-succ, html.vista-pc #vs-lente, html.vista-pc #vs-home { display: none; }
+  html.vista-pc .vs-corpo:not(.vs-pdf) { max-width: 1160px; margin: 0; padding: 20px 28px 36px; }
+  /* Oggi a Putignano */
+  #pc-oggi { grid-column: 1 / -1; min-width: 0; }
+  #pc-oggi h2 { font-size: 1.55rem; font-weight: 900; margin-bottom: 14px; color: #0f172a; }
+  .pc-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .pc-riq { appearance: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 168px; padding: 14px 16px; text-align: left; font: inherit; color: #0f172a; background: #ffffff; border: 1px solid #cbd5e1; border-top: 5px solid var(--c); border-radius: 14px; cursor: pointer; }
+  .pc-riq:hover { border-color: var(--c); }
+  .pc-riq .t { font-size: 1rem; font-weight: 800; color: var(--s); }
+  .pc-riq .f { font-size: 1.32rem; font-weight: 900; line-height: 1.2; }
+  .pc-riq .r { font-size: .97rem; line-height: 1.35; color: #334155; }
+  .pc-riq .r b { color: #0f172a; }
+  .pc-riq .due { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc-riq.allerta { background: #fef9c3; }
+</style>
+<script>
+(function () {
+  const VISTA_PC = "prova";
+  const K = "putignano-utile-vista-pc", Q = new URLSearchParams(location.search);
+  if (Q.get("tv") === "1" || !window.__puSuComputer || VISTA_PC === "no") return;
+  let prova = "";
+  try { if (Q.has("pc")) localStorage.setItem(K, Q.get("pc") === "0" ? "" : "1"); prova = localStorage.getItem(K) || ""; } catch (e) { prova = Q.get("pc") === "1" ? "1" : ""; }
+  if (VISTA_PC === "prova" && !prova) return;
+
+  const $ = (id) => document.getElementById(id), esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const AREE = window.__puAree.elenco, vista = $("vista-sezione"), menu = document.createElement("nav"), oggi = document.createElement("section");
+  const servizi = Array.from(document.querySelectorAll("#sez-griglia details.sez")), nome = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
+  let aperto = "";
+  const apri = (id) => { const s = $(id) && $(id).querySelector("summary"); if (s) s.click(); };
+  const casa = () => { window.__puVista.chiudi(); window.scrollTo(0, 0); segna(); };
+
+  // ---- menu a sinistra
+  menu.id = "pc-menu"; menu.setAttribute("aria-label", "Servizi");
+  menu.innerHTML = '<button type="button" data-casa="1"><span class="i">🏠</span><span class="n">Oggi a Putignano</span></button>' + AREE.map(a => {
+    const L = servizi.filter(d => d.dataset.area === a.k); if (!L.length) return "";
+    return '<span class="g" style="--s:' + a.scuro + '">' + esc(a.nome) + '</span>' + L.map(d => '<button type="button" data-sez="' + d.id + '" style="--c:' + a.colore + '"><span class="i" aria-hidden="true">' + esc((d.querySelector(".ico") || {}).dataset?.icona || "•") + '</span><span class="n">' + esc(nome(d)) + '</span></button>').join("");
+  }).join("");
+  menu.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; b.dataset.casa ? casa() : apri(b.dataset.sez); });
+  document.body.appendChild(menu);
+  function segna() {
+    if (vista.classList.contains("nascosto")) aperto = "";
+    menu.querySelectorAll("button").forEach(b => { const si = b.dataset.casa ? !aperto : b.dataset.sez === aperto; b.classList.toggle("qui", si); si ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+  }
+  document.addEventListener("pu:sezione-aperta", (e) => { aperto = e.detail ? e.detail.id : ""; segna(); const q = menu.querySelector(".qui"); if (q) q.scrollIntoView({ block: "nearest" }); });
+  new MutationObserver(segna).observe(vista, { attributes: true, attributeFilter: ["class"] });
+  // pallino colorato accanto ai servizi con novità (gli stessi evidenziati nella vista del telefono)
+  function novita() {
+    document.querySelectorAll("#aree-griglia .area-sez").forEach(v => {
+      const b = menu.querySelector('[data-sez="' + v.dataset.sez + '"]'); if (!b) return;
+      const c = [...v.classList].find(x => /^pu-(attenzione|allerta)/.test(x)), col = !c ? "" : /rossa/.test(c) ? "#dc2626" : /arancione/.test(c) ? "#ea580c" : "#facc15";
+      let p = b.querySelector(".p"); if (!col) { if (p) p.remove(); return; }
+      if (!p) { p = document.createElement("span"); p.className = "p"; p.title = "Ci sono novità"; b.appendChild(p); } p.style.background = col;
+    });
+  }
+  let attesa = 0; new MutationObserver(() => { clearTimeout(attesa); attesa = setTimeout(novita, 200); }).observe($("aree-griglia"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+  // ---- campo di ricerca in alto (apre la ricerca di sempre)
+  const cerca = document.createElement("button"); cerca.type = "button"; cerca.id = "pc-cerca";
+  cerca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>Cerca in tutti i servizi…</span>';
+  cerca.addEventListener("click", () => { casa(); $("btn-cerca").click(); });
+  document.querySelector("body > header h1").after(cerca);
+
+  // ---- Oggi a Putignano
+  oggi.id = "pc-oggi"; oggi.innerHTML = '<h2></h2><div class="pc-griglia"></div>';
+  $("preferiti-box").before(oggi);
+  oggi.addEventListener("click", (e) => { const b = e.target.closest("[data-sez]"); if (b) apri(b.dataset.sez); });
+  const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const data = (s, o) => new Date(s + "T12:00").toLocaleDateString("it-IT", o || { weekday: "long", day: "numeric", month: "long" }), su = (t) => t.replace(/^./, x => x.toUpperCase());
+  const leggi = (u) => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+  const min = (t) => { const [h, m] = String(t).split(":"); return +h * 60 + +m; }, oraMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const R = (t, due) => t ? '<span class="r' + (due ? " due" : "") + '">' + t + "</span>" : "", F = (t) => '<span class="f">' + t + "</span>";
+  const RIQ = {
+    "sez-meteo": async (D) => {
+      const m = await leggi("https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2");
+      const g = m.daily, x = meteoDi(m.current.weather_code), y = meteoDi(g.weather_code[1]), n = (v) => Math.round(v) + 0, al = ((D.allerta || {}).giorni || {})[iso(0)], liv = al && /gialla|arancione|rossa/.test(al.livello) ? al.livello : "";
+      return { h: F(x[0] + " " + n(m.current.temperature_2m) + "° " + esc(x[1])) + (liv ? R("<b>Allerta " + esc(liv) + "</b>") : "") + R("Oggi tra " + n(g.temperature_2m_min[0]) + "° e " + n(g.temperature_2m_max[0]) + "°, pioggia al " + (g.precipitation_probability_max[0] || 0) + "%") + R("Domani " + y[0] + " " + esc(y[1].toLowerCase()) + ", tra " + n(g.temperature_2m_min[1]) + "° e " + n(g.temperature_2m_max[1]) + "°"), allerta: !!liv };
+    },
+    // stessa regola della pagina Farmacie: calendario del Comune; negli altri giorni la farmacia reperibile
+    "sez-farmacia": (D) => {
+      const L = ((D.farmacie || {}).turni_comune || []).slice().sort((a, b) => a.data.localeCompare(b.data)), t = L.find(x => x.data === iso(0)), r = t ? null : farmaciaReperibile(L, new Date()), p = L.find(x => x.data > iso(0));
+      return { h: (t ? F("Farmacia " + esc(t.farmacia)) + R(esc(t.indirizzo) + "<br><b>" + esc(formattaTel(t.telefono)) + "</b>") : F("Tutte aperte oggi") + (r ? R("Di notte reperibile <b>Farmacia " + esc(r.farmacia) + "</b>, solo con ricetta urgente") : "")) + (p ? R(su(data(p.data, { weekday: "long", day: "numeric" })) + ": Farmacia " + esc(p.farmacia)) : "") };
+    },
+    "sez-rifiuti": () => { const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); const r = RITIRO[x.getDay()], v = x.getDay() === 3 && [1, 3].includes(Math.ceil(x.getDate() / 7)); return r ? r.titolo.replace(" (indifferenziato)", "") + (v ? " e vetro" : "") : "niente"; };
+      return { h: F(su(d(1) === "niente" ? "Stasera niente" : d(1))) + R(d(1) === "niente" ? "Non si espone niente" : "da esporre stasera") + R("Domani sera: " + d(2).toLowerCase()) }; },
+    "sez-treni": async () => {
+      const q = await leggi("https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/putignano.json"), ora = Date.now(), L = (q.partenze || []).filter(v => !v.fatto && v.ora + (v.rit || 0) * 60000 > ora).sort((a, b) => a.ora - b.ora).slice(0, 4);
+      const hm = (t) => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }), citta = (c) => esc(String(c || "").toLowerCase().replace(/(^|[ '])\S/g, x => x.toUpperCase()));
+      return L.length ? { h: F(hm(L[0].ora) + " per " + citta(L[0].citta)) + R(L[0].canc ? "<b>Cancellato</b>" : L[0].rit >= 1 ? "<b>" + L[0].rit + " minuti di ritardo</b>" : "in orario") + L.slice(1).map(v => R("<b>" + hm(v.ora) + "</b> " + citta(v.citta) + (v.rit >= 1 ? " (+" + v.rit + " min)" : ""))).join("") } : { h: F("Nessun altro treno") + R("per oggi, da Putignano") };
+    },
+    "sez-carburanti": (D) => { const P = (k) => (D.carburanti || []).map(s => ({ s, p: Math.min(...(s.prezzi || []).filter(x => x.carburante === k && x.self && x.prezzo > 0).map(x => x.prezzo)) })).filter(z => isFinite(z.p)).sort((a, b) => a.p - b.p)[0], b = P("Benzina"), g = P("Gasolio"), e = (z) => z.p.toFixed(3).replace(".", ","); if (!b || !g) return null;
+      return { h: F(b.s === g.s ? esc(b.s.bandiera) : esc(b.s.bandiera) + " e " + esc(g.s.bandiera)) + R("Benzina <b>" + e(b) + " €</b>" + (b.s === g.s ? "" : " da " + esc(b.s.bandiera)) + "<br>Gasolio <b>" + e(g) + " €</b>" + (b.s === g.s ? "" : " da " + esc(g.s.bandiera))) + R("I più bassi al self service") }; },
+    "sez-decessi": async () => { const L = ((await leggi("decessi.json")).decessi || []).filter(d => d.data_iso >= iso(-6)).sort((a, b) => b.data_iso.localeCompare(a.data_iso)); const q = (s) => { const n = Math.round((Date.parse(iso(0)) - Date.parse(s)) / 86400000); return n < 1 ? "oggi" : n === 1 ? "ieri" : n + " giorni fa"; };
+      return { h: L.length ? L.slice(0, 4).map(d => R("<b>" + esc(d.nome || d.titolo) + "</b>" + (+d.eta > 0 ? ", " + d.eta + " anni" : "") + " · " + q(d.data_iso))).join("") + (L.length > 4 ? R("e altri " + (L.length - 4)) : "") : R("Nessuno negli ultimi sette giorni") }; },
+    "sez-avvisi": async () => { const V = ((await leggi("albo.json")).voci || []).filter(v => v.scheda === "avvisi" && v.pubblicato_al >= iso(0)).sort((a, b) => b.pubblicato_dal.localeCompare(a.pubblicato_dal)).slice(0, 3);
+      return V.length ? { h: V.map(v => R("<b>" + data(v.pubblicato_dal, { day: "numeric", month: "short" }) + "</b> " + esc(v.titolo), 1)).join("") } : null; },
+    "sez-notizie": (D) => { const x = document.createElement("textarea"), p = (t) => { x.innerHTML = t || ""; return x.value; }; const L = (D.notizie || []).slice(0, 4); return L.length ? { h: L.map(n => R("• " + esc(p(n.titolo)), 1)).join("") } : null; },
+    "sez-carnevale": async () => { const d = await leggi("eventi-carnevale.json"), E = (d.eventi || []).filter(e => e.data >= iso(0)).sort((a, b) => a.data.localeCompare(b.data)); if (!E.length) return null;
+      const n = Math.round((Date.parse(E[0].data) - Date.parse(iso(0))) / 86400000); return { h: F(n === 0 ? "Oggi" : n === 1 ? "Domani" : "Tra " + n + " giorni") + R("<b>" + esc(E[0].titolo) + "</b>" + (E[0].dettaglio ? ", " + esc(E[0].dettaglio) : "")) + (E[1] ? R("Poi " + data(E[1].data) + ": " + esc(E[1].titolo)) : "") }; },
+    "sez-joyfit": (D) => { const C = (D.joyfit || {}).corsi || {}, g = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]; for (let i = 0; i < 4; i++) { const w = new Date(iso(i) + "T12:00").getDay(), L = (C[g[w]] || []).filter(c => i || min(c.ora) > oraMin()).sort((a, b) => min(a.ora) - min(b.ora)); if (L.length) return { h: F(i === 0 ? "Oggi" : i === 1 ? "Domani" : g[w]) + L.slice(0, 4).map(c => R("<b>" + esc(c.ora) + "</b> " + esc(c.attivita || ""))).join("") + (L.length > 4 ? R("e altri " + (L.length - 4) + " corsi") : "") }; } return null; },
+    "sez-tv": async () => { const T = await leggi("tv.json"), dopo = Math.max(1245, oraMin()); const L = (T.canali || []).map(c => { const P = ((c.giorni || {})[iso(0)] || []).filter(p => p.b > oraMin() && p.b - p.a >= 40).sort((a, b) => a.a - b.a), p = P.find(p => p.a >= dopo - 5 && p.a < 1430) || P.find(p => p.a <= dopo && p.b > dopo); return p ? R("<b>" + esc(c.nome) + "</b> " + String(Math.floor(p.a / 60) % 24) + ":" + String(p.a % 60).padStart(2, "0") + " " + esc(p.t)) : ""; }).filter(Boolean).slice(0, 5); return L.length ? { h: L.join("") } : null; }
+  };
+  const TITOLI = { "sez-farmacia": "Farmacia di turno", "sez-rifiuti": "Che butto?", "sez-carburanti": "Carburanti più economici", "sez-treni": "Prossimo treno", "sez-tv": "Stasera in TV" };
+  const griglia = oggi.querySelector(".pc-griglia");
+  Object.keys(RIQ).forEach(id => { const d = $(id); if (!d) return; const a = AREE.find(x => x.k === d.dataset.area), b = document.createElement("button"); b.type = "button"; b.className = "pc-riq"; b.dataset.sez = id; b.style.cssText = "--c:" + a.colore + ";--s:" + a.scuro; b.hidden = true;
+    b.innerHTML = '<span class="t">' + esc((d.querySelector(".ico") || {}).dataset?.icona || "") + " " + esc(TITOLI[id] || nome(d)) + '</span><span class="c" style="display:contents"></span>'; griglia.appendChild(b); });
+  async function aggiorna() {
+    if (!document.documentElement.classList.contains("vista-pc") || document.hidden) return;
+    oggi.querySelector("h2").textContent = "Oggi, " + data(iso(0));
+    const D = await leggi("dati.json").catch(() => datiGlobali || {});
+    for (const b of griglia.children) (async () => { try { const r = await RIQ[b.dataset.sez](D); if (!r) { b.hidden = true; return; } b.querySelector(".c").innerHTML = r.h; b.classList.toggle("allerta", !!r.allerta); b.hidden = false; } catch (e) { if (!b.querySelector(".c").innerHTML) b.hidden = true; } })();
+    novita();
+  }
+  // ---- si accende solo se la finestra è abbastanza larga
+  const largo = matchMedia("(min-width: 1000px)");
+  function scegli() { document.documentElement.classList.toggle("vista-pc", largo.matches); segna(); aggiorna(); if (window.__puTitoliAree) requestAnimationFrame(window.__puTitoliAree); if (window.__puCentraIcone) requestAnimationFrame(window.__puCentraIcone); }
+  largo.addEventListener("change", scegli); scegli();
+  setInterval(aggiorna, 5 * 60000); document.addEventListener("visibilitychange", aggiorna);
+})();
+</script>
+
 <!-- ===== MODALITÀ TV ("?tv=1"): bacheca a riquadri per la TV di casa (la apre Treno-TV.py --bacheca sul PC) =====
      Usa gli stessi dati e gli stessi calcoli dell'app: farmacia di turno, necrologi, che butto, carburanti, carnevale, meteo.
      Telecomando: frecce = cornice arancione che si sposta da un riquadro all'altro (Indietro la toglie);
