@@ -1,17 +1,17 @@
 {
- "aggiornato": "2026-12-25T23:19",
+ "aggiornato": "2026-12-25T23:51",
  "metriche": {
   "visualizzazioni": {
    "oggi": 222,
    "nome": "page_media_view",
    "28_giorni": 3975,
-   "da_sempre": 4204
+   "da_sempre": 4206
   },
   "persone": {
    "oggi": 214,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2814,
-   "da_sempre": 3050
+   "da_sempre": 3054
   },
   "interazioni": {
    "oggi": 1,
@@ -23,7 +23,7 @@
    "oggi": 0,
    "nome": "page_views_total",
    "28_giorni": 296,
-   "da_sempre": 296
+   "da_sempre": 299
   }
  },
  "pagina": "Putignano Utile",
@@ -112,7 +112,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 220,
+   "visualizzazioni": 221,
    "miniatura": "fb-miniature/1458318357367327_122109346527568520.jpg"
   },
   {

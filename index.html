@@ -3407,8 +3407,14 @@ window.__puSha256 = (testo) => {
   }
 
   // Festivi infrasettimanali: i giorni di turno del calendario che non cadono di sabato
+  // festività nazionali (anche quando cadono di sabato) e lunedì dell'Angelo
+  function festivoNazionale(d) {
+    if (/^(01-01|01-06|04-25|05-01|06-02|08-15|10-04|11-01|12-08|12-25|12-26)$/.test(isoLocale(d).slice(5))) return true;
+    const y = d.getFullYear(), a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return isoLocale(d) === isoLocale(new Date(y, Math.floor(n / 31) - 1, n % 31 + 2));
+  }
   function eFestivo(d, lista) {
-    if (d.getDay() === 0) return true;
+    if (d.getDay() === 0 || festivoNazionale(d)) return true;
     return d.getDay() !== 6 && lista.some(t => t.data === isoLocale(d));
   }
 
@@ -14725,22 +14731,23 @@ window.__puSha256 = (testo) => {
   VISTA_PC: "prova" = solo aprendo l'indirizzo con ?pc=1 (resta su quel computer; ?pc=0 la toglie) · "si" = per tutti i computer · "no" = spenta -->
 <style>
   html:not(.vista-pc) :is(#pc-menu, #pc-oggi, #pc-cerca) { display: none !important; }
-  html.vista-pc { --pc-menu: 268px; --pc-alto: 68px; }
+  html.vista-pc { --pc-menu: 15rem; --pc-alto: 3.8rem; }
   html.vista-pc body { padding-bottom: 0; }
   html.vista-pc body > header { position: fixed; inset: 0 0 auto 0; height: var(--pc-alto); z-index: 700; padding: 0 22px; display: flex; align-items: center; gap: 24px; text-align: left; }
-  html.vista-pc body > header h1 { font-size: 1.6rem; width: calc(var(--pc-menu) - 22px); flex: none; white-space: nowrap; }
+  html.vista-pc body > header h1 { font-size: 1.6rem; min-width: calc(var(--pc-menu) - 22px); flex: none; white-space: nowrap; }
   html.vista-pc .header-bar { margin: 0 0 0 auto; flex: none; flex-wrap: nowrap; }
-  #pc-cerca { flex: 0 1 560px; min-width: 180px; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 1rem; font-weight: 600; text-align: left; cursor: text; }
+  #pc-cerca { flex: 0 1 31rem; min-width: 0; height: 2.35rem; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 1rem; font-weight: 600; text-align: left; cursor: text; }
   #pc-cerca svg { width: 20px; height: 20px; flex: none; }
+  html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #pc-cerca { visibility: hidden; }
   html.vista-pc #btn-cerca { display: none !important; }
   /* menu dei servizi */
   #pc-menu { position: fixed; top: var(--pc-alto); left: 0; bottom: 0; width: var(--pc-menu); z-index: 600; overflow-y: auto; scrollbar-width: thin; background: #ffffff; border-right: 1px solid #cbd5e1; padding: 12px 10px 24px; }
-  #pc-menu button { appearance: none; border: 0; background: transparent; width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 10px; min-height: 32px; border-radius: 9px; font: inherit; font-size: .97rem; font-weight: 600; color: #1e293b; text-align: left; cursor: pointer; box-shadow: none !important; }
-  #pc-menu button .i { width: 24px; flex: none; text-align: center; font-size: 1.08rem; line-height: 1; }
+  #pc-menu button { appearance: none; border: 0; background: transparent; width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 10px; min-height: 1.8rem; border-radius: 9px; font: inherit; font-size: .97rem; font-weight: 600; color: #1e293b; text-align: left; cursor: pointer; box-shadow: none !important; }
+  #pc-menu button .i { width: 1.4rem; flex: none; text-align: center; font-size: 1.08rem; line-height: 1; }
   #pc-menu button .n { flex: 1; min-width: 0; }
   #pc-menu button:hover { background: #eef2ff; }
   #pc-menu button.qui { background: var(--c, #1d4ed8); color: #ffffff; font-weight: 800; }
-  #pc-menu button:focus-visible, .pc-riq:focus-visible, #pc-cerca:focus-visible { outline: 3px solid #f5a314; outline-offset: 1px; }
+  #pc-menu button:focus-visible, .pc-riq:has(.t:focus-visible), #pc-cerca:focus-visible, #vs-corpo:focus-visible { outline: 3px solid #f5a314; outline-offset: 1px; }
   #pc-menu .g { display: block; margin: 14px 10px 3px; font-size: .8rem; font-weight: 800; line-height: 1.25; color: var(--s, #334155); }
   #pc-menu .p { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid rgba(15, 23, 42, .35); }
   /* zona a destra */
@@ -14757,14 +14764,29 @@ window.__puSha256 = (testo) => {
   /* Oggi a Putignano */
   #pc-oggi { grid-column: 1 / -1; min-width: 0; }
   #pc-oggi h2 { font-size: 1.55rem; font-weight: 900; margin-bottom: 14px; color: #0f172a; }
-  .pc-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-  .pc-riq { appearance: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 168px; padding: 14px 16px; text-align: left; font: inherit; color: #0f172a; background: #ffffff; border: 1px solid #cbd5e1; border-top: 5px solid var(--c); border-radius: 14px; cursor: pointer; }
+  /* i riquadri si incastrano uno sotto l'altro: ogni riquadro occupa solo l'altezza che gli serve (la calcola "incastra") */
+  .pc-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.4rem, 1fr)); grid-auto-rows: 2px; grid-auto-flow: dense; column-gap: 16px; align-items: start; }
+  .pc-riq { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; margin-bottom: 16px; padding: 12px 16px 14px; color: #0f172a; background: #ffffff; border: 1px solid #cbd5e1; border-top: 5px solid var(--c); border-radius: 14px; overflow-wrap: break-word; }
+  .pc-riq[hidden] { display: none; }
+  .pc-riq.largo { grid-column: span 2; }
   .pc-riq:hover { border-color: var(--c); }
-  .pc-riq .t { font-size: 1rem; font-weight: 800; color: var(--s); }
-  .pc-riq .f { font-size: 1.32rem; font-weight: 900; line-height: 1.2; }
-  .pc-riq .r { font-size: .97rem; line-height: 1.35; color: #334155; }
+  .pc-riq .t { appearance: none; border: 0; background: none; padding: 0; min-height: 0; box-shadow: none !important; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.3; color: var(--s); text-align: left; cursor: pointer; }
+  .pc-riq .t::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }   /* tutto il riquadro si clicca */
+  .pc-riq .t:focus { outline: none; }
+  .pc-riq.personale .t { padding-right: 4.6rem; }
+  .pc-riq .f { font-size: 1.25rem; font-weight: 900; line-height: 1.2; }
+  .pc-riq .r { font-size: .95rem; line-height: 1.35; color: #334155; }
   .pc-riq .r b { color: #0f172a; }
   .pc-riq .due { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc-riq table { border-collapse: collapse; width: 100%; font-size: .92rem; line-height: 1.35; color: #334155; }
+  .pc-riq td { padding: 2px 0; vertical-align: top; }
+  .pc-riq td + td { text-align: right; white-space: nowrap; padding-left: 8px; }
+  .pc-riq tr.oggi td { font-weight: 800; color: #0f172a; }
+  .pc-riq .menu { columns: 2; column-gap: 24px; font-size: .95rem; line-height: 1.35; color: #1e293b; }
+  .pc-riq .menu p { margin: 0 0 5px; break-inside: avoid; }
+  .pc-riq .menu .h { font-weight: 800; color: var(--s); break-after: avoid; }
+  .pc-riq .cambia { position: absolute; z-index: 1; top: 9px; right: 10px; appearance: none; border: 1px solid #cbd5e1; border-radius: 999px; background: #f8fafc; color: #334155; font: inherit; font-size: .74rem; font-weight: 700; min-height: 0; padding: 3px 10px; box-shadow: none; cursor: pointer; }
+  .pc-riq select { position: relative; z-index: 1; width: 100%; font: inherit; font-size: .95rem; padding: 8px 10px; border: 2px solid var(--c); border-radius: 10px; background: #ffffff; color: #0f172a; }
   .pc-riq.allerta { background: #fef9c3; }
 </style>
 <script>
@@ -14789,7 +14811,7 @@ window.__puSha256 = (testo) => {
     const L = servizi.filter(d => d.dataset.area === a.k); if (!L.length) return "";
     return '<span class="g" style="--s:' + a.scuro + '">' + esc(a.nome) + '</span>' + L.map(d => '<button type="button" data-sez="' + d.id + '" style="--c:' + a.colore + '"><span class="i" aria-hidden="true">' + esc((d.querySelector(".ico") || {}).dataset?.icona || "•") + '</span><span class="n">' + esc(nome(d)) + '</span></button>').join("");
   }).join("");
-  menu.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; b.dataset.casa ? casa() : apri(b.dataset.sez); });
+  menu.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; b.dataset.casa ? casa() : apri(b.dataset.sez); setTimeout(() => { if (!document.activeElement || !document.activeElement.closest("input, textarea")) b.focus({ preventScroll: true }); }, 60); });   // il focus resta sul menu: le frecce continuano da lì
   document.body.appendChild(menu);
   function segna() {
     if (vista.classList.contains("nascosto")) aperto = "";
@@ -14817,12 +14839,56 @@ window.__puSha256 = (testo) => {
   // ---- Oggi a Putignano
   oggi.id = "pc-oggi"; oggi.innerHTML = '<h2></h2><div class="pc-griglia"></div>';
   $("preferiti-box").before(oggi);
-  oggi.addEventListener("click", (e) => { const b = e.target.closest("[data-sez]"); if (b) apri(b.dataset.sez); });
+  oggi.addEventListener("click", (e) => {
+    const b = e.target.closest(".pc-riq"); if (!b) return;
+    if (e.target.closest(".cambia")) { b.dataset.scegli = b.dataset.scegli ? "" : "1"; aggiorna(b); return; }
+    if (!e.target.closest(".t")) return;
+    apri(b.dataset.sez); if (b.dataset.scheda) { const s = document.querySelector('#vista-sezione [data-scheda="' + b.dataset.scheda + '"], #' + b.dataset.sez + ' [data-scheda="' + b.dataset.scheda + '"]'); if (s) s.click(); }
+  });
+  // ---- scelte personali di questo computer: le stesse di "Le mie scelte per Giulia" (mai online)
+  const K_SCELTE = "putignano-utile-scelte";
+  const scelte = () => { try { return JSON.parse(localStorage.getItem(K_SCELTE) || "{}") || {}; } catch (e) { return {}; } };
+  const memorizza = (k, v) => { const s = scelte(); if (v && v.length) s[k] = v; else delete s[k]; try { localStorage.setItem(K_SCELTE, JSON.stringify(s)); } catch (e) {} };
+  // tendina per scegliere; L = [[valore, testo], …]
+  const tendina = (invito, L, ora) => '<select aria-label="' + esc(invito) + '"><option value="">' + esc(invito) + "…</option>" + L.map(([v, t]) => '<option value="' + esc(v) + '"' + (v === ora ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select>";
+  oggi.addEventListener("change", (e) => { const b = e.target.closest(".pc-riq"); if (!b || e.target.tagName !== "SELECT") return; const v = e.target.value; memorizza(b.dataset.scelta, b.dataset.scelta === "medico" ? v : v ? [v] : null); b.dataset.scegli = ""; aggiorna(b); b.querySelector(".t").focus({ preventScroll: true }); });
+  const giornoDopo = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, tab = (R) => "<table>" + R.map(([a, b, o]) => "<tr" + (o ? ' class="oggi"' : "") + "><td>" + a + "</td><td>" + b + "</td></tr>").join("") + "</table>";
+  const fascia = (f) => esc(String(f).replace(/\s*-\s*/, "–").replace(/\b0(\d):/g, "$1:"));
+  // menu delle rosticcerie, letti dall'app Menu (testo ricavato dalle foto): stesse regole di Giulia (voce.js)
+  const nudo = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " e ").replace(/[^a-z0-9]+/g, " ").trim();
+  function datiMenu(html) {
+    const i = html.search(/const DATA\s*=\s*\{/), da = html.indexOf("{", i);
+    if (i < 0) throw new Error("menu non trovati");
+    for (let j = da, d = 0, q = false; j < html.length; j++) {
+      const c = html[j];
+      if (q) { if (c === "\\") j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === "{") d++; else if (c === "}" && !--d) return JSON.parse(html.slice(da, j + 1));
+    }
+    throw new Error("menu incompleti");
+  }
+  function portate(r, correzioni) {                        // [{ t: "Primi", p: ["riso e ceci € 5,00", …] }, …]
+    if ((r.sections || []).length) return r.sections.map(z => ({ t: z.titolo || "", p: (z.piatti || []).map(p => [p.nome, p.prezzo].filter(Boolean).join(" ")) })).filter(z => z.p.length);
+    const testo = (correzioni || []).reduce((a, c) => (Array.isArray(c) && c[0] ? a.split(c[0]).join(c[1] || "") : a), String(r.testo || ""));
+    const out = [{ t: "", p: [] }]; let spezzato = false;
+    for (let x of testo.split(/\n+/)) {
+      x = x.replace(/^[\s•●▪◦\-*·]+/, "").replace(/\s+/g, " ").trim();
+      const tit = /^(antipasti|primi|secondi|contorni|dolci|pizze|panini|piatti unici)\b/i.exec(x);
+      if (tit && x.replace(/€.*$/, "").trim().split(" ").length <= 4) { out.push({ t: tit[0][0].toUpperCase() + tit[0].slice(1).toLowerCase(), p: [] }); spezzato = false; continue; }
+      const lettere = (x.match(/[a-zà-ú ]/gi) || []).length;
+      if (x.length < 5 || lettere / x.length < 0.62 || /^\d|\/.\/|[a-zà-ú][A-ZÀ-Ú]|[A-Z]\/[a-z]|\b[a-z]\/[a-zA-Z]/.test(x) || /[@{}\\|<>_]/.test(x) || /^(menu|menù|info|via |tel|prenot|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|del giorno|giornal|servizio)/i.test(nudo(x) === x ? x : x.normalize("NFD").replace(/[\u0300-\u036f]/g, "")) || /prenotazion|putignano/i.test(x)) { spezzato = false; continue; }
+      const L = out[out.length - 1].p, basso = x === x.toUpperCase() ? x.toLowerCase() : x[0].toLowerCase() + x.slice(1);
+      if (L.length && !/€/.test(L[L.length - 1]) && (spezzato || /^(con|in|e|di|su|al|alla|al)\b/i.test(x) || (x[0] === x[0].toLowerCase() && /[a-z]/.test(x[0])))) L[L.length - 1] += " " + basso;
+      else L.push(basso);
+      spezzato = /(,|\b(con|in|e|di|su|al|alla))$/i.test(x);
+    }
+    const titolati = out.filter(z => z.t && z.p.length);   // le righe prima del primo titolo sono intestazioni della foto
+    return titolati.length ? titolati : out.filter(z => z.p.length);
+  }
+  const menuDelGiorno = () => fetch("https://sebastiano-mazzarisi.github.io/Menu/index.html?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("menu"); return r.text(); }).then(datiMenu);
   const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const data = (s, o) => new Date(s + "T12:00").toLocaleDateString("it-IT", o || { weekday: "long", day: "numeric", month: "long" }), su = (t) => t.replace(/^./, x => x.toUpperCase());
   const leggi = (u) => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const min = (t) => { const [h, m] = String(t).split(":"); return +h * 60 + +m; }, oraMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
-  const R = (t, due) => t ? '<span class="r' + (due ? " due" : "") + '">' + t + "</span>" : "", F = (t) => '<span class="f">' + t + "</span>";
+  const R = (t, due) => t ? '<span class="r' + (due ? " due" : "") + '">' + t.replace(/\d{1,2}:\d\d–\d{1,2}:\d\d/g, '<span style="white-space:nowrap">$&</span>') + "</span>" : "", F = (t) => '<span class="f">' + t + "</span>";
   const RIQ = {
     "sez-meteo": async (D) => {
       const m = await leggi("https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2");
@@ -14833,6 +14899,31 @@ window.__puSha256 = (testo) => {
     "sez-farmacia": (D) => {
       const L = ((D.farmacie || {}).turni_comune || []).slice().sort((a, b) => a.data.localeCompare(b.data)), t = L.find(x => x.data === iso(0)), r = t ? null : farmaciaReperibile(L, new Date()), p = L.find(x => x.data > iso(0));
       return { h: (t ? F("Farmacia " + esc(t.farmacia)) + R(esc(t.indirizzo) + "<br><b>" + esc(formattaTel(t.telefono)) + "</b>") : F("Tutte aperte oggi") + (r ? R("Di notte reperibile <b>Farmacia " + esc(r.farmacia) + "</b>, solo con ricetta urgente") : "")) + (p ? R(su(data(p.data, { weekday: "long", day: "numeric" })) + ": Farmacia " + esc(p.farmacia)) : "") };
+    },
+    "farmacie-elenco": (D) => { const L = ((D.farmacie || {}).elenco || []).slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")); if (!L.length) return null;
+      return { h: tab(L.map(x => [esc(x.nome.replace(/ di Putignano$/, "")), "<b>" + esc(formattaTel(x.telefono)) + "</b>"])) }; },
+    "guardia": (D) => ({ h: F("080 584 0815") + R("Via Cappuccini, 7") + R("<b>" + esc(orariGuardiaMedica(new Date(), (D.farmacie || {}).turni_comune || [])) + "</b>") + R("Domani: " + esc(((t) => t.replace(/^(Domenica|Sabato|Oggi festivo|Oggi prefestivo) /, "").replace(/^Stanotte /, "").replace(/ in ambulatorio.*/, ", poi al telefono"))(orariGuardiaMedica(giornoDopo(1), (D.farmacie || {}).turni_comune || [])))) + R("Oppure <b>116 117</b>, gratuito") }),
+    "medico": async (D, b) => {
+      const L = (await leggi("medici.json")).medici || [], m = L.find(x => x.nome === scelte().medico);
+      if (!m || b.dataset.scegli) return { scelta: !!m, h: R(m ? "" : "Scegli il tuo medico: orari e telefono saranno sempre qui.") + tendina("Scegli il medico", L.slice().sort((x, y) => x.cognome.localeCompare(y.cognome, "it")).map(x => [x.nome, x.cognome + " " + x.nome.replace(x.cognome, "").trim()]), m && m.nome) };
+      const st = statoMedico(m), G = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"], g = G[new Date().getDay()], N = { lun: "Lunedì", mar: "Martedì", mer: "Mercoledì", gio: "Giovedì", ven: "Venerdì", sab: "Sabato" };
+      return { scelta: true, h: F(esc(m.nome)) + R("<b>" + esc(formattaTel(m.telefono)) + "</b><br>" + esc(m.indirizzo)) + R(festivoNazionale(new Date()) ? "<b>Oggi è festivo</b>" : "<b>" + esc(st.testo) + "</b>") + tab(Object.keys(N).filter(k => k !== "sab" || (m.orari || {}).sab).map(k => [N[k], ((m.orari || {})[k] || []).map(fascia).join("<br>") || "chiuso", k === g])) };
+    },
+    "supermercato": async (D, b) => {
+      const L = (await leggi("supermercati.json")).supermercati || [], ch = (x) => x.nome + " | " + x.indirizzo, s = L.find(x => ch(x) === (scelte().supermercati || [])[0]);
+      if (!s || b.dataset.scegli) return { scelta: !!s, h: R(s ? "" : "Scegli dove fai la spesa: gli orari saranno sempre qui.") + tendina("Scegli il supermercato", L.map(x => [ch(x), x.nome + ", " + x.indirizzo]), s && ch(s)) };
+      // nei festivi vale solo un orario comunicato per quel giorno: l'orario della settimana potrebbe non essere vero
+      const incerto = (d) => festivoNazionale(d) && !Object.prototype.hasOwnProperty.call(s.eccezioni || {}, isoLocale(d)), st = statoSupermercato(s, new Date());
+      return { scelta: true, h: F(esc(s.nome)) + R(esc(s.indirizzo) + "<br><b>" + esc(formattaTel(s.telefono)) + "</b>") + R(incerto(new Date()) ? "<b>Oggi è festivo</b>: meglio telefonare" : st.stato === "aperto" ? "<b>Aperto fino alle " + esc(st.fino) + "</b>" : "<b>Adesso chiuso</b>") +
+        tab([0, 1, 2, 3].map(n => { const d = giornoDopo(n); return [n === 0 ? "Oggi" : n === 1 ? "Domani" : su(data(isoLocale(d), { weekday: "long", day: "numeric" })), incerto(d) ? "festivo" : fasceDel(s, d).map(fascia).join("<br>") || "chiuso", !n]; })) };
+    },
+    "rosticceria": async (D, b) => {
+      const M = await menuDelGiorno(), N = (M.shops || []).map(x => x.nome), i = N.indexOf((scelte().rosticcerie || [])[0]), s = (M.shops || [])[i], r = (M.results || [])[i];
+      if (i < 0 || b.dataset.scegli) return { scelta: i >= 0, h: R(i < 0 ? "Scegli la tua rosticceria: il menu del giorno sarà sempre qui." : "") + tendina("Scegli la rosticceria", N.map(x => [x, x]), N[i]) };
+      const testa = F(esc(s.nome)) + R("<b>" + esc(String(s.telefono || "").replace(/[-.]/g, " ")) + "</b> · " + esc(String(s.indirizzo_breve || "").replace(/ - Putignano$/, "")));
+      const P = r ? portate(r, M.correzioni_ocr) : [], n = P.reduce((a, z) => a + z.p.length, 0), diOggi = r && r.menu_date === iso(0);
+      if (n < 3) return { scelta: true, h: testa + R(diOggi ? "Il menu di oggi c'è, ma non si riesce a leggerlo: aprilo per vederlo." : "Non ha ancora messo il menu di oggi." + (r && r.menu_date ? " L'ultimo è di " + data(r.menu_date) + "." : "")) };
+      return { scelta: true, largo: true, h: testa + R("<b>" + (diOggi ? "Menu di oggi" : "Ultimo menu, di " + data(r.menu_date)) + "</b>") + '<div class="menu">' + P.map(z => (z.t ? '<p class="h">' + esc(z.t) + "</p>" : "") + z.p.map(p => "<p>" + esc(su(p)) + "</p>").join("")).join("") + "</div>" };
     },
     "sez-rifiuti": () => { const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); const r = RITIRO[x.getDay()], v = x.getDay() === 3 && [1, 3].includes(Math.ceil(x.getDate() / 7)); return r ? r.titolo.replace(" (indifferenziato)", "") + (v ? " e vetro" : "") : "niente"; };
       return { h: F(su(d(1) === "niente" ? "Stasera niente" : d(1))) + R(d(1) === "niente" ? "Non si espone niente" : "da esporre stasera") + R("Domani sera: " + d(2).toLowerCase()) }; },
@@ -14853,21 +14944,63 @@ window.__puSha256 = (testo) => {
     "sez-joyfit": (D) => { const C = (D.joyfit || {}).corsi || {}, g = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]; for (let i = 0; i < 4; i++) { const w = new Date(iso(i) + "T12:00").getDay(), L = (C[g[w]] || []).filter(c => i || min(c.ora) > oraMin()).sort((a, b) => min(a.ora) - min(b.ora)); if (L.length) return { h: F(i === 0 ? "Oggi" : i === 1 ? "Domani" : g[w]) + L.slice(0, 4).map(c => R("<b>" + esc(c.ora) + "</b> " + esc(c.attivita || ""))).join("") + (L.length > 4 ? R("e altri " + (L.length - 4) + " corsi") : "") }; } return null; },
     "sez-tv": async () => { const T = await leggi("tv.json"), dopo = Math.max(1245, oraMin()); const L = (T.canali || []).map(c => { const P = ((c.giorni || {})[iso(0)] || []).filter(p => p.b > oraMin() && p.b - p.a >= 40).sort((a, b) => a.a - b.a), p = P.find(p => p.a >= dopo - 5 && p.a < 1430) || P.find(p => p.a <= dopo && p.b > dopo); return p ? R("<b>" + esc(c.nome) + "</b> " + String(Math.floor(p.a / 60) % 24) + ":" + String(p.a % 60).padStart(2, "0") + " " + esc(p.t)) : ""; }).filter(Boolean).slice(0, 5); return L.length ? { h: L.join("") } : null; }
   };
-  const TITOLI = { "sez-farmacia": "Farmacia di turno", "sez-rifiuti": "Che butto?", "sez-carburanti": "Carburanti più economici", "sez-treni": "Prossimo treno", "sez-tv": "Stasera in TV" };
+  // riquadri: [chiave, servizio che si apre, titolo, scheda del servizio, scelta personale]
+  const ORDINE = [["sez-meteo"], ["sez-farmacia", , "Farmacia di turno", "turno"], ["guardia", "sez-farmacia", "Guardia medica", "guardia", , "🩺"], ["medico", "sez-medici", "Medico", , "medico"], ["rosticceria", "sez-rosticcerie", "Rosticceria", , "rosticcerie"], ["farmacie-elenco", "sez-farmacia", "Elenco farmacie", "elenco"], ["supermercato", "sez-supermercati", "Supermercato", , "supermercati"],
+    ["sez-rifiuti", , "Che butto?"], ["sez-treni", , "Prossimo treno"], ["sez-carburanti", , "Carburanti più economici"], ["sez-decessi"], ["sez-avvisi"], ["sez-notizie"], ["sez-carnevale"], ["sez-joyfit"], ["sez-tv", , "Stasera in TV"]];
   const griglia = oggi.querySelector(".pc-griglia");
-  Object.keys(RIQ).forEach(id => { const d = $(id); if (!d) return; const a = AREE.find(x => x.k === d.dataset.area), b = document.createElement("button"); b.type = "button"; b.className = "pc-riq"; b.dataset.sez = id; b.style.cssText = "--c:" + a.colore + ";--s:" + a.scuro; b.hidden = true;
-    b.innerHTML = '<span class="t">' + esc((d.querySelector(".ico") || {}).dataset?.icona || "") + " " + esc(TITOLI[id] || nome(d)) + '</span><span class="c" style="display:contents"></span>'; griglia.appendChild(b); });
-  async function aggiorna() {
+  ORDINE.forEach(([k, sez, titolo, scheda, scelta, icona]) => { const id = sez || k, d = $(id); if (!d) return; const a = AREE.find(x => x.k === d.dataset.area), b = document.createElement("article"); b.className = "pc-riq" + (scelta ? " personale" : ""); b.style.cssText = "--c:" + a.colore + ";--s:" + a.scuro; b.hidden = true;
+    Object.assign(b.dataset, { k, sez: id }); if (scheda) b.dataset.scheda = scheda; if (scelta) b.dataset.scelta = scelta;
+    b.innerHTML = '<button type="button" class="t">' + esc(icona || (d.querySelector(".ico") || {}).dataset?.icona || "") + " " + esc(titolo || nome(d)) + "</button>" + (scelta ? '<button type="button" class="cambia" hidden>Cambia</button>' : "") + '<div class="c" style="display:contents"></div>'; griglia.appendChild(b); });
+  const incastra = (b) => { if (b.hidden) return; b.style.gridRowEnd = ""; b.style.gridRowEnd = "span " + Math.ceil((b.offsetHeight + 16) / 2); };
+  const misura = new ResizeObserver((L) => L.forEach(x => incastra(x.target))); [...griglia.children].forEach(b => misura.observe(b));
+  async function aggiorna(solo) {
     if (!document.documentElement.classList.contains("vista-pc") || document.hidden) return;
-    oggi.querySelector("h2").textContent = "Oggi, " + data(iso(0));
+    const uno = solo instanceof Element ? solo : null; oggi.querySelector("h2").textContent = "Oggi, " + data(iso(0));
     const D = await leggi("dati.json").catch(() => datiGlobali || {});
-    for (const b of griglia.children) (async () => { try { const r = await RIQ[b.dataset.sez](D); if (!r) { b.hidden = true; return; } b.querySelector(".c").innerHTML = r.h; b.classList.toggle("allerta", !!r.allerta); b.hidden = false; } catch (e) { if (!b.querySelector(".c").innerHTML) b.hidden = true; } })();
+    for (const b of uno ? [uno] : griglia.children) (async () => {
+      if (!uno && b.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;   // sta scegliendo: non si tocca
+      try { const r = await RIQ[b.dataset.k](D, b); if (!r) { b.hidden = true; return; } b.querySelector(".c").innerHTML = r.h; b.classList.toggle("allerta", !!r.allerta); b.classList.toggle("largo", !!r.largo && griglia.clientWidth > 620); const c = b.querySelector(".cambia"); if (c) { c.hidden = !r.scelta; c.textContent = b.dataset.scegli ? "Annulla" : "Cambia"; } b.hidden = false; incastra(b); }
+      catch (e) { if (!b.querySelector(".c").innerHTML) b.hidden = true; }
+    })();
     novita();
   }
+  // ---- tastiera: nel menu ↑ ↓ scorrono i servizi (Invio apre), → passa ai riquadri o al servizio aperto; tra i riquadri le frecce
+  //      si spostano di colonna e di riga; ← dalla prima colonna torna al menu
+  const voci = () => [...menu.querySelectorAll("button")], quiMenu = () => menu.querySelector(".qui") || voci()[0];
+  let ultimaVoce = null; menu.addEventListener("focusin", (e) => { ultimaVoce = e.target; });
+  const alMenu = () => (ultimaVoce && vista.classList.contains("nascosto") ? ultimaVoce : quiMenu()).focus();
+  const tappe = () => [...document.querySelectorAll("#pc-oggi .t, #preferiti-box .area-sez, #preferiti-box .pref-contatto")].filter(x => x.offsetParent && !x.closest("[hidden]"));
+  const forma = (x) => (x.closest(".pc-riq") || x).getBoundingClientRect();
+  function vicino(da, tasto) {                           // la tappa più vicina nella direzione della freccia
+    const a = forma(da), oriz = /Left|Right/.test(tasto), segno = /Right|Down/.test(tasto) ? 1 : -1; let meglio = null, punti = Infinity;
+    tappe().forEach(x => { if (x === da) return; const b = forma(x), avanti = oriz ? (segno > 0 ? b.left - a.right : a.left - b.right) : (segno > 0 ? b.top - a.bottom : a.top - b.bottom); if (avanti < -2) return;
+      const lato = oriz ? Math.max(0, b.top - a.top - 40, a.top - b.bottom + 40) : Math.max(0, b.left - a.right + 20, a.left - b.right + 20), p = avanti + lato * 4 + (oriz ? Math.abs(b.top - a.top) * .05 : Math.abs(b.left - a.left) * .05); if (!oriz && lato > 0) return; if (p < punti) { punti = p; meglio = x; } });
+    return meglio;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!document.documentElement.classList.contains("vista-pc") || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !/^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(e.key)) return;
+    const t = e.target, el = t instanceof Element ? t : document.body;
+    if (el.closest("input, select, textarea, [contenteditable], iframe, video, .leaflet-container, [role=dialog]:not(#vista-sezione)") || document.querySelector(".voce-overlay:not(.nascosto)")) return;
+    const mio = () => { e.preventDefault(); e.stopImmediatePropagation(); }, va = (x) => { mio(); x.focus({ preventScroll: true }); (x.closest(".pc-riq") || x).scrollIntoView({ block: "nearest" }); };
+    if (el.closest("#pc-menu")) {
+      const V = voci(), i = V.indexOf(el);
+      if (e.key === "ArrowDown") va(V[Math.min(V.length - 1, i + 1)]); else if (e.key === "ArrowUp") va(V[Math.max(0, i - 1)]); else if (e.key === "Home") va(V[0]); else if (e.key === "End") va(V[V.length - 1]);
+      else if (e.key === "ArrowRight") { if (!vista.classList.contains("nascosto")) { const c = $("vs-corpo"); c.tabIndex = -1; va(c); } else if (tappe()[0]) va(tappe()[0]); }
+      else mio();
+      return;
+    }
+    if (/Home|End/.test(e.key)) return;
+    const oriz = /Left|Right/.test(e.key);   // ← → non aprono mai un altro servizio, come invece fanno sulla vista normale
+    if (el === document.body) { if (e.key === "ArrowLeft" || vista.classList.contains("nascosto") && !document.body.classList.contains("pu-cerca-attiva")) { mio(); alMenu(); } return; }
+    if (el.closest("#vista-sezione")) { if (e.key === "ArrowLeft" && (el.id === "vs-corpo" || el.matches("button, a, summary"))) { mio(); alMenu(); } else if (oriz) mio(); return; }
+    const da = el.closest(".pc-riq") ? el.closest(".pc-riq").querySelector(".t") : tappe().includes(el) ? el : null; if (!da) { if (oriz) mio(); return; }
+    const x = vicino(da, e.key); if (x) va(x); else if (oriz) { mio(); if (e.key === "ArrowLeft") alMenu(); }
+  }, true);
   // ---- si accende solo se la finestra è abbastanza larga
   const largo = matchMedia("(min-width: 1000px)");
   function scegli() { document.documentElement.classList.toggle("vista-pc", largo.matches); segna(); aggiorna(); if (window.__puTitoliAree) requestAnimationFrame(window.__puTitoliAree); if (window.__puCentraIcone) requestAnimationFrame(window.__puCentraIcone); }
   largo.addEventListener("change", scegli); scegli();
+  if (largo.matches && document.activeElement === document.body && !location.hash) setTimeout(() => { if (document.activeElement === document.body) quiMenu().focus({ preventScroll: true }); }, 300);   // le frecce funzionano subito
   setInterval(aggiorna, 5 * 60000); document.addEventListener("visibilitychange", aggiorna);
 })();
 </script>
