@@ -1,4 +1,4 @@
-// Putignano Utile a voce, versione 6: Giulia, l'assistente virtuale. Il logo con le onde sonore, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
+// Putignano Utile a voce, versione 6: Giulia, l'assistente virtuale. Il logo con le onde sonore e l'elenco numerato delle domande, si parla e la risposta arriva a voce. Lo carica index.html al primo tocco sul tasto del volume.
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
@@ -1331,6 +1331,7 @@ async function personale(t, S, dico, chiedi) {           // -> risposta, oppure 
   }
   // "qual è il menu del giorno?" senza dire di chi: è quello della rosticceria preferita di questo dispositivo
   if (MENU_SOLO.test(t) && !t.replace(MENU_PAROLE, " ").trim()) { const R = Scelte.leggi().rosticcerie || []; if (R.length === 1) return { t: "menu " + nudo(R[0]) }; if (R.length) return dette(mostra("rosticcerie")); }
+  if (/^(gli )?orar[io] (del|dei|di) supermercat[oi]$/.test(t) && Scelte.leggi().supermercati?.length) return dette(mostra("supermercati"));      // chi ha scelto il suo sente quello
   // domande su "il mio…"
   const m = RE_MIO.exec(t); k = m && tipoDi(m[2]);
   if (!k && /\b(mie|miei) (cors|canal)/.test(t)) k = /cors/.test(t) ? "corsi" : "canali";
@@ -1464,7 +1465,7 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
     if (P) { S.offerte[P[0]] = true; S.proposta = P[3]; voce += ` <break time="300ms"/> ${P[2]}`; }
     return dico(voce);
   }
-  return { rispondi, stato: S, daCapo: () => { S.memo = {}; S.nuova = true; S.proposta = S.attesa = null; }, sospesa: f => { const t = spoglia(f); return SOSPESA.test(t) && t.split(" ").length < 14 && !/^(si|e|che|quando|quanto|dove)$/.test(t); } };
+  return { rispondi, stato: S, lascia: () => { S.proposta = S.attesa = null; }, aspettaNumero: () => !!S.attesa && /treno|canali/.test(S.attesa.k || "") || /a che ora[^?]*\?$/.test(S.ultima), daCapo: () => { S.memo = {}; S.nuova = true; S.proposta = S.attesa = null; }, sospesa: f => { const t = spoglia(f); return SOSPESA.test(t) && t.split(" ").length < 14 && !/^(si|e|che|quando|quanto|dove)$/.test(t); } };
 }
 
 // ================================================================ impostazioni
@@ -1659,12 +1660,16 @@ function onde(tela, logo) {
     if (!MENO) corsa += dt * verso * 0.9;
     const px = Math.min(3, window.devicePixelRatio || 1); if (tela.width !== Math.round(w * px) || tela.height !== Math.round(h * px)) { tela.width = Math.round(w * px); tela.height = Math.round(h * px); }
     g.setTransform(px, 0, 0, px, 0, 0); g.clearRect(0, 0, w, h);
-    const R0 = logo.offsetWidth / 2 - 4, R1 = Math.max(Math.min(w, h) * 0.5, Math.hypot(w, h) * 0.42), N = 7;
+    // archi a sinistra e a destra del logo, dentro la fascia in alto: sopra e sotto il logo non passa niente
+    const R0 = logo.offsetWidth / 2 + 5, R1 = Math.min(w / 2, R0 + 300), N = 7, meta = h / 2 - 5;
     for (let i = 0; i < N; i++) {
-      const u = (((i + corsa * 1.6) / N) % 1 + 1) % 1, r = R0 + (R1 - R0) * u, vivo = Math.min(1, u * 9) * Math.pow(1 - u, 1.25), onda = MENO ? 0 : forte * 15 * (1 - u * 0.4);
-      g.beginPath();
-      for (let a = 0; a <= 120; a++) { const x = a / 120 * Math.PI * 2, q = r + onda * Math.sin(x * 9 + t * 4 * (verso || 0.3) + i) * Math.sin(x * 2 - t * 1.3 + i * 2); a ? g.lineTo(w / 2 + q * Math.cos(x), h / 2 + q * Math.sin(x)) : g.moveTo(w / 2 + q, h / 2); }
-      g.closePath(); g.lineWidth = 2 + 6 * forte * (1 - u); g.strokeStyle = `rgba(${colore.map(Math.round).join(",")},${(vista * vivo * 0.95).toFixed(3)})`; g.stroke();
+      const u = (((i + corsa * 1.6) / N) % 1 + 1) % 1, r = R0 + (R1 - R0) * u, vivo = Math.min(1, u * 9) * Math.pow(1 - u, 0.8), onda = MENO ? 0 : forte * 9 * (1 - u * 0.3), largo = Math.min(0.72, Math.asin(Math.min(1, meta / (r + onda))));
+      g.lineWidth = 2.5 + 5 * forte * (1 - u); g.lineCap = "round"; g.strokeStyle = `rgba(${colore.map(Math.round).join(",")},${(vista * vivo * 0.95).toFixed(3)})`;
+      for (const lato of [-1, 1]) {
+        g.beginPath();
+        for (let a = 0; a <= 40; a++) { const x = (a / 20 - 1) * largo, q = r + onda * Math.sin(x * 9 + t * 4 * (verso || 0.3) + i) * Math.cos(x * 2), X = w / 2 + lato * q * Math.cos(x), Y = h / 2 + q * Math.sin(x); a ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+        g.stroke();
+      }
     }
     logo.style.transform = MENO ? "" : `scale(${(1 + (VOCE.fase === "pensa" ? 0.025 * Math.sin(t * 5) : forte * 0.05)).toFixed(4)})`;
     requestAnimationFrame(passo);
@@ -1674,7 +1679,7 @@ function onde(tela, logo) {
 
 // ================================================================ Giulia
 const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso aiutarti?";
-const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio: il riepilogo di oggi.";
+const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio il riepilogo di oggi, oppure dimmi un numero dell'elenco.";
 const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
 
 const CONFERMI = "Confermi l'uscita?", USCITA = /^((si |voglio |vorrei |fammi |posso )?(esci|esce|esco|uscire|uscita|chiudi|chiudere)|torna indietro|torna all app|(esci|chiudi) (da |dalla |dall |la |l )?(voce|app|applicazione|programma)|esci (da qui|per favore|adesso|subito))$/;
@@ -1701,6 +1706,15 @@ async function aiuto(frase, prima) {                     // frase non capita: la
   try { const x = await fetch(TRASCRIVI + "capisci", { method: "POST", body: JSON.stringify({ frase, prima }), signal: stop.signal }); return x.ok ? await x.json() : null; } finally { clearTimeout(t); }
 }
 const DIALOGO = creaDialogo(chiediSkill, aiuto);
+// l'elenco numerato sullo schermo (sta in index.html, id voce-elenco): "3", "tre", "la terza", "numero tre", "tre, orari del mio medico" -> la riga 3
+const righe = () => [...document.querySelectorAll("#voce-elenco [data-dice]")];
+const NUMERI = [[], ["uno", "prim[oa]", "1"], ["due", "second[oa]", "duo"], ["tre", "terz[oa]", "tree"], ["quattro", "quart[oa]", "quatro"], ["cinque", "quint[oa]"], ["sei", "sest[oa]"], ["sette", "settim[oa]", "sete"], ["otto", "ottav[oa]", "oto"], ["nove", "non[oa]", "nuove"], ["dieci", "decim[oa]"], ["undici", "undicesim[oa]"], ["dodici", "dodicesim[oa]"], ["tredici"], ["quattordici"], ["quindici"], ["sedici"], ["diciassette"], ["diciotto"], ["diciannove"], ["venti"]];
+function numeroDetto(frase) {                            // -> 0 se non è un numero dell'elenco
+  const t = spoglia(frase).replace(/^((giulia|allora|ok|senti|dimmi|dammi|leggimi|apri|voglio|vorrei|scelgo|fammi|il|la|l|lo|numero|domanda|riga|punto|opzione|voce) )+/, "").replace(/( (grazie|giulia|per favore|per piacere))+$/, ""), W = t.split(" ");
+  const n = /^\d{1,2}$/.test(W[0]) ? +W[0] : NUMERI.findIndex(L => L.some(x => new RegExp("^" + x + "$").test(W[0]))); if (n < 1) return 0;
+  const resto = W.slice(1).join(" "), riga = righe()[n - 1]; return !resto || W.every(x => x === W[0]) || riga && resto === spoglia(riga.querySelector("span").textContent) ? n : 0;
+}
+const accendi = n => righe().forEach((b, i) => { b.classList.toggle("scelta", i === n - 1); if (i === n - 1) b.scrollIntoView?.({ block: "nearest" }); });
 const scritta = t => { if (t) spia?.({ sente: t }); const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
 function ferma() { turno++; if (attende) attende.via = true; attende = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
@@ -1745,6 +1759,9 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
       daUscire = true; const x = await parla(CONFERMI, mio); if (mio !== turno) return; pazienza = MUTI;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: CONFERMI }; } continue;
     }
+    const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
+    if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
+    if (n) { frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; segna("pensa"); intercala(mio);
     try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
@@ -1757,9 +1774,10 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
 }
 window.VocePU = VOCE;
 VOCE.onde = onde;
-VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; turno++; dialogo(inizio); };
+VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; turno++; dialogo(inizio); };
 VOCE.scelte = paginaScelte;                               // la pagina Le mie scelte, nelle Impostazioni dell'app
 VOCE.tocco = () => { if (segue) return; audio(); ferma(); dialogo(); };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
+VOCE.scegli = n => { if (segue) return; audio(); ferma(); scritto = "numero " + n; dialogo(); };      // tocco su una riga dell'elenco
 VOCE.simula = (m, racconta) => {                         // comandi del simulatore: { scrivi }, { muto }, { volume }, { tocco }; { segue }: questo schermo tace e mostra quello che fa un altro
   if (racconta) spia = racconta; if ("volume" in m) VOCE.volume = m.volume; const f = VOCE.fase;
   if ("muto" in m && m.muto !== senzaMic) { senzaMic = m.muto; if (senzaMic) chiudiMicrofono(); if (f === "ascolta") VOCE.tocco(); }

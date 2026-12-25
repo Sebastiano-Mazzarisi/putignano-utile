@@ -175,13 +175,24 @@
     header .btn-voce[hidden] { display: none !important; }
     header .btn-voce svg { width: 24px; height: 24px; display: block; }
     @media (max-width: 350px) { header .riga-testata { gap: 3px; } header .riga-testata > button, header .riga-testata > a { flex: 0 0 auto; width: 37px !important; height: 37px !important; } }
-    /* Putignano Utile a voce: il logo al centro con le onde sonore, sopra a tutto (anche alla fascia blu dell'orologio dell'iPhone) */
+    /* Putignano Utile a voce: sopra a tutto (anche alla fascia blu dell'orologio dell'iPhone) */
     .cond-overlay.voce-overlay { background: #060f2b; padding: 0; z-index: 200010; opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .cond-overlay.voce-overlay.nascosto { display: none; }
-    .voce-tutto { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline-offset: -6px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-    .voce-esci { white-space: nowrap; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); min-width: 150px; min-height: 52px; padding: 0 34px; border: 2px solid #ffffff; border-radius: 999px; background: #060f2b; color: #ffffff; font: inherit; font-size: 1.15rem; font-weight: 900; letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    .voce-detto { position: absolute; left: 20px; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #c9d6f5; font-size: 1.05rem; line-height: 1.35; pointer-events: none; overflow-wrap: anywhere; }
-    @media (max-height: 480px) { .voce-detto { bottom: auto; top: 14px; font-size: .95rem; } }
+    .voce-tutto { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline-offset: -6px; cursor: pointer; display: block; overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    .voce-esci { grid-row: 5; white-space: nowrap; position: relative; min-width: 150px; min-height: 52px; padding: 0 34px; border: 2px solid #ffffff; border-radius: 999px; background: #060f2b; color: #ffffff; font: inherit; font-size: 1.15rem; font-weight: 900; letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    /* in alto il logo piccolo con le onde ai lati (--vf = altezza della fascia), sotto l'elenco numerato delle domande, poi quello che Giulia ha sentito e ESCI */
+    .cond-overlay.voce-overlay:not(.nascosto) { --vl: clamp(76px, 24vmin, 120px); --vf: calc(var(--vl) + 26px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--vf) auto minmax(0, 1fr) auto auto; justify-items: center; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) calc(16px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px); }
+    .voce-invito { grid-row: 2; position: relative; margin: 0; padding: 0 16px 6px; text-align: center; color: #c9d6f5; font-size: 1.02rem; line-height: 1.3; pointer-events: none; }
+    .voce-elenco { grid-row: 3; position: relative; box-sizing: border-box; width: min(100%, 470px); max-height: 100%; height: 100%; margin: 0; padding: 0 14px; list-style: none; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; pointer-events: none; }
+    .voce-elenco li { flex: 1 0 auto; min-height: 35px; max-height: 58px; display: flex; border-bottom: 1px solid #22366e; }
+    .voce-elenco li:last-child { border-bottom: 0; }
+    .voce-elenco button { pointer-events: auto; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; margin: 0; padding: 2px 8px; border: 0; border-radius: 10px; background: transparent; color: #ffffff; font: inherit; font-size: 1.14rem; font-weight: 700; line-height: 1.15; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .voce-elenco button b { flex: none; min-width: 1.5em; text-align: right; color: #ffb02e; font-size: 1.2em; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .voce-elenco button.scelta { background: #f9a40f; color: #060f2b; } .voce-elenco button.scelta b { color: #060f2b; }
+    .voce-elenco button:focus-visible { outline: 3px solid #ffffff; outline-offset: -3px; }
+    .voce-detto { grid-row: 4; position: relative; box-sizing: border-box; width: 100%; height: 2.9em; margin: 0; padding: 4px 20px 0; text-align: center; color: #c9d6f5; font-size: 1rem; line-height: 1.3; pointer-events: none; overflow: hidden; overflow-wrap: anywhere; }
+    @media (max-width: 385px), (max-height: 700px) { .voce-invito { font-size: .92rem; padding-bottom: 2px; } .voce-elenco li { min-height: 31px; } .voce-elenco button { font-size: 1.02rem; gap: 10px; padding: 1px 6px; } .voce-detto { height: 1.7em; font-size: .92rem; white-space: nowrap; text-overflow: ellipsis; } }
+    @media (max-height: 520px) and (min-width: 480px) { .cond-overlay.voce-overlay:not(.nascosto) { --vl: 62px; --vf: 74px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } .voce-elenco { width: min(100%, 760px); display: grid; grid-template-rows: repeat(6, minmax(28px, 1fr)); grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: 14px; } .voce-elenco li { min-height: 0; } .voce-elenco li:nth-child(6) { border-bottom: 0; } .voce-detto { height: 1.6em; } .voce-overlay .voce-esci { min-height: 42px; } }
     #sc-apri { display: block; margin: 0 0 14px; font: inherit; font-weight: 700; padding: 10px 16px; border: 0; border-radius: 10px; background: #1f4fd8; color: #fff; cursor: pointer; }
     #sc-pagina { margin: 0 0 18px; } #sc-pagina [hidden] { display: none; }
     .sc-blocco { margin: 0 0 12px; padding: 8px 12px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; min-width: 0; }
@@ -198,8 +209,8 @@
     .sc-nota { position: sticky; bottom: 10px; width: fit-content; margin: 8px auto 0; padding: 7px 16px; border-radius: 10px; font-weight: 700; background: #14532d; color: #fff; } .sc-nota:empty { visibility: hidden; }
     .voce-esci.conferma { background: #f9a40f; border-color: #f9a40f; color: #060f2b; }
     .voce-esci:active { background: #ffffff; color: #060f2b; }
-    .voce-onde { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .voce-logo { position: relative; width: min(46vmin, 300px); aspect-ratio: 1; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .voce-onde { position: absolute; left: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: var(--vf); pointer-events: none; }
+    .voce-logo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + (var(--vf) - var(--vl)) / 2); width: var(--vl); height: var(--vl); margin-left: calc(var(--vl) / -2); border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; pointer-events: none; }
     .voce-logo img { width: 66%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
     header .btn-facebook, header .btn-condividi { width: 40px; height: 40px; box-sizing: border-box; }
     header .btn-condividi svg { width: 24px; height: 24px; }
@@ -2924,7 +2935,7 @@ window.__puSha256 = (testo) => {
 </main>
 
 <!-- PUTIGNANO UTILE A VOCE: il logo con le onde (entrano = ascolta, escono = parla). Un tocco = parla; ESCI (con conferma) oppure dire "chiudi" = si torna all'app -->
-<div class="cond-overlay voce-overlay nascosto" id="voce-overlay" role="dialog" aria-modal="true" aria-label="Putignano Utile a voce"><button type="button" class="voce-tutto" id="voce-tutto" aria-label="Tocca e parla"><canvas class="voce-onde" id="voce-onde" aria-hidden="true"></canvas><span class="voce-logo" id="voce-logo" aria-hidden="true"><img src="logo-marchio.png" alt="" draggable="false"></span></button><p class="voce-detto" id="voce-detto" aria-hidden="true"></p><button type="button" class="voce-esci" id="voce-esci">ESCI</button></div>
+<div class="cond-overlay voce-overlay nascosto" id="voce-overlay" role="dialog" aria-modal="true" aria-label="Putignano Utile a voce"><button type="button" class="voce-tutto" id="voce-tutto" aria-label="Tocca e parla"><canvas class="voce-onde" id="voce-onde" aria-hidden="true"></canvas><span class="voce-logo" id="voce-logo" aria-hidden="true"><img src="logo-marchio.png" alt="" draggable="false"></span></button><p class="voce-invito" id="voce-invito">Parla, di' un numero o tocca una riga</p><!-- elenco delle domande: data-dice = la domanda che parte dicendo il numero o toccando la riga; si possono cambiare, aggiungere o togliere righe --><ol class="voce-elenco" id="voce-elenco"><li><button type="button" data-dice="riepilogo di oggi"><b>1</b><span>Riepilogo</span></button></li><li><button type="button" data-dice="farmacia di turno"><b>2</b><span>Farmacie di turno</span></button></li><li><button type="button" data-dice="numero della guardia medica"><b>3</b><span>Numero della guardia medica</span></button></li><li><button type="button" data-dice="quando riceve il mio medico"><b>4</b><span>Orari del mio medico</span></button></li><li><button type="button" data-dice="cosa si butta stasera"><b>5</b><span>Cosa si butta stasera</span></button></li><li><button type="button" data-dice="orari del supermercato"><b>6</b><span>Orari del supermercato</span></button></li><li><button type="button" data-dice="menu della mia rosticceria"><b>7</b><span>Menu della mia rosticceria</span></button></li><li><button type="button" data-dice="palestra"><b>8</b><span>Palestra</span></button></li><li><button type="button" data-dice="necrologi"><b>9</b><span>Necrologi</span></button></li><li><button type="button" data-dice="carnevale"><b>10</b><span>Carnevale</span></button></li><li><button type="button" data-dice="avvisi del comune"><b>11</b><span>Notizie dal Comune</span></button></li></ol><p class="voce-detto" id="voce-detto" aria-hidden="true"></p><button type="button" class="voce-esci" id="voce-esci">ESCI</button></div>
 
 <div class="cond-overlay qr-overlay nascosto" id="qr-overlay" role="dialog" aria-modal="true" aria-label="QR code">
   <button type="button" class="qr-esci" id="qr-esci">Esci</button>
@@ -8560,6 +8571,8 @@ window.__puSha256 = (testo) => {
       di({ pronta: 1 });
     }
     tutto.addEventListener("click", () => { if (!ov.classList.contains("nascosto") && window.VocePU) window.VocePU.tocco(); });
+    // un tocco su una riga dell'elenco vale come dire il suo numero
+    document.querySelectorAll("#voce-elenco [data-dice]").forEach((b, i) => b.addEventListener("click", () => { const mio = giro; programma().then(V => { if (mio === giro && !ov.classList.contains("nascosto")) V.scegli(i + 1); }, () => {}); }));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.classList.contains("nascosto")) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) chiediUscita(); } }, true);
   })();
 
