@@ -1661,7 +1661,7 @@ function onde(tela, logo) {
 }
 
 // ================================================================ Giulia
-const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso esserti utile?";
+const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso aiutarti?";
 const PRESENTAZIONE = "Putignano Utile è l'app gratuita con tutto quello che serve in paese: farmacie di turno, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina, notizie e necrologi. Chiedimi quello che vuoi, per esempio: il riepilogo di oggi.";
 const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
 

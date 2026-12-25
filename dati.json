@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "25/12/2026 08:20",
-  "carburanti_aggiornati": "25/12/2026 08:20",
-  "notizie_aggiornate": "25/12/2026 08:20",
+  "ultimo_aggiornamento": "25/12/2026 10:40",
+  "carburanti_aggiornati": "25/12/2026 10:40",
+  "notizie_aggiornate": "25/12/2026 10:40",
   "carburanti": [
     {
       "id": "27534",
@@ -173,25 +173,25 @@
           "carburante": "Benzina",
           "prezzo": 2.089,
           "self": false,
-          "aggiornamento": "17/12/2026 12:04:22"
+          "aggiornamento": "23/12/2026 12:33:39"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.879,
           "self": true,
-          "aggiornamento": "17/12/2026 12:04:22"
+          "aggiornamento": "23/12/2026 12:33:39"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "17/12/2026 12:04:22"
+          "aggiornamento": "23/12/2026 12:33:39"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "17/12/2026 12:04:22"
+          "aggiornamento": "23/12/2026 12:33:39"
         }
       ]
     },
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Putignano - L'Associazione Avvocati del Tribunale celebra quindici anni di attività",
+      "link": "https://www.informatissimo.net/lettori/19511-putignano-l-associazione-avvocati-del-tribunale-celebra-quindici-anni-di-attivit.html",
+      "data": "Fri, 25 Dec 2026 08:38:28 +0100",
+      "estratto": "Il tradizionale pranzo per lo scambio degli auguri è stato l’occasione per festeggiare il traguardo del sodalizio forense.&nbsp; PUTIGNANO – Quindici anni di vita associativa, c...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "San Severo, studentessa sospesa 5 giorni per aver registrato la prof che criticava il Governo",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19504-san-severo-studentessa-sospesa-5-giorni-per-aver-registrato-la-prof-che-criticava-il-governo.html",
       "data": "Wed, 23 Dec 2026 16:06:31 +0100",
@@ -391,16 +398,9 @@
       "data": "Mon, 21 Dec 2026 13:26:49 +0100",
       "estratto": "Non un incontro di sola critica, ma una domanda di progetto: come ricostruire un legame politico con il popolo senza cavarne le fragilità. Putignano - Nella serata di ieri, la c...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Noci - Domenica 20 dicembre torna la Fiera: le strade interessate",
-      "link": "https://www.informatissimo.net/appuntamenti/19479-noci-il-20-dicembre-torna-la-fiera-le-strade-interessate.html",
-      "data": "Sat, 19 Dec 2026 14:52:54 +0100",
-      "estratto": "Banchi in piazza Garibaldi e nelle vie del centro. Dalle 5 alle 15 cambiano sosta e viabilità; ai giardini di via Tommaso Fiore c’è anche Scinn Abbasce, è Natale.&nbsp; Domenica...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "25/12/2026 08:20",
+  "farmacie_aggiornate": "25/12/2026 10:40",
   "farmacie": {
     "turni": {
       "2026-12-25": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "25/12/2026 08:20",
+  "joyfit_aggiornata": "25/12/2026 10:40",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
