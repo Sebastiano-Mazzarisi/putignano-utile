@@ -14730,7 +14730,7 @@ window.__puSha256 = (testo) => {
   non c'è e tutto questo blocco non ha effetto.
   VISTA_PC: "prova" = solo aprendo l'indirizzo con ?pc=1 (resta su quel computer; ?pc=0 la toglie) · "si" = per tutti i computer · "no" = spenta -->
 <style>
-  html:not(.vista-pc) :is(#pc-menu, #pc-oggi, #pc-cerca) { display: none !important; }
+  html:not(.vista-pc) :is(#pc-menu, #pc-oggi, #pc-cerca, #pc-ora) { display: none !important; }
   html.vista-pc { --pc-menu: 15rem; --pc-alto: 3.8rem; }
   html.vista-pc body { padding-bottom: 0; }
   html.vista-pc body > header { position: fixed; inset: 0 0 auto 0; height: var(--pc-alto); z-index: 700; padding: 0 22px; display: flex; align-items: center; gap: 24px; text-align: left; }
@@ -14739,6 +14739,7 @@ window.__puSha256 = (testo) => {
   #pc-cerca { flex: 0 1 31rem; min-width: 0; height: 2.35rem; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 1rem; font-weight: 600; text-align: left; cursor: text; }
   #pc-cerca svg { width: 20px; height: 20px; flex: none; }
   html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #pc-cerca { visibility: hidden; }
+  #pc-ora { flex: none; margin-left: 20px; color: #f5a314; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; }   /* stesso carattere e colore di "Utile" */
   html.vista-pc #btn-cerca { display: none !important; }
   /* menu dei servizi */
   #pc-menu { position: fixed; top: var(--pc-alto); left: 0; bottom: 0; width: var(--pc-menu); z-index: 600; overflow-y: auto; scrollbar-width: thin; background: #ffffff; border-right: 1px solid #cbd5e1; padding: 12px 10px 24px; }
@@ -14892,6 +14893,12 @@ window.__puSha256 = (testo) => {
   cerca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>Cerca in tutti i servizi…</span>';
   cerca.addEventListener("click", () => { casa(); $("btn-cerca").click(); });
   document.querySelector("body > header h1").after(cerca);
+
+  // ---- orologio in fondo alla barra, dopo le icone, nello stile di "Utile"
+  const oro = document.createElement("span"); oro.id = "pc-ora"; oro.className = "pu-titolo"; oro.title = "Ora";
+  document.querySelector("body > header .header-bar").after(oro);
+  const segnaOra = () => { const d = new Date(); const t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); if (t !== oro.textContent) oro.textContent = t; };
+  segnaOra(); setInterval(segnaOra, 5000); document.addEventListener("visibilitychange", segnaOra);
 
   // ---- Oggi a Putignano
   oggi.id = "pc-oggi"; oggi.innerHTML = '<h2></h2><div class="pc-griglia"></div>';

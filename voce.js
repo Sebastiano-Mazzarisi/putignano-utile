@@ -2,7 +2,7 @@
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
-const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
+const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
 // Legge i dati già pubblicati sul sito e il meteo da Open-Meteo. Installazione e prove: vedi Manuale-Skill-Alexa.md
@@ -59,9 +59,16 @@ function inTurno(f, min) {
   const fasce = [...t.matchAll(RE_FASCE)];
   return !fasce.length || fasce.some(m => min >= m[1] * 60 + +m[2] && min < (m[3] * 60 + +m[4] || 1440));
 }
+// Il calendario dei turni del Comune è la fonte ufficiale e ha la precedenza su farmaciediturno.org, che resta
+// per i giorni non coperti dal calendario (nei feriali tutte le farmacie sono aperte e di notte ce n'è una reperibile).
+// Restituisce le farmacie di turno di un giorno, nella stessa forma di farmacie.turni.
+function turnoDel(F, iso) {
+  const c = ((F || {}).turni_comune || []).filter(x => x.data === iso);
+  return c.length ? c.map(x => ({ nome: x.farmacia || "", indirizzo: x.indirizzo || "", telefono: x.telefono || "" })) : ((F || {}).turni || {})[iso] || [];
+}
 async function farmacia(domani) {
-  const turni = (await leggi(SITO + "dati.json")).farmacie.turni, g = giorno(domani ? 1 : 0), titolo = domani ? "Domani di turno" : "Di turno", icona = "💊";
-  let lista = turni[g.iso] || [];
+  const F = (await leggi(SITO + "dati.json")).farmacie, g = giorno(domani ? 1 : 0), titolo = domani ? "Domani di turno" : "Di turno", icona = "💊";
+  let lista = turnoDel(F, g.iso);
   if (!domani) { const ora = lista.filter(f => inTurno(f, g.min)); if (ora.length) lista = ora; }
   if (!lista.length) return { voce: `Il turno di ${domani ? "domani" : "oggi"} non è ancora disponibile.`, titolo, icona, righe: ["Non disponibile"] };
   const nomi = lista.slice(0, 2).map(f => f.nome.replace(/^farmacia | di putignano$/gi, ""));      // solo il nome corto: "Comunale"
@@ -440,7 +447,7 @@ async function numero(_, slots) {
   const chi = nudo(detto(slots, "servizio")), x = NUMERI.find(z => z[0] === chi) || NUMERI.find(z => chi && (chi.includes(z[0]) || nudo(z[1]).includes(chi)));
   if (!x) return { voce: "Di chi vuoi il numero? Per esempio Comune, vigili, ospedale o acquedotto.", aperta: true };
   let [, nome, tel] = x;
-  if (!tel) { const f = ((await leggi(SITO + "dati.json")).farmacie.turni[giorno().iso] || [])[0]; if (!f) return { voce: "Il turno di oggi non è ancora disponibile." }; nome = "Farmacia " + f.nome.replace(/ di putignano$/i, ""); tel = String(f.telefono).replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3"); }
+  if (!tel) { const f = turnoDel((await leggi(SITO + "dati.json")).farmacie, giorno().iso)[0]; if (!f) return { voce: "Il turno di oggi non è ancora disponibile." }; nome = "Farmacia " + f.nome.replace(/ di putignano$/i, ""); tel = String(f.telefono).replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3"); }
   return { voce: `${esc(nome)}: ${perVoce(tel)}.`, titolo: nome, icona: "📞", righe: [tel] };
 }
 async function telefonoMedico(_, slots) {
@@ -793,7 +800,7 @@ async function farmacie(c) {
     return una(`La farmacia ${esc(x)} di solito è aperta ${parlaFasce(f.apertura.split(/ e /).map(z => z.trim()))}.`, nome, "💊", f.apertura.split(/ e /));
   }
   const n = c.n || 0, g = giorno(n);
-  const z = (F.turni[g.iso] || [])[0], nome = z && z.nome.replace(/ di putignano$/i, "");
+  const z = turnoDel(F, g.iso)[0], nome = z && z.nome.replace(/ di putignano$/i, "");
   if (z && TEL.test(t)) return telefono("Farmacia " + nome, z.telefono); if (z && DOVE.test(t)) return una(`Di turno la farmacia ${esc(nome)}, in ${esc(z.indirizzo.replace(/^\w/, y => y.toLowerCase()))}.`, "Farmacia " + nome, "📍", [z.indirizzo]);
   if (/apert[ae]|elenco|quali|quante|tutte/.test(t) && !/turno/.test(t) && !n) return vai("FarmacieAperteIntent");
   if (n < 0 || n > 1 || !z && T.some(y => y.data === g.iso)) { const y0 = T.filter(y => y.data === g.iso); return una(y0.length ? `${maiusc(dataBella(g.iso))} è di turno la farmacia ${esc(y0[0].farmacia)}.` : `Per ${dataBella(g.iso)} non ho il turno: il calendario copre domeniche e festivi.`, "Di turno", "💊", y0.length ? ["Farmacia " + y0[0].farmacia, dataCorta(g.iso)] : ["Non disponibile"]); }
@@ -1085,7 +1092,7 @@ const finito = (r) => r.response.shouldEndSession !== false;
 const daRipetere = (r) => { const s = r.response.outputSpeech?.ssml?.replace(/<\/?speak>/g, ""), k = r.response.card; return s && s.length < 1500 && k ? { voce: s, titolo: k.title, righe: k.content.split("\n"), piccolo: true } : undefined; };
 
 
-return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa }; })();
+return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa }; })();
 // ================================================================ scelte personali e riepilogo del giorno
 // Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
 const K_SCELTE = "putignano-utile-scelte";
@@ -1264,9 +1271,9 @@ async function meteoCompleto() {
   return unisci(L);
 }
 async function farmacieComplete() {
-  const T = (await leggi(SITO + "dati.json")).farmacie?.turni || {}, g = giorno(), corto = f => esc(f.nome.replace(/^farmacia | di putignano$/gi, ""));
+  const F = (await leggi(SITO + "dati.json")).farmacie || {}, g = giorno(), corto = f => esc(f.nome.replace(/^farmacia | di putignano$/gi, ""));
   const dire = f => { const F = [...String(f.turno || "").matchAll(RE_FASCE)].map(m => `${m[1]}:${m[2]}-${m[3]}:${m[4]}`), h24 = /tutto il giorno|24 ore|^0?0:00-24:00/i.test(f.turno || ""); return `la farmacia ${corto(f)}, in ${esc(f.indirizzo.replace(/^(Via|Viale|Piazza|Corso)/, x => x.toLowerCase()))}, ${h24 ? "giorno e notte" : F.length ? "di turno " + parlaFasce(F) : ""}`.replace(/, $/, ""); };
-  const O = T[g.iso] || [], D = T[giorno(1).iso] || []; if (!O.length) return "";
+  const O = turnoDel(F, g.iso), D = turnoDel(F, giorno(1).iso); if (!O.length) return "";
   const uguali = D.length && O.map(corto).join() === D.map(corto).join(), adesso = O.filter(f => inTurno(f, g.min));
   return unisci([`Oggi ${O.length > 1 ? "sono" : "è"} di turno ${O.map(dire).join("; e ")}.`, O.length > 1 && adesso.length && adesso.length < O.length ? `In questo momento è di turno la farmacia ${adesso.map(corto).join(" e ")}.` : "",
     O.map(f => `Il telefono${O.length > 1 ? " della " + corto(f) : ""} è ${perVoce(tel10(f.telefono))}.`).join(" "), uguali ? "Domani è di turno la stessa farmacia." : D.length ? `Domani ${D.length > 1 ? "sono" : "è"} di turno ${D.map(dire).join("; e ")}.` : ""]);
