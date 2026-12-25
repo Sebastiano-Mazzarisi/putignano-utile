@@ -92,31 +92,38 @@ async function meteo(n) {
   return { voce, titolo: n ? q : "Adesso", icona: cod < 2 ? "☀️" : cod < 50 ? "☁️" : cod >= 95 ? "⚡" : cod >= 71 && cod < 78 || cod === 85 || cod === 86 ? "❄️" : "☔", righe };
 }
 async function carburante() {
-  const dati = (await leggi(SITO + "dati.json")).carburanti, voce = [], righe = [];
+  const dati = (await leggi(SITO + "dati.json")).carburanti, voce = [], righe = [], primi = [];
   for (const tipo of ["Benzina", "Gasolio"]) {
     let best = null;
     for (const s of dati) for (const p of s.prezzi || [])
       if (p.carburante === tipo && p.self && p.prezzo > 0 && (!best || p.prezzo < best.prezzo)) best = { prezzo: p.prezzo, s };
     if (!best) continue;
     const via = String(best.s.indirizzo || "").split(/,|\(/)[0].replace(/\b[A-Z]\. ?/g,"").replace(/^V/,"v").trim();      // solo la via: ci sono più distributori con lo stesso nome
+    primi.push(best.s);
     voce.push(tipo + (voce.length ? "" : " più economic" + (tipo === "Benzina" ? "a" : "o")) + ": " + esc(best.s.bandiera) + ", " +
       esc(via.replace(/^SS/, "statale").replace(/^SP/, "provinciale")) + ".");
     righe.push(tipo + " " + best.s.bandiera, via);
   }
+  if (primi.length === 2 && primi[0] === primi[1]) return { voce: `Il distributore con i prezzi più bassi, sia per la benzina che per il gasolio, è ${esc(primi[0].bandiera)}, ${esc(righe[1].replace(/^SS/, "statale").replace(/^SP/, "provinciale"))}.`, titolo: "Più economico", icona: "⛽", righe: ["Benzina e gasolio", primi[0].bandiera, righe[1]] };
   if (!voce.length) return { voce: "I prezzi non sono disponibili.", titolo: "Carburanti", righe: ["Non disponibili"] };
   return { voce: voce.join(" "), titolo: "Più economici", icona: "⛽", righe };
 }
+const MASCHI_A = /^(andrea|luca|gianluca|nicola|mattia|elia|battista|giambattista|giovanbattista|enea|tobia|cosma|isaia|geremia|zaccaria|barnaba|gianandrea|gianmaria|noa|sasha)$/, FEMMINE = /^(carmen|ester|esther|beatrice|alice|irene|agnese|adele|rachele|matilde|clotilde|ines|agnes|isabel|rosemary|mary|miriam|noemi|luce|consuelo|nives|iris|edith|elisabeth|elizabeth|giuditta|cleofe|fortunee|ivonne|yvonne|anne|marie|rose|nicole|michelle|catherine|denise|doris|gladys|ingrid|karin|astrid|penelope|dafne|zoe|sole|celeste|amabile)$/;
+const donna = (d) => { const f = d.familiari || "", p = nudo(d.nome || d.titolo).split(" ")[0]; return /\b(il marito|vedova)\b/i.test(f) ? true : /\b(la moglie|vedovo)\b/i.test(f) ? false : FEMMINE.test(p) || /a$/.test(p) && !MASCHI_A.test(p); };
+const quantiGiorni = (n) => (n === 0 ? "oggi" : n === 1 ? "ieri" : `${n} giorni fa`);
+const defunto = (d) => `${esc(d.nome || d.titolo)}${+d.eta > 0 ? `, ${+d.eta} ann${+d.eta === 1 ? "o" : "i"}` : ""}, decedut${donna(d) ? "a" : "o"} ${quantiGiorni(Math.round((Date.parse(giorno().iso) - Date.parse(d.data_iso)) / 86400000))}`;      // "Giuseppe Damaso, 79 anni, deceduto 2 giorni fa"
+const rigaDefunto = (d) => `${d.nome || d.titolo}${+d.eta > 0 ? `, ${d.eta}` : ""}`;
 async function necrologi(n, _, conGiorno) {
   const oggi = Date.parse(giorno().iso);
   if (conGiorno) {
-    const iso = giorno(n).iso, q = n === 0 ? "Oggi" : n === -1 ? "Ieri" : maiusc(dataBella(iso)), L = ((await leggi(SITO + "decessi.json")).decessi || []).filter(d => d.data_iso === iso).map(d => d.nome || d.titolo);
-    return L.length ? { voce: `${q}: ${elenco(L)}.`, titolo: "Necrologi " + q.toLowerCase(), righe: L } : { voce: `${q} nessun necrologio.`, titolo: "Necrologi", righe: ["Nessuno " + q.toLowerCase()] };
+    const iso = giorno(n).iso, q = n === 0 ? "Oggi" : n === -1 ? "Ieri" : maiusc(dataBella(iso)), L = ((await leggi(SITO + "decessi.json")).decessi || []).filter(d => d.data_iso === iso);
+    return L.length ? { voce: `${q}: ${L.map(defunto).join("; ")}.`, titolo: "Necrologi " + q.toLowerCase(), righe: L.map(rigaDefunto) } : { voce: `${q} nessun necrologio.`, titolo: "Necrologi", righe: ["Nessuno " + q.toLowerCase()] };
   }
   const nomi = ((await leggi(SITO + "decessi.json")).decessi || [])
     .filter(d => { const n = (oggi - Date.parse(d.data_iso)) / 86400000; return n >= 0 && n < 5; })
-    .sort((a, c) => c.data_iso.localeCompare(a.data_iso)).map(d => d.nome || d.titolo);
+    .sort((a, c) => c.data_iso.localeCompare(a.data_iso));
   if (!nomi.length) return { voce: "Nessun necrologio negli ultimi cinque giorni.", titolo: "Necrologi", righe: ["Nessuno"] };
-  return { voce: `Ultimi cinque giorni: ${nomi.map(esc).join(", ")}.`, titolo: "Necrologi", righe: nomi.slice(0, 5) };
+  return { voce: `Ultimi cinque giorni: ${nomi.map(defunto).join("; ")}.`, titolo: "Necrologi", righe: nomi.slice(0, 5).map(rigaDefunto) };
 }
 
 // ---- Treni Putignano-Bari: tabelloni letti dal PC (se è spento restano gli orari previsti, senza ritardi)
@@ -231,7 +238,7 @@ async function rosticceria(_, slots) {
   const P = portate(r, D.correzioni_ocr), n = P.reduce((a, z) => a + z.p.length, 0);
   if (n < 3) return { voce: `${nome} oggi ha messo un menu che non riesco a leggere.`, titolo: x.s.nome, righe: ["Menu non leggibile"] };
   const senza = (p) => esc(p.replace(/€\s*[\d.,]+|[\d.,]+\s*€/g, "").replace(/\s*\/\s*/g, " o ").replace(/\s+/g, " ").trim());
-  const voce = P.map(z => (z.t ? esc(z.t) + ": " : "") + z.p.slice(0, 4).map(senza).join("; ") + (z.p.length > 4 ? (z.p.length === 5 ? " e un altro" : ` e altri ${z.p.length - 4}`) : "") + ".").join(' <break time="400ms"/> ');
+  const voce = P.map(z => (z.t ? esc(z.t) + ": " : "") + z.p.slice(0, z.p.length < 8 ? 7 : 5).map(senza).join("; ") + (z.p.length > 7 ? ` e altri ${z.p.length - 5}` : "") + ".").join(' <break time="400ms"/> ');
   return { voce: prima ? prima + voce : `${nome}. ${voce}`, titolo: x.s.nome, righe: [prima && `Settimana scorsa (${dataCorta(r.menu_date)})`, ...P.flatMap(z => [z.t.toUpperCase(), ...z.p])].filter(Boolean), piccolo: true };
 }
 
@@ -838,11 +845,12 @@ async function rosti(c) {
   return vai("RosticceriaIntent", x ? { rosticceria: x } : {});
 }
 async function pompe(c) {
-  const t = c.t, S = (await leggi(SITO + "dati.json")).carburanti, b = await c.ent("pompa"), tipo = /\bgpl\b|gas auto|g p l/.test(t) ? "GPL" : /\bmetano\b/.test(t) ? "Metano" : /gasolio|diesel|nafta/.test(t) ? "Gasolio" : /benzina|verde/.test(t) ? "Benzina" : "";
+  const t = c.t, S = (await leggi(SITO + "dati.json")).carburanti, b = await c.ent("pompa"), tipo = /\b(benzina|verde)\b/.test(t) && /gasolio|diesel|nafta/.test(t) ? "" : /\bgpl\b|gas auto|g p l/.test(t) ? "GPL" : /\bmetano\b/.test(t) ? "Metano" : /gasolio|diesel|nafta/.test(t) ? "Gasolio" : /benzina|verde/.test(t) ? "Benzina" : "";
   if (!b && !/quant\w|prezz\w|costa|\ba quanto\b/.test(t) && !/GPL|Metano/.test(tipo)) return vai("CarburanteIntent");
   const euro = (p) => p.toFixed(3).replace(".", " virgola "), via = (s) => viaCorta(s.indirizzo), V = S.flatMap(s => (s.prezzi || []).filter(p => p.prezzo > 0 && (tipo ? p.carburante === tipo : /^(Benzina|Gasolio)$/.test(p.carburante)) && (p.self || /GPL|Metano/.test(p.carburante))).map(p => ({ s, p }))).filter(z => !b || z.s.bandiera === b).sort((a, z) => a.p.prezzo - z.p.prezzo);
   if (!V.length) return una(`Non ho il prezzo${tipo ? " di " + tipo : ""}${b ? " da " + esc(b) : ""}.`, "Carburanti", "⛽", ["Non disponibile"]);
   const X = tipo ? [V[0]] : ["Benzina", "Gasolio"].map(k => V.find(z => z.p.carburante === k)).filter(Boolean);
+  if (!b && X.length === 2 && X[0].s === X[1].s) return una(`Il distributore con i prezzi più bassi, sia per la benzina che per il gasolio, è ${esc(X[0].s.bandiera)}, ${esc(via(X[0].s))}: benzina ${euro(X[0].p.prezzo)}, gasolio ${euro(X[1].p.prezzo)}.`, "Più economico", "⛽", [X[0].s.bandiera + " " + via(X[0].s), ...X.map(z => `${z.p.carburante} ${z.p.prezzo.toFixed(3).replace(".", ",")}`)]);
   return una(X.map(z => `${z.p.carburante} ${b ? "da " + esc(b) : "da"} ${euro(z.p.prezzo)}${b ? "" : `, ${esc(z.s.bandiera)}`}, ${esc(via(z.s))}`.replace("da " + euro(z.p.prezzo), b ? euro(z.p.prezzo) : euro(z.p.prezzo))).join(". ") + ".", tipo || "Carburanti", "⛽", X.flatMap(z => [`${z.p.carburante} ${z.p.prezzo.toFixed(3).replace(".", ",")}`, z.s.bandiera + " " + via(z.s)]));
 }
 
@@ -1212,7 +1220,7 @@ const PEZZI = {
     const v = (await strade(0)).voce, g = giorno().iso, n = ((await leggi(SITO + "albo.json", 1800)).voci || []).filter(x => x.scheda === "avvisi" && x.pubblicato_dal === g).length;
     return [/non risultano/.test(v) ? "" : "Per le strade: " + [...new Set(v.replace(/^Oggi: /, "").replace(/\. E altri .*$/, "").replace(/\.$/, "").split("; "))].sort((a, z) => /chius/.test(z) - /chius/.test(a)).slice(0, 2).join("; ") + ".", n ? `Dal Comune ${n === 1 ? "c'è un avviso nuovo" : `ci sono ${n} avvisi nuovi`}: li trovi nell'app.` : ""].filter(Boolean).join(" ");
   },
-  async decessi() { const L = ((await leggi(SITO + "decessi.json")).decessi || []).filter(d => d.data_iso === giorno().iso).map(d => d.nome || d.titolo); return L.length ? `Tra i necrologi di oggi: ${elenco(L)}.` : ""; }
+  async decessi() { const L = ((await leggi(SITO + "decessi.json")).decessi || []).filter(d => d.data_iso === giorno().iso).map(d => esc(d.nome || d.titolo) + (+d.eta > 0 ? `, ${+d.eta} anni` : "")); return L.length ? `Tra i necrologi di oggi: ${L.join("; ")}.` : ""; }
 };
 async function riepilogoPersonale() {
   const s = Scelte.leggi(), spenti = s.spenti || [], g = giorno(), K = Scelte.ordine().filter(k => !spenti.includes(k));
@@ -1321,6 +1329,8 @@ async function personale(t, S, dico, chiedi) {           // -> risposta, oppure 
     const x = await valoreDetto(k, v); if (x?.m) return dico(`Fatto, me lo ricordo: ${x.voce}${salva(x)} Ti serve altro?`);
     S.attesa = x?.quale ? { k, base: x.base } : { k, giri: 1 }; return dico(x?.quale || TIPI[k].manca);
   }
+  // "qual è il menu del giorno?" senza dire di chi: è quello della rosticceria preferita di questo dispositivo
+  if (MENU_SOLO.test(t) && !t.replace(MENU_PAROLE, " ").trim()) { const R = Scelte.leggi().rosticcerie || []; if (R.length === 1) return { t: "menu " + nudo(R[0]) }; if (R.length) return dette(mostra("rosticcerie")); }
   // domande su "il mio…"
   const m = RE_MIO.exec(t); k = m && tipoDi(m[2]);
   if (!k && /\b(mie|miei) (cors|canal)/.test(t)) k = /cors/.test(t) ? "corsi" : "canali";
@@ -1328,11 +1338,13 @@ async function personale(t, S, dico, chiedi) {           // -> risposta, oppure 
     const s = Scelte.leggi(); if (!s[k] || k === "corsi" && !s.corsi) { S.attesa = { k, poi: 1 }; return dico(TIPI[k].chiedi); }
     if (k === "medico" || k === "pediatra") { const cog = (await tuttiMedici()).find(x => x.nome === s[k])?.cognome || s[k]; if (/\b(telefono|numero|dove|indirizzo|domani|lunedi|martedi|mercoledi|giovedi|venerdi|sabato)\b/.test(t)) return { t: t.replace(RE_MIO, (x, p) => (/^d/.test(p || "") ? "del " : /^a/.test(p || "") ? "al " : "") + "dottor " + nudo(cog)) }; }
     if (k === "rosticcerie" && /\b(telefono|numero|dove|indirizzo|settimana|prezz\w+|cost\w+)\b/.test(t)) return { t: t.replace(RE_MIO, (x, p) => (p ? "di " : "") + nudo(s.rosticcerie[0])) };
+    if (k === "rosticcerie" && s.rosticcerie.length === 1) return { t: "menu " + nudo(s.rosticcerie[0]) };      // il menu completo
     if (k === "supermercati" && /\b(telefono|numero|dove|indirizzo|domani|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)\b/.test(t)) return { t: t.replace(RE_MIO, " " + nudo(s.supermercati[0].split(" | ")[0]) + " ") };
     return dette(mostra(k));
   }
   return null;
 }
+const MENU_SOLO = /\bmenu\b|\b(si|c e da|posso|possiamo) mangia\w*|\bpiatt[oi] (del giorno|di oggi)|\b(hanno|ha) (cucinato|preparato)\b/, MENU_PAROLE = /\b(che|cosa|c|e|qual|quale|quali|sono|il|i|lo|la|del|di|d|per|a|in|menu|giorno|giornata|oggi|odierno|pranzo|cena|stasera|si|mangia|mangiare|da|posso|possiamo|piatto|piatti|hanno|ha|cucinato|preparato|buono|mi|dici|dimmi|dammi|leggi|leggimi|fammi|sentire|vorrei|voglio|sapere|conoscere|puoi|dirmi|leggermi|ce|adesso|ora)\b/g;
 const varia1 = L => L[Math.floor(Math.random() * L.length)];
 async function abitudine(tema, voce, detta) {            // la stessa rosticceria (o medico, o supermercato) chiesta tre volte: propone di ricordarla
   const k = { medici: "medico", rosticcerie: "rosticcerie", supermercati: "supermercati" }[tema]; if (!k) return null; const s = Scelte.leggi(); if (s[k] || (s.rifiutate || []).includes(k)) return null;
