@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "25/12/2026 15:45",
-  "carburanti_aggiornati": "25/12/2026 15:45",
-  "notizie_aggiornate": "25/12/2026 15:45",
+  "ultimo_aggiornamento": "25/12/2026 21:50",
+  "carburanti_aggiornati": "25/12/2026 21:50",
+  "notizie_aggiornate": "25/12/2026 21:50",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "25/12/2026 15:45",
+  "farmacie_aggiornate": "25/12/2026 21:50",
   "farmacie": {
     "turni": {
       "2026-12-25": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "25/12/2026 15:45",
+  "joyfit_aggiornata": "25/12/2026 21:50",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1478,7 +1478,9 @@
     }
   },
   "errori": [
-    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)",
+    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
   ],
   "allerta": {
     "bollettino": "20261225_1435",
