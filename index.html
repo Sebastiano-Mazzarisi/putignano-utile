@@ -1500,9 +1500,9 @@
     .nt-tab td.su { color: #15803d; } .nt-tab td.giu { color: #b91c1c; }
     .alb-azioni { text-align: center; margin-top: 12px; }
     .alb-azioni a { display: inline-block; text-decoration: none; font-weight: 900; font-size: 0.95rem; padding: 8px 14px; border-radius: 10px; background: #1e3a8a; color: #ffffff; }
-    .dec-riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dec-riga { display: block; }   /* prima i giorni trascorsi, sotto il nome (a tutta larghezza) */
     .dec-nome { font-size: 1.12rem; font-weight: 900; line-height: 1.2; }
-    .dec-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #b45309; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .dec-badge { display: inline-block; margin-bottom: 6px; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: #b45309; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
     .dec-info { font-size: 0.92rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
     .dec-fam { font-size: 0.88rem; font-weight: 500; color: #1f2937; margin-top: 6px; line-height: 1.4; }
     .dec-ag { font-size: 0.82rem; font-weight: 700; color: #475569; margin-top: 6px; }
@@ -7512,7 +7512,7 @@ window.__puSha256 = (testo) => {
         ].join("");
         const foto = d.foto ? `<img class="dec-foto" src="${e(d.foto)}" alt="Foto di ${e(d.nome)}" data-nome="${e(d.nome)}" title="Tocca per ingrandire" loading="lazy" onerror="this.remove()">` : "";
         return `<div class="dec-voce${recente ? " recente" : ""}">${foto}<div class="dec-testo">
-          <div class="dec-riga"><div class="dec-nome">${e(d.nome)}</div>${recente ? `<span class="dec-badge">${quando}</span>` : ""}</div>
+          <div class="dec-riga">${recente ? `<span class="dec-badge">${quando}</span>` : ""}<div class="dec-nome">${e(d.nome)}</div></div>
           <div class="dec-info">${e(info)}</div>
           ${d.familiari ? `<div class="dec-fam">${e(d.familiari)}</div>` : ""}
           <div class="dec-ag">🕯️ ${e(a ? a.nome : d.agenzia)}</div>
