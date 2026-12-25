@@ -1,17 +1,17 @@
 {
- "aggiornato": "2026-12-24T20:09",
+ "aggiornato": "2026-12-25T08:20",
  "metriche": {
   "visualizzazioni": {
    "oggi": 15,
    "nome": "page_media_view",
    "28_giorni": 3753,
-   "da_sempre": 3985
+   "da_sempre": 3989
   },
   "persone": {
    "oggi": 9,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2608,
-   "da_sempre": 2819
+   "da_sempre": 2828
   },
   "interazioni": {
    "oggi": 1,
@@ -52,7 +52,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 216,
+   "visualizzazioni": 217,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -112,7 +112,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 34,
+   "visualizzazioni": 36,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -184,7 +184,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 11,
+   "visualizzazioni": 12,
    "miniatura": "fb-miniature/1458318357367327_122109346449568520.jpg"
   },
   {
@@ -221,6 +221,7 @@
   "2026-12-21": 181,
   "2026-12-22": 181,
   "2026-12-23": 181,
-  "2026-12-24": 182
+  "2026-12-24": 182,
+  "2026-12-25": 182
  }
 }
