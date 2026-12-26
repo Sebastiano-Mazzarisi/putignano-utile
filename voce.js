@@ -1629,13 +1629,13 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
 
 // ================================================================ impostazioni
 const TRASCRIVI = "https://putignano-utile-voce.s-mazzarisi-dd1.workers.dev/";      // il servizio: "ascolta" trasforma la registrazione in testo, "capisci" interpreta le frasi difficili
-const SILENZIO = 1200, ATTESA = 300000, MASSIMO = 12000, GIRO = 10000, VOLUME = 0.6;   // GIRO: silenzio dopo il quale si passa alla riga dopo; VOLUME: voce a meta' (0-1)   // ms: pausa che chiude la domanda, quanto resta ad ascoltare se nessuno parla (5 minuti), durata massima
+const SILENZIO = 1200, ATTESA = 300000, MASSIMO = 12000, GIRO = 5000, VOLUME = 0.6;   // GIRO: silenzio dopo il quale si passa alla riga dopo; VOLUME: voce a meta' (0-1)   // ms: pausa che chiude la domanda, quanto resta ad ascoltare se nessuno parla (5 minuti), durata massima
 const Ric = window.SpeechRecognition || window.webkitSpeechRecognition;                    // riserva: il riconoscimento del telefono
 const VOCE = { fase: "ferma", frase: "", livello: 0 };
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const deco = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
 let turno = 0, pazienza = 0, primoSuono = true, riserva = false, blocco = null, ctx = null, chiudiMic = null, chiudi = () => {};
-let inCorso = null, inPausa = null, giroOra = 0, giroScade = 0, contaT = 0;
+let inCorso = null, inPausa = null, giroOra = 0, giroScade = 0, contaT = 0, rigaOra = 0, giroDaSchiocco = false;
 function contaGiro() {                                   // conto alla rovescia sopra ESCI mentre Giulia aspetta prima di passare da sola al servizio dopo
   const esci = document.getElementById("voce-esci"), ov = document.getElementById("voce-overlay"); if (!esci || !ov) return;
   let c = document.getElementById("voce-conta");
@@ -1737,13 +1737,25 @@ async function apriMic(mio) {
   if (mio !== turno) { flusso.getTracks().forEach(t => t.stop()); return false; }
   const m = mic = { flusso, fonte, nodo, zitto, hz: c.sampleRate, ms: 2048 / c.sampleRate * 1000, vivo: Date.now(), coda: [], blocco: null };
   const arriva = d => {
-    m.vivo = d.ora = Date.now(); let q = 0; for (const x of d) q += x * x;
-    const forza = d.forza = Math.sqrt(q / d.length); if (VOCE.fase === "ascolta") VOCE.livello = Math.min(1, forza * 7);
+    m.vivo = d.ora = Date.now(); let q = 0, dq = 0, sq = 0, sdq = 0, top = { e: 0, a: 0 };
+    for (let i = 0; i < d.length; i++) { const x = d[i], y = i ? (x - d[i - 1]) ** 2 : 0; q += x * x; dq += y; sq += x * x; sdq += y; if ((i & 255) === 255) { if (sdq > top.e) top = { e: sdq, a: sdq / (sq || 1) }; sq = sdq = 0; } }
+    const forza = d.forza = Math.sqrt(q / d.length); d.alti = q ? dq / q : 0;      // alti: quanto il suono è acuto (voce 0,05-0,3; schiocco, fruscio, colpi oltre 0,6)
+    schiocco(m, Math.sqrt(dq / d.length), Math.sqrt(top.e / 256), top.a, top.e / ((dq || 1) / (d.length / 256))); if (VOCE.fase === "ascolta") VOCE.livello = Math.min(1, forza * 7);
     m.coda.push(d); if (m.coda.length * m.ms > 900) m.coda.shift();
     m.blocco?.(d, forza);
   };
   if (nodo.port) nodo.port.onmessage = e => arriva(e.data); else nodo.onaudioprocess = e => arriva(new Float32Array(e.inputBuffer.getChannelData(0)));
   fonte.connect(nodo); nodo.connect(zitto).connect(c.destination); return true;
+}
+// schiocco di dita: un colpo secco e acuto, molto più forte del sottofondo, che si spegne subito. Vale anche mentre Giulia parla: si passa al numero dopo
+// Si guardano solo gli acuti (la voce ne ha pochi): il pezzetto di 5 millesimi di secondo più acuto del blocco deve essere molto più forte del resto e del sottofondo, e poi sparire.
+const SCHIOCCO = { alti: 0.5, punta: 3.5, volte: 4, minimo: 0.03 };
+function schiocco(m, forza, sub, alti, punta) {          // forza: acuti del blocco; sub: acuti del pezzetto più acuto; punta: quante volte supera la media del blocco
+  m.fondo = m.fondo === undefined ? forza : m.fondo * 0.97 + Math.min(forza, (m.fondo || forza) * 3) * 0.03;
+  const c = m.candidato; m.candidato = null;
+  if (c && sub < c.sub * 0.35 && Date.now() - (m.ultimoSchiocco || 0) > 1500) { m.ultimoSchiocco = Date.now(); console.log("schiocco", c.sub.toFixed(3), c.alti.toFixed(2)); setTimeout(() => VOCE.schiocco?.(), 0); return; }
+  if (alti > SCHIOCCO.alti && punta > SCHIOCCO.punta && sub > Math.max(SCHIOCCO.minimo, (m.primaSub || 0) * 3, m.fondo * SCHIOCCO.volte)) m.candidato = { sub, alti };
+  m.primaSub = sub;
 }
 function chiudiMicrofono() {
   const m = mic; mic = null; if (!m) return; m.nodo.onaudioprocess = null; if (m.nodo.port) m.nodo.port.onmessage = null; try { m.fonte.disconnect(); m.nodo.disconnect(); m.zitto.disconnect(); } catch {} m.flusso.getTracks().forEach(t => t.stop());
@@ -1766,15 +1778,16 @@ async function registra(mio, gia) {                      // gia: quello che è s
   const subito = !gia && pronto && Date.now() - finito < 1500;                 // il microfono era già aperto: vale anche quello che si è detto appena ha finito
   try {
     return await new Promise((ok, no) => {
-      const pezzi = gia ? [...gia] : subito ? mic.coda.filter(d => d.ora > finito + 40) : [], ms = mic.ms, hz = mic.hz; let tempo = 0, fondo = gia ? 0.01 : 1, forti = 0, voce = gia ? 1 : 0, ultimo = 0, mandata = -1, invii = 0, prova = null;
+      const pezzi = gia ? [...gia] : subito ? mic.coda.filter(d => d.ora > finito + 40) : [], ms = mic.ms, hz = mic.hz; let tempo = 0, fondo = gia ? 0.01 : 1, forti = 0, voce = gia ? 1 : 0, ultimo = 0, mandata = -1, invii = 0, prova = null, umani = 0, acuti = 0; const inGiro = !gia && giroOra && giroScade > Date.now();      // inGiro: Giulia aspetta per passare da sola al servizio dopo, solo una voce vera la ferma
       chiudiMic = ok; const inizio = Date.now(), attesa = pazienza || ATTESA;
       guardia = setInterval(() => { if (!mic || Date.now() - mic.vivo > 3000) no(new Error("microfono muto")); }, 1000);      // l'iPhone a volte lo spegne: si riapre
       mic.blocco = (d, forza) => {
         if (mio !== turno) return ok(null); tempo += ms; if (!gia && !subito && tempo < 350) return;             // si salta il suono di avvio
         fondo = Math.min(fondo * 1.01, forza + 0.0005); let soglia = Math.max(0.01, Math.min(fondo * 3.5, 0.05)); if (voce) soglia *= 0.65; else if (subito && Date.now() - finito < 350) soglia = Math.max(soglia, (mic.eco || 0) * 2.2);      // l'ultimo suono di Giulia non conta come voce
         pezzi.push(d);
-        if (forza > soglia) { ultimo = tempo; if (++forti > 2 && !voce) voce = tempo; } else forti = 0;
-        if (!voce) { while (pezzi.length * ms > 800) pezzi.shift(); if (tempo > attesa) ok(null); }
+        if (forza > soglia) { ultimo = tempo; if (d.alti < 0.4) umani += ms; else acuti += ms; if (++forti > (inGiro ? 6 : 2) && !voce && (!inGiro || umani > acuti)) voce = tempo; } else forti = 0;
+        if (inGiro && Date.now() > giroScade && !(voce && umani >= 700 && umani > acuti * 2)) return ok(null);      // scaduti i 5 secondi: rumori, colpi e fruscii non contano, si passa avanti
+        if (!voce) { while (pezzi.length * ms > 800) pezzi.shift(); if (tempo > attesa) ok(null); if (!forti) umani = acuti = 0; }
         else if (invii < 3 && mandata !== ultimo && tempo - ultimo > ANTICIPO && ultimo - voce < BREVE) {      // parola breve: si manda subito a riconoscere, senza aspettare tutto il silenzio
           const mia = mandata = ultimo; invii++; const p = prova = trascrivi({ pezzi: [...pezzi], hz, durata: ultimo - voce }); p.then(testo => { if (mia === ultimo && basta1(testo)) ok({ testo, durata: ultimo - voce, attesa: Date.now() - inizio - (tempo - voce) }); }, () => { if (prova === p) mandata = -1; });
         }
@@ -1803,7 +1816,8 @@ function conTelefono(mio) {                              // riserva: riconoscime
 // parole di una sillaba che il riconoscitore scrive male: "Sì" diventa "C.", "Esci!" diventa "Eschi"
 const ripulisci = testo => { const t = spoglia(testo); return /^(c|ci|s|sci|see|csi|xi|shi)$/.test(t) ? "Sì" : /^(giulia )?(eschi|eski|esch|eshi|e sci|ecci|esc)$/.test(t) ? "Esci" : testo.trim(); };
 const ANTICIPO = 330, BREVE = 1300;                      // ms: silenzio dopo cui una parola breve parte per il riconoscimento; quanto è lunga al massimo una parola breve
-const basta1 = t => /^(si|no|esci|stop|basta|grazie|ok|si grazie|no grazie)$/.test(spoglia(t)) || numeroDetto(t) > 0;      // frasi già complete così: non serve aspettare altro
+const PROSSIMO = /^((il |al |vai al |passa al |vai |vai avanti( al)? )?(prossimo|successivo|seguente|dopo|avanti)( servizio| numero)?|salta)$/, PRECEDENTE = /^((il |al |vai al |torna al |torna |torna indietro( al)? )?(precedente|indietro|prima)( servizio| numero)?)$/;
+const basta1 = t => /^(si|no|esci|stop|basta|grazie|ok|si grazie|no grazie)$/.test(spoglia(t)) || numeroDetto(t) > 0 || PROSSIMO.test(spoglia(t)) || PRECEDENTE.test(spoglia(t));      // frasi già complete così: non serve aspettare altro
 let premessa = null;                                     // "Numero", detto da Isabella: attaccato davanti a una parola breve fa capire al riconoscitore che cosa aspettarsi ("dieci" da solo diventava "Dì anche qui")
 async function chiediTesto(r) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
@@ -1924,7 +1938,7 @@ function senzaEco(frase, detta) {                        // le prime parole che 
   return n > 1 && n < W.length ? P.slice(n).join(" ") : frase;
 }
 async function dialogo(saluto, riprendi) {           // riprendi: la lettura messa in pausa ({ ssml, piano, k, giro })                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
-  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
+  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = giroDaSchiocco; giroDaSchiocco = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
   if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) giroScade = Date.now() + GIRO, pazienza = GIRO, contaParti(); }
   if (saluto) { segna("pronta"); (async () => { for (const f of [SALUTO, ...frasi(PRESENTAZIONE), ...ATTESE.flat()]) if (mio === turno) await isabella(f); })(); prepara(mio); await apriMic(mio).catch(() => {}); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; const x = await parla(SALUTO, mio); if (mio !== turno) return; daPresentare = !x; pazienza = x ? 0 : MUTI; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: SALUTO }; } }
   while (mio === turno) {
@@ -1946,13 +1960,15 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
       daPresentare = false; pazienza = 0; const x = await parla(PRESENTAZIONE, mio); if (mio !== turno) return;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: PRESENTAZIONE }; } continue;
     }
-    // dopo il riepilogo, se per 10 secondi nessuno parla, Giulia passa da sola alla riga dopo (meteo, farmacie…) e dopo la TV ricomincia dal riepilogo
+    // dopo il riepilogo, se per 5 secondi nessuno parla, Giulia passa da sola alla riga dopo (meteo, farmacie…) e dopo la TV ricomincia dal riepilogo
     if (giroOra && !frase && frase !== null) { if (Date.now() >= giroScade - 400) frase = null; else { pazienza = giroScade - Date.now(); continue; } }      // un rumore durante l'attesa del giro: non conta, il tempo continua a scorrere
     if (frase === null && giroOra) { const T = righe(); if (T.length) { frase = "numero " + (giroOra % T.length + 1); daGiro = true; } }
     if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); suona(FERMO); await pausa(350); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
     if (!frase) { if (attesaVoce < 6000 && ++vuote < 3) { const x = await parla(["Come, scusa?", "Non ti ho sentito bene. Me lo ripeti?"][giri++ % 2], mio); if (x) gia = x.pezzi; else gia = null; } continue; }      // un rumore dopo un po' di silenzio: si ignora
     if (inizio) { frase = inizio + " " + frase.charAt(0).toLowerCase() + frase.slice(1); inizio = ""; }
     vuote = 0; daPresentare = false; VOCE.frase = frase; scritta(frase);
+    { const t = spoglia(frase).replace(/^(giulia |ok |e )+|( giulia| grazie| per favore)+$/g, ""), T = righe(), su = PROSSIMO.test(t), giu = PRECEDENTE.test(t);      // "prossimo" / "precedente": il servizio dopo o prima, e il giro continua da lì
+      if ((su || giu) && T.length) { const b = rigaOra || giroOra || 0; frase = "numero " + (su ? b % T.length + 1 : b > 1 ? b - 1 : T.length); daGiro = true; } }
     if (DIALOGO.sospesa(frase) && !sospese++) { inizio = frase.replace(/[.…?!,\s]+$/, ""); pazienza = 5000; continue; }      // "vorrei il treno per…": aspetta il resto
     sospese = 0; pazienza = 0; const automatica = daGiro; daGiro = false;
     if (daUscire) {                                        // risposta a "Confermi l'uscita?"
@@ -1965,7 +1981,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     }
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
-    const giroPrima = giroOra; giroOra = n && (n === 1 || automatica) ? n : 0;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
+    const giroPrima = giroOra; giroOra = n && (n === 1 || automatica) ? n : 0; if (n) rigaOra = n;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
     let piu = "", completa = null, titolo = null;
     if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
@@ -1991,6 +2007,10 @@ VOCE.tocco = () => {
   if (VOCE.fase === "parla" && inCorso) { inPausa = { ...inCorso, giro: giroOra }; ferma(); chiudiMicrofono(); segna("ferma"); return; }      // tocco mentre legge un servizio: pausa
   ferma(); dialogo();
 };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
+VOCE.schiocco = () => {                                  // schiocco di dita: il servizio dopo, anche mentre Giulia sta parlando; il giro continua da lì
+  const T = righe(); if (segue || !T.length || VOCE.fase === "ferma" || !(rigaOra || giroOra)) return;
+  const k = (rigaOra || giroOra) % T.length + 1; inPausa = null; ferma(); scritto = "numero " + k; giroDaSchiocco = true; dialogo();
+};
 VOCE.scegli = n => { if (segue) return; audio(); inPausa = null; ferma(); scritto = "numero " + n; dialogo(); };      // tocco su una riga dell'elenco
 VOCE.simula = (m, racconta) => {                         // comandi del simulatore: { scrivi }, { muto }, { volume }, { tocco }; { segue }: questo schermo tace e mostra quello che fa un altro
   if (racconta) spia = racconta; if ("volume" in m) VOCE.volume = m.volume; const f = VOCE.fase;
