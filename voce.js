@@ -2,13 +2,23 @@
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
-const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
+const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
 // Legge i dati già pubblicati sul sito e il meteo da Open-Meteo. Installazione e prove: vedi Manuale-Skill-Alexa.md
 
 
 const SITO = "https://sebastiano-mazzarisi.github.io/putignano-utile/";
+// allerta della Protezione civile: per che cosa e in quali ore (" per vento da mezzanotte alle 14"), dai dettagli del bollettino in dati.json
+const ALLARMI = ["gialla", "arancione", "rossa"], RISCHI = { vento: "vento", temporali: "temporali", idraulico: "rischio idraulico", idrogeologico: "rischio idrogeologico", neve: "neve", ghiaccio: "ghiaccio", caldo: "caldo" };
+function perche(a) {
+  const h = t => { const [x, y] = String(t).split(":").map(Number); return { x, d: y ? `${x} e ${y}` : String(x) }; };
+  const dalle = t => { const o = h(t); return o.x === 0 && !o.d.includes(" e ") ? "da mezzanotte" : `dalle ${o.d}`; }, alle = t => { const o = h(t); return (o.x === 24 || o.x === 0) && !o.d.includes(" e ") ? "fino a mezzanotte" : `alle ${o.d}`; };
+  const D = (a?.dettagli || []).filter(x => ALLARMI.includes(x.livello));
+  if (D.length) return " per " + D.map(x => (RISCHI[x.rischio] || x.rischio) + (x.dalle && x.alle ? ` ${dalle(x.dalle)} ${alle(x.alle)}` : "")).join(" e ");
+  const R = Object.entries(a?.rischi || {}).filter(([, v]) => ALLARMI.includes(v)).map(([k]) => RISCHI[k] || k);
+  return R.length ? " per " + R.join(" e ") : "";
+}
 const METEO = "https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,weather_code" +
   "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=7";
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -93,8 +103,8 @@ async function meteo(n) {
   const righe = n ? [c, `${lo}° / ${hi}°`] : [`${t}°`, c];
   if (p >= 30 && cod < 51) voce += n ? " Può piovere." : " Oggi può piovere.";
   try {                                                  // allerta della Protezione civile, se c'è
-    const al = (await leggi(SITO + "dati.json")).allerta.giorni[giorno(n).iso].livello;
-    if (["gialla", "arancione", "rossa"].includes(al)) { voce = `Allerta ${al}. ` + voce; righe.push("Allerta " + al); }
+    const A = (await leggi(SITO + "dati.json")).allerta.giorni[giorno(n).iso], al = A.livello;
+    if (ALLARMI.includes(al)) { voce = `Allerta ${al}${perche(A)}. ` + voce; righe.push("Allerta " + al); }
   } catch (e) {}
   return { voce, titolo: n ? q : "Adesso", icona: cod < 2 ? "☀️" : cod < 50 ? "☁️" : cod >= 95 ? "⚡" : cod >= 71 && cod < 78 || cod === 85 || cod === 86 ? "❄️" : "☔", righe };
 }
@@ -381,11 +391,11 @@ async function strade(n) {
 }
 
 async function allerta() {
-  const G = (await leggi(SITO + "dati.json")).allerta?.giorni || {}, L = [0, 1].map(i => ({ q: quandoE(i), l: G[giorno(i).iso]?.livello })), icona = "⚠️";
+  const G = (await leggi(SITO + "dati.json")).allerta?.giorni || {}, L = [0, 1].map(i => ({ q: quandoE(i), l: G[giorno(i).iso]?.livello, a: G[giorno(i).iso] })), icona = "⚠️";
   const V = L.filter(x => x.l && x.l !== "verde"), noti = L.filter(x => x.l);
   if (!noti.length) return { voce: "Non ho il bollettino di oggi.", titolo: "Allerta meteo", icona, righe: ["Non disponibile"] };
   if (!V.length) return { voce: `Nessuna allerta meteo ${noti.length > 1 ? "né oggi né domani" : noti[0].q}.`, titolo: "Allerta meteo", icona: "✅", righe: ["Nessuna"] };
-  return { voce: `Allerta ${V.map(x => esc(x.l) + " " + x.q).join(", ")}.`, titolo: "Allerta meteo", icona, righe: V.map(x => maiusc(x.q) + " " + x.l) };
+  return { voce: `Allerta ${V.map(x => esc(x.l) + " " + x.q + esc(perche(x.a))).join(", ")}.`, titolo: "Allerta meteo", icona, righe: V.map(x => maiusc(x.q) + " " + x.l) };
 }
 
 // ---- Carnevale: prossimo evento, evento chiesto, sfilate
@@ -1092,7 +1102,7 @@ const finito = (r) => r.response.shouldEndSession !== false;
 const daRipetere = (r) => { const s = r.response.outputSpeech?.ssml?.replace(/<\/?speak>/g, ""), k = r.response.card; return s && s.length < 1500 && k ? { voce: s, titolo: k.title, righe: k.content.split("\n"), piccolo: true } : undefined; };
 
 
-return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa }; })();
+return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche }; })();
 // ================================================================ scelte personali e riepilogo del giorno
 // Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
 const K_SCELTE = "putignano-utile-scelte";
@@ -1231,9 +1241,9 @@ const PEZZI = {
 };
 async function riepilogoPersonale() {
   const s = Scelte.leggi(), spenti = s.spenti || [], g = giorno(), K = Scelte.ordine().filter(k => !spenti.includes(k));
-  const [al, ...P] = await Promise.all([leggi(SITO + "dati.json").then(d => d.allerta?.giorni?.[g.iso]?.livello, () => ""), ...K.map(k => PEZZI[k](s).catch(e => { console.log("riepilogo", k, String(e)); return ""; }))]), L = P.filter(Boolean);
+  const [al, ...P] = await Promise.all([leggi(SITO + "dati.json").then(d => d.allerta?.giorni?.[g.iso], () => null), ...K.map(k => PEZZI[k](s).catch(e => { console.log("riepilogo", k, String(e)); return ""; }))]), L = P.filter(Boolean);
   if (!L.length) return null;
-  const inizio = `Siamo alle ore ${oraDetta(g.min)} di ${dataBella(g.iso)} ${g.iso.slice(0, 4)}`, allerta = ["gialla", "arancione", "rossa"].includes(al) ? `Attenzione: oggi c'è allerta meteo ${al}.` : "";
+  const inizio = `Siamo alle ore ${oraDetta(g.min)} di ${dataBella(g.iso)} ${g.iso.slice(0, 4)}`, allerta = ["gialla", "arancione", "rossa"].includes(al?.livello) ? `Attenzione: oggi c'è allerta meteo ${al.livello}${perche(al)}.` : "";
   const unita = !allerta && /^L[ae] farmaci/.test(L[0]) ? `${inizio}, e in questo giorno ${L.shift().replace(/^./, x => x.toLowerCase())}` : inizio + ".";
   return [unita, allerta, ...L].filter(Boolean).join(' <break time="450ms"/> ');
 }
@@ -1263,7 +1273,7 @@ function giornata(m, n, daOra = 0) {
 async function meteoCompleto() {
   const m = await leggi(METEO_PIU, 900), g = giorno(), d = m.daily, ora = Math.floor(g.min / 60), c = m.current, L = [];
   const al = await leggi(SITO + "dati.json").then(x => x.allerta?.giorni || {}, () => ({}));
-  for (const i of [0, 1]) { const l = al[giorno(i).iso]?.livello; if (["gialla", "arancione", "rossa"].includes(l)) L.push(`Attenzione: ${nomeGiorno(i)} c'è allerta meteo ${l}.`); }
+  for (const i of [0, 1]) { const l = al[giorno(i).iso]?.livello; if (["gialla", "arancione", "rossa"].includes(l)) L.push(`Attenzione: ${nomeGiorno(i)} c'è allerta meteo ${l}${perche(al[giorno(i).iso])}.`); }
   L.push(`Adesso a Putignano è ${cielo(c.weather_code)}, con ${gradi(Math.round(c.temperature_2m) + 0)} e vento ${vento(c.wind_speed_10m)}.`);
   if (ora < 22) L.push(`Oggi, ${dataBella(g.iso)}. ${giornata(m, 0, ora)}${ora < 15 ? ` La massima è di ${gradi(Math.round(d.temperature_2m_max[0]) + 0)}.` : ""}${ora < 16 && d.sunset ? ` Il sole tramonta alle ${oraDetta(minuti(d.sunset[0].slice(11)))}.` : ""}`);
   const k = Math.round(d.temperature_2m_max[1]) - Math.round(d.temperature_2m_max[0]);
@@ -1618,12 +1628,13 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
 
 // ================================================================ impostazioni
 const TRASCRIVI = "https://putignano-utile-voce.s-mazzarisi-dd1.workers.dev/";      // il servizio: "ascolta" trasforma la registrazione in testo, "capisci" interpreta le frasi difficili
-const SILENZIO = 1200, ATTESA = 300000, MASSIMO = 12000;   // ms: pausa che chiude la domanda, quanto resta ad ascoltare se nessuno parla (5 minuti), durata massima
+const SILENZIO = 1200, ATTESA = 300000, MASSIMO = 12000, GIRO = 10000, VOLUME = 0.6;   // GIRO: silenzio dopo il quale si passa alla riga dopo; VOLUME: voce a meta' (0-1)   // ms: pausa che chiude la domanda, quanto resta ad ascoltare se nessuno parla (5 minuti), durata massima
 const Ric = window.SpeechRecognition || window.webkitSpeechRecognition;                    // riserva: il riconoscimento del telefono
 const VOCE = { fase: "ferma", frase: "", livello: 0 };
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const deco = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
 let turno = 0, pazienza = 0, primoSuono = true, riserva = false, blocco = null, ctx = null, chiudiMic = null, chiudi = () => {};
+let inCorso = null, inPausa = null, giroOra = 0;      // pausa: il logo toccato mentre Giulia legge un servizio la ferma; un altro tocco riprende dalla frase lasciata
 let spia = null, scritto = "", taglia = false, senzaMic = false, segue = false;      // per il simulatore sul PC: racconta quello che succede e permette di scrivere al posto di parlare
 const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
@@ -1635,6 +1646,8 @@ function suona(note, forza = 0.25) {
   } catch {}
 }
 const PARLA = [[660, 0.09], [990, 0.12]], CERCO = [[520, 0.04]], FERMO = [[440, 0.12], [294, 0.2]];
+// stacchetti di circa un secondo prima e dopo il titolo di un servizio scelto col numero ("1, Riepilogo")
+const STACCO_PRIMA = [[523, 0.2], [659, 0.2], [784, 0.2], [1047, 0.38]], STACCO_DOPO = [[784, 0.25], [659, 0.25], [523, 0.45]];
 const segnale = () => { if (primoSuono) suona(PARLA); else suona([[880, 0.07]], 0.07); primoSuono = false; };      // le due note solo la prima volta: poi un accenno, come in una conversazione
 const sessione = tipo => { try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch {} };      // iPhone: con "playback" la voce esce forte dall'altoparlante
 
@@ -1660,7 +1673,7 @@ function isabella(testo) {
 }
 function suonaVoce(onda, mio) {
   return new Promise(ok => {
-    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; const vol = c.createGain(); vol.gain.value = VOCE.volume ?? 1; n.connect(a).connect(vol).connect(c.destination);
+    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; const vol = c.createGain(); vol.gain.value = VOCE.volume ?? VOLUME; n.connect(a).connect(vol).connect(c.destination);
     const fine = () => { clearInterval(g); clearTimeout(t); smetti = null; VOCE.livello = 0; try { n.onended = null; n.stop(); } catch {} ok(); }, t = setTimeout(fine, onda.duration * 1300 + 1500);
     const g = setInterval(() => { if (mio !== turno) return fine(); a.getFloatTimeDomainData(v); let q = 0; for (const x of v) q += x * x; VOCE.livello = Math.min(1, Math.sqrt(q / v.length) * 5); }, 60);
     smetti = fine; n.onended = fine; n.start();
@@ -1675,7 +1688,7 @@ function diTelefono(testo, mio) {                                // mai fermi: s
   return new Promise(ok => {
     if (!window.speechSynthesis || mio !== turno) return ok();
     const u = new SpeechSynthesisUtterance(testo), v = voci(), voce = migliore(v);
-    u.lang = "it-IT"; u.rate = passo; u.volume = VOCE.volume ?? 1; if (voce) u.voice = voce;
+    u.lang = "it-IT"; u.rate = passo; u.volume = VOCE.volume ?? VOLUME; if (voce) u.voice = voce;
     const fine = () => { clearTimeout(t); clearInterval(g); smetti = null; ok(); }, t = setTimeout(fine, 5000 + testo.length * 130 / passo), inizio = Date.now();
     const g = setInterval(() => { if (mio !== turno || (Date.now() - inizio > 2500 && !speechSynthesis.speaking && !speechSynthesis.pending)) fine(); }, 250);
     smetti = () => { speechSynthesis.cancel(); fine(); }; u.onend = u.onerror = fine; speechSynthesis.speak(u);
@@ -1691,10 +1704,10 @@ async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pe
   segna("parla");                   // se ne chiedono quattro per volta: mentre dice una arrivano le altre
   taglia = false; const presa = INTERROMPI && mic ? sorveglia() : null;
   for (let k = da; k < F.length; k++) {
-    if (mio !== turno) break; F.slice(k + 1, k + 4).forEach(isabella); await di(F[k], mio); if (taglia) break;
+    if (mio !== turno) break; F.slice(k + 1, k + 4).forEach(isabella); inCorso = { ssml, piano, k }; await di(F[k], mio); if (taglia) break;
     if (presa?.pezzi) return { pezzi: presa.pezzi, da: k, frase: F[k] };
   }
-  if (mio === turno) finito = Date.now();
+  if (mio === turno) { finito = Date.now(); inCorso = null; }
   if (presa) mic.blocco = null; return presa?.coda ? { pezzi: presa.coda, da: F.length, frase: F.at(-1) || "" } : null;      // ha cominciato a parlare proprio sull'ultima parola
 }
 
@@ -1894,14 +1907,15 @@ const conferma = n => `${n}, ${righe()[n - 1].querySelector("span").textContent}
 const accendi = n => righe().forEach((b, i) => { b.classList.toggle("scelta", i === n - 1); if (i === n - 1) b.scrollIntoView?.({ block: "nearest" }); });
 const scritta = t => { if (t) spia?.({ sente: t }); const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
-function ferma() { turno++; if (attende) attende.via = true; attende = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
+function ferma() { turno++; inCorso = null; if (attende) attende.via = true; attende = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
 function senzaEco(frase, detta) {                        // le prime parole che sono di Giulia (due o più di fila uguali alle sue) si tolgono
   const P = frase.split(/\s+/), W = P.map(spoglia), sua = " " + spoglia(detta) + " "; let n = 0;
   for (let k = 2; k <= W.length; k++) if (sua.includes(" " + W.slice(0, k).join(" ") + " ")) n = k; else break;
   return n > 1 && n < W.length ? P.slice(n).join(" ") : frase;
 }
-async function dialogo(saluto) {                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
-  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false; pazienza = 0;
+async function dialogo(saluto, riprendi) {           // riprendi: la lettura messa in pausa ({ ssml, piano, k, giro })                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
+  const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
+  if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) pazienza = GIRO; }
   if (saluto) { segna("pronta"); (async () => { for (const f of [SALUTO, ...frasi(PRESENTAZIONE), ...ATTESE.flat()]) if (mio === turno) await isabella(f); })(); prepara(mio); await apriMic(mio).catch(() => {}); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; const x = await parla(SALUTO, mio); if (mio !== turno) return; daPresentare = !x; pazienza = x ? 0 : MUTI; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: SALUTO }; } }
   while (mio === turno) {
     let frase;
@@ -1922,12 +1936,14 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
       daPresentare = false; pazienza = 0; const x = await parla(PRESENTAZIONE, mio); if (mio !== turno) return;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: PRESENTAZIONE }; } continue;
     }
+    // dopo il riepilogo, se per 10 secondi nessuno parla, Giulia passa da sola alla riga dopo (meteo, farmacie…) e dopo la TV ricomincia dal riepilogo
+    if (frase === null && giroOra) { const T = righe(); if (T.length) { frase = "numero " + (giroOra % T.length + 1); daGiro = true; } }
     if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); suona(FERMO); await pausa(350); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
     if (!frase) { if (attesaVoce < 6000 && ++vuote < 3) { const x = await parla(["Come, scusa?", "Non ti ho sentito bene. Me lo ripeti?"][giri++ % 2], mio); if (x) gia = x.pezzi; else gia = null; } continue; }      // un rumore dopo un po' di silenzio: si ignora
     if (inizio) { frase = inizio + " " + frase.charAt(0).toLowerCase() + frase.slice(1); inizio = ""; }
     vuote = 0; daPresentare = false; VOCE.frase = frase; scritta(frase);
     if (DIALOGO.sospesa(frase) && !sospese++) { inizio = frase.replace(/[.…?!,\s]+$/, ""); pazienza = 5000; continue; }      // "vorrei il treno per…": aspetta il resto
-    sospese = 0; pazienza = 0;
+    sospese = 0; pazienza = 0; const automatica = daGiro; daGiro = false;
     if (daUscire) {                                        // risposta a "Confermi l'uscita?"
       const t = spoglia(frase).replace(/ giulia$/, ""); daUscire = false;
       if (USCITA_SI.test(t) || USCITA.test(t)) { await parla("A presto!", mio); if (mio === turno) chiudi(); return; }
@@ -1938,16 +1954,18 @@ async function dialogo(saluto) {                         // saluto: l'ora in cui
     }
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
+    giroOra = n && (n === 1 || automatica) ? n : 0;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
     let piu = "", completa = null, titolo = null;
     if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
-    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return di(conferma(n), mio); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
+    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
     try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
     ignorate = 0; const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
-    if (x) { gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine }; continue; }
-    if (r.fine) break;
+    if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine }; continue; }
+    if (r.fine && !giroOra) break;
+    if (giroOra) pazienza = GIRO;
   }
   if (mio === turno) { chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); }
 }
@@ -1955,17 +1973,22 @@ window.VocePU = VOCE;
 VOCE.onde = onde;
 VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; turno++; dialogo(inizio); };
 VOCE.scelte = paginaScelte;                               // la pagina Le mie scelte, nelle Impostazioni dell'app
-VOCE.tocco = () => { if (segue) return; audio(); ferma(); dialogo(); };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
-VOCE.scegli = n => { if (segue) return; audio(); ferma(); scritto = "numero " + n; dialogo(); };      // tocco su una riga dell'elenco
+VOCE.tocco = () => {
+  if (segue) return; audio();
+  if (inPausa) { const p = inPausa; inPausa = null; ferma(); dialogo(undefined, p); return; }      // secondo tocco: riprende da dove si era fermata
+  if (VOCE.fase === "parla" && inCorso) { inPausa = { ...inCorso, giro: giroOra }; ferma(); chiudiMicrofono(); segna("ferma"); return; }      // tocco mentre legge un servizio: pausa
+  ferma(); dialogo();
+};       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
+VOCE.scegli = n => { if (segue) return; audio(); inPausa = null; ferma(); scritto = "numero " + n; dialogo(); };      // tocco su una riga dell'elenco
 VOCE.simula = (m, racconta) => {                         // comandi del simulatore: { scrivi }, { muto }, { volume }, { tocco }; { segue }: questo schermo tace e mostra quello che fa un altro
   if (racconta) spia = racconta; if ("volume" in m) VOCE.volume = m.volume; const f = VOCE.fase;
   if ("muto" in m && m.muto !== senzaMic) { senzaMic = m.muto; if (senzaMic) chiudiMicrofono(); if (f === "ascolta") VOCE.tocco(); }
   if ("segue" in m && m.segue !== segue) { segue = m.segue; if (segue) VOCE.basta(); }
   if (segue) { if (m.fase) segna(m.fase); if (m.sente) scritta(m.sente); return; }
   if (m.tocco) VOCE.tocco();
-  if (m.scrivi) { scritto = String(m.scrivi).slice(0, 200); if (f === "ferma") { ferma(); dialogo(); } else if (f === "ascolta") chiudiMic?.(null); else if (f === "parla") { taglia = true; smetti?.(); } }
+  if (m.scrivi) { inPausa = null; scritto = String(m.scrivi).slice(0, 200); if (f === "ferma") { ferma(); dialogo(); } else if (f === "ascolta") chiudiMic?.(null); else if (f === "parla") { taglia = true; smetti?.(); } }
 };
-VOCE.basta = () => { ferma(); chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); };
+VOCE.basta = () => { inPausa = null; ferma(); chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) VOCE.basta(); });
 segna("ferma");
 })();
