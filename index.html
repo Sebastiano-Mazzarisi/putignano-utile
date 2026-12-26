@@ -1431,11 +1431,14 @@
     .med-voce.med-mio { border: 3px solid #f59e0b !important; background: #fffbeb !important; box-shadow: 0 0 0 3px #fde68a !important; }
     /* con il medico scelto, gli altri si vedono in breve: cognome e nome e orario di oggi (un tocco mostra il resto) */
     .med-lista.con-mio .med-voce:not(.med-mio):not(.aperto) :is(.med-ind, .med-oggi, .med-orari, .med-azioni) { display: none !important; }
-    .med-lista.con-mio .med-voce:not(.med-mio) { cursor: pointer; }
     .med-lista.con-mio .med-voce.aperto .med-ore-oggi { display: none; }
+    .med-lista.con-mio .med-voce:not(.med-mio) { cursor: pointer; }
     .med-ore-oggi { font-size: .9rem; font-weight: 700; color: #334155; margin-top: 2px; }
     html.vista-pc #vs-corpo .med-lista.con-mio > .med-mio { grid-column: 1 / -1; max-width: 46rem; }
     html.vista-pc #vs-corpo .med-lista.con-mio { align-items: start !important; }
+    /* il riquadro del proprio medico occupa 3 righe a sinistra: gli altri medici salgono accanto (niente spazio bianco, Nino) */
+    html.vista-pc #vs-corpo .med-lista.con-mio { grid-auto-flow: row dense; }
+    html.vista-pc #vs-corpo .med-lista.con-mio > .med-mio { grid-column: auto !important; grid-row: span 3; max-width: none; }
     .med-mio-et { display: inline-block; margin-bottom: 3px; padding: 1px 9px; border-radius: 999px; background: #f59e0b; color: #ffffff; font-size: .78rem; font-weight: 900; }
     .dae-112 { background: #fde8e8; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
     .dae-112 a { display: inline-block; margin-top: 6px; text-decoration: none; background: #dc2626; color: #ffffff; font-weight: 900; padding: 7px 14px; border-radius: 10px; }
@@ -6913,7 +6916,7 @@ window.__puSha256 = (testo) => {
             ${suo ? `<div class="med-mio-et">⭐ Il tuo medico</div>` : ""}<div class="med-nome">${e(medNomeCompleto(m))}</div>
             <div class="med-ind">${e(m.indirizzo)}</div>
             <div class="med-oggi"><span class="med-stato ${st.cls}">${e(st.testo)}</span></div>
-            ${mio && !suo ? `<div class="med-ore-oggi">Oggi: ${((m.orari || {})[gOggi] || []).map(f => e(medFascia(f).replace(/\b0(\d):/g, "$1:"))).join(", ") || "non riceve"}</div>` : ""}
+            ${chiave === "medici" && !suo ? `<div class="med-ore-oggi">Oggi: ${((m.orari || {})[gOggi] || []).map(f => e(medFascia(f).replace(/\b0(\d):/g, "$1:"))).join(", ") || "non riceve"}</div>` : ""}
           </div>
           <table class="med-orari">${righe}</table>
           <div class="med-azioni">
@@ -6937,12 +6940,15 @@ window.__puSha256 = (testo) => {
       </div>` : "";
     // Pediatri: due schede, i pediatri di Putignano e la guardia pediatrica (SCAP)
     const schede = scap ? `<div class="filter-bar schede"><button type="button" class="filter-btn active" data-scheda="ped">Pediatri</button><button type="button" class="filter-btn" data-scheda="scap">Guardia pediatrica</button></div><div data-pannello="ped">` : "";
-    box.innerHTML = schede + `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista${mio && lista.some(m => m.nome === mio) ? " con-mio" : ""}">` + (mio ? lista.filter(m => m.nome === mio).concat(lista.filter(m => m.nome !== mio)) : lista).map(voce).join("") + `</div>` + (scap ? `</div><div data-pannello="scap" hidden>` + scap + `</div>` : "") +
+    box.innerHTML = schede + `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista${chiave === "medici" ? " con-mio" : ""}">` + (mio ? lista.filter(m => m.nome === mio).concat(lista.filter(m => m.nome !== mio)) : lista).map(voce).join("") + `</div>` + (scap ? `</div><div data-pannello="scap" hidden>` + scap + `</div>` : "") +
       `<div class="ft-fonti">Fonte: <a href="${e(datiMedici.fonte_url || "#")}" target="_blank" rel="noopener">${e(datiMedici.fonte || "")}</a> · aggiornato al ${e(datiMedici.aggiornato || "—")}` +
       (sc && sc.fonte ? `<br>Ambulatori SCAP: ${e(sc.fonte)}` : "") + `</div>`;
+    // Medici: all'inizio è aperto solo il proprio medico (o nessuno, se non è indicato); gli altri si aprono con un clic,
+    // uno alla volta: aprendone uno si chiude quello aperto prima (Nino)
     box.querySelectorAll(".med-lista.con-mio .med-voce:not(.med-mio)").forEach(v => {
       v.tabIndex = 0; v.title = "Mostra orari e telefono";
-      const apri = (ev) => { if (ev.target.closest("a")) return; v.classList.toggle("aperto"); };
+      const apri = (ev) => { if (ev.target.closest("a")) return; const era = v.classList.contains("aperto");
+        box.querySelectorAll(".med-voce.aperto").forEach(x => x.classList.remove("aperto")); v.classList.toggle("aperto", !era); };
       v.addEventListener("click", apri);
       v.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); apri(ev); } });
     });
@@ -15113,6 +15119,12 @@ window.__puSha256 = (testo) => {
   #pc-cerca { flex: 0 1 31rem; min-width: 0; height: 2.35rem; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 1rem; font-weight: 600; text-align: left; cursor: text; }
   #pc-cerca svg { width: 20px; height: 20px; flex: none; }
   html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #pc-cerca { visibility: hidden; }
+  /* il campo vero della ricerca resta nella barra in alto, al posto di "Cerca in tutti i servizi…" (non scende sotto mentre si scrive) */
+  html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #cerca-box .cerca-campo { position: fixed; z-index: 710; top: calc((var(--pc-alto) - 2.35rem) / 2); left: calc(var(--pc-menu) + 24px);
+    width: min(31rem, calc(100vw - var(--pc-menu) - 27rem)); height: 2.35rem; border: 0; border-radius: 999px; box-shadow: 0 0 0 3px rgba(245, 163, 20, .55); }
+  html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #cerca-box .cerca-input { padding: 0 6px; font-size: 1rem; font-weight: 600; }
+  html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #cerca-box .cerca-lente { width: 20px; height: 20px; margin-left: 16px; }
+  html.vista-pc body:is(.pu-cerca-attiva, .pu-cerca-aperta) #cerca-box .cerca-pulisci { width: 26px; height: 26px; margin-right: 6px; font-size: .9rem; }
   #pc-ora { flex: none; margin-left: 20px; color: #f5a314; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; }   /* stesso carattere e colore di "Utile" */
   html.vista-pc #btn-cerca { display: none !important; }
   /* menu dei servizi */
