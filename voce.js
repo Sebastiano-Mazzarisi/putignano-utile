@@ -700,7 +700,8 @@ async function tempo(c) {
   const n = c.n || 0, d = M.daily, a = M.current, R = Math.round, q = maiusc(quandoE(n)), dove = qui ? "" : " a " + L, T = (qui ? "" : L + " ") + (n || c.conG ? quandoE(n) : "adesso"), cielo = (k) => CIELO[k] || "Variabile";
   if (n < 0) return { voce: "Il meteo dei giorni passati non ce l'ho.", titolo: "Meteo", righe: ["Solo da oggi in poi"] };
   if (n > 6) return { voce: `Il meteo arriva fino a ${dataBella(giorno(6).iso)}.`, titolo: "Meteo", righe: ["Fino a " + dataCorta(giorno(6).iso)] };
-  if (/\b(alba|tramont\w+|sorge|fa buio|fa giorno)\b/.test(t)) { const s = /alba|sorge|fa giorno/.test(t), x = (s ? d.sunrise : d.sunset)[n].slice(11); return una(`${q} il sole ${s ? "sorge" : "tramonta"} alle ${ore(x)}.`, s ? "Alba" : "Tramonto", s ? "🌅" : "🌇", [x]); }
+  { const u = t.replace(/tramontana/g, ""), su = /\b(alba|sorge|sorgera|spunta|fa giorno)\b/.test(u), giu = /\b(tramont\w*|fa buio|cala il sole)\b/.test(u);      // alba, tramonto o tutti e due
+    if (su || giu) { const A = d.sunrise[n].slice(11), B = d.sunset[n].slice(11); if (su && giu) return una(`${q} il sole sorge alle ${ore(A)} e tramonta alle ${ore(B)}.`, "Alba e tramonto", "🌅", [A + " – " + B]); const x = su ? A : B; return una(`${q} il sole ${su ? "sorge" : "tramonta"} alle ${ore(x)}.`, su ? "Alba" : "Tramonto", su ? "🌅" : "🌇", [x]); } }
   if (/\bumid/.test(t)) return una(`Umidità${dove}: ${a.relative_humidity_2m} per cento.`, "Umidità", "💧", [a.relative_humidity_2m + "%"]);
   if (/\b(vento|ventoso|maestrale|scirocco|tramontana|raffiche)\b/.test(t)) { const w = R(n ? d.wind_speed_10m_max[n] : a.wind_speed_10m); return una(`${n ? q : "Adesso"}${dove} vento ${w < 12 ? "debole" : w < 30 ? "moderato" : w < 50 ? "forte" : "molto forte"}, ${w} chilometri orari.`, "Vento", "💨", [w + " km/h"]); }
   if (/\bnev\w+/.test(t)) { const s = (k) => k >= 71 && k < 78 || k === 85 || k === 86, i = c.conG ? (s(d.weather_code[n]) ? n : -1) : d.weather_code.findIndex(s); return una(i < 0 ? `No, ${c.conG ? quandoE(n) + " non è prevista neve" : "nei prossimi giorni non è prevista neve"}${dove}.` : `Sì, è prevista neve ${quandoE(i)}${dove}.`, "Neve", "❄️", [i < 0 ? "Non prevista" : maiusc(quandoE(i))]); }
@@ -1634,7 +1635,16 @@ const VOCE = { fase: "ferma", frase: "", livello: 0 };
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const deco = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
 let turno = 0, pazienza = 0, primoSuono = true, riserva = false, blocco = null, ctx = null, chiudiMic = null, chiudi = () => {};
-let inCorso = null, inPausa = null, giroOra = 0;      // pausa: il logo toccato mentre Giulia legge un servizio la ferma; un altro tocco riprende dalla frase lasciata
+let inCorso = null, inPausa = null, giroOra = 0, giroScade = 0, contaT = 0;
+function contaGiro() {                                   // conto alla rovescia sopra ESCI mentre Giulia aspetta prima di passare da sola al servizio dopo
+  const esci = document.getElementById("voce-esci"), ov = document.getElementById("voce-overlay"); if (!esci || !ov) return;
+  let c = document.getElementById("voce-conta");
+  if (!c) { c = document.createElement("div"); c.id = "voce-conta"; c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:fixed;z-index:200020;transform:translate(-55%,-55%);width:34px;height:34px;border-radius:50%;background:#f9a40f;color:#060f2b;border:2px solid #fff;font-weight:900;font-size:1.1rem;line-height:30px;text-align:center;pointer-events:none;font-variant-numeric:tabular-nums"; ov.appendChild(c); }
+  const resta = giroScade - Date.now(), vivo = giroOra && resta > 0 && !["parla", "pensa", "ferma"].includes(VOCE.fase) && !inPausa && !ov.classList.contains("nascosto");
+  if (!vivo) { c.style.display = "none"; if (!giroOra || resta <= 0 || ov.classList.contains("nascosto")) { clearInterval(contaT); contaT = 0; } return; }
+  const r = esci.getBoundingClientRect(); c.style.left = (r.right - 10) + "px"; c.style.top = (r.top + 4) + "px"; c.textContent = Math.ceil(resta / 1000); c.style.display = "block";
+}
+const contaParti = () => { if (!contaT) contaT = setInterval(contaGiro, 200); contaGiro(); };      // pausa: il logo toccato mentre Giulia legge un servizio la ferma; un altro tocco riprende dalla frase lasciata
 let spia = null, scritto = "", taglia = false, senzaMic = false, segue = false;      // per il simulatore sul PC: racconta quello che succede e permette di scrivere al posto di parlare
 const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
@@ -1915,7 +1925,7 @@ function senzaEco(frase, detta) {                        // le prime parole che 
 }
 async function dialogo(saluto, riprendi) {           // riprendi: la lettura messa in pausa ({ ssml, piano, k, giro })                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
   const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
-  if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) pazienza = GIRO; }
+  if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) giroScade = Date.now() + GIRO, pazienza = GIRO, contaParti(); }
   if (saluto) { segna("pronta"); (async () => { for (const f of [SALUTO, ...frasi(PRESENTAZIONE), ...ATTESE.flat()]) if (mio === turno) await isabella(f); })(); prepara(mio); await apriMic(mio).catch(() => {}); await pausa(Math.max(0, PRIMA - (Date.now() - saluto))); if (mio !== turno) return; const x = await parla(SALUTO, mio); if (mio !== turno) return; daPresentare = !x; pazienza = x ? 0 : MUTI; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: SALUTO }; } }
   while (mio === turno) {
     let frase;
@@ -1929,7 +1939,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     if (ripresa && frase) frase = senzaEco(frase, ripresa.frase);
     if (ripresa) {                                         // qualcuno ha parlato sopra alla voce: domanda vera, oppure l'eco della voce stessa o un rumore?
       const W = spoglia(frase || "").split(" ").filter(Boolean), sua = new Set(spoglia(ripresa.frase).split(" ")), eco = !W.length || W.length > 2 && W.filter(w => sua.has(w)).length / W.length > 0.7, p = ripresa; ripresa = gia = null;
-      if (eco) { if (++falsi > 2) INTERROMPI = false; const x = await parla(p.ssml, mio, p.piano, p.da); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...p, ...x }; } else if (p.fine) break; continue; }
+      if (eco) { if (++falsi > 2) INTERROMPI = false; const x = await parla(p.ssml, mio, p.piano, p.da); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...p, ...x }; } else if (p.giro) { giroOra = p.giro; giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); } else if (p.fine) break; continue; }      // era l'eco: il giro continua
     }
     if (frase === null && daUscire) { daUscire = false; pazienza = 0; await parla("Va bene, resto qui. Dimmi pure.", mio); continue; }      // nessuna conferma: non si esce
     if (frase === null && daPresentare) {                  // dopo il saluto nessuno parla: Giulia presenta brevemente Putignano Utile, una volta sola
@@ -1937,6 +1947,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: PRESENTAZIONE }; } continue;
     }
     // dopo il riepilogo, se per 10 secondi nessuno parla, Giulia passa da sola alla riga dopo (meteo, farmacie…) e dopo la TV ricomincia dal riepilogo
+    if (giroOra && !frase && frase !== null) { if (Date.now() >= giroScade - 400) frase = null; else { pazienza = giroScade - Date.now(); continue; } }      // un rumore durante l'attesa del giro: non conta, il tempo continua a scorrere
     if (frase === null && giroOra) { const T = righe(); if (T.length) { frase = "numero " + (giroOra % T.length + 1); daGiro = true; } }
     if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); suona(FERMO); await pausa(350); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
     if (!frase) { if (attesaVoce < 6000 && ++vuote < 3) { const x = await parla(["Come, scusa?", "Non ti ho sentito bene. Me lo ripeti?"][giri++ % 2], mio); if (x) gia = x.pezzi; else gia = null; } continue; }      // un rumore dopo un po' di silenzio: si ignora
@@ -1954,18 +1965,19 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     }
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
-    giroOra = n && (n === 1 || automatica) ? n : 0;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
+    const giroPrima = giroOra; giroOra = n && (n === 1 || automatica) ? n : 0;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
     let piu = "", completa = null, titolo = null;
     if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
-    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
+    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
+    if (r.tace && !automatica && giroPrima) { giroOra = giroPrima; const resta = giroScade - Date.now(); if (resta > 400) { pazienza = resta; continue; } const T = righe(); scritto = "numero " + (giroOra % T.length + 1); daGiro = true; continue; }      // TV o voci lontane durante l'attesa del giro
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
     ignorate = 0; const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
-    if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine }; continue; }
+    if (x) { gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine, giro: giroOra }; giroOra = 0; continue; }
     if (r.fine && !giroOra) break;
-    if (giroOra) pazienza = GIRO;
+    if (giroOra) { giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); }
   }
   if (mio === turno) { chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); }
 }
