@@ -849,6 +849,7 @@ async function farmacie(c) {
     const nome = "Farmacia " + x;
     if (/turno/.test(t)) { const g = T.find(z => z.data >= giorno().iso && nudo(z.farmacia).includes(nudo(x))); return una(g ? `La farmacia ${esc(x)} è di turno ${quandoE(distanza(g.data)).replace(/^(\w+)$/, (w) => w)}${distanza(g.data) > 1 ? ", " + dataBella(g.data).replace(/^\S+ /, "") : ""}.` : `Non ho prossimi turni della farmacia ${esc(x)}.`, nome, "💊", [g ? maiusc(dataBella(g.data)) : "Nessun turno"]); }
     if (TEL.test(t)) return telefono(nome, f.telefono); if (DOVE.test(t)) return indirizzo("La farmacia " + x, f.indirizzo);
+    if (!/\d-\d/.test(f.apertura || "")) return una(`Non ho gli orari della farmacia ${esc(x)}. È in ${esc(viaCorta(f.indirizzo))}, telefono ${perVoce(tel10(f.telefono))}.`, nome, "💊", [f.indirizzo, tel10(f.telefono)]);
     return una(`La farmacia ${esc(x)} di solito è aperta ${parlaFasce(f.apertura.split(/ e /).map(z => z.trim()))}.`, nome, "💊", f.apertura.split(/ e /));
   }
   const n = c.n || 0, g = giorno(n);
@@ -1913,7 +1914,10 @@ function conTelefono(mio) {                              // riserva: riconoscime
   });
 }
 // parole di una sillaba che il riconoscitore scrive male: "Sì" diventa "C.", "Esci!" diventa "Eschi"
-const ripulisci = testo => { const t = spoglia(testo); return /^(c|ci|s|sci|see|csi|xi|shi)$/.test(t) ? "Sì" : /^(giulia )?(eschi|eski|esch|eshi|e sci|ecci|esc)$/.test(t) ? "Esci" : testo.trim(); };
+// nomi del posto che il riconoscitore scrive male (misurati il 26/12/2026): se ne trovi altri si aggiungono qui
+const STORPIATI = [[/\bda ?d+ab+o\b/gi, "Daddabbo"], [/\bramonni\b/gi, "Ramunni"], [/\bfarmacia d['’ ]?alessandro\b/gi, "farmacia Dalessandro"], [/\bfarmacia murat[aoie]\b/gi, "farmacia Murat"], [/\bdoc?k\b/gi, "Dok"], [/\bnoi cattaro\b/gi, "Noicattaro"],
+  [/\blo corotondo\b/gi, "Locorotondo"], [/\b(tren[oi]\b.*?) san michele\b/gi, "$1 Sammichele"], [/\bstri+[a-zà-ùșş]{1,4} blu\b/gi, "strisce blu"]];
+const ripulisci = testo => { const t = spoglia(testo); return /^(c|ci|s|sci|see|csi|xi|shi)$/.test(t) ? "Sì" : /^(giulia )?(eschi|eski|esch|eshi|e sci|ecci|esc)$/.test(t) ? "Esci" : STORPIATI.reduce((x, [r, giusto]) => x.replace(r, giusto), testo.trim()); };
 const ANTICIPO = 330, BREVE = 1300;                      // ms: silenzio dopo cui una parola breve parte per il riconoscimento; quanto è lunga al massimo una parola breve
 const PROSSIMO = /^((il |al |vai al |passa al |vai |vai avanti( al)? )?(prossimo|successivo|seguente|dopo|avanti)( servizio| numero)?|salta)$/, PRECEDENTE = /^((il |al |vai al |torna al |torna |torna indietro( al)? )?(precedente|indietro|prima)( servizio| numero)?)$/;
 const basta1 = t => /^(si|no|esci|stop|basta|grazie|ok|si grazie|no grazie)$/.test(spoglia(t)) || numeroDetto(t) > 0 || PROSSIMO.test(spoglia(t)) || PRECEDENTE.test(spoglia(t));      // frasi già complete così: non serve aspettare altro
