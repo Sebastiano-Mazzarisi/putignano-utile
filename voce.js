@@ -1657,7 +1657,7 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
     if (/^(e |ma )?(per |al |il |a )?(tornare|torno|ritorno|rientro|rientrare)( indietro| a casa)?$|^(e )?per (tornare|rientrare)/.test(t)) return `treno ${verso === "da" ? "per" : "da"} ${citta}`;
     return "";
   }
-  async function rispondi(frase, tardi) {              // tardi: detto dopo un lungo silenzio, forse non era per noi
+  async function rispondi(frase, tardi, sopra) {              // tardi: detto dopo un lungo silenzio, forse non era per noi
     const intera = spoglia(frase), t0 = intera.replace(/^((?:ciao|senti|ehi|scusa|scusami|ok|grazie|buongiorno|buonasera) )?giulia /, "$1").replace(/( sei|^sei)?( giulia)$/, (x, sei) => sei ? x : ""), prop = S.proposta; S.proposta = null; let t = t0.replace(INIZI, "") || t0, testo = t !== intera ? t : frase; S.scambi++;
     // ---- scelte personali e riepilogo del giorno
     const mia = await personale(t, S, dico, chiedi); if (mia?.ssml) { S.persi = 0; S.memo = {}; S.nuova = true; return mia; } if (mia?.t) testo = t = mia.t;
@@ -1685,7 +1685,7 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
     const poi = seguito(t); let r = await chiedi(poi || testo), detta = poi || t;
     if (r.perso && aiuto) { const a = await aiuto(frase.slice(0, 200), S.domanda).catch(() => null); if (a?.risposta && tardi) return { tace: true }; if (a?.risposta) { S.persi = 0; return dico(a.risposta); } if (a?.frase && !DUBBIA.test(spoglia(a.frase))) { const x = await chiedi(a.frase); if (!x.perso) { r = x; detta = spoglia(a.frase); } } }
     if (r.perso && tardi) return { tace: true };
-    if (r.perso) { S.persi++; return dico(S.persi > 2 ? "Forse non è una cosa che so. Conosco farmacie, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina e notizie. Quale ti interessa?" : S.persi > 1 ? varia("perso", ["Ancora non ci arrivo. Prova con poche parole, per esempio: farmacia di turno.", "Mi dispiace, non ho capito. Dimmelo in un altro modo, per esempio: treni per Bari."]) : varia("perso", ["Non sono sicura di aver capito. Me lo dici in un altro modo?", "Scusa, questa non l'ho capita. Me la ripeti con altre parole?"])); }
+    if (r.perso) { S.persi++; return sopra ? dico("Scusa, parlavo anch'io. Ripeti pure.", { uguale: true }) : dico(S.persi > 2 ? "Forse non è una cosa che so. Conosco farmacie, medici, treni, meteo, rifiuti, rosticcerie, supermercati, benzina e notizie. Quale ti interessa?" : S.persi > 1 ? varia("perso", ["Ancora non ci arrivo. Prova con poche parole, per esempio: farmacia di turno.", "Mi dispiace, non ho capito. Dimmelo in un altro modo, per esempio: treni per Bari."]) : varia("perso", ["Non sono sicura di aver capito. Me lo dici in un altro modo?", "Scusa, questa non l'ho capita. Me la ripeti con altre parole?"])); }
     S.persi = 0; S.domanda = detta; let voce = liscia(r.voce); S.ultima = voce;
     if (r.fine) { S.memo = {}; S.nuova = true; return dico(voce, { fine: true }); }
     const P = !si && !/\?$/.test(voce) && (voce.length < 260 || S.memo.tema?.id === "notizie") && !/non riesco|non trovo|non è ancora/i.test(voce) && PASSI.find(p => p[0] === S.memo.tema?.id && p[1](detta) && (p[0] === "notizie" || !S.offerte[p[0]]));      // una proposta sola per argomento
@@ -1738,7 +1738,18 @@ const migliore = v => { const n = x => { const t = x.name + " " + x.voiceURI, i 
 let passo = 1, smetti = null;
 // Isabella, la voce naturale: la crea il PC di Putignano Utile e la porta il servizio; le frasi già dette sono in archivio. Se non arriva in tempo si usa la voce del telefono
 const pronte = new Map(); let senza = 0;
+// I numeri dal mille in su si danno alla voce scritti in lettere ("25617" e "25.617" -> "venticinquemila seicentodiciassette"): in cifre le voci sbagliano o si mangiano il "mila"
+const UNITA = " uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove".split(" "), DECINE = "  venti trenta quaranta cinquanta sessanta settanta ottanta novanta".split(" ");
+function inLettere(n) {                                  // da 1 a 999.999.999
+  if (n >= 1e6) { const m = Math.floor(n / 1e6), r = n % 1e6; return (m === 1 ? "un milione" : inLettere(m) + " milioni") + (r ? " " + inLettere(r) : ""); }
+  if (n >= 1000) { const m = Math.floor(n / 1000), r = n % 1000; return (m === 1 ? "mille" : inLettere(m) + "mila") + (r ? " " + inLettere(r) : ""); }
+  if (n >= 100) { const c = Math.floor(n / 100), r = n % 100; return (c > 1 ? UNITA[c] : "") + "cento" + (r ? inLettere(r) : ""); }
+  if (n < 20) return UNITA[n];
+  const u = n % 10, d = DECINE[Math.floor(n / 10)]; return (u === 1 || u === 8 ? d.slice(0, -1) : d) + UNITA[u];
+}
+const daDire = t => t.replace(/(^|[^\dA-Za-z.,:\/\-])([1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d{3,8})(?![\d\/\-]|[.,:]\d)/g, (tutto, prima, x) => { const n = +x.replace(/\./g, ""); return !x.includes(".") && n >= 1900 && n < 2100 || n > 999999999 ? tutto : prima + inLettere(n); });      // gli anni restano in cifre: si leggono già bene
 function isabella(testo) {
+  testo = daDire(testo); if (!testo.trim()) return Promise.resolve(null);
   if (Date.now() < senza || testo.length > 400) return Promise.resolve(null);
   if (!pronte.has(testo)) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6500);
@@ -1750,10 +1761,13 @@ function isabella(testo) {
   }
   return pronte.get(testo);
 }
+// Appena qualcosa fa pensare che qualcuno parli, la voce di Giulia si abbassa subito; se poi parla davvero tace, altrimenti risale
+const VELO = 0.12; let velo = 1, abbassa = null;         // VELO: a quanto si abbassa (1 = volume normale)
+const velare = v => { velo = v; abbassa?.(); };
 function suonaVoce(onda, mio) {
   return new Promise(ok => {
-    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; const vol = c.createGain(); vol.gain.value = VOCE.volume ?? VOLUME; n.connect(a).connect(vol).connect(c.destination);
-    const fine = () => { clearInterval(g); clearTimeout(t); smetti = null; VOCE.livello = 0; try { n.onended = null; n.stop(); } catch {} ok(); }, t = setTimeout(fine, onda.duration * 1300 + 1500);
+    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; const vol = c.createGain(); const pieno = () => (VOCE.volume ?? VOLUME) * velo; vol.gain.value = pieno(); const mia = abbassa = () => { const x = c.currentTime; vol.gain.cancelScheduledValues(x); vol.gain.setValueAtTime(vol.gain.value, x); vol.gain.linearRampToValueAtTime(pieno(), x + (velo < 1 ? 0.03 : 0.15)); }; n.connect(a).connect(vol).connect(c.destination);
+    const fine = () => { clearInterval(g); clearTimeout(t); smetti = null; if (abbassa === mia) abbassa = null; VOCE.livello = 0; try { n.onended = null; n.stop(); } catch {} ok(); }, t = setTimeout(fine, onda.duration * 1300 + 1500);
     const g = setInterval(() => { if (mio !== turno) return fine(); a.getFloatTimeDomainData(v); let q = 0; for (const x of v) q += x * x; VOCE.livello = Math.min(1, Math.sqrt(q / v.length) * 5); }, 60);
     smetti = fine; n.onended = fine; n.start();
   });
@@ -1766,7 +1780,7 @@ async function di(testo, mio) {
 function diTelefono(testo, mio) {                                // mai fermi: se la voce del telefono si blocca si va avanti
   return new Promise(ok => {
     if (!window.speechSynthesis || mio !== turno) return ok();
-    const u = new SpeechSynthesisUtterance(testo), v = voci(), voce = migliore(v);
+    const u = new SpeechSynthesisUtterance(daDire(testo)), v = voci(), voce = migliore(v);
     u.lang = "it-IT"; u.rate = passo; u.volume = VOCE.volume ?? VOLUME; if (voce) u.voice = voce;
     const fine = () => { clearTimeout(t); clearInterval(g); smetti = null; ok(); }, t = setTimeout(fine, 5000 + testo.length * 130 / passo), inizio = Date.now();
     const g = setInterval(() => { if (mio !== turno || (Date.now() - inizio > 2500 && !speechSynthesis.speaking && !speechSynthesis.pending)) fine(); }, 250);
@@ -1786,7 +1800,7 @@ async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pe
     if (mio !== turno) break; F.slice(k + 1, k + 4).forEach(isabella); inCorso = { ssml, piano, k }; await di(F[k], mio); if (taglia) break;
     if (presa?.pezzi) return { pezzi: presa.pezzi, da: k, frase: F[k] };
   }
-  if (mio === turno) { finito = Date.now(); inCorso = null; }
+  velo = 1; if (mio === turno) { finito = Date.now(); inCorso = null; }
   if (presa) mic.blocco = null; return presa?.coda ? { pezzi: presa.coda, da: F.length, frase: F.at(-1) || "" } : null;      // ha cominciato a parlare proprio sull'ultima parola
 }
 
@@ -1831,14 +1845,22 @@ function chiudiMicrofono() {
   const m = mic; mic = null; if (!m) return; m.nodo.onaudioprocess = null; if (m.nodo.port) m.nodo.port.onmessage = null; try { m.fonte.disconnect(); m.nodo.disconnect(); m.zitto.disconnect(); } catch {} m.flusso.getTracks().forEach(t => t.stop());
 }
 function sorveglia() {                                   // mentre parla: impara quanto della sua voce rientra nel microfono e si accorge se parla qualcun altro
-  const presa = { pezzi: null, coda: null }, ultimi = []; let eco = 0.008, tempo = 0;
+  // Al primo sospetto (due pezzetti forti vicini, uno o due decimi di secondo) Giulia si abbassa. Se il suono nel microfono cala con lei era la sua voce, e risale; se resta forte è una persona: tace e ascolta
+  const presa = { pezzi: null, coda: null }, ultimi = [], RITARDO = 130; let eco = 0.008, tempo = 0, blocchi = 0, primo = 0, giu = 0, sicuri = 0; velo = 1;
+  const da = () => mic.coda.slice(-(blocchi - primo + 1 + Math.ceil(170 / mic.ms)));      // da poco prima che cominciasse: quello che diceva Giulia resta fuori
+  const persona = () => { presa.pezzi = da(); velo = 1; mic.blocco = x => presa.pezzi.push(x); segna("ascolta"); smetti?.(); };
   mic.blocco = (d, forza) => {
-    tempo += mic.ms; const alta = forza > Math.max(0.03, eco * 2.2) && tempo > 450;
-    if (!alta) eco = Math.max(eco * 0.997, Math.min(forza, tempo < 450 ? 1 : eco * 2.2));
+    tempo += mic.ms; blocchi++; const alta = forza > Math.max(0.03, eco * (giu ? 1.2 : 2.2)) && tempo > 450;
+    if (!alta && !giu) eco = Math.max(eco * 0.997, Math.min(forza, tempo < 450 ? 1 : eco * 2.2));
+    if (alta && !ultimi.includes(true)) primo = blocchi;
     ultimi.push(alta); if (ultimi.length > 7) ultimi.shift(); mic.eco = eco;
-    const da = () => { const n = ultimi.length - ultimi.indexOf(true) + Math.ceil(170 / mic.ms); return mic.coda.slice(-n); };      // da poco prima che cominciasse: quello che diceva Giulia resta fuori
     presa.coda = ultimi.slice(-3).filter(Boolean).length > 1 ? da() : null;
-    if (ultimi.filter(Boolean).length >= 5) { presa.pezzi = da(); mic.blocco = x => presa.pezzi.push(x); segna("ascolta"); smetti?.(); }
+    if (giu) {
+      if (tempo - giu <= RITARDO) return;                // il volume ci mette un attimo ad arrivare al microfono
+      if (alta && ++sicuri >= 3) return persona();
+      if (tempo - giu > RITARDO + mic.ms * 7) { giu = 0; ultimi.length = 0; velare(1); }      // era un rumore o la sua voce
+    } else if (abbassa) { if (alta && ultimi.slice(-4, -1).includes(true)) { giu = tempo; sicuri = 0; velare(VELO); } }
+    else if (ultimi.filter(Boolean).length >= 5) persona();      // voce del telefono: il volume non si può cambiare a metà frase
   };
   return presa;
 }
@@ -2009,6 +2031,12 @@ function senzaEco(frase, detta) {                        // le prime parole che 
   for (let k = 2; k <= W.length; k++) if (sua.includes(" " + W.slice(0, k).join(" ") + " ")) n = k; else break;
   return n > 1 && n < W.length ? P.slice(n).join(" ") : frase;
 }
+// La voce di Giulia rientrata dal microfono. Il riconoscitore scrive i numeri a modo suo (dice "25617", torna "25.617" o "25 617"; dice "0 8 0", torna "080"): si confrontano le cifre in fila, non le parole
+function eLEco(intera, resto, detta) {                   // resto: la frase senza le prime parole che sono di Giulia
+  const sua = new Set(spoglia(detta).split(" ")), fila = detta.replace(/\D/g, ""), diLei = w => sua.has(w) || /^\d{2,}$/.test(w) && fila.includes(w) || w === "mila" && fila.length > 3;
+  const W = spoglia(resto).split(" ").filter(Boolean); if (!W.length) return true;
+  return W.length > 2 && W.filter(diLei).length / W.length > 0.7 || resto !== intera && W.every(diLei);
+}
 async function dialogo(saluto, riprendi) {           // riprendi: la lettura messa in pausa ({ ssml, piano, k, giro })                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
   const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = giroDaSchiocco; giroDaSchiocco = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
   if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) giroScade = Date.now() + GIRO, pazienza = GIRO, contaParti(); }
@@ -2022,9 +2050,9 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     }
     if (mio !== turno) return;
     if (frase === null && inizio) { frase = inizio; inizio = ""; sospese = 1; }      // il resto non è arrivato: si risponde a quello che c'è
-    if (ripresa && frase) frase = senzaEco(frase, ripresa.frase);
+    const sopra = !!ripresa, intera = frase || ""; if (ripresa && frase) frase = senzaEco(frase, ripresa.frase);
     if (ripresa) {                                         // qualcuno ha parlato sopra alla voce: domanda vera, oppure l'eco della voce stessa o un rumore?
-      const W = spoglia(frase || "").split(" ").filter(Boolean), sua = new Set(spoglia(ripresa.frase).split(" ")), eco = !W.length || W.length > 2 && W.filter(w => sua.has(w)).length / W.length > 0.7, p = ripresa; ripresa = gia = null;
+      const eco = eLEco(intera, frase || "", ripresa.frase), p = ripresa; ripresa = gia = null;
       if (eco) { if (++falsi > 2) INTERROMPI = false; const x = await parla(p.ssml, mio, p.piano, p.da); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...p, ...x }; } else if (p.giro) { giroOra = p.giro; giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); } else if (p.fine) break; continue; }      // era l'eco: il giro continua
     }
     if (frase === null && daUscire) { daUscire = false; pazienza = 0; await parla("Va bene, resto qui. Dimmi pure.", mio); continue; }      // nessuna conferma: non si esce
@@ -2058,7 +2086,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
-    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
+    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima, sopra); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
     if (r.tace && !automatica && giroPrima) { giroOra = giroPrima; const resta = giroScade - Date.now(); if (resta > 400) { pazienza = resta; continue; } const T = righe(); scritto = "numero " + prossimaGiro(giroOra, T); daGiro = true; continue; }      // TV o voci lontane durante l'attesa del giro
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
