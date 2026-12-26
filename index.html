@@ -1502,7 +1502,15 @@
     .alb-badge.oggi { background: #f59e0b; color: #ffffff; }
     .alb-badge.nuovo { background: #16a34a; color: #ffffff; }
     .alb-badge.prossimo { background: #dbeafe; color: #1e3a8a; }
-    mark.alb-via { background: #fde047; color: inherit; padding: 0 3px; border-radius: 4px; box-shadow: inset 0 0 0 1px #eab308; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* vie e piazze negli avvisi */
+    #alb-via-fin { position: fixed; inset: 0; z-index: 200050; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .alb-via-box { background: #f8fafc; border-radius: 16px; width: min(640px, 100%); max-height: 88vh; overflow: auto; padding: 14px 16px 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+    .alb-via-testa { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; } .alb-via-testa b { flex: 1; }
+    .alb-via-chiudi { appearance: none; border: 0; background: #e2e8f0; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
+    .alb-via-sub { color: var(--muted); font-size: .85rem; font-weight: 600; margin: 2px 0 10px; }
+    mark.alb-via.questa { border-color: #a16207; }
+    mark.alb-via { cursor: pointer; }
+    mark.alb-via:hover, mark.alb-via:focus-visible { border-color: #a16207; outline: none; }
+    mark.alb-via { background: none; color: inherit; padding: 0 3px; border: 3px solid #eab308; border-radius: 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* vie e piazze negli avvisi */
     .alb-titolo { font-size: 1rem; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }   /* testo dell'avviso: normale */
     .alb-info { font-size: 0.8rem; font-weight: 400; font-style: italic; color: var(--muted); margin-top: 6px; }   /* riferimenti: corsivo */
     .alb-vuoto { text-align: center; font-weight: 700; color: var(--muted); padding: 14px 0; }
@@ -7084,6 +7092,34 @@ window.__puSha256 = (testo) => {
   // nomi di vie, piazze, vicoli... nel testo degli avvisi del Comune: evidenziati in giallo (il testo arriva già con i caratteri speciali sostituiti)
   const VIE_TIPO = /\b(via|viale|vico|vicolo|vicoletto|piazza|piazzetta|p\.\s?zza|largo|corso|c\.\s?so|contrada|c\.\s?da|strada|traversa|arco|lungomare|circonvallazione)\s+/gi;
   const VIE_STOP = /^(dal|dalla|dalle|dai|dagli|al|alla|alle|ai|il|lo|la|le|in|nei|nel|nella|nelle|per|e|ed|o|su|sul|sulla|sino|fino|da|fronte|intersezione|incrocio|angolo|civ|civico|civici|n|nn|ambo|tratto|compreso|fra|tra|con|lato|lati|entrambi|ore|h|giorno|giorni|data|zona|centro|abitato|ubicato|ubicata|sito|sita|presso|tutta|tutto|altezza|direzione|verso|che|non|ad|se|mercato|int|a\/r|proprietario)$/i;
+  // stessa strada scritta in modi diversi ("p.zza g.nni laterza", "Piazza Giovanni Laterza"): tipo per intero + parole del nome senza le abbreviazioni
+  const VIE_ALIAS = { estr: "estramurale", mezz: "mezzogiorno", umb: "umberto i", gnni: "giovanni", principoe: "", principe: "" };      // abbreviazioni e refusi del Comune
+  function chiaveVia(nome) {
+    const t = String(nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&[a-z]+;/g, " ")
+      .replace(/^p\.\s?zza\b/, "piazza").replace(/^c\.\s?so\b/, "corso").replace(/^c\.\s?da\b/, "contrada").replace(/^vicolo\b|^vicoletto\b/, "vico");
+    const P = t.split(/\s+/), tipo = P.shift(), resto = P.filter(w => (!/\.$/.test(w) || VIE_ALIAS[w.replace(/[^a-z0-9]/g, "")] !== undefined) && !/^(di|de|del|della|dei|degli|delle|a|s)$/.test(w)).map(w => w.replace(/[^a-z0-9]/g, "")).map(w => VIE_ALIAS[w] ?? w).filter(Boolean);
+    return tipo + " " + (resto.length ? resto.join(" ") : P.join(" ").replace(/[^a-z0-9 ]/g, ""));
+  }
+  // tocco su una strada evidenziata: finestra con tutti gli avvisi del Comune che la nominano (in tutte le schede)
+  function avvisiDellaVia(chiave, nome) {
+    const d = window.__puAlbo; if (!d) return;
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const SCH = { viabilita: "Strade", avvisi: "Avvisi", consiglio: "Avvisi", bandi: "Bandi", matrimoni: "Nozze" }, oggi = albo.oggi();
+    const L = (d.voci || []).filter(v => evidenziaVie(e(v.titolo)).includes(`data-via="${chiave}"`));
+    let w = document.getElementById("alb-via-fin");
+    if (!w) { w = document.createElement("div"); w.id = "alb-via-fin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); document.body.appendChild(w);
+      w.addEventListener("click", (ev) => { if (ev.target === w || ev.target.closest(".alb-via-chiudi")) w.remove(); });
+      document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape" && document.getElementById("alb-via-fin")) { ev.stopPropagation(); document.getElementById("alb-via-fin").remove(); } if (!document.getElementById("alb-via-fin")) document.removeEventListener("keydown", esc, true); }, true); }
+    w.innerHTML = `<div class="alb-via-box"><div class="alb-via-testa"><b>📍 ${nome}</b><button type="button" class="alb-via-chiudi" aria-label="Chiudi">✕</button></div>` +
+      `<div class="alb-via-sub">${L.length === 1 ? "1 avviso del Comune" : L.length + " avvisi del Comune"} su questa strada</div>` +
+      L.map(v => { const vale = v.scheda === "viabilita" && albo.valeOggi(v, oggi);
+        return `<div class="alb-voce${vale ? " oggi" : ""}"><span class="alb-badge${vale ? " oggi" : ""}">${SCH[v.scheda] || "Avvisi"}${vale ? " · vale oggi" : ""}</span><div class="alb-titolo">${evidenziaVie(e(v.titolo)).replace(new RegExp(`(<mark class="alb-via)("[^>]*data-via="${chiave.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}")`, "g"), "$1 questa$2")}</div>` +
+          `<div class="alb-info">${e(v.tipo)}${v.atto ? " n. " + e(v.atto) : ""} · pubblicato${v.pubblicato_dal ? " il " + albo.gm(v.pubblicato_dal) : ""}${v.pubblicato_al ? " (fino al " + albo.gm(v.pubblicato_al) + ")" : ""}</div></div>`; }).join("") +
+      `<div class="alb-azioni"><a href="${e(d.fonte_url || "https://www.comune.putignano.ba.it/")}" target="_blank" rel="noopener">📄 Apri l'Albo pretorio</a></div></div>`;
+    const b = w.querySelector(".alb-via-chiudi"); if (b) b.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (ev) => { const m = ev.target.closest && ev.target.closest("mark.alb-via"); if (!m) return; ev.preventDefault(); ev.stopPropagation(); avvisiDellaVia(m.dataset.via, m.textContent); }, true);
+  document.addEventListener("keydown", (ev) => { const m = ev.target.closest && ev.target.closest("mark.alb-via"); if (m && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ev.stopPropagation(); avvisiDellaVia(m.dataset.via, m.textContent); } }, true);
   function evidenziaVie(t) {
     t = String(t); let out = "", da = 0, m; VIE_TIPO.lastIndex = 0;
     while ((m = VIE_TIPO.exec(t))) {
@@ -7097,7 +7133,8 @@ window.__puSha256 = (testo) => {
       }
       while (P.length && /^(a|di|de|del|della|dei|degli|delle|s\.)$/i.test(P[P.length - 1])) { P.pop(); fine = P.length ? t.lastIndexOf(P[P.length - 1], fine) + P[P.length - 1].length : m.index; }
       if (!P.length) continue;
-      out += t.slice(da, m.index) + '<mark class="alb-via">' + t.slice(m.index, fine) + "</mark>"; da = fine; VIE_TIPO.lastIndex = fine;
+      const nome = t.slice(m.index, fine);
+      out += t.slice(da, m.index) + `<mark class="alb-via" role="button" tabindex="0" data-via="${chiaveVia(nome)}" title="Tutti gli avvisi del Comune su questa strada">${nome}</mark>`; da = fine; VIE_TIPO.lastIndex = fine;
     }
     return out + t.slice(da);
   }
