@@ -7028,7 +7028,8 @@ window.__puSha256 = (testo) => {
     return a === b ? d(a) : d(a, a.slice(0, 4) !== b.slice(0, 4) && a.slice(0, 4) !== anno) + " – " + d(b);
   }
   // documento del Comune "da oggi in poi": ha un periodo che finisce oggi o più avanti (decisione di Nino)
-  function albAttuale(v, iso) { const fine = (v.periodi || []).map(p => p[1]).sort().pop(); return !!fine && fine >= (iso || albo.oggi()); }
+  // senza periodo vale la data di fine pubblicazione all'Albo
+  function albAttuale(v, iso) { iso = iso || albo.oggi(); const fine = (v.periodi || []).map(p => p[1]).sort().pop() || v.pubblicato_al || ""; return !!fine && fine >= iso; }
   function vieAlbo(al, iso) {
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const V = [];
@@ -7292,7 +7293,7 @@ window.__puSha256 = (testo) => {
       const box = document.getElementById(id);
       if (!box) return;
       if (!d) { box.innerHTML = "<p class='note'>Avvisi del Comune non disponibili al momento.</p>"; return; }
-      let voci = (d.voci || []).filter(v => (v.scheda === "consiglio" ? "avvisi" : v.scheda) === scheda);
+      let voci = (d.voci || []).filter(v => (v.scheda === "consiglio" ? "avvisi" : v.scheda) === scheda && albAttuale(v, oggi));     // solo da oggi in poi (Nino)
       if (scheda === "viabilita") {
         voci = voci.filter(v => !albo.concluso(v, oggi));
         const peso = (v) => albo.valeOggi(v, oggi) ? 0 : (albo.prossimo(v, oggi) ? 1 : 2);
