@@ -31,9 +31,9 @@ set /a TENTATIVO+=1
 rem ci si allinea alla versione online senza toccare i file del PC
 git fetch origin main >> "%LOG%" 2>&1
 git reset -q --mixed origin/main >> "%LOG%" 2>&1
-rem tutti i file cambiati (nuovi, modificati, cancellati), tranne dati.json che resta quello online
+rem tutti i file cambiati (nuovi, modificati, cancellati), tranne dati.json che resta quello online e il registro di questa pubblicazione
 git add -A >> "%LOG%" 2>&1
-git reset -q origin/main -- dati.json >> "%LOG%" 2>&1
+git reset -q origin/main -- dati.json Pubblica-Veloce-log.txt >> "%LOG%" 2>&1
 git diff --cached --quiet && (echo Nessuna modifica da pubblicare. & echo Nessuna modifica da pubblicare >> "%LOG%" & goto fine)
 echo.
 echo File che vengono pubblicati:

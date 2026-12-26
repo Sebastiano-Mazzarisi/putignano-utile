@@ -7045,7 +7045,7 @@ window.__puSha256 = (testo) => {
         V.push({ chiave: m[1], nome: m[2], civ, periodo: periodoAvviso(v), n: v.n, vale, rif: (v.tipo || "Avviso") + (v.atto ? " n. " + v.atto : "") + (v.data_atto ? " del " + v.data_atto.split("-").reverse().join("/") : ""), ordine: m[1].replace(/^\S+\s/, "") });
       }
     });
-    trfVieOra = V;
+    trfVieOra = V; if (window.__puTraffico) window.__puTraffico.vie = V.length;
     if (!V.length) return "";
     V.sort((a, b) => a.ordine.localeCompare(b.ordine, "it") || a.chiave.localeCompare(b.chiave, "it") || b.n - a.n);
     return `<div class="trf-h trf-h-vie">Strade negli avvisi del Comune (${V.length})<button type="button" class="trf-cartina">🗺️ Vedi sulla cartina</button></div><div class="trf-vie">` + V.map(x =>
@@ -7160,6 +7160,7 @@ window.__puSha256 = (testo) => {
       pioggiaDi(iso).some((p, i) => p >= 50 && i >= 7 && i <= 21) ? "Pioggia prevista: in auto si va più piano" : "",
       festa(domani) && S.tipo !== "festivo" ? "Domani è festa: sera più movimentata" : ""
     ].filter(Boolean);
+    window.__puTraffico = { v, liv, col, picco: pO.x + "–" + (pO.x + 1), tranquille: oraIn <= 21 ? tranquille(S, oraIn) : "", vie: 0 };
     box.innerHTML = `<div class="trf-sx"><div class="trf-alto" style="--c:${col}"><div class="trf-num">${v}</div><div class="trf-tit"><div class="trf-liv">${liv}</div><div class="trf-sub">Adesso, ore ${hh(ora.getHours())}:${hh(ora.getMinutes())} · su 100</div></div></div>
       <div class="trf-scala"><i style="left:${v}%"></i></div><div class="trf-leg"><span>Scorrevole</span><span>Moderato</span><span>Intenso</span><span>Molto intenso</span></div>
       <div class="trf-h">Oggi, 24 ore</div><div class="trf-graf">${barre}</div>
@@ -7173,6 +7174,7 @@ window.__puSha256 = (testo) => {
 <div class="trf-cornice"><div class="trf-h">Perché</div><ul class="trf-perche">${perche.map(x => "<li>" + e(x) + "</li>").join("")}</ul>
       ${chiuse ? `<div class="trf-azioni"><button type="button" class="trf-strade">🚧 Vedi le strade chiuse</button></div>` : ""}</div></div>
       <div class="ft-fonti">Traffico previsto da Putignano Utile in base a giorno, ora, scuole, eventi, ordinanze e meteo: è una stima, non misura le auto in strada.</div>`;
+    window.dispatchEvent(new Event("pu-traffico"));
     const b = box.querySelector(".trf-strade"); if (b) b.addEventListener("click", () => { const s = document.querySelector("#sez-avvisi > summary"); if (s) { if (window.__puVista && window.__puVista.chiudi) window.__puVista.chiudi(); setTimeout(() => { s.click(); setTimeout(() => { const t = document.querySelector('#sez-avvisi .filter-btn[data-scheda="viabilita"], #vista-sezione .filter-btn[data-scheda="viabilita"]'); if (t) t.click(); }, 150); }, 50); } });
   }
   setInterval(() => { if (!document.hidden) caricaTraffico(); }, 5 * 60000);      // il valore segue l'ora
@@ -15370,7 +15372,7 @@ window.__puSha256 = (testo) => {
   oggi.addEventListener("click", (e) => {
     const b = e.target.closest(".pc-riq"); if (!b) return;
     if (e.target.closest(".cambia")) { b.dataset.scegli = b.dataset.scegli ? "" : "1"; aggiorna(b); return; }
-    if (!e.target.closest(".t")) return;
+    if (e.target.closest("select, input, a, .c button")) return;      // controlli dentro il riquadro: fanno la loro cosa
     apri(b.dataset.sez); if (b.dataset.scheda) { const s = document.querySelector('#vista-sezione [data-scheda="' + b.dataset.scheda + '"], #' + b.dataset.sez + ' [data-scheda="' + b.dataset.scheda + '"]'); if (s) s.click(); }
   });
   // ---- scelte personali di questo computer: le stesse di "Le mie scelte per Giulia" (mai online)
@@ -15421,7 +15423,13 @@ window.__puSha256 = (testo) => {
     "sez-meteo": async (D) => {
       const m = await leggi("https://api.open-meteo.com/v1/forecast?latitude=40.849&longitude=17.122&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2");
       const g = m.daily, x = meteoDi(m.current.weather_code), y = meteoDi(g.weather_code[1]), n = (v) => Math.round(v) + 0, al = ((D.allerta || {}).giorni || {})[iso(0)], liv = al && /gialla|arancione|rossa/.test(al.livello) ? al.livello : "";
-      return { h: F(x[0] + " " + n(m.current.temperature_2m) + "° " + esc(x[1])) + (liv ? R("<b>Allerta " + esc(liv) + "</b>") : "") + R("Oggi tra " + n(g.temperature_2m_min[0]) + "° e " + n(g.temperature_2m_max[0]) + "°, pioggia al " + (g.precipitation_probability_max[0] || 0) + "%") + R("Domani " + y[0] + " " + esc(y[1].toLowerCase()) + ", tra " + n(g.temperature_2m_min[1]) + "° e " + n(g.temperature_2m_max[1]) + "°"), allerta: !!liv };
+      // per che cosa e in quali ore: "per vento fino alle 14" (dettagli del bollettino della Protezione Civile)
+      const NOMI = { idraulico: "rischio idraulico", idrogeologico: "rischio idrogeologico", temporali: "temporali", vento: "vento", neve: "neve", ghiaccio: "ghiaccio", mareggiate: "mareggiate", caldo: "caldo" };
+      const ore = (x) => { const a = +String(x.dalle || "").slice(0, 2), b = String(x.alle || ""); const fb = b === "24:00" ? "mezzanotte" : "le " + +b.slice(0, 2);
+        return !x.dalle || !x.alle ? "" : (a === 0 && b === "24:00") ? "tutto il giorno" : a === 0 ? "fino al" + (fb === "mezzanotte" ? "la " : "") + fb : "dalle " + a + (b === "24:00" ? " a mezzanotte" : " al" + fb); };
+      const perche = liv ? ((al.dettagli || []).filter(x => /gialla|arancione|rossa/.test(x.livello)).map(x => (NOMI[x.rischio] || x.rischio) + (ore(x) ? " " + ore(x) : "")).join(", ")
+        || Object.entries(al.rischi || {}).filter(([, l]) => /gialla|arancione|rossa/.test(l)).map(([r]) => NOMI[r] || r).join(", ")) : "";
+      return { h: F(n(m.current.temperature_2m) + "° " + esc(x[1]))     /* icona solo nel titolo (Nino) */ + (liv ? R("<b>Allerta " + esc(liv) + "</b>" + (perche ? " per " + esc(perche) : "")) : "") + R("Oggi tra " + n(g.temperature_2m_min[0]) + "° e " + n(g.temperature_2m_max[0]) + "°, pioggia al " + (g.precipitation_probability_max[0] || 0) + "%") + R("Domani " + y[0] + " " + esc(y[1].toLowerCase()) + ", tra " + n(g.temperature_2m_min[1]) + "° e " + n(g.temperature_2m_max[1]) + "°"), allerta: !!liv };
     },
     // stessa regola della pagina Farmacie: calendario del Comune; negli altri giorni la farmacia reperibile
     "sez-farmacia": (D) => {
@@ -15466,6 +15474,8 @@ window.__puSha256 = (testo) => {
       return { h: L.length ? L.slice(0, 3).map(d => R("<b>" + esc(d.nome || d.titolo) + "</b>" + (+d.eta > 0 ? ", " + d.eta + " anni" : "") + " · " + q(d.data_iso))).join("") + (L.length > 3 ? R("e altri " + (L.length - 3)) : "") : R("Nessuno negli ultimi sette giorni") }; },
     "sez-avvisi": async () => { const V = ((await leggi("albo.json")).voci || []).filter(v => v.scheda === "avvisi" && v.pubblicato_al >= iso(0)).sort((a, b) => b.pubblicato_dal.localeCompare(a.pubblicato_dal)).slice(0, 3);
       return V.length ? { h: V.map(v => R("<b>" + data(v.pubblicato_dal, { day: "numeric", month: "short" }) + "</b> " + esc(v.titolo), 1)).join("") } : null; },
+    "sez-traffico": () => { const T = window.__puTraffico; if (!T) return null;
+      return { h: F('<span style="color:' + T.col + '">' + T.v + " · " + esc(T.liv) + "</span>") + R("Più traffico alle <b>" + esc(T.picco) + "</b>") + (T.tranquille ? R("Più tranquillo: <b>" + esc(T.tranquille) + "</b>") : "") + (T.vie ? R("<b>" + T.vie + "</b> strad" + (T.vie === 1 ? "a" : "e") + " negli avvisi del Comune") : "") }; },
     "sez-notizie": (D) => { const x = document.createElement("textarea"), p = (t) => { x.innerHTML = t || ""; return x.value; }; const L = (D.notizie || []).slice(0, 3); return L.length ? { h: L.map(n => R("• " + esc(p(n.titolo)), 1)).join("") } : null; },
     "sez-carnevale": async () => { const d = await leggi("eventi-carnevale.json"), E = (d.eventi || []).filter(e => e.data >= iso(0)).sort((a, b) => a.data.localeCompare(b.data)); if (!E.length) return null;
       const n = Math.round((Date.parse(E[0].data) - Date.parse(iso(0))) / 86400000); return { h: F(n === 0 ? "Oggi" : n === 1 ? "Domani" : "Tra " + n + " giorni") + R("<b>" + esc(E[0].titolo) + "</b>" + (E[0].dettaglio ? ", " + esc(E[0].dettaglio) : "")) }; },
@@ -15474,13 +15484,19 @@ window.__puSha256 = (testo) => {
   };
   // riquadri: [chiave, servizio che si apre, titolo, scheda del servizio, scelta personale]
   const ORDINE = [["sez-meteo"], ["sez-farmacia", , "Farmacia di turno", "turno"], ["guardia", "sez-farmacia", "Guardia medica", "guardia", , "🩺"], ["medico", "sez-medici", "Medico", , "medico"], ["rosticceria", "sez-rosticcerie", "Rosticceria", , "rosticcerie"], ["farmacie-elenco", "sez-farmacia", "Elenco farmacie", "elenco"], ["supermercato", "sez-supermercati", "Supermercato", , "supermercati"],
-    ["sez-rifiuti", , "Che butto?"], ["sez-treni", , "Prossimo treno"], ["sez-carburanti", , "Carburanti più economici"], ["sez-decessi"], ["sez-avvisi"], ["sez-notizie"], ["sez-carnevale"], ["sez-joyfit"], ["sez-tv", , "Stasera in TV"]];
+    ["sez-rifiuti", , "Che butto?"], ["sez-treni", , "Prossimo treno"], ["sez-carburanti", , "Carburanti più economici"], ["sez-decessi"], ["sez-avvisi"], ["sez-notizie"], ["sez-traffico"], ["sez-carnevale"], ["sez-joyfit"], ["sez-tv", , "Stasera in TV"]];
   const griglia = oggi.querySelector(".pc-griglia");
   ORDINE.forEach(([k, sez, titolo, scheda, scelta, icona]) => { const id = sez || k, d = $(id); if (!d) return; const a = AREE.find(x => x.k === d.dataset.area), b = document.createElement("article"); b.className = "pc-riq" + (scelta ? " personale" : ""); b.style.cssText = "--c:" + a.colore + ";--s:" + a.scuro; b.hidden = true;
     Object.assign(b.dataset, { k, sez: id }); if (scheda) b.dataset.scheda = scheda; if (scelta) b.dataset.scelta = scelta;
     b.innerHTML = '<button type="button" class="t">' + esc(icona || (d.querySelector(".ico") || {}).dataset?.icona || "") + " " + esc(titolo || nome(d)) + "</button>" + (scelta ? '<button type="button" class="cambia" hidden>Cambia</button>' : "") + '<div class="c" style="display:contents"></div>'; griglia.appendChild(b); });
-  const incastra = (b) => { if (b.hidden) return; b.style.gridRowEnd = ""; b.style.gridRowEnd = "span " + Math.ceil((b.offsetHeight + 10) / 2); };
+  const incastra = (b) => { if (b.hidden) return; b.style.gridRowEnd = ""; b.style.gridRowEnd = "span " + Math.ceil((b.offsetHeight + 10) / 2); sottoNotizie(); };
+  // il Traffico sta nella stessa colonna delle Notizie, subito sotto (Nino)
+  const sottoNotizie = () => { const n = griglia.querySelector('[data-k="sez-notizie"]'), t = griglia.querySelector('[data-k="sez-traffico"]'); if (!n || !t || n.hidden || t.hidden) return;
+    const G = griglia.getBoundingClientRect(), N = n.getBoundingClientRect(), gap = parseFloat(getComputedStyle(griglia).columnGap) || 0;
+    const col = Math.round((N.left - G.left) / (N.width + gap)) + 1, fine = Math.round((N.top - G.top) / 2) + 1 + (parseInt(String(n.style.gridRowEnd).replace("span ", "")) || 0);
+    if (t.style.gridColumn !== String(col) || t.style.gridRowStart !== String(fine)) { t.style.gridColumn = String(col); t.style.gridRowStart = String(fine); } };
   const misura = new ResizeObserver((L) => L.forEach(x => incastra(x.target))); [...griglia.children].forEach(b => misura.observe(b));
+  window.addEventListener("pu-traffico", () => { const b = griglia.querySelector('[data-k="sez-traffico"]'); if (b) aggiorna(b); });   // il traffico si calcola dopo i dati
   async function aggiorna(solo) {
     if (!document.documentElement.classList.contains("vista-pc") || document.hidden) return;
     const uno = solo instanceof Element ? solo : null; oggi.querySelector("h2").textContent = "Oggi, " + data(iso(0));
