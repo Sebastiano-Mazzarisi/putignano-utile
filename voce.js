@@ -2,7 +2,7 @@
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
-const { chiediSkill, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
+const { chiediSkill, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
 // Legge i dati già pubblicati sul sito e il meteo da Open-Meteo. Installazione e prove: vedi Manuale-Skill-Alexa.md
@@ -518,8 +518,9 @@ async function altreNotizie(_n, _s, _g, memo) {
 async function riepilogo() {
   const prova = async (f) => { try { return await f; } catch (e) { return null; } }, oggi = giorno().iso;
   const [m, f, r, c] = await Promise.all([prova(meteo(0)), prova(farmacia(0)), prova(rifiuti(0)), prova(leggi(SITO + "eventi-carnevale.json", 3600))]), e = (c?.eventi || []).find(x => x.data === oggi);
+  const t = await prova(traffico(0)), tv = t && t.voce.split(/(?<=\.) /)[0];
   const L = [m, f, r].filter(Boolean); if (!L.length) throw new Error("nessun dato");
-  return { voce: L.map(x => x.voce).join(" ") + (e ? ` E oggi c'è ${esc(e.titolo)}.` : ""), titolo: maiusc(dataCorta(oggi)), righe: [m && m.righe.slice(0, 2).join(" "), f && f.righe[0], r && r.titolo + ": " + r.righe.join(", ").toLowerCase(), e && e.titolo].filter(Boolean) };
+  return { voce: L.map(x => x.voce).join(" ") + (tv ? " " + tv : "") + (e ? ` E oggi c'è ${esc(e.titolo)}.` : ""), titolo: maiusc(dataCorta(oggi)), righe: [m && m.righe.slice(0, 2).join(" "), f && f.righe[0], r && r.titolo + ": " + r.righe.join(", ").toLowerCase(), t && "Traffico " + t.righe[0], e && e.titolo].filter(Boolean) };
 }
 
 // ---------------------------------------------------------------- risposta ad Alexa
@@ -1144,13 +1145,13 @@ const finito = (r) => r.response.shouldEndSession !== false;
 const daRipetere = (r) => { const s = r.response.outputSpeech?.ssml?.replace(/<\/?speak>/g, ""), k = r.response.card; return s && s.length < 1500 && k ? { voce: s, titolo: k.title, righe: k.content.split("\n"), piccolo: true } : undefined; };
 
 
-return { chiediSkill: ascolta, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche }; })();
+return { chiediSkill: ascolta, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche }; })();
 // ================================================================ scelte personali e riepilogo del giorno
 // Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
 const K_SCELTE = "putignano-utile-scelte";
 const ARGOMENTI = [["farmacia", "Farmacia di turno", /farmaci/], ["meteo", "Meteo", /meteo|tempo|previsioni/], ["rifiuti", "Rifiuti", /rifiut|spazzatura|immondizia/], ["supermercati", "Supermercati", /supermercat|spesa/],
   ["palestra", "Palestra", /palestra|cors[oi]/], ["carnevale", "Carnevale", /carnevale/], ["medici", "Medici", /medic|dottor|pediatr/], ["rosticcerie", "Rosticcerie", /rosticc|menu|mangiare/],
-  ["carburanti", "Carburanti", /carburant|benzin|gasolio|distributor/], ["treni", "Treni", /tren[oi]/], ["notizie", "Notizie", /notizi/], ["tv", "Guida TV", /\btv\b|television|programmi|canal/],
+  ["carburanti", "Carburanti", /carburant|benzin|gasolio|distributor/], ["traffico", "Traffico", /traffic|ingorg/], ["treni", "Treni", /tren[oi]/], ["notizie", "Notizie", /notizi/], ["tv", "Guida TV", /\btv\b|television|programmi|canal/],
   ["avvisi", "Avvisi del Comune e strade", /avvis|comune|strad/], ["decessi", "Necrologi", /necrolog|decess|mort|funeral|defunt/]];
 const Scelte = {
   leggi() { try { const s = JSON.parse(localStorage.getItem(K_SCELTE) || "{}"); return s && typeof s === "object" ? s : {}; } catch (e) { return {}; } },
@@ -1268,6 +1269,7 @@ const PEZZI = {
     return L.length ? "Per i treni, " + L.map(v => `quello delle ${hm(v.ora).replace(/^0/, "")} ${v.d} ${esc(v.citta.replace(/ Centrale$/i, ""))} ${v.canc ? "è cancellato" : `ha ${v.rit} minuti di ritardo`}`).join(" e ") + "." : "";
   },
   async palestra(s) { return corsiAdesso(s.corsi?.length ? s.corsi : null); },
+  async traffico() { const v = (await traffico(0)).voce.split(/(?<=\.) /); return v.slice(0, 2).join(" "); },
   async carnevale() {
     const E = ((await leggi(SITO + "eventi-carnevale.json", 3600)).eventi || []).filter(e => e.data >= giorno().iso).sort((a, z) => (a.data < z.data ? -1 : 1)); if (!E.length) return "";
     const tra = Math.round((Date.parse(E[0].data) - Date.parse(giorno().iso)) / 86400000), che = E.filter(e => e.data === E[0].data).map(e => esc(e.titolo) + (e.dettaglio ? ", " + esc(e.dettaglio.replace(/^./, x => x.toLowerCase())) : "")).join("; "); if (tra > 90) return "";
@@ -1428,7 +1430,17 @@ async function tvCompleta() {
   const L = C.map(c => { const T = ((c.giorni || {})[g.iso] || []).filter(p => p.b > g.min && p.b - p.a >= 40).sort((a, z) => a.a - z.a), P = T.find(p => p.a >= dopo - 15 && p.a < Math.min(1430, dopo + 90)) || T.find(p => p.a <= dopo + 15 && p.b > dopo + 15); return P ? `${esc(c.nome)}, ${P.a <= g.min ? "adesso" : alleOre(P.a % 1440)}: ${esc(P.t)}` : ""; }).filter(Boolean);
   return L.length ? unisci(["Stasera.", ...L.map(x => x + ".")]) : "";
 }
-const COMPLETE = { riepilogo: riepilogoPersonale, meteo: meteoCompleto, farmacie: farmacieComplete, guardia: guardiaCompleta, medico: medicoCompleto, rifiuti: rifiutiCompleti, supermercato: supermercatiCompleti, menu: menuCompleto, palestra: palestraCompleta, necrologi: necrologiCompleti, carnevale: carnevaleCompleto, comune: comuneCompleto, treni: treniCompleti, benzina: carburantiCompleti, notizie: notizieComplete, tv: tvCompleta };
+// la Sintesi (voce 1 dell'elenco): cosa sa fare Putignano Utile, in circa due minuti (decisione di Nino, 26/12)
+const SINTESI = ["Ecco in due minuti cosa puoi fare con Putignano Utile, l'app gratuita con tutto quello che serve in paese.",
+  "Per la salute: la farmacia di turno di oggi e dei prossimi giorni, l'elenco delle farmacie con gli orari, il tuo medico di base con l'orario di oggi, i pediatri, la guardia medica, le ambulanze, i veterinari e i defibrillatori più vicini. Nella pagina Emergenze ci sono tutti i numeri utili, dal 112 al 116 117, da chiamare con un tocco.",
+  "Per la casa: che cosa esporre stasera per la raccolta dei rifiuti, il meteo ora per ora con le allerte della Protezione Civile, gli avvisi e le ordinanze del Comune, con le strade chiuse e i divieti di sosta, e i necrologi.",
+  "Per muoversi: il traffico previsto in paese durante la giornata, i distributori con la benzina e il gasolio più economici, i parcheggi e le strisce blu, i treni in partenza da Putignano con i ritardi, i pullman e i voli dell'aeroporto di Bari.",
+  "Per la vita di tutti i giorni: gli orari dei supermercati, il menu del giorno delle rosticcerie, i corsi della palestra, il programma del Carnevale, le notizie del giorno e la guida TV di stasera.",
+  "Puoi scegliere il tuo medico, il tuo supermercato, la tua rosticceria e il tuo treno: l'app li mette sempre al primo posto. Puoi cercare qualsiasi cosa con la lente, salvare ogni pagina in PDF e condividerla su WhatsApp.",
+  "E poi ci sono io, Giulia: puoi farmi domande a voce, come che tempo fa domani, o farmacia di turno, oppure dirmi un numero dell'elenco. Se dici due, ti leggo il riepilogo di oggi e poi passo da sola a tutti gli altri servizi.",
+  "Putignano Utile si usa sul telefono, sul computer e anche sulla televisione, e puoi chiedere le stesse cose ad Alexa. Buon uso!"];
+async function sintesi() { return SINTESI.join(PAUSA); }
+const COMPLETE = { sintesi, riepilogo: riepilogoPersonale, meteo: meteoCompleto, farmacie: farmacieComplete, guardia: guardiaCompleta, medico: medicoCompleto, rifiuti: rifiutiCompleti, supermercato: supermercatiCompleti, menu: menuCompleto, palestra: palestraCompleta, necrologi: necrologiCompleti, carnevale: carnevaleCompleto, comune: comuneCompleto, treni: treniCompleti, benzina: carburantiCompleti, notizie: notizieComplete, tv: tvCompleta };
 
 
 // ---- capire le scelte dette a voce
@@ -1962,6 +1974,8 @@ async function aiuto(frase, prima) {                     // frase non capita: la
 const DIALOGO = creaDialogo(chiediSkill, aiuto);
 // l'elenco numerato sullo schermo (sta in index.html, id voce-elenco): "3", "tre", "la terza", "numero tre", "tre, orari del mio medico" -> la riga 3
 const righe = () => [...document.querySelectorAll("#voce-elenco [data-dice]")];
+// riga seguente del giro automatico; ricominciando dall'inizio si salta la Sintesi (si torna al Riepilogo)
+const prossimaGiro = (g, T) => { let x = g % T.length + 1; if (T[x - 1]?.dataset.piu === "sintesi") x = x % T.length + 1; return x; };
 const NUMERI = [[], ["uno", "prim[oa]", "1"], ["due", "second[oa]", "duo"], ["tre", "terz[oa]", "tree"], ["quattro", "quart[oa]", "quatro"], ["cinque", "quint[oa]"], ["sei", "sest[oa]", "sai"], ["sette", "settim[oa]", "sete"], ["otto", "ottav[oa]", "oto"], ["nove", "non[oa]", "nuove"], ["dieci", "decim[oa]", "dici", "diecci"], ["undici", "undicesim[oa]", "unici", "undi"], ["dodici", "dodicesim[oa]"], ["tredici", "tredicesim[oa]"], ["quattordici", "quattordicesim[oa]"], ["quindici", "quindicesim[oa]"], ["sedici", "sedicesim[oa]", "sedghi", "sedci"], ["diciassette"], ["diciotto"], ["diciannove"], ["venti"]];
 const SINONIMI = { meteo: /^(che tempo fa|previsioni( del tempo)?|tempo|previsioni meteo)$/, farmacie: /^farmacia$/, guardia: /^guardia medica$/, medico: /^mio medico$/, rifiuti: /^spazzatura$/, supermercato: /^(supermercati|mio supermercato)$/, menu: /^(menu del giorno|mia rosticceria)$/, necrologi: /^necrologio$/, benzina: /^(carburant[ei]|gasolio|benzina e gasolio)$/, treni: /^treno$/, tv: /^(televisione|stasera in televisione)$/, notizie: /^notizia$/ };
 function numeroDetto(frase) {                            // -> 0 se non è un numero dell'elenco
@@ -2004,7 +2018,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     }
     // dopo il riepilogo, se per 5 secondi nessuno parla, Giulia passa da sola alla riga dopo (meteo, farmacie…) e dopo la TV ricomincia dal riepilogo
     if (giroOra && !frase && frase !== null) { if (Date.now() >= giroScade - 400) frase = null; else { pazienza = giroScade - Date.now(); continue; } }      // un rumore durante l'attesa del giro: non conta, il tempo continua a scorrere
-    if (frase === null && giroOra) { const T = righe(); if (T.length) { frase = "numero " + (giroOra % T.length + 1); daGiro = true; } }
+    if (frase === null && giroOra) { const T = righe(); if (T.length) { frase = "numero " + prossimaGiro(giroOra, T); daGiro = true; } }
     if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); suona(FERMO); await pausa(350); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
     if (!frase) { if (attesaVoce < 6000 && ++vuote < 3) { const x = await parla(["Come, scusa?", "Non ti ho sentito bene. Me lo ripeti?"][giri++ % 2], mio); if (x) gia = x.pezzi; else gia = null; } continue; }      // un rumore dopo un po' di silenzio: si ignora
     if (inizio) { frase = inizio + " " + frase.charAt(0).toLowerCase() + frase.slice(1); inizio = ""; }
@@ -2023,14 +2037,14 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     }
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
-    const giroPrima = giroOra; giroOra = n && (n === 1 || automatica) ? n : 0; if (n) rigaOra = n;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
+    const giroPrima = giroOra; giroOra = n && (["sintesi", "riepilogo"].includes(tutte[n - 1]?.dataset.piu) || automatica) ? n : 0; if (n) rigaOra = n;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
     let piu = "", completa = null, titolo = null;
     if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
     try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
-    if (r.tace && !automatica && giroPrima) { giroOra = giroPrima; const resta = giroScade - Date.now(); if (resta > 400) { pazienza = resta; continue; } const T = righe(); scritto = "numero " + (giroOra % T.length + 1); daGiro = true; continue; }      // TV o voci lontane durante l'attesa del giro
+    if (r.tace && !automatica && giroPrima) { giroOra = giroPrima; const resta = giroScade - Date.now(); if (resta > 400) { pazienza = resta; continue; } const T = righe(); scritto = "numero " + prossimaGiro(giroOra, T); daGiro = true; continue; }      // TV o voci lontane durante l'attesa del giro
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
     ignorate = 0; const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
     if (x) { gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine, giro: giroOra }; giroOra = 0; continue; }
