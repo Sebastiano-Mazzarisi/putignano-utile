@@ -2007,6 +2007,17 @@
     .trf-righe { display: grid; gap: 4px; margin-top: 10px; font-size: .92rem; }
     .trf-perche { margin: 0; padding-left: 1.2rem; font-size: .88rem; display: grid; gap: 2px; }
     .trf-azioni { text-align: center; margin-top: 10px; }
+    .trf-h-vie { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .trf-cartina { appearance: none; font: inherit; font-size: .85rem; font-weight: 800; background: #dc2626; color: #fff; border: 0; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+    .trf-cartina:hover, .trf-cartina:focus-visible { background: #b91c1c; outline: 3px solid #fecaca; }
+    #trf-mappa-fin { position: fixed; inset: 0; z-index: 200040; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 10px; }
+    .trf-mappa-box { background: #f8fafc; border-radius: 16px; width: min(1100px, 100%); height: 92vh; display: flex; flex-direction: column; padding: 12px 14px 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+    #trf-mappa { flex: 1; min-height: 200px; border-radius: 12px; border: 1px solid #cbd5e1; margin-top: 6px; }
+    .trf-mappa-stato { font-size: .78rem; color: var(--muted); margin: 5px 2px; }
+    .trf-mappa-leg { display: flex; flex-wrap: wrap; gap: 6px; max-height: 22vh; overflow: auto; }
+    .trf-mappa-voce { appearance: none; font: inherit; font-size: .82rem; text-align: left; background: #fff; border: 3px solid #dc2626; border-radius: 8px; padding: 3px 9px; cursor: pointer; color: inherit; }
+    .trf-mappa-voce.manca { border-color: #cbd5e1; }
+    .trf-mappa-apri { margin-top: 6px; font: inherit; font-weight: 800; background: #1e3a8a; color: #fff; border: 0; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
     .trf-vie { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 6px; }
     .trf-via { appearance: none; text-align: left; font: inherit; background: #fff; border: 3px solid #eab308; border-radius: 8px; padding: 3px 8px; cursor: pointer; display: flex; flex-direction: column; line-height: 1.2; color: inherit; }
     .trf-via:hover, .trf-via:focus-visible { border-color: #a16207; outline: none; }
@@ -7019,7 +7030,10 @@ window.__puSha256 = (testo) => {
   function vieAlbo(al, iso) {
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const V = [];
-    ((al && al.voci) || []).filter(v => !(v.scheda === "viabilita" && albo.concluso(v, iso))).forEach(v => {
+    // solo avvisi attuali: periodo non ancora finito, oppure (senza periodo) pubblicati negli ultimi 60 giorni; le ordinanze vecchie no
+    const lim = isoLocale(new Date(new Date(iso + "T12:00:00").getTime() - 60 * 864e5));
+    const attuale = (v) => { const fine = (v.periodi || []).map(p => p[1]).sort().pop(); return fine ? fine >= iso : (v.pubblicato_dal || "") >= lim; };
+    ((al && al.voci) || []).filter(attuale).forEach(v => {
       const viste = new Set(), vale = v.scheda === "viabilita" && albo.valeOggi(v, iso);
       const H = evidenziaVie(e(v.titolo));
       for (const m of H.matchAll(/data-via="([^"]*)"[^>]*>(.*?)<\/mark>/g)) {
@@ -7028,12 +7042,92 @@ window.__puSha256 = (testo) => {
         V.push({ chiave: m[1], nome: m[2], civ, periodo: periodoAvviso(v), n: v.n, vale, rif: (v.tipo || "Avviso") + (v.atto ? " n. " + v.atto : "") + (v.data_atto ? " del " + v.data_atto.split("-").reverse().join("/") : ""), ordine: m[1].replace(/^\S+\s/, "") });
       }
     });
+    trfVieOra = V;
     if (!V.length) return "";
     V.sort((a, b) => a.ordine.localeCompare(b.ordine, "it") || a.chiave.localeCompare(b.chiave, "it") || b.n - a.n);
-    return `<div class="trf-h">Strade negli avvisi del Comune (${V.length})</div><div class="trf-vie">` + V.map(x =>
+    return `<div class="trf-h trf-h-vie">Strade negli avvisi del Comune (${V.length})<button type="button" class="trf-cartina">🗺️ Vedi sulla cartina</button></div><div class="trf-vie">` + V.map(x =>
       `<button type="button" class="trf-via${x.vale ? " oggi" : ""}" data-via="${x.chiave}" data-n="${x.n}" title="Apri l'avviso del Comune"><span class="trf-via-nome">${x.nome}</span>${x.civ ? `<span class="trf-via-civ"> ${e(x.civ)}</span>` : ""}${x.periodo ? `<span class="trf-via-per">${e(x.periodo)}</span>` : ""}<span class="trf-via-rif">${e(x.rif)}${x.vale ? " · vale oggi" : ""}</span></button>`).join("") + "</div>";
   }
   document.addEventListener("click", (ev) => { const b = ev.target.closest && ev.target.closest(".trf-via"); if (b) avvisiDellaVia(b.dataset.via, b.querySelector(".trf-via-nome").textContent, b.dataset.n); });
+
+  // ---- Cartina del traffico: le strade degli avvisi attuali del Comune in rosso (OpenStreetMap, gratuito) ----
+  let trfVieOra = [];
+  const TRF_CENTRO = [40.8507, 17.1218];
+  function trfLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+      const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.onload = ok; js.onerror = no; document.head.appendChild(js);
+    });
+  }
+  const trfNorm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  // parola che identifica la strada (la più lunga del nome, senza il tipo): "via a piccirilli" -> "piccirilli"
+  function trfParola(chiave) {
+    const P = trfNorm(chiave).split(" "), tipo = P.shift();
+    const W = P.filter(w => w.length >= 4 && !/^(della|delle|degli|dello)$/.test(w)).sort((a, b) => b.length - a.length);
+    return { tipo, w: W[0] || P.join(" "), tutte: W };
+  }
+  // geometrie delle strade da OpenStreetMap (Overpass), solo nel Comune di Putignano; tenute 7 giorni sul telefono
+  async function trfGeometrie(parole) {
+    const k = "putignano-utile-trf-geo:" + parole.slice().sort().join("|");
+    try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.t < 7 * 864e5) return c.w; } catch (e) {}
+    const q = `[out:json][timeout:25];area["name"="Putignano"]["admin_level"="8"]->.a;way(area.a)["highway"]["name"~"${parole.join("|")}",i];out geom;`;
+    for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+      try {
+        const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+        if (!r.ok) continue;
+        const w = ((await r.json()).elements || []).filter(x => x.geometry).map(x => ({ nome: x.tags.name, g: x.geometry.map(p => [p.lat, p.lon]) }));
+        try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), w })); } catch (e) {}
+        return w;
+      } catch (e) {}
+    }
+    return null;
+  }
+  async function apriCartinaTraffico() {
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const V = trfVieOra.slice();
+    let w = document.getElementById("trf-mappa-fin"); if (w) w.remove();
+    w = document.createElement("div"); w.id = "trf-mappa-fin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+    w.innerHTML = `<div class="trf-mappa-box"><div class="alb-via-testa"><b>🗺️ Strade negli avvisi del Comune</b><button type="button" class="alb-via-chiudi" aria-label="Chiudi">✕</button></div>` +
+      `<div class="alb-via-sub">In <b style="color:#dc2626">rosso</b> le strade nominate negli avvisi attuali del Comune. Tocca una strada per i dettagli.</div>` +
+      `<div id="trf-mappa"></div><div class="trf-mappa-stato">Carico la cartina…</div><div class="trf-mappa-leg"></div></div>`;
+    document.body.appendChild(w);
+    const chiudi = () => { w.remove(); document.removeEventListener("keydown", esc, true); };
+    const esc = (ev) => { if (ev.key === "Escape" && !document.getElementById("alb-via-fin")) { ev.stopPropagation(); chiudi(); } };
+    document.addEventListener("keydown", esc, true);
+    w.addEventListener("click", (ev) => {
+      if (ev.target === w || ev.target.closest(".alb-via-chiudi")) return chiudi();
+      const a = ev.target.closest("[data-apri]"); if (a) { const x = V[+a.dataset.apri]; avvisiDellaVia(x.chiave, x.nome, x.n); }
+      const l = ev.target.closest("[data-vai]"); if (l && w._vai) w._vai(+l.dataset.vai);
+    });
+    w.querySelector(".alb-via-chiudi").focus({ preventScroll: true });
+    const stato = w.querySelector(".trf-mappa-stato"), leg = w.querySelector(".trf-mappa-leg");
+    try { await trfLeaflet(); } catch (err) { stato.textContent = "Cartina non disponibile in questo momento: controlla la connessione."; return; }
+    if (!document.body.contains(w)) return;
+    const mappa = L.map("trf-mappa", { zoomControl: true, attributionControl: true }).setView(TRF_CENTRO, 15);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Esri · OpenStreetMap" }).addTo(mappa);
+    setTimeout(() => mappa.invalidateSize(), 60);
+    const info = V.map(x => ({ x, p: trfParola(x.chiave) }));
+    const parole = [...new Set(info.map(i => i.p.w).filter(Boolean))].map(p => p.replace(/[^a-z0-9 ]/g, ""));
+    const geo = parole.length ? await trfGeometrie(parole) : [];
+    if (!document.body.contains(w)) return;
+    const tutti = [], gruppi = [];
+    info.forEach(({ x, p }, i) => {
+      const cand = (geo || []).filter(g => trfNorm(g.nome).split(" ").includes(p.w));
+      const stessi = cand.filter(g => trfNorm(g.nome).startsWith(p.tipo));
+      const L2 = stessi.length ? stessi : cand;
+      const pop = `<b>${x.nome}${x.civ ? " " + e(x.civ) : ""}</b>${x.periodo ? `<br><span style="color:#9a3412;font-weight:700">${e(x.periodo)}</span>` : ""}<br><small>${e(x.rif)}${x.vale ? " · vale oggi" : ""}</small><br><button type="button" class="trf-mappa-apri" data-apri="${i}">Apri l'avviso</button>`;
+      const g = L.featureGroup(L2.map(s => L.polyline(s.g, { color: "#dc2626", weight: 7, opacity: .85 }))).bindPopup(pop).addTo(mappa);
+      L2.forEach(s => tutti.push(...s.g)); gruppi.push(L2.length ? g : null);
+    });
+    w._vai = (i) => { const g = gruppi[i]; if (g) { mappa.fitBounds(g.getBounds(), { padding: [30, 30], maxZoom: 18 }); g.openPopup(); } else { const x = V[i]; avvisiDellaVia(x.chiave, x.nome, x.n); } };
+    leg.innerHTML = V.map((x, i) => `<button type="button" class="trf-mappa-voce${gruppi[i] ? "" : " manca"}" data-vai="${i}"><b>${x.nome}${x.civ ? " " + e(x.civ) : ""}</b>${x.periodo ? " · " + e(x.periodo) : ""}${gruppi[i] ? "" : " · non trovata sulla cartina"}</button>`).join("");
+    if (tutti.length) mappa.fitBounds(tutti, { padding: [30, 30], maxZoom: 17 });
+    const trov = gruppi.filter(Boolean).length;
+    stato.textContent = geo === null ? "Non riesco a scaricare il tracciato delle strade adesso: riprova tra poco. L'elenco qui sotto apre comunque gli avvisi."
+      : !V.length ? "Oggi gli avvisi del Comune non nominano strade." : `${trov} strad${trov === 1 ? "a" : "e"} su ${V.length} segnat${trov === 1 ? "a" : "e"} in rosso · tracciati © OpenStreetMap`;
+  }
+  document.addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest(".trf-cartina")) apriCartinaTraffico(); });
   async function caricaTraffico() {
     const box = document.getElementById("traffico-content"); if (!box) return;
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
