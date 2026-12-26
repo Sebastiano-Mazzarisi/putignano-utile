@@ -1497,7 +1497,7 @@
     /* Avvisi del Comune (Albo pretorio) */
     .alb-nota { background: #eff6ff; color: #1e3a8a; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
     .alb-voce { background: #ffffff; border: 1px solid #d8dee6; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; text-align: left; }
-    .alb-voce.oggi { background: #fff7ed; border: 2px solid #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18); }
+    .alb-voce.oggi { }   /* niente fondo giallo (Nino): resta il bollino "Oggi" */
     .alb-badge { display: inline-block; font-size: 0.78rem; font-weight: 900; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; background: #e2e8f0; color: #334155; }
     .alb-badge.oggi { background: #f59e0b; color: #ffffff; }
     .alb-badge.nuovo { background: #16a34a; color: #ffffff; }
@@ -2021,13 +2021,13 @@
     .trf-vie { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 6px; }
     .trf-via { appearance: none; text-align: left; font: inherit; background: #fff; border: 3px solid #eab308; border-radius: 8px; padding: 3px 8px; cursor: pointer; display: flex; flex-direction: column; line-height: 1.2; color: inherit; }
     .trf-via:hover, .trf-via:focus-visible { border-color: #a16207; outline: none; }
-    .trf-via.oggi { background: #fff7ed; }
     .trf-via-nome, .trf-via-civ { font-weight: 800; font-size: .9rem; } .trf-via-per { font-size: .8rem; font-weight: 700; color: #9a3412; }
     .trf-via { display: block; } .trf-via-rif, .trf-via-per { display: block; } .trf-via-rif { font-size: .72rem; color: var(--muted); font-weight: 600; }
     .trf-strade { appearance: none; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
     html.vista-pc #vs-corpo #traffico-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; max-width: 1100px; margin: 0 auto; }
-    html.vista-pc #vs-corpo #traffico-content > :is(.ft-fonti, .trf-elenco) { grid-column: 1 / -1; }
-    html.vista-pc #vs-corpo .trf-dx > .trf-righe { margin-top: 0; }
+    html.vista-pc #vs-corpo #traffico-content > .ft-fonti { grid-column: 1 / -1; }
+    html.vista-pc #vs-corpo .trf-dx > .trf-h:first-child { margin-top: 0; } .trf-nessuna { font-size: .85rem; color: var(--muted); }
+    html.vista-pc #vs-corpo .trf-dx .trf-vie { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
     .pk .nascosto { display: none !important; }
     .pk-btn { appearance: none; border: 0; border-radius: 14px; padding: 16px 14px; font-size: 1.15rem; font-weight: 900; cursor: pointer;
@@ -7027,13 +7027,13 @@ window.__puSha256 = (testo) => {
     const a = P[0][0], b = P.map(x => x[1]).sort().pop();
     return a === b ? d(a) : d(a, a.slice(0, 4) !== b.slice(0, 4) && a.slice(0, 4) !== anno) + " – " + d(b);
   }
+  // documento del Comune "da oggi in poi": ha un periodo che finisce oggi o più avanti (decisione di Nino)
+  function albAttuale(v, iso) { const fine = (v.periodi || []).map(p => p[1]).sort().pop(); return !!fine && fine >= (iso || albo.oggi()); }
   function vieAlbo(al, iso) {
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const V = [];
-    // solo avvisi attuali: periodo non ancora finito, oppure (senza periodo) pubblicati negli ultimi 60 giorni; le ordinanze vecchie no
-    const lim = isoLocale(new Date(new Date(iso + "T12:00:00").getTime() - 60 * 864e5));
-    const attuale = (v) => { const fine = (v.periodi || []).map(p => p[1]).sort().pop(); return fine ? fine >= iso : (v.pubblicato_dal || "") >= lim; };
-    ((al && al.voci) || []).filter(attuale).forEach(v => {
+    // solo documenti da oggi in poi (periodo che finisce oggi o dopo) che nominano strade
+    ((al && al.voci) || []).filter(v => albAttuale(v, iso)).forEach(v => {
       const viste = new Set(), vale = v.scheda === "viabilita" && albo.valeOggi(v, iso);
       const H = evidenziaVie(e(v.titolo));
       for (const m of H.matchAll(/data-via="([^"]*)"[^>]*>(.*?)<\/mark>/g)) {
@@ -7159,15 +7159,15 @@ window.__puSha256 = (testo) => {
     ].filter(Boolean);
     box.innerHTML = `<div class="trf-sx"><div class="trf-alto" style="--c:${col}"><div class="trf-num">${v}</div><div class="trf-tit"><div class="trf-liv">${liv}</div><div class="trf-sub">Adesso, ore ${hh(ora.getHours())}:${hh(ora.getMinutes())} · su 100</div></div></div>
       <div class="trf-scala"><i style="left:${v}%"></i></div><div class="trf-leg"><span>Scorrevole</span><span>Moderato</span><span>Intenso</span><span>Molto intenso</span></div>
-      <div class="trf-h">Oggi, 24 ore</div><div class="trf-graf">${barre}</div></div>
-      <div class="trf-dx"><div class="trf-righe">
+      <div class="trf-h">Oggi, 24 ore</div><div class="trf-graf">${barre}</div>
+      <div class="trf-righe">
         <div>🔺 Momento più trafficato: <b>${pO.x}–${pO.x + 1}</b> (${pO.y}, ${livelloTraffico(pO.y)[0].toLowerCase()})</div>
         ${oraIn <= 21 ? `<div>🟢 Ore più tranquille da adesso: <b>${tranquille(S, oraIn)}</b></div>` : ""}
         <div>📅 Domani: punta alle <b>${pD.x}–${pD.x + 1}</b> (${pD.y}), più tranquillo <b>${tranquille(SD, 7)}</b></div>
       </div>
       <div class="trf-h">Perché</div><ul class="trf-perche">${perche.map(x => "<li>" + e(x) + "</li>").join("")}</ul>
       ${chiuse ? `<div class="trf-azioni"><button type="button" class="trf-strade">🚧 Vedi le strade chiuse</button></div>` : ""}</div>
-      <div class="trf-elenco">${vieAlbo(al, iso)}</div>
+      <div class="trf-dx">${vieAlbo(al, iso) || `<div class="trf-h">Strade negli avvisi del Comune</div><div class="trf-nessuna">Da oggi in poi nessun avviso del Comune nomina strade.</div>`}</div>
       <div class="ft-fonti">Traffico previsto da Putignano Utile in base a giorno, ora, scuole, eventi, ordinanze e meteo: è una stima, non misura le auto in strada.</div>`;
     const b = box.querySelector(".trf-strade"); if (b) b.addEventListener("click", () => { const s = document.querySelector("#sez-avvisi > summary"); if (s) { if (window.__puVista && window.__puVista.chiudi) window.__puVista.chiudi(); setTimeout(() => { s.click(); setTimeout(() => { const t = document.querySelector('#sez-avvisi .filter-btn[data-scheda="viabilita"], #vista-sezione .filter-btn[data-scheda="viabilita"]'); if (t) t.click(); }, 150); }, 50); } });
   }
@@ -7241,13 +7241,13 @@ window.__puSha256 = (testo) => {
     const d = window.__puAlbo; if (!d) return;
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const SCH = { viabilita: "Strade", avvisi: "Avvisi", consiglio: "Avvisi", bandi: "Bandi", matrimoni: "Nozze" }, oggi = albo.oggi();
-    const L = (d.voci || []).filter(v => (soloN ? v.n === +soloN : true) && evidenziaVie(e(v.titolo)).includes(`data-via="${chiave}"`));
+    const L = (d.voci || []).filter(v => (soloN ? v.n === +soloN : albAttuale(v, oggi)) && evidenziaVie(e(v.titolo)).includes(`data-via="${chiave}"`));
     let w = document.getElementById("alb-via-fin");
     if (!w) { w = document.createElement("div"); w.id = "alb-via-fin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); document.body.appendChild(w);
       w.addEventListener("click", (ev) => { if (ev.target === w || ev.target.closest(".alb-via-chiudi")) w.remove(); });
       document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape" && document.getElementById("alb-via-fin")) { ev.stopPropagation(); document.getElementById("alb-via-fin").remove(); } if (!document.getElementById("alb-via-fin")) document.removeEventListener("keydown", esc, true); }, true); }
     w.innerHTML = `<div class="alb-via-box"><div class="alb-via-testa"><b>📍 ${nome}</b><button type="button" class="alb-via-chiudi" aria-label="Chiudi">✕</button></div>` +
-      `<div class="alb-via-sub">${soloN ? "Avviso del Comune che la nomina" : L.length === 1 ? "1 avviso del Comune su questa strada" : L.length + " avvisi del Comune su questa strada"}</div>` +
+      `<div class="alb-via-sub">${soloN ? "Avviso del Comune che la nomina" : L.length === 1 ? "1 avviso del Comune su questa strada, da oggi in poi" : L.length + " avvisi del Comune su questa strada, da oggi in poi"}</div>` +
       L.map(v => { const vale = v.scheda === "viabilita" && albo.valeOggi(v, oggi);
         return `<div class="alb-voce${vale ? " oggi" : ""}"><span class="alb-badge${vale ? " oggi" : ""}">${SCH[v.scheda] || "Avvisi"}${vale ? " · vale oggi" : ""}</span><div class="alb-titolo">${evidenziaVie(e(v.titolo)).replace(new RegExp(`(<mark class="alb-via)("[^>]*data-via="${chiave.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}")`, "g"), "$1 questa$2")}</div>` +
           `<div class="alb-info">${e(v.tipo)}${v.atto ? " n. " + e(v.atto) : ""} · pubblicato${v.pubblicato_dal ? " il " + albo.gm(v.pubblicato_dal) : ""}${v.pubblicato_al ? " (fino al " + albo.gm(v.pubblicato_al) + ")" : ""}</div></div>`; }).join("") +
@@ -7304,7 +7304,7 @@ window.__puSha256 = (testo) => {
         const badge = vale ? `<span class="alb-badge oggi">Oggi${fine && fine > oggi ? " · fino al " + albo.gm(fine) : ""}</span>`
           : pross ? `<span class="alb-badge prossimo">Dal ${albo.gm(pross)}</span>`
           : nuovo ? `<span class="alb-badge nuovo">Nuovo</span>` : "";
-        return `<div class="alb-voce${vale || nuovo ? " oggi" : ""}">${badge}<div class="alb-titolo">${evidenziaVie(e(v.titolo))}</div>` +
+        return `<div class="alb-voce${vale || nuovo ? " oggi" : ""}">${badge}<div class="alb-titolo">${albAttuale(v, oggi) ? evidenziaVie(e(v.titolo)) : e(v.titolo)}</div>` +
           `<div class="alb-info">${e(v.tipo)}${v.atto ? " n. " + e(v.atto) : ""} · pubblicato${v.pubblicato_dal ? " il " + albo.gm(v.pubblicato_dal) : ""}${v.pubblicato_al ? " (fino al " + albo.gm(v.pubblicato_al) + ")" : ""}</div></div>`;
       };
       box.innerHTML = `<div class="alb-nota">${NOTE[scheda]}</div>` + (voci.length ? voci.map(voce).join("") : `<div class="alb-vuoto">${VUOTO[scheda]}</div>`) + fonte;
@@ -15215,7 +15215,7 @@ window.__puSha256 = (testo) => {
   html.vista-pc #vs-corpo .vs-card:has(:is(.med-lista, .amb-lista, #veterinari-content, .link-list.srv-std, #albo-viabilita, #decessi-content, .fuel-list, #supermercati-content, .news-list, #dae-content)) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
   html.vista-pc #vs-corpo :is(.med-voce, .scap-voce, .amb-voce, .vet-voce, .servizio, .alb-voce, .dec-voce, .age-voce, .fuel-item, .sm-voce, .news-item, .dae-voce, .farm-row) { background: #ffffff; border: 1px solid #cbd5e1; border-top: 5px solid var(--pc-c, #1d4ed8); border-radius: 14px; box-shadow: none; }
   html.vista-pc #vs-corpo :is(.med-voce, .scap-voce, .amb-voce, .vet-voce, .servizio, .alb-voce, .dec-voce, .age-voce, .fuel-item, .sm-voce, .news-item, .dae-voce, .farm-row):hover { border-color: var(--pc-c, #1d4ed8); }
-  html.vista-pc #vs-corpo :is(.alb-voce.oggi, .dec-voce.recente, .news-item.news-oggi, .dae-voce.h24, .amb-voce.principale, .scap-voce.vicina) { background: #fef9c3; }   /* in evidenza: come l'allerta nella prima videata */
+  html.vista-pc #vs-corpo :is(.dec-voce.recente, .news-item.news-oggi, .dae-voce.h24, .amb-voce.principale, .scap-voce.vicina) { background: #fef9c3; }   /* in evidenza: come l'allerta nella prima videata */
   html.vista-pc #vs-corpo .sm-voce.chiuso { background: #f1f5f9; }
   html.vista-pc #vs-corpo .link-list.srv-std { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)) !important; }
   html.vista-pc #vs-corpo .jf-azioni { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; }
