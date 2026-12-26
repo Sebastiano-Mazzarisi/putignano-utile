@@ -406,7 +406,7 @@ const carnevale = (sfilate) => async (_, slots) => {
 const festivo = (g, turni) => g.sett === 0 || FESTIVI.includes(g.iso.slice(5)) || (g.sett !== 6 && turni.some(t => t.data === g.iso));
 async function guardia() {
   const T = (await leggi(SITO + "dati.json")).farmacie?.turni_comune || [], g = giorno(), icona = "🩺", fe = festivo(g, T), pre = !fe && (g.sett === 6 || festivo(giorno(1), T));
-  if (g.min < 480 && !fe) return { voce: "La guardia medica risponde al telefono fino alle 8, allo 0 8 0, 5 8 4, 0 8 1 5. Per le emergenze chiama il 1 1 2.", titolo: "Guardia medica", icona, righe: ["080 584 0815"] };
+  if (g.min < 480 && !fe) return { voce: "La guardia medica risponde al telefono fino alle 8, al numero 1 1 6, 1 1 7. Per le emergenze chiama il 1 1 2.", titolo: "Guardia medica", icona, righe: ["116 117"] };
   const o = fe ? "dalle 8 alle 13 e dalle 15:30 alle 22:30" : pre ? "dalle 10 alle 13 e dalle 15:30 alle 22:30" : "dalle 20 alle 22:30";
   return { voce: `Guardia medica in via Cappuccini 7, oggi ${o}. Per le emergenze chiama il 1 1 2.`, titolo: "Guardia medica", icona, righe: ["Via Cappuccini 7", o.replace(/dalle | e$/g, "").replace(/ alle /g, "-").replace(" e ", " · ")] };
 }
@@ -440,7 +440,7 @@ async function veterinari() {
 }
 
 // ---- Numeri di telefono: solo quando si chiedono
-const NUMERI = [["comune", "Comune", "080 405 6111"], ["polizia locale", "Polizia Locale", "080 491 1014"], ["ospedale", "Ospedale", "080 584 0111"], ["guardia medica", "Guardia medica", "080 584 0815"], ["acquedotto", "Guasti acqua", "800 735 735"],
+const NUMERI = [["comune", "Comune", "080 405 6111"], ["polizia locale", "Polizia Locale", "080 491 1014"], ["ospedale", "Ospedale", "080 584 0111"], ["guardia medica", "Guardia medica", "116 117"], ["acquedotto", "Guasti acqua", "800 735 735"],
   ["luce", "Guasti luce", "803 500"], ["carabinieri", "Carabinieri", "112"], ["polizia", "Polizia", "113"], ["vigili del fuoco", "Vigili del fuoco", "115"], ["ambulanza", "Emergenza sanitaria", "118"], ["soccorso stradale", "Soccorso stradale", "803 116"],
   ["antiviolenza", "Antiviolenza donne", "1522"], ["ferrovie", "Treni FSE", "800 07 9090"], ["ambulanza privata", "Rangers Putignano", "333 989 5649"], ["farmacia", "Farmacia di turno", ""]];
 async function numero(_, slots) {
