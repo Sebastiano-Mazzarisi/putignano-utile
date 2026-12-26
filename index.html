@@ -6876,7 +6876,9 @@ window.__puSha256 = (testo) => {
           // mappa della sede: indirizzo dal file (campo "mappa") oppure struttura + città
           `<a class="mappa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.mappa || (x.struttura + ", " + x.citta))}" target="_blank" rel="noopener" title="Mappa" aria-label="Mappa">📍</a></div></div>`).join("")}</div>
       </div>` : "";
-    box.innerHTML = `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista${mio && lista.some(m => m.nome === mio) ? " con-mio" : ""}">` + (mio ? lista.filter(m => m.nome === mio).concat(lista.filter(m => m.nome !== mio)) : lista).map(voce).join("") + `</div>` + scap +
+    // Pediatri: due schede, i pediatri di Putignano e la guardia pediatrica (SCAP)
+    const schede = scap ? `<div class="filter-bar schede"><button type="button" class="filter-btn active" data-scheda="ped">Pediatri</button><button type="button" class="filter-btn" data-scheda="scap">Guardia pediatrica</button></div><div data-pannello="ped">` : "";
+    box.innerHTML = schede + `<div class="med-nota">${nota}</div>` + cerca + `<div class="med-lista${mio && lista.some(m => m.nome === mio) ? " con-mio" : ""}">` + (mio ? lista.filter(m => m.nome === mio).concat(lista.filter(m => m.nome !== mio)) : lista).map(voce).join("") + `</div>` + (scap ? `</div><div data-pannello="scap" hidden>` + scap + `</div>` : "") +
       `<div class="ft-fonti">Fonte: <a href="${e(datiMedici.fonte_url || "#")}" target="_blank" rel="noopener">${e(datiMedici.fonte || "")}</a> · aggiornato al ${e(datiMedici.aggiornato || "—")}` +
       (sc && sc.fonte ? `<br>Ambulatori SCAP: ${e(sc.fonte)}` : "") + `</div>`;
     box.querySelectorAll(".med-lista.con-mio .med-voce:not(.med-mio)").forEach(v => {
@@ -14808,7 +14810,7 @@ window.__puSha256 = (testo) => {
   /* zona a destra */
   html.vista-pc main.container { max-width: 1700px; margin: 0 0 0 var(--pc-menu); padding: calc(var(--pc-alto) + 22px) 28px 24px; }
   html.vista-pc :is(#aree-griglia, #area-testa, #sez-griglia, #pref-apri) { display: none !important; }
-  html.vista-pc body:not(.pu-cerca-attiva) #preferiti-box { display: grid !important; }
+  html.vista-pc #preferiti-box { display: none !important; }   /* "I tuoi servizi" e "I miei contatti": tolti dalla vista PC */
   html.vista-pc body.pu-cerca-attiva #pc-oggi { display: none; }
   html.vista-pc footer { margin-left: var(--pc-menu); max-width: none; }
   html.vista-pc #vista-sezione { inset: var(--pc-alto) 0 0 var(--pc-menu); z-index: 500; }
@@ -14844,7 +14846,50 @@ window.__puSha256 = (testo) => {
   html.vista-pc #vs-corpo #dae-content > .dae-112 { display: flex; align-items: center; gap: 16px; padding: 8px 14px; margin: 0 !important; }
   html.vista-pc #vs-corpo #dae-content > .dae-112 br { display: none; }
   html.vista-pc #vs-corpo #dae-content > .dae-112 a { flex: none; margin: 0 0 0 auto; }
-  html.vista-pc #vs-corpo #dae-content > .dae-piede { margin: 0 !important; }
+  /* schede dei servizi sul PC piu' compatte: nomi e indirizzi piu' piccoli, bottoni piu' bassi */
+  html.vista-pc #vs-corpo :is(.med-voce, .scap-voce, .amb-voce, .vet-voce, .sm-voce) { padding: 7px 10px 8px !important; }
+  html.vista-pc #vs-corpo :is(.med-nome, .amb-nome, .vet-nome, .scap-citta) { font-size: 1rem !important; }
+  html.vista-pc #vs-corpo :is(.med-ind, .amb-ind, .scap-dove, .amb-zona) { font-size: .8rem !important; }
+  html.vista-pc #vs-corpo .med-orari { font-size: .8rem !important; }
+  html.vista-pc #vs-corpo .med-orari :is(td, th) { padding-top: 1px !important; padding-bottom: 1px !important; }
+  html.vista-pc #vs-corpo :is(.med-azioni, .amb-azioni, .vet-azioni, .scap-azioni, .sm-azioni) :is(a, button) { font-size: .86rem !important; padding: 3px 9px !important; }
+  html.vista-pc #vs-corpo :is(.med-azioni, .amb-azioni, .vet-azioni, .scap-azioni, .sm-azioni) { margin-top: 5px !important; gap: 5px !important; flex-wrap: wrap; flex-direction: row !important; }
+  html.vista-pc #vs-corpo .amb-lista:not([hidden]) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)) !important; gap: 8px 10px !important; }
+  html.vista-pc #vs-corpo .amb-voce { align-self: start; }
+  /* Necrologi sul PC: quattro colonne, caratteri piu' piccoli, parenti al massimo su tre righe (il resto nell'annuncio) */
+  html.vista-pc #vs-corpo #decessi-content:not([hidden]) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)) !important; gap: 8px 10px !important; align-items: start !important; }
+  html.vista-pc #vs-corpo .dec-voce { padding: 7px 10px 8px !important; }
+  html.vista-pc #vs-corpo .dec-nome { font-size: 1rem !important; }
+  html.vista-pc #vs-corpo .dec-info { font-size: .8rem !important; }
+  html.vista-pc #vs-corpo .dec-fam { font-size: .8rem !important; line-height: 1.3 !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px !important; }
+  html.vista-pc #vs-corpo .dec-ag { font-size: .74rem !important; margin-top: 3px !important; }
+  html.vista-pc #vs-corpo .dec-badge { font-size: .68rem !important; }
+  html.vista-pc #vs-corpo .dec-azioni { margin-top: 5px !important; gap: 5px !important; }
+  html.vista-pc #vs-corpo .dec-azioni a { font-size: .78rem !important; padding: 3px 9px !important; }
+  /* Agenzie funebri: riquadri affiancati, telefoni in fila */
+  html.vista-pc #vs-corpo #agenzie-content:not([hidden]) { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) !important; gap: 10px !important; align-items: start !important; }
+  html.vista-pc #vs-corpo #agenzie-content > .dec-nota { grid-column: 1 / -1; margin: 0 !important; }
+  html.vista-pc #vs-corpo #agenzie-content > :is(.ag-voce, .ag-portale) { grid-column: auto; }
+  html.vista-pc #vs-corpo #agenzie-content > .ag-portale { margin: 0 !important; padding: 6px 10px !important; font-size: .85rem; }
+  html.vista-pc #vs-corpo #agenzie-content .ag-voce { margin: 0 !important; padding: 8px 12px !important; background: #fff; border: 1px solid #cbd5e1; border-top: 5px solid var(--pc-c, #1d4ed8); border-radius: 12px; }
+  html.vista-pc #vs-corpo #agenzie-content .ag-azioni { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 5px !important; margin-top: 5px !important; }
+  html.vista-pc #vs-corpo #agenzie-content .ag-azioni a { font-size: .82rem !important; padding: 3px 9px !important; min-height: 0 !important; width: auto !important; }
+  html.vista-pc #vs-corpo #agenzie-content .ag-link { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px !important; }
+  html.vista-pc #vs-corpo #agenzie-content .ag-link a { font-size: .8rem !important; padding: 2px 8px !important; }
+  /* Avvisi del Comune sul PC: caratteri piu' piccoli, quattro colonne, riquadri alti solo quanto il testo */
+  html.vista-pc #vs-corpo :is(#albo-viabilita, #albo-avvisi, #albo-bandi, #albo-matrimoni):not([hidden]) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)) !important; gap: 8px 10px !important; align-items: start !important; }
+  html.vista-pc #vs-corpo .alb-voce { padding: 7px 10px 8px !important; border-top-width: 4px !important; }
+  html.vista-pc #vs-corpo .alb-titolo { font-size: .84rem !important; line-height: 1.3 !important; }
+  html.vista-pc #vs-corpo .alb-info { font-size: .72rem !important; margin-top: 3px !important; }
+  html.vista-pc #vs-corpo :is(.alb-quando, .alb-badge, .alb-voce .alb-stato) { font-size: .7rem !important; padding: 1px 7px !important; }
+  html.vista-pc #vs-corpo #dae-content > .dae-piede, html.vista-pc #vs-corpo #dae-content .dae-fonte { display: none !important; }   /* niente fonti sul PC */
+  html.vista-pc #vs-corpo #dae-content .dae-col .dae-voce { position: relative; } html.vista-pc #vs-corpo #dae-content .dae-nome { padding-right: 6.6rem; }   /* Mappe in alto a destra: una riga in meno */
+  html.vista-pc #vs-corpo #dae-content .dae-azioni { position: absolute; top: 9px; right: 10px; margin: 0; }
+  html.vista-pc #vs-corpo #dae-content:not([hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.vista-pc #vs-corpo #dae-content > .dae-col.dae-col:has(> .dae-voce) { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  html.vista-pc #vs-corpo #dae-content > .dae-col.dae-col:has(> .dae-voce ~ .dae-voce) { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* gruppo lungo su tutta la larghezza */
+  html.vista-pc #vs-corpo #dae-content > .dae-col.dae-col:has(> .dae-voce) > .dae-blocco { display: contents; }
+  html.vista-pc #vs-corpo #dae-content > .dae-col.dae-col:has(> .dae-voce) .dae-gruppo { grid-column: 1 / -1; }
   /* frecce dentro un servizio: cornice arancione sul numero o sul pulsante scelto */
   html.vista-pc #vs-corpo :is(a[href], button, summary, [tabindex='0']):focus-visible { outline: 3px solid #f5a314 !important; outline-offset: 2px; }
   html.vista-pc #vs-corpo :is(.jf-corso, .cv-evento) { min-height: 0; }
@@ -14877,11 +14922,29 @@ window.__puSha256 = (testo) => {
   html.vista-pc #vs-corpo #diff-content > * { margin: 0 !important; } html.vista-pc #vs-corpo #diff-content > .note { grid-column: 1 / -1; }
   html.vista-pc #vs-corpo .sez-corpo:has(> #meteo-content) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   html.vista-pc #vs-corpo #servizio-allerta { margin: 0 !important; }
+  /* Meteo sul PC: oggi accanto alle fasce del giorno, vento/alba/tramonto accanto ai prossimi giorni */
+  html.vista-pc #vs-corpo .sez-corpo:has(> #meteo-content) { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  html.vista-pc #vs-corpo #meteo-content .mt-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 14px; row-gap: 8px; align-items: stretch; }
+  html.vista-pc #vs-corpo #meteo-content .mt-box > :is(.ft-etichetta, .ft-titolo) { grid-column: 1 / -1; margin: 0; }
+  html.vista-pc #vs-corpo #meteo-content .mt-oggi { grid-column: 1; margin: 0; align-self: center; }
+  html.vista-pc #vs-corpo #meteo-content .mt-fasce { grid-column: 2; margin: 0; }
+  html.vista-pc #vs-corpo #meteo-content .mt-info { grid-column: 1; margin: 0; }
+  html.vista-pc #vs-corpo #meteo-content .meteo-days { grid-column: 2; margin: 0 !important; }
+  html.vista-pc #vs-corpo #meteo-content .meteo-day { padding: 6px 4px; }
+  html.vista-pc #vs-corpo #meteo-content .meteo-day .mt-ico { font-size: 1.6rem; line-height: 1.2; margin: 2px 0; }
   html.vista-pc #vs-corpo .sez-corpo:has(> .pm-box) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 14px; align-items: start; }
   html.vista-pc #vs-corpo .sez-corpo > .pm-box { grid-row: 1 / span 2; } html.vista-pc #vs-corpo .sez-corpo:has(> .pm-box) > * { margin: 0 !important; }
   html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti):not([hidden]) { columns: 2; column-gap: 28px; }
   html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > * { break-inside: avoid; }
-  html.vista-pc #vs-corpo .nt-h { break-after: avoid; } html.vista-pc #vs-corpo :is(.nt-box, .nt-nota, .ft-fonti) { column-span: all; }
+  html.vista-pc #vs-corpo .nt-h { break-after: avoid; } html.vista-pc #vs-corpo :is(.nt-nota, .ft-fonti) { column-span: all; }
+  /* tre colonne: riquadro grande e riepilogo | grafico | tabella anno per anno */
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti):not([hidden]) { columns: 3; column-gap: 24px; column-fill: auto; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > :is(.nt-h:has(+ .nt-riga), .nt-h:has(+ .nt-leg), .nt-h:has(+ .nt-tab)) { break-before: column; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > .nt-h:first-child { break-before: auto; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > .nt-box { margin-top: 0 !important; padding: 10px 12px !important; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) .nt-tab td, html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) .nt-tab th { padding-top: 5px; padding-bottom: 5px; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > .nt-h { margin-top: 0 !important; }
+  html.vista-pc #vs-corpo :is(#num-abitanti, #num-nati, #num-decessi, #num-movimenti) > :is(.nt-nota, .ft-fonti) { font-size: .76rem; margin: 2px 0 0 !important; }
   /* Oggi a Putignano */
   #pc-oggi { grid-column: 1 / -1; min-width: 0; }
   #pc-oggi h2 { font-size: 1.55rem; font-weight: 900; margin-bottom: 14px; color: #0f172a; }
@@ -14909,6 +14972,17 @@ window.__puSha256 = (testo) => {
   .pc-riq .cambia { position: absolute; z-index: 1; top: 9px; right: 10px; appearance: none; border: 1px solid #cbd5e1; border-radius: 999px; background: #f8fafc; color: #334155; font: inherit; font-size: .74rem; font-weight: 700; min-height: 0; padding: 3px 10px; box-shadow: none; cursor: pointer; }
   .pc-riq select { position: relative; z-index: 1; width: 100%; font: inherit; font-size: .95rem; padding: 8px 10px; border: 2px solid var(--c); border-radius: 10px; background: #ffffff; color: #0f172a; }
   .pc-riq.allerta { background: #fef9c3; }
+  /* tutto in una videata: riquadri piu' stretti e bassi, caratteri piu' piccoli, righe lunghe su una riga sola */
+  #pc-oggi h2 { font-size: 1.3rem; margin-bottom: 8px; }
+  .pc-griglia { grid-template-columns: repeat(auto-fill, minmax(13.2rem, 1fr)); column-gap: 10px; }
+  .pc-riq { gap: 2px; margin-bottom: 10px; padding: 7px 11px 9px; border-top-width: 4px; border-radius: 11px; }
+  .pc-riq .t { font-size: .9rem; }
+  .pc-riq .f { font-size: 1.05rem; }
+  .pc-riq .r, .pc-riq table, .pc-riq select { font-size: .82rem; line-height: 1.3; }
+  .pc-riq td { padding: 0; }
+  .pc-riq select { padding: 5px 8px; }
+  .pc-riq .r.due { -webkit-line-clamp: 1; }
+  .pc-riq:is([data-k="sez-tv"], [data-k="sez-decessi"]) .r { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 <script>
 (function () {
@@ -15035,11 +15109,11 @@ window.__puSha256 = (testo) => {
     // stessa regola della pagina Farmacie: calendario del Comune; negli altri giorni la farmacia reperibile
     "sez-farmacia": (D) => {
       const L = ((D.farmacie || {}).turni_comune || []).slice().sort((a, b) => a.data.localeCompare(b.data)), t = L.find(x => x.data === iso(0)), r = t ? null : farmaciaReperibile(L, new Date()), p = L.find(x => x.data > iso(0));
-      return { h: (t ? F("Farmacia " + esc(t.farmacia)) + R(esc(t.indirizzo) + "<br><b>" + esc(formattaTel(t.telefono)) + "</b>") : F("Tutte aperte oggi") + (r ? R("Di notte reperibile <b>Farmacia " + esc(r.farmacia) + "</b>, solo con ricetta urgente") : "")) + (p ? R(su(data(p.data, { weekday: "long", day: "numeric" })) + ": Farmacia " + esc(p.farmacia)) : "") };
+      return { h: (t ? F("Farmacia " + esc(t.farmacia)) + R(esc(t.indirizzo) + "<br><b>" + esc(formattaTel(t.telefono)) + "</b>") : F("Tutte aperte oggi") + (r ? R("Di notte reperibile <b>Farmacia " + esc(r.farmacia) + "</b>, solo con ricetta urgente") : "")) };
     },
     "farmacie-elenco": (D) => { const L = ((D.farmacie || {}).elenco || []).slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")); if (!L.length) return null;
       return { h: tab(L.map(x => [esc(x.nome.replace(/ di Putignano$/, "")), "<b>" + esc(formattaTel(x.telefono)) + "</b>"])) }; },
-    "guardia": (D) => ({ h: F("116 117") + R("Via Cappuccini, 7") + R("<b>" + esc(orariGuardiaMedica(new Date(), (D.farmacie || {}).turni_comune || [])) + "</b>") + R("Domani: " + esc(((t) => t.replace(/^(Domenica|Sabato|Oggi festivo|Oggi prefestivo) /, "").replace(/^Stanotte /, "").replace(/ in ambulatorio.*/, ", poi al telefono"))(orariGuardiaMedica(giornoDopo(1), (D.farmacie || {}).turni_comune || [])))) + R("Oppure <b>116 117</b>, gratuito") }),
+    "guardia": (D) => ({ h: F("116 117") + R("Via Cappuccini, 7") + R("<b>" + esc(orariGuardiaMedica(new Date(), (D.farmacie || {}).turni_comune || [])) + "</b>")  }),
     "medico": async (D, b) => {
       const L = (await leggi("medici.json")).medici || [], m = L.find(x => x.nome === scelte().medico);
       if (!m || b.dataset.scegli) return { scelta: !!m, h: R(m ? "" : "Scegli il tuo medico: orari e telefono saranno sempre qui.") + tendina("Scegli il medico", L.slice().sort((x, y) => x.cognome.localeCompare(y.cognome, "it")).map(x => [x.nome, x.cognome + " " + x.nome.replace(x.cognome, "").trim()]), m && m.nome) };
@@ -15063,22 +15137,22 @@ window.__puSha256 = (testo) => {
       return { scelta: true, largo: true, h: testa + R("<b>" + (diOggi ? "Menu di oggi" : "Ultimo menu, di " + data(r.menu_date)) + "</b>") + '<div class="menu">' + P.map(z => (z.t ? '<p class="h">' + esc(z.t) + "</p>" : "") + z.p.map(p => "<p>" + esc(su(p)) + "</p>").join("")).join("") + "</div>" };
     },
     "sez-rifiuti": () => { const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); const r = RITIRO[x.getDay()], v = x.getDay() === 3 && [1, 3].includes(Math.ceil(x.getDate() / 7)); return r ? r.titolo.replace(" (indifferenziato)", "") + (v ? " e vetro" : "") : "niente"; };
-      return { h: F(su(d(1) === "niente" ? "Stasera niente" : d(1))) + R(d(1) === "niente" ? "Non si espone niente" : "da esporre stasera") + R("Domani sera: " + d(2).toLowerCase()) }; },
+      return { h: F(su(d(1) === "niente" ? "Stasera niente" : d(1))) + R("Domani sera: " + d(2).toLowerCase()) }; },
     "sez-treni": async () => {
-      const q = await leggi("https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/putignano.json"), ora = Date.now(), L = (q.partenze || []).filter(v => !v.fatto && v.ora + (v.rit || 0) * 60000 > ora).sort((a, b) => a.ora - b.ora).slice(0, 4);
+      const q = await leggi("https://imt-menu-default-rtdb.europe-west1.firebasedatabase.app/putignano-utile/treni/dati/putignano.json"), ora = Date.now(), L = (q.partenze || []).filter(v => !v.fatto && v.ora + (v.rit || 0) * 60000 > ora).sort((a, b) => a.ora - b.ora).slice(0, 3);
       const hm = (t) => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }), citta = (c) => esc(String(c || "").toLowerCase().replace(/(^|[ '])\S/g, x => x.toUpperCase()));
       return L.length ? { h: F(hm(L[0].ora) + " per " + citta(L[0].citta)) + R(L[0].canc ? "<b>Cancellato</b>" : L[0].rit >= 1 ? "<b>" + L[0].rit + " minuti di ritardo</b>" : "in orario") + L.slice(1).map(v => R("<b>" + hm(v.ora) + "</b> " + citta(v.citta) + (v.rit >= 1 ? " (+" + v.rit + " min)" : ""))).join("") } : { h: F("Nessun altro treno") + R("per oggi, da Putignano") };
     },
     "sez-carburanti": (D) => { const P = (k) => (D.carburanti || []).map(s => ({ s, p: Math.min(...(s.prezzi || []).filter(x => x.carburante === k && x.self && x.prezzo > 0).map(x => x.prezzo)) })).filter(z => isFinite(z.p)).sort((a, b) => a.p - b.p)[0], b = P("Benzina"), g = P("Gasolio"), e = (z) => z.p.toFixed(3).replace(".", ","); if (!b || !g) return null;
-      return { h: F(b.s === g.s ? esc(b.s.bandiera) : esc(b.s.bandiera) + " e " + esc(g.s.bandiera)) + R("Benzina <b>" + e(b) + " €</b>" + (b.s === g.s ? "" : " da " + esc(b.s.bandiera)) + "<br>Gasolio <b>" + e(g) + " €</b>" + (b.s === g.s ? "" : " da " + esc(g.s.bandiera))) + R("I più bassi al self service") }; },
+      return { h: F(b.s === g.s ? esc(b.s.bandiera) : esc(b.s.bandiera) + " e " + esc(g.s.bandiera)) + R("Benzina <b>" + e(b) + " €</b>" + (b.s === g.s ? "" : " da " + esc(b.s.bandiera)) + "<br>Gasolio <b>" + e(g) + " €</b>" + (b.s === g.s ? "" : " da " + esc(g.s.bandiera))) }; },
     "sez-decessi": async () => { const L = ((await leggi("decessi.json")).decessi || []).filter(d => d.data_iso >= iso(-6)).sort((a, b) => b.data_iso.localeCompare(a.data_iso)); const q = (s) => { const n = Math.round((Date.parse(iso(0)) - Date.parse(s)) / 86400000); return n < 1 ? "oggi" : n === 1 ? "ieri" : n + " giorni fa"; };
-      return { h: L.length ? L.slice(0, 4).map(d => R("<b>" + esc(d.nome || d.titolo) + "</b>" + (+d.eta > 0 ? ", " + d.eta + " anni" : "") + " · " + q(d.data_iso))).join("") + (L.length > 4 ? R("e altri " + (L.length - 4)) : "") : R("Nessuno negli ultimi sette giorni") }; },
+      return { h: L.length ? L.slice(0, 3).map(d => R("<b>" + esc(d.nome || d.titolo) + "</b>" + (+d.eta > 0 ? ", " + d.eta + " anni" : "") + " · " + q(d.data_iso))).join("") + (L.length > 3 ? R("e altri " + (L.length - 3)) : "") : R("Nessuno negli ultimi sette giorni") }; },
     "sez-avvisi": async () => { const V = ((await leggi("albo.json")).voci || []).filter(v => v.scheda === "avvisi" && v.pubblicato_al >= iso(0)).sort((a, b) => b.pubblicato_dal.localeCompare(a.pubblicato_dal)).slice(0, 3);
       return V.length ? { h: V.map(v => R("<b>" + data(v.pubblicato_dal, { day: "numeric", month: "short" }) + "</b> " + esc(v.titolo), 1)).join("") } : null; },
-    "sez-notizie": (D) => { const x = document.createElement("textarea"), p = (t) => { x.innerHTML = t || ""; return x.value; }; const L = (D.notizie || []).slice(0, 4); return L.length ? { h: L.map(n => R("• " + esc(p(n.titolo)), 1)).join("") } : null; },
+    "sez-notizie": (D) => { const x = document.createElement("textarea"), p = (t) => { x.innerHTML = t || ""; return x.value; }; const L = (D.notizie || []).slice(0, 3); return L.length ? { h: L.map(n => R("• " + esc(p(n.titolo)), 1)).join("") } : null; },
     "sez-carnevale": async () => { const d = await leggi("eventi-carnevale.json"), E = (d.eventi || []).filter(e => e.data >= iso(0)).sort((a, b) => a.data.localeCompare(b.data)); if (!E.length) return null;
-      const n = Math.round((Date.parse(E[0].data) - Date.parse(iso(0))) / 86400000); return { h: F(n === 0 ? "Oggi" : n === 1 ? "Domani" : "Tra " + n + " giorni") + R("<b>" + esc(E[0].titolo) + "</b>" + (E[0].dettaglio ? ", " + esc(E[0].dettaglio) : "")) + (E[1] ? R("Poi " + data(E[1].data) + ": " + esc(E[1].titolo)) : "") }; },
-    "sez-joyfit": (D) => { const C = (D.joyfit || {}).corsi || {}, g = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]; for (let i = 0; i < 4; i++) { const w = new Date(iso(i) + "T12:00").getDay(), L = (C[g[w]] || []).filter(c => i || min(c.ora) > oraMin()).sort((a, b) => min(a.ora) - min(b.ora)); if (L.length) return { h: F(i === 0 ? "Oggi" : i === 1 ? "Domani" : g[w]) + L.slice(0, 4).map(c => R("<b>" + esc(c.ora) + "</b> " + esc(c.attivita || ""))).join("") + (L.length > 4 ? R("e altri " + (L.length - 4) + " corsi") : "") }; } return null; },
+      const n = Math.round((Date.parse(E[0].data) - Date.parse(iso(0))) / 86400000); return { h: F(n === 0 ? "Oggi" : n === 1 ? "Domani" : "Tra " + n + " giorni") + R("<b>" + esc(E[0].titolo) + "</b>" + (E[0].dettaglio ? ", " + esc(E[0].dettaglio) : "")) }; },
+    "sez-joyfit": (D) => { const C = (D.joyfit || {}).corsi || {}, g = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]; for (let i = 0; i < 4; i++) { const w = new Date(iso(i) + "T12:00").getDay(), L = (C[g[w]] || []).filter(c => i || min(c.ora) > oraMin()).sort((a, b) => min(a.ora) - min(b.ora)); if (L.length) return { h: F(i === 0 ? "Oggi" : i === 1 ? "Domani" : g[w]) + L.slice(0, 3).map(c => R("<b>" + esc(c.ora) + "</b> " + esc(c.attivita || ""))).join("") + (L.length > 3 ? R("e altri " + (L.length - 3) + " corsi") : "") }; } return null; },
     "sez-tv": async () => { const T = await leggi("tv.json"), dopo = Math.max(1245, oraMin()); const L = (T.canali || []).map(c => { const P = ((c.giorni || {})[iso(0)] || []).filter(p => p.b > oraMin() && p.b - p.a >= 40).sort((a, b) => a.a - b.a), p = P.find(p => p.a >= dopo - 5 && p.a < 1430) || P.find(p => p.a <= dopo && p.b > dopo); return p ? R("<b>" + esc(c.nome) + "</b> " + String(Math.floor(p.a / 60) % 24) + ":" + String(p.a % 60).padStart(2, "0") + " " + esc(p.t)) : ""; }).filter(Boolean).slice(0, 5); return L.length ? { h: L.join("") } : null; }
   };
   // riquadri: [chiave, servizio che si apre, titolo, scheda del servizio, scelta personale]
@@ -15088,7 +15162,7 @@ window.__puSha256 = (testo) => {
   ORDINE.forEach(([k, sez, titolo, scheda, scelta, icona]) => { const id = sez || k, d = $(id); if (!d) return; const a = AREE.find(x => x.k === d.dataset.area), b = document.createElement("article"); b.className = "pc-riq" + (scelta ? " personale" : ""); b.style.cssText = "--c:" + a.colore + ";--s:" + a.scuro; b.hidden = true;
     Object.assign(b.dataset, { k, sez: id }); if (scheda) b.dataset.scheda = scheda; if (scelta) b.dataset.scelta = scelta;
     b.innerHTML = '<button type="button" class="t">' + esc(icona || (d.querySelector(".ico") || {}).dataset?.icona || "") + " " + esc(titolo || nome(d)) + "</button>" + (scelta ? '<button type="button" class="cambia" hidden>Cambia</button>' : "") + '<div class="c" style="display:contents"></div>'; griglia.appendChild(b); });
-  const incastra = (b) => { if (b.hidden) return; b.style.gridRowEnd = ""; b.style.gridRowEnd = "span " + Math.ceil((b.offsetHeight + 16) / 2); };
+  const incastra = (b) => { if (b.hidden) return; b.style.gridRowEnd = ""; b.style.gridRowEnd = "span " + Math.ceil((b.offsetHeight + 10) / 2); };
   const misura = new ResizeObserver((L) => L.forEach(x => incastra(x.target))); [...griglia.children].forEach(b => misura.observe(b));
   async function aggiorna(solo) {
     if (!document.documentElement.classList.contains("vista-pc") || document.hidden) return;
@@ -15122,7 +15196,7 @@ window.__puSha256 = (testo) => {
   // schede in fila (Turno/Guardia, Benzina/Gasolio, Partenze/Arrivi, giorni, fasce TV…): spostandosi con ← → la pagina si
   // aggiorna subito, come con un clic, e il riquadro arancione resta sulla scheda anche se il servizio la ridisegna
   const SCHEDE = ".filter-bar > .filter-btn, .ae-barra > .ae-scheda, .tr-filtri > .tr-filtro, .jf-giorni > .jf-chip, .tv-fasce > button, .tv-canali > .tv-pill";
-  function attivaScheda(da, x) {
+  function attivaFila(da, x) {
     if (!x.matches(SCHEDE) || !da.matches(SCHEDE) || da.parentElement !== x.parentElement) return;
     const fila = x.parentElement, sel = (fila.id ? "#" + fila.id : "." + [...fila.classList].join(".")), i = [...fila.children].indexOf(x);
     x.click();
@@ -15147,7 +15221,7 @@ window.__puSha256 = (testo) => {
       const T = tappeServizio();
       if (T.length) {                                    // ↑ ↓ nel gruppo, ← → tra i gruppi; ← dal primo gruppo torna al menu
         if (!T.includes(el)) { mio(); if (e.key === "ArrowLeft") alMenu(); else T[0].focus({ preventScroll: true }), T[0].scrollIntoView({ block: "nearest" }); return; }
-        const x = vicino(el, e.key, T); if (x) { va(x); if (oriz) attivaScheda(el, x); } else { mio(); if (e.key === "ArrowLeft") alMenu(); }
+        const x = vicino(el, e.key, T); if (x) { va(x); if (oriz) attivaFila(el, x); } else { mio(); if (e.key === "ArrowLeft") alMenu(); }
         return;
       }
       if (e.key === "ArrowLeft" && (el.id === "vs-corpo" || el.matches("button, a, summary"))) { mio(); alMenu(); } else if (oriz) mio(); return;
