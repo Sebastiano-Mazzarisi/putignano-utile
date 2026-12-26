@@ -555,7 +555,7 @@ function rispondi(ev, voce, titolo, righe, chiudi = true, piccolo = false, icona
   }
   return { version: "1.0", response: r };
 }
-const DATATI = { FarmaciaIntent: [0, 1], RifiutiIntent: [0, 30], MeteoIntent: [0, 6], SupermercatiIntent: [0, 13], TvStaseraIntent: [0, 1], PalestraIntent: [0, 6], StradeIntent: [0, 30], MediciOggiIntent: [0, 13], NecrologiIntent: [-30, 0] };   // servizi che accettano il giorno, e quali
+const DATATI = { FarmaciaIntent: [0, 1], RifiutiIntent: [0, 30], MeteoIntent: [0, 6], SupermercatiIntent: [0, 13], TvStaseraIntent: [0, 1], PalestraIntent: [0, 6], StradeIntent: [0, 30], TrafficoIntent: [0, 1], MediciOggiIntent: [0, 13], NecrologiIntent: [-30, 0] };   // servizi che accettano il giorno, e quali
 const SERVIZI = { FarmaciaIntent: farmacia, RifiutiIntent: rifiuti, MeteoIntent: meteo, CarburanteIntent: carburante, NecrologiIntent: necrologi,
   TreniPerBariIntent: () => treni(true), TreniDaBariIntent: () => treni(false), MedicoIntent: medico, NotizieIntent: notizie, RosticceriaIntent: rosticceria,
   SupermercatiIntent: supermercati, TvStaseraIntent: tv(true), TvAdessoIntent: tv(false), PalestraIntent: palestra, VoliPerIntent: voli(true), VoliDaIntent: voli(false),
@@ -652,19 +652,19 @@ function stimaTraffico(iso, sett, festivo, f) {        // iso "aaaa-mm-gg", sett
   return { ora, scuola, tipo, estate, natale, eventi, mercato };
 }
 const livelloTraffico = (v) => v < 25 ? ["Scorrevole", "#16a34a"] : v < 50 ? ["Moderato", "#ca8a04"] : v < 75 ? ["Intenso", "#ea580c"] : ["Molto intenso", "#dc2626"];
-async function traffico(c) {                             // "com'è il traffico?", "c'è traffico stasera?", "traffico domani"
-  const n = c?.n > 0 ? 1 : 0, G = [giorno(), giorno(1), giorno(2)], md = x => x.iso.slice(5), pq = (y) => new Date(Date.parse(pasqua(y)) + 86400000).toISOString().slice(0, 10);
+async function traffico(c) {                             // "com'è il traffico?", "traffico domani": c = frase capita dalle regole, oppure il giorno (0, 1) dall'intento Alexa
+  const n = (typeof c === "number" ? c : c?.n) > 0 ? 1 : 0, G = [giorno(), giorno(1), giorno(2)], md = x => x.iso.slice(5), pq = (y) => new Date(Date.parse(pasqua(y)) + 86400000).toISOString().slice(0, 10);
   const festa = x => x.sett === 0 || FESTIVI.includes(md(x)) || x.iso === pq(+x.iso.slice(0, 4));
   const [cv, al, me] = await Promise.all([leggi(SITO + "eventi-carnevale.json").catch(() => ({})), leggi(SITO + "albo.json").catch(() => ({})), leggi(METEO).catch(() => ({}))]);
   const g = G[n], iso = g.iso, piove = ((me.daily || {}).precipitation_probability_max || [])[n] >= 60;
   const chiuse = n ? 0 : (al.voci || []).filter(v => v.scheda === "viabilita" && (v.periodi || []).some(p => p[0] <= iso && iso <= p[1])).length;
   const S = stimaTraffico(iso, g.sett, festa(g), { domaniFestivo: festa(G[n + 1]), eventi: (cv.eventi || []).filter(e => e.data === iso), chiuse, pioggia: Array(24).fill(piove ? 70 : 0) });
   const H = Array.from({ length: 16 }, (_, i) => i + 7), y = x => S.ora(x + 0.5), top = H.reduce((a, x) => y(x) > y(a) ? x : a, 7);
-  const da = n ? 7 : Math.min(21, Math.ceil(g.min / 60)), calme = H.filter(x => x >= da && x <= 21).sort((a, b) => y(a) - y(b)).slice(0, 2).sort((a, b) => a - b);
+  const da = n ? 7 : Math.min(21, Math.ceil(g.min / 60)), calme = H.filter(x => x >= da && x <= 21).sort((a, b) => y(a) - y(b)).slice(0, 3).sort((a, b) => a - b);
   const v = S.ora(g.min / 60), liv = livelloTraffico(v)[0].toLowerCase(), fascia = x => `tra le ${x} e le ${x + 1}`;
   const perche = [...(S.mercato ? ["il mercato del mercoledì"] : []), ...S.eventi.map(e => e.titolo), chiuse ? (chiuse > 1 ? `${chiuse} ordinanze sulle strade` : "un'ordinanza sulle strade") : "", piove ? "la pioggia" : ""].filter(Boolean);
   const voce = (n ? `Domani il traffico previsto a Putignano ha la punta ${fascia(top)}, con ${y(top)} su 100.` : `Adesso a Putignano il traffico previsto è ${v} su 100: ${liv}. Il momento più trafficato di oggi è ${fascia(top)}, con ${y(top)}.`)
-    + (calme.length && (n || da < 21) ? ` Le ore più tranquille${n ? "" : " da adesso"}: ${calme.length === 2 && calme[1] === calme[0] + 1 ? `tra le ${calme[0]} e le ${calme[0] + 2}` : elenco(calme.map(fascia))}.` : "") + (perche.length ? ` Pesano ${elenco(perche)}.` : "") + " È una stima, non una misura delle auto in strada.";
+    + (calme.length && (n || da < 21) ? ` Le ore più tranquille${n ? "" : " da adesso"}: ${elenco(calme.reduce((G, x) => { const u = G[G.length - 1]; if (u && u[1] === x) u[1] = x + 1; else G.push([x, x + 1]); return G; }, []).map(([a, b]) => `tra le ${a} e le ${b}`))}.` : "") + (perche.length ? ` Pesano ${elenco(perche)}.` : "") + " È una stima, non una misura delle auto in strada.";
   return { voce, titolo: n ? "Traffico domani" : "Traffico", icona: "🚦", righe: n ? [`Punta ${top}–${top + 1}: ${y(top)}`] : [`${v} su 100 · ${livelloTraffico(v)[0]}`, `Punta ${top}–${top + 1}`] };
 }
 const FESTE = [[/vigilia di natale|la vigilia/, "12-24", "la vigilia di Natale"], [/natale/, "12-25", "Natale"], [/a santo stefano|per santo stefano|di santo stefano/, "12-26", "Santo Stefano"], [/san silvestro|ultimo dell anno|fine anno/, "12-31", "San Silvestro"], [/capodanno/, "01-01", "Capodanno"], [/epifania|befana/, "01-06", "l'Epifania"], [/pasquetta/, "q", "Pasquetta"], [/pasqua/, "p", "Pasqua"], [/san valentino/, "02-14", "San Valentino"], [/ferragosto/, "08-15", "Ferragosto"], [/immacolata/, "12-08", "l'Immacolata"], [/ognissanti|tutti i santi/, "11-01", "Ognissanti"], [/festa patronale|festa del patrono/, "08-03", "la festa patronale"], [/festa della mamma/, "m", "la festa della mamma"], [/festa del papa/, "03-19", "la festa del papà"], [/estate/, "06-21", "l'estate"], [/primavera/, "03-20", "la primavera"]];

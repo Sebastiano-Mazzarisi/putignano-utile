@@ -1502,6 +1502,7 @@
     .alb-badge.oggi { background: #f59e0b; color: #ffffff; }
     .alb-badge.nuovo { background: #16a34a; color: #ffffff; }
     .alb-badge.prossimo { background: #dbeafe; color: #1e3a8a; }
+    mark.alb-via { background: #fde047; color: inherit; padding: 0 3px; border-radius: 4px; box-shadow: inset 0 0 0 1px #eab308; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* vie e piazze negli avvisi */
     .alb-titolo { font-size: 1rem; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }   /* testo dell'avviso: normale */
     .alb-info { font-size: 0.8rem; font-weight: 400; font-style: italic; color: var(--muted); margin-top: 6px; }   /* riferimenti: corsivo */
     .alb-vuoto { text-align: center; font-weight: 700; color: var(--muted); padding: 14px 0; }
@@ -6982,6 +6983,8 @@ window.__puSha256 = (testo) => {
   const livelloTraffico = (v) => v < 25 ? ["Scorrevole", "#16a34a"] : v < 50 ? ["Moderato", "#ca8a04"] : v < 75 ? ["Intenso", "#ea580c"] : ["Molto intenso", "#dc2626"];
 
   // --- TRAFFICO: valore 0-100 previsto per adesso, l'andamento di oggi ora per ora, le ore più tranquille e il perché ---
+  // ore di inizio [14, 15, 21] -> "14–16, 21–22": le fasce attaccate diventano una sola
+  const unisciOre = (H) => H.reduce((G, x) => { const u = G[G.length - 1]; if (u && u[1] === x) u[1] = x + 1; else G.push([x, x + 1]); return G; }, []).map(([a, b]) => a + "–" + b).join(", ");
   async function caricaTraffico() {
     const box = document.getElementById("traffico-content"); if (!box) return;
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -6997,7 +7000,7 @@ window.__puSha256 = (testo) => {
     const h = ora.getHours() + ora.getMinutes() / 60, v = S.ora(h), [liv, col] = livelloTraffico(v), hh = (x) => String(x).padStart(2, "0");
     const ORE = Array.from({ length: 24 }, (_, i) => i);               // tutte le 24 ore
     const barre = ORE.map(x => { const y = S.ora(x + 0.5), c = livelloTraffico(y)[1]; return `<div class="trf-b${x === Math.floor(h) ? " qui" : ""}" title="ore ${x}: ${y}"><i style="height:${Math.max(4, y)}%;background:${c}"></i><span>${x % 3 === 0 ? x : ""}</span></div>`; }).join("");
-    const tranquille = (T, da) => { const L = ORE.filter(x => x >= da && x <= 21).map(x => ({ x, y: T.ora(x + 0.5) })).sort((a, b) => a.y - b.y).slice(0, 3).sort((a, b) => a.x - b.x); return L.map(z => `${z.x}–${z.x + 1}`).join(", "); };
+    const tranquille = (T, da) => { const L = ORE.filter(x => x >= da && x <= 21).map(x => ({ x, y: T.ora(x + 0.5) })).sort((a, b) => a.y - b.y).slice(0, 3).sort((a, b) => a.x - b.x); return unisciOre(L.map(z => z.x)); };
     const picco = (T) => { let b = { x: 6, y: -1 }; ORE.forEach(x => { const y = T.ora(x + 0.5); if (y > b.y) b = { x, y }; }); return b; };
     const pO = picco(S), pD = picco(SD), oraIn = Math.ceil(h);
     const perche = [
@@ -7078,6 +7081,26 @@ window.__puSha256 = (testo) => {
     const d = window.__puAlbo, oggi = albo.oggi();
     return !!d && (d.voci || []).some(v => (v.scheda === "viabilita" && albo.valeOggi(v, oggi)) || albo.nuovo(v, oggi));
   };
+  // nomi di vie, piazze, vicoli... nel testo degli avvisi del Comune: evidenziati in giallo (il testo arriva già con i caratteri speciali sostituiti)
+  const VIE_TIPO = /\b(via|viale|vico|vicolo|vicoletto|piazza|piazzetta|p\.\s?zza|largo|corso|c\.\s?so|contrada|c\.\s?da|strada|traversa|arco|lungomare|circonvallazione)\s+/gi;
+  const VIE_STOP = /^(dal|dalla|dalle|dai|dagli|al|alla|alle|ai|il|lo|la|le|in|nei|nel|nella|nelle|per|e|ed|o|su|sul|sulla|sino|fino|da|fronte|intersezione|incrocio|angolo|civ|civico|civici|n|nn|ambo|tratto|compreso|fra|tra|con|lato|lati|entrambi|ore|h|giorno|giorni|data|zona|centro|abitato|ubicato|ubicata|sito|sita|presso|tutta|tutto|altezza|direzione|verso|che|non|ad|se|mercato|int|a\/r|proprietario)$/i;
+  function evidenziaVie(t) {
+    t = String(t); let out = "", da = 0, m; VIE_TIPO.lastIndex = 0;
+    while ((m = VIE_TIPO.exec(t))) {
+      const P = [], re = /([A-Za-zÀ-ÿ0-9][\wÀ-ÿ'’.\/]*)(\s*)/y; re.lastIndex = m.index + m[0].length; let x, fine = re.lastIndex;
+      while (P.length < 7 && (x = re.exec(t))) {
+        let w = x[1]; const taglio = /^(.+?)\.(per|il|dal|in|e)$/i.exec(w); if (taglio) w = taglio[1];
+        const nudo = w.replace(/\.$/, ""), dopo = t.slice(re.lastIndex).split(/\s+/)[0] || "";
+        if (VIE_STOP.test(nudo) || /^n\.?\d/i.test(w) || /^\d/.test(w) && P.length && !/^[IVXL]+$/.test(nudo)) break;
+        if (/^a$/i.test(w) && !/^(levante|ponente|mezzogiorno|tramontana|mezz)/i.test(dopo)) break;
+        P.push(w); fine = x.index + w.length; if (taglio) break;
+      }
+      while (P.length && /^(a|di|de|del|della|dei|degli|delle|s\.)$/i.test(P[P.length - 1])) { P.pop(); fine = P.length ? t.lastIndexOf(P[P.length - 1], fine) + P[P.length - 1].length : m.index; }
+      if (!P.length) continue;
+      out += t.slice(da, m.index) + '<mark class="alb-via">' + t.slice(m.index, fine) + "</mark>"; da = fine; VIE_TIPO.lastIndex = fine;
+    }
+    return out + t.slice(da);
+  }
   function disegnaAlbo() {
     const d = window.__puAlbo;
     const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -7108,7 +7131,7 @@ window.__puSha256 = (testo) => {
         const badge = vale ? `<span class="alb-badge oggi">Oggi${fine && fine > oggi ? " · fino al " + albo.gm(fine) : ""}</span>`
           : pross ? `<span class="alb-badge prossimo">Dal ${albo.gm(pross)}</span>`
           : nuovo ? `<span class="alb-badge nuovo">Nuovo</span>` : "";
-        return `<div class="alb-voce${vale || nuovo ? " oggi" : ""}">${badge}<div class="alb-titolo">${e(v.titolo)}</div>` +
+        return `<div class="alb-voce${vale || nuovo ? " oggi" : ""}">${badge}<div class="alb-titolo">${evidenziaVie(e(v.titolo))}</div>` +
           `<div class="alb-info">${e(v.tipo)}${v.atto ? " n. " + e(v.atto) : ""} · pubblicato${v.pubblicato_dal ? " il " + albo.gm(v.pubblicato_dal) : ""}${v.pubblicato_al ? " (fino al " + albo.gm(v.pubblicato_al) + ")" : ""}</div></div>`;
       };
       box.innerHTML = `<div class="alb-nota">${NOTE[scheda]}</div>` + (voci.length ? voci.map(voce).join("") : `<div class="alb-vuoto">${VUOTO[scheda]}</div>`) + fonte;
