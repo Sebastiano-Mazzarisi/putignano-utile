@@ -1,20 +1,20 @@
 {
- "aggiornato": "2026-12-26T08:45",
+ "aggiornato": "2026-12-26T09:15",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 222,
+   "oggi": 14,
    "nome": "page_media_view",
-   "28_giorni": 3975,
+   "28_giorni": 3989,
    "da_sempre": 4209
   },
   "persone": {
-   "oggi": 214,
+   "oggi": 14,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 2814,
+   "28_giorni": 2828,
    "da_sempre": 3058
   },
   "interazioni": {
-   "oggi": 1,
+   "oggi": 0,
    "nome": "page_post_engagements",
    "28_giorni": 71,
    "da_sempre": 71

@@ -1110,6 +1110,8 @@
     #foglio-sez .fs-ae td.m { text-align: center; font-weight: 700; }
     #foglio-sez .fs-ae td.s { font-weight: 800; }
     #foglio-sez .fs-ae tr.g td { font-weight: 900; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #0f172a; padding-top: 14px; }
+    #foglio-sez .fs-ae .fs-ae-due { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    #foglio-sez .fs-ae .fs-ae-due td, #foglio-sez .fs-ae .fs-ae-due th { padding-left: 4px; padding-right: 4px; }
     #foglio-sez .fs-ae .fs-ae-fonte { margin-top: 12px; font-size: 13px; color: #475569; }
     .es-gioco { width: 100%; height: 72vh; border: 0; border-radius: 14px; background: #ffffff; display: block; }
     /* nella videata del servizio il gioco occupa tutto lo spazio sotto la barra: niente cornici, niente scorrimento */
@@ -1404,6 +1406,17 @@
     .tv-nav button { appearance: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #86c99b; background: #dff5e5; color: #14532d; font-size: 25px; font-weight: 900; line-height: 1; cursor: pointer; }
     .tv-nav button:active { background: #bde8c9; transform: scale(0.96); }
     /* PDF della guida TV: quattro pagine, una per fascia, con tre colonne di canali */
+    /* vista PC: tutti i canali in una videata (colonne divise in parti uguali, caratteri piu' piccoli) */
+    html.vista-pc #vs-corpo #tv-content { --tv-gap: 5px; --tv-col: calc((100% - (var(--tv-n, 9) - 1) * var(--tv-gap)) / var(--tv-n, 9)); }
+    html.vista-pc #vs-corpo .tv-pill { font-size: 0.82rem; padding: 6px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html.vista-pc #vs-corpo .tv-col { padding: 3px; gap: 3px; scrollbar-width: thin; }
+    html.vista-pc #vs-corpo .tv-prog { padding: 3px 5px; border-left-width: 3px; }
+    html.vista-pc #vs-corpo .tv-prog.in-onda { border-left-width: 4px; }
+    html.vista-pc #vs-corpo .tv-ora { font-size: 0.7rem; }
+    html.vista-pc #vs-corpo .tv-tit { font-size: 0.78rem; line-height: 1.2; }
+    html.vista-pc #vs-corpo .tv-desc { font-size: 0.72rem; }
+    html.vista-pc #vs-corpo .tv-griglia, html.vista-pc #vs-corpo .tv-canali { overflow-x: hidden; }
+    html.vista-pc #vs-corpo .tv-nav { display: none; }
     #foglio-sez .fs-tv { columns: 3; column-gap: 12px; }
     #foglio-sez .fs-tv-fascia { column-span: all; font-weight: 900; color: #1e3a8a; font-size: 22px; margin-bottom: 10px; }
     #foglio-sez .fs-tv-can { break-inside: avoid; border: 1.5px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #fff; }
@@ -5108,15 +5121,22 @@ window.__puSha256 = (testo) => {
         if (!lista || !lista.length) return null;
         const oggi = new Date().toDateString(), col = cfg.colonne(tipo);
         let giorno = "", righe = "";
+        const R = [];                                    // una voce per riga: così il PDF si può dividere in due colonne
         lista.forEach(({ v, s }) => {
           const d = new Date(v.ora), g = d.toDateString();
-          if (g !== giorno) { if (giorno || g !== oggi) righe += "<tr class='g'><td colspan='" + col.length + "'>" + esc(titoloGiorno(d)) + "</td></tr>"; giorno = g; }
-          righe += "<tr><td class='o'>" + (v.rit >= 5 && !v.canc ? "<s>" + hhmm(v.ora) + "</s>" + hhmm(v.ora + v.rit * 60000) : hhmm(v.ora)) + "</td>" +
+          if (g !== giorno) { if (giorno || g !== oggi) R.push("<tr class='g'><td colspan='" + col.length + "'>" + esc(titoloGiorno(d)) + "</td></tr>"); giorno = g; }
+          righe = "<tr><td class='o'>" + (v.rit >= 5 && !v.canc ? "<s>" + hhmm(v.ora) + "</s>" + hhmm(v.ora + v.rit * 60000) : hhmm(v.ora)) + "</td>" +
             cfg.rigaPdf(v, tipo, esc) + "<td class='s'>" + esc(s.testo) + "</td></tr>";
+          R.push(righe);
         });
+        const testa = "<thead><tr>" + col.map(c => "<th>" + c[0] + "</th>").join("") + "</tr></thead>";
+        // elenco lungo (es. Treni-Bari): due colonne affiancate; il titolo di un giorno non resta in fondo alla prima colonna
+        let meta = R.length > 30 ? Math.ceil(R.length / 2) : 0;
+        if (meta && /class='g'/.test(R[meta - 1])) meta--;
         return {
           titolo: cfg.titolo + " · " + (tipo === "partenze" ? "Partenze" : "Arrivi") + (filtro ? " · " + cfg.nomeFiltro(filtro) : ""),
-          html: "<table><thead><tr>" + col.map(c => "<th>" + c[0] + "</th>").join("") + "</tr></thead><tbody>" + righe + "</tbody></table>" +
+          html: (meta ? "<div class='fs-ae-due'><table>" + testa + "<tbody>" + R.slice(0, meta).join("") + "</tbody></table><table>" + testa + "<tbody>" + R.slice(meta).join("") + "</tbody></table></div>"
+            : "<table>" + testa + "<tbody>" + R.join("") + "</tbody></table>") +
             "<div class='fs-ae-fonte'>" + esc(($("aggiornato").textContent || "").split(" · ")[0]) + " · dati ViaggiaTreno</div>"
         };
       };
@@ -7158,6 +7178,7 @@ window.__puSha256 = (testo) => {
         : `<div class="tv-vuoto">Nessun dato disponibile</div>`;
       return `<section class="tv-col" data-col="${i}">${voci}</section>`;
     }).join("");
+    box.style.setProperty("--tv-n", datiTv.canali.length);
     box.innerHTML = `<div class="tv-giorno">📅 ${e(titoloGiorno.charAt(0).toUpperCase() + titoloGiorno.slice(1))}</div>` + fasce + pills +
       (conProg ? `<div class="tv-griglia">${colonne}</div>` : `<p class="note">La guida di oggi non è ancora arrivata: riprova tra poco.</p>`) +
       `<div class="tv-piede">Tocca un programma per leggere la trama · aggiornata ${e(datiTv.aggiornato || "")}</div>` +
@@ -14825,7 +14846,7 @@ window.__puSha256 = (testo) => {
   html.vista-pc #vs-corpo #dae-content > .dae-112 a { flex: none; margin: 0 0 0 auto; }
   html.vista-pc #vs-corpo #dae-content > .dae-piede { margin: 0 !important; }
   /* frecce dentro un servizio: cornice arancione sul numero o sul pulsante scelto */
-  html.vista-pc #vs-corpo :is(.btn-grid > .call-btn, .dae-azioni a.mappa):focus-visible { outline: 3px solid #f5a314; outline-offset: 2px; }
+  html.vista-pc #vs-corpo :is(a[href], button, summary, [tabindex='0']):focus-visible { outline: 3px solid #f5a314 !important; outline-offset: 2px; }
   html.vista-pc #vs-corpo :is(.jf-corso, .cv-evento) { min-height: 0; }
   html.vista-pc #vs-corpo :is(.med-azioni, .amb-azioni, .vet-azioni, .srv-azioni, .fuel-azioni, .sm-azioni, .dae-azioni, .farm-azioni, .dec-azioni, .scap-azioni) :is(a, button) { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
   html.vista-pc #vs-corpo :is(.med-nota, .vet-nota, .alb-nota, .dec-nota, .amb-nota) { padding-top: 8px; padding-bottom: 8px; }
@@ -15087,12 +15108,15 @@ window.__puSha256 = (testo) => {
   const alMenu = () => (ultimaVoce && vista.classList.contains("nascosto") ? ultimaVoce : quiMenu()).focus();
   const tappe = () => [...document.querySelectorAll("#pc-oggi .t, #preferiti-box .area-sez, #preferiti-box .pref-contatto")].filter(x => x.offsetParent && !x.closest("[hidden]"));
   const forma = (x) => (x.closest(".pc-riq") || x).getBoundingClientRect();
-  // dentro un servizio: i numeri di Emergenze (tre gruppi) e i pulsanti Mappe dei Defibrillatori
-  const tappeServizio = () => [...document.querySelectorAll("#vs-corpo .btn-grid > .call-btn, #vs-corpo #dae-content .dae-azioni a.mappa")].filter(x => x.offsetParent);
-  function vicino(da, tasto, elenco) {                   // la tappa più vicina nella direzione della freccia
+  // dentro un servizio le frecce passano da un pulsante all'altro: schede in alto (Benzina, Gasolio…), telefoni, Mappe, numeri di
+  // Emergenze, link; i campi di testo no (lì le frecce servono per scrivere)
+  const tappeServizio = () => [...document.querySelectorAll("#vs-corpo :is(a[href], button, summary, [tabindex='0'])")]
+    .filter(x => x.offsetParent && !x.disabled && !x.closest("[hidden], .leaflet-container, iframe") && x.getBoundingClientRect().width > 0);
+  function vicino(da, tasto, elenco, largo) {            // la tappa più vicina nella direzione della freccia
     const a = forma(da), oriz = /Left|Right/.test(tasto), segno = /Right|Down/.test(tasto) ? 1 : -1; let meglio = null, punti = Infinity;
     (elenco || tappe()).forEach(x => { if (x === da) return; const b = forma(x), avanti = oriz ? (segno > 0 ? b.left - a.right : a.left - b.right) : (segno > 0 ? b.top - a.bottom : a.top - b.bottom); if (avanti < -2) return;
-      const lato = oriz ? Math.max(0, b.top - a.top - 40, a.top - b.bottom + 40) : Math.max(0, b.left - a.right + 20, a.left - b.right + 20), p = avanti + lato * 4 + (oriz ? Math.abs(b.top - a.top) * .05 : Math.abs(b.left - a.left) * .05); if (!oriz && lato > 0) return; if (p < punti) { punti = p; meglio = x; } });
+      const lato = oriz ? Math.max(0, b.top - a.top - 40, a.top - b.bottom + 40) : Math.max(0, b.left - a.right + 20, a.left - b.right + 20), p = avanti + lato * 4 + (oriz ? Math.abs(b.top - a.top) * .05 : Math.abs(b.left - a.left) * .05); if (!oriz && lato > 0 && !largo) return; if (p < punti) { punti = p; meglio = x; } });
+    if (!meglio && !largo && !oriz && elenco) return vicino(da, tasto, elenco, true);   // ↑ ↓ senza nulla esattamente sopra/sotto: il più vicino
     return meglio;
   }
   document.addEventListener("keydown", (e) => {
