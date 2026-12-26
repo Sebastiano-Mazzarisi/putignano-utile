@@ -1456,7 +1456,14 @@ const DESCRIZIONI = {
   impostazioni: () => "In Impostazioni puoi creare l'icona di Putignano Utile sul telefono o sul computer, vedere come aggiungerla alla schermata Home e aprire le tue scelte per Giulia: il tuo medico, il supermercato, la rosticceria, il treno e che cosa sentire nel riepilogo.",
   statistiche: () => "Statistiche mostra i numeri di Putignano Utile: quante persone lo usano e i dati della sua pagina Facebook."
 };
-const COMPLETE = { sintesi, emergenze: emergenzeComplete, ...Object.fromEntries(Object.entries(DESCRIZIONI).map(([k, f]) => [k, async () => f()])), riepilogo: riepilogoPersonale, meteo: meteoCompleto, farmacie: farmacieComplete, guardia: guardiaCompleta, medico: medicoCompleto, rifiuti: rifiutiCompleti, supermercato: supermercatiCompleti, menu: menuCompleto, palestra: palestraCompleta, necrologi: necrologiCompleti, carnevale: carnevaleCompleto, comune: comuneCompleto, treni: treniCompleti, benzina: carburantiCompleti, notizie: notizieComplete, tv: tvCompleta };
+// Putignano in numeri: gli stessi dati della prima scheda dell'app
+async function numeriCompleti() {
+  const A = (await leggi(SITO + "nati.json", 3600)).anni || [], a = A[0], b = A[1]; if (!a) return "";
+  const mese = new Date(2026, a.mesi - 1, 1).toLocaleDateString("it-IT", { month: "long" }), diff = b ? a.pop_fine - b.pop_fine : 0;
+  return unisci([`${a.mesi < 12 ? `A fine ${mese} ${a.anno}` : `Alla fine del ${a.anno}`} Putignano ha ${a.pop_fine} abitanti${diff ? `, ${Math.abs(diff)} in ${diff < 0 ? "meno" : "più"} da inizio anno` : ""}.`,
+    `${a.mesi < 12 ? `Da gennaio a ${mese}` : "In tutto l'anno"} sono nati ${a.nati} bambini e i decessi sono stati ${a.morti}.`, `Sono arrivate in paese ${a.arrivati} persone, e ne sono partite ${a.partiti}.`]);
+}
+const COMPLETE = { sintesi, numeri: numeriCompleti, emergenze: emergenzeComplete, ...Object.fromEntries(Object.entries(DESCRIZIONI).map(([k, f]) => [k, async () => f()])), riepilogo: riepilogoPersonale, meteo: meteoCompleto, farmacie: farmacieComplete, guardia: guardiaCompleta, medico: medicoCompleto, rifiuti: rifiutiCompleti, supermercato: supermercatiCompleti, menu: menuCompleto, palestra: palestraCompleta, necrologi: necrologiCompleti, carnevale: carnevaleCompleto, comune: comuneCompleto, treni: treniCompleti, benzina: carburantiCompleti, notizie: notizieComplete, tv: tvCompleta };
 
 
 // ---- capire le scelte dette a voce
@@ -1788,7 +1795,7 @@ function diTelefono(testo, mio) {                                // mai fermi: s
   });
 }
 const frasi = t => t.replace(/([.;!?…])\s+/g, "$1\n").split("\n").reduce((L, x) => { x = x.trim(); if (!x) return L; const u = L[L.length - 1]; if (u !== undefined && (u + x).length < 170) L[L.length - 1] = u + " " + x; else L.push(x); return L; }, []);      // Chrome taglia le letture lunghe: una frase o due per volta
-let finito = 0;                                          // quando Giulia ha smesso di parlare
+let ultimaDetta = "", finito = 0;                                          // quando Giulia ha smesso di parlare
 async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pezzi, da, frase } se chi ascolta ha cominciato a parlare: la voce tace subito
   passo = piano || DIALOGO.stato.lenta ? 0.8 : 1;
   const F = ssml.replace(/<\/?speak>/g, "").split(/<break[^>]*>/).map(x => deco(x).trim()).filter(Boolean).flatMap(frasi);
@@ -1797,7 +1804,7 @@ async function parla(ssml, mio, piano, da = 0) {         // -> null, oppure { pe
   segna("parla");                   // se ne chiedono quattro per volta: mentre dice una arrivano le altre
   taglia = false; const presa = INTERROMPI && mic ? sorveglia() : null;
   for (let k = da; k < F.length; k++) {
-    if (mio !== turno) break; F.slice(k + 1, k + 4).forEach(isabella); inCorso = { ssml, piano, k }; await di(F[k], mio); if (taglia) break;
+    if (mio !== turno) break; F.slice(k + 1, k + 4).forEach(isabella); inCorso = { ssml, piano, k }; ultimaDetta = F[k]; await di(F[k], mio); if (taglia) break;
     if (presa?.pezzi) return { pezzi: presa.pezzi, da: k, frase: F[k] };
   }
   velo = 1; if (mio === turno) { finito = Date.now(); inCorso = null; }
@@ -2032,11 +2039,18 @@ function senzaEco(frase, detta) {                        // le prime parole che 
   return n > 1 && n < W.length ? P.slice(n).join(" ") : frase;
 }
 // La voce di Giulia rientrata dal microfono. Il riconoscitore scrive i numeri a modo suo (dice "25617", torna "25.617" o "25 617"; dice "0 8 0", torna "080"): si confrontano le cifre in fila, non le parole
+// Spesso rientra solo la fine della frase ("...25617 abitanti" -> "abitanti", o "tanti"): una o due parole uguali alle sue ultime sono sue. "Si'", "basta" e i numeri dell'elenco valgono sempre come risposta
+function codaSua(frase, detta) {
+  const x = spoglia(frase), y = spoglia(detta), w = x.split(" "); if (!x || !y || w.length > 3 || basta1(frase)) return false;
+  return (" " + y).endsWith(" " + x) || w.length === 1 && x.length > 3 && (y.endsWith(x) || y.split(" ").at(-1).startsWith(x));
+}
 function eLEco(intera, resto, detta) {                   // resto: la frase senza le prime parole che sono di Giulia
   const sua = new Set(spoglia(detta).split(" ")), fila = detta.replace(/\D/g, ""), diLei = w => sua.has(w) || /^\d{2,}$/.test(w) && fila.includes(w) || w === "mila" && fila.length > 3;
-  const W = spoglia(resto).split(" ").filter(Boolean); if (!W.length) return true;
+  const W = spoglia(resto).split(" ").filter(Boolean); if (!W.length || codaSua(resto, detta)) return true;
   return W.length > 2 && W.filter(diLei).length / W.length > 0.7 || resto !== intera && W.every(diLei);
 }
+// Regola del giro (Nino, 26/12/2026): dopo qualunque riga dell'elenco, e anche dopo aver risposto a una domanda, se per 5 secondi nessuno parla Giulia passa da sola alla riga successiva
+const riparti = () => { giroOra ||= rigaOra; if (giroOra) { giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); } };
 async function dialogo(saluto, riprendi) {           // riprendi: la lettura messa in pausa ({ ssml, piano, k, giro })                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
   const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = giroDaSchiocco; giroDaSchiocco = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
   if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) giroScade = Date.now() + GIRO, pazienza = GIRO, contaParti(); }
@@ -2050,12 +2064,13 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     }
     if (mio !== turno) return;
     if (frase === null && inizio) { frase = inizio; inizio = ""; sospese = 1; }      // il resto non è arrivato: si risponde a quello che c'è
+    if (!ripresa && frase && attesaVoce < 900 && Date.now() - finito < 9000 && codaSua(frase, ultimaDetta)) { console.log("eco", frase); if (!giroOra) continue; frase = ""; }      // la coda della sua voce, arrivata appena ha finito: non è una domanda
     const sopra = !!ripresa, intera = frase || ""; if (ripresa && frase) frase = senzaEco(frase, ripresa.frase);
     if (ripresa) {                                         // qualcuno ha parlato sopra alla voce: domanda vera, oppure l'eco della voce stessa o un rumore?
       const eco = eLEco(intera, frase || "", ripresa.frase), p = ripresa; ripresa = gia = null;
       if (eco) { if (++falsi > 2) INTERROMPI = false; const x = await parla(p.ssml, mio, p.piano, p.da); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...p, ...x }; } else if (p.giro) { giroOra = p.giro; giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); } else if (p.fine) break; continue; }      // era l'eco: il giro continua
     }
-    if (frase === null && daUscire) { daUscire = false; pazienza = 0; await parla("Va bene, resto qui. Dimmi pure.", mio); continue; }      // nessuna conferma: non si esce
+    if (frase === null && daUscire) { daUscire = false; pazienza = 0; await parla("Va bene, resto qui. Dimmi pure.", mio); riparti(); continue; }      // nessuna conferma: non si esce
     if (frase === null && daPresentare) {                  // dopo il saluto nessuno parla: Giulia presenta brevemente Putignano Utile, una volta sola
       daPresentare = false; pazienza = 0; const x = await parla(PRESENTAZIONE, mio); if (mio !== turno) return;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: PRESENTAZIONE }; } continue;
@@ -2074,14 +2089,14 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     if (daUscire) {                                        // risposta a "Confermi l'uscita?"
       const t = spoglia(frase).replace(/ giulia$/, ""); daUscire = false;
       if (USCITA_SI.test(t) || USCITA.test(t)) { await parla("A presto!", mio); if (mio === turno) chiudi(); return; }
-      if (USCITA_NO.test(t)) { await parla("Va bene, resto qui. Dimmi pure.", mio); continue; }
+      if (USCITA_NO.test(t)) { await parla("Va bene, resto qui. Dimmi pure.", mio); riparti(); continue; }
     } else if (USCITA.test(spoglia(frase).replace(/^giulia | giulia$/g, ""))) {
       daUscire = true; const x = await parla(CONFERMI, mio); if (mio !== turno) return; pazienza = MUTI;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: CONFERMI }; } continue;
     }
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
-    const giroPrima = giroOra; giroOra = n && (["sintesi", "riepilogo"].includes(tutte[n - 1]?.dataset.piu) || automatica) ? n : 0; if (n) rigaOra = n;      // il giro parte dal riepilogo (riga 1) e si ferma appena qualcuno chiede altro
+    const giroPrima = giroOra; giroOra = n; if (n) rigaOra = n;
     let piu = "", completa = null, titolo = null;
     if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
@@ -2093,13 +2108,13 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     ignorate = 0; const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
     if (x) { gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine, giro: giroOra }; giroOra = 0; continue; }
     if (r.fine && !giroOra) break;
-    if (giroOra) { giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); }
+    riparti();
   }
   if (mio === turno) { chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); }
 }
 window.VocePU = VOCE;
 VOCE.onde = onde;
-VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; turno++; dialogo(inizio); };
+VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; rigaOra = giroOra = 0; turno++; dialogo(inizio); };
 VOCE.scelte = paginaScelte;                               // la pagina Le mie scelte, nelle Impostazioni dell'app
 VOCE.tocco = () => {
   if (segue) return; audio();
