@@ -1749,8 +1749,9 @@ async function apriMic(mio) {
 }
 // schiocco di dita: un colpo secco e acuto, molto più forte del sottofondo, che si spegne subito. Vale anche mentre Giulia parla: si passa al numero dopo
 // Si guardano solo gli acuti (la voce ne ha pochi): il pezzetto di 5 millesimi di secondo più acuto del blocco deve essere molto più forte del resto e del sottofondo, e poi sparire.
-const SCHIOCCO = { alti: 0.5, punta: 3.5, volte: 4, minimo: 0.03 };
-function schiocco(m, forza, sub, alti, punta) {          // forza: acuti del blocco; sub: acuti del pezzetto più acuto; punta: quante volte supera la media del blocco
+const SCHIOCCO = { attivo: false, alti: 0.5, punta: 3.5, volte: 4, minimo: 0.03 };
+function schiocco(m, forza, sub, alti, punta) {
+  if (!SCHIOCCO.attivo) return;                          // spento: col microfono vero (filtro antirumore del browser) non lo riconosceva; al suo posto il tocco sul logo          // forza: acuti del blocco; sub: acuti del pezzetto più acuto; punta: quante volte supera la media del blocco
   m.fondo = m.fondo === undefined ? forza : m.fondo * 0.97 + Math.min(forza, (m.fondo || forza) * 3) * 0.03;
   const c = m.candidato; m.candidato = null;
   if (c && sub < c.sub * 0.35 && Date.now() - (m.ultimoSchiocco || 0) > 1500) { m.ultimoSchiocco = Date.now(); console.log("schiocco", c.sub.toFixed(3), c.alti.toFixed(2)); setTimeout(() => VOCE.schiocco?.(), 0); return; }
@@ -2004,7 +2005,6 @@ VOCE.scelte = paginaScelte;                               // la pagina Le mie sc
 VOCE.tocco = () => {
   if (segue) return; audio();
   if (inPausa) { const p = inPausa; inPausa = null; ferma(); dialogo(undefined, p); return; }      // secondo tocco: riprende da dove si era fermata
-  if (VOCE.fase === "parla" && inCorso) { inPausa = { ...inCorso, giro: giroOra }; ferma(); chiudiMicrofono(); segna("ferma"); return; }      // tocco mentre legge un servizio: pausa
   ferma(); dialogo();
 };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
 VOCE.schiocco = () => {                                  // schiocco di dita: il servizio dopo, anche mentre Giulia sta parlando; il giro continua da lì
