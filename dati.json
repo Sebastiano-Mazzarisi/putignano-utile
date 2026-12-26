@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "26/12/2026 11:48",
-  "carburanti_aggiornati": "26/12/2026 11:48",
-  "notizie_aggiornate": "26/12/2026 11:48",
+  "ultimo_aggiornamento": "26/12/2026 12:10",
+  "carburanti_aggiornati": "26/12/2026 12:10",
+  "notizie_aggiornate": "26/12/2026 12:10",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "26/12/2026 11:48",
+  "farmacie_aggiornate": "26/12/2026 12:10",
   "farmacie": {
     "turni": {
       "2026-12-26": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "26/12/2026 11:48",
+  "joyfit_aggiornata": "26/12/2026 12:10",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1483,37 +1483,24 @@
     "giorni": {
       "2026-12-25": {
         "zona": "Puglia Centrale Adriatica",
-        "livello": "gialla",
-        "testo": "Vento gialla dalle 20:00 alle 24:00",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
         "rischi": {
           "idraulico": "verde",
           "temporali": "verde",
-          "idrogeologico": "verde",
-          "vento": "gialla"
+          "idrogeologico": "verde"
         },
         "livello_dpc": "verde",
         "rischi_dpc": {
           "idraulico": "verde",
           "temporali": "verde",
           "idrogeologico": "verde"
-        },
-        "dettagli": [
-          {
-            "rischio": "vento",
-            "livello": "gialla",
-            "dalle": "20:00",
-            "alle": "24:00"
-          }
-        ],
-        "evento": "Venti forti dai quadranti settentrionali sulle zone costiere del Basso Adriatico, settori ionici e sull'Appennino centro-meridionale, con rinforzi di burrasca dalla serata.",
-        "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
-        "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 25/12/2026",
-        "pdf": "https://www.regione.puglia.it/documents/3171874/13827139/20261225_Messaggio+di+Allerta_1.pdf/bf762b60-45e8-114b-3965-3fd8ee6ef207?t=1798207652987"
+        }
       },
       "2026-12-26": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "gialla",
-        "testo": "Vento gialla dalle 00:00 alle 14:00",
+        "testo": "Vento gialla dalle 14:00 alle 20:00",
         "rischi": {
           "idraulico": "verde",
           "temporali": "verde",
@@ -1530,17 +1517,17 @@
           {
             "rischio": "vento",
             "livello": "gialla",
-            "dalle": "00:00",
-            "alle": "14:00"
+            "dalle": "14:00",
+            "alle": "20:00"
           }
         ],
-        "evento": "Venti forti settentrionali con rinforzi di burrasca su Appennino centro-meridionale e zone costiere.",
+        "evento": "Venti forti settentrionali, con rinforzi di burrasca sulle zone appenniniche e costiere, in attenuazione dalla serata.",
         "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
-        "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 25/12/2026",
-        "pdf": "https://www.regione.puglia.it/documents/3171874/13827139/20261225_Messaggio+di+Allerta_1.pdf/bf762b60-45e8-114b-3965-3fd8ee6ef207?t=1798207652987"
+        "fonte": "Protezione Civile Puglia, messaggio di allerta ",
+        "pdf": "https://www.regione.puglia.it/documents/3171874/3181604/20261226_Messaggio+di+Allerta_1_agg1.pdf/5319f75b-b061-2db8-694c-5dca6271a4a5?t=1798282755588"
       }
     },
-    "messaggio_puglia": "n.1 del 25/12/2026"
+    "messaggio_puglia": ""
   },
   "defibrillatori": {
     "ultimo_controllo": "26/12/2026 00:08",

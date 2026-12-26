@@ -1981,6 +1981,27 @@
     .area-servizi span.area-sez.pu-allerta-rossa { background: #fecaca; border-color: #dc2626; color: #7f1d1d; }
     details.sez#sez-parcheggio.pk-attivo { border-color: #eab308 !important; box-shadow: inset 0 0 0 4px #eab308, 0 2px 8px rgba(234, 179, 8, 0.35) !important; }
     #sez-parcheggio > summary .sez-testo { max-width: 100%; text-align: center; }
+    /* Traffico: numero grande colorato, scala 0-100, barre ora per ora */
+    .trf-alto { display: flex; align-items: center; gap: 14px; justify-content: center; }
+    .trf-num { min-width: 5.2rem; padding: 6px 12px; border-radius: 16px; background: var(--c); color: #fff; font-size: 3rem; font-weight: 900; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+    .trf-liv { font-size: 1.5rem; font-weight: 900; color: var(--c); }
+    .trf-sub { font-size: .85rem; color: var(--muted); font-weight: 600; }
+    .trf-scala { position: relative; height: 10px; border-radius: 99px; margin: 14px 4px 4px; background: linear-gradient(90deg, #16a34a 0 25%, #ca8a04 25% 50%, #ea580c 50% 75%, #dc2626 75%); }
+    .trf-scala i { position: absolute; top: -5px; width: 6px; height: 20px; margin-left: -3px; border-radius: 3px; background: #0f172a; box-shadow: 0 0 0 2px #fff; }
+    .trf-leg { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); font-weight: 700; margin: 0 2px; }
+    .trf-h { font-weight: 800; margin: 14px 0 6px; font-size: .95rem; }
+    .trf-graf { display: flex; align-items: flex-end; gap: 2px; height: 110px; padding-bottom: 16px; }
+    .trf-b { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+    .trf-b i { display: block; border-radius: 4px 4px 0 0; opacity: .8; }
+    .trf-b.qui i { opacity: 1; outline: 2px solid #0f172a; outline-offset: 1px; }
+    .trf-b span { position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: .68rem; color: var(--muted); font-weight: 700; }
+    .trf-righe { display: grid; gap: 4px; margin-top: 10px; font-size: .92rem; }
+    .trf-perche { margin: 0; padding-left: 1.2rem; font-size: .88rem; display: grid; gap: 2px; }
+    .trf-azioni { text-align: center; margin-top: 10px; }
+    .trf-strade { appearance: none; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+    html.vista-pc #vs-corpo #traffico-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; max-width: 1100px; margin: 0 auto; }
+    html.vista-pc #vs-corpo #traffico-content > .ft-fonti { grid-column: 1 / -1; }
+    html.vista-pc #vs-corpo .trf-dx > .trf-righe { margin-top: 0; }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
     .pk .nascosto { display: none !important; }
     .pk-btn { appearance: none; border: 0; border-radius: 14px; padding: 16px 14px; font-size: 1.15rem; font-weight: 900; cursor: pointer;
@@ -2601,6 +2622,14 @@ window.__puSha256 = (testo) => {
     </div>
     <div class="fuel-list" id="fuel-list">Caricamento prezzi...</div>
   </div>
+  </details>
+
+  <!-- TRAFFICO: valore 0-100 previsto (stima da giorno, ora, scuole, eventi, ordinanze e meteo) -->
+  <details class="card sez" id="sez-traffico" data-area="mobilita" data-tempo="Traffico">
+    <summary><span class="ico" data-icona="🚦">🚦</span><span class="sez-testo"><span class="sez-nome">Traffico</span></span></summary>
+    <div class="sez-corpo">
+      <div id="traffico-content" class="trf">Calcolo il traffico...</div>
+    </div>
   </details>
 
   <!-- PARCHEGGIO: ricorda dove hai lasciato l'auto (la posizione resta solo su questo dispositivo) -->
@@ -6926,6 +6955,77 @@ window.__puSha256 = (testo) => {
     });
   }, 60000);
 
+  // ---- STIMA DEL TRAFFICO a Putignano, da 0 (strade libere) a 100 (tutto fermo). Non misura le auto: la prevede da calendario,
+  // scuole, eventi, ordinanze sulle strade e pioggia. La stessa funzione è in worker.js (Giulia e Alexa): se si cambia qui, cambiarla anche lì.
+  function stimaTraffico(iso, sett, festivo, f) {        // iso "aaaa-mm-gg", sett 0 = domenica; f: { domaniFestivo, eventi: [{ titolo, ora }], chiuse, pioggia: [24 probabilità %] }
+    const g = (h, c, l) => Math.exp(-((h - c) ** 2) / (2 * l * l)), m = +iso.slice(5, 7), d = +iso.slice(8, 10), md = iso.slice(5);
+    const estate = m === 7 || m === 8, natale = m === 12 && d >= 8 && d <= 24;
+    const scuola = !festivo && sett >= 1 && sett <= 5 && !estate && !(m === 6 && d > 10) && !(m === 9 && d < 15) && !(md >= "12-23" || md <= "01-06");
+    const tipo = festivo ? "festivo" : sett === 6 ? "sabato" : "feriale", mercato = !festivo && sett === 3;      // mercato settimanale: il mercoledì mattina
+    const eventi = (f.eventi || []).map(e => { const grande = /sfilat|corso|mascher|carri|propaggin|pazzi|grasso|festa|concerto|processione/i.test(e.titolo || ""), o = /(\d{1,2})[:.](\d\d)/.exec(e.ora || ""); return { titolo: e.titolo, grande, h: o ? +o[1] + o[2] / 60 + 0.5 : /sfilat|corso|carri/i.test(e.titolo || "") ? 16.5 : 19 }; });
+    const ora = (h) => {
+      let v = tipo === "feriale" ? 6 + 40 * g(h, 8, .7) + 25 * g(h, 10.8, 1.4) + 28 * g(h, 13.2, .8) + 14 * g(h, 16, 1) + 46 * g(h, 18.4, 1.3) + 10 * g(h, 21, 1)
+        : tipo === "sabato" ? 6 + 20 * g(h, 8.3, .8) + 44 * g(h, 11, 1.5) + 18 * g(h, 13.3, .7) + 56 * g(h, 18.8, 1.5) + 22 * g(h, 21.6, 1)
+        : 4 + 30 * g(h, 11.2, 1.3) + 10 * g(h, 13, .8) + 36 * g(h, 18.6, 1.6) + 10 * g(h, 21.3, 1);
+      if (scuola) v += 16 * g(h, 7.9, .35) + 16 * g(h, 13.6, .45);
+      if (mercato) v += 18 * g(h, 9.8, 1.6);
+      if (estate) v = v * .85 + 18 * g(h, 21, 1.5);
+      if (natale) v += 14 * g(h, 18.5, 2.2) + (tipo !== "feriale" ? 8 * g(h, 11, 1.5) : 0);
+      if (f.domaniFestivo && !festivo) v += 10 * g(h, 19, 2);
+      for (const e of eventi) v += (e.grande ? 32 : 14) * g(h, e.h, e.grande ? 2.2 : 1.8);
+      if (f.chiuse) v += Math.min(15, 6 * f.chiuse) * Math.min(1, 1.6 * g(h, 14, 5));
+      if (((f.pioggia || [])[Math.floor(h)] || 0) >= 50 && h >= 7 && h <= 21) v = v * 1.12 + 4;
+      return Math.max(0, Math.min(100, Math.round(v)));
+    };
+    return { ora, scuola, tipo, estate, natale, eventi, mercato };
+  }
+  const livelloTraffico = (v) => v < 25 ? ["Scorrevole", "#16a34a"] : v < 50 ? ["Moderato", "#ca8a04"] : v < 75 ? ["Intenso", "#ea580c"] : ["Molto intenso", "#dc2626"];
+
+  // --- TRAFFICO: valore 0-100 previsto per adesso, l'andamento di oggi ora per ora, le ore più tranquille e il perché ---
+  async function caricaTraffico() {
+    const box = document.getElementById("traffico-content"); if (!box) return;
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const json = (f) => fetch(f + "?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+    const ora = new Date(), domani = new Date(ora); domani.setDate(ora.getDate() + 1);
+    const iso = isoLocale(ora), isoD = isoLocale(domani), festa = (d) => d.getDay() === 0 || festivoNazionale(d);
+    const [cv, al] = await Promise.all([json("eventi-carnevale.json"), window.__puAlbo ? Promise.resolve(window.__puAlbo) : json("albo.json")]);
+    const eventiDi = (x) => ((cv && cv.eventi) || []).filter(v => v.data === x);
+    const chiuse = ((al && al.voci) || []).filter(v => v.scheda === "viabilita" && (v.periodi || []).some(p => p[0] <= iso && iso <= p[1])).length;
+    const pioggiaDi = (x) => { const H = (meteoDati && meteoDati.hourly) || {}, P = Array(24).fill(0); (H.time || []).forEach((t, i) => { if (String(t).startsWith(x)) P[+t.slice(11, 13)] = (H.precipitation_probability || [])[i] || 0; }); return P; };
+    const S = stimaTraffico(iso, ora.getDay(), festa(ora), { domaniFestivo: festa(domani), eventi: eventiDi(iso), chiuse, pioggia: pioggiaDi(iso) });
+    const SD = stimaTraffico(isoD, domani.getDay(), festa(domani), { eventi: eventiDi(isoD), pioggia: pioggiaDi(isoD) });
+    const h = ora.getHours() + ora.getMinutes() / 60, v = S.ora(h), [liv, col] = livelloTraffico(v), hh = (x) => String(x).padStart(2, "0");
+    const ORE = Array.from({ length: 24 }, (_, i) => i);               // tutte le 24 ore
+    const barre = ORE.map(x => { const y = S.ora(x + 0.5), c = livelloTraffico(y)[1]; return `<div class="trf-b${x === Math.floor(h) ? " qui" : ""}" title="ore ${x}: ${y}"><i style="height:${Math.max(4, y)}%;background:${c}"></i><span>${x % 3 === 0 ? x : ""}</span></div>`; }).join("");
+    const tranquille = (T, da) => { const L = ORE.filter(x => x >= da && x <= 21).map(x => ({ x, y: T.ora(x + 0.5) })).sort((a, b) => a.y - b.y).slice(0, 3).sort((a, b) => a.x - b.x); return L.map(z => `${z.x}–${z.x + 1}`).join(", "); };
+    const picco = (T) => { let b = { x: 6, y: -1 }; ORE.forEach(x => { const y = T.ora(x + 0.5); if (y > b.y) b = { x, y }; }); return b; };
+    const pO = picco(S), pD = picco(SD), oraIn = Math.ceil(h);
+    const perche = [
+      S.tipo === "festivo" ? "Giorno festivo: poco movimento al mattino, passeggio la sera" : S.tipo === "sabato" ? "Sabato: spesa al mattino e passeggio la sera" : "Giorno feriale: lavoro, spesa e commissioni",
+      S.scuola ? "Scuole aperte: più auto all'entrata (verso le 8) e all'uscita (verso le 13:30)" : (S.tipo === "feriale" ? "Scuole chiuse: niente picco dell'entrata e dell'uscita" : ""),
+      S.mercato ? "Mercoledì: c'è il mercato settimanale, mattina più trafficata" : "",
+      S.natale ? "Periodo degli acquisti di Natale: pomeriggio e sera più trafficati" : "",
+      S.estate ? "Estate: meno movimento al mattino, più la sera tardi" : "",
+      ...S.eventi.map(x => "Oggi: " + x.titolo + (x.grande ? " (molta gente in giro)" : "")),
+      chiuse ? (chiuse === 1 ? "1 ordinanza del Comune su strade valida oggi" : chiuse + " ordinanze del Comune su strade valide oggi") : "",
+      pioggiaDi(iso).some((p, i) => p >= 50 && i >= 7 && i <= 21) ? "Pioggia prevista: in auto si va più piano" : "",
+      festa(domani) && S.tipo !== "festivo" ? "Domani è festa: sera più movimentata" : ""
+    ].filter(Boolean);
+    box.innerHTML = `<div class="trf-sx"><div class="trf-alto" style="--c:${col}"><div class="trf-num">${v}</div><div class="trf-tit"><div class="trf-liv">${liv}</div><div class="trf-sub">Adesso, ore ${hh(ora.getHours())}:${hh(ora.getMinutes())} · su 100</div></div></div>
+      <div class="trf-scala"><i style="left:${v}%"></i></div><div class="trf-leg"><span>Scorrevole</span><span>Moderato</span><span>Intenso</span><span>Molto intenso</span></div>
+      <div class="trf-h">Oggi, 24 ore</div><div class="trf-graf">${barre}</div></div>
+      <div class="trf-dx"><div class="trf-righe">
+        <div>🔺 Momento più trafficato: <b>${pO.x}–${pO.x + 1}</b> (${pO.y}, ${livelloTraffico(pO.y)[0].toLowerCase()})</div>
+        ${oraIn <= 21 ? `<div>🟢 Ore più tranquille da adesso: <b>${tranquille(S, oraIn)}</b></div>` : ""}
+        <div>📅 Domani: punta alle <b>${pD.x}–${pD.x + 1}</b> (${pD.y}), più tranquillo <b>${tranquille(SD, 7)}</b></div>
+      </div>
+      <div class="trf-h">Perché</div><ul class="trf-perche">${perche.map(x => "<li>" + e(x) + "</li>").join("")}</ul>
+      ${chiuse ? `<div class="trf-azioni"><button type="button" class="trf-strade">🚧 Vedi le strade chiuse</button></div>` : ""}</div>
+      <div class="ft-fonti">Traffico previsto da Putignano Utile in base a giorno, ora, scuole, eventi, ordinanze e meteo: è una stima, non misura le auto in strada.</div>`;
+    const b = box.querySelector(".trf-strade"); if (b) b.addEventListener("click", () => { const s = document.querySelector("#sez-avvisi > summary"); if (s) { if (window.__puVista && window.__puVista.chiudi) window.__puVista.chiudi(); setTimeout(() => { s.click(); setTimeout(() => { const t = document.querySelector('#sez-avvisi .filter-btn[data-scheda="viabilita"], #vista-sezione .filter-btn[data-scheda="viabilita"]'); if (t) t.click(); }, 150); }, 50); } });
+  }
+  setInterval(() => { if (!document.hidden) caricaTraffico(); }, 5 * 60000);      // il valore segue l'ora
+
   // --- Veterinari di Putignano: elenco compatto dal file veterinari.json ---
   async function caricaVeterinari() {
     const box = document.getElementById("veterinari-content");
@@ -10734,7 +10834,7 @@ window.__puSha256 = (testo) => {
         albo: "avvisi", albopretorio: "avvisi", ordinanze: "avvisi", ordinanza: "avvisi", divieti: "avvisi", bandi: "avvisi", concorsi: "avvisi", matrimoni: "avvisi", avviso: "avvisi", avvisidelcomune: "avvisi",
         nascite: "nati", nato: "nati", nata: "nati", neonati: "nati", neonato: "nati", culle: "nati", natalita: "nati", putignanoinnumeri: "nati", abitanti: "nati", popolazione: "nati", residenti: "nati", istat: "nati",
         necrologi: "decessi", lutti: "decessi", rubrica: "contatti", numeri: "emergenze", sos: "emergenze", emergenza: "emergenze",
-        auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
+        traffico: "traffico", ingorghi: "traffico", auto: "parcheggio", parcheggi: "parcheggio", macchina: "parcheggio", veterinario: "veterinari", medico: "medici",
         medicidibase: "medici", pediatra: "pediatri", ambulanza: "ambulanze", news: "notizie", notizia: "notizie",
         rosticceria: "rosticcerie", menu: "rosticcerie", link: "servizi", guasti: "servizi", treno: "treni", fse: "treni", stazione: "treni", ferrovia: "treni", bari: "trenibari", baricentrale: "trenibari", trenibari: "trenibari", trenobari: "trenibari", trenitalia: "trenibari", trenoputignano: "treni", impostazione: "impostazioni",
         flixbus: "pullman", flix: "pullman", itabus: "pullman", marino: "pullman", marinobus: "pullman", corriera: "pullman", corriere: "pullman", autolinee: "pullman", bus: "pullman"
@@ -10831,7 +10931,7 @@ window.__puSha256 = (testo) => {
     renderDifferenziata();
     mostraDataOggi();
     return Promise.allSettled([caricaMeteo(), caricaDatiJson(), caricaCarnevale(), caricaAmbulanze(), caricaMedici(),
-      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati(), caricaAlbo(), caricaNati()]);
+      caricaVeterinari(), caricaDefibrillatori(), caricaDecessi(), caricaSupermercati(), caricaAlbo(), caricaNati()]).then(r => { caricaTraffico(); return r; });      // il traffico dopo: usa meteo e ordinanze
   }
   caricaTutto();
 
@@ -12088,6 +12188,7 @@ window.__puSha256 = (testo) => {
       "sez-nati": "putignano in numeri numeri abitanti popolazione residenti quanti siamo nati nato nata nascite nascita neonati neonato fiocco culle natalita decessi morti mortalita immigrati emigrati trasferiti residenza arrivati partiti istat anagrafe demografia",
       "sez-decessi": "necrologi necrologio decessi defunti defunto morto morti morta lutto lutti funerale funerali manifesto agenzia funebre onoranze funebri",
       "sez-carburanti": "carburanti benzina gasolio diesel gpl metano distributore distributori pompa rifornimento prezzi elettrico colonnina ricarica auto elettrica",
+      "sez-traffico": "traffico code coda ingorgo ingorghi auto macchine strade trafficate ora di punta",
       "sez-parcheggio": "parcheggio parcheggiato dove ho lasciato auto macchina posteggio sosta parcheggi gratuiti strisce blu parcometro dove parcheggiare",
       "sez-aeroporto": "aeroporto aereo aerei volo voli partenze arrivi bari palese karol wojtyla destinazione provenienza gate check in nastro bagagli stato imbarco decollato atterrato segui il volo tabellone",
       "sez-treni": "treno treni stazione fse ferrovie sud est partenze arrivi binario orari treni putignano destinazione provenienza stato linea via castellana casamassima martina franca segui il treno",
