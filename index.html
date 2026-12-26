@@ -15119,6 +15119,15 @@ window.__puSha256 = (testo) => {
     if (!meglio && !largo && !oriz && elenco) return vicino(da, tasto, elenco, true);   // ↑ ↓ senza nulla esattamente sopra/sotto: il più vicino
     return meglio;
   }
+  // schede in fila (Turno/Guardia, Benzina/Gasolio, Partenze/Arrivi, giorni, fasce TV…): spostandosi con ← → la pagina si
+  // aggiorna subito, come con un clic, e il riquadro arancione resta sulla scheda anche se il servizio la ridisegna
+  const SCHEDE = ".filter-bar > .filter-btn, .ae-barra > .ae-scheda, .tr-filtri > .tr-filtro, .jf-giorni > .jf-chip, .tv-fasce > button, .tv-canali > .tv-pill";
+  function attivaScheda(da, x) {
+    if (!x.matches(SCHEDE) || !da.matches(SCHEDE) || da.parentElement !== x.parentElement) return;
+    const fila = x.parentElement, sel = (fila.id ? "#" + fila.id : "." + [...fila.classList].join(".")), i = [...fila.children].indexOf(x);
+    x.click();
+    setTimeout(() => { if (x.isConnected) return x.focus({ preventScroll: true }); const f = document.querySelector("#vs-corpo " + sel), y = f && f.children[i]; if (y) y.focus({ preventScroll: true }); }, 60);
+  }
   document.addEventListener("keydown", (e) => {
     if (!document.documentElement.classList.contains("vista-pc") || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !/^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(e.key)) return;
     const t = e.target, el = t instanceof Element ? t : document.body;
@@ -15138,7 +15147,7 @@ window.__puSha256 = (testo) => {
       const T = tappeServizio();
       if (T.length) {                                    // ↑ ↓ nel gruppo, ← → tra i gruppi; ← dal primo gruppo torna al menu
         if (!T.includes(el)) { mio(); if (e.key === "ArrowLeft") alMenu(); else T[0].focus({ preventScroll: true }), T[0].scrollIntoView({ block: "nearest" }); return; }
-        const x = vicino(el, e.key, T); if (x) va(x); else { mio(); if (e.key === "ArrowLeft") alMenu(); }
+        const x = vicino(el, e.key, T); if (x) { va(x); if (oriz) attivaScheda(el, x); } else { mio(); if (e.key === "ArrowLeft") alMenu(); }
         return;
       }
       if (e.key === "ArrowLeft" && (el.id === "vs-corpo" || el.matches("button, a, summary"))) { mio(); alMenu(); } else if (oriz) mio(); return;
