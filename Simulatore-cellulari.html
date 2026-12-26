@@ -55,7 +55,7 @@
 </head>
 <body>
 <header>
-  <button type="button" onclick="location.href='Simulatori.html'" title="Torna alla scelta: Cellulare e PC, TV, Alexa">‹ Simulatori</button>
+  <button type="button" id="torna" onclick="location.protocol === 'https:' ? history.back() : location.href = 'Simulatori.html'" title="Torna alla scelta: Cellulare e PC, TV, Alexa">‹ Simulatori</button>
   <h1>📱 Cellulare e PC</h1>
   <select id="app" title="Riapre una delle tue app con un clic">
     <option value="">Le mie app…</option>
@@ -126,6 +126,16 @@ try { Object.assign(stato, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } 
 if (!stato.v2) { if (!stato.telefoni.some(t => /^pc-/.test(t))) stato.telefoni.push("pc-portatile"); stato.v2 = 1; if (stato.sincro === undefined) stato.sincro = true; }
 // aperto da .Anteprima-locale.bat (?locale=1): si guarda la copia del PC, non il sito pubblicato
 const LOCALE = "http://localhost:8765/index.html#test";
+// Aperto dal disco (file://), Chrome dà alle app incorniciate una memoria separata e vuota: sparirebbero medico, rosticceria, "I tuoi servizi" e contatti.
+// Perciò si passa da soli alla copia pubblicata di questa pagina, che usa la stessa memoria di Putignano Utile. Restano dal disco: senza internet, l'anteprima ?locale=1 e ?disco=1
+const ONLINE = "https://sebastiano-mazzarisi.github.io/putignano-utile/Simulatore-cellulari.html", Q = new URLSearchParams(location.search);
+if (location.protocol === "file:" && navigator.onLine && !Q.has("locale") && !Q.has("disco")) { const { url, ...resto } = stato; location.replace(ONLINE + "#s=" + encodeURIComponent(JSON.stringify(resto))); }
+// schermi, zoom e volume scelti sul disco: si riprendono la prima volta (mai l'indirizzo della pagina)
+if (location.protocol === "https:") {
+  const m = /^#s=(.+)$/.exec(location.hash);
+  if (m) { try { if (!localStorage.getItem(CHIAVE)) { const { url, ...resto } = JSON.parse(decodeURIComponent(m[1])); if (Array.isArray(resto.telefoni) && resto.telefoni.length) { Object.assign(stato, resto); localStorage.setItem(CHIAVE, JSON.stringify(stato)); } } history.replaceState(null, "", location.pathname); } catch (e) {} }
+  if (history.length < 2) document.getElementById("torna").hidden = true;
+}
 if (new URLSearchParams(location.search).has("locale")) { stato.url = LOCALE; try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
