@@ -1999,7 +1999,9 @@
     .trf-scala i { position: absolute; top: -5px; width: 6px; height: 20px; margin-left: -3px; border-radius: 3px; background: #0f172a; box-shadow: 0 0 0 2px #fff; }
     .trf-leg { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); font-weight: 700; margin: 0 2px; }
     .trf-h { font-weight: 800; margin: 14px 0 6px; font-size: .95rem; }
-    .trf-graf { display: flex; align-items: flex-end; gap: 2px; height: 110px; padding-bottom: 16px; }
+    .trf-graf { display: flex; align-items: flex-end; gap: 2px; height: 204px; padding-bottom: 16px; }   /* altezza doppia (Nino) */
+    .trf-cornice { border: 2px solid #cbd5e1; border-radius: 12px; padding: 8px 12px 10px; margin-top: 12px; background: #fff; }
+    .trf-cornice > .trf-h:first-child { margin-top: 0; } .trf-cornice > .trf-righe { margin-top: 0; }
     .trf-b { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
     .trf-b i { display: block; border-radius: 4px 4px 0 0; opacity: .8; }
     .trf-b.qui i { opacity: 1; outline: 2px solid #0f172a; outline-offset: 1px; }
@@ -2026,7 +2028,7 @@
     .trf-strade { appearance: none; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
     html.vista-pc #vs-corpo #traffico-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; max-width: 1100px; margin: 0 auto; }
     html.vista-pc #vs-corpo #traffico-content > .ft-fonti { grid-column: 1 / -1; }
-    html.vista-pc #vs-corpo .trf-dx > .trf-h:first-child { margin-top: 0; } .trf-nessuna { font-size: .85rem; color: var(--muted); }
+    html.vista-pc #vs-corpo .trf-dx > .trf-cornice:first-child { margin-top: 0; } .trf-nessuna { font-size: .85rem; color: var(--muted); }
     html.vista-pc #vs-corpo .trf-dx .trf-vie { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
     .pk { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
     .pk .nascosto { display: none !important; }
@@ -7161,14 +7163,14 @@ window.__puSha256 = (testo) => {
     box.innerHTML = `<div class="trf-sx"><div class="trf-alto" style="--c:${col}"><div class="trf-num">${v}</div><div class="trf-tit"><div class="trf-liv">${liv}</div><div class="trf-sub">Adesso, ore ${hh(ora.getHours())}:${hh(ora.getMinutes())} · su 100</div></div></div>
       <div class="trf-scala"><i style="left:${v}%"></i></div><div class="trf-leg"><span>Scorrevole</span><span>Moderato</span><span>Intenso</span><span>Molto intenso</span></div>
       <div class="trf-h">Oggi, 24 ore</div><div class="trf-graf">${barre}</div>
-      <div class="trf-righe">
+      <div class="trf-cornice trf-righe">
         <div>🔺 Momento più trafficato: <b>${pO.x}–${pO.x + 1}</b> (${pO.y}, ${livelloTraffico(pO.y)[0].toLowerCase()})</div>
         ${oraIn <= 21 ? `<div>🟢 Ore più tranquille da adesso: <b>${tranquille(S, oraIn)}</b></div>` : ""}
         <div>📅 Domani: punta alle <b>${pD.x}–${pD.x + 1}</b> (${pD.y}), più tranquillo <b>${tranquille(SD, 7)}</b></div>
       </div>
-      <div class="trf-h">Perché</div><ul class="trf-perche">${perche.map(x => "<li>" + e(x) + "</li>").join("")}</ul>
-      ${chiuse ? `<div class="trf-azioni"><button type="button" class="trf-strade">🚧 Vedi le strade chiuse</button></div>` : ""}</div>
-      <div class="trf-dx">${vieAlbo(al, iso) || `<div class="trf-h">Strade negli avvisi del Comune</div><div class="trf-nessuna">Da oggi in poi nessun avviso del Comune nomina strade.</div>`}</div>
+      <div class="trf-cornice"><div class="trf-h">Perché</div><ul class="trf-perche">${perche.map(x => "<li>" + e(x) + "</li>").join("")}</ul>
+      ${chiuse ? `<div class="trf-azioni"><button type="button" class="trf-strade">🚧 Vedi le strade chiuse</button></div>` : ""}</div></div>
+      <div class="trf-dx"><div class="trf-cornice">${vieAlbo(al, iso) || `<div class="trf-h">Strade negli avvisi del Comune</div><div class="trf-nessuna">Da oggi in poi nessun avviso del Comune nomina strade.</div>`}</div></div>
       <div class="ft-fonti">Traffico previsto da Putignano Utile in base a giorno, ora, scuole, eventi, ordinanze e meteo: è una stima, non misura le auto in strada.</div>`;
     const b = box.querySelector(".trf-strade"); if (b) b.addEventListener("click", () => { const s = document.querySelector("#sez-avvisi > summary"); if (s) { if (window.__puVista && window.__puVista.chiudi) window.__puVista.chiudi(); setTimeout(() => { s.click(); setTimeout(() => { const t = document.querySelector('#sez-avvisi .filter-btn[data-scheda="viabilita"], #vista-sezione .filter-btn[data-scheda="viabilita"]'); if (t) t.click(); }, 150); }, 50); } });
   }
