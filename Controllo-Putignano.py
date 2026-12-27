@@ -598,6 +598,24 @@ def prova_dispositivo(ctx, base, disp, veloce):
               (f"senza informazioni: {', '.join(vuoti)} | " if vuoti else "") + f"{totale} informazioni da {len(cop) - len(vuoti)} servizi")
     except Exception as e:
         esito(G, f"D2c-{disp}", "Ricerca letterale dal terzo carattere, senza correzioni", "ERRORE", str(e)[:200])
+    # pagina per la TV di casa (?tv=1): 10 riquadri, tutti con i dati e senza testo tagliato
+    if disp == "telefono":
+        tv = None
+        try:
+            tv = ctx.new_page()
+            tv.set_viewport_size({"width": 1920, "height": 1080})
+            tv.goto(base + "?tv=1&anteprima=1#test", wait_until="load", timeout=60000)
+            tv.wait_for_function("(document.getElementById('tv-piede') || {}).textContent", timeout=60000)
+            tv.wait_for_timeout(1000)
+            quadri = tv.evaluate("""() => [...document.querySelectorAll('#tv-griglia > [data-u]')].map(b => { const x = b.lastElementChild;
+                return { k: b.dataset.u, vuoto: !x.innerText.trim() || /Dati non disponibili/.test(x.innerText), fuori: x.scrollHeight > x.clientHeight + 3 }; })""")
+            male = [f"{q['k']}: " + ("senza dati" if q["vuoto"] else "testo tagliato") for q in quadri if q["vuoto"] or q["fuori"]]
+            esito(G, "D2t", "Pagina per la TV di casa: 10 riquadri con i dati", "ERRORE" if len(quadri) != 10 else ("AVVISO" if male else "OK"), f"{len(quadri)} riquadri" + ("; " + " | ".join(male) if male else ""))
+        except Exception as e:
+            esito(G, "D2t", "Pagina per la TV di casa: 10 riquadri con i dati", "ERRORE", str(e)[:200])
+        finally:
+            if tv:
+                tv.close()
     # regole: "frase esatta", @(una o l'altra), -esclusa
     try:
         conti = lambda q: page.evaluate("async q => window.__puCercaConti ? await window.__puCercaConti(q) : []", q) or []

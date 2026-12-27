@@ -44,8 +44,10 @@
     // ma le sessioni non entrano nelle statistiche (come per il gestore). Vale fino alla chiusura della scheda.
     // computer (Windows, Mac, Linux) e non telefono o tablet (l'iPad si presenta come Mac ma ha lo schermo tattile)
     window.__puSuComputer = !/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    // GESTIONE DELLA TV tolta temporaneamente (25/12/2026): con true tornano l'icona 📺 e l'invio alla TV da "Segui il treno"
-    window.__puTvAttiva = false;
+    // TV DI CASA (27/12/2026, versione semplice): icona 📺 che apre sulla TV una pagina sola, aggiornata ogni 10 minuti.
+    // __puTvAttiva = false toglie l'icona; __puTvSegui = true rimette anche l'invio alla TV da "Segui il treno"
+    window.__puTvAttiva = true;
+    window.__puTvSegui = false;
     window.PU_TEST = (function () {
       try {
         // anche l'anteprima locale dal PC (localhost, .Anteprima-locale.bat) è sempre in modalità test
@@ -949,23 +951,10 @@
       display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 18px 50px rgba(15,23,42,.35); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .tle-testa { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 1.1rem; font-weight: 900; color: #1e3a8a; }
     .tle-x { appearance: none; width: 38px; height: 38px; flex: none; border-radius: 50%; border: 2px solid #1e40af; background: #fff; color: #1e40af; font-weight: 900; cursor: pointer; }
-    .tle-croce { position: relative; width: min(270px, 72vw); aspect-ratio: 1; border-radius: 50%; background: #eff6ff; border: 3px solid #1e40af; box-sizing: border-box; }
-    .tle-box button { box-shadow: none; font-family: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    .tle-croce button { position: absolute; appearance: none; border: 0; background: none; color: #1e40af; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; border-radius: 28px; }
-    .tle-croce svg { width: 46px; height: 46px; pointer-events: none; }
-    .tle-croce [data-k=u] { left: 25%; top: 0; width: 50%; height: 31%; }
-    .tle-croce [data-k=d] { left: 25%; bottom: 0; width: 50%; height: 31%; }
-    .tle-croce [data-k=l] { left: 0; top: 25%; width: 31%; height: 50%; }
-    .tle-croce [data-k=r] { right: 0; top: 25%; width: 31%; height: 50%; }
-    .tle-croce [data-k=o] { left: 32%; top: 32%; width: 36%; height: 36%; border-radius: 50%; background: #1e40af; color: #fff; font-size: 1.5rem; font-weight: 900; box-shadow: 0 3px 10px rgba(30,64,175,.4); }
-    .tle-croce button.giu { background: #bfdbfe; }
-    .tle-croce [data-k=o].giu { background: #16a34a; }
-    .tle-sotto { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tle-sotto button { appearance: none; font-weight: 900; font-size: 1.1rem; min-height: 54px; border-radius: 14px; border: 2px solid #1e40af; background: #fff; color: #1e40af; cursor: pointer; }
-    .tle-sotto button.giu { background: #bfdbfe; }
+    .tle-dice { width: 100%; font-size: 1.05rem; line-height: 1.4; }
     .tle-nota { font-size: .88rem; color: #b45309; font-weight: 700; text-align: center; }
     .tle-nota:empty { display: none; }
-    .tle-togli { appearance: none; border: 0; background: none; color: #dc2626; font-weight: 800; font-size: .95rem; text-decoration: underline; padding: 8px 12px; cursor: pointer; }
+    .tle-togli { appearance: none; width: 100%; min-height: 54px; border: 2px solid #dc2626; border-radius: 14px; background: #fff; color: #dc2626; font-weight: 900; font-size: 1.1rem; padding: 8px 12px; cursor: pointer; }
     /* finestra "Ricerca dispositivi" (un tocco sul tasto 📺) */
     .tvr-ov { z-index: 1250; padding: 12px !important; align-items: center !important; }
     .tvr-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 420px; max-height: 88vh; border-radius: 18px; padding: 18px; box-sizing: border-box;
@@ -4207,7 +4196,7 @@ window.__puSha256 = (testo) => {
       ov.id = "segui-ov"; ov.className = "segui-ov"; ov.hidden = true;
       ov.innerHTML = "<div class='segui-box' role='dialog' aria-label='Segui il treno'><div class='segui-testa'><div><div class='segui-titolo' id='segui-titolo'></div>" +
         "<div class='segui-sotto' id='segui-sotto'></div></div><div class='segui-tasti'>" +
-        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Annunci a voce' aria-label='Annunci a voce del treno' hidden>" + (window.__puTvAttiva ? "" : "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") + "<svg" + (window.__puTvAttiva ? "" : " style='display:none'") + " viewBox='0 0 24 24' aria-hidden='true'><rect x='2.5' y='5' width='19' height='12.5' rx='2' fill='none' stroke='currentColor' stroke-width='2.2'/><path d='M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden></span></button>" +
+        "<button type='button' class='volo-pdf segui-annunci' id='segui-annunci' title='Annunci a voce' aria-label='Annunci a voce del treno' hidden>" + (window.__puTvSegui ? "" : "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") + "<svg" + (window.__puTvAttiva ? "" : " style='display:none'") + " viewBox='0 0 24 24' aria-hidden='true'><rect x='2.5' y='5' width='19' height='12.5' rx='2' fill='none' stroke='currentColor' stroke-width='2.2'/><path d='M8 21h8M12 17.5V21M9 2.5l3 2.5 3-2.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg><span class='segui-badge' id='segui-annunci-tv' hidden></span></button>" +
         "<button type='button' class='volo-pdf' id='segui-pdf' title='Foglio del viaggio (PDF)' aria-label='PDF' hidden>" +
         "<span class='ico-pdf'>PDF</span></button>" +
         "<button type='button' class='volo-pdf segui-condividi' id='segui-condividi' title='Invia questo treno a un amico' aria-label='Condividi il treno' hidden>" +
@@ -4523,7 +4512,7 @@ window.__puSha256 = (testo) => {
       if (!apri) return;
       posizionaPannelloVoce();
       statoVoce();
-      if (tvDisponibile() && seguiK && (elencoTv.k !== seguiK || Date.now() - elencoTv.t > 120000)) cercaTv(seguiK);
+      if (window.__puTvSegui && tvDisponibile() && seguiK && (elencoTv.k !== seguiK || Date.now() - elencoTv.t > 120000)) cercaTv(seguiK);
     }
     // la finestra "Segui il treno" si allinea alla finestra del treno, subito sotto la sua testata
     function posizionaPannelloVoce() {
@@ -4554,11 +4543,11 @@ window.__puSha256 = (testo) => {
       controllaRemota();
       const suDev = !!(voce.k && voce.k === seguiK), suTv = !!(remota.k && remota.k === seguiK && remota.dove === "tv");
       // icona "Segui": visibile se c'è qualcosa da seguire; colorata se gli annunci sono attivi (verde) o il treno è sulla TV (viola)
-      const mostra = (!!window.speechSynthesis || tvDisponibile()) && !!t && !t.arrivato && !t.canc;
+      const mostra = (!!window.speechSynthesis || (window.__puTvSegui && tvDisponibile())) && !!t && !t.arrivato && !t.canc;
       icona.hidden = !mostra && !suDev && !suTv;
       icona.classList.toggle("attivo-dev", suDev);
       icona.classList.toggle("attivo-tv", suTv);
-      icona.title = suDev && suTv ? "Segui: treno sulla TV e annunci su questo dispositivo" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: il treno è sulla TV" : window.__puTvAttiva ? "Segui sulla TV" : "Annunci a voce";
+      icona.title = suDev && suTv ? "Segui: treno sulla TV e annunci su questo dispositivo" : suDev ? "Segui: annunci a voce attivi" : suTv ? "Segui: il treno è sulla TV" : window.__puTvSegui ? "Segui sulla TV" : "Annunci a voce";
       document.getElementById("segui-annunci-tv").hidden = !suTv;
       if (icona.hidden) pan.hidden = true;
       // annunci su questo dispositivo
@@ -4582,7 +4571,7 @@ window.__puSha256 = (testo) => {
       }
       // TV: elenco dei dispositivi accesi, quello in uso evidenziato
       const sezTv = document.getElementById("segui-tv");
-      sezTv.hidden = !tvDisponibile();
+      sezTv.hidden = !window.__puTvSegui || !tvDisponibile();
       if (!sezTv.hidden) {
         const lista = elencoTv.k === seguiK ? elencoTv.lista : [];
         // TUTTI i dispositivi trovati sulla rete: "c" dice cosa possono fare (schermo = cartina e voce, voce = solo voce, "" = niente)
@@ -5260,7 +5249,8 @@ window.__puSha256 = (testo) => {
     // l'indirizzo della bacheca nel browser della TV.
     (function () {
       const btn = document.getElementById("btn-tv");
-      if (!btn || !window.__puTvAttiva) return;
+      // la TV di casa si comanda tramite il PC di Nino: l'icona c'è solo sui suoi dispositivi (mai con "#test")
+      if (!btn || !window.__puTvAttiva || window.PU_TEST || !(VOCE_GESTORE || conCodice())) return;
       const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const CAST_POSSIBILE = !IOS && !!window.chrome && /Chrome\//.test(navigator.userAgent) && window.isSecureContext;
       const URL_TV = location.origin + location.pathname + "?tv=1";
@@ -5324,7 +5314,7 @@ window.__puSha256 = (testo) => {
         btn.classList.toggle("attivo", !!att && !collego);
         btn.classList.toggle("collego", collego);
         btn.title = collego ? "Mi collego alla TV…" + (nota ? " · " + nota : "")
-          : att ? "Putignano Utile è sulla TV «" + att.n + "» (tocca per il telecomando)" : "Putignano Utile sulla TV di casa (tocca per mandarla)";
+          : att ? "Putignano Utile è sulla TV «" + att.n + "» (tocca per toglierla)" : "Putignano Utile sulla TV di casa (tocca per mandarla)";
       }
       // ---- un tocco: bianco → arancione e finestra "Ricerca dispositivi": le TV compaiono man mano che il PC le trova e se ne
       // tocca una; se non si tocca niente, dopo SCELTA_AUTO secondi parte la prima trovata. Collegata: tasto verde e la
@@ -5332,6 +5322,8 @@ window.__puSha256 = (testo) => {
       let collego = false, giro = 0;
       const SCELTA_AUTO = 10;
       const RC = { ov: null, lista: [], stato: "", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() };
+      const K_TV_CASA = "putignano-utile-tv-di-casa";                   // ultima TV collegata: se è accesa si usa subito, senza scegliere
+      const tvDiCasa = () => { try { return localStorage.getItem(K_TV_CASA) || ""; } catch (e) { return ""; } };
       const puo = (d) => (d.c === undefined ? "schermo" : d.c) === "schermo";
       function finestra(si) {
         if (!si) { if (RC.ov) RC.ov.hidden = true; return; }
@@ -5463,6 +5455,8 @@ window.__puSha256 = (testo) => {
           RC.lista = r.tv.map((d, n) => d.i === undefined ? Object.assign({ i: n }, d) : d)
             .filter(d => /tv/i.test(d.n || '') || ePerAmazon(d));      // solo "TV" nel nome, più gli Echo con schermo (niente router, altoparlanti…)
           const c = RC.lista.find(d => puo(d) && !RC.falliti.has(chiaveDi(d)));
+          const casa = RC.lista.find(d => d.n === tvDiCasa() && puo(d) && !RC.falliti.has(chiaveDi(d)));
+          if (casa && !RC.mani) { RC.scelta = casa; mostra(); return true; }   // la TV di casa è accesa: ci si collega subito
           if (!RC.prima && c) { RC.prima = c; RC.da = Date.now(); }     // la prima TV trovata: parte il conto alla rovescia
           mostra(); return true;
         };
@@ -5491,6 +5485,7 @@ window.__puSha256 = (testo) => {
           if (!vivo()) return;
           if (ok) {
             salvaAttiva({ n: tv.n, t: Date.now() });
+            try { localStorage.setItem(K_TV_CASA, tv.n); } catch (e) {}
             collego = false; nota = ok.msg || "Fatto"; finestra(false); colora(); disegna();
             telecomando(true);                                          // icona verde: compare il telecomando
             return;
@@ -5503,73 +5498,24 @@ window.__puSha256 = (testo) => {
         }
         if (mio === giro) { collego = false; nota = "TV non raggiunta: riprova"; RC.stato = "Nessuna TV raggiunta. Controlla che sia accesa e riprova."; RC.lista = []; RC.ov.classList.add("fermo"); mostra(); colora(); }
       }
-      // ---- TELECOMANDO: con la bacheca sulla TV (tasto verde) compaiono al centro del telefono frecce, OK, Indietro ed ESC.
-      // Ogni tocco è scritto sul canale veloce (treni_richieste) come tk-<canale>-<tasto>-<firma> = ora: la TV lo ascolta in
-      // diretta (senza passare dal PC), controlla la firma, lo esegue e lo cancella. Canale e firma vengono dalla chiave del
-      // telecomando, ricavata dal codice del PC (o inventata, se trasmette il telefono): chi legge il canale non può usarla.
-      const TL = { ov: null, fila: Promise.resolve(), t: 0, n: 0, ripeti: 0 };
-      function chiaveTele() {
-        const att = leggiAttiva(); if (!att) return "";
-        if (att.tele) return att.tele;
-        let c = ""; try { c = localStorage.getItem(K_CODICE) || ""; } catch (e) {}
-        return c ? window.__puSha256(c + ":telecomando") : "";
-      }
+      // ---- con la pagina sulla TV (tasto verde) un tocco apre una finestrella: dice su quale TV è e permette di toglierla.
+      const TL = { ov: null };
       const notaTele = (t) => { if (TL.ov) TL.ov.querySelector(".tle-nota").textContent = t; };
-      function premi(k) {
-        const chiave = chiaveTele();
-        if (!chiave) { notaTele("Manca il codice del PC: tieni premuto il tasto 📺 per inserirlo"); return; }
-        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
-        const t = TL.t = Math.max(Date.now(), TL.t + 1), n = ++TL.n;
-        const url = URL_RICH + "tk-" + window.__puSha256(chiave + ":canale").slice(0, 8) + "-" + k + "-" + window.__puSha256(chiave + ":" + k + ":" + t).slice(0, 8) + ".json";
-        TL.fila = TL.fila.then(async () => {                           // uno dopo l'altro: l'ordine dei tocchi si conserva
-          try { const r = await fetch(url, { method: "PUT", body: JSON.stringify(t), cache: "no-store" }); if (!r.ok) throw new Error(); }
-          catch (e) { notaTele("Tasto non inviato: controlla la connessione"); return; }
-          setTimeout(async () => {                                      // la TV cancella ogni tasto eseguito: se c'è ancora, non risponde
-            if (n !== TL.n) return;
-            try {
-              const v = await fetch(url, { cache: "no-store" }).then(r => r.json());
-              if (n !== TL.n) return;
-              notaTele(v === null ? "" : "La TV non risponde. Se la bacheca era già aperta, toglila e rimandala.");
-              if (v !== null) fetch(url, { method: "DELETE" }).catch(() => {});
-            } catch (e) {}
-          }, 3000);
-        });
-      }
       function telecomando(si) {
-        clearInterval(TL.ripeti);
         if (!si) { if (TL.ov) TL.ov.hidden = true; return; }
         if (!TL.ov) {
-          const w = TL.ov = document.createElement("div"), fr = (k, nome, d) => "<button type='button' data-k='" + k + "' aria-label='" + nome + "'><svg viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='" + d + "'/></svg></button>";
+          const w = TL.ov = document.createElement("div");
           w.className = "segui-ov tle-ov";
-          w.innerHTML = "<div class='tle-box' role='dialog' aria-modal='true' aria-label='Telecomando della TV'>" +
-            "<div class='tle-testa'><span class='tle-nome'></span><button type='button' class='tle-x' aria-label='Nascondi il telecomando'>✕</button></div>" +
-            "<div class='tle-croce'>" + fr("u", "Su", "M12 6l8 11H4z") + fr("l", "Sinistra", "M6 12l11-8v16z") + "<button type='button' data-k='o'>OK</button>" +
-            fr("r", "Destra", "M18 12L7 4v16z") + fr("d", "Giù", "M12 18L4 7h16z") + "</div>" +
-            "<div class='tle-sotto'><button type='button' data-k='b'>↩ Indietro</button><button type='button' data-k='e'>ESC</button></div>" +
+          w.innerHTML = "<div class='tle-box' role='dialog' aria-modal='true' aria-label='Putignano Utile sulla TV'>" +
+            "<div class='tle-testa'><span class='tle-nome'></span><button type='button' class='tle-x' aria-label='Chiudi questa finestra'>✕</button></div>" +
+            "<div class='tle-dice'>Putignano Utile è sulla TV e si aggiorna da sola ogni 10 minuti.</div>" +
             "<div class='tle-nota' aria-live='polite'></div><button type='button' class='tle-togli'>Togli dalla TV</button></div>";
           document.body.appendChild(w);
-          const su = () => { clearInterval(TL.ripeti); w.querySelectorAll(".giu").forEach(x => x.classList.remove("giu")); };
-          w.addEventListener("pointerdown", (e) => {
-            const x = e.target.closest("[data-k]"); if (!x) return;
-            e.preventDefault(); su(); x.classList.add("giu"); premi(x.dataset.k);
-            if (/[udlr]/.test(x.dataset.k)) {                           // freccia tenuta premuta: si ripete
-              const da = Date.now();
-              TL.ripeti = setInterval(() => { if (Date.now() - da > 550) premi(x.dataset.k); }, 280);
-            }
-          });
-          ["pointerup", "pointercancel", "pointerleave"].forEach(ev => w.addEventListener(ev, su));
-          w.addEventListener("contextmenu", (e) => e.preventDefault());
           w.addEventListener("click", (e) => {
-            const x = e.target.closest("[data-k]");
-            if (x && e.detail === 0) return premi(x.dataset.k);          // tasto azionato senza dito né mouse (lettori di schermo)
             if (e.target.closest(".tle-x")) return telecomando(false);
             if (e.target.closest(".tle-togli")) { telecomando(false); togliDallaTv(); }
           });
-          document.addEventListener("keydown", (e) => {                 // sul PC anche la tastiera
-            if (w.hidden) return;
-            const k = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r", Enter: "o", Backspace: "b", Escape: "e" }[e.key];
-            if (k) { e.preventDefault(); e.stopImmediatePropagation(); premi(k); }
-          }, true);
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) { e.preventDefault(); telecomando(false); } });
         }
         TL.ov.querySelector(".tle-nome").textContent = "📺 " + ((leggiAttiva() || {}).n || "TV");
         notaTele(""); TL.ov.hidden = false;
@@ -15355,6 +15301,41 @@ window.__puSha256 = (testo) => {
 (function () {
   const VISTA_PC = "si";
   const K = "putignano-utile-vista-pc", Q = new URLSearchParams(location.search);
+  // menu delle rosticcerie: li leggono sia "Oggi a Putignano" sia la pagina per la TV
+  const nudo = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " e ").replace(/[^a-z0-9]+/g, " ").trim();
+  function datiMenu(html) {
+    const i = html.search(/const DATA\s*=\s*\{/), da = html.indexOf("{", i);
+    if (i < 0) throw new Error("menu non trovati");
+    for (let j = da, d = 0, q = false; j < html.length; j++) {
+      const c = html[j];
+      if (q) { if (c === "\\") j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === "{") d++; else if (c === "}" && !--d) return JSON.parse(html.slice(da, j + 1));
+    }
+    throw new Error("menu incompleti");
+  }
+  function portate(r, correzioni) {                        // [{ t: "Primi", p: ["riso e ceci € 5,00", …] }, …]
+    if ((r.sections || []).length) return r.sections.map(z => ({ t: z.titolo || "", p: (z.piatti || []).map(p => [p.nome, p.prezzo].filter(Boolean).join(" ")) })).filter(z => z.p.length);
+    const testo = (correzioni || []).reduce((a, c) => (Array.isArray(c) && c[0] ? a.split(c[0]).join(c[1] || "") : a), String(r.testo || ""));
+    const out = [{ t: "", p: [] }]; let spezzato = false;
+    for (let x of testo.split(/\n+/)) {
+      x = x.replace(/^[\s•●▪◦\-*·]+/, "").replace(/\s+/g, " ").trim();
+      const tit = /^(antipasti|primi|secondi|contorni|dolci|pizze|panini|piatti unici)\b/i.exec(x);
+      if (tit && x.replace(/€.*$/, "").trim().split(" ").length <= 4) { out.push({ t: tit[0][0].toUpperCase() + tit[0].slice(1).toLowerCase(), p: [] }); spezzato = false; continue; }
+      const lettere = (x.match(/[a-zà-ú ]/gi) || []).length;
+      if (x.length < 5 || lettere / x.length < 0.62 || /^\d|\/.\/|[a-zà-ú][A-ZÀ-Ú]|[A-Z]\/[a-z]|\b[a-z]\/[a-zA-Z]/.test(x) || /[@{}\\|<>_]/.test(x) || /^(menu|menù|info|via |tel|prenot|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|del giorno|giornal|servizio)/i.test(nudo(x) === x ? x : x.normalize("NFD").replace(/[\u0300-\u036f]/g, "")) || /prenotazion|putignano/i.test(x)) { spezzato = false; continue; }
+      const L = out[out.length - 1].p, basso = x === x.toUpperCase() ? x.toLowerCase() : x[0].toLowerCase() + x.slice(1);
+      if (L.length && !/€/.test(L[L.length - 1]) && (spezzato || /^(con|in|e|di|su|al|alla|al)\b/i.test(x) || (x[0] === x[0].toLowerCase() && /[a-z]/.test(x[0])))) L[L.length - 1] += " " + basso;
+      else L.push(basso);
+      spezzato = /(,|\b(con|in|e|di|su|al|alla))$/i.test(x);
+    }
+    const titolati = out.filter(z => z.t && z.p.length);   // le righe prima del primo titolo sono intestazioni della foto
+    return titolati.length ? titolati : out.filter(z => z.p.length);
+  }
+  // foglio "CHIUSO" (giorno di riposo, ferie) al posto del menu: "" se è un menu vero, altrimenti quando riapre ("Riapre lunedì 28") o "Chiuso"
+  function chiusura(r) {
+    const t = String((r || {}).testo || ""); if (/€/.test(t) || !/^\W*chius[oaie]\W*$/im.test(t) || !/riposo|riapr|ferie/i.test(t) || t.split(/\n+/).filter(x => x.trim()).length > 14) return "";
+    return (/^\W*(riapr[^\n]*)$/im.exec(t) || ["", "Chiuso"])[1].replace(/[\s.]+$/, "");
+  }
+  window.__puMenu = { datiMenu, portate, chiusura };
   if (Q.get("tv") === "1" || !window.__puSuComputer || VISTA_PC === "no") return;
   let prova = "";
   try { if (Q.has("pc")) localStorage.setItem(K, Q.get("pc") === "0" ? "" : "1"); prova = localStorage.getItem(K) || ""; } catch (e) { prova = Q.get("pc") === "1" ? "1" : ""; }
@@ -15433,39 +15414,6 @@ window.__puSha256 = (testo) => {
   const giornoDopo = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, tab = (R) => "<table>" + R.map(([a, b, o]) => "<tr" + (o ? ' class="oggi"' : "") + "><td>" + a + "</td><td>" + b + "</td></tr>").join("") + "</table>";
   const fascia = (f) => esc(String(f).replace(/\s*-\s*/, "–").replace(/\b0(\d):/g, "$1:"));
   // menu delle rosticcerie, letti dall'app Menu (testo ricavato dalle foto): stesse regole di Giulia (voce.js)
-  const nudo = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " e ").replace(/[^a-z0-9]+/g, " ").trim();
-  function datiMenu(html) {
-    const i = html.search(/const DATA\s*=\s*\{/), da = html.indexOf("{", i);
-    if (i < 0) throw new Error("menu non trovati");
-    for (let j = da, d = 0, q = false; j < html.length; j++) {
-      const c = html[j];
-      if (q) { if (c === "\\") j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === "{") d++; else if (c === "}" && !--d) return JSON.parse(html.slice(da, j + 1));
-    }
-    throw new Error("menu incompleti");
-  }
-  function portate(r, correzioni) {                        // [{ t: "Primi", p: ["riso e ceci € 5,00", …] }, …]
-    if ((r.sections || []).length) return r.sections.map(z => ({ t: z.titolo || "", p: (z.piatti || []).map(p => [p.nome, p.prezzo].filter(Boolean).join(" ")) })).filter(z => z.p.length);
-    const testo = (correzioni || []).reduce((a, c) => (Array.isArray(c) && c[0] ? a.split(c[0]).join(c[1] || "") : a), String(r.testo || ""));
-    const out = [{ t: "", p: [] }]; let spezzato = false;
-    for (let x of testo.split(/\n+/)) {
-      x = x.replace(/^[\s•●▪◦\-*·]+/, "").replace(/\s+/g, " ").trim();
-      const tit = /^(antipasti|primi|secondi|contorni|dolci|pizze|panini|piatti unici)\b/i.exec(x);
-      if (tit && x.replace(/€.*$/, "").trim().split(" ").length <= 4) { out.push({ t: tit[0][0].toUpperCase() + tit[0].slice(1).toLowerCase(), p: [] }); spezzato = false; continue; }
-      const lettere = (x.match(/[a-zà-ú ]/gi) || []).length;
-      if (x.length < 5 || lettere / x.length < 0.62 || /^\d|\/.\/|[a-zà-ú][A-ZÀ-Ú]|[A-Z]\/[a-z]|\b[a-z]\/[a-zA-Z]/.test(x) || /[@{}\\|<>_]/.test(x) || /^(menu|menù|info|via |tel|prenot|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|del giorno|giornal|servizio)/i.test(nudo(x) === x ? x : x.normalize("NFD").replace(/[\u0300-\u036f]/g, "")) || /prenotazion|putignano/i.test(x)) { spezzato = false; continue; }
-      const L = out[out.length - 1].p, basso = x === x.toUpperCase() ? x.toLowerCase() : x[0].toLowerCase() + x.slice(1);
-      if (L.length && !/€/.test(L[L.length - 1]) && (spezzato || /^(con|in|e|di|su|al|alla|al)\b/i.test(x) || (x[0] === x[0].toLowerCase() && /[a-z]/.test(x[0])))) L[L.length - 1] += " " + basso;
-      else L.push(basso);
-      spezzato = /(,|\b(con|in|e|di|su|al|alla))$/i.test(x);
-    }
-    const titolati = out.filter(z => z.t && z.p.length);   // le righe prima del primo titolo sono intestazioni della foto
-    return titolati.length ? titolati : out.filter(z => z.p.length);
-  }
-  // foglio "CHIUSO" (giorno di riposo, ferie) al posto del menu: "" se è un menu vero, altrimenti quando riapre ("Riapre lunedì 28") o "Chiuso"
-  function chiusura(r) {
-    const t = String((r || {}).testo || ""); if (/€/.test(t) || !/^\W*chius[oaie]\W*$/im.test(t) || !/riposo|riapr|ferie/i.test(t) || t.split(/\n+/).filter(x => x.trim()).length > 14) return "";
-    return (/^\W*(riapr[^\n]*)$/im.exec(t) || ["", "Chiuso"])[1].replace(/[\s.]+$/, "");
-  }
   const menuDelGiorno = () => fetch("https://sebastiano-mazzarisi.github.io/Menu/index.html?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("menu"); return r.text(); }).then(datiMenu);
   const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const data = (s, o) => new Date(s + "T12:00").toLocaleDateString("it-IT", o || { weekday: "long", day: "numeric", month: "long" }), su = (t) => t.replace(/^./, x => x.toUpperCase());
@@ -15658,6 +15606,9 @@ window.__puSha256 = (testo) => {
   document.documentElement.classList.add("pu-tv");
   // Echo Show e Fire TV (aperta dal browser Silk con "&echo=1"): comandi a tocco e codice per il telecomando sul telefono
   const ECO = /[?&]echo=1\b/.test(location.search);
+  // PAGINA UNICA (27/12/2026): sulla TV si vede una videata sola con 10 riquadri, aggiornata ogni 10 minuti; niente focus, tour o
+  // sottopagine. La vecchia bacheca con gruppi e videate resta raggiungibile solo con "?tv=1&completa=1".
+  const UNICA = !/[?&]completa=1\b/.test(location.search), OGNI_MS = 10 * 60000;
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const GG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
   const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -15682,7 +15633,32 @@ window.__puSha256 = (testo) => {
     #tv-bacheca .tv-zmeteo { margin: -10px -26px -10px auto; padding: 10px 26px; min-width: 200px; min-height: 90px; display: flex; align-items: center; justify-content: flex-end; border-radius: 30px; }
     #tv-bacheca .tv-meteo-ora { display: flex; align-items: center; gap: 23.04px; font-size: 32.4px; }
     #tv-bacheca .tv-meteo-ora b { font-size: 64.8px; }
-    #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; }
+    #tv-bacheca .tv-ora { font-size: 91.8px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-left: 38.4px; color: #ffffff; }
+    /* pagina unica: 4 colonne per 3 righe; Rosticcerie e Necrologi occupano due celle in verticale */
+    #tv-bacheca.unica { padding: 20px 34px 14px; gap: 14px; }
+    #tv-bacheca.unica .tv-testa { height: 112px; }
+    #tv-bacheca.unica .tv-logo { height: 104px; width: 104px; }
+    #tv-bacheca.unica .tv-griglia { padding: 0; margin: 0; gap: 16px 18px !important; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    #tv-bacheca.unica .tv-box { padding: 10px 20px 12px; border-top-width: 9px; border-radius: 20px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+    #tv-bacheca.unica .tv-box h2 { font-size: 30px; line-height: 1.15; margin: 0 0 6px; flex: none; }
+    #tv-bacheca.unica .tv-box > div { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; overflow: hidden; }
+    #tv-bacheca.unica .tv-box.alto > div { justify-content: flex-start; }
+    #tv-bacheca .u1 { font-size: 40px; font-weight: 900; line-height: 1.08; }
+    #tv-bacheca .u2 { font-size: 27px; font-weight: 700; line-height: 1.2; color: #334155; }
+    #tv-bacheca .u3 { font-size: 24px; font-weight: 600; line-height: 1.2; color: #475569; }
+    #tv-bacheca .u2 b, #tv-bacheca .u3 b { font-weight: 900; color: #0f172a; }
+    #tv-bacheca .ur { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 26px; line-height: 1.2; font-weight: 700; color: #334155; }
+    #tv-bacheca .ur > :first-child { min-width: 0; } #tv-bacheca .ur > :last-child { flex: none; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+    #tv-bacheca .ur small { font-size: 21px; font-weight: 600; color: #475569; }
+    #tv-bacheca .ur + .ur { border-top: 2px solid #e2e8f0; padding-top: 5px; }
+    #tv-bacheca .ur .verde { color: #15803d; }
+    #tv-bacheca .unm { display: flex; gap: 14px; align-items: center; padding: 8px 10px; border-radius: 12px; background: #f1f5f9; }
+    #tv-bacheca .unm.recente { background: #fef9c3; }
+    #tv-bacheca .unm img, #tv-bacheca .unm i { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #cbd5e1; }
+    #tv-bacheca .unm small { display: block; font-size: 22px; font-weight: 700; color: #475569; }
+    #tv-bacheca .unm b { display: block; font-size: 28px; font-weight: 900; line-height: 1.1; }
+    #tv-bacheca .uml { font-size: 23px; line-height: 1.22; font-weight: 600; color: #1e293b; }
+    #tv-bacheca .umt { font-size: 23px; font-weight: 900; color: #9a3412; margin-top: 4px; }
     #tv-bacheca .tv-griglia { flex: 1; min-height: 0; display: grid; gap: 21.6px 26.88px; }
     /* prima videata: i 5 gruppi come nell'app (due per riga, Strumenti su tutta la larghezza) con i loro servizi */
     #tv-bacheca .tv-griglia.aree { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
@@ -16127,6 +16103,7 @@ window.__puSha256 = (testo) => {
 
   const b = document.createElement("div");
   b.id = "tv-bacheca";
+  if (UNICA) b.classList.add("unica");
   b.innerHTML = `
     <div class="tv-testa"><div class="tv-marchio" id="tv-titolo"><img class="tv-logo" src="logo-marchio.png" alt="">
       <div><div class="tv-titolo">Putignano <span>Utile</span></div><div class="tv-data" id="tv-data"></div></div></div>
@@ -17831,7 +17808,7 @@ window.__puSha256 = (testo) => {
     .map(d => d.id === "sez-esatto" ? VIDEO_SEZ : d).concat(k === GRUPPI[0].k ? [QR_SEZ] : []);
   const nomeDi = (d) => ((d.querySelector(".sez-nome") || {}).textContent || "").trim();
   const icoDi = (d) => { const i = d.querySelector(".ico"); return (i && (i.dataset.icona || i.textContent) || "").trim(); };
-  const V = { livello: "aree", area: null, scelta: { aree: "salute" }, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
+  const V = { livello: UNICA ? "unica" : "aree", area: null, scelta: { aree: "salute" }, tipiMem: {}, voce: (() => { try { return localStorage.getItem("tv-voce") === "1"; } catch (e) { return false; } })() };     // videata attuale e riquadro scelto in ogni videata
   function griglia() { return $("tv-griglia"); }
   const chiaveLiv = () => V.livello === "aree" ? "aree" : V.livello === "sintesi" ? "sintesi" + SIN.pagina : V.area;   // videata attuale: chiave del riquadro scelto
 
@@ -17983,9 +17960,163 @@ window.__puSha256 = (testo) => {
     fuocoSintesi(null); disegnaPiede(); giraSintesi();
   }
   function fermaSintesi() { SIN.attivo = false; clearTimeout(SIN.timer); viaFoglio(); disegnaPiede(); }
+  // ===== PAGINA UNICA: 4 riquadri in orizzontale per 3 in verticale. [servizio, titolo, colonna, riga, celle in altezza, contenuto]
+  // Per cambiare la disposizione basta questa tabella.
+  const PAGINA = [
+    ["farmacia", "Farmacia di turno", 1, 1, 1, uFarmacia], ["medici", "Medico di famiglia", 1, 2, 1, uMedico], ["rifiuti", "Rifiuti", 1, 3, 1, uRifiuti],
+    ["meteo", "Meteo Putignano", 2, 1, 1, uMeteo], ["rosticcerie", "Rosticcerie", 2, 2, 2, uRosticcerie],
+    ["decessi", "Necrologi", 3, 1, 2, uNecrologi], ["carburanti", "Benzine", 3, 3, 1, uBenzine],
+    ["traffico", "Traffico", 4, 1, 1, uTraffico], ["carnevale", "Carnevale", 4, 2, 1, uCarnevale], ["nati", "Numeri di Putignano", 4, 3, 1, uNumeri]
+  ];
+  const NO_DATI = "<div class='u3'>Dati non disponibili in questo momento</div>";
+  // scelte personali (medico e rosticceria): dal PC di casa, che le tiene in un file suo (Scelte-TV.txt di Treno-TV) e le passa alla
+  // pagina senza metterle nell'indirizzo né online; aperta da un dispositivo già configurato valgono le scelte di quel dispositivo
+  let SC = {};
+  try { const x = JSON.parse(localStorage.getItem("putignano-utile-scelte") || "{}") || {}; SC = { medico: x.medico || "", rosticceria: (x.rosticcerie || [])[0] || "" }; } catch (e) {}
+  const giornoPiu = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+  const tel = (t) => typeof formattaTel === "function" ? formattaTel(t) : String(t || "");
+  const orario = (f) => String(f).replace(/\s*-\s*/, "–").replace(/\b0(\d):/g, "$1:");
+  const Su = (t) => String(t || "").replace(/^./, x => x.toUpperCase());
+  const traGiorni = (x) => Math.round((new Date(x + "T12:00:00") - new Date(iso(new Date()) + "T12:00:00")) / 86400000);
+  // stessa regola della pagina Farmacie dell'app: calendario dei turni del Comune; negli altri giorni sono tutte aperte
+  function uFarmacia() {
+    const L = ((D.dati && D.dati.farmacie && D.dati.farmacie.turni_comune) || []).slice().sort((a, c) => a.data.localeCompare(c.data));
+    // anno nuovo senza il calendario del Comune: vale l'altra fonte dei turni (giorno per giorno), non "tutte aperte"
+    if (!L.length || L[L.length - 1].data.slice(0, 4) < iso(new Date()).slice(0, 4)) {
+      const ora = new Date(), T = ((D.dati && D.dati.farmacie && D.dati.farmacie.turni) || {})[iso(ora)] || [], x = T.find(f => inTurno(f, ora)) || T[0];
+      return x ? `<div class="u1">${esc(x.nome.replace(/ di Putignano$/, ""))}</div><div class="u2">${esc(x.indirizzo)}<br><b>${esc(tel(x.telefono))}</b></div><div class="u3">Turno: <b>${esc(orario(x.turno))}</b></div>` : NO_DATI;
+    }
+    const oggi = iso(new Date()), t = L.find(x => x.data === oggi), p = L.find(x => x.data > oggi && (!t || x.farmacia !== t.farmacia));
+    const poi = p ? `<div class="u3">${Su(new Date(p.data + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }))}: <b>${esc(p.farmacia)}</b></div>` : "";
+    if (t) return `<div class="u1">${esc(t.farmacia)}</div><div class="u2">${esc(t.indirizzo)}<br><b>${esc(tel(t.telefono))}</b></div>${poi}`;
+    const n = farmaciaReperibile(L, new Date());
+    return `<div class="u1">Tutte aperte oggi</div>` + (n ? `<div class="u3">Di notte reperibile <b>${esc(n.farmacia)}</b>, solo con ricetta urgente</div>` : "") + poi;
+  }
+  function uMedico() {
+    const L = (D.medici && D.medici.medici) || [], m = SC.medico && L.find(x => x.nome.toLowerCase() === SC.medico.toLowerCase());
+    if (!L.length) return NO_DATI;
+    const G = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"], ora = new Date(), festa = (d) => festivoNazionale(d);
+    if (m) {
+      const st = statoMedico(m), dopo = [1, 2, 3, 4, 5, 6, 7].map(giornoPiu).find(d => !festa(d) && ((m.orari || {})[G[d.getDay()]] || []).length);
+      return `<div class="u1">${esc(m.nome)}</div><div class="u2"><b>${esc(tel(m.telefono))}</b> · ${esc(m.indirizzo)}</div><div class="u2"><b>${festa(ora) ? "Oggi è festivo" : esc(st.testo)}</b></div>` +
+        (dopo ? `<div class="u3">${traGiorni(iso(dopo)) === 1 ? "Domani" : Su(GG[dopo.getDay()])}: <b>${m.orari[G[dopo.getDay()]].map(orario).map(esc).join(", ")}</b></div>` : "");
+    }
+    // nessun medico scelto (TV di altri): chi riceve adesso, oppure chi riceve più tardi
+    const min = ora.getHours() * 60 + ora.getMinutes(), M = (x) => { const [h, y] = String(x).split(":"); return +h * 60 + (+y || 0); }, qui = [], poi = [];
+    if (!festa(ora)) L.forEach(x => ((x.orari || {})[G[ora.getDay()]] || []).forEach(f => { const [a, z] = f.split("-"); if (min >= M(a) && min < M(z)) qui.push([x, "fino alle " + z.trim(), M(z)]); else if (min < M(a)) poi.push([x, "dalle " + a.trim(), M(a)]); }));
+    const E = (qui.length ? qui : poi).sort((a, c) => a[2] - c[2]);
+    return E.length ? `<div class="u3"><b>${qui.length ? "In studio adesso" : "Più tardi, oggi"}</b></div>` + E.slice(0, 4).map(([x, q]) => `<div class="ur"><span>${esc(x.cognome)}</span><span>${esc(orario(q))}</span></div>`).join("")
+      : `<div class="u1">Nessuno in studio</div><div class="u2">Guardia medica: <b>116 117</b></div>`;
+  }
+  function uRifiuti() {
+    const v = (n) => { const x = ritiroDel(giornoPiu(n)); return { t: x.voci.join(" + ").replace(" (indifferenziato)", "") || "Niente", c: x.voci.length ? x.colore : "#334155" }; }, a = v(1), c = v(2);
+    return `<div class="u3">Stasera esponi</div><div class="u1" style="color:${a.c}">${esc(a.t)}</div><div class="u3">Domani sera: <b>${esc(c.t.toLowerCase())}</b></div>`;
+  }
+  function uMeteo() {
+    const m = typeof meteoDati !== "undefined" ? meteoDati : null; if (!m || !m.daily) return NO_DATI;
+    const g = m.daily, n = (x) => Math.round(x) + 0, A = D.dati && D.dati.allerta && D.dati.allerta.giorni || {};
+    // tempo prevalente dalle 7 alle 20, come nel servizio Meteo (non il fenomeno peggiore della giornata)
+    const prevale = (i) => { const c = {}; for (let o = i * 24 + 7; o <= i * 24 + 20; o++) { const w = m.hourly.weather_code[o]; if (w !== undefined) c[w] = (c[w] || 0) + 1; }
+      const k = Object.keys(c).sort((x, y) => c[y] - c[x] || y - x)[0]; return k === undefined ? g.weather_code[i] : +k; };
+    return [0, 1, 2].map(i => { const d = g.time[i], [ico, che] = meteoDi(prevale(i)), al = A[d] && /gialla|arancione|rossa/.test(A[d].livello) ? A[d].livello : "", p = g.precipitation_probability_max[i] || 0;
+      return `<div class="ur"><span>${ico} <b>${i === 0 ? "Oggi" : i === 1 ? "Domani" : Su(GG[new Date(d + "T12:00:00").getDay()])}</b><br><small>${al ? "Allerta " + al : esc(che)}${p ? " · pioggia " + p + "%" : ""}</small></span><span>${n(g.temperature_2m_min[i])}° / ${n(g.temperature_2m_max[i])}°</span></div>`; }).join("");
+  }
+  function uRosticcerie() {
+    const M = D.menu; if (!M || !M.shops) return NO_DATI;
+    const oggi = iso(new Date()), PM = window.__puMenu, mia = (x) => SC.rosticceria && x.s.nome.toLowerCase() === SC.rosticceria.toLowerCase();
+    const T = M.shops.map((s, i) => { const x = (M.results || [])[i] || {}, diOggi = x.menu_date === oggi, riposo = diOggi ? PM.chiusura(x) : "";
+      return { s, diOggi, riposo, P: diOggi && !riposo ? PM.portate(x, M.correzioni_ocr) : [] }; });
+    const conta = (x) => x.P.reduce((a, z) => a + z.p.length, 0), leggibili = T.filter(x => conta(x) >= 3), scelta = leggibili.find(mia) || leggibili[0], pref = T.find(mia);
+    const stato = (x) => x.riposo ? (/^riapr/i.test(x.riposo) ? x.riposo.toLowerCase() : "chiusa") : "";
+    let h = "";
+    if (pref && pref !== scelta) h += `<div class="u2"><b>${esc(pref.s.nome)}</b>: ${pref.riposo ? "oggi chiusa" + (stato(pref) !== "chiusa" ? ", " + esc(stato(pref)) : "") : pref.diOggi ? "il menu di oggi c'è" : "menu di oggi non ancora uscito"}</div>`;
+    if (scelta && h) h += '<div style="border-top:2px solid #e2e8f0;margin:3px 0"></div>';
+    if (scelta) h += `<div class="u1" style="font-size:34px">${esc(scelta.s.nome)}</div><div class="u3"><b>${esc(String(scelta.s.telefono || "").replace(/[-.]/g, " "))}</b> · menu di oggi</div>` +
+      scelta.P.map(z => (z.t ? `<div class="umt">${esc(z.t)}</div>` : "") + z.p.map(p => `<div class="uml">${esc(Su(p))}</div>`).join("")).join("");
+    const altre = T.filter(x => x !== scelta && x !== pref && x.diOggi && !x.riposo), chiuse = T.filter(x => x !== pref && x.riposo);
+    if (altre.length) h += `<div class="u3 ucoda" style="margin-top:6px">${scelta ? "Menu di oggi anche da" : "Menu di oggi da"} <b>${altre.map(x => esc(x.s.nome)).join(", ")}</b></div>`;
+    if (chiuse.length) h += `<div class="u3 ucoda">Chiuse oggi: ${chiuse.map(x => esc(x.s.nome)).join(", ")}</div>`;
+    return h || "<div class='u2'>I menu di oggi non sono ancora usciti</div>";
+  }
+  function uNecrologi() {
+    const L = ((D.decessi && D.decessi.decessi) || []).slice().sort((x, y) => String(y.data_iso || "").localeCompare(String(x.data_iso || ""))).slice(0, 6);
+    if (!L.length) return NO_DATI;
+    return L.map(d => { const n = traGiorni(d.data_iso) * -1;
+      return `<div class="unm${necroRecente(d) ? " recente" : ""}">${d.foto ? `<img alt="" src="${esc(d.foto)}" onerror="this.replaceWith(document.createElement('i'))">` : "<i></i>"}<div><small>${n < 1 ? "Oggi" : n === 1 ? "Ieri" : n + " giorni fa"}${+d.eta > 0 ? " · " + d.eta + " anni" : ""}</small><b>${esc(d.nome || d.titolo)}</b></div></div>`; }).join("");
+  }
+  function uBenzine() {
+    const C = D.dati && D.dati.carburanti; if (!Array.isArray(C)) return NO_DATI;
+    return ["Benzina", "Gasolio", "GPL", "Metano"].map(k => { let m = null;
+      C.forEach(s => (s.prezzi || []).forEach(p => { if (p.carburante === k && p.prezzo > 0 && (p.self || /GPL|Metano/.test(k)) && (!m || p.prezzo < m.p)) m = { p: p.prezzo, s }; }));
+      return m ? `<div class="ur"><span><b>${k}</b> <small>${esc(m.s.bandiera)}</small></span><span class="verde">${euro(m.p)}</span></div>` : ""; }).join("") || NO_DATI;
+  }
+  function uTraffico() {
+    const T = window.__puTraffico; if (!T) return NO_DATI;
+    return `<div class="u1" style="color:${T.col}">${esc(T.liv)}</div><div style="flex:none;height:14px;border-radius:7px;background:#e2e8f0;overflow:hidden"><div style="height:100%;width:${Math.max(3, Math.min(100, T.v))}%;background:${T.col}"></div></div>` +
+      `<div class="u3">Più traffico alle <b>${esc(T.picco)}</b></div>` + (T.tranquille ? `<div class="u3">Più tranquillo: <b>${esc(T.tranquille)}</b></div>` : "") + (T.vie ? `<div class="u3"><b>${T.vie}</b> strad${T.vie === 1 ? "a" : "e"} negli avvisi del Comune</div>` : "");
+  }
+  function uCarnevale() {
+    const C = D.carnevale; if (!C || !Array.isArray(C.eventi)) return NO_DATI;
+    const E = C.eventi.filter(e => e.data >= iso(new Date())).sort((a, c) => a.data.localeCompare(c.data)); if (!E.length) return "<div class='u2'>Nessun evento in programma</div>";
+    const n = traGiorni(E[0].data), g = (e) => new Date(e.data + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" }), sf = E.find((e, i) => i && e.sfilata);
+    return `<div class="u1">${n === 0 ? "Oggi" : n === 1 ? "Domani" : "Tra " + n + " giorni"}</div><div class="u2"><b>${esc(E[0].titolo)}</b>, ${g(E[0])}</div>` +
+      (sf ? `<div class="u3">${g(sf)}: ${esc(sf.titolo)}</div>` : E[1] ? `<div class="u3">${g(E[1])}: ${esc(E[1].titolo)}</div>` : "");
+  }
+  function uNumeri() {
+    const a = ((D.numeri && D.numeri.anni) || [])[0]; if (!a) return NO_DATI;
+    const n = (x) => String(Math.round(+x || 0)).replace(/\B(?=(\d{3})+$)/g, "."), mese = +String(D.numeri.ultimo_mese || "").slice(5, 7);
+    const due = (x, y) => `<div class="ur"><span>${x[0]} <b>${n(x[1])}</b></span><span style="font-weight:700;color:#334155">${y[0]} <b style="color:#0f172a">${n(y[1])}</b></span></div>`;
+    return `<div class="u1">${n(a.pop_fine)} <span class="u3">abitanti</span></div>` + due(["Nati", a.nati], ["Decessi", a.morti]) + due(["Arrivati", a.arrivati], ["Partiti", a.partiti]) +
+      `<div class="u3">${mese && !a.completo ? "Gennaio–" + new Date(2000, mese - 1, 1).toLocaleDateString("it-IT", { month: "long" }) + " " + a.anno : "Anno " + a.anno} (ISTAT)</div>`;
+  }
+  function disegnaUnica() {
+    const g = griglia();
+    if (!g.dataset.unica) {
+      g.dataset.unica = "1"; g.className = "tv-griglia";
+      g.innerHTML = PAGINA.map(([k, t, c, rg, alt]) => { const d = $("sez-" + k), a = d && GRUPPI.find(x => x.k === (AREA_TV[d.id] || d.dataset.area));
+        return `<div class="tv-box${alt > 1 ? " alto" : ""}" data-u="${k}" style="grid-column:${c};grid-row:${rg} / span ${alt};--c:${(a || GRUPPI[0]).c}"><h2>${esc(t)}</h2><div></div></div>`; }).join("");
+    }
+    PAGINA.forEach(([k, , , , , fa]) => {
+      const box = g.querySelector(`[data-u="${k}"]`), x = box.lastElementChild; let h = "";
+      try { h = fa(); } catch (e) { h = NO_DATI; }
+      if (x.dataset.h === h) return;
+      if (h === NO_DATI && x.dataset.h) return;                        // dato mancante per un attimo: resta quello di prima
+      x.dataset.h = h; x.innerHTML = h; entra(x, k);
+    });
+    return false;
+  }
+  // tutto deve stare nel riquadro: se avanza posto il testo cresce; se manca, prima si rimpicciolisce il testo (non sotto il 78%), poi si tolgono le ultime voci degli elenchi lunghi
+  function entra(x, k) {
+    const troppo = () => x.scrollHeight > x.clientHeight + 1 || [...x.children].some(c => c.scrollWidth > c.clientWidth + 1), voci = k === "decessi" ? ".unm" : ".uml, .umt";
+    const restringi = (minimo) => { for (let z = 1; z >= minimo - 0.001; z -= 0.04) { x.style.zoom = z.toFixed(2); if (!troppo()) return true; } return false; };
+    for (let z = k === "rosticcerie" || k === "decessi" ? 1.1 : 1.3; z > 1.01; z -= 0.05) { x.style.zoom = z.toFixed(2); if (!troppo()) return; }   // c'è posto: testo più grande
+    if (restringi(0.78)) return;
+    for (let L = x.querySelectorAll(voci); L.length > 1 && troppo(); L = x.querySelectorAll(voci)) L[L.length - 1].remove();
+    const u = [...x.querySelectorAll(voci)].pop(); if (u && u.classList.contains("umt")) u.remove();   // titolo rimasto senza piatti
+    if (troppo()) restringi(0.6);
+  }
+  // ogni 10 minuti: si rileggono tutti i dati e si ridisegna; se online c'è una versione nuova dell'app si ricarica la pagina
+  let versione = "", inGiro = false;
+  async function aggiornaUnica() {
+    if (inGiro) return; inGiro = true;
+    const entro = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(z => setTimeout(z, ms))]);   // un sito lento non blocca gli altri
+    try {
+      const v = await entro(fetch("index.html?v=" + Date.now(), { method: "HEAD", cache: "no-store" }).then(x => x.ok ? x.headers.get("etag") || "" : ""), 15000);
+      if (v && versione && v !== versione) { location.reload(); return; }
+      versione = v || versione;
+      await Promise.all([
+        entro(caricaDati(), 25000),
+        entro(caricaMeteo().then(() => caricaTraffico()), 25000),
+        entro(fetch("https://sebastiano-mazzarisi.github.io/Menu/index.html?t=" + Date.now(), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error("menu"); return x.text(); }).then(t => { D.menu = window.__puMenu.datiMenu(t); }), 25000)
+      ]);
+      if (D.letti && Date.now() - D.letti < 60000) D.unica = Date.now();
+    } finally { inGiro = false; }
+    disegna();
+  }
   function disegnaLivello() {
     const g = griglia();
     if (!g) return;
+    if (UNICA) return disegnaUnica();
     let h = "", chiave = chiaveLiv();
     b.classList.toggle("in-area", V.livello === "area");
     if (V.livello === "aree") {
@@ -18096,6 +18227,11 @@ window.__puSha256 = (testo) => {
     disegnaPiede();
   }
   function disegnaPiede() {
+    if (UNICA) {
+      const hm = (t) => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      $("tv-piede").textContent = D.unica ? "Pagina aggiornata alle " + hm(D.unica) + " · si aggiorna da sola ogni 10 minuti" : "";
+      return;
+    }
     const agg = D.dati && D.dati.ultimo_aggiornamento;
     const pagSn = V.livello === "sintesi" && !b.classList.contains("dettaglio") ? `Pagina ${SIN.pagina + 1} di ${pagineSintesi().length}` : "";
     $("tv-piede").textContent = TOUR.nota ? TOUR.nota : pagSn ? (SIN.attivo ? `▶ ${pagSn} · cambia ogni ${SINTESI_MS / 1000} secondi · ${ECO ? "tocca" : "un tasto qualsiasi"} per fermarla`
@@ -18106,7 +18242,15 @@ window.__puSha256 = (testo) => {
     if ($("tv-ora")) $("tv-ora").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     if ($("tv-data")) $("tv-data").textContent = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
-  window.addEventListener("load", () => {
+  if (UNICA) window.addEventListener("load", () => {
+    orologio(); setInterval(orologio, 1000);
+    setTimeout(aggiornaUnica, 1500);                                 // prima l'app finisce la sua lettura iniziale
+    setInterval(aggiornaUnica, OGNI_MS);
+    // cambio di giorno: farmacia, rifiuti e date valgono subito, senza aspettare i 10 minuti
+    let giorno = iso(new Date()); setInterval(() => { const g = iso(new Date()); if (g !== giorno) { giorno = g; disegna(); } }, 20000);
+    if (window.parent !== window) { let n = 0; const chiedi = setInterval(() => { if (SC.dalPc || ++n > 20) return clearInterval(chiedi); try { parent.postMessage({ pu: "scelte?" }, "*"); } catch (e) {} }, 1000); }
+  });
+  else window.addEventListener("load", () => {
     orologio(); caricaDati();
     setInterval(orologio, 1000);
     setInterval(disegna, 30000);                      // farmacia, che butto e meteo cambiano con l'ora
@@ -18365,6 +18509,7 @@ window.__puSha256 = (testo) => {
     const d = $("tv-chiudi");
     if (!d) return;
     k = String(k || "");
+    if (UNICA && k === "Esci") { d.classList.remove("aperta"); return; }
     if (k === "Esci") {                                              // ESC del telefono: si chiude tutto e si torna alla prima videata
       if (TOUR.attivo) fermaTour();
       viaFoglio(); d.classList.remove("aperta");
@@ -18402,6 +18547,8 @@ window.__puSha256 = (testo) => {
       else if (indietro) chiudiDettaglio();
       return;
     }
+    // pagina unica: niente da scegliere; OK o Indietro chiedono solo se chiudere
+    if (UNICA && !d.classList.contains("aperta")) { if (ok || indietro) d.classList.add("aperta"); return; }
     if (!d.classList.contains("aperta")) {
       const scelto = document.querySelector("#tv-griglia > .tv-cornice");
       if (ok && $("tv-titolo").classList.contains("tv-cornice")) { avviaTour(); return; }     // OK sul titolo: tour a voce
@@ -18482,10 +18629,10 @@ window.__puSha256 = (testo) => {
   // TOCCO: il tasto Indietro compare dalla prima volta che si tocca lo schermo (sull'Echo c'è subito), fuori dalla prima videata.
   // Trascinando il dito si scorre: su/giù negli elenchi, destra/sinistra tra le scelte e tra le pagine di sintesi.
   let conTocco = ECO, dito = null;
-  setInterval(() => { const x = $("tv-indietro"); if (x) x.hidden = !conTocco || TOUR.attivo || SIN.attivo || (V.livello === "aree" && !b.classList.contains("dettaglio")); }, 200);
+  setInterval(() => { const x = $("tv-indietro"); if (x) x.hidden = UNICA || !conTocco || TOUR.attivo || SIN.attivo || (V.livello === "aree" && !b.classList.contains("dettaglio")); }, 200);
   document.addEventListener("touchstart", (e) => { conTocco = true; dito = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, asse: "" } : null; }, { passive: true });
   document.addEventListener("touchmove", (e) => {
-    if (!dito || e.touches.length !== 1 || TOUR.attivo) return;
+    if (UNICA || !dito || e.touches.length !== 1 || TOUR.attivo) return;
     const dett = b.classList.contains("dettaglio"), sintesi = !dett && V.livello === "sintesi";
     if (!dett && !sintesi) return;
     const dx = e.touches[0].clientX - dito.x, dy = e.touches[0].clientY - dito.y, passo = innerHeight / 14;
@@ -18506,6 +18653,10 @@ window.__puSha256 = (testo) => {
   }
   window.addEventListener("message", (e) => {
     if (e.data && e.data.pu === "tele" && e.source === window.parent) ascoltaTele(e.data.chiave);
+    if (UNICA && e.data && e.data.pu === "scelte" && e.source === window.parent) {   // medico e rosticceria scelti, dal PC di casa
+      SC = { medico: String(e.data.medico || SC.medico || ""), rosticceria: String(e.data.rosticceria || SC.rosticceria || ""), dalPc: true };
+      if (D.letti) disegna();
+    }
     if (e.data && e.data.pu === "tasto") tasto(e.data.k);
     if (e.data && e.data.pu === "ignora") {                         // il PC sta per mandare una freccia: non va eseguita
       ignoraFino = Date.now() + 6000;
@@ -18537,6 +18688,7 @@ window.__puSha256 = (testo) => {
       if (r && df && df.ok) { const v = (V.voci || []).find(x => x.id === r.dataset.id); if (v) df.ok(v); }   // clic = OK
       return;
     }
+    if (UNICA) { if (ECO) tasto("Enter"); return; }                                // pagina unica: il clic non fa nulla (sull'Echo chiede se chiudere)
     if (SIN.attivo) { tasto("Enter"); return; }                                    // pagine di sintesi: il clic le ferma
     const suAlto = V.livello !== "area" && (e.target.closest("#tv-titolo") ? "tv-titolo" : e.target.closest("#tv-zmeteo") ? "tv-zmeteo" : "");
     if (suAlto) {                                                                  // clic sul titolo: tour; sul meteo: pagine di sintesi

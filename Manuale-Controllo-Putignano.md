@@ -99,6 +99,7 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   (righe gialle del tabellone) che contengono la parola nella riga o tra le fermate ("Segui il treno"). Non si confrontano i pulsanti
   "dal vivo" (aeroporto e parcheggio: la videata si riempie solo all'apertura).
 - D2e: gli **archivi** dei servizi sono disponibili alla ricerca (oltre 300 schede).
+- D2t: la **pagina per la TV di casa** (`?tv=1`) ha i suoi 10 riquadri, tutti con i dati e senza testo tagliato.
 - D2f: **copertura dei dati ricercabili**: per ogni servizio si contano le schede (dati, menu delle
   rosticcerie, fermate dei treni, voli, calendario della raccolta, previsioni del meteo…) e le voci della pagina.
   Un servizio con zero informazioni compare nell'avviso (esclusi gli strumenti: Parcheggio, Esatto!, Contatti,
