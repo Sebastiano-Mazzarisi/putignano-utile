@@ -955,7 +955,41 @@
     .tle-nota { font-size: .88rem; color: #b45309; font-weight: 700; text-align: center; }
     .tle-nota:empty { display: none; }
     .tle-togli { appearance: none; width: 100%; min-height: 54px; border: 2px solid #dc2626; border-radius: 14px; background: #fff; color: #dc2626; font-weight: 900; font-size: 1.1rem; padding: 8px 12px; cursor: pointer; }
-    /* finestra "Ricerca dispositivi" (un tocco sul tasto 📺) */
+    /* un tocco sul tasto 📺: subito la pagina della TV a tutto schermo; sopra, la finestra che segue il collegamento */
+    #tvp { position: fixed; inset: 0; z-index: 1230; background: #0b1f4d; display: flex; align-items: center; justify-content: center; }
+    #tvp[hidden] { display: none; }
+    #tvp.pronta-dietro { visibility: hidden; pointer-events: none; z-index: -1; }   /* preparata in anticipo, non si vede */
+    #tvp .tvp-foglio { position: relative; overflow: hidden; flex: none; }
+    #tvp .tvp-attesa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #dbeafe; font-weight: 800; font-size: 1.05rem; }
+    #tvp .tvp-attesa img { width: 84px; height: 84px; object-fit: contain; background: #fff; border-radius: 16px; padding: 5px; box-sizing: border-box; }
+    #tvp iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+    #tvp.carica iframe { opacity: 1; } #tvp.carica .tvp-attesa { display: none; }
+    #tvp .tvp-x { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); appearance: none; font: inherit; font-weight: 900; font-size: 1.05rem;
+      min-height: 46px; padding: 8px 18px; border-radius: 23px; border: 2px solid #1e40af; background: #fff; color: #1e40af; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+    /* la finestra non copre tutto: la pagina dietro resta ben visibile; col telefono in verticale la pagina sta in alto e la finestra sotto */
+    .tvr-ov.sopra, .tle-ov.sopra { background: rgba(11, 31, 77, .28); }
+    .tvr-passi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-weight: 700; color: #64748b; }
+    .tvr-passi li { display: flex; gap: 10px; align-items: center; }
+    .tvr-passi li::before { content: ""; flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 3px solid #cbd5e1; }
+    .tvr-passi li.ora { color: #9a3412; } .tvr-passi li.ora::before { border-color: #f97316; }
+    .tvr-passi li.fatto { color: #15803d; } .tvr-passi li.fatto::before { content: "✓"; border: 0; background: #16a34a; color: #fff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .tvr-ov.eco .tvr-passi, .tvr-ov.fermo .tvr-passi { display: none; }
+    .tle-torna { appearance: none; width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: #1e40af; color: #fff; font: inherit; font-weight: 900; font-size: 1.1rem; padding: 8px 12px; cursor: pointer; }
+    @media (orientation: portrait) {
+      #tvp { align-items: flex-start; padding-top: max(10px, env(safe-area-inset-top)); }
+      .tvr-ov.sopra, .tle-ov.sopra { align-items: flex-end !important; padding-bottom: max(76px, calc(66px + env(safe-area-inset-bottom))) !important; }
+      .tvr-ov.sopra .tvr-box, .tle-ov.sopra .tle-box { max-width: 460px; margin: 0 auto; max-height: calc(100dvh - 56.25vw - 110px); overflow-y: auto; }
+    }
+    .tvr-ov.sopra .tvr-eco-apri { display: none; }   /* la TV di casa non ne ha bisogno: toccando un Echo dell'elenco le istruzioni compaiono lo stesso */
+    /* telefono in orizzontale: passi e Annulla a sinistra, TV trovate a destra */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .tvr-ov.sopra:not(.eco) .tvr-box { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; gap: 8px 18px; max-width: 600px; max-height: 94vh; padding: 14px 18px; }
+      .tvr-ov.sopra:not(.eco) .tvr-box > * { grid-column: 1; }
+      .tvr-ov.sopra:not(.eco) .tvr-nota { grid-column: 2; grid-row: 1 / 3; align-self: start; }
+      .tvr-ov.sopra:not(.eco) .tvr-lista { grid-column: 2; grid-row: 3 / 5; align-self: stretch; }
+      .tvr-ov.sopra:not(.eco) .tvr-annulla { grid-row: 4; } .tvr-ov.sopra:not(.eco) .tvr-codice { grid-row: 3; align-self: end; }
+    }
+    /* finestra "Collegamento alla TV" (un tocco sul tasto 📺) */
     .tvr-ov { z-index: 1250; padding: 12px !important; align-items: center !important; }
     .tvr-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 420px; max-height: 88vh; border-radius: 18px; padding: 18px; box-sizing: border-box;
       display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(15,23,42,.35); }
@@ -5250,7 +5284,7 @@ window.__puSha256 = (testo) => {
     (function () {
       const btn = document.getElementById("btn-tv");
       // la TV di casa si comanda tramite il PC di Nino: l'icona c'è solo sui suoi dispositivi (mai con "#test")
-      if (!btn || !window.__puTvAttiva || window.PU_TEST || !(VOCE_GESTORE || conCodice())) return;
+      if (!btn || !window.__puTvAttiva || window.PU_TEST || /[?&]tv=1\b/.test(location.search) || !(VOCE_GESTORE || conCodice())) return;
       const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const CAST_POSSIBILE = !IOS && !!window.chrome && /Chrome\//.test(navigator.userAgent) && window.isSecureContext;
       const URL_TV = location.origin + location.pathname + "?tv=1";
@@ -5321,7 +5355,7 @@ window.__puSha256 = (testo) => {
       // finestra sparisce, al suo posto il telecomando. Tocco sul verde = telecomando. Tenendo premuto si apre la finestra con anteprima e altre scelte.
       let collego = false, giro = 0;
       const SCELTA_AUTO = 10;
-      const RC = { ov: null, lista: [], stato: "", scelta: null, mani: false, prima: null, da: 0, falliti: new Set() };
+      const RC = { ov: null, lista: [], stato: "", scelta: null, mani: false, prima: null, da: 0, falliti: new Set(), pcOk: false };
       const K_TV_CASA = "putignano-utile-tv-di-casa";                   // ultima TV collegata: se è accesa si usa subito, senza scegliere
       const tvDiCasa = () => { try { return localStorage.getItem(K_TV_CASA) || ""; } catch (e) { return ""; } };
       const puo = (d) => (d.c === undefined ? "schermo" : d.c) === "schermo";
@@ -5329,9 +5363,9 @@ window.__puSha256 = (testo) => {
         if (!si) { if (RC.ov) RC.ov.hidden = true; return; }
         if (!RC.ov) {
           const w = RC.ov = document.createElement("div");
-          w.className = "segui-ov tvr-ov";
-          w.innerHTML = "<div class='tvr-box' role='dialog' aria-modal='true' aria-label='Ricerca dispositivi'>" +
-            "<div class='tvr-titolo'><span class='tvr-giro' aria-hidden='true'></span><b>Ricerca dispositivi</b></div>" +
+          w.className = "segui-ov tvr-ov sopra";
+          w.innerHTML = "<div class='tvr-box' role='dialog' aria-modal='true' aria-label='Collegamento alla TV'>" +
+            "<div class='tvr-titolo'><span class='tvr-giro' aria-hidden='true'></span><b>Collegamento alla TV</b></div><ol class='tvr-passi'><li>Cerco la TV</li><li>Mando la pagina alla TV</li><li>La TV apre la pagina</li></ol>" +
             "<div class='tvr-nota' aria-live='polite'></div><div class='tvr-lista'></div>" +
             "<button type='button' class='tvr-codice' hidden>🔒 Inserisci il codice del PC</button>" +
             "<button type='button' class='tvr-eco-apri'>Echo Show o Fire TV</button>" +
@@ -5357,7 +5391,7 @@ window.__puSha256 = (testo) => {
           // chi tocca o scorre la finestra sta scegliendo: la partenza automatica si ferma
           ["pointerdown", "wheel"].forEach(ev => w.addEventListener(ev, (e) => {
             if (!e.target.closest(".tvr-annulla, .tvr-codice") && RC.prima) { RC.mani = true; mostra(); } }, { passive: true }));
-          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) { e.preventDefault(); annulla(); } });
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) { e.preventDefault(); e.stopImmediatePropagation(); annulla(); } });
         }
         RC.ov.hidden = false;
       }
@@ -5368,7 +5402,7 @@ window.__puSha256 = (testo) => {
         const w = RC.ov; if (!w) return;
         if (si) { giro++; collego = false; RC.scelta = null; RC.prima = null; nota = ""; colora(); }   // la ricerca in corso si ferma
         w.classList.toggle("eco", si); w.querySelector(".tvr-eco").hidden = !si;
-        w.querySelector(".tvr-titolo b").textContent = si ? "Echo Show o Fire TV" : "Ricerca dispositivi";
+        w.querySelector(".tvr-titolo b").textContent = si ? "Echo Show o Fire TV" : "Collegamento alla TV";
         w.querySelector(".tvr-eco-nota").textContent = "";
       }
       const urlTasto = (chiave, k, t) => URL_RICH + "tk-" + window.__puSha256(chiave + ":canale").slice(0, 8) + "-" + k + "-" + window.__puSha256(chiave + ":" + k + ":" + t).slice(0, 8) + ".json";
@@ -5407,6 +5441,8 @@ window.__puSha256 = (testo) => {
       function mostra() {
         if (!RC.ov) return;
         const w = RC.ov, resta = RC.prima && !RC.mani && !RC.scelta ? Math.max(1, Math.ceil(SCELTA_AUTO - (Date.now() - RC.da) / 1000)) : 0;
+        const a = !RC.scelta ? 0 : RC.pcOk ? 2 : 1;                       // a che punto è il collegamento
+        w.querySelectorAll(".tvr-passi li").forEach((x, n) => { x.className = n < a ? "fatto" : n === a ? "ora" : ""; });
         w.querySelector(".tvr-nota").textContent = RC.scelta ? "Mi collego a «" + RC.scelta.n + "»…"
           : RC.prima && !RC.mani ? "Tocca la TV da usare. Tra " + resta + " second" + (resta === 1 ? "o" : "i") + " scelgo «" + RC.prima.n + "»."
           : RC.lista.some(puo) ? "Tocca la TV da usare." : RC.stato;
@@ -5481,8 +5517,14 @@ window.__puSha256 = (testo) => {
           if (!RC.scelta) continue;
           const tv = RC.scelta;
           nota = "Invio a «" + tv.n + "»…"; colora(); mostra();
-          const ok = await mandaRemota("ca", K, tv.i);
+          RC.pcOk = false;
+          const ok = await mandaRemota("ca", K, tv.i, (x) => {          // il PC risponde "in corso": sta aprendo la pagina sulla TV
+            if (!vivo()) return false;
+            if (x && !RC.pcOk) { RC.pcOk = true; mostra(); }
+            return true;
+          });
           if (!vivo()) return;
+          RC.pcOk = false;
           if (ok) {
             salvaAttiva({ n: tv.n, t: Date.now() });
             try { localStorage.setItem(K_TV_CASA, tv.n); } catch (e) {}
@@ -5505,17 +5547,18 @@ window.__puSha256 = (testo) => {
         if (!si) { if (TL.ov) TL.ov.hidden = true; return; }
         if (!TL.ov) {
           const w = TL.ov = document.createElement("div");
-          w.className = "segui-ov tle-ov";
+          w.className = "segui-ov tle-ov sopra";
           w.innerHTML = "<div class='tle-box' role='dialog' aria-modal='true' aria-label='Putignano Utile sulla TV'>" +
             "<div class='tle-testa'><span class='tle-nome'></span><button type='button' class='tle-x' aria-label='Chiudi questa finestra'>✕</button></div>" +
-            "<div class='tle-dice'>Putignano Utile è sulla TV e si aggiorna da sola ogni 10 minuti.</div>" +
-            "<div class='tle-nota' aria-live='polite'></div><button type='button' class='tle-togli'>Togli dalla TV</button></div>";
+            "<div class='tle-dice'><b style='color:#15803d'>✓ Collegata.</b> La pagina è sulla TV e si aggiorna da sola ogni 10 minuti.</div>" +
+            "<div class='tle-nota' aria-live='polite'></div><button type='button' class='tle-torna'>Torna all'app</button><button type='button' class='tle-togli'>Togli dalla TV</button></div>";
           document.body.appendChild(w);
           w.addEventListener("click", (e) => {
             if (e.target.closest(".tle-x")) return telecomando(false);
-            if (e.target.closest(".tle-togli")) { telecomando(false); togliDallaTv(); }
+            if (e.target.closest(".tle-torna")) { telecomando(false); return pagina(false); }
+            if (e.target.closest(".tle-togli")) { telecomando(false); pagina(false); togliDallaTv(); }
           });
-          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) { e.preventDefault(); telecomando(false); } });
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) { e.preventDefault(); e.stopImmediatePropagation(); telecomando(false); } });
         }
         TL.ov.querySelector(".tle-nome").textContent = "📺 " + ((leggiAttiva() || {}).n || "TV");
         notaTele(""); TL.ov.hidden = false;
@@ -5526,7 +5569,44 @@ window.__puSha256 = (testo) => {
         btn.classList.add("chiudo");
         (att.eco ? fermaEco() : att.cast ? fermaCast() : ferma()).finally(() => { btn.classList.remove("chiudo"); colora(); });
       }
+      // ---- PAGINA DELLA TV nell'app: la stessa videata, a tutto schermo. Si prepara qualche secondo dopo l'apertura dell'app, così
+      // al tocco compare subito; mentre non si vede non rilegge i dati.
+      let foglio = null;
+      function preparaPagina() {
+        if (foglio) return;
+        foglio = document.createElement("div"); foglio.id = "tvp"; foglio.className = "pronta-dietro"; foglio.setAttribute("aria-hidden", "true");
+        foglio.innerHTML = "<div class='tvp-foglio'><div class='tvp-attesa'><img alt='' src='logo-marchio.png'>Preparo la pagina…</div>" +
+          "<iframe src='" + location.pathname + "?tv=1&anteprima=1&app=1' title='Putignano Utile come si vede sulla TV' tabindex='-1' scrolling='no'></iframe></div>" +
+          "<button type='button' class='tvp-x'>✕ Chiudi</button>";
+        document.body.appendChild(foglio);
+        foglio.querySelector(".tvp-x").addEventListener("click", () => pagina(false));
+        adattaPagina();
+      }
+      function adattaPagina() {
+        if (!foglio) return;
+        const k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080), f = foglio.querySelector(".tvp-foglio");
+        f.style.width = Math.floor(1920 * k) + "px"; f.style.height = Math.floor(1080 * k) + "px";
+        f.querySelector("iframe").style.transform = "scale(" + k + ")";
+      }
+      const diAllaPagina = (si) => { try { foglio.querySelector("iframe").contentWindow.postMessage({ pu: "vista", si }, location.origin); } catch (e) {} };
+      const paginaAperta = () => !!foglio && !foglio.classList.contains("pronta-dietro");
+      function pagina(si) {
+        if (!si && !foglio) return;
+        preparaPagina();
+        foglio.classList.toggle("pronta-dietro", !si); foglio.setAttribute("aria-hidden", String(!si));
+        document.documentElement.style.overflow = si ? "hidden" : "";
+        adattaPagina(); diAllaPagina(si);
+      }
+      window.addEventListener("message", (e) => {                        // la pagina avvisa quando i riquadri sono disegnati
+        if (!foglio || e.source !== foglio.querySelector("iframe").contentWindow || !e.data || e.data.pu !== "disegnata") return;
+        foglio.classList.add("carica"); diAllaPagina(paginaAperta());
+      });
+      window.addEventListener("resize", adattaPagina);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && paginaAperta() && !(RC.ov && !RC.ov.hidden) && !(TL.ov && !TL.ov.hidden)) { e.preventDefault(); pagina(false); } });
+      const inAnticipo = () => setTimeout(preparaPagina, 4000);
+      if (document.readyState === "complete") inAnticipo(); else window.addEventListener("load", inAnticipo);
       function tocco() {
+        pagina(true);                                                    // prima di tutto la pagina, poi la finestra del collegamento
         const att = leggiAttiva();
         if (collego) { finestra(true); mostra(); return; }
         if (att) { telecomando(true); controlla(); return; }   // verde: il telecomando (da lì si toglie anche la bacheca dalla TV)
@@ -18079,8 +18159,9 @@ window.__puSha256 = (testo) => {
     PAGINA.forEach(([k, , , , , fa]) => {
       const box = g.querySelector(`[data-u="${k}"]`), x = box.lastElementChild; let h = "";
       try { h = fa(); } catch (e) { h = NO_DATI; }
+      if (h === NO_DATI && !D.unica) h = "<div class='u3'>Carico…</div>";  // prima lettura ancora in corso
       if (x.dataset.h === h) return;
-      if (h === NO_DATI && x.dataset.h) return;                        // dato mancante per un attimo: resta quello di prima
+      if (h === NO_DATI && x.dataset.h && !/Carico…/.test(x.dataset.h)) return;                        // dato mancante per un attimo: resta quello di prima
       x.dataset.h = h; x.innerHTML = h; entra(x, k);
     });
     return false;
@@ -18096,7 +18177,14 @@ window.__puSha256 = (testo) => {
     if (troppo()) restringi(0.6);
   }
   // ogni 10 minuti: si rileggono tutti i dati e si ridisegna; se online c'è una versione nuova dell'app si ricarica la pagina
-  let versione = "", inGiro = false;
+  // dentro l'app ("&app=1") la pagina è pronta dietro le quinte: si aggiorna solo quando si vede
+  const NELL_APP = /[?&]app=1\b/.test(location.search);
+  let versione = "", inGiro = false, siVede = !NELL_APP;
+  const avvisaApp = () => { if (NELL_APP && window.parent !== window) try { parent.postMessage({ pu: "disegnata" }, location.origin); } catch (e) {} };
+  if (NELL_APP) window.addEventListener("message", (e) => {
+    if (e.source !== window.parent || !e.data || e.data.pu !== "vista") return;
+    siVede = !!e.data.si; if (siVede && Date.now() - (D.unica || 0) > OGNI_MS) aggiornaUnica();
+  });
   async function aggiornaUnica() {
     if (inGiro) return; inGiro = true;
     const entro = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(z => setTimeout(z, ms))]);   // un sito lento non blocca gli altri
@@ -18105,13 +18193,13 @@ window.__puSha256 = (testo) => {
       if (v && versione && v !== versione) { location.reload(); return; }
       versione = v || versione;
       await Promise.all([
-        entro(caricaDati(), 25000),
+        entro(caricaDati().then(avvisaApp), 25000),                    // i riquadri dei nostri dati si vedono senza aspettare gli altri siti
         entro(caricaMeteo().then(() => caricaTraffico()), 25000),
         entro(fetch("https://sebastiano-mazzarisi.github.io/Menu/index.html?t=" + Date.now(), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error("menu"); return x.text(); }).then(t => { D.menu = window.__puMenu.datiMenu(t); }), 25000)
       ]);
       if (D.letti && Date.now() - D.letti < 60000) D.unica = Date.now();
     } finally { inGiro = false; }
-    disegna();
+    disegna(); avvisaApp();
   }
   function disegnaLivello() {
     const g = griglia();
@@ -18245,7 +18333,7 @@ window.__puSha256 = (testo) => {
   if (UNICA) window.addEventListener("load", () => {
     orologio(); setInterval(orologio, 1000);
     setTimeout(aggiornaUnica, 1500);                                 // prima l'app finisce la sua lettura iniziale
-    setInterval(aggiornaUnica, OGNI_MS);
+    setInterval(() => { if (siVede) aggiornaUnica(); }, OGNI_MS);
     // cambio di giorno: farmacia, rifiuti e date valgono subito, senza aspettare i 10 minuti
     let giorno = iso(new Date()); setInterval(() => { const g = iso(new Date()); if (g !== giorno) { giorno = g; disegna(); } }, 20000);
     if (window.parent !== window) { let n = 0; const chiedi = setInterval(() => { if (SC.dalPc || ++n > 20) return clearInterval(chiedi); try { parent.postMessage({ pu: "scelte?" }, "*"); } catch (e) {} }, 1000); }
