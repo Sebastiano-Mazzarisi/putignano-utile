@@ -1769,14 +1769,26 @@ function contaGiro() {                                   // conto alla rovescia 
 const contaParti = () => { if (!contaT) contaT = setInterval(contaGiro, 200); contaGiro(); };      // pausa: il logo toccato mentre Giulia legge un servizio la ferma; un altro tocco riprende dalla frase lasciata
 let spia = null, scritto = "", taglia = false, senzaMic = false, segue = false;      // per il simulatore sul PC: racconta quello che succede e permette di scrivere al posto di parlare
 // Senza microfono: sordo = perché Giulia non può ascoltare ("" = ascolta). Finché è sorda fa il giro dei servizi; un tocco sul logo, o un microfono appena collegato, la fa riprovare
-let sordo = "", invito = null; const RESPIRO = 2000;     // ms: pausa tra un servizio e l'altro quando nessuno può risponderle
+let sordo = "", invito = null; const RESPIRO = 2000, SPIEGA = 1000;     // ms: pausa tra un servizio e l'altro quando nessuno può risponderle
 function assorda(motivo) {
-  sordo = motivo; const e = document.getElementById("voce-invito"); if (!e) return; invito ??= e.textContent;
+  sordo = motivo; if (motivo) FIGURE.forEach(k => { new Image().src = `giulia/${k}.webp`; }); else figura("");
+  const e = document.getElementById("voce-invito"); if (!e) return; invito ??= e.textContent;
   e.textContent = motivo ? "Non ti sento: tocca una riga" : invito;
+}
+// Immagini verticali 9:16 (Nino, 27/12/2026): nel giro senza microfono, SPIEGA ms dopo che Giulia comincia a spiegare un servizio, la sua immagine prende il posto della lista; la lista torna col servizio dopo.
+// Per aggiungerne una: il file giulia/<data-piu>.webp e il nome qui. Sintesi e Riepilogo restano sempre con la lista (scelta di Nino); dove l'immagine manca resta la lista
+const FIGURE = ["emergenze", "defibrillatori", "farmacie", "guardia", "traffico"];
+let figuraOra = 0;
+function figura(piu, n = 0) {
+  const ov = document.getElementById("voce-overlay"), b = document.getElementById("voce-figura"), im = b?.querySelector("img"), io = ++figuraOra; if (!ov || !im) return;
+  const e = document.getElementById("voce-invito"), scrivi = t => { if (e && sordo) e.textContent = t; };
+  if (!piu || !FIGURE.includes(piu)) { ov.classList.remove("con-figura"); scrivi("Non ti sento: tocca una riga"); return; }
+  im.src = `giulia/${piu}.webp`; b.dataset.riga = n; b.setAttribute("aria-label", `${righe()[n - 1]?.querySelector("span").textContent || ""}: tocca per ascoltare le informazioni di oggi`);
+  im.decode().then(() => { if (io === figuraOra) { ov.classList.add("con-figura"); scrivi("Tocca l'immagine per saperne di più"); } }, () => {});
 }
 const MOTIVI = { bloccato: "Il microfono è bloccato: per parlare con me va consentito a questa pagina.", manca: "Non trovo il microfono.", limite: "Per oggi le domande a voce sono finite.", rete: "Non c'è internet, e non posso ascoltarti.", altro: "In questo momento non riesco ad ascoltarti." };
 const percheSordo = e => e.name === "NotAllowedError" ? "bloccato" : e.name === "NotFoundError" || !navigator.mediaDevices?.getUserMedia ? "manca" : e.message === "limite" ? "limite" : navigator.onLine === false ? "rete" : "altro";
-const GIRO_VANTAGGI = "Non importa: ti presento io i servizi di Putignano Utile, uno dopo l'altro. Se uno ti interessa, tocca la sua riga. Per riprovare a parlare, tocca il logo.";
+const GIRO_VANTAGGI = "Non importa: ti presento io i servizi di Putignano Utile, uno dopo l'altro. Se uno ti interessa, tocca la sua riga o la sua immagine. Per riprovare a parlare, tocca il logo.";
 navigator.mediaDevices?.addEventListener?.("devicechange", async () => { if (sordo === "manca" && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).some(d => d.kind === "audioinput")) assorda(""); });
 const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
@@ -2091,7 +2103,7 @@ const conferma = n => `${n}, ${righe()[n - 1].querySelector("span").textContent}
 const accendi = n => righe().forEach((b, i) => { b.classList.toggle("scelta", i === n - 1); if (i === n - 1) b.scrollIntoView?.({ block: "nearest" }); });
 const scritta = t => { if (t) spia?.({ sente: t }); const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
-function ferma() { turno++; inCorso = null; if (attende) attende.via = true; attende = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
+function ferma() { turno++; figura(""); inCorso = null; if (attende) attende.via = true; attende = null; if (mic) mic.blocco = null; window.speechSynthesis?.cancel(); chiudiMic?.(null); chiudiMic = null; }
 function senzaEco(frase, detta) {                        // le prime parole che sono di Giulia (due o più di fila uguali alle sue) si tolgono
   const P = frase.split(/\s+/), W = P.map(spoglia), sua = " " + spoglia(detta) + " "; let n = 0;
   for (let k = 2; k <= W.length; k++) if (sua.includes(" " + W.slice(0, k).join(" ") + " ")) n = k; else break;
@@ -2156,7 +2168,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
       daUscire = true; const x = await parla(CONFERMI, mio); if (mio !== turno) return; pazienza = MUTI;
       if (x) { gia = x.pezzi; ripresa = { ...x, ssml: CONFERMI }; } continue;
     }
-    const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
+    const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; figura(""); accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
     const giroPrima = giroOra; giroOra = n; if (n) rigaOra = n;
     let piu = "", completa = null, titolo = null, vanto = "";
@@ -2167,7 +2179,8 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     if (mio !== turno) return;
     if (r.tace && !automatica && giroPrima) { giroOra = giroPrima; const resta = giroScade - Date.now(); if (resta > 400) { pazienza = resta; continue; } const T = righe(); scritto = "numero " + prossimaGiro(giroOra, T); daGiro = true; continue; }      // TV o voci lontane durante l'attesa del giro
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
-    ignorate = 0; const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
+    ignorate = 0; if (vanto) isabella(frasi(vanto)[0]).then(() => setTimeout(() => { if (mio === turno && giroOra === n) figura(piu, n); }, SPIEGA));      // un secondo dopo che ha cominciato a spiegare
+    const x = await parla(r.ssml, mio, r.piano); if (mio !== turno) return;
     if (x) { gia = x.pezzi; ripresa = { ...x, ssml: r.ssml, piano: r.piano, fine: r.fine, giro: giroOra }; giroOra = 0; continue; }
     if (r.fine && !giroOra) break;
     riparti();
