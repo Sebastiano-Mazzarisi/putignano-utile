@@ -1,17 +1,17 @@
 {
- "aggiornato": "2026-12-26T14:36",
+ "aggiornato": "2026-12-27T08:20",
  "metriche": {
   "visualizzazioni": {
    "oggi": 14,
    "nome": "page_media_view",
    "28_giorni": 3989,
-   "da_sempre": 4215
+   "da_sempre": 4244
   },
   "persone": {
    "oggi": 14,
    "nome": "page_total_media_view_unique",
    "28_giorni": 2828,
-   "da_sempre": 3063
+   "da_sempre": 3080
   },
   "interazioni": {
    "oggi": 0,
@@ -23,14 +23,38 @@
    "oggi": 0,
    "nome": "page_views_total",
    "28_giorni": 296,
-   "da_sempre": 299
+   "da_sempre": 303
   }
  },
  "pagina": "Putignano Utile",
  "link": "https://www.facebook.com/1458318357367327",
- "follower": 182,
- "mi_piace": 182,
+ "follower": 184,
+ "mi_piace": 184,
  "post": [
+  {
+   "id": "1458318357367327_122109346473568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#aeroporto ---------- Nella sezione Aeroporto di Putignano Utile trovi le partenze e gli arrivi di Bari-Palese con ritardi, gate e nastro dei bagagli. Tocca un volo: se …",
+   "data": "2026-12-26",
+   "link": "https://www.facebook.com/reel/1718528279979276/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 2,
+   "miniatura": "fb-miniature/1458318357367327_122109346473568520.jpg"
+  },
+  {
+   "id": "1458318357367327_122109371919568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb ---------- Mobilità, spesa e vita quotidiana a Putignano: i prezzi dei carburanti dal più conveniente, dove hai parcheggiato l'auto, partenze e arrivi di aeroporto e tr…",
+   "data": "2026-12-26",
+   "link": "https://www.facebook.com/reel/1712037333822276/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 2,
+   "miniatura": "fb-miniature/1458318357367327_122109371919568520.jpg"
+  },
   {
    "id": "1458318357367327_122109346491568520",
    "tipo": "video",
@@ -52,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 0,
+   "visualizzazioni": 1,
    "miniatura": "fb-miniature/1458318357367327_122109346551568520.jpg"
   },
   {
@@ -64,7 +88,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 225,
+   "visualizzazioni": 231,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -76,7 +100,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 5,
+   "visualizzazioni": 6,
    "miniatura": "fb-miniature/1458318357367327_122109346515568520.jpg"
   },
   {
@@ -100,7 +124,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 233,
+   "visualizzazioni": 234,
    "miniatura": "fb-miniature/1458318357367327_122109346455568520.jpg"
   },
   {
@@ -112,7 +136,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 222,
+   "visualizzazioni": 223,
    "miniatura": "fb-miniature/1458318357367327_122109346527568520.jpg"
   },
   {
@@ -124,7 +148,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 39,
+   "visualizzazioni": 48,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -186,30 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 207,
    "miniatura": "fb-miniature/1458318357367327_122109346461568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109346449568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb#emergenze ---------- Nella sezione Emergenze di Putignano Utile trovi il Numero Unico 112, il 118, i Vigili del Fuoco, l'Ospedale di Putignano, i numeri di pubblica uti…",
-   "data": "2026-12-13",
-   "link": "https://www.facebook.com/reel/1196535276219067/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 12,
-   "miniatura": "fb-miniature/1458318357367327_122109346449568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109371943568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb ---------- Salute, sicurezza ed emergenze a Putignano, tutto in un'unica app: numeri di emergenza con chiamata in un tocco, defibrillatori (DAE) con indirizzo, farmacia…",
-   "data": "2026-12-12",
-   "link": "https://www.facebook.com/reel/965365639843451/",
-   "reazioni": 1,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 213,
-   "miniatura": "fb-miniature/1458318357367327_122109371943568520.jpg"
   }
  ],
  "storico": {
@@ -223,6 +223,7 @@
   "2026-12-23": 181,
   "2026-12-24": 182,
   "2026-12-25": 182,
-  "2026-12-26": 182
+  "2026-12-26": 182,
+  "2026-12-27": 184
  }
 }
