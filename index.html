@@ -3955,8 +3955,10 @@ window.__puSha256 = (testo) => {
   (function () {
     if (!/^https?:$/.test(location.protocol)) return;
     let prima = null, nuova = false;
-    const etichetta = () => fetch("index.html?v=" + Date.now(), { method: "HEAD", cache: "no-store" })
+    // si guardano la pagina e il programma di Giulia (voce.js): prima, se cambiava solo Giulia, una scheda aperta teneva quella vecchia (27/12/2026)
+    const etichettaDi = (f) => fetch(f + "?v=" + Date.now(), { method: "HEAD", cache: "no-store" })
       .then(r => r.ok ? (r.headers.get("etag") || r.headers.get("last-modified")) : null).catch(() => null);
+    const etichetta = () => Promise.all(["index.html", "voce.js"].map(etichettaDi)).then(L => L.every(Boolean) ? L.join(" ") : null);
     const libera = () => document.getElementById("vista-sezione").classList.contains("nascosto") &&
       !document.querySelector("#vista-pdf, #pdf-completo, #foto-grande, #jf-scelta, .cond-overlay:not(.nascosto)") &&
       !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
@@ -3968,7 +3970,8 @@ window.__puSha256 = (testo) => {
       if (e !== prima) { nuova = true; prova(); }
     };
     controlla();
-    setInterval(controlla, 300000);                       // ogni 5 minuti
+    setInterval(() => { if (!document.hidden) controlla(); }, 60000);      // ogni minuto, se la pagina è in vista
+    window.__puVersione = () => controlla();               // anche quando si esce da Giulia
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") controlla(); });
     setInterval(prova, 15000);                            // versione nuova trovata: si ricarica appena si torna alla prima videata
   })();
@@ -8908,7 +8911,7 @@ window.__puSha256 = (testo) => {
       const u = new SpeechSynthesisUtterance(testo); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang)), v1 = [/natural|neural/i, /premium/i, /enhanced|migliorat|ottimizzat/i, /google/i, /siri/i, /federica|emma|isabella|elsa/i, /alice/i].map(r => v.find(x => r.test(x.name + " " + x.voiceURI))).find(Boolean) || v[0]; if (v1) u.voice = v1;      // la voce più naturale (stessa scelta di voce.js)
       u.onend = u.onerror = ok; setTimeout(ok, 4000 + testo.length * 100); speechSynthesis.speak(u);
     });
-    function chiudi() { giro++; if (window.VocePU) window.VocePU.basta(); if (window.speechSynthesis) speechSynthesis.cancel(); ov.classList.add("nascosto"); document.body.style.overflow = ""; btn.focus({ preventScroll: true }); }
+    function chiudi() { giro++; if (window.VocePU) window.VocePU.basta(); if (window.speechSynthesis) speechSynthesis.cancel(); ov.classList.add("nascosto"); document.body.style.overflow = ""; btn.focus({ preventScroll: true }); if (window.__puVersione) window.__puVersione(); }
     btn.addEventListener("click", () => {
       const mio = ++giro; let ctx = null;
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {}); } catch (e) {}
