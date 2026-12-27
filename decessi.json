@@ -1,10 +1,10 @@
 {
-  "aggiornato_alle": "26/12/2026 21:10",
-  "dal_data_it": "27/11/2026",
-  "dal_data_iso": "2026-11-27",
-  "al_data_it": "26/12/2026",
+  "aggiornato_alle": "27/12/2026 07:10",
+  "dal_data_it": "28/11/2026",
+  "dal_data_iso": "2026-11-28",
+  "al_data_it": "27/12/2026",
   "giorni": 30,
-  "totale": 19,
+  "totale": 18,
   "errori_fonti": [],
   "decessi": [
     {
@@ -17,7 +17,7 @@
       "data_iso": "2026-12-26",
       "data_it": "26/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0386oUFXaMxhuKjmGnGsk7cX2bP12mgm6uDJhAB3LBmnP5USh3qHWYXTKhw5meTqyl&id=61553841729881",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/938251187_122263978832128057_2049808376331966316_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=naJL0XAC-EsQ7kNvwHpwXpw&_nc_oc=AdoAPUJE3_2EciU6bm1hOnjdlcfbAAnXabPV-FlvEM086D3Z-rAk69xYPt9VJ_Oew0Q&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=RFStRNcG-vwEgBOGaXr0JA&_nc_ss=7f389&oh=00_AQVEeOTBiq3MYCKJiZg-GcSpq6mEkHga_CTUyKVdOLzLAg&oe=6B360395",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/938251187_122263978832128057_2049808376331966316_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=naJL0XAC-EsQ7kNvwHpwXpw&_nc_oc=AdoAPUJE3_2EciU6bm1hOnjdlcfbAAnXabPV-FlvEM086D3Z-rAk69xYPt9VJ_Oew0Q&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=NRw5_V946xczMLY-B6LU-g&_nc_ss=7f389&oh=00_AQbLc1CrHD2LuFc0l4ziL79e9p8__dr3tjnNqevWUpymEw&oe=6B367415",
       "foto": "foto-decessi/708bcf95739d1e14.jpg",
       "altre_fonti": []
     },
@@ -44,10 +44,12 @@
       "agenzia": "Onoranze Funebri F.lli Pinto",
       "data_iso": "2026-12-22",
       "data_it": "22/12/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid021Tfez5CRBFC5To6zThN8paZYMKJH3xQAnDm689DjdMRybFh4YK72WwyX4WFyTUknl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/938410887_1199452212568373_3498207861289618487_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=mZGoWwLqxU8Q7kNvwHdrhY8&_nc_oc=AdqtKKSQFKnC3kkqqtth8bdhJipb-nrGuuD5CHnMFZdJQXHGWW1BQpDnAtnRgDsb5bA&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=Eif4rQmLaSpsI1Saqm_2ig&_nc_ss=7f389&oh=00_AQVpP5WFd-xEMSNlLaEDG_W8Stv4-1XHsSjWE1CYZdrdsQ&oe=6B35FEAA",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid035K7NAk8F2jMEyhQ9BZjCz2VEJKjg6Efpb5zpsZwUxRoYg22Eed82NeH6yJ2iCQWEl&id=100057272326578",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/938410887_1199452212568373_3498207861289618487_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=4BicCE30fOMQ7kNvwETTWmP&_nc_oc=Adpk-5Z2KVN9Fixq64Gle8f3MisS_ChHthkPZb58p_vzhVt7iOIW2SQGRcbaQaIVSvo&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=jNv3fyBfDSWOktPyQgzBYQ&_nc_ss=7f389&oh=00_AQZvmIkRo1Foz82fKmzYp4s8sp4VT4nX9lWpUTEJa4pi-Q&oe=6B366F2A",
       "foto": "",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid021Tfez5CRBFC5To6zThN8paZYMKJH3xQAnDm689DjdMRybFh4YK72WwyX4WFyTUknl&id=100057272326578"
+      ]
     },
     {
       "nome": "Giuseppe Mangini",
@@ -58,10 +60,12 @@
       "agenzia": "Onoranze Funebri F.lli Pinto",
       "data_iso": "2026-12-21",
       "data_it": "21/12/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid035AGGj6MPzesu745RWLZE6dqWhuwPga3eTSDyxY19eZtSyrARj9Qz7imZLBNdgpmcl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/939781831_1171714205585246_7984502596955471821_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=wwUF7o1kM2UQ7kNvwE0DtpA&_nc_oc=Adr3Ni2mxPoaEV1JXmN4ejuIFog5RLqg9Tt9cElZThzN7gyErKsfhr1IR_KWsCzvj2E&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=Eif4rQmLaSpsI1Saqm_2ig&_nc_ss=7f389&oh=00_AQUjw3zO6HPR9sfhw3o28PJQAX_8cdKfK5lTwWiUbLnueg&oe=6B35E28C",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid021cd5ovj39SAxSw2NhoWNkWXYygDkEJ7wn8kzF19ftbfDG5bx2jDZLxeDweRGZfZDl&id=100057272326578",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/939781831_1171714205585246_7984502596955471821_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=wwUF7o1kM2UQ7kNvwE0DtpA&_nc_oc=Adr3Ni2mxPoaEV1JXmN4ejuIFog5RLqg9Tt9cElZThzN7gyErKsfhr1IR_KWsCzvj2E&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=jNv3fyBfDSWOktPyQgzBYQ&_nc_ss=7f389&oh=00_AQZV334PpqMft9Oh_jBxBOlCtfF-EQzR5T7eB6jiM85MWQ&oe=6B368B4C",
       "foto": "foto-decessi/f719b6fcbef64c9c.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid035AGGj6MPzesu745RWLZE6dqWhuwPga3eTSDyxY19eZtSyrARj9Qz7imZLBNdgpmcl&id=100057272326578"
+      ]
     },
     {
       "nome": "Antonia Florenzio",
@@ -86,10 +90,12 @@
       "agenzia": "Onoranze Funebri F.lli Pinto",
       "data_iso": "2026-12-21",
       "data_it": "21/12/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid02fQMpSoDputAKee3xVZfMFTTTLWHb6kvqjT3D35YoqgAxXquCLsvrS9fmuqH4my9wl&id=100057272326578",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/963625305_1179589068334836_5297613844300880075_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=tw0G9O7Obd4Q7kNvwHZmhNi&_nc_oc=AdqYT1bHK2jHgT1UF1mEmodHdjMaDb-ImN-Et9A3a7I95EnTi7XyVl6sISYwVdkhg2o&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=Eif4rQmLaSpsI1Saqm_2ig&_nc_ss=7f389&oh=00_AQW1ycqJu0HINRwYhSPe32Pbf6yhIyvGsWF7IO3hDwuM-w&oe=6B360A66",
+      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0bNm6xz2GF6F5Z7XBcivFq1JiRfg6iYqpgrL6nqwDRebaWiZ3LwiWQUZixDzM4BeHl&id=100057272326578",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/963625305_1179589068334836_5297613844300880075_n.png?stp=dst-jpg_tt6&cstp=mx1404x2048&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=tw0G9O7Obd4Q7kNvwHZmhNi&_nc_oc=AdqYT1bHK2jHgT1UF1mEmodHdjMaDb-ImN-Et9A3a7I95EnTi7XyVl6sISYwVdkhg2o&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=jNv3fyBfDSWOktPyQgzBYQ&_nc_ss=7f389&oh=00_AQbmm4zT9y3jOZ20sEnN9TnbrW3CBmgiEbuUG6047EfJPw&oe=6B367AE6",
       "foto": "foto-decessi/e69e10e2412bfb82.jpg",
-      "altre_fonti": []
+      "altre_fonti": [
+        "https://www.facebook.com/permalink.php?story_fbid=pfbid02fQMpSoDputAKee3xVZfMFTTTLWHb6kvqjT3D35YoqgAxXquCLsvrS9fmuqH4my9wl&id=100057272326578"
+      ]
     },
     {
       "nome": "Antonia Casulli",
@@ -115,7 +121,7 @@
       "data_iso": "2026-12-18",
       "data_it": "18/12/2026",
       "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid0CxivdC216PUe4pKyFWNZNtKg49XjN4tooFk4xKwu1S6orqTCFx8HBNaq2LyVNXzEl&id=100063614736774",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/940353982_1983054245996951_7896142061824172809_n.png?stp=dst-jpg_tt6&cstp=mx1185x1600&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=Yj20nRWg6NIQ7kNvwGJp2KB&_nc_oc=AdrnH4BA0Rf6zsJUViv7zG26yVNRp1Eaw5aDIz7STPduSC8QjfKEmMPhGnzckhbLG7w&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=-c6FIU7Udvov5oojncaqSQ&_nc_ss=7f389&oh=00_AQVLZCFnSxxqtkAgC44SAXXFNccbUtWYlkvgFivsv3gTjQ&oe=6B35E42D",
+      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.99422-6/940353982_1983054245996951_7896142061824172809_n.png?stp=dst-jpg_tt6&cstp=mx1185x1600&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=Yj20nRWg6NIQ7kNvwGJp2KB&_nc_oc=AdrnH4BA0Rf6zsJUViv7zG26yVNRp1Eaw5aDIz7STPduSC8QjfKEmMPhGnzckhbLG7w&_nc_zt=14&_nc_ht=scontent-fco2-1.xx&_nc_gid=hhc84eYS7K7Hz-Q8I-97Lg&_nc_ss=7f389&oh=00_AQZ9ZILIUCBybUUZS5LtIKsdq6Xzn1WnH11etzVYfRMyCg&oe=6B368CED",
       "foto": "foto-decessi/abfe08480087cff3.jpg",
       "altre_fonti": []
     },
@@ -265,20 +271,6 @@
       "link": "https://app.funer24.com/necrologi/pagina-necrologio/gaetano-campanella-putignano-28-11-2026-112457",
       "manifesto": "https://cdn.funer24.com/media/manifesto/foto_pagina_necrologio_desktop/01a22148-608a-709e-95d1-edd7122a784a-foto_pagina_necrologio_desktop.jpg",
       "foto": "foto-decessi/16d36a5fc7a3c046.jpg",
-      "altre_fonti": []
-    },
-    {
-      "nome": "Franco Michele Polignano",
-      "titolo": "Franco Michele Polignano",
-      "eta": null,
-      "familiari": "la moglie Tonina, i figli Daniela con Vito, Giuseppe, l’amatissima nipotina Chiara, il fratello, i cognati, le cognate e parenti tutti",
-      "dettaglio": "Familiari: la moglie Tonina, i figli Daniela con Vito, Giuseppe, l’amatissima nipotina Chiara, il fratello, i cognati, le cognate e parenti tutti",
-      "agenzia": "La Flora di Fanigliuolo",
-      "data_iso": "2026-11-27",
-      "data_it": "27/11/2026",
-      "link": "https://www.facebook.com/permalink.php?story_fbid=pfbid094L8dpp6k4pz7GJuM8FNTfsdCaQEwgwp1gHr7NtfS2iEXe1zhRPwXBhJJTbysVgwl&id=61553841729881",
-      "manifesto": "https://scontent-fco2-1.xx.fbcdn.net/v/t39.30808-6/932368095_122260814108128057_671441772281428838_n.jpg?stp=dst-jpg_tt6&cstp=mx1081x1600&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=oOozi67JmUsQ7kNvwF1MSir&_nc_oc=AdoGJUOEKz_MtdTKtJrPWFwTluhnHlNtvzHHygPnnEDX4CF36mTylBtnUECPnRASicI&_nc_zt=23&_nc_ht=scontent-fco2-1.xx&_nc_gid=hW6RqjAM5ZupySjp2BaT0Q&_nc_ss=7f389&oh=00_AQW3L5Y5zqnyZpp5WsDtgOcPfWiUX7Tptd64Ft88k5jJOA&oe=6B358CEA",
-      "foto": "foto-decessi/41acbf687bc2ea60.jpg",
       "altre_fonti": []
     }
   ]
