@@ -1457,6 +1457,42 @@ const DESCRIZIONI = {
   impostazioni: () => "In Impostazioni puoi creare l'icona di Putignano Utile sul telefono o sul computer, vedere come aggiungerla alla schermata Home e aprire le tue scelte per Giulia: il tuo medico, il supermercato, la rosticceria, il treno e che cosa sentire nel riepilogo.",
   statistiche: () => "Statistiche mostra i numeri di Putignano Utile: quante persone lo usano e i dati della sua pagina Facebook."
 };
+// Giro senza microfono (Nino, 27/12/2026): se Giulia non può ascoltare non si ferma, ma passa da un servizio all'altro, in tondo, e di ognuno spiega i vantaggi. Una frase o due per riga dell'elenco (data-piu)
+const VANTAGGI = {
+  emergenze: "Con Emergenze hai tutti i numeri che contano in una sola pagina. Quando serve non devi cercarli: li chiami con un tocco.",
+  defibrillatori: "Defibrillatori ti mostra sulla cartina dove si trovano quelli di Putignano. In un'emergenza sapere subito dov'è il più vicino può salvare una vita.",
+  farmacie: "Con Farmacie sai subito qual è quella di turno, oggi e nei prossimi giorni, con orari e telefono. Così non fai un giro a vuoto.",
+  guardia: "Guardia ti dice dove si trova la guardia medica e come chiamarla, quando il tuo medico non c'è: di notte e nei giorni festivi.",
+  medico: "Con Medico vedi quando riceve il tuo medico di base e lo chiami con un tocco. Lo scegli una volta sola, e io me lo ricordo.",
+  pediatri: "In Pediatri trovi i pediatri di Putignano con orari e telefono: comodo quando il bambino sta male e non c'è tempo da perdere.",
+  ambulanze: "Ambulanze raccoglie i servizi privati di Putignano e dintorni, utili per una visita, un ricovero o un ritorno a casa. Li hai tutti insieme, con il telefono.",
+  veterinari: "In Veterinari trovi chi può curare il tuo animale, con indirizzo e telefono, senza cercare altrove.",
+  servizi: "Servizi raccoglie i numeri utili di ogni giorno: il Comune, i guasti dell'acqua e della luce, i trasporti. Ogni numero si chiama con un tocco.",
+  comune: "Con Comune leggi gli avvisi e le ordinanze senza andare in municipio: strade chiuse, divieti di sosta e bandi, sempre aggiornati.",
+  rifiuti: "Rifiuti ti ricorda che cosa esporre stasera. Così non sbagli giorno e non ti ritrovi il sacchetto davanti alla porta.",
+  meteo: "Meteo ti dà le previsioni di Putignano ora per ora, con le allerte della Protezione Civile. Sai prima di uscire se serve l'ombrello.",
+  numeri: "Putignano in numeri ti racconta come cambia il paese: abitanti, nati, decessi, chi arriva e chi parte, con i dati ufficiali dell'Istat.",
+  necrologi: "Con Necrologi sai chi ci ha lasciato negli ultimi giorni, anche se non passi davanti ai manifesti, e trovi i contatti delle agenzie funebri.",
+  benzina: "Benzina confronta i prezzi dei distributori e ti indica il più economico per il tuo carburante. A ogni pieno puoi risparmiare qualcosa.",
+  traffico: "Traffico ti dice in quali ore del giorno le strade del paese sono più piene. Così scegli il momento migliore per muoverti.",
+  parcheggio: "Parcheggio ti mostra dove lasciare l'auto e dove sono le strisce blu, e si ricorda dove hai parcheggiato.",
+  voli: "Con Voli vedi partenze e arrivi dell'aeroporto di Bari con i ritardi. Prima di andare a prendere qualcuno, sai già se l'aereo è in orario.",
+  treni: "Treni ti mostra quelli che passano da Putignano, con i ritardi. Puoi seguire il tuo treno fermata per fermata, e uscire di casa al momento giusto.",
+  trenibari: "Con Treni-Bari hai il tabellone di Bari Centrale sul telefono, con binari e ritardi. Sai già dove andare, prima di arrivare in stazione.",
+  pullman: "Pullman mette insieme le corse di FlixBus e degli altri operatori. Non devi aprire un sito per ogni compagnia.",
+  supermercato: "Con Supermercato sai chi è aperto adesso e fino a che ora, anche nei giorni festivi. Puoi scegliere il tuo e averlo sempre al primo posto.",
+  menu: "Menu ti fa leggere che cosa hanno cucinato oggi le rosticcerie del paese. Scegli il pranzo da casa e, se vuoi, telefoni per prenotare.",
+  carnevale: "Carnevale ti dà date e appuntamenti del Carnevale di Putignano, così non ti perdi nessuna sfilata.",
+  palestra: "Palestra ti mostra i corsi della settimana con orari e istruttori. Ti organizzi senza dover telefonare.",
+  notizie: "Notizie raccoglie in un solo posto quello che succede a Putignano e dintorni, aggiornato ogni giorno.",
+  tv: "Con TV sai che cosa c'è stasera sui tuoi canali preferiti, senza girarli tutti.",
+  esatto: "Esatto! è il gioco di precisione del giorno: una sfida nuova ogni giorno, per divertirti qualche minuto e migliorare il tuo risultato.",
+  contatti: "In Contatti salvi i tuoi numeri preferiti e i servizi che usi di più, sempre in cima alla prima pagina. Restano solo sul tuo dispositivo.",
+  suggerimenti: "Con Suggerimenti scrivi direttamente a chi cura Putignano Utile. Se manca qualcosa o trovi un errore, la tua idea può migliorare l'app per tutti.",
+  impostazioni: "In Impostazioni metti l'icona di Putignano Utile sulla schermata Home, e scegli il tuo medico, il tuo supermercato e la tua rosticceria. Così l'app diventa davvero tua.",
+  statistiche: "Statistiche ti fa vedere quante persone usano Putignano Utile e quali servizi aprono di più.",
+  riepilogo: "Riepilogo ti dice in un minuto le cose importanti di oggi: farmacia, meteo, rifiuti e i tuoi servizi preferiti. Una sola domanda, e sei a posto per la giornata."
+};
 // Putignano in numeri: gli stessi dati della prima scheda dell'app
 async function numeriCompleti() {
   const A = (await leggi(SITO + "nati.json", 3600)).anni || [], a = A[0], b = A[1]; if (!a) return "";
@@ -1723,6 +1759,16 @@ function contaGiro() {                                   // conto alla rovescia 
 }
 const contaParti = () => { if (!contaT) contaT = setInterval(contaGiro, 200); contaGiro(); };      // pausa: il logo toccato mentre Giulia legge un servizio la ferma; un altro tocco riprende dalla frase lasciata
 let spia = null, scritto = "", taglia = false, senzaMic = false, segue = false;      // per il simulatore sul PC: racconta quello che succede e permette di scrivere al posto di parlare
+// Senza microfono: sordo = perché Giulia non può ascoltare ("" = ascolta). Finché è sorda fa il giro dei servizi; un tocco sul logo, o un microfono appena collegato, la fa riprovare
+let sordo = "", invito = null; const RESPIRO = 2000;     // ms: pausa tra un servizio e l'altro quando nessuno può risponderle
+function assorda(motivo) {
+  sordo = motivo; const e = document.getElementById("voce-invito"); if (!e) return; invito ??= e.textContent;
+  e.textContent = motivo ? "Non ti sento: tocca una riga" : invito;
+}
+const MOTIVI = { bloccato: "Il microfono è bloccato: per parlare con me va consentito a questa pagina.", manca: "Non trovo il microfono.", limite: "Per oggi le domande a voce sono finite.", rete: "Non c'è internet, e non posso ascoltarti.", altro: "In questo momento non riesco ad ascoltarti." };
+const percheSordo = e => e.name === "NotAllowedError" ? "bloccato" : e.name === "NotFoundError" || !navigator.mediaDevices?.getUserMedia ? "manca" : e.message === "limite" ? "limite" : navigator.onLine === false ? "rete" : "altro";
+const GIRO_VANTAGGI = "Non importa: ti presento io i servizi di Putignano Utile, uno dopo l'altro. Se uno ti interessa, tocca la sua riga. Per riprovare a parlare, tocca il logo.";
+navigator.mediaDevices?.addEventListener?.("devicechange", async () => { if (sordo === "manca" && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).some(d => d.kind === "audioinput")) assorda(""); });
 const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
 // ================================================================ suoni: due note = parla pure; tic = sto cercando; nota bassa = mi fermo
@@ -1818,7 +1864,7 @@ let mic = null, INTERROMPI = true, falsi = 0;
 // La cattura gira nel processo dell'audio, separata dal disegno delle onde: su un telefono occupato non si perdono pezzi di parola
 const CATTURA = `registerProcessor("cattura", class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(2048); this.n = 0; } process(I) { const d = I[0][0]; if (d) { this.b.set(d, this.n); this.n += d.length; if (this.n >= 2048) { const x = this.b; this.b = new Float32Array(2048); this.n = 0; this.port.postMessage(x, [x.buffer]); } } return true; } });`;
 async function apriMic(mio) {
-  if (senzaMic) return false;
+  if (senzaMic || sordo) return false;
   if (mic && mic.flusso.getAudioTracks()[0]?.readyState === "live" && Date.now() - mic.vivo < 3000) return true;
   chiudiMicrofono(); sessione("play-and-record");
   const flusso = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
@@ -1873,7 +1919,7 @@ function sorveglia() {                                   // mentre parla: impara
   return presa;
 }
 async function registra(mio, gia) {                      // gia: quello che è stato detto sopra alla voce
-  if (senzaMic) return new Promise(ok => { const t = setTimeout(() => fine(null), pazienza || ATTESA), fine = r => { clearTimeout(t); chiudiMic = null; ok(r); }; chiudiMic = fine; });
+  if (senzaMic || sordo) return new Promise(ok => { const t = setTimeout(() => fine(null), pazienza || ATTESA), fine = r => { clearTimeout(t); chiudiMic = null; ok(r); }; chiudiMic = fine; });
   const pronto = !!mic; if (!await apriMic(mio)) return null; let guardia;
   const subito = !gia && pronto && Date.now() - finito < 1500;                 // il microfono era già aperto: vale anche quello che si è detto appena ha finito
   try {
@@ -1909,7 +1955,7 @@ function conTelefono(mio) {                              // riserva: riconoscime
     const a = new Ric(); let testo = "", errore = ""; a.lang = "it-IT"; a.interimResults = true;
     const t = setTimeout(() => { try { a.abort(); } catch {} ok(testo); }, 20000); chiudiMic = () => a.stop();
     a.onresult = e => testo = [...e.results].map(r => r[0].transcript).join(" "); a.onerror = e => errore = e.error;
-    a.onend = () => { clearTimeout(t); chiudiMic = null; /not-allowed|service/.test(errore) && !testo ? no(Object.assign(new Error(errore), { name: "NotAllowedError" })) : ok(testo); };
+    a.onend = () => { clearTimeout(t); chiudiMic = null; if (errore === "audio-capture" && !testo) return no(Object.assign(new Error(errore), { name: "NotFoundError" })); /not-allowed|service/.test(errore) && !testo ? no(Object.assign(new Error(errore), { name: "NotAllowedError" })) : ok(testo); };
     segnale(); a.start();
   });
 }
@@ -1943,9 +1989,9 @@ async function trascrivi(r) {                            // le parole brevi si m
 }
 let attesaVoce = 0;                                      // quanto è rimasta zitta la persona prima di parlare
 async function senti(mio, gia) {                              // null = nessuno ha parlato
-  await pronta(); if (mio !== turno) return null; segna("ascolta");
+  await pronta(); if (mio !== turno) return null; segna(sordo ? "pronta" : "ascolta");
   const daScritto = () => { const t = scritto; scritto = ""; attesaVoce = 0; segna("pensa"); intercala(mio); return t; }; if (scritto) return daScritto();
-  if (riserva && !senzaMic) return (await conTelefono(mio)) || null;
+  if (riserva && !senzaMic && !sordo) return (await conTelefono(mio)) || null;
   let r; for (let giro = 0; ; giro++) try { r = await registra(mio, gia); break; } catch (e) { if (mio !== turno) return null; if (giro > 1 || /NotAllowed|NotFound/.test(e.name)) throw e; chiudiMicrofono(); gia = null; await pausa(400); }
   if (scritto && mio === turno) return daScritto();
   if (!r || mio !== turno) return null; attesaVoce = r.attesa || 0;
@@ -2054,7 +2100,7 @@ function eLEco(intera, resto, detta) {                   // resto: la frase senz
   return W.length > 2 && W.filter(diLei).length / W.length > 0.7 || resto !== intera && W.every(diLei);
 }
 // Regola del giro (Nino, 26/12/2026): dopo qualunque riga dell'elenco, e anche dopo aver risposto a una domanda, se per 5 secondi nessuno parla Giulia passa da sola alla riga successiva
-const riparti = () => { giroOra ||= rigaOra; if (giroOra) { giroScade = Date.now() + GIRO; pazienza = GIRO; contaParti(); } };
+const riparti = () => { giroOra ||= rigaOra; if (giroOra) { const g = sordo ? RESPIRO : GIRO; giroScade = Date.now() + g; pazienza = g; contaParti(); } };
 async function dialogo(saluto, riprendi) {           // riprendi: la lettura messa in pausa ({ ssml, piano, k, giro })                         // saluto: l'ora in cui si è aperta la voce (solo la prima volta)
   const mio = turno; luce(true); let vuote = 0, inizio = "", sospese = 0, ignorate = 0, gia = null, ripresa = null, daPresentare = false, daUscire = false, daGiro = giroDaSchiocco; giroDaSchiocco = false; pazienza = 0; giroOra = riprendi ? riprendi.giro : 0;
   if (riprendi) { segna("pronta"); await apriMic(mio).catch(() => {}); if (mio !== turno) return; const x = await parla(riprendi.ssml, mio, riprendi.piano, riprendi.k); if (mio !== turno) return; if (x) { giroOra = 0; gia = x.pezzi; ripresa = { ...x, ssml: riprendi.ssml, piano: riprendi.piano }; } else if (giroOra) giroScade = Date.now() + GIRO, pazienza = GIRO, contaParti(); }
@@ -2064,7 +2110,10 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     const detto = gia; gia = null; try { frase = await senti(mio, detto); }
     catch (e) {
       if (mio !== turno) return; console.log("ascolto", String(e)); if (e.message === "riserva") { await parla("Ripeti, per favore.", mio); continue; }
-      await parla(e.name === "NotAllowedError" ? "Il microfono è bloccato. Consenti il microfono a questa pagina, poi tocca di nuovo." : e.name === "NotFoundError" ? "Non trovo il microfono." : e.message === "limite" ? "Per oggi le domande gratuite sono finite. Riprova domani." : navigator.onLine === false ? "Non c'è internet." : "Non riesco ad ascoltare. Riprova tra poco.", mio); break;
+      // non può ascoltare: non si ferma, lo dice e fa il giro dei servizi spiegandone i vantaggi (riga dopo l'ultima letta, poi in tondo)
+      const T = righe(); chiudiMicrofono(); assorda(percheSordo(e)); inizio = ""; daPresentare = daUscire = false; ripresa = null;
+      await parla(MOTIVI[sordo] + (T.length ? " " + GIRO_VANTAGGI : ""), mio); if (mio !== turno) return; if (!T.length) break;
+      giroOra ||= rigaOra || T.length; riparti(); continue;
     }
     if (mio !== turno) return;
     if (frase === null && inizio) { frase = inizio; inizio = ""; sospese = 1; }      // il resto non è arrivato: si risponde a quello che c'è
@@ -2101,11 +2150,11 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     const tutte = righe(), n = tutte.length && !(/^\W*\w+\W*$/.test(frase) && DIALOGO.aspettaNumero()) ? numeroDetto(frase) : 0; accendi(n);
     if (n > tutte.length) { const x = await parla(`Dimmi un numero da 1 a ${tutte.length}, oppure fammi una domanda.`, mio); if (mio !== turno) return; if (x) { gia = x.pezzi; ripresa = { ...x, ssml: x.frase }; } continue; }
     const giroPrima = giroOra; giroOra = n; if (n) rigaOra = n;
-    let piu = "", completa = null, titolo = null;
-    if (n) { piu = tutte[n - 1].dataset.piu; if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
+    let piu = "", completa = null, titolo = null, vanto = "";
+    if (n) { piu = tutte[n - 1].dataset.piu; vanto = automatica && sordo ? VANTAGGI[piu] || "" : ""; if (vanto) frasi(vanto).forEach(isabella); else if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
     let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
-    try { r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima, sopra); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
+    try { if (vanto) r = { ssml: vanto }; else r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima, sopra); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
     if (r.tace && !automatica && giroPrima) { giroOra = giroPrima; const resta = giroScade - Date.now(); if (resta > 400) { pazienza = resta; continue; } const T = righe(); scritto = "numero " + prossimaGiro(giroOra, T); daGiro = true; continue; }      // TV o voci lontane durante l'attesa del giro
     if (r.tace) { if (++ignorate > 5) { await di("C'è troppo rumore, mi fermo. Tocca il logo quando vuoi.", mio); break; } continue; }      // televisione o altre persone che parlano
@@ -2118,10 +2167,10 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
 }
 window.VocePU = VOCE;
 VOCE.onde = onde;
-VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; rigaOra = giroOra = 0; turno++; dialogo(inizio); };
+VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; assorda(""); rigaOra = giroOra = 0; turno++; dialogo(inizio); };
 VOCE.scelte = paginaScelte;                               // la pagina Le mie scelte, nelle Impostazioni dell'app
 VOCE.tocco = () => {
-  if (segue) return; audio();
+  if (segue) return; audio(); assorda("");
   if (inPausa) { const p = inPausa; inPausa = null; ferma(); dialogo(undefined, p); return; }      // secondo tocco: riprende da dove si era fermata
   ferma(); dialogo();
 };       // un tocco: ricomincia ad ascoltare; mentre parla: la interrompe e ascolta
