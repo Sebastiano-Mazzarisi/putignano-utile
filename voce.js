@@ -2,7 +2,7 @@
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
-const { chiediSkill, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
+const { chiediSkill, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, chiusura, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
 // Legge i dati già pubblicati sul sito e il meteo da Open-Meteo. Installazione e prove: vedi Manuale-Skill-Alexa.md
@@ -199,7 +199,13 @@ function datiMenu(html) {
   }
   throw new Error("menu incompleti");
 }
+// foglio "CHIUSO" (giorno di riposo, ferie) al posto del menu: "" se è un menu vero, altrimenti quando riapre ("Riapre lunedì 28") o "Chiuso"
+function chiusura(r) {
+  const t = String((r || {}).testo || ""); if (/€/.test(t) || !/^\W*chius[oaie]\W*$/im.test(t) || !/riposo|riapr|ferie/i.test(t) || t.split(/\n+/).filter(x => x.trim()).length > 14) return "";
+  return (/^\W*(riapr[^\n]*)$/im.exec(t) || ["", "Chiuso"])[1].replace(/[\s.]+$/, "");
+}
 function portate(r, correzioni) {                        // [{ t: "Primi", p: ["riso e ceci € 5,00", …] }, …]
+  if (chiusura(r)) return [];
   if ((r.sections || []).length) return r.sections.map(z => ({ t: z.titolo || "", p: (z.piatti || []).map(p => [p.nome, p.prezzo].filter(Boolean).join(" ")) })).filter(z => z.p.length);
   const testo = (correzioni || []).reduce((a, c) => (Array.isArray(c) && c[0] ? a.split(c[0]).join(c[1] || "") : a), String(r.testo || ""));
   const out = [{ t: "", p: [] }]; let spezzato = false;
@@ -252,6 +258,7 @@ async function rosticceria(_, slots) {
     if (v?.menu_date === g.iso && portate(v, D.correzioni_ocr).reduce((a, z) => a + z.p.length, 0) > 2) { r = v; prima = `Il menu di oggi di ${nome} non è ancora uscito. La settimana scorsa, ${GIORNI[g.sett]}, il menu era: `; }
     else return { voce: `Il menu di oggi di ${nome} non è ancora uscito.` + (/^\d/.test(x.s.ora_media || "") ? ` Di solito arriva verso le ${esc(x.s.ora_media.replace(/^0/, ""))}.` : ""), titolo: x.s.nome, righe: ["Menu di oggi non ancora uscito"] };
   }
+  const riposo = chiusura(r); if (riposo) return { voce: `Oggi ${nome} è in riposo.` + (/^riapr/i.test(riposo) ? ` ${esc(riposo)}.` : ""), titolo: x.s.nome, righe: ["Oggi chiuso", /^riapr/i.test(riposo) ? riposo : ""].filter(Boolean) };
   const P = portate(r, D.correzioni_ocr), n = P.reduce((a, z) => a + z.p.length, 0);
   if (n < 3) return { voce: `${nome} oggi ha messo un menu che non riesco a leggere.`, titolo: x.s.nome, righe: ["Menu non leggibile"] };
   const senza = (p) => esc(p.replace(/€\s*[\d.,]+|[\d.,]+\s*€/g, "").replace(/\s*\/\s*/g, " o ").replace(/\s+/g, " ").trim());
@@ -1146,7 +1153,7 @@ const finito = (r) => r.response.shouldEndSession !== false;
 const daRipetere = (r) => { const s = r.response.outputSpeech?.ssml?.replace(/<\/?speak>/g, ""), k = r.response.card; return s && s.length < 1500 && k ? { voce: s, titolo: k.title, righe: k.content.split("\n"), piccolo: true } : undefined; };
 
 
-return { chiediSkill: ascolta, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche }; })();
+return { chiediSkill: ascolta, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, chiusura, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche }; })();
 // ================================================================ scelte personali e riepilogo del giorno
 // Le scelte stanno solo in questo dispositivo (localStorage): mai online. Le usa Giulia e le mostra la pagina "Le mie scelte" (Impostazioni).
 const K_SCELTE = "putignano-utile-scelte";
@@ -1182,6 +1189,7 @@ async function mioMedico(nome, chi) {                    // chi: "Il tuo medico"
 async function miaRosticceria(nome, breve) {
   const D = await menuDiOggi(), i = (D.shops || []).findIndex(s => s.nome === nome), r = (D.results || [])[i]; if (i < 0) return "";
   if (!r || r.menu_date !== giorno().iso) return `${esc(nome)} non ha ancora messo il menu di oggi.`;
+  const riposo = chiusura(r); if (riposo) return `Oggi ${esc(nome)} è in riposo.` + (/^riapr/i.test(riposo) ? ` ${esc(riposo)}.` : "");
   const P = portate(r, D.correzioni_ocr).flatMap(z => z.p).map(p => esc(p.replace(/€\s*[\d.,]+|[\d.,]+\s*€/g, "").replace(/\s*\/\s*/g, " o ").replace(/\s+/g, " ").replace(/[ .,;]+$/, "").trim())).filter(Boolean);
   if (P.length < 3) return `${esc(nome)} ha messo il menu, ma non riesco a leggerlo.`;
   const n = breve ? 2 : 5; return `Da ${esc(nome)} oggi: ${P.slice(0, n).map(p => (breve ? p.split(/,| con | o /)[0] : p)).join("; ")}${P.length > n ? "; e altri piatti" : ""}.`;
@@ -1253,7 +1261,7 @@ const PEZZI = {
   },
   async rosticcerie(s) {
     if (s.rosticcerie?.length) return (await Promise.all(s.rosticcerie.map(n => miaRosticceria(n)))).filter(Boolean).join(" ");
-    if (giorno().min > 1260) return ""; const D = await menuDiOggi(), L = (D.shops || []).filter((x, i) => D.results?.[i]?.menu_date === giorno().iso).map(x => x.nome); if (!L.length) return "";
+    if (giorno().min > 1260) return ""; const D = await menuDiOggi(), L = (D.shops || []).filter((x, i) => D.results?.[i]?.menu_date === giorno().iso && !chiusura(D.results[i])).map(x => x.nome); if (!L.length) return "";
     const V = (await Promise.all(L.slice(0, 2).map(n => miaRosticceria(n, true)))).filter(v => !/non riesco/.test(v)); return V.join(" ") + (L.length > 2 ? ` Il menu c'è anche da ${elenco(L.slice(2, 5))}${L.length > 5 ? " e altri" : ""}.` : "");
   },
   async carburanti(s) { return s.carburante ? mioCarburante(s.carburante) : (await carburante()).voce.replace(/^I prezzi non.*/, ""); },
@@ -1459,6 +1467,7 @@ const DESCRIZIONI = {
 };
 // Giro senza microfono (Nino, 27/12/2026): se Giulia non può ascoltare non si ferma, ma passa da un servizio all'altro, in tondo, e di ognuno spiega i vantaggi. Una frase o due per riga dell'elenco (data-piu)
 const VANTAGGI = {
+  sintesi: "Putignano Utile mette in un'app sola, gratuita, tutto quello che serve in paese. Se vuoi la Sintesi completa, di circa due minuti, tocca la prima riga.",
   emergenze: "Con Emergenze hai tutti i numeri che contano in una sola pagina. Quando serve non devi cercarli: li chiami con un tocco.",
   defibrillatori: "Defibrillatori ti mostra sulla cartina dove si trovano quelli di Putignano. In un'emergenza sapere subito dov'è il più vicino può salvare una vita.",
   farmacie: "Con Farmacie sai subito qual è quella di turno, oggi e nei prossimi giorni, con orari e telefono. Così non fai un giro a vuoto.",
@@ -2069,8 +2078,8 @@ async function aiuto(frase, prima) {                     // frase non capita: la
 const DIALOGO = creaDialogo(chiediSkill, aiuto);
 // l'elenco numerato sullo schermo (sta in index.html, id voce-elenco): "3", "tre", "la terza", "numero tre", "tre, orari del mio medico" -> la riga 3
 const righe = () => [...document.querySelectorAll("#voce-elenco [data-dice]")];
-// riga seguente del giro automatico; ricominciando dall'inizio si salta la Sintesi (si torna al Riepilogo)
-const prossimaGiro = (g, T) => { let x = g % T.length + 1; if (T[x - 1]?.dataset.piu === "sintesi") x = x % T.length + 1; return x; };
+// riga seguente del giro automatico; ricominciando dall'inizio si salta la Sintesi (senza microfono no: la presentazione è breve e il giro è sempre 1-34)
+const prossimaGiro = (g, T) => { let x = g % T.length + 1; if (!sordo && T[x - 1]?.dataset.piu === "sintesi") x = x % T.length + 1; return x; };
 const NUMERI = [[], ["uno", "prim[oa]", "1"], ["due", "second[oa]", "duo"], ["tre", "terz[oa]", "tree"], ["quattro", "quart[oa]", "quatro"], ["cinque", "quint[oa]"], ["sei", "sest[oa]", "sai"], ["sette", "settim[oa]", "sete"], ["otto", "ottav[oa]", "oto"], ["nove", "non[oa]", "nuove"], ["dieci", "decim[oa]", "dici", "diecci"], ["undici", "undicesim[oa]", "unici", "undi"], ["dodici", "dodicesim[oa]"], ["tredici", "tredicesim[oa]"], ["quattordici", "quattordicesim[oa]"], ["quindici", "quindicesim[oa]"], ["sedici", "sedicesim[oa]", "sedghi", "sedci"], ["diciassette"], ["diciotto"], ["diciannove"], ["venti"], ["ventuno"], ["ventidue"], ["ventitre", "ventitré"], ["ventiquattro"], ["venticinque"], ["ventisei"], ["ventisette"], ["ventotto"], ["ventinove"], ["trenta"], ["trentuno"], ["trentadue"], ["trentatre", "trentatré"], ["trentaquattro"], ["trentacinque"], ["trentasei"], ["trentasette"], ["trentotto"], ["trentanove"], ["quaranta"]];
 const SINONIMI = { meteo: /^(che tempo fa|previsioni( del tempo)?|tempo|previsioni meteo)$/, farmacie: /^farmacia$/, guardia: /^guardia medica$/, medico: /^mio medico$/, rifiuti: /^spazzatura$/, supermercato: /^(supermercati|mio supermercato)$/, menu: /^(menu del giorno|mia rosticceria)$/, necrologi: /^necrologio$/, benzina: /^(carburant[ei]|gasolio|benzina e gasolio)$/, treni: /^treno$/, tv: /^(televisione|stasera in televisione)$/, notizie: /^notizia$/ };
 function numeroDetto(frase) {                            // -> 0 se non è un numero dell'elenco
@@ -2113,7 +2122,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
       // non può ascoltare: non si ferma, lo dice e fa il giro dei servizi spiegandone i vantaggi (riga dopo l'ultima letta, poi in tondo)
       const T = righe(); chiudiMicrofono(); assorda(percheSordo(e)); inizio = ""; daPresentare = daUscire = false; ripresa = null;
       await parla(MOTIVI[sordo] + (T.length ? " " + GIRO_VANTAGGI : ""), mio); if (mio !== turno) return; if (!T.length) break;
-      giroOra ||= rigaOra || T.length; riparti(); continue;
+      if (!giroOra && !rigaOra) scritto = "numero 1", daGiro = true; else { giroOra ||= rigaOra; riparti(); } continue;      // si comincia dalla riga 1, oppure si riprende da dove era arrivata
     }
     if (mio !== turno) return;
     if (frase === null && inizio) { frase = inizio; inizio = ""; sospese = 1; }      // il resto non è arrivato: si risponde a quello che c'è

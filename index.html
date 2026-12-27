@@ -15311,6 +15311,10 @@ window.__puSha256 = (testo) => {
   .pc-riq .f { font-size: 1.05rem; }
   .pc-riq .r, .pc-riq table, .pc-riq select { font-size: .82rem; line-height: 1.3; }
   .pc-riq td { padding: 0; }
+  /* menu della rosticceria: una colonna nel riquadro normale; con molti piatti riquadro doppio e due colonne */
+  .pc-riq .menu { columns: 1; font-size: .85rem; line-height: 1.25; }
+  .pc-riq.largo .menu { columns: 2; column-gap: 18px; }
+  .pc-riq .menu p { margin: 0 0 2px; }
   .pc-riq select { padding: 5px 8px; }
   .pc-riq .r.due { -webkit-line-clamp: 1; }
   .pc-riq:is([data-k="sez-tv"], [data-k="sez-decessi"]) .r { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -15425,6 +15429,11 @@ window.__puSha256 = (testo) => {
     const titolati = out.filter(z => z.t && z.p.length);   // le righe prima del primo titolo sono intestazioni della foto
     return titolati.length ? titolati : out.filter(z => z.p.length);
   }
+  // foglio "CHIUSO" (giorno di riposo, ferie) al posto del menu: "" se è un menu vero, altrimenti quando riapre ("Riapre lunedì 28") o "Chiuso"
+  function chiusura(r) {
+    const t = String((r || {}).testo || ""); if (/€/.test(t) || !/^\W*chius[oaie]\W*$/im.test(t) || !/riposo|riapr|ferie/i.test(t) || t.split(/\n+/).filter(x => x.trim()).length > 14) return "";
+    return (/^\W*(riapr[^\n]*)$/im.exec(t) || ["", "Chiuso"])[1].replace(/[\s.]+$/, "");
+  }
   const menuDelGiorno = () => fetch("https://sebastiano-mazzarisi.github.io/Menu/index.html?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("menu"); return r.text(); }).then(datiMenu);
   const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const data = (s, o) => new Date(s + "T12:00").toLocaleDateString("it-IT", o || { weekday: "long", day: "numeric", month: "long" }), su = (t) => t.replace(/^./, x => x.toUpperCase());
@@ -15469,9 +15478,11 @@ window.__puSha256 = (testo) => {
       const M = await menuDelGiorno(), N = (M.shops || []).map(x => x.nome), i = N.indexOf((scelte().rosticcerie || [])[0]), s = (M.shops || [])[i], r = (M.results || [])[i];
       if (i < 0 || b.dataset.scegli) return { scelta: i >= 0, h: R(i < 0 ? "Scegli la tua rosticceria: il menu del giorno sarà sempre qui." : "") + tendina("Scegli la rosticceria", N.map(x => [x, x]), N[i]) };
       const testa = F(esc(s.nome)) + R("<b>" + esc(String(s.telefono || "").replace(/[-.]/g, " ")) + "</b> · " + esc(String(s.indirizzo_breve || "").replace(/ - Putignano$/, "")));
-      const P = r ? portate(r, M.correzioni_ocr) : [], n = P.reduce((a, z) => a + z.p.length, 0), diOggi = r && r.menu_date === iso(0);
+      const diOggi = r && r.menu_date === iso(0), riposo = chiusura(r);
+      if (riposo) return { scelta: true, h: testa + R(diOggi ? "<b>Oggi chiuso</b>" + (/^riapr/i.test(riposo) ? " · " + esc(riposo) : "") : "Non ha ancora messo il menu di oggi.") };
+      const P = r ? portate(r, M.correzioni_ocr) : [], n = P.reduce((a, z) => a + z.p.length, 0);
       if (n < 3) return { scelta: true, h: testa + R(diOggi ? "Il menu di oggi c'è, ma non si riesce a leggerlo: aprilo per vederlo." : "Non ha ancora messo il menu di oggi." + (r && r.menu_date ? " L'ultimo è di " + data(r.menu_date) + "." : "")) };
-      return { scelta: true, largo: true, h: testa + R("<b>" + (diOggi ? "Menu di oggi" : "Ultimo menu, di " + data(r.menu_date)) + "</b>") + '<div class="menu">' + P.map(z => (z.t ? '<p class="h">' + esc(z.t) + "</p>" : "") + z.p.map(p => "<p>" + esc(su(p)) + "</p>").join("")).join("") + "</div>" };
+      return { scelta: true, largo: n > 9, h: testa + R("<b>" + (diOggi ? "Menu di oggi" : "Ultimo menu, di " + data(r.menu_date)) + "</b>") + '<div class="menu">' + P.map(z => (z.t ? '<p class="h">' + esc(z.t) + "</p>" : "") + z.p.map(p => "<p>" + esc(su(p)) + "</p>").join("")).join("") + "</div>" };
     },
     "sez-rifiuti": () => { const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); const r = RITIRO[x.getDay()], v = x.getDay() === 3 && [1, 3].includes(Math.ceil(x.getDate() / 7)); return r ? r.titolo.replace(" (indifferenziato)", "") + (v ? " e vetro" : "") : "niente"; };
       return { h: F(su(d(1) === "niente" ? "Stasera niente" : d(1))) + R("Domani sera: " + d(2).toLowerCase()) }; },
