@@ -1117,10 +1117,12 @@
     #foglio-sez .fs-ae td.m { text-align: center; font-weight: 700; }
     #foglio-sez .fs-ae td.s { font-weight: 800; }
     #foglio-sez .fs-ae tr.g td { font-weight: 900; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #0f172a; padding-top: 14px; }
+    #foglio-sez .fs-ae table.fitta td { padding-top: 2px; padding-bottom: 2px; line-height: 1.2; white-space: nowrap; }
     #foglio-sez .fs-ae .fs-ae-due { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
     #foglio-sez .fs-ae .fs-ae-due td, #foglio-sez .fs-ae .fs-ae-due th { padding-left: 4px; padding-right: 4px; }
     #foglio-sez .fs-ae .fs-ae-due table { font-size: 14.5px; }
-    #foglio-sez .fs-ae .fs-ae-due td.c { white-space: nowrap; font-size: 13px; letter-spacing: -0.2px; }
+    #foglio-sez .fs-ae .fs-ae-due td { white-space: nowrap; }
+    #foglio-sez .fs-ae .fs-ae-due td.c { font-size: 13px; letter-spacing: -0.2px; }
     #foglio-sez .fs-ae .fs-ae-fonte { margin-top: 12px; font-size: 13px; color: #475569; }
     .es-gioco { width: 100%; height: 72vh; border: 0; border-radius: 14px; background: #ffffff; display: block; }
     /* nella videata del servizio il gioco occupa tutto lo spazio sotto la barra: niente cornici, niente scorrimento */
@@ -1145,12 +1147,16 @@
     .vp-barra.vp-azioni button, .vp-barra.vp-azioni a { width: 64px; height: 48px; padding: 0 !important; text-align: center; font-size: 1.6rem !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
     .vp-titolo { flex: 1; color: #ffffff; font-weight: 800; text-align: center; }
     .vp-pagina { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
-    .vp-foglio { position: relative; max-width: min(800px, calc((100vh - 120px) * 0.7071)); margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
+    .vp-foglio { position: relative; max-width: min(1130px, calc((100vh - 120px) * var(--forma, 0.7071))); margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); background: #ffffff; }
     /* telefono, PDF di più fogli: uno sotto l'altro con "Foglio n di N" */
     .vp-multi .vp-num { color: #ffffff; font-weight: 900; text-align: center; margin: 6px 0; }
-    /* PC: il PDF vero nel visore del browser */
-    .vp-pdfvero { padding: 0; overflow: hidden; display: flex; }
-    .vp-iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #525659; }
+    /* PC: i fogli interi, affiancati finché c'è posto */
+    @media (min-width: 1000px) {
+      .vp-multi { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px 22px; }
+      .vp-multi .vp-pg { width: min(100%, calc((100vh - 150px) * var(--forma, 0.7071))); }
+      .vp-multi .vp-foglio { max-width: none; }
+      .vp-multi .vp-suggerimento { flex: 1 0 100%; }
+    }
     .vp-foglio img { display: block; width: 100%; height: auto; cursor: default; }
     .vp-suggerimento { text-align: center; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
     .vp-zona { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; }
@@ -2413,7 +2419,7 @@ window.__puSha256 = (testo) => {
       <button type="button" id="btn-condividi" class="btn-condividi" title="Condividi / Salva sulla Home" aria-label="Condividi o salva sulla Home">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
-      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png). Sul PC sostituisce i file nella cartella scelta; Maiusc+clic per cambiare cartella" aria-label="PDF"><span class="ico-pdf">PDF</span></button>
+      <button type="button" id="btn-pdf" class="btn-pdf" title="Crea i volantini (Volantino-v.pdf, Volantino-v.png, Volantino-o.pdf, Volantino-o.png) e la copertina Facebook (Copertina.png), poi li mostra. Sul PC sostituisce i file nella cartella scelta; Maiusc+clic per cambiare cartella" aria-label="PDF"><span class="ico-pdf">PDF</span></button>
       <button type="button" id="btn-cerca" class="btn-condividi btn-cerca" hidden title="Cerca in tutti i servizi" aria-label="Cerca in tutti i servizi">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
       </button>
@@ -5202,13 +5208,14 @@ window.__puSha256 = (testo) => {
           R.push(righe);
         });
         const testa = "<thead><tr>" + col.map(c => "<th>" + c[0] + "</th>").join("") + "</tr></thead>";
-        // elenco lungo (es. Treni-Bari): due colonne affiancate; il titolo di un giorno non resta in fondo alla prima colonna
-        let meta = R.length > 30 ? Math.ceil(R.length / 2) : 0;
+        // elenco lungo (es. Treni-Bari): righe più fitte su tutta la larghezza; solo se è lunghissimo due colonne affiancate
+        // (il titolo di un giorno non resta in fondo alla prima colonna). Con due colonne i caratteri vengono più piccoli
+        let meta = R.length > 70 ? Math.ceil(R.length / 2) : 0;
         if (meta && /class='g'/.test(R[meta - 1])) meta--;
         return {
           titolo: cfg.titolo + " · " + (tipo === "partenze" ? "Partenze" : "Arrivi") + (filtro ? " · " + cfg.nomeFiltro(filtro) : ""),
           html: (meta ? "<div class='fs-ae-due'><table>" + testa + "<tbody>" + R.slice(0, meta).join("") + "</tbody></table><table>" + testa + "<tbody>" + R.slice(meta).join("") + "</tbody></table></div>"
-            : "<table>" + testa + "<tbody>" + R.join("") + "</tbody></table>") +
+            : "<table" + (R.length > 30 ? " class='fitta'" : "") + ">" + testa + "<tbody>" + R.join("") + "</tbody></table>") +
             "<div class='fs-ae-fonte'>" + esc(($("aggiornato").textContent || "").split(" · ")[0]) + " · dati ViaggiaTreno</div>"
         };
       };
@@ -8727,7 +8734,7 @@ window.__puSha256 = (testo) => {
     if (ms) avvisoCentro.t = setTimeout(() => av.classList.remove("visibile"), ms);
   }
 
-  // Bottone PDF della prima videata: crea e scarica i 5 file
+  // Bottone PDF della prima videata: crea e scarica i 5 file, poi li fa vedere
   //   Volantino-v.pdf (A4 verticale), Volantino-v.png, Volantino-o.pdf (A4 orizzontale), Volantino-o.png
   //   e Copertina.png (copertina della pagina Facebook, 1640x624).
   // Dentro il PDF completo (solo gestore) serve invece il solo foglio verticale, come copertina.
@@ -8764,6 +8771,13 @@ window.__puSha256 = (testo) => {
       ];
       const esito = await scaricaFile(files, cartella);
       avvisoCentro(esito === "salvati" ? "5 file aggiornati in " + cartella.name + "!" : esito === "scaricati" ? "5 file scaricati!" : esito === "condivisi" ? "Volantini pronti!" : "Operazione annullata", 3000);
+      // e poi si vedono: i due volantini e la copertina, uno dopo l'altro, con Salva, Stampa e Condividi (Nino, 27/12/2026)
+      const tutti = pdfVolantino(v, false);
+      tutti.addPage("a4", "landscape"); tutti.addImage(o.jpeg, "JPEG", 0, 0, 297, 210);
+      o.zone.forEach(z => tutti.link(z.x * 297, z.y * 210, z.w * 297, z.h * 210, { url: URL_APP + "?provenienza=PDF" }));
+      tutti.addPage([297, 113], "landscape"); tutti.addImage(c.jpeg, "JPEG", 0, 0, 297, 113);
+      tutti.setProperties({ title: "Putignano Utile - Volantini e copertina" });
+      mostraPDF([{ immagine: v.jpeg, zone: v.zone }, { immagine: o.jpeg, zone: o.zone }, { immagine: c.jpeg, zone: [] }], tutti, "Volantini-Putignano-Utile.pdf");
     } catch (e) {
       avvisoCentro("", 1);
       if (window.__pdfRaccolta) window.__pdfRaccolta.errori.push(((e && e.message) || String(e)));
@@ -9198,21 +9212,12 @@ window.__puSha256 = (testo) => {
           ? `<a class="vp-zona" href="${z.url}" target="_blank" rel="noopener" title="Apri" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></a>`
           : `<button type="button" class="vp-zona" title="Copia l'indirizzo dell'app" style="left:${z.x * 100}%;top:${z.y * 100}%;width:${z.w * 100}%;height:${z.h * 100}%"></button>`).join("")}
       </div></div>`).join("")}<div class="vp-suggerimento">${fogli.length > 1 ? fogli.length + " fogli · " : ""}Tocca logo o QR per copiare l'indirizzo</div></div>`;
-    // PC: l'anteprima è il PDF vero (tutte le pagine, una dopo l'altra, nel visore PDF del browser).
-    // Telefono: i visori PDF integrati mostrano spesso solo la prima pagina, quindi restano le immagini dei fogli.
-    let urlPdf = null;
-    if (!PDF_MOBILE && fogli.length > 1) {
-      try {
-        urlPdf = URL.createObjectURL(blob);
-        const pag = ov.querySelector(".vp-pagina");
-        pag.className = "vp-pagina vp-pdfvero";
-        pag.innerHTML = `<iframe class="vp-iframe" title="${nome}" src="${urlPdf}#view=FitH&pagemode=none"></iframe>`;
-      } catch (e) { urlPdf = null; }
-    }
+    // Si vedono sempre le immagini dei fogli, interi e adatti alla finestra, su PC e telefono (Nino, 27/12/2026). Prima sul PC i PDF di
+    // più fogli si aprivano nel visore del browser: ingranditi oltre lo schermo, o invisibili se il visore è spento.
+    ov.querySelectorAll(".vp-pg").forEach(pg => { const im = pg.querySelector("img"), misura = () => { if (im.naturalWidth) pg.style.setProperty("--forma", im.naturalWidth / im.naturalHeight); }; im.addEventListener("load", misura); misura(); });
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
     const chiudi = () => {
-      if (urlPdf) setTimeout(() => URL.revokeObjectURL(urlPdf), 1000);
       ov.remove(); document.body.style.overflow = "";
       document.removeEventListener("keydown", tasto); window.removeEventListener("popstate", indietro);
     };
@@ -10390,7 +10395,7 @@ window.__puSha256 = (testo) => {
         const nomeSez = ((sezAttiva.id === "sez-parcheggio" ? "Parcheggi" : sezAttiva.dataset.tempo) || (sezAttiva.querySelector(".sez-nome") || {}).textContent || "Servizio").trim();
         // schede o filtri attivi (es. Farmacie · Turno, Carburanti · Benzina)
         const attivi = Array.from(corpoEl.querySelectorAll(".filter-bar .filter-btn.active")).map(b => b.textContent.trim()).filter(Boolean);
-        const sottotitolo = (sezAttiva.id === "sez-carburanti" || sezAttiva.id === "sez-decessi" && !attivi.includes("Agenzie")) ? nomeSez : [nomeSez].concat(attivi).join(" · ");
+        const sottotitolo = (sezAttiva.id === "sez-carburanti" || sezAttiva.id === "sez-decessi" && !attivi.includes("Agenzie")) ? nomeSez : [nomeSez].concat(attivi.filter(a => a !== nomeSez)).join(" · ");
         const ora = new Date();
         const quando = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
           ", ore " + ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
@@ -10416,6 +10421,9 @@ window.__puSha256 = (testo) => {
           '#foglio-sez .fs-contenuto * { box-shadow:none !important; text-shadow:none !important; overflow-wrap:break-word; }' +
           '#foglio-sez .fs-contenuto > * { max-width:100%; }' +
           '#foglio-sez .fs-contenuto [class*="badge"] { white-space:normal !important; text-align:center; flex-shrink:1; line-height:1.15; }' +
+          '#foglio-sez mark.alb-via { border:0 !important; padding:0 !important; background:none !important; color:#b45309 !important; font-weight:800; }' +      // nel foglio solo il colore: bordo e sfondo di un nome diviso su due righi coprivano il testo
+          '#foglio-sez .fs-messaggio { text-align:center; font-weight:700; padding:22px 12px; }' +
+          '#foglio-sez .fs-contenuto button:not([class]) { appearance:none; border:2px solid #1e3a8a; border-radius:999px; background:#fff; color:#1e3a8a; font-size:15px; font-weight:800; padding:8px 16px; margin:4px 0; }' +
           '#foglio-sez .fs-piatto { background:none !important; border:0 !important; padding:0 !important; border-radius:0 !important; }' +
           '#foglio-sez .fs-contenuto canvas, #foglio-sez .fs-contenuto img { max-width:100%; }' +
           '#foglio-sez .fs-piede { position:absolute; right:' + MARG + 'px; bottom:12px; font-size:11px; font-style:italic; font-weight:400; color:#64748b; }' +
@@ -10763,7 +10771,7 @@ window.__puSha256 = (testo) => {
             'con il miglior risultato di ciascuno e il record. C\'è anche l\'allenamento libero.</p>' +
             '<div class="fs-es-qr"><img src="esatto-qr.png" alt=""><div><b>Inquadra per giocare</b><br>Putignano Utile → Tempo libero → Esatto!</div></div>';
           const st = document.createElement("style");
-          st.textContent = '#foglio-sez .fs-es { width:' + AW + 'px; font-size:19px; line-height:1.45; color:#0f172a; }' +
+          st.textContent = '#foglio-sez .fs-es { width:100%; font-size:19px; line-height:1.45; color:#0f172a; }' +
             '#foglio-sez .fs-es-testa { display:flex; align-items:center; gap:22px; background:#ffcf1a; border-radius:20px; padding:20px 24px; margin:10px 0 22px; }' +
             '#foglio-sez .fs-es-testa img { width:120px; height:120px; border-radius:24px; }' +
             '#foglio-sez .fs-es-testa h2 { margin:0; font-size:54px; font-weight:900; letter-spacing:1px; }' +
@@ -10788,7 +10796,7 @@ window.__puSha256 = (testo) => {
               corsiIstruttore(n).map(x => '<div class="fs-ist-a"><b>' + esc(x.att) + '</b>' + x.quando.map(esc).join("<br>") + '</div>').join("") +
             '</div></div>').join("") || '<p>Nessun istruttore negli orari attuali.</p>';
           const st = document.createElement("style");
-          st.textContent = '#foglio-sez .fs-ist { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:' + AW + 'px; }' +
+          st.textContent = '#foglio-sez .fs-ist { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }' +
             '#foglio-sez .fs-ist-c { display:flex; gap:12px; align-items:flex-start; border:1.5px solid #16a34a; border-radius:14px; padding:10px; background:#f3fbf5; break-inside:avoid; }' +
             '#foglio-sez .fs-ist-c img, #foglio-sez .fs-ist-ini { width:118px; height:118px; flex:0 0 118px; object-fit:cover; border-radius:12px; border:2px solid #16a34a; background:#fff; }' +
             '#foglio-sez .fs-ist-ini { display:flex; align-items:center; justify-content:center; font-size:54px; font-weight:900; color:#16a34a; }' +
@@ -10904,6 +10912,8 @@ window.__puSha256 = (testo) => {
           });
           det.replaceWith(div);
         });
+        // tabelloni senza dati (sito esterno che non risponde): il messaggio occupa tutta la larghezza, non la prima colonna
+        if (!soloImmagine) copia.querySelectorAll("td.messaggio").forEach(td => { const t = td.closest("table"), d = document.createElement("div"); d.className = "fs-messaggio"; d.innerHTML = td.innerHTML; if (t) t.replaceWith(d); });
         if (!soloImmagine) copia.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
         copia.style.margin = "0"; copia.style.boxShadow = "none";
         cont.appendChild(copia);
@@ -10944,7 +10954,8 @@ window.__puSha256 = (testo) => {
         function prova(colonne, scala) {
           cont.style.columnCount = colonne > 1 ? String(colonne) : "auto";
           cont.style.width = (AW / scala) + "px";
-          return Math.max(cont.scrollHeight, cont.getBoundingClientRect().height / (parseFloat((cont.style.transform.match(/scale\(([\d.]+)/) || [0, 1])[1]) || 1)) * scala <= LIMITE;
+          return Math.max(cont.scrollHeight, cont.getBoundingClientRect().height / (parseFloat((cont.style.transform.match(/scale\(([\d.]+)/) || [0, 1])[1]) || 1)) * scala <= LIMITE &&
+            cont.scrollWidth <= cont.clientWidth + 1;      // deve entrare anche in larghezza: altrimenti si rimpicciolisce (es. Treni-Bari usciva a destra)
         }
         function migliorScala(colonne) {
           // pagine con poco contenuto: si ingrandisce fino a 1,25 per riempire meglio il foglio
@@ -10972,6 +10983,10 @@ window.__puSha256 = (testo) => {
         cont.style.transform = scala !== 1 ? "scale(" + scala + ")" : "";
         }
 
+        // che cosa esce dal foglio: lo legge Controllo-Putignano.py, così ce ne accorgiamo subito
+        { const A = foglio.querySelector(".fs-area").getBoundingClientRect();
+          window.__puPdfFuori = Array.from(cont.querySelectorAll("*")).filter(el => { const q = el.getBoundingClientRect(); return q.width && q.height && !el.ownerSVGElement && (q.right > A.right + 2 || q.left < A.left - 2 || q.bottom > A.bottom + 2); })
+            .slice(0, 5).map(el => el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : "") + " «" + (el.textContent || "").trim().slice(0, 30) + "»"); }
         const tela = await fotografaFoglio(cornice, foglio, W, H);
         if (!tela || !tela.width) throw new Error("immagine del foglio vuota");
         const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -11014,7 +11029,7 @@ window.__puSha256 = (testo) => {
             btnPdfSez.textContent = (k + 1) + "/" + pagineRost.length;
             const tela2 = await primaPaginaMenu(pdfRost, n, 1240);
             const img2 = tela2.toDataURL("image/jpeg", qualitaJpeg());
-            const k = tela2.height / tela2.width, alto = Math.min(297, 210 * k), largo = alto / k, sx = (210 - largo) / 2;
+            const rapporto = tela2.height / tela2.width, alto = Math.min(297, 210 * rapporto), largo = alto / rapporto, sx = (210 - largo) / 2;
             const zone2 = [];
             doc.addPage("a4", "portrait");
             doc.addImage(img2, "JPEG", sx, 0, largo, alto, undefined, "FAST");

@@ -112,7 +112,8 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
   - videata vuota;
   - contenuto che esce dallo schermo;
   - messaggi tipo "non riesco a leggere…".
-- D4: per ogni servizio crea il **PDF** della videata e controlla che si apra entro 60 secondi.
+- D4: per ogni servizio crea il **PDF** della videata e controlla che si apra entro 60 secondi, che
+  l'anteprima si veda e che **niente esca dal foglio** (dal 27/12/2026). Sul PC prova anche i volantini della prima videata.
 - D5: in ogni area, con la freccia › si passa per tutti i suoi servizi.
 - D6: i link diretti (`?m=farmacie`, `?m=meteo`) aprono il servizio giusto.
 - D7: Treni-Putignano e Treni-Bari: dal primo treno si apre "Segui il treno" con fermate, cartina e PDF, e

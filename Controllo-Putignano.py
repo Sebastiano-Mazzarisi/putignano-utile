@@ -533,8 +533,9 @@ def prova_pdf(page, G, cod, descr, pulsante, errori_js, console_err, scelta=None
                 break
             page.wait_for_timeout(500)
         dur = time.time() - t1
-        stato = "ERRORE" if errori_js or pagine == 0 else ("AVVISO" if dur > 30 else "OK")
-        esito(G, cod, descr, stato, f"{dur:.1f} s, {pagine} pagine" + ("; " + " | ".join(errori_js[:3]) if errori_js else "")
+        fuori = page.evaluate("() => { const f = window.__puPdfFuori || []; window.__puPdfFuori = []; return f; }")   # parti del foglio oltre il bordo
+        stato = "ERRORE" if errori_js or pagine == 0 or fuori else ("AVVISO" if dur > 30 else "OK")
+        esito(G, cod, descr, stato, f"{dur:.1f} s, {pagine} pagine" + ("; ESCE DAL FOGLIO: " + ", ".join(fuori) if fuori else "") + ("; " + " | ".join(errori_js[:3]) if errori_js else "")
               + ("; console: " + " | ".join(console_err[:2]) if console_err else ""))
         page.click("#vista-pdf .vp-esci", timeout=5000)
         page.wait_for_selector("#vista-pdf", state="detached", timeout=10000)
@@ -688,6 +689,10 @@ def prova_dispositivo(ctx, base, disp, veloce):
                 prova_pdf(page, G, f"D4-{disp}-{sid}", f"{nome}: PDF della videata", "#vs-pdf", errori_js, console_err)
         page.evaluate("() => window.__puVista.chiudi()")
         page.wait_for_timeout(300)
+
+    if not veloce and disp == "PC":      # volantini della prima videata: creati e mostrati
+        page.evaluate("() => { window.showDirectoryPicker = undefined; }")      # senza finestra per scegliere la cartella: li scarica
+        prova_pdf(page, G, f"D4-{disp}-volantini", "Prima videata: volantini", "#btn-pdf", errori_js, console_err)
 
     if RAPIDO:   # frecce, link diretti, treni e voli solo nel controllo completo
         page.close()
