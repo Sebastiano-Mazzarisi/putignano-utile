@@ -167,8 +167,8 @@ function detto(slots, nome) {                            // valore dello slot: q
   const ok = (x.resolutions?.resolutionsPerAuthority || []).find(a => a.status?.code === "ER_SUCCESS_MATCH");
   return ok ? ok.values[0].value.name : x.value;
 }
-const ore = (t) => t.replace(/^0/, "").replace(/:00$/, "");
-const parlaFasce = (ff) => ff.map(f => { const [a, z] = f.split("-"); return `dalle ${ore(a)} alle ${ore(z)}`; }).join(" e ");
+const ore = (t) => t.replace(/^0(?=\d)/, "").replace(/:00$/, "");      // "08:30" -> "8:30", "0:00" -> "0"
+const parlaFasce = (ff) => ff.map(f => { const [a, z] = f.split("-"); return `${/^0?0:00$/.test(a) ? "dalla mezzanotte" : "dalle " + ore(a)} ${/^(24|0?0):00$/.test(z) ? "a mezzanotte" : "alle " + ore(z)}`; }).join(" e ");
 async function medico(_, slots) {
   const chi = nudo(detto(slots, "dottore")), d = await leggi(SITO + "medici.json", 3600), tutti = [...(d.medici || []), ...(d.pediatri || [])];
   if (!chi) return { voce: "Di quale medico vuoi gli orari? Dimmi il cognome.", aperta: true };
@@ -1335,10 +1335,10 @@ async function meteoCompleto() {
 }
 async function farmacieComplete() {
   const F = (await leggi(SITO + "dati.json")).farmacie || {}, g = giorno(), corto = f => esc(f.nome.replace(/^farmacia | di putignano$/gi, ""));
-  const dire = f => { const F = [...String(f.turno || "").matchAll(RE_FASCE)].map(m => `${m[1]}:${m[2]}-${m[3]}:${m[4]}`), h24 = /tutto il giorno|24 ore|^0?0:00-24:00/i.test(f.turno || ""); return `la farmacia ${corto(f)}, in ${esc(f.indirizzo.replace(/^(Via|Viale|Piazza|Corso)/, x => x.toLowerCase()))}, ${h24 ? "giorno e notte" : F.length ? "di turno " + parlaFasce(F) : ""}`.replace(/, $/, ""); };
+  const dire = f => { const F = [...String(f.turno || "").matchAll(RE_FASCE)].map(m => `${m[1]}:${m[2]}-${m[3]}:${m[4]}`), h24 = /tutto il giorno|24 ore|^0?0:00-24:00/i.test(f.turno || ""); return `la farmacia ${corto(f)}, in ${esc(f.indirizzo.replace(/^(Via|Viale|Piazza|Corso)/, x => x.toLowerCase()))}, ${h24 ? "giorno e notte" : F.length ? parlaFasce(F) : ""}`.replace(/, $/, ""); };
   const O = turnoDel(F, g.iso), D = turnoDel(F, giorno(1).iso); if (!O.length) return "";
   const uguali = D.length && O.map(corto).join() === D.map(corto).join(), adesso = O.filter(f => inTurno(f, g.min));
-  return unisci([`Oggi ${O.length > 1 ? "sono" : "è"} di turno ${O.map(dire).join("; e ")}.`, O.length > 1 && adesso.length && adesso.length < O.length ? `In questo momento è di turno la farmacia ${adesso.map(corto).join(" e ")}.` : "",
+  return unisci([`Oggi ${O.length > 1 ? "sono" : "è"} di turno ${O.map(dire).join("; e ")}.`, O.length > 1 && adesso.length && adesso.length < O.length ? `In questo momento ${adesso.length > 1 ? "sono" : "è"} di turno ${adesso.map(f => "la farmacia " + corto(f)).join(" e ")}.` : "",
     O.map(f => `Il telefono${O.length > 1 ? " della " + corto(f) : ""} è ${perVoce(tel10(f.telefono))}.`).join(" "), uguali ? "Domani è di turno la stessa farmacia." : D.length ? `Domani ${D.length > 1 ? "sono" : "è"} di turno ${D.map(dire).join("; e ")}.` : ""]);
 }
 async function guardiaCompleta() {
@@ -1469,8 +1469,8 @@ const DESCRIZIONI = {
 const VANTAGGI = {
   sintesi: "Putignano Utile mette in un'app sola, gratuita, tutto quello che serve in paese. Se vuoi la Sintesi completa, di circa due minuti, tocca la prima riga.",
   emergenze: "Con Emergenze hai tutti i numeri che contano in una sola pagina. Quando serve non devi cercarli: li chiami con un tocco.",
-  defibrillatori: "Defibrillatori ti mostra sulla cartina dove si trovano quelli di Putignano. In un'emergenza sapere subito dov'è il più vicino può salvare una vita.",
-  farmacie: "Con Farmacie sai subito qual è quella di turno, oggi e nei prossimi giorni, con orari e telefono. Così non fai un giro a vuoto.",
+  defibrillatori: "Con Defibrillatori vedi sulla cartina dove si trovano i defibrillatori di Putignano. In un'emergenza sapere subito dov'è il più vicino può salvare una vita.",
+  farmacie: "Con Farmacie sai subito qual è la farmacia di turno, oggi e nei prossimi giorni, con orari e telefono. Così non fai un giro a vuoto.",
   guardia: "Guardia ti dice dove si trova la guardia medica e come chiamarla, quando il tuo medico non c'è: di notte e nei giorni festivi.",
   medico: "Con Medico vedi quando riceve il tuo medico di base e lo chiami con un tocco. Lo scegli una volta sola, e io me lo ricordo.",
   pediatri: "In Pediatri trovi i pediatri di Putignano con orari e telefono: comodo quando il bambino sta male e non c'è tempo da perdere.",
@@ -1486,7 +1486,7 @@ const VANTAGGI = {
   traffico: "Traffico ti dice in quali ore del giorno le strade del paese sono più piene. Così scegli il momento migliore per muoverti.",
   parcheggio: "Parcheggio ti mostra dove lasciare l'auto e dove sono le strisce blu, e si ricorda dove hai parcheggiato.",
   voli: "Con Voli vedi partenze e arrivi dell'aeroporto di Bari con i ritardi. Prima di andare a prendere qualcuno, sai già se l'aereo è in orario.",
-  treni: "Treni ti mostra quelli che passano da Putignano, con i ritardi. Puoi seguire il tuo treno fermata per fermata, e uscire di casa al momento giusto.",
+  treni: "Con Treni vedi i treni che passano da Putignano, con i ritardi. Puoi seguire il tuo treno fermata per fermata, e uscire di casa al momento giusto.",
   trenibari: "Con Treni-Bari hai il tabellone di Bari Centrale sul telefono, con binari e ritardi. Sai già dove andare, prima di arrivare in stazione.",
   pullman: "Pullman mette insieme le corse di FlixBus e degli altri operatori. Non devi aprire un sito per ogni compagnia.",
   supermercato: "Con Supermercato sai chi è aperto adesso e fino a che ora, anche nei giorni festivi. Puoi scegliere il tuo e averlo sempre al primo posto.",
@@ -1756,7 +1756,7 @@ const Ric = window.SpeechRecognition || window.webkitSpeechRecognition;         
 const VOCE = { fase: "ferma", frase: "", livello: 0 };
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const deco = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
-let turno = 0, pazienza = 0, primoSuono = true, riserva = false, blocco = null, ctx = null, chiudiMic = null, chiudi = () => {};
+let turno = 0, pazienza = 0, riserva = false, blocco = null, ctx = null, chiudiMic = null, chiudi = () => {};
 let inCorso = null, inPausa = null, giroOra = 0, giroScade = 0, contaT = 0, rigaOra = 0, giroDaSchiocco = false;
 function contaGiro() {                                   // conto alla rovescia sopra ESCI mentre Giulia aspetta prima di passare da sola al servizio dopo
   const esci = document.getElementById("voce-esci"), ov = document.getElementById("voce-overlay"); if (!esci || !ov) return;
@@ -1792,17 +1792,15 @@ const GIRO_VANTAGGI = "Non importa: ti presento io i servizi di Putignano Utile,
 navigator.mediaDevices?.addEventListener?.("devicechange", async () => { if (sordo === "manca" && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).some(d => d.kind === "audioinput")) assorda(""); });
 const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
-// ================================================================ suoni: due note = parla pure; tic = sto cercando; nota bassa = mi fermo
+// ================================================================ suono: una nota bassa all'inizio di ogni servizio, nient'altro
 function audio() { if (!ctx || ctx.state === "closed") ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx; }
 function suona(note, forza = 0.25) {
   try { const c = audio(); let t = c.currentTime + 0.02;
     for (const [hz, s] of note) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(forza, t + 0.015); g.gain.linearRampToValueAtTime(0, t + s); o.connect(g).connect(c.destination); o.start(t); o.stop(t + s); t += s; }
   } catch {}
 }
-const PARLA = [[660, 0.09], [990, 0.12]], CERCO = [[520, 0.04]], FERMO = [[440, 0.12], [294, 0.2]];
-// stacchetti di circa un secondo prima e dopo il titolo di un servizio scelto col numero ("1, Riepilogo")
-const STACCO_PRIMA = [[523, 0.2], [659, 0.2], [784, 0.2], [1047, 0.38]], STACCO_DOPO = [[784, 0.25], [659, 0.25], [523, 0.45]];
-const segnale = () => { if (primoSuono) suona(PARLA); else suona([[880, 0.07]], 0.07); primoSuono = false; };      // le due note solo la prima volta: poi un accenno, come in una conversazione
+// un solo suono in tutta Giulia (Nino, 27/12/2026): una nota bassa e leggera quando comincia un servizio nuovo
+const NUOVO = [[262, 0.5]], FORTE = 0.14;
 const sessione = tipo => { try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch {} };      // iPhone: con "playback" la voce esce forte dall'altoparlante
 
 // ================================================================ voce
@@ -1810,6 +1808,7 @@ const voci = () => window.speechSynthesis ? speechSynthesis.getVoices().filter(v
 // la voce più naturale tra quelle del dispositivo (tutte gratuite): neurali, poi Google, poi le altre; "Cosimo" e le "compact" per ultime
 const PREGI = [/natural|neural/i, /premium/i, /enhanced|migliorat|ottimizzat/i, /google/i, /siri/i, /federica|emma|isabella|elsa/i, /alice/i];
 const migliore = v => { const n = x => { const t = x.name + " " + x.voiceURI, i = PREGI.findIndex(r => r.test(t)); return (i < 0 ? PREGI.length : i) + (/cosimo|compact|eloquence/i.test(t) ? 0.5 : 0); }; return [...v].sort((a, b) => n(a) - n(b))[0]; };
+const RITMO = 1.01;                                      // velocità di lettura di Giulia: 1 = quella naturale di Isabella, 1.01 = 1% più veloce (Nino, 27/12/2026)
 let passo = 1, smetti = null;
 // Isabella, la voce naturale: la crea il PC di Putignano Utile e la porta il servizio; le frasi già dette sono in archivio. Se non arriva in tempo si usa la voce del telefono
 const pronte = new Map(); let senza = 0;
@@ -1841,7 +1840,7 @@ const VELO = 0.12; let velo = 1, abbassa = null;         // VELO: a quanto si ab
 const velare = v => { velo = v; abbassa?.(); };
 function suonaVoce(onda, mio) {
   return new Promise(ok => {
-    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = passo < 1 ? 0.88 : 1; const vol = c.createGain(); const pieno = () => (VOCE.volume ?? VOLUME) * velo; vol.gain.value = pieno(); const mia = abbassa = () => { const x = c.currentTime; vol.gain.cancelScheduledValues(x); vol.gain.setValueAtTime(vol.gain.value, x); vol.gain.linearRampToValueAtTime(pieno(), x + (velo < 1 ? 0.03 : 0.15)); }; n.connect(a).connect(vol).connect(c.destination);
+    const c = audio(), n = c.createBufferSource(), a = c.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; n.buffer = onda; n.playbackRate.value = (passo < 1 ? 0.88 : 1) * RITMO; const vol = c.createGain(); const pieno = () => (VOCE.volume ?? VOLUME) * velo; vol.gain.value = pieno(); const mia = abbassa = () => { const x = c.currentTime; vol.gain.cancelScheduledValues(x); vol.gain.setValueAtTime(vol.gain.value, x); vol.gain.linearRampToValueAtTime(pieno(), x + (velo < 1 ? 0.03 : 0.15)); }; n.connect(a).connect(vol).connect(c.destination);
     const fine = () => { clearInterval(g); clearTimeout(t); smetti = null; if (abbassa === mia) abbassa = null; VOCE.livello = 0; try { n.onended = null; n.stop(); } catch {} ok(); }, t = setTimeout(fine, onda.duration * 1300 + 1500);
     const g = setInterval(() => { if (mio !== turno) return fine(); a.getFloatTimeDomainData(v); let q = 0; for (const x of v) q += x * x; VOCE.livello = Math.min(1, Math.sqrt(q / v.length) * 5); }, 60);
     smetti = fine; n.onended = fine; n.start();
@@ -1856,7 +1855,7 @@ function diTelefono(testo, mio) {                                // mai fermi: s
   return new Promise(ok => {
     if (!window.speechSynthesis || mio !== turno) return ok();
     const u = new SpeechSynthesisUtterance(daDire(testo)), v = voci(), voce = migliore(v);
-    u.lang = "it-IT"; u.rate = passo; u.volume = VOCE.volume ?? VOLUME; if (voce) u.voice = voce;
+    u.lang = "it-IT"; u.rate = passo * RITMO; u.volume = VOCE.volume ?? VOLUME; if (voce) u.voice = voce;
     const fine = () => { clearTimeout(t); clearInterval(g); smetti = null; ok(); }, t = setTimeout(fine, 5000 + testo.length * 130 / passo), inizio = Date.now();
     const g = setInterval(() => { if (mio !== turno || (Date.now() - inizio > 2500 && !speechSynthesis.speaking && !speechSynthesis.pending)) fine(); }, 250);
     smetti = () => { speechSynthesis.cancel(); fine(); }; u.onend = u.onerror = fine; speechSynthesis.speak(u);
@@ -1960,7 +1959,6 @@ async function registra(mio, gia) {                      // gia: quello che è s
         }
         else if (tempo - ultimo > (!gia && ultimo - voce < 500 ? SILENZIO + 250 : SILENZIO) || tempo - voce > MASSIMO) ok({ pezzi, hz, prova: mandata === ultimo ? prova : null, durata: ultimo - voce, attesa: Date.now() - inizio - (tempo - voce) });
       };
-      if (!gia && !subito) segnale();
     });
   } finally { clearInterval(guardia); chiudiMic = null; if (mic) mic.blocco = null; }
 }
@@ -1977,7 +1975,7 @@ function conTelefono(mio) {                              // riserva: riconoscime
     const t = setTimeout(() => { try { a.abort(); } catch {} ok(testo); }, 20000); chiudiMic = () => a.stop();
     a.onresult = e => testo = [...e.results].map(r => r[0].transcript).join(" "); a.onerror = e => errore = e.error;
     a.onend = () => { clearTimeout(t); chiudiMic = null; if (errore === "audio-capture" && !testo) return no(Object.assign(new Error(errore), { name: "NotFoundError" })); /not-allowed|service/.test(errore) && !testo ? no(Object.assign(new Error(errore), { name: "NotAllowedError" })) : ok(testo); };
-    segnale(); a.start();
+    a.start();
   });
 }
 // parole di una sillaba che il riconoscitore scrive male: "Sì" diventa "C.", "Esci!" diventa "Eschi"
@@ -2152,7 +2150,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     // dopo il riepilogo, se per 5 secondi nessuno parla, Giulia passa da sola alla riga dopo (meteo, farmacie…) e dopo la TV ricomincia dal riepilogo
     if (giroOra && !frase && frase !== null) { if (Date.now() >= giroScade - 400) frase = null; else { pazienza = giroScade - Date.now(); continue; } }      // un rumore durante l'attesa del giro: non conta, il tempo continua a scorrere
     if (frase === null && giroOra) { const T = righe(); if (T.length) { frase = "numero " + prossimaGiro(giroOra, T); daGiro = true; } }
-    if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); suona(FERMO); await pausa(350); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
+    if (frase === null) { await di("Mi fermo qui. Se ti serve altro, tocca il logo.", mio); break; }                // nessuno parla: ci si ferma, un tocco ricomincia da dove si era
     if (!frase) { if (attesaVoce < 6000 && ++vuote < 3) { const x = await parla(["Come, scusa?", "Non ti ho sentito bene. Me lo ripeti?"][giri++ % 2], mio); if (x) gia = x.pezzi; else gia = null; } continue; }      // un rumore dopo un po' di silenzio: si ignora
     if (inizio) { frase = inizio + " " + frase.charAt(0).toLowerCase() + frase.slice(1); inizio = ""; }
     vuote = 0; daPresentare = false; VOCE.frase = frase; scritta(frase);
@@ -2173,7 +2171,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     const giroPrima = giroOra; giroOra = n; if (n) rigaOra = n;
     let piu = "", completa = null, titolo = null, vanto = "";
     if (n) { piu = tutte[n - 1].dataset.piu; vanto = automatica && sordo ? VANTAGGI[piu] || "" : ""; if (vanto) frasi(vanto).forEach(isabella); else if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
-    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(STACCO_PRIMA, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; suona(STACCO_DOPO, 0.18 * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(1000); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
+    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(NUOVO, FORTE * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(650); if (mio !== turno) return; await di(conferma(n), mio); if (mio !== turno) return; await pausa(400); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
     try { if (vanto) r = { ssml: vanto }; else r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima, sopra); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
@@ -2189,7 +2187,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
 }
 window.VocePU = VOCE;
 VOCE.onde = onde;
-VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; primoSuono = true; assorda(""); rigaOra = giroOra = 0; turno++; dialogo(inizio); };
+VOCE.comincia = (audioPronto, inizio, alTermine) => { ctx = audioPronto; chiudi = alTermine; DIALOGO.daCapo(); scritta(""); accendi(0); if (segue) { segna("pronta"); return; } finito = 0; assorda(""); rigaOra = giroOra = 0; turno++; dialogo(inizio); };
 VOCE.scelte = paginaScelte;                               // la pagina Le mie scelte, nelle Impostazioni dell'app
 VOCE.tocco = () => {
   if (segue) return; audio(); assorda("");
