@@ -6,6 +6,8 @@ rem Da usare per le piccole modifiche (una virgola, un testo). Per il resto si u
 rem dati.json NON viene inviato: lo aggiorna ogni giorno il bot di GitHub e quello del PC puo' essere piu' vecchio.
 rem Manuale: Manuale-Pubblica-Veloce.md
 chcp 65001 >nul
+rem senza, con un elenco di file piu' lungo dello schermo Git si ferma e aspetta il tasto Q
+set GIT_PAGER=cat
 cd /d "%~dp0"
 set LOG=%~dp0Pubblica-Veloce-log.txt
 rem stesso blocco degli altri programmi di pubblicazione: uno solo alla volta usa Git

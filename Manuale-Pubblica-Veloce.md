@@ -28,5 +28,7 @@ In ogni caso la pubblicazione completa parte già da sola ogni mattina alle 8:20
 - Non pubblica se il sito risultasse incompleto (manca `index.html` o ci sono meno di 30 file).
 - Se GitHub rifiuta l'invio riprova fino a 3 volte.
 
+- Dal 27/12/2026 l'elenco dei file, anche se è lungo, scorre senza fermarsi. Prima la finestra restava ferma su `(END)` finché non si premeva **Q**.
+
 ## Registro
 Tutto quello che fa è scritto in `Pubblica-Veloce-log.txt`, nella stessa cartella.
