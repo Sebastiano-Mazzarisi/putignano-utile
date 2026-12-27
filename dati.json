@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "27/12/2026 08:20",
-  "carburanti_aggiornati": "27/12/2026 08:20",
-  "notizie_aggiornate": "27/12/2026 08:20",
+  "ultimo_aggiornamento": "27/12/2026 15:32",
+  "carburanti_aggiornati": "27/12/2026 15:32",
+  "notizie_aggiornate": "27/12/2026 15:32",
   "carburanti": [
     {
       "id": "27534",
@@ -149,13 +149,13 @@
           "carburante": "Benzina",
           "prezzo": 1.855,
           "self": true,
-          "aggiornamento": "22/12/2026 10:34:03"
+          "aggiornamento": "25/12/2026 21:47:15"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "21/12/2026 21:51:36"
+          "aggiornamento": "25/12/2026 21:47:15"
         }
       ]
     },
@@ -209,13 +209,13 @@
           "carburante": "Benzina",
           "prezzo": 1.859,
           "self": true,
-          "aggiornamento": "19/12/2026 01:37:03"
+          "aggiornamento": "26/12/2026 02:02:46"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.119,
           "self": true,
-          "aggiornamento": "19/12/2026 01:37:03"
+          "aggiornamento": "26/12/2026 02:02:46"
         }
       ]
     },
@@ -233,37 +233,37 @@
           "carburante": "Benzina",
           "prezzo": 2.079,
           "self": false,
-          "aggiornamento": "22/12/2026 08:54:04"
+          "aggiornamento": "25/12/2026 10:02:11"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "22/12/2026 08:54:04"
+          "aggiornamento": "25/12/2026 10:02:11"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "22/12/2026 08:54:05"
+          "aggiornamento": "25/12/2026 10:02:11"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "22/12/2026 08:54:04"
+          "aggiornamento": "25/12/2026 10:02:11"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "22/12/2026 08:54:05"
+          "aggiornamento": "25/12/2026 10:02:11"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "22/12/2026 08:54:05"
+          "aggiornamento": "25/12/2026 10:02:11"
         }
       ]
     },
@@ -317,25 +317,18 @@
           "carburante": "Benzina",
           "prezzo": 1.859,
           "self": true,
-          "aggiornamento": "22/12/2026 10:28:24"
+          "aggiornamento": "25/12/2026 21:54:20"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "22/12/2026 10:28:24"
+          "aggiornamento": "25/12/2026 21:54:20"
         }
       ]
     }
   ],
   "notizie": [
-    {
-      "titolo": "Fuori Traccia – Festival delle differenze, delle identità e delle relazioni\"",
-      "link": "https://www.informatissimo.net/appuntamenti/19512-fuori-traccia-festival-delle-differenze-delle-identita-e-delle-relazioni.html",
-      "data": "Fri, 25 Dec 2026 12:32:18 +0100",
-      "estratto": "«Non siamo tutti uguali. Per fortuna»: a Putignano il 28 e 29 dicembre nasce \"FUORI TRACCIA – Festival delle differenze, delle identità e delle relazioni\"&nbsp; Due giorni dedic...",
-      "fonte": "Informatissimo"
-    },
     {
       "titolo": "Putignano - L'Associazione Avvocati del Tribunale celebra quindici anni di attività",
       "link": "https://www.informatissimo.net/lettori/19511-putignano-l-associazione-avvocati-del-tribunale-celebra-quindici-anni-di-attivit.html",
@@ -398,9 +391,16 @@
       "data": "Mon, 21 Dec 2026 15:26:30 +0100",
       "estratto": "L'iniziativa della Regione Puglia con Trenitalia offre sconti dell'80% per i viaggiatori under 30. Il presidente Decaro ha accompagnato i giovani in un tratto di viaggio, sottol...",
       "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "A Putignano De Angelis presenta \"Servire il popolo\"",
+      "link": "https://www.informatissimo.net/attualita/19483-a-putignano-de-angelis-presenta-servire-il-popolo.html",
+      "data": "Mon, 21 Dec 2026 13:26:49 +0100",
+      "estratto": "Non un incontro di sola critica, ma una domanda di progetto: come ricostruire un legame politico con il popolo senza cavarne le fragilità. Putignano - Nella serata di ieri, la c...",
+      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "27/12/2026 08:20",
+  "farmacie_aggiornate": "27/12/2026 15:32",
   "farmacie": {
     "turni": {
       "2026-12-27": [
@@ -414,26 +414,26 @@
       ],
       "2026-12-28": [
         {
-          "nome": "Comunale di Putignano",
-          "indirizzo": "Piazza Padre Pio",
-          "telefono": "0804911513",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
-        },
-        {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
           "telefono": "0804058390",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "8:30-24:00"
+        },
+        {
+          "nome": "Comunale di Putignano",
+          "indirizzo": "Piazza Padre Pio",
+          "telefono": "0804911513",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-13:00 16:30-20:00"
         }
       ]
     },
     "elenco": [
       {
-        "nome": "Comunale di Putignano",
-        "indirizzo": "Piazza Padre Pio",
-        "telefono": "0804911513",
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -455,6 +455,12 @@
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
+        "nome": "Comunale di Putignano",
+        "indirizzo": "Piazza Padre Pio",
+        "telefono": "0804911513",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
         "nome": "Serio",
         "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
         "telefono": "0804911660",
@@ -464,12 +470,6 @@
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "27/12/2026 08:20",
+  "joyfit_aggiornata": "27/12/2026 15:32",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1484,39 +1484,12 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+  ],
   "allerta": {
-    "bollettino": "20261226_1411",
+    "bollettino": "20261227_1406",
     "giorni": {
-      "2026-12-26": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "gialla",
-        "testo": "Vento gialla dalle 14:00 alle 20:00",
-        "rischi": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde",
-          "vento": "gialla"
-        },
-        "livello_dpc": "verde",
-        "rischi_dpc": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        },
-        "dettagli": [
-          {
-            "rischio": "vento",
-            "livello": "gialla",
-            "dalle": "14:00",
-            "alle": "20:00"
-          }
-        ],
-        "evento": "Venti forti settentrionali, con rinforzi di burrasca sulle zone appenniniche e costiere, in attenuazione dalla serata.",
-        "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
-        "fonte": "Protezione Civile Puglia, messaggio di allerta ",
-        "pdf": "https://www.regione.puglia.it/documents/3171874/3181604/20261226_Messaggio+di+Allerta_1_agg1.pdf/5319f75b-b061-2db8-694c-5dca6271a4a5?t=1798282755588"
-      },
       "2026-12-27": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1532,9 +1505,24 @@
           "temporali": "verde",
           "idrogeologico": "verde"
         }
+      },
+      "2026-12-28": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
       }
-    },
-    "messaggio_puglia": ""
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "27/12/2026 08:20",
