@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "27/12/2026 15:32",
-  "carburanti_aggiornati": "27/12/2026 15:32",
-  "notizie_aggiornate": "27/12/2026 15:32",
+  "ultimo_aggiornamento": "27/12/2026 20:59",
+  "carburanti_aggiornati": "27/12/2026 20:59",
+  "notizie_aggiornate": "27/12/2026 20:59",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Alberobello - Il Presepe Vivente prosegue fino al 29 dicembre, il Presepe di Luce fino al 10 gennaio",
+      "link": "https://www.informatissimo.net/appuntamenti/19515-alberobello-il-presepe-vivente-prosegue-fino-al-29-dicembre-il-presepe-di-luce-fino-al-10-gennaio.html",
+      "data": "Sun, 27 Dec 2026 18:24:45 +0100",
+      "estratto": "Dopo Natale continuano i due appuntamenti nel paese dei trulli. Oltre 250 volontari animano il rione Aia Piccola.&nbsp; ALBEROBELLO – Ci sarà tempo fino a martedì 29 dicembre pe...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Putignano - Iscrizioni scolastiche dal 12 gennaio: il Majorana-Laterza apre le porte alle famiglie",
+      "link": "https://www.informatissimo.net/lettori/19513-putignano-iscrizioni-scolastiche-dal-12-gennaio-il-majorana-laterza-apre-le-porte-alle-famiglie.html",
+      "data": "Sun, 27 Dec 2026 09:26:26 +0100",
+      "estratto": "Definito il calendario delle iscrizioni per l'anno scolastico 2027/2028. Al liceo putignanese due Open Day a gennaio e prosegue l'iniziativa «Liceale per un giorno».&nbsp; PUTIG...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Putignano - L'Associazione Avvocati del Tribunale celebra quindici anni di attività",
       "link": "https://www.informatissimo.net/lettori/19511-putignano-l-associazione-avvocati-del-tribunale-celebra-quindici-anni-di-attivit.html",
       "data": "Fri, 25 Dec 2026 08:38:28 +0100",
@@ -384,23 +398,9 @@
       "data": "Mon, 21 Dec 2026 15:31:34 +0100",
       "estratto": "L'operazione della polizia di Foggia e Cerignola ha portato a tre misure cautelari e al sequestro di 104 veicoli sospettati di essere riciclati. L'indagine ha fatto emergere anc...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "\"Natale con i tuoi\": treni straordinari per under 30, Decaro sale a bordo",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19484-natale-con-i-tuoi-treni-straordinari-per-under-30-decaro-sale-a-bordo.html",
-      "data": "Mon, 21 Dec 2026 15:26:30 +0100",
-      "estratto": "L'iniziativa della Regione Puglia con Trenitalia offre sconti dell'80% per i viaggiatori under 30. Il presidente Decaro ha accompagnato i giovani in un tratto di viaggio, sottol...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "A Putignano De Angelis presenta \"Servire il popolo\"",
-      "link": "https://www.informatissimo.net/attualita/19483-a-putignano-de-angelis-presenta-servire-il-popolo.html",
-      "data": "Mon, 21 Dec 2026 13:26:49 +0100",
-      "estratto": "Non un incontro di sola critica, ma una domanda di progetto: come ricostruire un legame politico con il popolo senza cavarne le fragilità. Putignano - Nella serata di ieri, la c...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "27/12/2026 15:32",
+  "farmacie_aggiornate": "27/12/2026 20:59",
   "farmacie": {
     "turni": {
       "2026-12-27": [
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "27/12/2026 15:32",
+  "joyfit_aggiornata": "27/12/2026 20:59",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1485,7 +1485,7 @@
     }
   },
   "errori": [
-    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
   ],
   "allerta": {
     "bollettino": "20261227_1406",
