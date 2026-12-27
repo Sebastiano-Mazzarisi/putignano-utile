@@ -171,3 +171,13 @@ Manuale-Simulatori.md
 
 # Spiegazioni che Giulia legge in automatico (Crea-Voce.py): solo sul PC
 Descrizioni.txt
+
+# Giulia: impostazioni, prove e pubblicazione (solo sul PC)
+Giulia-Impostazioni.txt
+Giulia.py
+Giulia-log.txt
+.Giulia.bat
+Manuale-Giulia.md
+Prove-Giulia.py
+.Prove-Giulia.bat
+Manuale-Prove-Giulia.md

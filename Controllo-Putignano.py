@@ -10,6 +10,7 @@
 #                   viene aperto, si controllano errori JavaScript, testi tipo "NaN"/"undefined", immagini
 #                   rotte, contenuti che escono dallo schermo, poi si crea il suo PDF; in più frecce
 #                   avanti/indietro, link diretti, tabelloni dei treni, "Segui il treno" e dettaglio dei voli.
+#                E. Giulia, l'assistente vocale (Prove-Giulia.py): giro dei servizi, comandi, risposte, voce.
 #              Non scrive nulla sul database e non conta nelle statistiche (l'app è aperta in modalità "test").
 # Uso:         doppio clic su .Controllo-Putignano.bat, oppure  python Controllo-Putignano.py
 #              Opzioni: --online      prova il sito pubblicato invece della copia del PC
@@ -810,6 +811,18 @@ def prova_dispositivo(ctx, base, disp, veloce):
     page.close()
 
 
+# ------------------------------------------------------------------ E. Giulia
+@prova("E Giulia", "G0", "Prove di Giulia")
+def prova_giulia():
+    """Le prove stanno in Prove-Giulia.py (si possono lanciare anche da sole, con .Prove-Giulia.bat)"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("prove_giulia", SERVIZI / "Prove-Giulia.py")
+    giulia = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(giulia)
+    for codice, descrizione, bene, dettaglio in giulia.fai_prove(racconta=lambda t: None):
+        esito("E Giulia", codice, descrizione, "OK" if bene else "ERRORE", dettaglio)
+
+
 # ------------------------------------------------------------------ rapporto
 def confronta(prima):
     vecchi = {r["codice"]: r for r in prima}
@@ -861,7 +874,7 @@ def main():
     ap.add_argument("--registro", metavar="FILE",
                     help="scrive tutti i messaggi in questo file (per i lanci senza finestra, es. da .Pubblica.bat)")
     ap.add_argument("--rapido", action="store_true",
-                    help="1-2 minuti: file e dati locali, app solo come telefono, senza PDF né prove lunghe (frecce, link, treni, voli)")
+                    help="circa 3 minuti: file e dati locali, app solo come telefono, senza PDF né prove lunghe (frecce, link, treni, voli)")
     ap.add_argument("--dopo-pubblica", action="store_true",
                     help="lanciato da .Pubblica.bat: aspetta che il sito online si aggiorni e non apre il rapporto")
     opz = ap.parse_args()
@@ -891,6 +904,9 @@ def main():
         prova_browser(base, opz.veloce or RAPIDO)
         if srv:
             srv.shutdown()
+        if not opz.online:
+            print("\nProve di Giulia (un minuto e mezzo)...", flush=True)
+            prova_giulia()
     durata = time.time() - inizio
     precedenti = sorted(CONTROLLI.glob(f"{prefisso}_*.json"))
     prima, prec_nome = None, ""

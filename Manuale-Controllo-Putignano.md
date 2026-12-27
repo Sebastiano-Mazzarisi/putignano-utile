@@ -1,7 +1,7 @@
 # Manuale d'uso — Controllo-Putignano.py (controllo completo di Putignano Utile)
 
 **Cartella:** `C:\Dropbox\Prog\Servizi`
-**Ultima modifica:** 14/12/2026 (controllo rapido; .bat rinominati con il punto davanti)
+**Ultima modifica:** 27/12/2026 (aggiunte le prove di Giulia, gruppo E)
 
 ## A cosa serve
 Fa un **controllo completo e automatico** di Putignano Utile e ne salva gli esiti. Rilanciato dopo una
@@ -15,11 +15,11 @@ Non invia suggerimenti, non salva contatti né parcheggi.
 Doppio clic su **`.Controllo-Putignano.bat`** (il punto davanti al nome lo tiene in cima alla cartella).
 La prima volta installa da solo Playwright, il pacchetto che comanda Chrome. Alla fine si apre il rapporto nel browser.
 
-- **Controllo rapido** (doppio clic, senza parametri): **1-2 minuti**. File e dati locali, l'app come telefono
-  (ogni servizio aperto una volta) e la ricerca. Salta PDF, PC, frecce, link diretti, treni, voli, immagini per
+- **Controllo rapido** (doppio clic, senza parametri): **circa 3 minuti**. File e dati locali, l'app come telefono
+  (ogni servizio aperto una volta), la ricerca e le prove di Giulia. Salta PDF, PC, frecce, link diretti, treni, voli, immagini per
   Facebook, copertura di Utile-db e sito online. Da usare dopo le piccole modifiche, prima di `.Pubblica.bat`.
   Si confronta solo con il rapido precedente (file `Controlli\rapido_*.json`).
-- **Controllo completo**: da una finestra di comando `.Controllo-Putignano.bat completo` (circa **9 minuti**).
+- **Controllo completo**: da una finestra di comando `.Controllo-Putignano.bat completo` (circa **11 minuti**).
   Da usare dopo cambiamenti grossi o prima di cancellare i file di prova.
 
 | Comando | Effetto |
@@ -118,6 +118,10 @@ aspetta che GitHub metta online il sito (di solito 1-5 minuti): se trova errori 
 - D7: Treni-Putignano e Treni-Bari: dal primo treno si apre "Segui il treno" con fermate, cartina e PDF, e
   ESC lo chiude.
 - D8: Aeroporto: si apre il dettaglio del primo volo, con il PDF, e ESC lo chiude. Se il tabellone resta vuoto, il controllo preme una volta "Aggiorna" e aspetta ancora; se il sito di Aeroporti di Puglia continua a non rispondere è solo un avviso (problema esterno), se il tabellone resta "Nessun volo da mostrare" è un errore.
+
+**E. Giulia, l'assistente vocale** (G1-G7, dal 27/12/2026)
+Le prove sono quelle di `Prove-Giulia.py`: giro di tutti i servizi, microfono, comandi, 166 risposte confrontate con
+quelle approvate, numeri e velocità della voce, chi parla sopra. Vedi `Manuale-Prove-Giulia.md`. Si saltano con `--online` e `--solo-file`.
 
 I servizi che dipendono da siti esterni lenti (Rosticcerie, Meteo, Notizie, Guida TV) danno un avviso
 invece di un errore quando quel sito non risponde.

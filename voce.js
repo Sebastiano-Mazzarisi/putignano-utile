@@ -2,6 +2,7 @@
 // Creato da Crea-Voce.py (modello + motore delle risposte della skill Alexa): non modificare a mano.
 (() => {
 "use strict";
+const IMP = {"passo": 2000, "domanda": 5000, "lista_ms": 60000, "prima": 2000, "silenzio": 5000, "dopoSuono": 650, "stacco": 500, "dopoTitolo": 400, "ritmo": 1.11, "volume": 0.6, "suono": 0.14, "saluto": "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso aiutarti?", "presentazione": "Ti presento io i servizi di Putignano Utile, uno dopo l'altro. Interrompimi quando vuoi: fammi una domanda, oppure dimmi un numero.", "lista": "Ecco tutti i servizi. Quale ti interessa?", "giroVantaggi": "Non importa: ti presento io i servizi di Putignano Utile, uno dopo l'altro. Se uno ti interessa, tocca la sua riga o la sua immagine. Per riprovare a parlare, tocca il logo.", "motivi": {"manca": "Non trovo il microfono.", "bloccato": "Il microfono è bloccato: per parlare con me va consentito a questa pagina.", "limite": "Per oggi le domande a voce sono finite.", "rete": "Non c'è internet, e non posso ascoltarti.", "altro": "In questo momento non riesco ad ascoltarti."}, "spiegazioni": {"sintesi": "Putignano Utile mette in un'app sola, gratuita, tutto quello che serve in paese. Se vuoi una panoramica delle cose importanti di oggi, tocca Riepilogo, l'ultima riga dell'elenco.", "emergenze": "Con Emergenze hai tutti i numeri che contano in una sola pagina. Quando serve non devi cercarli: li chiami con un tocco.", "defibrillatori": "Con Defibrillatori vedi sulla cartina dove si trovano i defibrillatori di Putignano. In un'emergenza sapere subito dov'è il più vicino può salvare una vita.", "farmacie": "Con Farmacie sai subito qual è la farmacia di turno, oggi e nei prossimi giorni, con orari e telefono. Così non fai un giro a vuoto.", "guardia": "Guardia medica ti dice dove si trova e come chiamarla, quando il tuo medico non c'è: di notte e nei giorni festivi.", "medico": "Con Medici vedi quando riceve il tuo medico di base e lo chiami con un tocco. Lo scegli una volta sola, e io me lo ricordo.", "pediatri": "In Pediatri trovi i pediatri di Putignano con orari e telefono: comodo quando il bambino sta male e non c'è tempo da perdere.", "ambulanze": "Ambulanze raccoglie i servizi privati di Putignano e dintorni, utili per una visita, un ricovero o un ritorno a casa. Li hai tutti insieme, con il telefono.", "veterinari": "In Veterinari trovi chi può curare il tuo animale, con indirizzo e telefono, senza cercare altrove.", "servizi": "Servizi raccoglie i numeri utili di ogni giorno: il Comune, i guasti dell'acqua e della luce, i trasporti. Ogni numero si chiama con un tocco.", "comune": "Con Comune leggi gli avvisi e le ordinanze senza andare in municipio: strade chiuse, divieti di sosta e bandi, sempre aggiornati.", "rifiuti": "Rifiuti ti ricorda che cosa esporre stasera. Così non sbagli giorno e non ti ritrovi il sacchetto davanti alla porta.", "meteo": "Meteo ti dà le previsioni di Putignano ora per ora, con le allerte della Protezione Civile. Sai prima di uscire se serve l'ombrello.", "numeri": "Putignano in numeri ti racconta come cambia il paese: abitanti, nati, decessi, chi arriva e chi parte, con i dati ufficiali dell'Istat.", "necrologi": "Con Necrologi sai chi ci ha lasciato negli ultimi giorni, anche se non passi davanti ai manifesti, e trovi i contatti delle agenzie funebri.", "benzina": "Con Benzine confronti i prezzi dei distributori e trovi il più economico per il tuo carburante. A ogni pieno puoi risparmiare qualcosa.", "traffico": "Traffico ti dice in quali ore del giorno le strade del paese sono più piene. Così scegli il momento migliore per muoverti.", "parcheggio": "Con Parcheggi vedi dove lasciare l'auto e dove sono le strisce blu, e l'app si ricorda dove hai parcheggiato.", "voli": "Con Voli vedi partenze e arrivi dell'aeroporto di Bari con i ritardi. Prima di andare a prendere qualcuno, sai già se l'aereo è in orario.", "treni": "Con Treni-Putignano vedi i treni che passano dal paese, con i ritardi. Puoi seguire il tuo treno fermata per fermata, e uscire di casa al momento giusto.", "trenibari": "Con Treni-Bari hai il tabellone di Bari Centrale sul telefono, con binari e ritardi. Sai già dove andare, prima di arrivare in stazione.", "pullman": "Pullman mette insieme le corse di FlixBus e degli altri operatori. Non devi aprire un sito per ogni compagnia.", "supermercato": "Con Supermercati sai chi è aperto adesso e fino a che ora, anche nei giorni festivi. Puoi scegliere il tuo e averlo sempre al primo posto.", "menu": "Con Rosticcerie leggi che cosa si è cucinato oggi in paese. Scegli il pranzo da casa e, se vuoi, telefoni per prenotare.", "carnevale": "Carnevale ti dà date e appuntamenti del Carnevale di Putignano, così non ti perdi nessuna sfilata.", "palestra": "Palestra Joy Fit ti mostra i corsi della settimana con orari e istruttori. Ti organizzi senza dover telefonare.", "notizie": "Notizie raccoglie in un solo posto quello che succede a Putignano e dintorni, aggiornato ogni giorno.", "tv": "Con TV sai che cosa c'è stasera sui tuoi canali preferiti, senza girarli tutti.", "esatto": "Esatto! è il gioco di precisione del giorno: una sfida nuova ogni giorno, per divertirti qualche minuto e migliorare il tuo risultato.", "contatti": "In Contatti salvi i tuoi numeri preferiti e i servizi che usi di più, sempre in cima alla prima pagina. Restano solo sul tuo dispositivo.", "suggerimenti": "Con Suggerimenti scrivi direttamente a chi cura Putignano Utile. Se manca qualcosa o trovi un errore, la tua idea può migliorare l'app per tutti.", "impostazioni": "In Impostazioni metti l'icona di Putignano Utile sulla schermata Home, e scegli il tuo medico, il tuo supermercato e la tua rosticceria. Così l'app diventa davvero tua.", "statistiche": "Statistiche ti fa vedere quante persone usano Putignano Utile e quali servizi aprono di più.", "riepilogo": "Riepilogo ti dice in un minuto le cose importanti di oggi: farmacia, meteo, rifiuti e i tuoi servizi preferiti. Una sola domanda, e sei a posto per la giornata."}};      // tempi, voce e frasi: si cambiano in Giulia-Impostazioni.txt (cartella Servizi), non qui
 const { chiediSkill, traffico, leggi, SITO, METEO, CIELO, FESTIVI, GIORNI, TRENI, LISTE, VIVE, giorno, esc, farmacia, ritiro, meteo, gradi, carburante, strade, supermercati, medico, tuttiMedici, menuDiOggi, portate, chiusura, nudo, ore, minuti, viaCorta, elenco, maiusc, dataBella, hm, trova, cifre, turnoDel, inTurno, RE_FASCE, parlaFasce, perVoce, tel10, guardia, pediatrica, CDR, rosticceria, defunto, quantiGiorni, MESI, giornoCorsa, perche } = (() => {      // il motore della skill: solo quello che serve al riepilogo e alle scelte
 // worker.js - Skill Alexa "Putignano Utile" per Cloudflare Workers (piano gratuito)
 // Risponde a voce e, sugli Echo con schermo che lo permettono (es. Echo Spot 2017), mostra una scheda scritta grande.
@@ -1466,42 +1467,7 @@ const DESCRIZIONI = {
   statistiche: () => "Statistiche mostra i numeri di Putignano Utile: quante persone lo usano e i dati della sua pagina Facebook."
 };
 // Giro senza microfono (Nino, 27/12/2026): se Giulia non può ascoltare non si ferma, ma passa da un servizio all'altro, in tondo, e di ognuno spiega i vantaggi. Una frase o due per riga dell'elenco (data-piu)
-const VANTAGGI = {
-  sintesi: "Putignano Utile mette in un'app sola, gratuita, tutto quello che serve in paese. Se vuoi una panoramica delle cose importanti di oggi, tocca Riepilogo, l'ultima riga dell'elenco.",
-  emergenze: "Con Emergenze hai tutti i numeri che contano in una sola pagina. Quando serve non devi cercarli: li chiami con un tocco.",
-  defibrillatori: "Con Defibrillatori vedi sulla cartina dove si trovano i defibrillatori di Putignano. In un'emergenza sapere subito dov'è il più vicino può salvare una vita.",
-  farmacie: "Con Farmacie sai subito qual è la farmacia di turno, oggi e nei prossimi giorni, con orari e telefono. Così non fai un giro a vuoto.",
-  guardia: "Guardia ti dice dove si trova la guardia medica e come chiamarla, quando il tuo medico non c'è: di notte e nei giorni festivi.",
-  medico: "Con Medici vedi quando riceve il tuo medico di base e lo chiami con un tocco. Lo scegli una volta sola, e io me lo ricordo.",
-  pediatri: "In Pediatri trovi i pediatri di Putignano con orari e telefono: comodo quando il bambino sta male e non c'è tempo da perdere.",
-  ambulanze: "Ambulanze raccoglie i servizi privati di Putignano e dintorni, utili per una visita, un ricovero o un ritorno a casa. Li hai tutti insieme, con il telefono.",
-  veterinari: "In Veterinari trovi chi può curare il tuo animale, con indirizzo e telefono, senza cercare altrove.",
-  servizi: "Servizi raccoglie i numeri utili di ogni giorno: il Comune, i guasti dell'acqua e della luce, i trasporti. Ogni numero si chiama con un tocco.",
-  comune: "Con Comune leggi gli avvisi e le ordinanze senza andare in municipio: strade chiuse, divieti di sosta e bandi, sempre aggiornati.",
-  rifiuti: "Rifiuti ti ricorda che cosa esporre stasera. Così non sbagli giorno e non ti ritrovi il sacchetto davanti alla porta.",
-  meteo: "Meteo ti dà le previsioni di Putignano ora per ora, con le allerte della Protezione Civile. Sai prima di uscire se serve l'ombrello.",
-  numeri: "Putignano in numeri ti racconta come cambia il paese: abitanti, nati, decessi, chi arriva e chi parte, con i dati ufficiali dell'Istat.",
-  necrologi: "Con Necrologi sai chi ci ha lasciato negli ultimi giorni, anche se non passi davanti ai manifesti, e trovi i contatti delle agenzie funebri.",
-  benzina: "Con Benzine confronti i prezzi dei distributori e trovi il più economico per il tuo carburante. A ogni pieno puoi risparmiare qualcosa.",
-  traffico: "Traffico ti dice in quali ore del giorno le strade del paese sono più piene. Così scegli il momento migliore per muoverti.",
-  parcheggio: "Con Parcheggi vedi dove lasciare l'auto e dove sono le strisce blu, e l'app si ricorda dove hai parcheggiato.",
-  voli: "Con Voli vedi partenze e arrivi dell'aeroporto di Bari con i ritardi. Prima di andare a prendere qualcuno, sai già se l'aereo è in orario.",
-  treni: "Con Treni vedi i treni che passano da Putignano, con i ritardi. Puoi seguire il tuo treno fermata per fermata, e uscire di casa al momento giusto.",
-  trenibari: "Con Treni-Bari hai il tabellone di Bari Centrale sul telefono, con binari e ritardi. Sai già dove andare, prima di arrivare in stazione.",
-  pullman: "Pullman mette insieme le corse di FlixBus e degli altri operatori. Non devi aprire un sito per ogni compagnia.",
-  supermercato: "Con Supermercati sai chi è aperto adesso e fino a che ora, anche nei giorni festivi. Puoi scegliere il tuo e averlo sempre al primo posto.",
-  menu: "Con Rosticcerie leggi che cosa si è cucinato oggi in paese. Scegli il pranzo da casa e, se vuoi, telefoni per prenotare.",
-  carnevale: "Carnevale ti dà date e appuntamenti del Carnevale di Putignano, così non ti perdi nessuna sfilata.",
-  palestra: "Palestra ti mostra i corsi della settimana con orari e istruttori. Ti organizzi senza dover telefonare.",
-  notizie: "Notizie raccoglie in un solo posto quello che succede a Putignano e dintorni, aggiornato ogni giorno.",
-  tv: "Con TV sai che cosa c'è stasera sui tuoi canali preferiti, senza girarli tutti.",
-  esatto: "Esatto! è il gioco di precisione del giorno: una sfida nuova ogni giorno, per divertirti qualche minuto e migliorare il tuo risultato.",
-  contatti: "In Contatti salvi i tuoi numeri preferiti e i servizi che usi di più, sempre in cima alla prima pagina. Restano solo sul tuo dispositivo.",
-  suggerimenti: "Con Suggerimenti scrivi direttamente a chi cura Putignano Utile. Se manca qualcosa o trovi un errore, la tua idea può migliorare l'app per tutti.",
-  impostazioni: "In Impostazioni metti l'icona di Putignano Utile sulla schermata Home, e scegli il tuo medico, il tuo supermercato e la tua rosticceria. Così l'app diventa davvero tua.",
-  statistiche: "Statistiche ti fa vedere quante persone usano Putignano Utile e quali servizi aprono di più.",
-  riepilogo: "Riepilogo ti dice in un minuto le cose importanti di oggi: farmacia, meteo, rifiuti e i tuoi servizi preferiti. Una sola domanda, e sei a posto per la giornata."
-};
+const VANTAGGI = IMP.spiegazioni;
 // Putignano in numeri: gli stessi dati della prima scheda dell'app
 async function numeriCompleti() {
   const A = (await leggi(SITO + "nati.json", 3600)).anni || [], a = A[0], b = A[1]; if (!a) return "";
@@ -1751,7 +1717,7 @@ function creaDialogo(motore, aiuto) {                    // motore: la skill; ai
 
 // ================================================================ impostazioni
 const TRASCRIVI = "https://putignano-utile-voce.s-mazzarisi-dd1.workers.dev/";      // il servizio: "ascolta" trasforma la registrazione in testo, "capisci" interpreta le frasi difficili
-const SILENZIO = 1200, ATTESA = 300000, MASSIMO = 12000, GIRO = 5000, PASSO = 1000, VOLUME = 0.6;   // PASSO: attesa tra un servizio e il seguente (Nino, 27/12/2026: un secondo); GIRO: attesa dopo la risposta a una domanda, più lunga per poterne fare un'altra; VOLUME: voce a meta' (0-1)   // ms: pausa che chiude la domanda, quanto resta ad ascoltare se nessuno parla (5 minuti), durata massima
+const SILENZIO = 1200, ATTESA = 300000, MASSIMO = 12000, GIRO = IMP.domanda, PASSO = IMP.passo, VOLUME = IMP.volume;   // PASSO: attesa tra un servizio e il seguente (Nino, 27/12/2026: un secondo); GIRO: attesa dopo la risposta a una domanda, più lunga per poterne fare un'altra; VOLUME: voce a meta' (0-1)   // ms: pausa che chiude la domanda, quanto resta ad ascoltare se nessuno parla (5 minuti), durata massima
 const Ric = window.SpeechRecognition || window.webkitSpeechRecognition;                    // riserva: il riconoscimento del telefono
 const VOCE = { fase: "ferma", frase: "", livello: 0 };
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
@@ -1780,18 +1746,18 @@ function assorda(motivo) {
 // Immagini verticali 9:16 (Nino, 27/12/2026): l'immagine del servizio prende il posto della lista appena si passa al servizio, scelto o del giro automatico. Finita la spiegazione torna la lista con l'evidenza sul servizio seguente e dopo PASSO ms (un secondo) appare la sua immagine.
 // Per aggiungerne una: il file giulia/<data-piu>.webp e il nome qui. Introduzione e Riepilogo restano sempre con la lista (scelta di Nino); dove l'immagine manca resta la lista
 const FIGURE = "emergenze defibrillatori farmacie guardia medico pediatri ambulanze veterinari servizi comune rifiuti meteo numeri necrologi benzina traffico parcheggio voli treni trenibari pullman supermercato menu carnevale palestra notizie tv esatto contatti suggerimenti impostazioni statistiche".split(" ");
-let figuraOra = 0;
+let figuraOra = 0, figuraViva = false;      // figuraViva: si vede un'immagine, o sta per comparire
 const precarica = n => { const T = righe(); for (const k of [n, n % T.length + 1, n > 1 ? n - 1 : T.length]) { const x = T[k - 1]?.dataset.piu; if (FIGURE.includes(x)) new Image().src = `giulia/${x}.webp`; } };      // quella di adesso, la seguente e la precedente: non tutte insieme, per non consumare dati
 function figura(piu, n = 0) {
-  const ov = document.getElementById("voce-overlay"), b = document.getElementById("voce-figura"), im = b?.querySelector("img"), io = ++figuraOra; if (!ov || !im) return;
+  const ov = document.getElementById("voce-overlay"), b = document.getElementById("voce-figura"), im = b?.querySelector("img"), io = ++figuraOra; if (!ov || !im) return; figuraViva = !!piu && FIGURE.includes(piu);
   const e = document.getElementById("voce-invito"), scrivi = t => { if (e) { invito ??= e.textContent; e.textContent = t; } };
   if (!piu || !FIGURE.includes(piu)) { ov.classList.remove("con-figura"); scrivi(sordo ? "Non ti sento: tocca una riga" : invito ?? e?.textContent); return; }
   if (im.getAttribute("src") !== `giulia/${piu}.webp`) im.src = `giulia/${piu}.webp`; b.dataset.riga = n; b.setAttribute("aria-label", `${righe()[n - 1]?.querySelector("span").textContent || ""}: tocca per ascoltare le informazioni di oggi`);
   im.decode().then(() => { if (io === figuraOra) { ov.classList.add("con-figura"); scrivi(sordo ? "Tocca l'immagine per saperne di più" : "Parla, o tocca l'immagine"); } }, () => {});
 }
-const MOTIVI = { bloccato: "Il microfono è bloccato: per parlare con me va consentito a questa pagina.", manca: "Non trovo il microfono.", limite: "Per oggi le domande a voce sono finite.", rete: "Non c'è internet, e non posso ascoltarti.", altro: "In questo momento non riesco ad ascoltarti." };
+const MOTIVI = IMP.motivi;
 const percheSordo = e => e.name === "NotAllowedError" ? "bloccato" : e.name === "NotFoundError" || !navigator.mediaDevices?.getUserMedia ? "manca" : e.message === "limite" ? "limite" : navigator.onLine === false ? "rete" : "altro";
-const GIRO_VANTAGGI = "Non importa: ti presento io i servizi di Putignano Utile, uno dopo l'altro. Se uno ti interessa, tocca la sua riga o la sua immagine. Per riprovare a parlare, tocca il logo.";
+const GIRO_VANTAGGI = IMP.giroVantaggi;
 navigator.mediaDevices?.addEventListener?.("devicechange", async () => { if (sordo === "manca" && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).some(d => d.kind === "audioinput")) assorda(""); });
 const segna = f => { VOCE.fase = f; spia?.({ fase: f }); };
 
@@ -1803,7 +1769,7 @@ function suona(note, forza = 0.25) {
   } catch {}
 }
 // un solo suono in tutta Giulia (Nino, 27/12/2026): una nota bassa e leggera quando comincia un servizio nuovo
-const NUOVO = [[262, 0.5]], FORTE = 0.14;
+const NUOVO = [[262, 0.5]], FORTE = IMP.suono;
 const sessione = tipo => { try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch {} };      // iPhone: con "playback" la voce esce forte dall'altoparlante
 
 // ================================================================ voce
@@ -1811,7 +1777,7 @@ const voci = () => window.speechSynthesis ? speechSynthesis.getVoices().filter(v
 // la voce più naturale tra quelle del dispositivo (tutte gratuite): neurali, poi Google, poi le altre; "Cosimo" e le "compact" per ultime
 const PREGI = [/natural|neural/i, /premium/i, /enhanced|migliorat|ottimizzat/i, /google/i, /siri/i, /federica|emma|isabella|elsa/i, /alice/i];
 const migliore = v => { const n = x => { const t = x.name + " " + x.voiceURI, i = PREGI.findIndex(r => r.test(t)); return (i < 0 ? PREGI.length : i) + (/cosimo|compact|eloquence/i.test(t) ? 0.5 : 0); }; return [...v].sort((a, b) => n(a) - n(b))[0]; };
-const RITMO = 1.11;                                      // velocità di lettura di Giulia: 1 = quella naturale di Isabella, 1.11 = 11% più veloce (Nino, 27/12/2026: prima +1%, poi un altro +10%)
+const RITMO = IMP.ritmo;                                      // velocità di lettura di Giulia: 1 = quella naturale di Isabella, 1.11 = 11% più veloce (Nino, 27/12/2026: prima +1%, poi un altro +10%)
 // Rende la registrazione più veloce senza cambiare il tono (accelerandola e basta la voce diventa acuta): pezzetti di 40 ms ravvicinati, ognuno preso dove continua meglio il precedente
 function piuVeloce(onda, ritmo) {
   const sr = onda.sampleRate, d = onda.getChannelData(0), N = 2 * Math.round(sr * 0.02), H = N / 2, S = Math.round(sr * 0.012), P = Math.max(2, Math.round(sr / 6000)), F = Math.floor((d.length - N - S) / (H * ritmo));
@@ -2003,7 +1969,7 @@ const ripulisci = testo => { const t = spoglia(testo); return /^(c|ci|s|sci|see|
 const ANTICIPO = 330, BREVE = 1300;                      // ms: silenzio dopo cui una parola breve parte per il riconoscimento; quanto è lunga al massimo una parola breve
 const PROSSIMO = /^((il |al |vai al |passa al |vai |vai avanti( al)? )?(prossimo|successivo|seguente|dopo|avanti)( servizio| numero)?|salta)$/, PRECEDENTE = /^((il |al |vai al |torna al |torna |torna indietro( al)? )?(precedente|indietro|prima)( servizio| numero)?)$/;
 // "elenco", "lista", "torna alla lista", "fammi vedere l'elenco dei servizi": riappare la lista (Nino, 27/12/2026). "elenco farmacie" resta una domanda
-const ELENCO = /^((mostra(mi)?|apri|vedi|vai|torna(re)?|voglio|vorrei|fammi|fai|vedere|rivedere|dammi|di nuovo|al|all|alla|il|l|la|un|una) )*(elenco|lista|elenchi|liste)( (dei|di tutti i|con i) servizi| completa| completo)?$/, GUARDA = 60000;      // GUARDA: quanto resta la lista, se nessuno parla, prima di riprendere il giro
+const ELENCO = /^((mostra(mi)?|apri|vedi|vai|torna(re)?|voglio|vorrei|fammi|fai|vedere|rivedere|dammi|di nuovo|al|all|alla|il|l|la|un|una) )*(elenco|lista|elenchi|liste)( (dei|di tutti i|con i) servizi| completa| completo)?$/, GUARDA = IMP.lista_ms;      // GUARDA: quanto resta la lista, se nessuno parla, prima di riprendere il giro
 const basta1 = t => /^(si|no|esci|stop|basta|grazie|ok|si grazie|no grazie)$/.test(spoglia(t)) || numeroDetto(t) > 0 || PROSSIMO.test(spoglia(t)) || PRECEDENTE.test(spoglia(t));      // frasi già complete così: non serve aspettare altro
 let premessa = null;                                     // "Numero", detto da Isabella: attaccato davanti a una parola breve fa capire al riconoscitore che cosa aspettarsi ("dieci" da solo diventava "Dì anche qui")
 async function chiediTesto(r) {
@@ -2070,9 +2036,9 @@ function onde(tela, logo) {
 }
 
 // ================================================================ Giulia
-const SALUTO = "Ciao, sono Giulia, l'assistente virtuale di Putignano Utile. Come posso aiutarti?";
-const PRESENTAZIONE = "Ti presento io i servizi di Putignano Utile, uno dopo l'altro. Interrompimi quando vuoi: fammi una domanda, oppure dimmi un numero.";
-const LISTA = "Ecco tutti i servizi. Quale ti interessa?";
+const SALUTO = IMP.saluto;
+const PRESENTAZIONE = IMP.presentazione;
+const LISTA = IMP.lista;
 const INVITO = "Numero.";                       // detta da Isabella, si attacca davanti alle parole brevi prima di farle riconoscere (vedi trascrivi)
 async function prepara(mio) {                            // all'apertura, in sottofondo: i dati di tutte le voci dell'elenco e le frasi di conferma, così le risposte partono subito
   isabella(INVITO).then(b => { if (!b) return; const d = b.getChannelData(0), k = Math.round(b.sampleRate * 0.05); let a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < 0.015) a++; while (z > a && Math.abs(d[z]) < 0.015) z--; premessa = { hz: b.sampleRate, dati: d.slice(Math.max(0, a - k), z + k) }; });      // senza il silenzio prima e dopo
@@ -2080,7 +2046,7 @@ async function prepara(mio) {                            // all'apertura, in sot
   menuDiOggi().catch(() => {}); posti().catch(() => {});
   for (const f of righe().flatMap((_, i) => conferma(i + 1))) if (mio === turno) await isabella(f);
 }
-const PRIMA = 2000, MUTI = 5000;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
+const PRIMA = IMP.prima, MUTI = IMP.silenzio;                         // ms: dopo quanto saluta; quanto silenzio dopo il saluto prima di presentare l'app
 
 const CONFERMI = "Confermi l'uscita?", USCITA = /^((si |voglio |vorrei |fammi |posso )?(esci|esce|esco|uscire|uscita|chiudi|chiudere)|torna indietro|torna all app|(esci|chiudi) (da |dalla |dall |la |l )?(voce|app|applicazione|programma)|esci (da qui|per favore|adesso|subito))$/;
 const USCITA_SI = /^(si|certo|confermo|conferma|esatto|ok|okay|va bene|sicuro|d accordo|yes)( .{0,25})?$/, USCITA_NO = /^(no|annulla|resta|rimani|non (uscire|confermo|voglio|ancora))( .{0,25})?$/;
@@ -2111,14 +2077,14 @@ const righe = () => [...document.querySelectorAll("#voce-elenco [data-dice]")];
 // riga seguente del giro automatico: sempre 1-34, in tondo
 const prossimaGiro = (g, T) => { let x = g % T.length + 1; return x; };
 const NUMERI = [[], ["uno", "prim[oa]", "1"], ["due", "second[oa]", "duo"], ["tre", "terz[oa]", "tree"], ["quattro", "quart[oa]", "quatro"], ["cinque", "quint[oa]"], ["sei", "sest[oa]", "sai"], ["sette", "settim[oa]", "sete"], ["otto", "ottav[oa]", "oto"], ["nove", "non[oa]", "nuove"], ["dieci", "decim[oa]", "dici", "diecci"], ["undici", "undicesim[oa]", "unici", "undi"], ["dodici", "dodicesim[oa]"], ["tredici", "tredicesim[oa]"], ["quattordici", "quattordicesim[oa]"], ["quindici", "quindicesim[oa]"], ["sedici", "sedicesim[oa]", "sedghi", "sedci"], ["diciassette"], ["diciotto"], ["diciannove"], ["venti"], ["ventuno"], ["ventidue"], ["ventitre", "ventitré"], ["ventiquattro"], ["venticinque"], ["ventisei"], ["ventisette"], ["ventotto"], ["ventinove"], ["trenta"], ["trentuno"], ["trentadue"], ["trentatre", "trentatré"], ["trentaquattro"], ["trentacinque"], ["trentasei"], ["trentasette"], ["trentotto"], ["trentanove"], ["quaranta"]];
-const SINONIMI = { meteo: /^(che tempo fa|previsioni( del tempo)?|tempo|previsioni meteo)$/, farmacie: /^farmacia$/, guardia: /^guardia medica$/, medico: /^(mio )?medico$/, rifiuti: /^spazzatura$/, supermercato: /^(mio )?supermercato$/, menu: /^(menu( del giorno)?|(mia )?rosticceria)$/, parcheggio: /^parcheggio$/, necrologi: /^necrologio$/, benzina: /^(carburant[ei]|benzina|gasolio|benzina e gasolio)$/, treni: /^treno$/, tv: /^(televisione|stasera in televisione)$/, notizie: /^notizia$/ };
+const SINONIMI = { meteo: /^(che tempo fa|previsioni( del tempo)?|tempo|previsioni meteo)$/, farmacie: /^farmacia$/, guardia: /^guardia( medica)?$/, medico: /^(mio )?medico$/, rifiuti: /^spazzatura$/, supermercato: /^(mio )?supermercato$/, menu: /^(menu( del giorno)?|(mia )?rosticceria)$/, parcheggio: /^parcheggio$/, necrologi: /^necrologio$/, benzina: /^(carburant[ei]|benzina|gasolio|benzina e gasolio)$/, treni: /^(tren[oi]|treno putignano|treni (da|di) putignano)$/, palestra: /^((la )?palestra|joy ?fit|(la )?palestra joyfit)$/, tv: /^(televisione|stasera in televisione)$/, notizie: /^notizia$/ };
 function numeroDetto(frase) {                            // -> 0 se non è un numero dell'elenco
   const t = spoglia(frase).replace(/^((giulia|allora|ok|senti|dimmi|dammi|leggimi|apri|voglio|vorrei|scelgo|fammi|il|la|l|lo|numero|domanda|riga|punto|opzione|voce) )+/, "").replace(/( (grazie|giulia|per favore|per piacere))+$/, ""), W = t.split(" ");
   const n = /^\d{1,2}$/.test(W[0]) ? +W[0] : NUMERI.findIndex(L => L.some(x => new RegExp("^" + x + "$").test(W[0]))); if (n < 1) return righe().findIndex(b => [b.dataset.dice, b.querySelector("span").textContent].some(x => spoglia(x) === t) || SINONIMI[b.dataset.piu]?.test(t)) + 1;
-  const resto = W.slice(1).join(" "), riga = righe()[n - 1]; return !resto || W.every(x => x === W[0]) || riga && resto === spoglia(riga.querySelector("span").textContent) ? n : 0;
+  const resto = W.slice(1).join(" "), riga = righe()[n - 1]; return !resto || W.every(x => x === W[0]) || riga && (resto === spoglia(riga.querySelector("span").textContent) || SINONIMI[riga.dataset.piu]?.test(resto)) ? n : 0;
 }
 // "Quattordici.", mezzo secondo, "Putignano in numeri.": numero e titolo sono due letture separate, così il numero si sente fino alla fine (Nino, 27/12/2026). In lettere, perché "14." si può leggere "quattordicesimo"
-const STACCO = 500, conferma = n => [inLettere(n).replace(/^./, x => x.toUpperCase()) + ".", righe()[n - 1].querySelector("span").textContent.replace(/[.!?]*$/, x => x || ".")];
+const STACCO = IMP.stacco, conferma = n => [inLettere(n).replace(/^./, x => x.toUpperCase()) + ".", righe()[n - 1].querySelector("span").textContent.replace(/[.!?]*$/, x => x || ".")];
 const accendi = n => righe().forEach((b, i) => { b.classList.toggle("scelta", i === n - 1); if (i === n - 1) b.scrollIntoView?.({ block: "nearest" }); });
 const scritta = t => { if (t) spia?.({ sente: t }); const e = document.getElementById("voce-detto"); if (e) e.textContent = t ? "«" + t + "»" : ""; };      // quello che Giulia ha sentito, in piccolo: così si vede se ha capito
 async function luce(si) { try { if (si) { blocco ||= await navigator.wakeLock?.request("screen").catch(() => null); if (!blocco) window.qrAvviaVideo?.(); blocco?.addEventListener?.("release", () => blocco = null); } else { const b = blocco; blocco = null; await b?.release(); if (!b) window.qrLasciaSpegnere?.(); } } catch {} }
@@ -2198,7 +2164,7 @@ async function dialogo(saluto, riprendi) {           // riprendi: la lettura mes
     const giroPrima = giroOra; giroOra = n; if (n) rigaOra = n;
     let piu = "", completa = null, titolo = null, vanto = "";
     if (n) { piu = tutte[n - 1].dataset.piu; vanto = automatica ? VANTAGGI[piu] || "" : ""; if (vanto) frasi(vanto).forEach(isabella); else if (COMPLETE[piu]) completa = COMPLETE[piu]().catch(e => { console.log("completa", piu, String(e)); return ""; }); frase = VOCE.frase = tutte[n - 1].dataset.dice; DIALOGO.lascia(); scritta(n + ", " + tutte[n - 1].querySelector("span").textContent); }
-    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(NUOVO, FORTE * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(650); if (mio !== turno) return; const [numero, nome] = conferma(n); isabella(nome); await di(numero, mio, true); if (mio !== turno) return; await pausa(STACCO); if (mio !== turno) return; await di(nome, mio); if (mio !== turno) return; await pausa(400); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
+    let r; if (n) titolo = pronta().then(() => { if (mio !== turno) return; passo = DIALOGO.stato.lenta ? 0.8 : 1; if (!mic) sessione("playback"); segna("parla"); return (async () => { suona(NUOVO, FORTE * (VOCE.volume ?? VOLUME) / VOLUME); await pausa(IMP.dopoSuono); if (mio !== turno) return; const [numero, nome] = conferma(n); isabella(nome); await di(numero, mio, true); if (mio !== turno) return; await pausa(STACCO); if (mio !== turno) return; await di(nome, mio); if (mio !== turno) return; await pausa(IMP.dopoTitolo); })(); }).then(() => { if (mio === turno) { segna("pensa"); intercala(mio); } });      // conferma subito quello che ha capito
     else { segna("pensa"); intercala(mio); }
     try { if (vanto) r = { ssml: vanto }; else r = await DIALOGO.rispondi(frase, attesaVoce > 15000 || !!giroPrima, sopra); if (completa) r = DIALOGO.completa(r, await completa); await titolo; } catch (e) { console.log("risposta", String(e)); r = { ssml: "In questo momento non riesco a leggere i dati. Riproviamo tra poco?" }; }
     if (mio !== turno) return;
@@ -2226,13 +2192,16 @@ VOCE.schiocco = () => {                                  // schiocco di dita: il
   const T = righe(); if (segue || !T.length || VOCE.fase === "ferma" || !(rigaOra || giroOra)) return;
   const k = (rigaOra || giroOra) % T.length + 1; inPausa = null; ferma(); scritto = "numero " + k; giroDaSchiocco = true; dialogo();
 };
-// Frecce della tastiera (Nino, 27/12/2026): d = 1 servizio seguente, -1 precedente, in tondo. L'immagine del servizio appare subito, anche partendo dalla lista.
+// Frecce della tastiera (Nino, 27/12/2026): d = 1 servizio seguente, -1 precedente, in tondo. Con un'immagine si passa subito all'immagine vicina.
+// Con la lista cambia solo la riga: Giulia tace e resta lì, senza immagine e senza ripartire. Invio, un tocco o il logo la fanno parlare
 // Introduzione e Riepilogo non hanno immagine: passandoci sopra si vede la lista. Giulia parla quando ci si ferma (FERMATA), così scorrendo in fretta non comincia ogni volta
 let frecciaT = 0, tieniFigura = false, guasto = ""; const FERMATA = 350;
 VOCE.freccia = d => {
   const T = righe(), ov = document.getElementById("voce-overlay"); if (segue || !T.length || !ov) return; audio(); if (!sordo && guasto) assorda(guasto);
-  const ora = attesaRiga || rigaOra || giroOra || 0, k = d > 0 ? ora % T.length + 1 : ora > 1 ? ora - 1 : T.length, piu = T[k - 1].dataset.piu, conFigura = FIGURE.includes(piu);
-  inPausa = null; attesaRiga = 0; ferma(conFigura); segna("pronta");
+  const ora = attesaRiga || rigaOra || giroOra || 0, k = d > 0 ? ora % T.length + 1 : ora > 1 ? ora - 1 : T.length, piu = T[k - 1].dataset.piu, lista = !figuraViva, conFigura = !lista && FIGURE.includes(piu);
+  inPausa = null; attesaRiga = 0; ferma(conFigura);
+  if (lista) { chiudiMicrofono(); segna("ferma"); sessione("auto"); luce(false); rigaOra = k; giroOra = 0; accendi(k); precarica(k); T[k - 1].focus({ preventScroll: true }); return; }
+  segna("pronta");
   if (document.activeElement?.closest?.("#voce-elenco")) T[k - 1].focus({ preventScroll: true });
   rigaOra = k; accendi(k); scritta(k + ", " + T[k - 1].querySelector("span").textContent); precarica(k); tieniFigura = conFigura; figura(piu, k);
   frecciaT = setTimeout(() => { scritto = "numero " + k; giroDaSchiocco = true; dialogo(); }, FERMATA);

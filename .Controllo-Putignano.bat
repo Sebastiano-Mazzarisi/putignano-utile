@@ -1,7 +1,7 @@
 @echo off
 rem .Controllo-Putignano.bat - controllo di Putignano Utile (vedi Manuale-Controllo-Putignano.md)
-rem Senza parametri: controllo RAPIDO (1-2 minuti: file, dati, app come telefono, ricerca; senza PDF e prove lunghe).
-rem ".Controllo-Putignano.bat completo": controllo COMPLETO (circa 9 minuti: anche PC, PDF, frecce, treni, voli, sito online).
+rem Senza parametri: controllo RAPIDO (circa 3 minuti: file, dati, app come telefono, ricerca, Giulia; senza PDF e prove lunghe).
+rem ".Controllo-Putignano.bat completo": controllo COMPLETO (circa 11 minuti: anche PC, PDF, frecce, treni, voli, sito online).
 rem Alla fine apre il rapporto (Controlli\ultimo.html) con il confronto con il controllo precedente dello stesso tipo.
 chcp 65001 >nul
 set PYTHONIOENCODING=utf-8

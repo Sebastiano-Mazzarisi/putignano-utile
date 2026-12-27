@@ -2,7 +2,7 @@
 
 ## A cosa serve
 Pubblica su GitHub **solo i file che hai cambiato** nella cartella `C:\Dropbox\Prog\Servizi`, per esempio `index.html` dopo una piccola correzione (una virgola, un testo, un colore).
-Non ricalcola niente: niente aggiornamento dei dati, video, voci della TV, immagini Facebook, attività pianificate, campanello, treni e controllo finale. Per questo finisce in pochi secondi.
+Non ricalcola niente: niente aggiornamento dei dati, video, voci della TV, immagini Facebook, attività pianificate, campanello, treni e controllo finale. Per questo finisce in pochi secondi (circa due minuti se deve prima provare Giulia).
 
 ## Come si usa
 1. Fai la modifica (o fattela fare da Claude) e salva.
@@ -28,7 +28,7 @@ In ogni caso la pubblicazione completa parte già da sola ogni mattina alle 8:20
 - Non pubblica se il sito risultasse incompleto (manca `index.html` o ci sono meno di 30 file).
 - Se GitHub rifiuta l'invio riprova fino a 3 volte.
 
-- Dal 27/12/2026 l'elenco dei file, anche se è lungo, scorre senza fermarsi. Prima la finestra restava ferma su `(END)` finché non si premeva **Q**.
+- Dal 27/12/2026, se sono cambiati `voce.js`, `index.html` o `Descrizioni.txt`, prima di pubblicare partono le **prove di Giulia** (`Prove-Giulia.py`, circa un minuto e mezzo). Se trovano un errore non viene pubblicato niente e la finestra dice perché. Per pubblicare lo stesso: `.Pubblica-Veloce.bat senza-prove` da una finestra di comando.
 
 ## Registro
 Tutto quello che fa è scritto in `Pubblica-Veloce-log.txt`, nella stessa cartella.

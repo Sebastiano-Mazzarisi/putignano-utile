@@ -10,6 +10,20 @@ rem senza, con un elenco di file piu' lungo dello schermo Git si ferma e aspetta
 set GIT_PAGER=cat
 cd /d "%~dp0"
 set LOG=%~dp0Pubblica-Veloce-log.txt
+rem PROVE DI GIULIA: se Giulia o la pagina sono cambiate si provano prima di pubblicare; se una prova non riesce non si pubblica niente.
+rem ".Pubblica-Veloce.bat senza-prove" pubblica lo stesso
+if /i "%~1"=="senza-prove" goto provato
+set PYTHONIOENCODING=utf-8
+python Prove-Giulia.py --se-serve
+if not errorlevel 1 goto provato
+echo ===== Pubblicazione veloce %date% %time% ===== > "%LOG%"
+echo PROVE NON RIUSCITE: non ho pubblicato niente >> "%LOG%"
+echo ===== FINE ===== >> "%LOG%"
+echo.
+echo NON HO PUBBLICATO: le prove di Giulia hanno trovato un errore (vedi qui sopra). Il sito resta com'era.
+timeout /t 60 >nul 2>&1
+exit /b 1
+:provato
 rem stesso blocco degli altri programmi di pubblicazione: uno solo alla volta usa Git
 if not exist "C:\Temp" mkdir "C:\Temp"
 set LOCKF=C:\Temp\Putignano-Utile-git.lock
