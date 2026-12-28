@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "28/12/2026 08:20",
-  "carburanti_aggiornati": "28/12/2026 08:20",
-  "notizie_aggiornate": "28/12/2026 08:20",
+  "ultimo_aggiornamento": "28/12/2026 18:45",
+  "carburanti_aggiornati": "28/12/2026 18:45",
+  "notizie_aggiornate": "28/12/2026 18:45",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,27 @@
   ],
   "notizie": [
     {
+      "titolo": "Sequestrati 670 chili di botti nel Foggiano: candele romane, razzi e batterie",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19520-sequestrati-670-chili-di-botti-nel-foggiano-candele-romane-razzi-e-batterie.html",
+      "data": "Mon, 28 Dec 2026 15:11:31 +0100",
+      "estratto": "La Guardia di Finanza di Foggia ha sequestrato oltre 171mila articoli pirotecnici in tre esercizi commerciali della provincia. Il materiale, pronto per la vendita in vista delle...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Due incidenti mortali in poche ore sulla stessa strada nel Brindisino",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19518-due-incidenti-mortali-in-poche-ore-sulla-stessa-strada-nel-brindisino.html",
+      "data": "Mon, 28 Dec 2026 09:01:35 +0100",
+      "estratto": "La provincia di Brindisi ancora scossa da due tragedie stradali ravvicinate sulla stessa arteria. Le indagini sono in corso per chiarire le dinamiche dei due sinistri.&nbsp; Un...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Bruciava rifiuti pericolosi in campagna: fermato un 39enne a Bari",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19517-bruciava-rifiuti-pericolosi-in-campagna-fermato-un-39enne-a-bari.html",
+      "data": "Mon, 28 Dec 2026 08:58:16 +0100",
+      "estratto": "L'operazione dei carabinieri del Nucleo operativo ecologico ha portato all'arresto di un uomo sorpreso a bruciare rifiuti pericolosi in un terreno agricolo alla periferia del ca...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Putignano - L'Associazione Avvocati del Tribunale celebra quindici anni di attività",
       "link": "https://www.informatissimo.net/lettori/19511-putignano-l-associazione-avvocati-del-tribunale-celebra-quindici-anni-di-attivit.html",
       "data": "Fri, 25 Dec 2026 08:38:28 +0100",
@@ -377,40 +398,12 @@
       "data": "Mon, 21 Dec 2026 15:36:29 +0100",
       "estratto": "L'operazione dei carabinieri, coordinata dalla Procura di Foggia, ha portato all'arresto di un uomo già ai domiciliari. Le indagini proseguono per identificare i complici.&nbsp;...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Rivendevano auto con pezzi riciclati: tre arresti domiciliari nel Foggiano",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19485-rivendevano-auto-con-pezzi-riciclati-tre-arresti-domiciliari-nel-foggiano.html",
-      "data": "Mon, 21 Dec 2026 15:31:34 +0100",
-      "estratto": "L'operazione della polizia di Foggia e Cerignola ha portato a tre misure cautelari e al sequestro di 104 veicoli sospettati di essere riciclati. L'indagine ha fatto emergere anc...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "\"Natale con i tuoi\": treni straordinari per under 30, Decaro sale a bordo",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19484-natale-con-i-tuoi-treni-straordinari-per-under-30-decaro-sale-a-bordo.html",
-      "data": "Mon, 21 Dec 2026 15:26:30 +0100",
-      "estratto": "L'iniziativa della Regione Puglia con Trenitalia offre sconti dell'80% per i viaggiatori under 30. Il presidente Decaro ha accompagnato i giovani in un tratto di viaggio, sottol...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "A Putignano De Angelis presenta \"Servire il popolo\"",
-      "link": "https://www.informatissimo.net/attualita/19483-a-putignano-de-angelis-presenta-servire-il-popolo.html",
-      "data": "Mon, 21 Dec 2026 13:26:49 +0100",
-      "estratto": "Non un incontro di sola critica, ma una domanda di progetto: come ricostruire un legame politico con il popolo senza cavarne le fragilità. Putignano - Nella serata di ieri, la c...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "28/12/2026 08:20",
+  "farmacie_aggiornate": "28/12/2026 18:45",
   "farmacie": {
     "turni": {
       "2026-12-28": [
-        {
-          "nome": "Comunale di Putignano",
-          "indirizzo": "Piazza Padre Pio",
-          "telefono": "0804911513",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-13:00 16:30-20:00"
-        },
         {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
@@ -430,12 +423,6 @@
       ]
     },
     "elenco": [
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
       {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
@@ -470,6 +457,12 @@
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1154,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "28/12/2026 08:20",
+  "joyfit_aggiornata": "28/12/2026 18:45",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1484,11 +1477,13 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+  ],
   "allerta": {
-    "bollettino": "20261227_1406",
+    "bollettino": "20261228_1404",
     "giorni": {
-      "2026-12-27": {
+      "2026-12-28": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1504,7 +1499,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-28": {
+      "2026-12-29": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
