@@ -1,8 +1,130 @@
 {
- "aggiornato": "28/12/2026 07:41",
+ "aggiornato": "28/12/2026 12:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6672,
+   "scheda": "viabilita",
+   "titolo": "Istituzione di temporanee modifiche alla circolazione stradale in via Matteotti, dal 28 dicembre 2026 al termine dei lavori di cantiere, nei giorni e orari di effettiva cantierizzazione, per lavori rientranti nell'intervento di \"Riqualificazione della Piazza Aldo Moro 1° e 2° Lotto\".",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "934",
+   "data_atto": "2026-12-28",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": [
+    [
+     "2026-12-28",
+     "2026-12-28"
+    ]
+   ]
+  },
+  {
+   "n": 6671,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla viabilità su alcune strade del centro abitato, nei giorni di effettiva cantierizzazione dal 01 gennaio 2027 al 31 dicembre 2027, per lavori di sostituzione dei tronchi idrici vetusti ed ammalorati - proroga ord. Dir. N. 897 del 16.12.2025.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "933",
+   "data_atto": "2026-12-28",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": [
+    [
+     "2027-01-01",
+     "2027-12-31"
+    ]
+   ]
+  },
+  {
+   "n": 6670,
+   "scheda": "viabilita",
+   "titolo": "Temporanee modifiche alla circolazione stradale in via Galileo Galilei e in via Mummolo, per un solo giorno in ogni via, a partire dal 28.12.2026 al 15.01.2027, per lavori di allacciamento alla rete idrica e fognaria per conto AQP.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "932",
+   "data_atto": "2026-12-28",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": []
+  },
+  {
+   "n": 6669,
+   "scheda": "viabilita",
+   "titolo": "Temporaneo senso unico alternato di circolazione con restringimento di carreggiata e divieto di sosta - su ambo i lati e con rimozione forzata dei veicoli - in via Cesare Contegiacomo, nel tratto compreso tra via Cucuruzzo e via Maestri del Lavoro, per un solo giorno, nell'arco temporale compreso tra il 28 dicembre 2026 e il 26 febbraio 2027, per lavori di allacciamento alla rete idrica per conto AQP.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "931",
+   "data_atto": "2026-12-28",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": [
+    [
+     "2026-12-28",
+     "2026-12-28"
+    ],
+    [
+     "2027-02-26",
+     "2027-02-26"
+    ]
+   ]
+  },
+  {
+   "n": 6668,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di circolazione e di sosta - con rimozione forzata dei veicoli - su ambo i lati di via a. Fleming e di via G. Nni g.ppe tateo, il giorno 04 gennaio 2027, dalle ore 06:30 alle ore 16:00, per lavori di movimentazione autogru per smontaggio gru a torre.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "930",
+   "data_atto": "2026-12-28",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": [
+    [
+     "2027-01-04",
+     "2027-01-04"
+    ]
+   ]
+  },
+  {
+   "n": 6667,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via Venerabile Cesare Sportelli dal civ. 14 al civ. 20, in data 30 dicembre 2026, dalle ore 07:00 alle ore 17:00, per discesa materiale di risulta con posizionamento mezzo gru.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "929",
+   "data_atto": "2026-12-26",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": [
+    [
+     "2026-12-30",
+     "2026-12-30"
+    ]
+   ]
+  },
+  {
+   "n": 6666,
+   "scheda": "viabilita",
+   "titolo": "Isituzione urgente di alcune modifiche alla circolazione stradale in alcune vie del centro abitato nei giorni 27 e 28 dicembre 2026, in occasione della manifestazione denominata \"Propaggini 2026\" - integrazione ordinanza n. 925/2026.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "928",
+   "data_atto": "2026-12-26",
+   "pubblicato_dal": "2026-12-28",
+   "pubblicato_al": "2027-01-12",
+   "periodi": [
+    [
+     "2026-12-27",
+     "2026-12-27"
+    ],
+    [
+     "2026-12-28",
+     "2026-12-28"
+    ]
+   ]
+  },
   {
    "n": 6654,
    "scheda": "avvisi",
