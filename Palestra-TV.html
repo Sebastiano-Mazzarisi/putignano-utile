@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- CORSI DELLA PALESTRA PER LA TV DELLA SALA D'ATTESA. Un file solo: orari, logo e foto sono qui dentro, funziona anche senza internet.
      Scritto in modo semplice apposta (niente istruzioni recenti), così gira anche sui browser vecchi delle TV.
-     Prova di un'ora qualsiasi: aggiungere all'indirizzo  ?prova=2026-12-28T18:05 -->
+     Prova di un'ora qualsiasi: aggiungere all'indirizzo  ?prova=2026-12-28T18:05
+     Test: freccia a destra fa correre l'ora, 1 minuto ogni 2 decimi di secondo (dalle 06:00 alle 22:00, poi il giorno dopo); di nuovo destra: pausa e ripresa; freccia a sinistra (o Esc): ora vera
+     Annullare un corso: freccia su o giù per scegliere il rigo, freccia a destra (o INVIO) annulla o ripristina; dopo 5 secondi senza toccare nulla è confermato (o Esc) (vale per quel giorno e su quello schermo) -->
 <style>
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #cfd8e3; cursor: none; }
 html.mouse, html.mouse body { cursor: default; }
@@ -24,20 +26,35 @@ body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; }
 .c { position: absolute; left: 0; width: 100%; height: 148px; background: #ffffff; border: 3px solid #cbd5e1; border-radius: 18px; -webkit-box-sizing: border-box; box-sizing: border-box; overflow: hidden; }
 .c div { position: absolute; white-space: nowrap; }
 .c .p { display: none; left: 18px; top: 44px; width: 54px; height: 54px; border-radius: 50%; }
-.c .h { left: 90px; top: 0; font-size: 90px; line-height: 142px; font-weight: bold; }
-.c .n { left: 346px; top: 0; font-size: 90px; line-height: 142px; font-weight: bold; }
+.c .h { left: 90px; top: 0; font-size: 82px; line-height: 142px; font-weight: bold; }
+.c .n { left: 326px; top: 0; font-size: 82px; line-height: 142px; font-weight: bold; }
 .c .n span { font-size: 76%; color: #334155; margin-left: 20px; font-weight: normal; }
-.stretto .p { left: 12px; width: 44px; height: 44px; top: 49px; } .stretto .h { left: 66px; font-size: 76px; } .stretto .n { left: 282px; }   /* schermi 4:3 */
+.stretto .p { left: 12px; width: 44px; height: 44px; top: 49px; } .stretto .h { left: 66px; font-size: 70px; } .stretto .n { left: 266px; }   /* schermi 4:3 */
 .finito .p, .presto .p, .corso .p { display: block; }
 .finito { background: #e2e8f0; border-color: #cbd5e1; }
 .finito .h, .finito .n, .finito .n span { color: #64748b; }
 .finito .p { background: #94a3b8; }
-.presto { background: #fef08a; border-color: #eab308; }
+.presto { background: #fefad0; border-color: #facc15; }
 .presto .p { background: #eab308; border: 3px solid #a16207; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.corso { background: #dcfce7; border-color: #16a34a; }
-.corso .p { background: #16a34a; -webkit-animation: lampo 1.4s linear infinite; animation: lampo 1.4s linear infinite; }
-@-webkit-keyframes lampo { 0%, 45% { opacity: 1; } 55%, 95% { opacity: .08; } 100% { opacity: 1; } }
-@keyframes lampo { 0%, 45% { opacity: 1; } 55%, 95% { opacity: .08; } 100% { opacity: 1; } }
+.corso { background: #ecfdf3; border-color: #4ade80; }
+.corso .p { background: #16a34a; }
+/* lampeggia solo il giallo, tutti insieme: li accende e li spegne un solo orologio (vedi "lampeggio"); verde e grigio restano fermi */
+.presto .p { -webkit-transition: opacity .14s linear; transition: opacity .14s linear; }
+.spento .presto .p { opacity: .08; }
+/* miniatura dell'istruttore in fondo al rigo, solo sugli schermi larghi */
+.c .f { right: 12px; top: 11px; width: 120px; height: 120px; border-radius: 14px; background-size: cover; background-position: center; }
+/* sala, subito prima della miniatura */
+.c .s { right: 142px; top: 17px; width: 80px; text-align: center; font-size: 28px; line-height: 32px; color: #475569; }
+.c .s b { display: block; font-size: 76px; line-height: 74px; color: #1e3a8a; }
+.finito .f, .annullato .f, .finito .s, .annullato .s { opacity: .5; }
+/* corso annullato: sbarrato in rosso; rigo scelto con le frecce: cornice blu */
+.c s { text-decoration: none; } .c b { font-weight: bold; }
+.annullato { background: #f1f5f9; }
+.annullato s { text-decoration: line-through; color: #dc2626; } .annullato b { color: #64748b; }
+.annullato .n span { color: #dc2626; font-size: 60%; font-weight: bold; }
+.scelto { border-color: #2563eb; -webkit-box-shadow: 0 0 0 5px #2563eb; box-shadow: 0 0 0 5px #2563eb; }
+#guida { display: none; font-size: 34px; color: #1d4ed8; font-weight: bold; }
+.modifica #legenda { display: none; } .modifica #guida { display: block; }
 /* istruttore del momento (foto e tutti i suoi corsi della settimana), cambia ogni 5 secondi scorrendo */
 #istruttori { position: absolute; top: 340px; height: 712px; overflow: hidden; border-radius: 22px; background: #ffffff; border: 3px solid #cbd5e1; -webkit-box-sizing: border-box; box-sizing: border-box; }
 .i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -webkit-transition: -webkit-transform .8s ease-in-out; transition: transform .8s ease-in-out; background: #ffffff; }
@@ -53,6 +70,7 @@ body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; }
 #piede { position: absolute; bottom: 18px; height: 50px; line-height: 50px; font-size: 40px; color: #334155; white-space: nowrap; }
 #piede i { display: inline-block; width: 36px; height: 36px; border-radius: 50%; margin: 0 12px 0 40px; vertical-align: -5px; }
 #piede i.primo { margin-left: 0; }
+#test { display: none; position: absolute; right: 0; top: 0; padding: 0 12px; font-size: 34px; background: #dc2626; color: #ffffff; font-weight: bold; border-radius: 10px; }
 #sveglia { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; }
 </style>
 </head>
@@ -60,7 +78,7 @@ body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; }
 <div id="scena">
   <div id="testa"><div id="logo"></div><div id="titolo"></div><div id="data"></div><div id="ora"></div></div>
   <div id="corsi"></div><div id="istruttori"></div>
-  <div id="piede"><i class="primo" style="background:#16a34a"></i>In corso<i style="background:#eab308"></i>Sta per iniziare<i style="background:#94a3b8"></i>Finito</div>
+  <div id="piede"><div id="legenda"><i class="primo" style="background:#16a34a"></i>In corso<i style="background:#eab308"></i>Sta per iniziare<i style="background:#94a3b8"></i>Finito</div><div id="guida">Su/gi&ugrave;: scegli &ndash; Destra: annulla</div><div id="test">TEST</div></div>
 </div>
 <script>
 // ===================== ORARI (0 = domenica ... 6 = sabato): ora, corso, istruttore, sala =====================
@@ -163,11 +181,15 @@ function scrivi(nodo, testo) { if (nodo.scritto !== testo) { nodo.scritto = test
 
 // ---- ORA: se la pagina è aperta da internet vale l'ora del sito, portata all'ora italiana (anche se l'orologio della TV è sbagliato);
 // altrimenti vale l'orologio della TV
-var scarto = null, prova = null, avvio = new Date().getTime();
+var scarto = null, prova = null, test = null, avvio = new Date().getTime();
 (function () { var m = /[?&]prova=(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(location.search); if (m) prova = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime(); })();
 function ultimaDomenica(anno, mese) { var d = new Date(Date.UTC(anno, mese + 1, 0, 1)); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime(); }
 function adesso() {                     // { a, m (0-11), g, s (giorno della settimana), min, sec }
   var t = new Date().getTime(), d;
+  if (test !== null) {
+    d = new Date(test);
+    return { a: d.getUTCFullYear(), m: d.getUTCMonth(), g: d.getUTCDate(), s: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes(), sec: 0 };
+  }
   if (prova !== null) d = new Date(prova + t - avvio);
   else if (scarto === null) d = new Date(t);
   else {
@@ -200,27 +222,57 @@ function corsiDi(x) {
 }
 
 
+// ---- corsi annullati: { "2026-12-28": { "09:15|Body Sculpt|1": 1 } }. Restano in memoria su questo schermo fino a fine giornata;
+// quelli segnati durante il test (o con ?prova=) sono finti e si dimenticano
+var annullati = {}, annullatiVeri = null;
+try { annullati = JSON.parse(localStorage.getItem("palestra-annullati")) || {}; } catch (e) {}
+function dataDi(x) { return x.a + "-" + due(x.m + 1) + "-" + due(x.g); }
+function chiave(c) { return c[0] + "|" + c[1] + "|" + c[3]; }
+function annullato(c) { var g = annullati[dataDi(adesso())]; return !!(g && g[chiave(c)]); }
+function cambiaAnnullato(c) {
+  var oggi = dataDi(adesso()), g = annullati[oggi] || (annullati[oggi] = {}), k;
+  if (g[chiave(c)]) delete g[chiave(c)]; else g[chiave(c)] = 1;
+  if (test !== null || prova !== null) return;
+  for (k in annullati) if (k < oggi) delete annullati[k];
+  try { localStorage.setItem("palestra-annullati", JSON.stringify(annullati)); } catch (e) {}
+}
+// ---- modifica con le frecce: "scelto" è il corso incorniciato; se i corsi sono più dei righi, la lista scorre
+var scelto = null, inizio = 0, rimasti = [], mostrati = [], attesa = null;
+function esciModifica() { clearTimeout(attesa); scelto = null; el("piede").className = ""; targa(); disegna(); }
+function restaInModifica() { clearTimeout(attesa); attesa = setTimeout(esciModifica, 5000); }      // dopo 5 secondi senza tasti esce da sola (sul telecomando non c'è Esc)
+function freccia(passo) {
+  var p;
+  if (scelto === null) {
+    if (!mostrati.length) return;
+    scelto = mostrati[0]; inizio = rimasti.indexOf(scelto); el("piede").className = "modifica";
+  } else { p = rimasti.indexOf(scelto) + passo; if (p >= 0 && p < rimasti.length) scelto = rimasti[p]; }
+  restaInModifica(); targa(); disegna();
+}
+
 // ---- disegno
 var fatti = "", schede = [], LARGO = 1920, LATO = 470;
 function costruisci(lista, delGiorno) {
-  var w = LARGO - 96 - LATO - 28, h = "", i, c, n, posto, serve = [], comune = 1;
+  var w = LARGO - 96 - LATO - 28, foto = LARGO >= 1650, h = "", i, c, n, posto, serve = [], comune = 1;
   for (i = 0; i < lista.length; i++) {
     c = lista[i];
     h += '<div class="c" style="top:' + (28 + i * 162) + 'px">' +
-      '<div class="p"></div><div class="h">' + c[0] + '</div><div class="n">' + c[1] + '<span>[' + c[2] + ']</span></div></div>';
+      '<div class="p"></div><div class="h"><s><b>' + c[0] + '</b></s></div><div class="n"><s><b>' + c[1] + '</b></s><span>' + (annullato(c) ? 'ANNULLATO' : '[' + c[2] + ']') + '</span></div>' +
+      (foto && c[3] ? '<div class="s">Sala<b>' + c[3] + '</b></div>' : '') +
+      (foto && FOTO[c[2]] ? '<div class="f" style="background-image:url(' + FOTO[c[2]] + ')"></div>' : '') + '</div>';
   }
   el("corsi").innerHTML = h || '<div id="vuoto">' + (delGiorno ? 'I corsi di oggi sono finiti' : 'Oggi nessun corso') + '</div>';
   el("corsi").className = LARGO < 1650 ? "stretto" : "";
   schede = [];
   // scritte tutte uguali e più grandi possibile; un nome molto lungo si restringe da solo, senza rimpicciolire gli altri
-  posto = w - (LARGO < 1650 ? 282 : 346) - 6 - 14;
+  posto = w - (foto ? 326 + 132 + 84 : 266) - 6 - 14;
   for (i = 0; i < lista.length; i++) {
     schede.push({ box: el("corsi").childNodes[i], stato: null });
+    schede[i].box.className = annullato(lista[i]) ? "c annullato" : "c";
     n = schede[i].n = schede[i].box.querySelector(".n");
     serve[i] = Math.min(1, posto / n.offsetWidth);
-    if (serve[i] >= 0.72 && serve[i] < comune) comune = serve[i];
+    if (!annullato(lista[i]) && serve[i] >= (foto ? 0.88 : 0.72) && serve[i] < comune) comune = serve[i];
   }
-  for (i = 0; i < lista.length; i++) schede[i].n.style.fontSize = Math.floor(90 * Math.min(comune, serve[i])) + "px";
+  for (i = 0; i < lista.length; i++) schede[i].n.style.fontSize = Math.floor(82 * Math.min(comune, serve[i])) + "px";
 }
 // ---- istruttori: [nome, [[corso, [[giorno, [ore]], ...]], ...]] in ordine alfabetico, ricavati dagli orari
 var ISTRUTTORI = (function () {
@@ -271,19 +323,28 @@ function istruttore(scorre) {
   } else if (vecchio) box.removeChild(vecchio);
 }
 function disegna() {
-  var n = adesso(), tutti = corsiDi(n), lista = [], firma, i, k, da, stato;
+  var n = adesso(), tutti = corsiDi(n), lista = [], firma, i, k, da, stato, p;
   for (i = 0; i < tutti.length; i++) if (n.min < minuti(tutti[i][0]) + DURATA + RESTA) lista.push(tutti[i]);
+  rimasti = lista.slice(0);
   // più di 6: si vedono i primi 6; un corso in corso o in partenza non resta mai fuori, al suo posto escono i finiti più vecchi
   while (lista.length > RIGHE && minuti(lista[RIGHE][0]) - n.min <= ANTICIPO && minuti(lista[0][0]) + DURATA <= n.min) lista.shift();
   lista = lista.slice(0, RIGHE);
-  for (firma = n.a + "-" + n.m + "-" + n.g + "-" + LARGO, i = 0; i < lista.length; i++) firma += "|" + lista[i][0] + lista[i][1];
+  if (scelto !== null) {
+    p = rimasti.indexOf(scelto);
+    if (p < 0) return esciModifica();                                  // il corso scelto è uscito dalla lista
+    inizio = Math.max(0, Math.min(Math.max(p - RIGHE + 1, Math.min(inizio, p)), rimasti.length - RIGHE));
+    lista = rimasti.slice(inizio, inizio + RIGHE);
+  }
+  mostrati = lista;
+  for (firma = n.a + "-" + n.m + "-" + n.g + "-" + LARGO, i = 0; i < lista.length; i++) firma += "|" + lista[i][0] + lista[i][1] + (annullato(lista[i]) ? "X" : "");
   scrivi(el("ora"), hhmm(n.min));
   scrivi(el("titolo"), "Corsi di oggi");
   scrivi(el("data"), GIORNI[n.s] + " " + n.g + " " + MESI[n.m]);
   if (firma !== fatti) { fatti = firma; costruisci(lista, tutti.length); }
   for (i = 0; i < lista.length; i++) {
     k = schede[i]; da = minuti(lista[i][0]) - n.min;
-    stato = da <= -DURATA ? "finito" : da <= 0 ? "corso" : da <= ANTICIPO ? "presto" : "";
+    stato = annullato(lista[i]) ? "annullato" : da <= -DURATA ? "finito" : da <= 0 ? "corso" : da <= ANTICIPO ? "presto" : "";
+    if (lista[i] === scelto) stato += " scelto";
     if (stato !== k.stato) { k.stato = stato; k.box.className = "c" + (stato ? " " + stato : ""); }
   }
 }
@@ -304,6 +365,7 @@ window.onresize = function () { adatta(); disegna(); istruttore(false); };
 adatta(); disegna(); istruttore(false); oraDelSito();
 setInterval(function () { quale = (quale + 1) % ISTRUTTORI.length; istruttore(true); }, OGNI * 1000);
 setInterval(disegna, 1000);
+setInterval(function () { document.body.className = document.body.className ? "" : "spento"; }, 700);      // lampeggio dei pallini, tutti in sincronia
 setInterval(function () { giro++; adatta(); }, 180000);
 setInterval(function () { oraDelSito(); }, 1800000);
 // di notte, se il sito risponde, la pagina si ricarica da sola: prende le eventuali modifiche
@@ -334,7 +396,46 @@ document.onmousemove = function (e) {
   mouseFermo = setTimeout(function () { document.documentElement.className = ""; }, 3000);
 };
 document.onclick = pieno;
-document.onkeydown = function (e) { if ((e || window.event).keyCode === 13) pieno(); };
+// ---- TEST con la freccia a destra: 1 minuto ogni PASSO_TEST millesimi di secondo (200 = 2 decimi), dalle 06:00 alle 22:00, poi si riprende dalle 06:00 del giorno dopo; ancora destra: pausa e ripresa; sinistra (o Esc): ora vera
+var INIZIO_TEST = 360, FINE_TEST = 1320, PASSO_TEST = 200, orologioTest = null;
+function testA(n, giorni, min) { test = Date.UTC(n.a, n.m, n.g + giorni, 0, min); }
+function avanti() {
+  var n = adesso();
+  if (n.min >= FINE_TEST) { testA(n, 1, INIZIO_TEST); istruttore(false); } else testA(n, 0, n.min + 1);
+  disegna();
+}
+function iniziaTest() {
+  esciModifica(); annullatiVeri = JSON.stringify(annullati);
+  var n = adesso();
+  if (n.min >= FINE_TEST) testA(n, 1, INIZIO_TEST); else testA(n, 0, Math.max(n.min, INIZIO_TEST));
+  corre(true); disegna(); istruttore(false);
+}
+function corre(si) {                    // fa correre il test o lo mette in pausa
+  clearInterval(orologioTest); orologioTest = si ? setInterval(avanti, PASSO_TEST) : null;
+  targa();
+}
+function targa() {                      // targhetta rossa in basso a destra
+  var t = scelto !== null ? "MODIFICA" : test === null ? "" : orologioTest === null ? "PAUSA" : "TEST";
+  scrivi(el("test"), t); el("test").style.display = t ? "block" : "none";
+}
+function annullaScelto() { cambiaAnnullato(scelto); restaInModifica(); disegna(); }
+function frecciaDestra() { if (scelto !== null) annullaScelto(); else if (test === null) iniziaTest(); else corre(orologioTest === null); }
+function finisciTest() {
+  if (test === null) return;
+  esciModifica(); corre(false); test = null; annullati = JSON.parse(annullatiVeri); targa(); disegna(); istruttore(false);
+}
+function esci() { if (scelto !== null) esciModifica(); else finisciTest(); }      // Esc: prima chiude la modifica, poi il test
+document.onkeydown = function (e) {
+  e = e || window.event; var k = e.keyCode;
+  if (k === 38 || k === 40) { if (e.preventDefault) e.preventDefault(); freccia(k === 38 ? -1 : 1); }
+  else if (k === 13 || k === 36 || k === 172 || /^(Enter|Home|GoHome|BrowserHome|Select|Accept)$/.test(e.key || "")) {      // INVIO; sul telecomando HOME oppure OK
+    if (e.preventDefault) e.preventDefault();
+    if (scelto === null) pieno(); else if (!e.repeat) annullaScelto(); }
+  else if (k === 27) esci();
+  else if ((k === 39 || k === 37) && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) { if (e.preventDefault) e.preventDefault(); if (k === 39) frecciaDestra(); else finisciTest(); }
+};
+// a tutto schermo il browser può tenersi il tasto Esc: vale come Esc anche l'uscita da tutto schermo
+document.onfullscreenchange = document.onwebkitfullscreenchange = function () { if (!(document.fullscreenElement || document.webkitFullscreenElement)) esci(); };
 </script>
 </body>
 </html>
