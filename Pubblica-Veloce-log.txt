@@ -1,10 +1,10 @@
-===== Pubblicazione veloce 26/12/2026 21:53:52,28 ===== 
+===== Pubblicazione veloce 28/12/2026  1:45:31,35 ===== 
 From https://github.com/Sebastiano-Mazzarisi/putignano-utile
  * branch            main       -> FETCH_HEAD
 warning: in the working copy of 'Pubblica-Veloce-log.txt', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'voce.js', LF will be replaced by CRLF the next time Git touches it
-M	voce.js
+warning: in the working copy of 'Palestra-TV.html', LF will be replaced by CRLF the next time Git touches it
+A	Palestra-TV.html
 To https://github.com/Sebastiano-Mazzarisi/putignano-utile.git
-   1857971..9e9ba5a  main -> main
+   b6c855a..26beb6a  main -> main
 PUSH OK  
 ===== FINE ===== 

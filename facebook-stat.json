@@ -1,28 +1,28 @@
 {
- "aggiornato": "2026-12-27T08:20",
+ "aggiornato": "2026-12-28T08:20",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 14,
+   "oggi": 220,
    "nome": "page_media_view",
-   "28_giorni": 3989,
-   "da_sempre": 4244
+   "28_giorni": 4209,
+   "da_sempre": 4299
   },
   "persone": {
-   "oggi": 14,
+   "oggi": 216,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 2828,
-   "da_sempre": 3080
+   "28_giorni": 3058,
+   "da_sempre": 3101
   },
   "interazioni": {
    "oggi": 0,
    "nome": "page_post_engagements",
    "28_giorni": 71,
-   "da_sempre": 71
+   "da_sempre": 75
   },
   "visite_pagina": {
-   "oggi": 0,
+   "oggi": 3,
    "nome": "page_views_total",
-   "28_giorni": 296,
+   "28_giorni": 299,
    "da_sempre": 303
   }
  },
@@ -32,15 +32,27 @@
  "mi_piace": 184,
  "post": [
   {
+   "id": "1458318357367327_122109346521568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#treni-putignano ---------- Nella sezione Treni-Putignano di Putignano Utile trovi le partenze e gli arrivi della stazione di Putignano, con la linea (via Castellana, vi…",
+   "data": "2026-12-27",
+   "link": "https://www.facebook.com/reel/4546784232300406/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 1,
+   "miniatura": "fb-miniature/1458318357367327_122109346521568520.jpg"
+  },
+  {
    "id": "1458318357367327_122109346473568520",
    "tipo": "video",
    "testo": "https://is.gd/putignanoutile_fb#aeroporto ---------- Nella sezione Aeroporto di Putignano Utile trovi le partenze e gli arrivi di Bari-Palese con ritardi, gate e nastro dei bagagli. Tocca un volo: se …",
    "data": "2026-12-26",
    "link": "https://www.facebook.com/reel/1718528279979276/",
-   "reazioni": 0,
+   "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 2,
+   "visualizzazioni": 12,
    "miniatura": "fb-miniature/1458318357367327_122109346473568520.jpg"
   },
   {
@@ -52,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 2,
+   "visualizzazioni": 4,
    "miniatura": "fb-miniature/1458318357367327_122109371919568520.jpg"
   },
   {
@@ -64,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 201,
+   "visualizzazioni": 203,
    "miniatura": "fb-miniature/1458318357367327_122109346491568520.jpg"
   },
   {
@@ -76,7 +88,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 1,
+   "visualizzazioni": 3,
    "miniatura": "fb-miniature/1458318357367327_122109346551568520.jpg"
   },
   {
@@ -88,7 +100,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 231,
+   "visualizzazioni": 239,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -148,7 +160,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 48,
+   "visualizzazioni": 65,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 237,
    "miniatura": "fb-miniature/1458318357367327_122109346467568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109346461568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb#defibrillatori ---------- In un arresto cardiaco ogni minuto conta. Nella sezione Defibrillatori di Putignano Utile trovi le postazioni dei DAE di Putignano con l'indir…",
-   "data": "2026-12-14",
-   "link": "https://www.facebook.com/reel/1758929809126631/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 207,
-   "miniatura": "fb-miniature/1458318357367327_122109346461568520.jpg"
   }
  ],
  "storico": {
@@ -224,6 +224,7 @@
   "2026-12-24": 182,
   "2026-12-25": 182,
   "2026-12-26": 182,
-  "2026-12-27": 184
+  "2026-12-27": 184,
+  "2026-12-28": 184
  }
 }

@@ -8,7 +8,8 @@
      Scritto in modo semplice apposta (niente istruzioni recenti), così gira anche sui browser vecchi delle TV.
      Prova di un'ora qualsiasi: aggiungere all'indirizzo  ?prova=2026-12-28T18:05 -->
 <style>
-html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #eef2f7; cursor: none; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #cfd8e3; cursor: none; }
+html.mouse, html.mouse body { cursor: default; }
 body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; }
 #scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 /* colonna stretta: in alto logo, data e ora; in basso il riquadro dell'istruttore. Colonna larga: i corsi */
@@ -325,6 +326,13 @@ function resta() {
 resta(); setInterval(resta, 60000);
 // OK sul telecomando (o un clic): a tutto schermo
 function pieno() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen || d.mozRequestFullScreen; if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) try { var p = f.call(d); if (p && p["catch"]) p["catch"](function () {}); } catch (e) {} }
+// cursore: compare appena si muove il mouse, sparisce dopo 3 secondi che sta fermo
+var mouseX = null, mouseY = null, mouseFermo = null;
+document.onmousemove = function (e) {
+  e = e || window.event; if (e.clientX === mouseX && e.clientY === mouseY) return;
+  mouseX = e.clientX; mouseY = e.clientY; document.documentElement.className = "mouse"; clearTimeout(mouseFermo);
+  mouseFermo = setTimeout(function () { document.documentElement.className = ""; }, 3000);
+};
 document.onclick = pieno;
 document.onkeydown = function (e) { if ((e || window.event).keyCode === 13) pieno(); };
 </script>
