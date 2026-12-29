@@ -1,8 +1,59 @@
 {
- "aggiornato": "29/12/2026 07:41",
+ "aggiornato": "29/12/2026 12:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6683,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo divieto di sosta - con rimozione forzata dei veicoli - in via G. Verdi (40.849252, 17.129026), dal 30 dicembre 2026 fino ad ultimazione dei lavori, dalle ore 07:30 alle ore 18:30, per costruzione opere interrate per connessione alla rete bt di e-distribuzione s.p.a.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "937",
+   "data_atto": "2026-12-29",
+   "pubblicato_dal": "2026-12-29",
+   "pubblicato_al": "2027-01-13",
+   "periodi": [
+    [
+     "2026-12-30",
+     "2026-12-30"
+    ]
+   ]
+  },
+  {
+   "n": 6682,
+   "scheda": "viabilita",
+   "titolo": "Modifiche alla circolazione stradale in s.c. Del rosario, nei giorni di effettiva cantierizzazione, dalle ore 07:30 alle ore 16:30, dal 07 al 15 gennaio 2027, per lavori di scavo per posa cavi interrati.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "936",
+   "data_atto": "2026-12-29",
+   "pubblicato_dal": "2026-12-29",
+   "pubblicato_al": "2027-01-13",
+   "periodi": [
+    [
+     "2027-01-07",
+     "2027-01-15"
+    ]
+   ]
+  },
+  {
+   "n": 6681,
+   "scheda": "viabilita",
+   "titolo": "Istituzione del temporaneo restringimento della carreggiata e del temporaneo divieto di sosta e fermata - ambo i lati e con rimozione forzata - in s.c. Pozzo priore, nel tratto intercorrente tra via Gianvincenzo Angelini De Miccolis e s.c. Pozzo priore di sotto, dal 04 al 21 gennaio 2027, nei giorni di effettiva cantierizzazione, dalle ore 07:30 alle ore 16:30, per lavori di scavo per messa in gas tubazione interrata.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "935",
+   "data_atto": "2026-12-29",
+   "pubblicato_dal": "2026-12-29",
+   "pubblicato_al": "2027-01-13",
+   "periodi": [
+    [
+     "2027-01-04",
+     "2027-01-21"
+    ]
+   ]
+  },
   {
    "n": 6672,
    "scheda": "viabilita",
