@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "29/12/2026 08:20",
-  "carburanti_aggiornati": "29/12/2026 08:20",
-  "notizie_aggiornate": "29/12/2026 08:20",
+  "ultimo_aggiornamento": "29/12/2026 16:46",
+  "carburanti_aggiornati": "29/12/2026 16:46",
+  "notizie_aggiornate": "29/12/2026 16:46",
   "carburanti": [
     {
       "id": "27534",
@@ -101,37 +101,37 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "23/12/2026 06:47:35"
+          "aggiornamento": "28/12/2026 05:38:49"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "23/12/2026 06:47:35"
+          "aggiornamento": "28/12/2026 05:38:49"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "23/12/2026 06:47:35"
+          "aggiornamento": "28/12/2026 05:38:49"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "23/12/2026 06:47:35"
+          "aggiornamento": "28/12/2026 05:38:49"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "23/12/2026 06:47:35"
+          "aggiornamento": "28/12/2026 05:38:49"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "23/12/2026 06:47:35"
+          "aggiornamento": "28/12/2026 05:38:49"
         }
       ]
     },
@@ -330,6 +330,20 @@
   ],
   "notizie": [
     {
+      "titolo": "Alberobello, il trentennale UNESCO si racconta in 15 podcast: spazio allo sport e alla comunità",
+      "link": "https://www.informatissimo.net/appuntamenti/19528-alberobello-il-trentennale-unesco-si-racconta-in-15-podcast-spazio-allo-sport-e-alla-comunit.html",
+      "data": "Tue, 29 Dec 2026 14:13:13 +0100",
+      "estratto": "Giovanni Caramia e Angelo Lillo protagonisti della sesta puntata di Patrimonio Vivente. Le conversazioni del progetto proseguiranno fino al 12 febbraio 2027.&nbsp; ALBEROBELLO –...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Noci, nel 2027 riparte il Circolo dei Lettori della Biblioteca comunale",
+      "link": "https://www.informatissimo.net/appuntamenti/19527-noci-nel-2027-riparte-il-circolo-dei-lettori-della-biblioteca-comunale.html",
+      "data": "Tue, 29 Dec 2026 14:13:03 +0100",
+      "estratto": "La biblioteca Mons. Amatulli si prepara a un nuovo ciclo di incontri. L’iniziativa, avviata nel 2024, promuove la lettura condivisa.&nbsp; NOCI – La Biblioteca comunale “Mons. A...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Andria, picchiò avvocata e consulente: arrestato un 50enne",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19524-andria-picchi-avvocata-e-consulente-arrestato-un-50enne.html",
       "data": "Mon, 28 Dec 2026 15:31:30 +0100",
@@ -384,23 +398,9 @@
       "data": "Fri, 25 Dec 2026 08:38:28 +0100",
       "estratto": "Il tradizionale pranzo per lo scambio degli auguri è stato l’occasione per festeggiare il traguardo del sodalizio forense.&nbsp; PUTIGNANO – Quindici anni di vita associativa, c...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "San Severo, studentessa sospesa 5 giorni per aver registrato la prof che criticava il Governo",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19504-san-severo-studentessa-sospesa-5-giorni-per-aver-registrato-la-prof-che-criticava-il-governo.html",
-      "data": "Wed, 23 Dec 2026 16:06:31 +0100",
-      "estratto": "Il provvedimento, adottato dal consiglio di classe lo scorso 21 dicembre, decorrerà dal rientro dopo le festività natalizie. La famiglia ha già preannunciato ricorso.&nbsp; È st...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Olio lampante spacciato per extravergine sequestrato al porto di Brindisi",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19503-olio-lampante-spacciato-per-extravergine-sequestrato-al-porto-di-brindisi.html",
-      "data": "Wed, 23 Dec 2026 15:56:42 +0100",
-      "estratto": "L’operazione rientra nei controlli coordinati dal Ministero dell’Agricoltura per tutelare le produzioni nazionali e contrastare le pratiche illecite che minacciano la trasparenz...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "29/12/2026 08:20",
+  "farmacie_aggiornate": "29/12/2026 16:46",
   "farmacie": {
     "turni": {
       "2026-12-29": [
@@ -423,12 +423,6 @@
       ]
     },
     "elenco": [
-      {
-        "nome": "Rutigliano",
-        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-        "telefono": "0804058390",
-        "apertura": "8:30-13:00 e 16:30-20:00"
-      },
       {
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
@@ -463,6 +457,12 @@
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
+        "apertura": "8:30-13:00 e 16:30-20:00"
+      },
+      {
+        "nome": "Rutigliano",
+        "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+        "telefono": "0804058390",
         "apertura": "8:30-13:00 e 16:30-20:00"
       },
       {
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "29/12/2026 08:20",
+  "joyfit_aggiornata": "29/12/2026 16:46",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,11 +1477,13 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
+  ],
   "allerta": {
-    "bollettino": "20261228_1404",
+    "bollettino": "20261229_1401",
     "giorni": {
-      "2026-12-28": {
+      "2026-12-29": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1497,7 +1499,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-29": {
+      "2026-12-30": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
