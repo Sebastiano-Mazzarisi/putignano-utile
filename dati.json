@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "29/12/2026 01:17",
-  "carburanti_aggiornati": "29/12/2026 01:17",
-  "notizie_aggiornate": "29/12/2026 01:17",
+  "ultimo_aggiornamento": "29/12/2026 08:20",
+  "carburanti_aggiornati": "29/12/2026 08:20",
+  "notizie_aggiornate": "29/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "29/12/2026 01:17",
+  "farmacie_aggiornate": "29/12/2026 08:20",
   "farmacie": {
     "turni": {
       "2026-12-29": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "29/12/2026 01:17",
+  "joyfit_aggiornata": "29/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,11 +1477,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore allerte Protezione Civile: HTTP Error 403: rate limit exceeded (mantenuti i dati precedenti)",
-    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261228_1404",
     "giorni": {
@@ -1520,20 +1516,20 @@
     }
   },
   "defibrillatori": {
-    "ultimo_controllo": "29/12/2026 01:19",
+    "ultimo_controllo": "29/12/2026 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
-        "fonte_verificata": "28/12/2026",
-        "fonte_non_trovata": "29/12/2026",
+        "fonte_verificata": "29/12/2026",
+        "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "stefano-da-putignano": {
-        "fonte_verificata": "28/12/2026",
-        "fonte_non_trovata": "29/12/2026",
+        "fonte_verificata": "29/12/2026",
+        "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null

@@ -1,28 +1,28 @@
 {
- "aggiornato": "2026-12-28T08:20",
+ "aggiornato": "2026-12-29T08:20",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 220,
+   "oggi": 36,
    "nome": "page_media_view",
-   "28_giorni": 4209,
-   "da_sempre": 4299
+   "28_giorni": 4245,
+   "da_sempre": 4568
   },
   "persone": {
-   "oggi": 216,
+   "oggi": 22,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 3058,
-   "da_sempre": 3101
+   "28_giorni": 3080,
+   "da_sempre": 3364
   },
   "interazioni": {
    "oggi": 0,
    "nome": "page_post_engagements",
    "28_giorni": 71,
-   "da_sempre": 75
+   "da_sempre": 80
   },
   "visite_pagina": {
-   "oggi": 3,
+   "oggi": 4,
    "nome": "page_views_total",
-   "28_giorni": 299,
+   "28_giorni": 303,
    "da_sempre": 303
   }
  },
@@ -32,15 +32,27 @@
  "mi_piace": 184,
  "post": [
   {
+   "id": "1458318357367327_122109346497568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#treni-bari ---------- La sezione Treni-Bari di Putignano Utile mostra il tabellone di Bari Centrale, con i treni Trenitalia e delle Ferrovie del Sud Est, il binario (in…",
+   "data": "2026-12-28",
+   "link": "https://www.facebook.com/reel/1369879525163799/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 225,
+   "miniatura": "fb-miniature/1458318357367327_122109346497568520.jpg"
+  },
+  {
    "id": "1458318357367327_122109346521568520",
    "tipo": "video",
    "testo": "https://is.gd/putignanoutile_fb#treni-putignano ---------- Nella sezione Treni-Putignano di Putignano Utile trovi le partenze e gli arrivi della stazione di Putignano, con la linea (via Castellana, vi…",
    "data": "2026-12-27",
    "link": "https://www.facebook.com/reel/4546784232300406/",
-   "reazioni": 0,
+   "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 1,
+   "visualizzazioni": 6,
    "miniatura": "fb-miniature/1458318357367327_122109346521568520.jpg"
   },
   {
@@ -49,10 +61,10 @@
    "testo": "https://is.gd/putignanoutile_fb#aeroporto ---------- Nella sezione Aeroporto di Putignano Utile trovi le partenze e gli arrivi di Bari-Palese con ritardi, gate e nastro dei bagagli. Tocca un volo: se …",
    "data": "2026-12-26",
    "link": "https://www.facebook.com/reel/1718528279979276/",
-   "reazioni": 1,
+   "reazioni": 2,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 12,
+   "visualizzazioni": 15,
    "miniatura": "fb-miniature/1458318357367327_122109346473568520.jpg"
   },
   {
@@ -64,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 4,
+   "visualizzazioni": 5,
    "miniatura": "fb-miniature/1458318357367327_122109371919568520.jpg"
   },
   {
@@ -100,7 +112,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 239,
+   "visualizzazioni": 244,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -160,7 +172,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 65,
+   "visualizzazioni": 82,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 230,
    "miniatura": "fb-miniature/1458318357367327_122109346509568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109346467568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb#farmacie ---------- Qual è la farmacia di turno stasera? Con Putignano Utile lo scopri in un secondo: nella sezione Farmacie trovi la farmacia di turno di oggi con indi…",
-   "data": "2026-12-15",
-   "link": "https://www.facebook.com/reel/1515176623830594/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 237,
-   "miniatura": "fb-miniature/1458318357367327_122109346467568520.jpg"
   }
  ],
  "storico": {
@@ -225,6 +225,7 @@
   "2026-12-25": 182,
   "2026-12-26": 182,
   "2026-12-27": 184,
-  "2026-12-28": 184
+  "2026-12-28": 184,
+  "2026-12-29": 184
  }
 }
