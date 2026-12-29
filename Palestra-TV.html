@@ -26,13 +26,13 @@ body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; }
 .c { position: absolute; left: 0; width: 100%; height: 148px; background: #ffffff; border: 3px solid #cbd5e1; border-radius: 18px; -webkit-box-sizing: border-box; box-sizing: border-box; overflow: hidden; }
 .c div { position: absolute; white-space: nowrap; }
 .c .p { display: none; left: 18px; top: 44px; width: 54px; height: 54px; border-radius: 50%; }
-.c .h { left: 90px; top: 0; font-size: 82px; line-height: 142px; font-weight: bold; }
+.c .h { left: 90px; top: 0; font-size: 82px; line-height: 142px; font-weight: bold; color: #1e3a8a; }
 .c .n { left: 326px; top: 0; font-size: 82px; line-height: 142px; font-weight: bold; }
 .c .n span { font-size: 76%; color: #334155; margin-left: 20px; font-weight: normal; }
 .stretto .p { left: 12px; width: 44px; height: 44px; top: 49px; } .stretto .h { left: 66px; font-size: 70px; } .stretto .n { left: 266px; }   /* schermi 4:3 */
 .finito .p, .presto .p, .corso .p { display: block; }
 .finito { background: #e2e8f0; border-color: #cbd5e1; }
-.finito .h, .finito .n, .finito .n span { color: #64748b; }
+.finito .n, .finito .n span { color: #64748b; } .finito .h { opacity: .5; }      /* ora: stesso blu della sala, attenuato quando il corso è finito */
 .finito .p { background: #94a3b8; }
 .presto { background: #fefad0; border-color: #facc15; }
 .presto .p { background: #eab308; border: 3px solid #a16207; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -50,7 +50,7 @@ body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; }
 /* corso annullato: sbarrato in rosso; rigo scelto con le frecce: cornice blu */
 .c s { text-decoration: none; } .c b { font-weight: bold; }
 .annullato { background: #f1f5f9; }
-.annullato s { text-decoration: line-through; color: #dc2626; } .annullato b { color: #64748b; }
+.annullato s { text-decoration: line-through; color: #dc2626; } .annullato b { color: #64748b; } .annullato .h b, .annullato .s b { color: #1e3a8a; } .annullato .h b { color: #8898c2; }
 .annullato .n span { color: #dc2626; font-size: 60%; font-weight: bold; }
 .scelto { border-color: #2563eb; -webkit-box-shadow: 0 0 0 5px #2563eb; box-shadow: 0 0 0 5px #2563eb; }
 #guida { display: none; font-size: 34px; color: #1d4ed8; font-weight: bold; }
@@ -322,6 +322,25 @@ function istruttore(scorre) {
     setTimeout(function () { if (vecchio.parentNode) box.removeChild(vecchio); }, 1000);
   } else if (vecchio) box.removeChild(vecchio);
 }
+// ---- a rotazione solo gli istruttori dei corsi gialli (stanno per iniziare) e verdi (in corso), non annullati;
+// se in quel momento non ce n'è nessuno girano tutti, così il riquadro non resta vuoto
+var orologioFoto = null;
+function attivi() {
+  var n = adesso(), l = corsiDi(n), si = {}, quanti = 0, i, da;
+  for (i = 0; i < l.length; i++) { da = minuti(l[i][0]) - n.min; if (da > -DURATA && da <= ANTICIPO && !annullato(l[i])) { si[l[i][2]] = 1; quanti++; } }
+  return quanti ? si : null;
+}
+function prossimo() {                   // passa al prossimo istruttore attivo; se è uno solo resta fermo
+  var si = attivi(), i, q;
+  for (i = 1; i < ISTRUTTORI.length; i++) {
+    q = (quale + i) % ISTRUTTORI.length;
+    if (!si || si[ISTRUTTORI[q][0]]) { quale = q; istruttore(true); break; }
+  }
+  clearTimeout(orologioFoto); orologioFoto = setTimeout(prossimo, OGNI * 1000);
+}
+function controllaFoto() {              // il corso di chi si vede è finito o annullato: si cambia subito
+  var si = attivi(); if (si && ISTRUTTORI[quale] && !si[ISTRUTTORI[quale][0]]) prossimo();
+}
 function disegna() {
   var n = adesso(), tutti = corsiDi(n), lista = [], firma, i, k, da, stato, p;
   for (i = 0; i < tutti.length; i++) if (n.min < minuti(tutti[i][0]) + DURATA + RESTA) lista.push(tutti[i]);
@@ -347,6 +366,7 @@ function disegna() {
     if (lista[i] === scelto) stato += " scelto";
     if (stato !== k.stato) { k.stato = stato; k.box.className = "c" + (stato ? " " + stato : ""); }
   }
+  controllaFoto();
 }
 // altezza sempre 1080, larghezza secondo lo schermo (1920 per il 16:9, 1440 per il 4:3), poi si adatta tutto alla TV; ogni 3 minuti si sposta di pochi punti, per non consumare lo schermo
 var giro = 0;
@@ -363,7 +383,7 @@ function adatta() {
 }
 window.onresize = function () { adatta(); disegna(); istruttore(false); };
 adatta(); disegna(); istruttore(false); oraDelSito();
-setInterval(function () { quale = (quale + 1) % ISTRUTTORI.length; istruttore(true); }, OGNI * 1000);
+orologioFoto = setTimeout(prossimo, OGNI * 1000);
 setInterval(disegna, 1000);
 setInterval(function () { document.body.className = document.body.className ? "" : "spento"; }, 700);      // lampeggio dei pallini, tutti in sincronia
 setInterval(function () { giro++; adatta(); }, 180000);
@@ -398,11 +418,18 @@ document.onmousemove = function (e) {
 document.onclick = pieno;
 // ---- TEST con la freccia a destra: 1 minuto ogni PASSO_TEST millesimi di secondo (200 = 2 decimi), dalle 06:00 alle 22:00, poi si riprende dalle 06:00 del giorno dopo; ancora destra: pausa e ripresa; sinistra (o Esc): ora vera
 var INIZIO_TEST = 360, FINE_TEST = 1320, PASSO_TEST = 200, orologioTest = null;
+var VELOCE = 10;        // nel test, quando al prossimo corso manca più di un'ora (o per oggi non ce ne sono più), il tempo corre VELOCE volte di più
+function passoTest() {
+  var n = adesso(), l = corsiDi(n), i, da;
+  for (i = 0; i < l.length; i++) { da = minuti(l[i][0]) - n.min; if (da > 0 && da <= 60) return PASSO_TEST; }
+  return PASSO_TEST / VELOCE;
+}
 function testA(n, giorni, min) { test = Date.UTC(n.a, n.m, n.g + giorni, 0, min); }
 function avanti() {
   var n = adesso();
   if (n.min >= FINE_TEST) { testA(n, 1, INIZIO_TEST); istruttore(false); } else testA(n, 0, n.min + 1);
   disegna();
+  orologioTest = setTimeout(avanti, passoTest());
 }
 function iniziaTest() {
   esciModifica(); annullatiVeri = JSON.stringify(annullati);
@@ -411,7 +438,7 @@ function iniziaTest() {
   corre(true); disegna(); istruttore(false);
 }
 function corre(si) {                    // fa correre il test o lo mette in pausa
-  clearInterval(orologioTest); orologioTest = si ? setInterval(avanti, PASSO_TEST) : null;
+  clearTimeout(orologioTest); orologioTest = si ? setTimeout(avanti, passoTest()) : null;
   targa();
 }
 function targa() {                      // targhetta rossa in basso a destra
