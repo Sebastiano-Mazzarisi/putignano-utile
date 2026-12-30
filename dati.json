@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/12/2026 08:20",
-  "carburanti_aggiornati": "30/12/2026 08:20",
-  "notizie_aggiornate": "30/12/2026 08:20",
+  "ultimo_aggiornamento": "30/12/2026 16:05",
+  "carburanti_aggiornati": "30/12/2026 16:05",
+  "notizie_aggiornate": "30/12/2026 16:05",
   "carburanti": [
     {
       "id": "27534",
@@ -17,37 +17,37 @@
           "carburante": "Benzina",
           "prezzo": 2.08,
           "self": false,
-          "aggiornamento": "24/12/2026 21:54:10"
+          "aggiornamento": "28/12/2026 21:59:23"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.87,
           "self": true,
-          "aggiornamento": "24/12/2026 21:54:10"
+          "aggiornamento": "28/12/2026 21:59:23"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.34,
           "self": false,
-          "aggiornamento": "24/12/2026 21:54:10"
+          "aggiornamento": "28/12/2026 21:59:23"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.13,
           "self": true,
-          "aggiornamento": "24/12/2026 21:54:10"
+          "aggiornamento": "28/12/2026 21:59:23"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.44,
           "self": false,
-          "aggiornamento": "24/12/2026 21:54:10"
+          "aggiornamento": "28/12/2026 21:59:23"
         },
         {
           "carburante": "Blue Diesel",
           "prezzo": 2.23,
           "self": true,
-          "aggiornamento": "24/12/2026 21:54:10"
+          "aggiornamento": "28/12/2026 21:59:23"
         }
       ]
     },
@@ -65,25 +65,25 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "17/12/2026 11:07:13"
+          "aggiornamento": "28/12/2026 10:10:20"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "17/12/2026 11:07:13"
+          "aggiornamento": "28/12/2026 10:10:20"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.349,
           "self": false,
-          "aggiornamento": "17/12/2026 11:07:13"
+          "aggiornamento": "28/12/2026 10:10:20"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.149,
           "self": true,
-          "aggiornamento": "17/12/2026 11:07:13"
+          "aggiornamento": "28/12/2026 10:10:20"
         }
       ]
     },
@@ -149,13 +149,13 @@
           "carburante": "Benzina",
           "prezzo": 1.855,
           "self": true,
-          "aggiornamento": "25/12/2026 21:47:15"
+          "aggiornamento": "28/12/2026 22:07:29"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "25/12/2026 21:47:15"
+          "aggiornamento": "28/12/2026 22:07:29"
         }
       ]
     },
@@ -233,37 +233,37 @@
           "carburante": "Benzina",
           "prezzo": 2.079,
           "self": false,
-          "aggiornamento": "25/12/2026 10:02:11"
+          "aggiornamento": "29/12/2026 07:53:40"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "25/12/2026 10:02:11"
+          "aggiornamento": "29/12/2026 07:53:40"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "25/12/2026 10:02:11"
+          "aggiornamento": "29/12/2026 07:53:41"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "25/12/2026 10:02:11"
+          "aggiornamento": "29/12/2026 07:53:40"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "25/12/2026 10:02:11"
+          "aggiornamento": "29/12/2026 07:53:41"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "25/12/2026 10:02:11"
+          "aggiornamento": "29/12/2026 07:53:41"
         }
       ]
     },
@@ -281,25 +281,25 @@
           "carburante": "Benzina",
           "prezzo": 2.079,
           "self": false,
-          "aggiornamento": "21/12/2026 10:41:14"
+          "aggiornamento": "28/12/2026 10:10:46"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "21/12/2026 10:41:14"
+          "aggiornamento": "28/12/2026 10:10:46"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "21/12/2026 10:41:14"
+          "aggiornamento": "28/12/2026 10:10:46"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "21/12/2026 10:41:14"
+          "aggiornamento": "28/12/2026 10:10:46"
         }
       ]
     },
@@ -317,18 +317,39 @@
           "carburante": "Benzina",
           "prezzo": 1.859,
           "self": true,
-          "aggiornamento": "25/12/2026 21:54:20"
+          "aggiornamento": "28/12/2026 22:02:34"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "25/12/2026 21:54:20"
+          "aggiornamento": "28/12/2026 22:02:34"
         }
       ]
     }
   ],
   "notizie": [
+    {
+      "titolo": "Claudia De Chirico, svolta sulle indagini: ex compagno accusato di maltrattamenti",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19535-claudia-de-chirico-svolta-sulle-indagini-ex-compagno-accusato-di-maltrattamenti.html",
+      "data": "Wed, 30 Dec 2026 16:01:30 +0100",
+      "estratto": "Dopo quattro richieste di archiviazione respinte dalla famiglia, la Procura di Trani chiude le indagini sull'ex compagno della giovane, accusato di maltrattamenti aggravati dall...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Stabilizzazioni in ASL Bari: 230 assunzioni e 278 proroghe per il 2026",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19533-stabilizzazioni-in-asl-bari-230-assunzioni-e-278-proroghe-per-il-2026.html",
+      "data": "Wed, 30 Dec 2026 15:36:29 +0100",
+      "estratto": "Con sette provvedimenti adottati tra il 24 e il 30 dicembre, la ASL Bari punta a dare stabilità a 619 unità e a garantire la continuità dei servizi sanitari sul territorio.&nbsp...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Sequestrati nel Barese quasi 500 chili di fuochi d'artificio",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19532-sequestrati-nel-barese-quasi-500-chili-di-fuochi-d-artificio.html",
+      "data": "Wed, 30 Dec 2026 15:31:32 +0100",
+      "estratto": "L'operazione delle Fiamme Gialle si inserisce nelle attività di controllo per contrastare la vendita illegale di materiale esplodente durante le festività natalizie, con partico...",
+      "fonte": "Informatissimo"
+    },
     {
       "titolo": "Andria, picchiò avvocata e consulente: arrestato un 50enne",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19524-andria-picchi-avvocata-e-consulente-arrestato-un-50enne.html",
@@ -377,30 +398,9 @@
       "data": "Mon, 28 Dec 2026 08:58:16 +0100",
       "estratto": "L'operazione dei carabinieri del Nucleo operativo ecologico ha portato all'arresto di un uomo sorpreso a bruciare rifiuti pericolosi in un terreno agricolo alla periferia del ca...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Putignano - L'Associazione Avvocati del Tribunale celebra quindici anni di attività",
-      "link": "https://www.informatissimo.net/lettori/19511-putignano-l-associazione-avvocati-del-tribunale-celebra-quindici-anni-di-attivit.html",
-      "data": "Fri, 25 Dec 2026 08:38:28 +0100",
-      "estratto": "Il tradizionale pranzo per lo scambio degli auguri è stato l’occasione per festeggiare il traguardo del sodalizio forense.&nbsp; PUTIGNANO – Quindici anni di vita associativa, c...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "San Severo, studentessa sospesa 5 giorni per aver registrato la prof che criticava il Governo",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19504-san-severo-studentessa-sospesa-5-giorni-per-aver-registrato-la-prof-che-criticava-il-governo.html",
-      "data": "Wed, 23 Dec 2026 16:06:31 +0100",
-      "estratto": "Il provvedimento, adottato dal consiglio di classe lo scorso 21 dicembre, decorrerà dal rientro dopo le festività natalizie. La famiglia ha già preannunciato ricorso.&nbsp; È st...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Olio lampante spacciato per extravergine sequestrato al porto di Brindisi",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19503-olio-lampante-spacciato-per-extravergine-sequestrato-al-porto-di-brindisi.html",
-      "data": "Wed, 23 Dec 2026 15:56:42 +0100",
-      "estratto": "L’operazione rientra nei controlli coordinati dal Ministero dell’Agricoltura per tutelare le produzioni nazionali e contrastare le pratiche illecite che minacciano la trasparenz...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/12/2026 08:20",
+  "farmacie_aggiornate": "30/12/2026 16:05",
   "farmacie": {
     "turni": {
       "2026-12-30": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/12/2026 08:20",
+  "joyfit_aggiornata": "30/12/2026 16:05",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,11 +1477,14 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
+  ],
   "allerta": {
-    "bollettino": "20261229_1401",
+    "bollettino": "20261230_1413",
     "giorni": {
-      "2026-12-29": {
+      "2026-12-30": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
@@ -1497,7 +1500,7 @@
           "idrogeologico": "verde"
         }
       },
-      "2026-12-30": {
+      "2026-12-31": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
         "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
