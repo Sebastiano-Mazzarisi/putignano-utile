@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/12/2026 16:05",
-  "carburanti_aggiornati": "30/12/2026 16:05",
-  "notizie_aggiornate": "30/12/2026 16:05",
+  "ultimo_aggiornamento": "30/12/2026 22:39",
+  "carburanti_aggiornati": "30/12/2026 22:39",
+  "notizie_aggiornate": "30/12/2026 22:39",
   "carburanti": [
     {
       "id": "27534",
@@ -330,10 +330,38 @@
   ],
   "notizie": [
     {
+      "titolo": "La Befana scende tra i trulli di Alberobello",
+      "link": "https://www.informatissimo.net/appuntamenti/19538-la-befana-scende-tra-i-trulli-di-alberobello-6-gennaio-2027.html",
+      "data": "Wed, 30 Dec 2026 17:11:31 +0100",
+      "estratto": "L'Epifania ad Alberobello si chiude con un evento spettacolare: la discesa della Befana dalla zona monumentale. L'iniziativa, patrocinata dal Comune, è organizzata dalla Pro Loc...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Conversano, botti vietati a Capodanno: il divieto scatta alle 13 del 31 dicembre",
+      "link": "https://www.informatissimo.net/attualita/19537-conversano-botti-vietati-a-capodanno-il-divieto-scatta-alle-13-del-31-dicembre.html",
+      "data": "Wed, 30 Dec 2026 16:46:37 +0100",
+      "estratto": "L’ordinanza sindacale resta in vigore fino alla mezzanotte del 1° gennaio. Previste eccezioni e sanzioni.&nbsp; CONVERSANO – Dalle ore 13 di giovedì 31 dicembre 2026 fino alle o...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Castellana Grotte, divieto di botti dal 30 dicembre al 6 gennaio",
+      "link": "https://www.informatissimo.net/attualita/19536-castellana-grotte-divieto-di-botti-dal-30-dicembre-al-6-gennaio.html",
+      "data": "Wed, 30 Dec 2026 16:46:32 +0100",
+      "estratto": "L'ordinanza sindacale del 22 dicembre dispone restrizioni all'utilizzo degli articoli pirotecnici durante le festività di fine anno.&nbsp; CASTELLANA GROTTE – Scatta oggi, 30 di...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Claudia De Chirico, svolta sulle indagini: ex compagno accusato di maltrattamenti",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19535-claudia-de-chirico-svolta-sulle-indagini-ex-compagno-accusato-di-maltrattamenti.html",
       "data": "Wed, 30 Dec 2026 16:01:30 +0100",
       "estratto": "Dopo quattro richieste di archiviazione respinte dalla famiglia, la Procura di Trani chiude le indagini sull'ex compagno della giovane, accusato di maltrattamenti aggravati dall...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Rsa e centri per minori in Puglia: la Regione finanzia 8,3 milioni",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19534-rsa-e-centri-per-minori-in-puglia-la-regione-finanzia-8-3-milioni.html",
+      "data": "Wed, 30 Dec 2026 15:56:29 +0100",
+      "estratto": "L'assessorato regionale al Welfare rafforza la rete dei servizi sociali e sociosanitari con un programma da circa 50 milioni di euro, di cui oltre 8,3 milioni destinati a quattr...",
       "fonte": "Informatissimo"
     },
     {
@@ -351,56 +379,28 @@
       "fonte": "Informatissimo"
     },
     {
+      "titolo": "Alberobello, divieto di botti a Capodanno dalle 20 del 31 dicembre alle 7 del 1° gennaio",
+      "link": "https://www.informatissimo.net/attualita/19531-alberobello-divieto-di-botti-a-capodanno-dalle-20-del-31-dicembre-alle-7-del-1-gennaio.html",
+      "data": "Wed, 30 Dec 2026 14:41:48 +0100",
+      "estratto": "L’ordinanza del sindaco riguarda tutto il territorio comunale e anche gli spazi privati quando gli effetti possono raggiungere luoghi pubblici.&nbsp; ALBEROBELLO – In occasione...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Premio Noci per la storia del territorio: nuova sezione per podcast e progetti digitali",
+      "link": "https://www.informatissimo.net/appuntamenti/19530-premio-noci-per-la-storia-del-territorio-nuova-sezione-per-podcast-e-progetti-digitali.html",
+      "data": "Wed, 30 Dec 2026 14:03:14 +0100",
+      "estratto": "La 17ª edizione del concorso si apre all’innovazione nella ricerca storica. Premi per 6.600 euro e domande entro il 17 dicembre 2027.&nbsp; NOCI – La storia locale incontra i nu...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Andria, picchiò avvocata e consulente: arrestato un 50enne",
       "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19524-andria-picchi-avvocata-e-consulente-arrestato-un-50enne.html",
       "data": "Mon, 28 Dec 2026 15:31:30 +0100",
       "estratto": "L'episodio risale allo scorso ottobre, durante le operazioni di esecuzione di obblighi di natura agricola. L'uomo è ora ai domiciliari con accuse che vanno dalla resistenza a pu...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Rompe il braccialetto elettronico per perseguitare la madre: arrestato a Laterza",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19523-rompe-il-braccialetto-elettronico-per-perseguitare-la-madre-arrestato-a-laterza.html",
-      "data": "Mon, 28 Dec 2026 15:26:32 +0100",
-      "estratto": "L'uomo, già sottoposto a divieto di avvicinamento e allontanamento dalla casa familiare, avrebbe manomesso il dispositivo elettronico. I carabinieri lo hanno rintracciato dopo l...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Aggredisce un coetaneo per rapinargli il portafoglio: arrestato 19enne a Taranto",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19522-aggredisce-un-coetaneo-per-rapinargli-il-portafoglio-arrestato-19enne-a-taranto.html",
-      "data": "Mon, 28 Dec 2026 15:21:28 +0100",
-      "estratto": "L'intervento delle volanti in via Ancona ha portato al fermo di tre giovani e al recupero di un coltello e del portafoglio. La posizione di due di loro è ancora al vaglio degli...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Pesca, la Regione finanzia con 900mila euro il futuro dei giovani",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19521-pesca-la-regione-finanzia-con-900mila-euro-il-futuro-dei-giovani.html",
-      "data": "Mon, 28 Dec 2026 15:16:30 +0100",
-      "estratto": "Il settore ittico pugliese affronta sfide economiche e gestionali che rendono difficile programmare investimenti. L'iniziativa regionale punta a sostenere il ricambio generazion...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Sequestrati 670 chili di botti nel Foggiano: candele romane, razzi e batterie",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19520-sequestrati-670-chili-di-botti-nel-foggiano-candele-romane-razzi-e-batterie.html",
-      "data": "Mon, 28 Dec 2026 15:11:31 +0100",
-      "estratto": "La Guardia di Finanza di Foggia ha sequestrato oltre 171mila articoli pirotecnici in tre esercizi commerciali della provincia. Il materiale, pronto per la vendita in vista delle...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Due incidenti mortali in poche ore sulla stessa strada nel Brindisino",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19518-due-incidenti-mortali-in-poche-ore-sulla-stessa-strada-nel-brindisino.html",
-      "data": "Mon, 28 Dec 2026 09:01:35 +0100",
-      "estratto": "La provincia di Brindisi ancora scossa da due tragedie stradali ravvicinate sulla stessa arteria. Le indagini sono in corso per chiarire le dinamiche dei due sinistri.&nbsp; Un...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Bruciava rifiuti pericolosi in campagna: fermato un 39enne a Bari",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19517-bruciava-rifiuti-pericolosi-in-campagna-fermato-un-39enne-a-bari.html",
-      "data": "Mon, 28 Dec 2026 08:58:16 +0100",
-      "estratto": "L'operazione dei carabinieri del Nucleo operativo ecologico ha portato all'arresto di un uomo sorpreso a bruciare rifiuti pericolosi in un terreno agricolo alla periferia del ca...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/12/2026 16:05",
+  "farmacie_aggiornate": "30/12/2026 22:39",
   "farmacie": {
     "turni": {
       "2026-12-30": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/12/2026 16:05",
+  "joyfit_aggiornata": "30/12/2026 22:39",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1479,7 +1479,7 @@
   },
   "errori": [
     "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
   ],
   "allerta": {
     "bollettino": "20261230_1413",
