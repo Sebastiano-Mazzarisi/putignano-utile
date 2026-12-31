@@ -1,36 +1,48 @@
 {
- "aggiornato": "2026-12-30T08:20",
+ "aggiornato": "2026-12-31T08:20",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 57,
+   "oggi": 267,
    "nome": "page_media_view",
-   "28_giorni": 4302,
-   "da_sempre": 4637
+   "28_giorni": 4569,
+   "da_sempre": 4680
   },
   "persone": {
-   "oggi": 39,
+   "oggi": 254,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 3104,
-   "da_sempre": 3420.0
+   "28_giorni": 3364,
+   "da_sempre": 3452.0
   },
   "interazioni": {
-   "oggi": 5,
+   "oggi": 4,
    "nome": "page_post_engagements",
-   "28_giorni": 76,
+   "28_giorni": 80,
    "da_sempre": 80
   },
   "visite_pagina": {
    "oggi": 0,
    "nome": "page_views_total",
    "28_giorni": 303,
-   "da_sempre": 305
+   "da_sempre": 308
   }
  },
  "pagina": "Putignano Utile",
  "link": "https://www.facebook.com/1458318357367327",
- "follower": 184,
- "mi_piace": 184,
+ "follower": 185,
+ "mi_piace": 185,
  "post": [
+  {
+   "id": "1458318357367327_122109346767568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#rosticcerie ---------- Nella sezione Rosticcerie di Putignano Utile trovi il menu del giorno delle rosticcerie e gastronomie di Putignano, aggiornato ogni giorno.  #Put…",
+   "data": "2026-12-30",
+   "link": "https://www.facebook.com/reel/1067308246409540/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 2,
+   "miniatura": "fb-miniature/1458318357367327_122109346767568520.jpg"
+  },
   {
    "id": "1458318357367327_122109346479568520",
    "tipo": "video",
@@ -52,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 225,
+   "visualizzazioni": 226,
    "miniatura": "fb-miniature/1458318357367327_122109346497568520.jpg"
   },
   {
@@ -76,7 +88,7 @@
    "reazioni": 2,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 15,
+   "visualizzazioni": 16,
    "miniatura": "fb-miniature/1458318357367327_122109346473568520.jpg"
   },
   {
@@ -124,7 +136,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 260,
+   "visualizzazioni": 263,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -148,7 +160,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 199,
+   "visualizzazioni": 200,
    "miniatura": "fb-miniature/1458318357367327_122109346485568520.jpg"
   },
   {
@@ -160,7 +172,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 236,
+   "visualizzazioni": 237,
    "miniatura": "fb-miniature/1458318357367327_122109346455568520.jpg"
   },
   {
@@ -184,7 +196,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 112,
+   "visualizzazioni": 140,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 226,
    "miniatura": "fb-miniature/1458318357367327_122109346503568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109346533568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb#pediatri ---------- Nella sezione Pediatri di Putignano Utile trovi i pediatri di Putignano con indirizzo, telefono e orari della settimana. L'app ti dice chi è in stud…",
-   "data": "2026-12-17",
-   "link": "https://www.facebook.com/reel/3569927903178019/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 2,
-   "miniatura": "fb-miniature/1458318357367327_122109346533568520.jpg"
   }
  ],
  "storico": {
@@ -227,6 +227,7 @@
   "2026-12-27": 184,
   "2026-12-28": 184,
   "2026-12-29": 184,
-  "2026-12-30": 184
+  "2026-12-30": 184,
+  "2026-12-31": 185
  }
 }

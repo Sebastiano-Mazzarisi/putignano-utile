@@ -62,6 +62,7 @@
     <option value="http://localhost:8765/index.html#test">Putignano Utile — dal PC (senza pubblicare)</option>
     <option value="https://sebastiano-mazzarisi.github.io/putignano-utile/#test">Putignano Utile — online</option>
     <option value="https://sebastiano-mazzarisi.github.io/Menu/">Menu rosticcerie</option>
+    <option value="https://sportelli-borgo.pages.dev/">Francesco Sportelli</option>
     <option value="http://localhost:8770/">Treno-TV — pagina della TV (con Treno-TV acceso)</option>
   </select>
   <input type="text" id="indirizzo" placeholder="Indirizzo della pagina da provare">
@@ -129,7 +130,7 @@ const LOCALE = "http://localhost:8765/index.html#test";
 // Aperto dal disco (file://), Chrome dà alle app incorniciate una memoria separata e vuota: sparirebbero medico, rosticceria, "I tuoi servizi" e contatti.
 // Perciò si passa da soli alla copia pubblicata di questa pagina, che usa la stessa memoria di Putignano Utile. Restano dal disco: senza internet, l'anteprima ?locale=1 e ?disco=1
 const ONLINE = "https://sebastiano-mazzarisi.github.io/putignano-utile/Simulatore-cellulari.html", Q = new URLSearchParams(location.search);
-if (location.protocol === "file:" && navigator.onLine && !Q.has("locale") && !Q.has("disco")) { const { url, ...resto } = stato; location.replace(ONLINE + "#s=" + encodeURIComponent(JSON.stringify(resto))); }
+if (location.protocol === "file:" && navigator.onLine && !Q.has("locale") && !Q.has("disco") && !Q.has("app")) { const { url, ...resto } = stato; location.replace(ONLINE + "#s=" + encodeURIComponent(JSON.stringify(resto))); }
 // schermi, zoom e volume scelti sul disco: si riprendono la prima volta (mai l'indirizzo della pagina)
 if (location.protocol === "https:") {
   const m = /^#s=(.+)$/.exec(location.hash);
@@ -137,6 +138,9 @@ if (location.protocol === "https:") {
   if (history.length < 2) document.getElementById("torna").hidden = true;
 }
 if (new URLSearchParams(location.search).has("locale")) { stato.url = LOCALE; try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+// aperto da un riquadro di Simulatori.html (?app=nome): mostra subito quella web app
+const APP = { sportelli: "https://sportelli-borgo.pages.dev/" };
+if (APP[Q.get("app")]) stato.url = APP[Q.get("app")];
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 

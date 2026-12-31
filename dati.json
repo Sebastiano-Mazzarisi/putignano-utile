@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "30/12/2026 22:39",
-  "carburanti_aggiornati": "30/12/2026 22:39",
-  "notizie_aggiornate": "30/12/2026 22:39",
+  "ultimo_aggiornamento": "31/12/2026 08:20",
+  "carburanti_aggiornati": "31/12/2026 08:20",
+  "notizie_aggiornate": "31/12/2026 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -330,6 +330,13 @@
   ],
   "notizie": [
     {
+      "titolo": "Canale 7 cambia proprietà: Ledi acquisisce la storica emittente di Monopoli",
+      "link": "https://www.informatissimo.net/attualita/19539-canale-7-cambia-propriet-l-edicola-acquisisce-la-storica-emittente-di-monopoli.html",
+      "data": "Wed, 30 Dec 2026 23:32:21 +0100",
+      "estratto": "Il gruppo editoriale acquisisce il 100% della società. Nuove redazioni a Bari e Taranto, coordinamento televisivo affidato ad Antonio Procacci.&nbsp; MONOPOLI – Cambio di propri...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "La Befana scende tra i trulli di Alberobello",
       "link": "https://www.informatissimo.net/appuntamenti/19538-la-befana-scende-tra-i-trulli-di-alberobello-6-gennaio-2027.html",
       "data": "Wed, 30 Dec 2026 17:11:31 +0100",
@@ -391,19 +398,12 @@
       "data": "Wed, 30 Dec 2026 14:03:14 +0100",
       "estratto": "La 17ª edizione del concorso si apre all’innovazione nella ricerca storica. Premi per 6.600 euro e domande entro il 17 dicembre 2027.&nbsp; NOCI – La storia locale incontra i nu...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Andria, picchiò avvocata e consulente: arrestato un 50enne",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19524-andria-picchi-avvocata-e-consulente-arrestato-un-50enne.html",
-      "data": "Mon, 28 Dec 2026 15:31:30 +0100",
-      "estratto": "L'episodio risale allo scorso ottobre, durante le operazioni di esecuzione di obblighi di natura agricola. L'uomo è ora ai domiciliari con accuse che vanno dalla resistenza a pu...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "30/12/2026 22:39",
+  "farmacie_aggiornate": "31/12/2026 08:20",
   "farmacie": {
     "turni": {
-      "2026-12-30": [
+      "2026-12-31": [
         {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
@@ -412,7 +412,7 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2026-12-31": [
+      "2027-01-01": [
         {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
@@ -433,43 +433,43 @@
         "nome": "Laera",
         "indirizzo": "Via Carlo Rosselli, 2",
         "telefono": "0804911151",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Dalessandro",
         "indirizzo": "Via Giacomo Matteotti, 16",
         "telefono": "0804911656",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Comunale di Putignano",
         "indirizzo": "Piazza Padre Pio",
         "telefono": "0804911513",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Serio",
         "indirizzo": "Via Estramurale a Mezzogiorno, 22-24",
         "telefono": "0804911660",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Murat",
         "indirizzo": "Via Gioacchino Murat, 99",
         "telefono": "0804059246",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       },
       {
         "nome": "Losacco",
         "indirizzo": "Via Turi, Km. 19,229",
         "telefono": "0804059665",
-        "apertura": "8:30-13:00 e 16:30-20:00"
+        "apertura": ""
       }
     ],
     "turni_comune": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "30/12/2026 22:39",
+  "joyfit_aggiornata": "31/12/2026 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,10 +1477,7 @@
       ]
     }
   },
-  "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
-  ],
+  "errori": [],
   "allerta": {
     "bollettino": "20261230_1413",
     "giorni": {
@@ -1516,57 +1513,58 @@
           "idrogeologico": "verde"
         }
       }
-    }
+    },
+    "messaggio_puglia": "n.1 del 30/12/2026"
   },
   "defibrillatori": {
-    "ultimo_controllo": "30/12/2026 08:20",
+    "ultimo_controllo": "31/12/2026 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "stefano-da-putignano": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
-        "riscontro_osm": "30/12/2026",
+        "riscontro_osm": "31/12/2026",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
       "agherbino": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "majorana-laterza": {
-        "fonte_verificata": "30/12/2026",
+        "fonte_verificata": "31/12/2026",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
