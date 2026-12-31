@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "31/12/2026 08:20",
-  "carburanti_aggiornati": "31/12/2026 08:20",
-  "notizie_aggiornate": "31/12/2026 08:20",
+  "ultimo_aggiornamento": "31/12/2026 16:16",
+  "carburanti_aggiornati": "31/12/2026 16:16",
+  "notizie_aggiornate": "31/12/2026 16:16",
   "carburanti": [
     {
       "id": "27534",
@@ -101,37 +101,37 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "28/12/2026 05:38:49"
+          "aggiornamento": "30/12/2026 06:15:15"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "28/12/2026 05:38:49"
+          "aggiornamento": "30/12/2026 06:15:15"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.349,
+          "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "28/12/2026 05:38:49"
+          "aggiornamento": "30/12/2026 06:15:15"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.149,
+          "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "28/12/2026 05:38:49"
+          "aggiornamento": "30/12/2026 06:15:15"
         },
         {
           "carburante": "Metano",
           "prezzo": 2.195,
           "self": false,
-          "aggiornamento": "28/12/2026 05:38:49"
+          "aggiornamento": "30/12/2026 06:15:15"
         },
         {
           "carburante": "GPL",
           "prezzo": 0.849,
           "self": false,
-          "aggiornamento": "28/12/2026 05:38:49"
+          "aggiornamento": "30/12/2026 06:15:15"
         }
       ]
     },
@@ -330,6 +330,27 @@
   ],
   "notizie": [
     {
+      "titolo": "Alberobello, il futuro di Casa Alberobello passa dal voto dei cittadini: 30 mila euro al progetto più votato",
+      "link": "https://www.informatissimo.net/attualita/19544-alberobello-il-futuro-di-casa-alberobello-passa-dal-voto-dei-cittadini-30-mila-euro-al-progetto-pi-v.html",
+      "data": "Thu, 31 Dec 2026 14:41:08 +0100",
+      "estratto": "Al via il bilancio partecipativo per la riqualificazione dell’ex mercato comunale. Le proposte potranno essere presentate fino al 1° febbraio 2027.&nbsp; ALBEROBELLO – Saranno i...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Noci - Lavoratrice licenziata durante le cure oncologiche: la denuncia della FP CGIL",
+      "link": "https://www.informatissimo.net/cronaca/19542-noci-lavoratrice-licenziata-durante-le-cure-oncologiche-la-denuncia-della-fp-cgil.html",
+      "data": "Thu, 31 Dec 2026 08:53:19 +0100",
+      "estratto": "Il sindacato di Taranto contesta il conteggio delle assenze e ha impugnato stragiudizialmente il licenziamento disposto da Autolinee Dover.&nbsp; NOCI – Una controversia di lavo...",
+      "fonte": "Informatissimo"
+    },
+    {
+      "titolo": "Putignano, «È cominciata così, con Cenerentola». Il primo Natale in libreria delle sorelle Pinto",
+      "link": "https://www.informatissimo.net/lettori/19540-putignano-e-cominciata-cosi-con-cenerentola-il-primo-natale-in-libreria-delle-sorelle-pinto.html",
+      "data": "Thu, 31 Dec 2026 00:46:38 +0100",
+      "estratto": "Paola pensava di lavorarci da dipendente. Quando il progetto si è fermato, ha deciso di portarlo avanti con le sorelle Rosanna e Angela. Dalle serate al Jah Jazz ai primi lettor...",
+      "fonte": "Informatissimo"
+    },
+    {
       "titolo": "Canale 7 cambia proprietà: Ledi acquisisce la storica emittente di Monopoli",
       "link": "https://www.informatissimo.net/attualita/19539-canale-7-cambia-propriet-l-edicola-acquisisce-la-storica-emittente-di-monopoli.html",
       "data": "Wed, 30 Dec 2026 23:32:21 +0100",
@@ -377,30 +398,9 @@
       "data": "Wed, 30 Dec 2026 15:36:29 +0100",
       "estratto": "Con sette provvedimenti adottati tra il 24 e il 30 dicembre, la ASL Bari punta a dare stabilità a 619 unità e a garantire la continuità dei servizi sanitari sul territorio.&nbsp...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Sequestrati nel Barese quasi 500 chili di fuochi d'artificio",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19532-sequestrati-nel-barese-quasi-500-chili-di-fuochi-d-artificio.html",
-      "data": "Wed, 30 Dec 2026 15:31:32 +0100",
-      "estratto": "L'operazione delle Fiamme Gialle si inserisce nelle attività di controllo per contrastare la vendita illegale di materiale esplodente durante le festività natalizie, con partico...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Alberobello, divieto di botti a Capodanno dalle 20 del 31 dicembre alle 7 del 1° gennaio",
-      "link": "https://www.informatissimo.net/attualita/19531-alberobello-divieto-di-botti-a-capodanno-dalle-20-del-31-dicembre-alle-7-del-1-gennaio.html",
-      "data": "Wed, 30 Dec 2026 14:41:48 +0100",
-      "estratto": "L’ordinanza del sindaco riguarda tutto il territorio comunale e anche gli spazi privati quando gli effetti possono raggiungere luoghi pubblici.&nbsp; ALBEROBELLO – In occasione...",
-      "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Premio Noci per la storia del territorio: nuova sezione per podcast e progetti digitali",
-      "link": "https://www.informatissimo.net/appuntamenti/19530-premio-noci-per-la-storia-del-territorio-nuova-sezione-per-podcast-e-progetti-digitali.html",
-      "data": "Wed, 30 Dec 2026 14:03:14 +0100",
-      "estratto": "La 17ª edizione del concorso si apre all’innovazione nella ricerca storica. Premi per 6.600 euro e domande entro il 17 dicembre 2027.&nbsp; NOCI – La storia locale incontra i nu...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "31/12/2026 08:20",
+  "farmacie_aggiornate": "31/12/2026 16:16",
   "farmacie": {
     "turni": {
       "2026-12-31": [
@@ -1147,7 +1147,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "31/12/2026 08:20",
+  "joyfit_aggiornata": "31/12/2026 16:16",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1477,26 +1477,12 @@
       ]
     }
   },
-  "errori": [],
+  "errori": [
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+  ],
   "allerta": {
-    "bollettino": "20261230_1413",
+    "bollettino": "20261231_1410",
     "giorni": {
-      "2026-12-30": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
-        "rischi": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        },
-        "livello_dpc": "verde",
-        "rischi_dpc": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        }
-      },
       "2026-12-31": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1512,9 +1498,24 @@
           "temporali": "verde",
           "idrogeologico": "verde"
         }
+      },
+      "2027-01-01": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
       }
-    },
-    "messaggio_puglia": "n.1 del 30/12/2026"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "31/12/2026 08:20",
