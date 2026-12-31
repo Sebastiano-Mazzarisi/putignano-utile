@@ -1,8 +1,29 @@
 {
- "aggiornato": "30/12/2026 18:41",
+ "aggiornato": "31/12/2026 07:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
+  {
+   "n": 6716,
+   "scheda": "avvisi",
+   "titolo": "Misure a tutela del decoro e della vivibilità urbana. Temporaneo divieto di utilizzo di petardi, botti e prodotti pirotecnici di qualsiasi genere nei giorni 31 dicembre 2026 e 1° gennaio 2027.",
+   "tipo": "Ordinanza",
+   "mittente": "Segreteria Generale",
+   "atto": "92",
+   "data_atto": "2026-12-30",
+   "pubblicato_dal": "2026-12-31",
+   "pubblicato_al": "2027-01-15",
+   "periodi": [
+    [
+     "2026-12-31",
+     "2026-12-31"
+    ],
+    [
+     "2027-01-01",
+     "2027-01-01"
+    ]
+   ]
+  },
   {
    "n": 6715,
    "scheda": "viabilita",
