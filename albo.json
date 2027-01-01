@@ -1,5 +1,5 @@
 {
- "aggiornato": "31/12/2026 18:41",
+ "aggiornato": "01/01/2027 07:41",
  "fonte": "Albo pretorio online del Comune di Putignano",
  "fonte_url": "https://putignano.halleyegov.it/EG0/EGHOMEPAGE.HBL?ss=1&F=MC09&en=eg716&freeze=1&P=",
  "voci": [
@@ -569,35 +569,6 @@
    "periodi": []
   },
   {
-   "n": 6124,
-   "scheda": "avvisi",
-   "titolo": "Approvazione Avviso pubblico per la consultazione delle associazioni rappresentative delle persone con disabilità iscritte al RUNTS",
-   "tipo": "Avviso Pubblico",
-   "mittente": "Comune Di Valenzano",
-   "atto": "",
-   "data_atto": "2026-12-03",
-   "pubblicato_dal": "2026-12-04",
-   "pubblicato_al": "2026-12-31",
-   "periodi": []
-  },
-  {
-   "n": 5942,
-   "scheda": "avvisi",
-   "titolo": "Avviso - L.R. Puglia n. 48 del 1° dicembre 2017 - Controlli a campione sulle Segnalazioni Certificate di Agibilità (SCA) e sulle Comunicazioni di Inizio Lavori Asseverate (CILA). Definizione della cadenza e delle modalità di sorteggio.",
-   "tipo": "Avviso",
-   "mittente": "D'Aries Erminio",
-   "atto": "",
-   "data_atto": "2026-11-25",
-   "pubblicato_dal": "2026-11-25",
-   "pubblicato_al": "2026-12-31",
-   "periodi": [
-    [
-     "2017-12-01",
-     "2017-12-01"
-    ]
-   ]
-  },
-  {
    "n": 5056,
    "scheda": "avvisi",
    "titolo": "Borse di studio in favore degli orfani per crimini domestici e orfani di madre ...",
@@ -607,18 +578,6 @@
    "data_atto": "2026-10-07",
    "pubblicato_dal": "2026-10-07",
    "pubblicato_al": "2027-02-28",
-   "periodi": []
-  },
-  {
-   "n": 1052,
-   "scheda": "avvisi",
-   "titolo": "Rettifica ordinanza n. 69 del 13.03.2021 di istituzione area riservata per carico e scarico in via n. Paganini: ampliamento delle dimensioni e variazione orari",
-   "tipo": "Ordinanza Dirigenziale",
-   "mittente": "Iv-Rip-Dir- Dott.Ssa Scalini Maria Teresa",
-   "atto": "",
-   "data_atto": "2022-03-08",
-   "pubblicato_dal": "2022-03-08",
-   "pubblicato_al": "2026-12-31",
    "periodi": []
   },
   {
@@ -979,6 +938,23 @@
    "pubblicato_dal": "",
    "pubblicato_al": "",
    "periodi": []
+  },
+  {
+   "n": 3542,
+   "scheda": "viabilita",
+   "titolo": "Ordinanza di divieto di circolazione e sosta su C.so Umberto I - tratto compreso fra Via Bixio e VIa Galilei per lo svolgimento del mercato settimanale a far data dal giorno 12 ottobre 2016",
+   "tipo": "Ordinanza Dirigenziale",
+   "mittente": "Dirigente Iv Area Sede",
+   "atto": "",
+   "data_atto": "",
+   "pubblicato_dal": "",
+   "pubblicato_al": "",
+   "periodi": [
+    [
+     "2016-10-12",
+     "2016-10-12"
+    ]
+   ]
   },
   {
    "n": 3457,
