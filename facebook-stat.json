@@ -1,28 +1,28 @@
 {
- "aggiornato": "2026-12-31T08:20",
+ "aggiornato": "2027-01-01T08:20",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 267,
+   "oggi": 70,
    "nome": "page_media_view",
-   "28_giorni": 4569,
-   "da_sempre": 4680
+   "28_giorni": 4639,
+   "da_sempre": 4733
   },
   "persone": {
-   "oggi": 254,
+   "oggi": 55,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 3364,
-   "da_sempre": 3452.0
+   "28_giorni": 3420,
+   "da_sempre": 3476.0
   },
   "interazioni": {
-   "oggi": 4,
+   "oggi": 0,
    "nome": "page_post_engagements",
    "28_giorni": 80,
-   "da_sempre": 80
+   "da_sempre": 82
   },
   "visite_pagina": {
-   "oggi": 0,
+   "oggi": 2,
    "nome": "page_views_total",
-   "28_giorni": 303,
+   "28_giorni": 305,
    "da_sempre": 308
   }
  },
@@ -31,6 +31,18 @@
  "follower": 185,
  "mi_piace": 185,
  "post": [
+  {
+   "id": "1458318357367327_122109346593568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#carnevale ---------- Nella sezione Carnevale di Putignano Utile trovi il calendario delle Propaggini, delle sfilate e degli eventi, con date e orari.  #PutignanoUtile #…",
+   "data": "2026-12-31",
+   "link": "https://www.facebook.com/reel/1208355718397146/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 0,
+   "miniatura": "fb-miniature/1458318357367327_122109346593568520.jpg"
+  },
   {
    "id": "1458318357367327_122109346767568520",
    "tipo": "video",
@@ -52,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 4,
+   "visualizzazioni": 5,
    "miniatura": "fb-miniature/1458318357367327_122109346479568520.jpg"
   },
   {
@@ -196,20 +208,8 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 140,
+   "visualizzazioni": 178,
    "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109346503568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb#ambulanze ---------- Nella sezione Ambulanze di Putignano Utile trovi le associazioni e i servizi privati di trasporto infermi di Putignano e dintorni, con i numeri da …",
-   "data": "2026-12-18",
-   "link": "https://www.facebook.com/reel/1630024775071389/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 226,
-   "miniatura": "fb-miniature/1458318357367327_122109346503568520.jpg"
   }
  ],
  "storico": {
@@ -228,6 +228,7 @@
   "2026-12-28": 184,
   "2026-12-29": 184,
   "2026-12-30": 184,
-  "2026-12-31": 185
+  "2026-12-31": 185,
+  "2027-01-01": 185
  }
 }

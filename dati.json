@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "31/12/2026 22:31",
-  "carburanti_aggiornati": "31/12/2026 22:31",
-  "notizie_aggiornate": "31/12/2026 22:31",
+  "ultimo_aggiornamento": "01/01/2027 08:20",
+  "carburanti_aggiornati": "01/01/2027 08:20",
+  "notizie_aggiornate": "01/01/2027 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -400,10 +400,10 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "31/12/2026 22:31",
+  "farmacie_aggiornate": "01/01/2027 08:20",
   "farmacie": {
     "turni": {
-      "2026-12-31": [
+      "2027-01-01": [
         {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
@@ -412,13 +412,20 @@
           "turno": "Tutto il giorno fino a domani"
         }
       ],
-      "2027-01-01": [
+      "2027-01-02": [
         {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
           "telefono": "0804058390",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "0:00-24:00"
+        },
+        {
+          "nome": "Comunale di Putignano",
+          "indirizzo": "Piazza Padre Pio",
+          "telefono": "0804911513",
+          "apertura": "",
+          "turno": "8:30-13:00"
         }
       ]
     },
@@ -439,7 +446,7 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": ""
+        "apertura": "8:30-13:00"
       },
       {
         "nome": "Dalessandro",
@@ -1147,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "31/12/2026 22:31",
+  "joyfit_aggiornata": "01/01/2027 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1478,8 +1485,7 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>"
+    "Errore calendario turni del Comune: nessun calendario dei turni trovato sul sito del Comune (mantenuto il calendario precedente)"
   ],
   "allerta": {
     "bollettino": "20261231_1410",
@@ -1516,57 +1522,58 @@
           "idrogeologico": "verde"
         }
       }
-    }
+    },
+    "messaggio_puglia": "n.1 del 30/12/2026"
   },
   "defibrillatori": {
-    "ultimo_controllo": "31/12/2026 08:20",
+    "ultimo_controllo": "01/01/2027 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "stefano-da-putignano": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
-        "riscontro_osm": "31/12/2026",
+        "riscontro_osm": "01/01/2027",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
       "agherbino": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "majorana-laterza": {
-        "fonte_verificata": "31/12/2026",
+        "fonte_verificata": "01/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,

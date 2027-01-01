@@ -17,6 +17,17 @@
   main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; justify-content: center; padding: 22px 12px 40px; }
   .postazione { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .postazione select { min-width: 230px; }
+  .riga-scelta { display: flex; gap: 6px; }
+  .foto { padding: 4px 9px; line-height: 0; }
+  .foto svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  .foto:disabled { opacity: .45; cursor: default; }
+  /* durante la foto si vede solo la pagina, senza cornice e barre del telefono; la cornice viola dice a Foto-Simulatore.py dov'e' la pagina */
+  #fondale { position: fixed; inset: 0; z-index: 9998; background: #fff; border: 6px solid #f0f; }
+  .scala > .telefono.in-posa { position: fixed; z-index: 9999; background: none; box-shadow: none; }
+  .in-posa::before, .in-posa::after, .in-posa .schermo > :not(iframe) { display: none !important; }
+  .telefono.in-posa .schermo { border-radius: 0; background: none; }
+  #esito { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 10000; max-width: 90%; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 600; }
+  #esito.errore { background: #b91c1c; } #esito[hidden] { display: none; }
   .misure { font-size: 0.85rem; color: #475569; }
   .scala { position: relative; }
   .scala > .telefono { position: absolute; left: 0; top: 0; }
@@ -85,6 +96,7 @@
   </form>
 </header>
 <main id="banco"></main>
+<div id="esito" role="status" hidden></div>
 <p class="nota">
   <b>Anteprima senza pubblicare:</b> doppio clic su <code>.Anteprima-locale.bat</code> nella cartella Servizi, oppure
   "Le mie app… → Putignano Utile — dal PC": si vedono i file del PC così come sono adesso; dopo ogni modifica premi ⟳ Ricarica.<br>
@@ -193,6 +205,40 @@ $("gZitta").addEventListener("click", () => aGiulia(G.capo, { tocco: 1 }));
 $("gVolume").addEventListener("input", () => { stato.gVolume = Number($("gVolume").value); salva(); aGiulia(G.capo, {}); });
 $("gMic").addEventListener("change", () => { stato.gMic = $("gMic").checked; salva(); aGiulia(G.capo, {}); });
 
+// ---- Foto della schermata (solo la pagina, senza il disegno del telefono): la salva Foto-Simulatore.py (lo accende Simulatori.bat) in C:\\Temp-C\\Simulatore
+const FOTO = "http://127.0.0.1:8767/", CHIUSO = "Il programma delle foto è spento: apri il simulatore con Simulatori.bat e riprova. Se Chrome chiede l'accesso alla rete locale, premi Consenti";
+let tEsito = null, inFoto = false;
+// larghezza della barra di scorrimento di questo browser (sul telefono non c'e': nella foto non deve vedersi)
+const BARRA = (() => { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:-200px;width:100px;height:100px;overflow:scroll"; document.body.appendChild(d); const b = d.offsetWidth - d.clientWidth; d.remove(); return b; })();
+function esito(testo, errore) {
+  $("esito").textContent = testo; $("esito").className = errore ? "errore" : ""; $("esito").hidden = false;
+  clearTimeout(tEsito); tEsito = setTimeout(() => { $("esito").hidden = true; }, errore ? 9000 : 4000);
+}
+async function fotografa(tel, tasto) {
+  if (inFoto) return;
+  inFoto = true; tasto.disabled = true; $("esito").hidden = true;
+  const prima = tel.style.cssText, fr = tel.querySelector("iframe"), largo = fr.style.width; let fondale = null;
+  try {
+    try { await fetch(FOTO, { cache: "no-store" }); } catch (e) { throw new Error(CHIUSO); }   // qui, la prima volta, Chrome chiede il permesso
+    fondale = document.createElement("div"); fondale.id = "fondale"; document.body.appendChild(fondale);
+    const p = fondale.getBoundingClientRect(), w = fr.offsetWidth, h = fr.offsetHeight;
+    const ox = fr.offsetLeft + fr.parentNode.offsetLeft, oy = fr.offsetTop + fr.parentNode.offsetTop;   // dove sta la pagina dentro il telefono
+    const z = Math.min(1, (p.width - 32) / w, (p.height - 32) / h), x = Math.round((p.width - w * z) / 2), y = Math.round((p.height - h * z) / 2);
+    tel.classList.add("in-posa"); tel.style.left = x - ox * z + "px"; tel.style.top = y - oy * z + "px"; tel.style.transform = "scale(" + z + ")";
+    await new Promise(ok => setTimeout(ok, 450));
+    const chiedi = async (che) => {
+      const r = await fetch(FOTO + che, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ x, y, w: w * z, h: h * z, W: p.width, H: p.height, barra: BARRA * z }), signal: AbortSignal.timeout(8000) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.errore || "Foto non riuscita"); return d;
+    };
+    // se la pagina ha la barra di scorrimento si allarga di quel tanto: la barra finisce fuori dallo schermo e la pagina resta larga giusta
+    if (BARRA && (await chiedi("barra")).barra) { fr.style.width = w + BARRA + "px"; await new Promise(ok => setTimeout(ok, 500)); }
+    const d = await chiedi("foto");
+    esito("Salvata: " + d.cartella + "\\" + d.file);
+  } catch (e) { esito(e.name === "TimeoutError" ? "Il programma delle foto non risponde: riprova" : e.message, true); }
+  fr.style.width = largo; if (fondale) fondale.remove();
+  tel.classList.remove("in-posa"); tel.style.cssText = prima; tasto.disabled = false; inFoto = false;
+}
+
 function ora() { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
 
 function disegna() {
@@ -247,7 +293,12 @@ function disegna() {
     const scala = document.createElement("div");
     scala.className = "scala";
     scala.appendChild(tel);
-    post.append(scelta, misure, scala);
+    const foto = document.createElement("button");
+    foto.type = "button"; foto.className = "foto"; foto.title = "Salva la schermata, senza il disegno del dispositivo, in C:\\Temp-C\\Simulatore"; foto.setAttribute("aria-label", foto.title);
+    foto.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l1.6-2.5h6.8L17 8h4v11H3z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
+    foto.addEventListener("click", () => fotografa(tel, foto));
+    const riga = document.createElement("div"); riga.className = "riga-scelta"; riga.append(scelta, foto);
+    post.append(riga, misure, scala);
     banco.appendChild(post);
     coppie.push([scala, tel]);
   });
@@ -308,7 +359,7 @@ let attesa = null;
 // e si perdeva quello che c'era aperto, es. il QR che va a schermo intero spariva subito)
 window.addEventListener("resize", () => {
   clearTimeout(attesa);
-  attesa = setTimeout(() => { if (!document.fullscreenElement) adattaTutti(ultimeCoppie); }, 200);
+  attesa = setTimeout(() => { if (!document.fullscreenElement && !inFoto) adattaTutti(ultimeCoppie); }, 200);
 });
 disegna();
 </script>
