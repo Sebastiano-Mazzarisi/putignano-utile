@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "01/01/2027 08:20",
-  "carburanti_aggiornati": "01/01/2027 08:20",
-  "notizie_aggiornate": "01/01/2027 08:20",
+  "ultimo_aggiornamento": "01/01/2027 16:48",
+  "carburanti_aggiornati": "01/01/2027 16:48",
+  "notizie_aggiornate": "01/01/2027 16:48",
   "carburanti": [
     {
       "id": "27534",
@@ -330,7 +330,7 @@
   ],
   "notizie": [
     {
-      "titolo": "Alberobello, il futuro di Casa Alberobello passa dal voto dei cittadini: 30 mila euro al progetto più votato",
+      "titolo": "Il futuro di Casa Alberobello passa dal voto dei cittadini: 30 mila euro al progetto più votato",
       "link": "https://www.informatissimo.net/attualita/19544-alberobello-il-futuro-di-casa-alberobello-passa-dal-voto-dei-cittadini-30-mila-euro-al-progetto-pi-v.html",
       "data": "Thu, 31 Dec 2026 14:41:08 +0100",
       "estratto": "Al via il bilancio partecipativo per la riqualificazione dell’ex mercato comunale. Le proposte potranno essere presentate fino al 1° febbraio 2027.&nbsp; ALBEROBELLO – Saranno i...",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "01/01/2027 08:20",
+  "farmacie_aggiornate": "01/01/2027 16:48",
   "farmacie": {
     "turni": {
       "2027-01-01": [
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "01/01/2027 08:20",
+  "joyfit_aggiornata": "01/01/2027 16:48",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1485,27 +1485,12 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: nessun calendario dei turni trovato sul sito del Comune (mantenuto il calendario precedente)"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
+    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
   ],
   "allerta": {
-    "bollettino": "20261231_1410",
+    "bollettino": "20270101_1546",
     "giorni": {
-      "2026-12-31": {
-        "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
-        "rischi": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        },
-        "livello_dpc": "verde",
-        "rischi_dpc": {
-          "idraulico": "verde",
-          "temporali": "verde",
-          "idrogeologico": "verde"
-        }
-      },
       "2027-01-01": {
         "zona": "Puglia Centrale Adriatica",
         "livello": "verde",
@@ -1521,9 +1506,24 @@
           "temporali": "verde",
           "idrogeologico": "verde"
         }
+      },
+      "2027-01-02": {
+        "zona": "Puglia Centrale Adriatica",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "rischi": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        },
+        "livello_dpc": "verde",
+        "rischi_dpc": {
+          "idraulico": "verde",
+          "temporali": "verde",
+          "idrogeologico": "verde"
+        }
       }
-    },
-    "messaggio_puglia": "n.1 del 30/12/2026"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "01/01/2027 08:20",
