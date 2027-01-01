@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "01/01/2027 16:48",
-  "carburanti_aggiornati": "01/01/2027 16:48",
-  "notizie_aggiornate": "01/01/2027 16:48",
+  "ultimo_aggiornamento": "01/01/2027 22:49",
+  "carburanti_aggiornati": "01/01/2027 22:49",
+  "notizie_aggiornate": "01/01/2027 22:49",
   "carburanti": [
     {
       "id": "27534",
@@ -400,7 +400,7 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "01/01/2027 16:48",
+  "farmacie_aggiornate": "01/01/2027 22:49",
   "farmacie": {
     "turni": {
       "2027-01-01": [
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "01/01/2027 16:48",
+  "joyfit_aggiornata": "01/01/2027 22:49",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1485,8 +1485,7 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)",
-    "Errore messaggio di allerta Protezione Civile Puglia: www.regione.puglia.it: <urlopen error timed out>; protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
+    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
   ],
   "allerta": {
     "bollettino": "20270101_1546",
@@ -1509,21 +1508,35 @@
       },
       "2027-01-02": {
         "zona": "Puglia Centrale Adriatica",
-        "livello": "verde",
-        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
+        "livello": "gialla",
+        "testo": "Vento gialla dalle 03:00 alle 20:00",
         "rischi": {
           "idraulico": "verde",
           "temporali": "verde",
-          "idrogeologico": "verde"
+          "idrogeologico": "verde",
+          "vento": "gialla"
         },
         "livello_dpc": "verde",
         "rischi_dpc": {
           "idraulico": "verde",
           "temporali": "verde",
           "idrogeologico": "verde"
-        }
+        },
+        "dettagli": [
+          {
+            "rischio": "vento",
+            "livello": "gialla",
+            "dalle": "03:00",
+            "alle": "20:00"
+          }
+        ],
+        "evento": "Venti da forti a burrasca sud-occidentali, con raffiche di burrasca forte sui settori costieri e di burrasca forte o tempesta sui settori appenninici. Forti mareggiate sulle coste esposte.",
+        "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
+        "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 01/01/2027",
+        "pdf": "https://protezionecivile.regione.puglia.it/documents/3171874/13839557/20270101_Messaggio+di+Allerta_1.pdf/4487404c-cfb2-99a8-485b-250413bc4881?t=1798819776712"
       }
-    }
+    },
+    "messaggio_puglia": "n.1 del 01/01/2027"
   },
   "defibrillatori": {
     "ultimo_controllo": "01/01/2027 08:20",
