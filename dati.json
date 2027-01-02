@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "02/01/2027 08:20",
-  "carburanti_aggiornati": "02/01/2027 08:20",
-  "notizie_aggiornate": "02/01/2027 08:20",
+  "ultimo_aggiornamento": "02/01/2027 15:27",
+  "carburanti_aggiornati": "02/01/2027 15:27",
+  "notizie_aggiornate": "02/01/2027 15:27",
   "carburanti": [
     {
       "id": "27534",
@@ -23,7 +23,7 @@
           "carburante": "Benzina",
           "prezzo": 1.87,
           "self": true,
-          "aggiornamento": "28/12/2026 21:59:23"
+          "aggiornamento": "31/12/2026 16:43:01"
         },
         {
           "carburante": "Gasolio",
@@ -35,7 +35,7 @@
           "carburante": "Gasolio",
           "prezzo": 2.13,
           "self": true,
-          "aggiornamento": "28/12/2026 21:59:23"
+          "aggiornamento": "31/12/2026 16:43:01"
         },
         {
           "carburante": "Blue Diesel",
@@ -47,7 +47,7 @@
           "carburante": "Blue Diesel",
           "prezzo": 2.23,
           "self": true,
-          "aggiornamento": "28/12/2026 21:59:23"
+          "aggiornamento": "31/12/2026 16:43:01"
         }
       ]
     },
@@ -65,73 +65,25 @@
           "carburante": "Benzina",
           "prezzo": 2.075,
           "self": false,
-          "aggiornamento": "28/12/2026 10:10:20"
+          "aggiornamento": "30/12/2026 10:28:56"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.875,
           "self": true,
-          "aggiornamento": "28/12/2026 10:10:20"
-        },
-        {
-          "carburante": "Gasolio",
-          "prezzo": 2.349,
-          "self": false,
-          "aggiornamento": "28/12/2026 10:10:20"
-        },
-        {
-          "carburante": "Gasolio",
-          "prezzo": 2.149,
-          "self": true,
-          "aggiornamento": "28/12/2026 10:10:20"
-        }
-      ]
-    },
-    {
-      "id": "14752",
-      "bandiera": "Api-Ip",
-      "nome": "Stazione di servizio IP",
-      "indirizzo": "SP 237 per Castellana Grotte, 55",
-      "telefono": "080 405 5826",
-      "telefono_nota": "",
-      "lat": "40.86625901749058",
-      "lon": "17.14351996779442",
-      "prezzi": [
-        {
-          "carburante": "Benzina",
-          "prezzo": 2.075,
-          "self": false,
-          "aggiornamento": "30/12/2026 06:15:15"
-        },
-        {
-          "carburante": "Benzina",
-          "prezzo": 1.875,
-          "self": true,
-          "aggiornamento": "30/12/2026 06:15:15"
+          "aggiornamento": "30/12/2026 10:28:56"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "30/12/2026 06:15:15"
+          "aggiornamento": "30/12/2026 10:28:56"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.139,
           "self": true,
-          "aggiornamento": "30/12/2026 06:15:15"
-        },
-        {
-          "carburante": "Metano",
-          "prezzo": 2.195,
-          "self": false,
-          "aggiornamento": "30/12/2026 06:15:15"
-        },
-        {
-          "carburante": "GPL",
-          "prezzo": 0.849,
-          "self": false,
-          "aggiornamento": "30/12/2026 06:15:15"
+          "aggiornamento": "30/12/2026 10:28:56"
         }
       ]
     },
@@ -209,13 +161,13 @@
           "carburante": "Benzina",
           "prezzo": 1.859,
           "self": true,
-          "aggiornamento": "26/12/2026 02:02:46"
+          "aggiornamento": "31/12/2026 16:39:16"
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.119,
+          "prezzo": 2.099,
           "self": true,
-          "aggiornamento": "26/12/2026 02:02:46"
+          "aggiornamento": "31/12/2026 16:39:16"
         }
       ]
     },
@@ -233,37 +185,37 @@
           "carburante": "Benzina",
           "prezzo": 2.079,
           "self": false,
-          "aggiornamento": "29/12/2026 07:53:40"
+          "aggiornamento": "31/12/2026 10:27:59"
         },
         {
           "carburante": "Benzina",
           "prezzo": 1.869,
           "self": true,
-          "aggiornamento": "29/12/2026 07:53:40"
+          "aggiornamento": "31/12/2026 10:27:59"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.339,
           "self": false,
-          "aggiornamento": "29/12/2026 07:53:41"
+          "aggiornamento": "31/12/2026 10:27:59"
         },
         {
           "carburante": "Gasolio",
           "prezzo": 2.129,
           "self": true,
-          "aggiornamento": "29/12/2026 07:53:40"
+          "aggiornamento": "31/12/2026 10:27:59"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.474,
           "self": false,
-          "aggiornamento": "29/12/2026 07:53:41"
+          "aggiornamento": "31/12/2026 10:27:59"
         },
         {
           "carburante": "HiQ Perform+",
           "prezzo": 2.294,
           "self": true,
-          "aggiornamento": "29/12/2026 07:53:41"
+          "aggiornamento": "31/12/2026 10:27:59"
         }
       ]
     },
@@ -321,14 +273,21 @@
         },
         {
           "carburante": "Gasolio",
-          "prezzo": 2.099,
+          "prezzo": 2.089,
           "self": true,
-          "aggiornamento": "28/12/2026 22:02:34"
+          "aggiornamento": "30/12/2026 16:25:02"
         }
       ]
     }
   ],
   "notizie": [
+    {
+      "titolo": "Incidente in corso Cavour a Bari alle 2:30: semaforo pericolante",
+      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19546-incidente-in-corso-cavour-a-bari-alle-2-30-semaforo-pericolante.html",
+      "data": "Sat, 02 Jan 2027 10:43:00 +0100",
+      "estratto": "L'intervento dei Vigili del Fuoco ha messo in sicurezza l'area e l'impianto semaforico danneggiato, evitando rischi per la circolazione. Nessun ferito tra le persone coinvolte.&...",
+      "fonte": "Informatissimo"
+    },
     {
       "titolo": "Il futuro di Casa Alberobello passa dal voto dei cittadini: 30 mila euro al progetto più votato",
       "link": "https://www.informatissimo.net/attualita/19544-alberobello-il-futuro-di-casa-alberobello-passa-dal-voto-dei-cittadini-30-mila-euro-al-progetto-pi-v.html",
@@ -391,16 +350,9 @@
       "data": "Wed, 30 Dec 2026 15:56:29 +0100",
       "estratto": "L'assessorato regionale al Welfare rafforza la rete dei servizi sociali e sociosanitari con un programma da circa 50 milioni di euro, di cui oltre 8,3 milioni destinati a quattr...",
       "fonte": "Informatissimo"
-    },
-    {
-      "titolo": "Stabilizzazioni in ASL Bari: 230 assunzioni e 278 proroghe per il 2026",
-      "link": "https://www.informatissimo.net/cronaca/dalla-provincia/19533-stabilizzazioni-in-asl-bari-230-assunzioni-e-278-proroghe-per-il-2026.html",
-      "data": "Wed, 30 Dec 2026 15:36:29 +0100",
-      "estratto": "Con sette provvedimenti adottati tra il 24 e il 30 dicembre, la ASL Bari punta a dare stabilità a 619 unità e a garantire la continuità dei servizi sanitari sul territorio.&nbsp...",
-      "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "02/01/2027 08:20",
+  "farmacie_aggiornate": "02/01/2027 15:27",
   "farmacie": {
     "turni": {
       "2027-01-02": [
@@ -410,13 +362,6 @@
           "telefono": "0804058390",
           "apertura": "8:30-13:00 e 16:30-20:00",
           "turno": "Tutto il giorno fino a domani"
-        },
-        {
-          "nome": "Comunale di Putignano",
-          "indirizzo": "Piazza Padre Pio",
-          "telefono": "0804911513",
-          "apertura": "",
-          "turno": "8:30-13:00"
         }
       ],
       "2027-01-03": [
@@ -1154,7 +1099,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "02/01/2027 08:20",
+  "joyfit_aggiornata": "02/01/2027 15:27",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1485,7 +1430,8 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: nessun calendario dei turni trovato sul sito del Comune (mantenuto il calendario precedente)"
+    "Errore calendario turni del Comune: nessun calendario dei turni trovato sul sito del Comune (mantenuto il calendario precedente)",
+    "Errore messaggio di allerta Protezione Civile Puglia: PDF del messaggio di allerta non scaricato: www.regione.puglia.it: <urlopen error timed out>; PDF www.regione.puglia.it: <urlopen error timed out>; PDF protezionecivile.regione.puglia.it: HTTP Error 421: Misdirected Request"
   ],
   "allerta": {
     "bollettino": "20270101_1546",
@@ -1508,35 +1454,21 @@
       },
       "2027-01-02": {
         "zona": "Puglia Centrale Adriatica",
-        "livello": "gialla",
-        "testo": "Vento gialla dalle 03:00 alle 20:00",
+        "livello": "verde",
+        "testo": "Assenza di fenomeni significativi prevedibili / NESSUNA ALLERTA",
         "rischi": {
           "idraulico": "verde",
           "temporali": "verde",
-          "idrogeologico": "verde",
-          "vento": "gialla"
+          "idrogeologico": "verde"
         },
         "livello_dpc": "verde",
         "rischi_dpc": {
           "idraulico": "verde",
           "temporali": "verde",
           "idrogeologico": "verde"
-        },
-        "dettagli": [
-          {
-            "rischio": "vento",
-            "livello": "gialla",
-            "dalle": "03:00",
-            "alle": "20:00"
-          }
-        ],
-        "evento": "Venti da forti a burrasca sud-occidentali, con raffiche di burrasca forte sui settori costieri e di burrasca forte o tempesta sui settori appenninici. Forti mareggiate sulle coste esposte.",
-        "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
-        "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 01/01/2027",
-        "pdf": "https://www.regione.puglia.it/documents/3171874/13839557/20270101_Messaggio+di+Allerta_1.pdf/4487404c-cfb2-99a8-485b-250413bc4881?t=1798819776712"
+        }
       }
-    },
-    "messaggio_puglia": "n.1 del 01/01/2027"
+    }
   },
   "defibrillatori": {
     "ultimo_controllo": "02/01/2027 08:20",
