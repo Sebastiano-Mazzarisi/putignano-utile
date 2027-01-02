@@ -1,29 +1,29 @@
 {
- "aggiornato": "2027-01-01T08:20",
+ "aggiornato": "2027-01-02T08:20",
  "metriche": {
   "visualizzazioni": {
-   "oggi": 70,
+   "oggi": 42,
    "nome": "page_media_view",
-   "28_giorni": 4639,
-   "da_sempre": 4733
+   "28_giorni": 4681,
+   "da_sempre": 4778
   },
   "persone": {
-   "oggi": 55,
+   "oggi": 38,
    "nome": "page_total_media_view_unique",
-   "28_giorni": 3420,
-   "da_sempre": 3476.0
+   "28_giorni": 3452,
+   "da_sempre": 3491.0
   },
   "interazioni": {
    "oggi": 0,
    "nome": "page_post_engagements",
    "28_giorni": 80,
-   "da_sempre": 82
+   "da_sempre": 85
   },
   "visite_pagina": {
-   "oggi": 2,
+   "oggi": 3,
    "nome": "page_views_total",
-   "28_giorni": 305,
-   "da_sempre": 308
+   "28_giorni": 308,
+   "da_sempre": 311
   }
  },
  "pagina": "Putignano Utile",
@@ -31,6 +31,18 @@
  "follower": 185,
  "mi_piace": 185,
  "post": [
+  {
+   "id": "1458318357367327_122109346665568520",
+   "tipo": "video",
+   "testo": "https://is.gd/putignanoutile_fb#palestra ---------- Nella sezione Palestra di Putignano Utile trovi gli orari dei corsi della palestra Joy Fit, giorno per giorno, con attività, istruttore e sala.  #Pu…",
+   "data": "2027-01-01",
+   "link": "https://www.facebook.com/reel/2319430518840732/",
+   "reazioni": 0,
+   "commenti": 0,
+   "condivisioni": 0,
+   "visualizzazioni": 3,
+   "miniatura": "fb-miniature/1458318357367327_122109346665568520.jpg"
+  },
   {
    "id": "1458318357367327_122109346593568520",
    "tipo": "video",
@@ -40,7 +52,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 0,
+   "visualizzazioni": 4,
    "miniatura": "fb-miniature/1458318357367327_122109346593568520.jpg"
   },
   {
@@ -52,7 +64,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 2,
+   "visualizzazioni": 3,
    "miniatura": "fb-miniature/1458318357367327_122109346767568520.jpg"
   },
   {
@@ -64,7 +76,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 5,
+   "visualizzazioni": 6,
    "miniatura": "fb-miniature/1458318357367327_122109346479568520.jpg"
   },
   {
@@ -76,7 +88,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 226,
+   "visualizzazioni": 227,
    "miniatura": "fb-miniature/1458318357367327_122109346497568520.jpg"
   },
   {
@@ -88,7 +100,7 @@
    "reazioni": 1,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 7,
+   "visualizzazioni": 9,
    "miniatura": "fb-miniature/1458318357367327_122109346521568520.jpg"
   },
   {
@@ -148,7 +160,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 263,
+   "visualizzazioni": 268,
    "miniatura": "fb-miniature/1458318357367327_122109346443568520.jpg"
   },
   {
@@ -172,7 +184,7 @@
    "reazioni": 0,
    "commenti": 0,
    "condivisioni": 0,
-   "visualizzazioni": 200,
+   "visualizzazioni": 201,
    "miniatura": "fb-miniature/1458318357367327_122109346485568520.jpg"
   },
   {
@@ -198,18 +210,6 @@
    "condivisioni": 0,
    "visualizzazioni": 223,
    "miniatura": "fb-miniature/1458318357367327_122109346527568520.jpg"
-  },
-  {
-   "id": "1458318357367327_122109371901568520",
-   "tipo": "video",
-   "testo": "https://is.gd/putignanoutile_fb ---------- I servizi di tutti i giorni per chi vive a Putignano: numeri del Comune e dei guasti di acqua e luce, cosa esporre stasera per la raccolta differenziata, met…",
-   "data": "2026-12-19",
-   "link": "https://www.facebook.com/reel/1912907256370322/",
-   "reazioni": 0,
-   "commenti": 0,
-   "condivisioni": 0,
-   "visualizzazioni": 178,
-   "miniatura": "fb-miniature/1458318357367327_122109371901568520.jpg"
   }
  ],
  "storico": {
@@ -229,6 +229,7 @@
   "2026-12-29": 184,
   "2026-12-30": 184,
   "2026-12-31": 185,
-  "2027-01-01": 185
+  "2027-01-01": 185,
+  "2027-01-02": 185
  }
 }

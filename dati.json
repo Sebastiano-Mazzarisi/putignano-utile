@@ -1,7 +1,7 @@
 {
-  "ultimo_aggiornamento": "01/01/2027 22:49",
-  "carburanti_aggiornati": "01/01/2027 22:49",
-  "notizie_aggiornate": "01/01/2027 22:49",
+  "ultimo_aggiornamento": "02/01/2027 08:20",
+  "carburanti_aggiornati": "02/01/2027 08:20",
+  "notizie_aggiornate": "02/01/2027 08:20",
   "carburanti": [
     {
       "id": "27534",
@@ -400,25 +400,16 @@
       "fonte": "Informatissimo"
     }
   ],
-  "farmacie_aggiornate": "01/01/2027 22:49",
+  "farmacie_aggiornate": "02/01/2027 08:20",
   "farmacie": {
     "turni": {
-      "2027-01-01": [
-        {
-          "nome": "Rutigliano",
-          "indirizzo": "Piazza Ludwig Van Beethoven, 74",
-          "telefono": "0804058390",
-          "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "Tutto il giorno fino a domani"
-        }
-      ],
       "2027-01-02": [
         {
           "nome": "Rutigliano",
           "indirizzo": "Piazza Ludwig Van Beethoven, 74",
           "telefono": "0804058390",
           "apertura": "8:30-13:00 e 16:30-20:00",
-          "turno": "0:00-24:00"
+          "turno": "Tutto il giorno fino a domani"
         },
         {
           "nome": "Comunale di Putignano",
@@ -426,6 +417,15 @@
           "telefono": "0804911513",
           "apertura": "",
           "turno": "8:30-13:00"
+        }
+      ],
+      "2027-01-03": [
+        {
+          "nome": "Rutigliano",
+          "indirizzo": "Piazza Ludwig Van Beethoven, 74",
+          "telefono": "0804058390",
+          "apertura": "8:30-13:00 e 16:30-20:00",
+          "turno": "0:00-24:00"
         }
       ]
     },
@@ -446,7 +446,7 @@
         "nome": "Palazzo",
         "indirizzo": "Corso Umberto I, 78",
         "telefono": "0804911697",
-        "apertura": "8:30-13:00"
+        "apertura": ""
       },
       {
         "nome": "Dalessandro",
@@ -1154,7 +1154,7 @@
       }
     ]
   },
-  "joyfit_aggiornata": "01/01/2027 22:49",
+  "joyfit_aggiornata": "02/01/2027 08:20",
   "joyfit": {
     "data_pdf": "05/11/2026",
     "corsi": {
@@ -1485,7 +1485,7 @@
     }
   },
   "errori": [
-    "Errore calendario turni del Comune: <urlopen error [Errno 104] Connection reset by peer> (mantenuto il calendario precedente)"
+    "Errore calendario turni del Comune: nessun calendario dei turni trovato sul sito del Comune (mantenuto il calendario precedente)"
   ],
   "allerta": {
     "bollettino": "20270101_1546",
@@ -1533,60 +1533,60 @@
         "evento": "Venti da forti a burrasca sud-occidentali, con raffiche di burrasca forte sui settori costieri e di burrasca forte o tempesta sui settori appenninici. Forti mareggiate sulle coste esposte.",
         "cautele": "Guidare con prudenza (specie furgonati e telonati). Fissare vasi e oggetti sui balconi.",
         "fonte": "Protezione Civile Puglia, messaggio di allerta n.1 del 01/01/2027",
-        "pdf": "https://protezionecivile.regione.puglia.it/documents/3171874/13839557/20270101_Messaggio+di+Allerta_1.pdf/4487404c-cfb2-99a8-485b-250413bc4881?t=1798819776712"
+        "pdf": "https://www.regione.puglia.it/documents/3171874/13839557/20270101_Messaggio+di+Allerta_1.pdf/4487404c-cfb2-99a8-485b-250413bc4881?t=1798819776712"
       }
     },
     "messaggio_puglia": "n.1 del 01/01/2027"
   },
   "defibrillatori": {
-    "ultimo_controllo": "01/01/2027 08:20",
+    "ultimo_controllo": "02/01/2027 08:20",
     "tipo_controllo": "Controllo automatico delle fonti e ricerca di nuove postazioni; non e' una verifica sul posto",
     "stato_controllo": "completo",
     "stato_postazioni": {
       "municipio": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "stefano-da-putignano": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "san-domenico": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "parini": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
-        "riscontro_osm": "01/01/2027",
+        "riscontro_osm": "02/01/2027",
         "lat": 40.8531456,
         "lon": 17.1207279
       },
       "agherbino": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "di-mizio": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
         "lon": null
       },
       "majorana-laterza": {
-        "fonte_verificata": "01/01/2027",
+        "fonte_verificata": "02/01/2027",
         "fonte_non_trovata": "",
         "riscontro_osm": "",
         "lat": null,
